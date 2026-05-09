@@ -23,6 +23,7 @@ import {
   ThumbsUpIcon,
 } from "lucide-react";
 import { NavSecondary } from "./nav-secondary";
+import type { IUser } from "#/routes/_protected";
 
 const data = {
   user: {
@@ -67,8 +68,9 @@ const data = {
 };
 
 const InstructorSidebar = ({
+  user,
   ...props
-}: React.ComponentProps<typeof Sidebar>) => {
+}: React.ComponentProps<typeof Sidebar> & { user: IUser }) => {
   return (
     <Sidebar variant="inset" {...props}>
       <SidebarHeader>
@@ -95,7 +97,7 @@ const InstructorSidebar = ({
         <NavSecondary items={data.students} title="Students Management" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={user} />
       </SidebarFooter>
     </Sidebar>
   );

@@ -20,19 +20,32 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "#/components/ui/sidebar.tsx";
-import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon } from "lucide-react";
+import { authClient } from "#/lib/auth-client";
+import type { IUser } from "#/routes/_protected";
+import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import {
+  ChevronsUpDownIcon,
+  LogOutIcon,
+  Settings2Icon,
+  SettingsIcon,
+} from "lucide-react";
 
-export function NavUser({
-  user,
-}: {
-  user: {
-    name: string;
-    email: string;
-    avatar: string;
-  };
-}) {
+export function NavUser({ user }: { user: IUser }) {
+  const navigate = useNavigate();
   const { isMobile } = useSidebar();
+  const queryClient = useQueryClient();
 
+  async function handleSignOut() {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          queryClient.clear();
+          navigate({ to: "/login", replace: true });
+        },
+      },
+    });
+  }
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -43,7 +56,7 @@ export function NavUser({
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src={user.avatar} alt={user.name} />
+                <AvatarImage src="/logo192.png" alt={user.name} />
                 <AvatarFallback className="rounded-lg">CN</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
@@ -62,7 +75,7 @@ export function NavUser({
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarImage src={user.avatar} alt={user.name} />
+                  <AvatarImage src="/logo192.png" alt={user.name} />
                   <AvatarFallback className="rounded-lg">CN</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
@@ -77,8 +90,13 @@ export function NavUser({
                 <SettingsIcon />
                 Settings
               </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Settings2Icon />
+                Customizations
+              </DropdownMenuItem>
             </DropdownMenuGroup>
-            <DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={handleSignOut}>
               <LogOutIcon />
               Log out
             </DropdownMenuItem>
