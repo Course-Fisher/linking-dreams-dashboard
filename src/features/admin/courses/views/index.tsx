@@ -1,24 +1,14 @@
+import { FeatureHeader } from "#/components/common/header/feature-header";
+import { LoadingState } from "#/components/common/loading-state";
 import { DataTable } from "#/components/common/table/data-table";
 import { useQuery } from "@tanstack/react-query";
 import { getAdminCoursesOptions } from "../api";
 import { columns } from "../components/columns";
-import { FeatureHeader } from "#/components/common/header/feature-header";
 
 const AdminCoursesView = () => {
-  const {
-    data: courses,
-    isLoading,
-    isError,
-    error,
-  } = useQuery(getAdminCoursesOptions());
+  const { data: courses, isLoading } = useQuery(getAdminCoursesOptions());
 
-  if (isLoading) {
-    return <div>Loading courses...</div>;
-  }
-
-  if (isError) {
-    return <div>Error loading courses: {error.message}</div>;
-  }
+  if (isLoading) return <LoadingState />;
 
   return (
     <div className="space-y-4">

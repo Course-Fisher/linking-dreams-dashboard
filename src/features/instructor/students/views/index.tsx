@@ -1,19 +1,16 @@
 import { FeatureHeader } from "#/components/common/header/feature-header";
+import { LoadingState } from "#/components/common/loading-state";
 import { DataTable } from "#/components/common/table/data-table";
 import { useQuery } from "@tanstack/react-query";
 import { getInstructorStudentsOptions } from "../api";
-import { columns } from "../components/columns";
+import { studentColumns } from "../components/columns/student";
 
 const InstructorStudentsView = () => {
-  const {
-    data: students,
-    isLoading,
-    isError,
-    error,
-  } = useQuery(getInstructorStudentsOptions());
+  const { data: students, isLoading } = useQuery(
+    getInstructorStudentsOptions(),
+  );
 
-  if (isLoading) return <div>Loading students...</div>;
-  if (isError) return <div>Error: {error.message}</div>;
+  if (isLoading) return <LoadingState />;
 
   return (
     <div className="space-y-4">
@@ -22,7 +19,7 @@ const InstructorStudentsView = () => {
         description="View and manage students enrolled in your courses."
       />
       <DataTable
-        columns={columns}
+        columns={studentColumns}
         data={students || []}
         searchKey="name"
         searchPlaceholder="Search by name..."

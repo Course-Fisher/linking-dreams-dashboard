@@ -1,14 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
-import { DataTable } from "#/components/common/table/data-table";
-import { useState } from "react";
 import { CreateDialog } from "#/components/common/dialog/create-dialog";
 import { FeatureHeader } from "#/components/common/header/feature-header";
+import { LoadingState } from "#/components/common/loading-state";
+import { DataTable } from "#/components/common/table/data-table";
 import { NotificationForm } from "#/features/common/components/form/notification";
-import { columns } from "../components/columns";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import {
   getInstructorNotificationsOptions,
   useCreateInstructorNotification,
 } from "../api";
+import { columns } from "../components/columns";
 
 const InstructorNotificationsView = () => {
   const { data: notifications, isLoading } = useQuery(
@@ -18,7 +19,7 @@ const InstructorNotificationsView = () => {
   const createNotification = useCreateInstructorNotification();
   const [isOpen, setIsOpen] = useState(false);
 
-  if (isLoading) return <div>Loading notifications...</div>;
+  if (isLoading) return <LoadingState />;
 
   return (
     <div className="space-y-4">

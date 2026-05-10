@@ -1,20 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
-import { DataTable } from "#/components/common/table/data-table";
 import { FeatureHeader } from "#/components/common/header/feature-header";
+import { LoadingState } from "#/components/common/loading-state";
+import { DataTable } from "#/components/common/table/data-table";
 import { wishlistColumns } from "#/features/common/components/table/columns/wishlist";
+import { useQuery } from "@tanstack/react-query";
 import { getInstructorWishlistsOptions } from "../api";
 
 const InstructorWishlistsView = () => {
-  const {
-    data: wishlists,
-    isLoading,
-    isError,
-    error,
-  } = useQuery(getInstructorWishlistsOptions());
+  const { data: wishlists, isLoading } = useQuery(
+    getInstructorWishlistsOptions(),
+  );
 
-  if (isLoading) return <div>Loading wishlists...</div>;
-  if (isError) return <div>Error: {error.message}</div>;
-
+  if (isLoading) return <LoadingState />;
   return (
     <div className="space-y-4">
       <FeatureHeader

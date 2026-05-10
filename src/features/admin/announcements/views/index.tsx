@@ -9,6 +9,7 @@ import {
   getAdminAnnouncementsOptions,
   useCreateAdminAnnouncement,
 } from "../api";
+import { LoadingState } from "#/components/common/loading-state";
 
 const AdminAnnouncementsView = () => {
   const { data: announcements, isLoading } = useQuery(
@@ -18,8 +19,7 @@ const AdminAnnouncementsView = () => {
   const createAnnouncement = useCreateAdminAnnouncement();
   const [isOpen, setIsOpen] = useState(false);
 
-  if (isLoading) return <div>Loading announcements...</div>;
-
+  if (isLoading) return <LoadingState />;
   return (
     <div className="space-y-4">
       <FeatureHeader

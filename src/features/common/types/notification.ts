@@ -2,6 +2,7 @@ export interface INotification {
   id: string;
   title: string;
   message: string;
+  isRead: boolean;
   type: "info" | "warning" | "success" | "error";
   recipientType: "all" | "course" | "student";
   courseId?: string;

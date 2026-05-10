@@ -9,6 +9,7 @@ import {
   getAdminNotificationsOptions,
   useCreateAdminNotification,
 } from "../api";
+import { LoadingState } from "#/components/common/loading-state";
 
 const AdminNotificationsView = () => {
   const { data: notifications, isLoading } = useQuery(
@@ -18,8 +19,7 @@ const AdminNotificationsView = () => {
   const createNotification = useCreateAdminNotification();
   const [isOpen, setIsOpen] = useState(false);
 
-  if (isLoading) return <div>Loading notifications...</div>;
-
+  if (isLoading) return <LoadingState />;
   return (
     <div className="space-y-4">
       <FeatureHeader

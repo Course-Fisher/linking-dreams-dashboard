@@ -1,14 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
-import { DataTable } from "#/components/common/table/data-table";
 import { FeatureHeader } from "#/components/common/header/feature-header";
-import { columns } from "../components/columns";
+import { LoadingState } from "#/components/common/loading-state";
+import { DataTable } from "#/components/common/table/data-table";
+import { useQuery } from "@tanstack/react-query";
 import { getAdminStudentsOptions } from "../api";
+import { columns } from "../components/columns";
 
 const AdminStudentsView = () => {
   const { data: students, isLoading } = useQuery(getAdminStudentsOptions());
 
-  if (isLoading) return <div>Loading students...</div>;
-
+  if (isLoading) return <LoadingState />;
   return (
     <div className="space-y-4">
       <FeatureHeader
