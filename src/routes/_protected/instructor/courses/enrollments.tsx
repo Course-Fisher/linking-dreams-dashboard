@@ -1,7 +1,9 @@
-import InstructorEnrollmentsView from "#/features/instructor/courses/views/enrollments";
+import InstructorEnrollmentsView from "#/features/instructor/enrollments/views";
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/_protected/instructor/courses/enrollments")({
+export const Route = createFileRoute(
+  "/_protected/instructor/courses/enrollments",
+)({
   component: RouteComponent,
   staticData: { breadcrumb: "Enrollments" },
 });

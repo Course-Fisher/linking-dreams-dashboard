@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/_protected/instructor/courses/$courseId/edit")({
+export const Route = createFileRoute(
+  "/_protected/instructor/courses/$courseId/edit",
+)({
   component: RouteComponent,
   staticData: {
     breadcrumb: "Edit",
@@ -8,6 +10,5 @@ export const Route = createFileRoute("/_protected/instructor/courses/$courseId/e
 });
 
 function RouteComponent() {
-  const { courseId } = Route.useParams();
-  return <div>{courseId}</div>;
+  return <div></div>;
 }

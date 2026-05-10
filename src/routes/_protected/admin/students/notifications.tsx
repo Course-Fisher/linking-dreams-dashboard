@@ -1,7 +1,9 @@
-import AdminNotificationsView from "#/features/admin/students/views/notifications";
+import AdminNotificationsView from "#/features/admin/notifications/views";
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/_protected/admin/students/notifications")({
+export const Route = createFileRoute(
+  "/_protected/admin/students/notifications",
+)({
   component: RouteComponent,
   staticData: {
     breadcrumb: "Notifications",

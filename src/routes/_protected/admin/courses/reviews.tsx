@@ -1,4 +1,4 @@
-import AdminReviewsView from "#/features/admin/courses/views/reviews";
+import AdminReviewsView from "#/features/admin/reviews/views/index";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_protected/admin/courses/reviews")({

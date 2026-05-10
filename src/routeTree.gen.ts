@@ -35,6 +35,7 @@ import { Route as ProtectedInstructorStudentsWishlistsRouteImport } from './rout
 import { Route as ProtectedInstructorStudentsNotificationsRouteImport } from './routes/_protected/instructor/students/notifications'
 import { Route as ProtectedInstructorCoursesReviewsRouteImport } from './routes/_protected/instructor/courses/reviews'
 import { Route as ProtectedInstructorCoursesEnrollmentsRouteImport } from './routes/_protected/instructor/courses/enrollments'
+import { Route as ProtectedInstructorCoursesCreateRouteImport } from './routes/_protected/instructor/courses/create'
 import { Route as ProtectedAdminStudentsWishlistsRouteImport } from './routes/_protected/admin/students/wishlists'
 import { Route as ProtectedAdminStudentsNotificationsRouteImport } from './routes/_protected/admin/students/notifications'
 import { Route as ProtectedAdminCoursesReviewsRouteImport } from './routes/_protected/admin/courses/reviews'
@@ -198,6 +199,12 @@ const ProtectedInstructorCoursesEnrollmentsRoute =
     path: '/enrollments',
     getParentRoute: () => ProtectedInstructorCoursesRouteRoute,
   } as any)
+const ProtectedInstructorCoursesCreateRoute =
+  ProtectedInstructorCoursesCreateRouteImport.update({
+    id: '/create',
+    path: '/create',
+    getParentRoute: () => ProtectedInstructorCoursesRouteRoute,
+  } as any)
 const ProtectedAdminStudentsWishlistsRoute =
   ProtectedAdminStudentsWishlistsRouteImport.update({
     id: '/wishlists',
@@ -333,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/admin/courses/reviews': typeof ProtectedAdminCoursesReviewsRoute
   '/admin/students/notifications': typeof ProtectedAdminStudentsNotificationsRoute
   '/admin/students/wishlists': typeof ProtectedAdminStudentsWishlistsRoute
+  '/instructor/courses/create': typeof ProtectedInstructorCoursesCreateRoute
   '/instructor/courses/enrollments': typeof ProtectedInstructorCoursesEnrollmentsRoute
   '/instructor/courses/reviews': typeof ProtectedInstructorCoursesReviewsRoute
   '/instructor/students/notifications': typeof ProtectedInstructorStudentsNotificationsRoute
@@ -366,6 +374,7 @@ export interface FileRoutesByTo {
   '/admin/courses/reviews': typeof ProtectedAdminCoursesReviewsRoute
   '/admin/students/notifications': typeof ProtectedAdminStudentsNotificationsRoute
   '/admin/students/wishlists': typeof ProtectedAdminStudentsWishlistsRoute
+  '/instructor/courses/create': typeof ProtectedInstructorCoursesCreateRoute
   '/instructor/courses/enrollments': typeof ProtectedInstructorCoursesEnrollmentsRoute
   '/instructor/courses/reviews': typeof ProtectedInstructorCoursesReviewsRoute
   '/instructor/students/notifications': typeof ProtectedInstructorStudentsNotificationsRoute
@@ -413,6 +422,7 @@ export interface FileRoutesById {
   '/_protected/admin/courses/reviews': typeof ProtectedAdminCoursesReviewsRoute
   '/_protected/admin/students/notifications': typeof ProtectedAdminStudentsNotificationsRoute
   '/_protected/admin/students/wishlists': typeof ProtectedAdminStudentsWishlistsRoute
+  '/_protected/instructor/courses/create': typeof ProtectedInstructorCoursesCreateRoute
   '/_protected/instructor/courses/enrollments': typeof ProtectedInstructorCoursesEnrollmentsRoute
   '/_protected/instructor/courses/reviews': typeof ProtectedInstructorCoursesReviewsRoute
   '/_protected/instructor/students/notifications': typeof ProtectedInstructorStudentsNotificationsRoute
@@ -460,6 +470,7 @@ export interface FileRouteTypes {
     | '/admin/courses/reviews'
     | '/admin/students/notifications'
     | '/admin/students/wishlists'
+    | '/instructor/courses/create'
     | '/instructor/courses/enrollments'
     | '/instructor/courses/reviews'
     | '/instructor/students/notifications'
@@ -493,6 +504,7 @@ export interface FileRouteTypes {
     | '/admin/courses/reviews'
     | '/admin/students/notifications'
     | '/admin/students/wishlists'
+    | '/instructor/courses/create'
     | '/instructor/courses/enrollments'
     | '/instructor/courses/reviews'
     | '/instructor/students/notifications'
@@ -539,6 +551,7 @@ export interface FileRouteTypes {
     | '/_protected/admin/courses/reviews'
     | '/_protected/admin/students/notifications'
     | '/_protected/admin/students/wishlists'
+    | '/_protected/instructor/courses/create'
     | '/_protected/instructor/courses/enrollments'
     | '/_protected/instructor/courses/reviews'
     | '/_protected/instructor/students/notifications'
@@ -752,6 +765,13 @@ declare module '@tanstack/react-router' {
       path: '/enrollments'
       fullPath: '/instructor/courses/enrollments'
       preLoaderRoute: typeof ProtectedInstructorCoursesEnrollmentsRouteImport
+      parentRoute: typeof ProtectedInstructorCoursesRouteRoute
+    }
+    '/_protected/instructor/courses/create': {
+      id: '/_protected/instructor/courses/create'
+      path: '/create'
+      fullPath: '/instructor/courses/create'
+      preLoaderRoute: typeof ProtectedInstructorCoursesCreateRouteImport
       parentRoute: typeof ProtectedInstructorCoursesRouteRoute
     }
     '/_protected/admin/students/wishlists': {
@@ -1038,6 +1058,7 @@ const ProtectedInstructorCoursesCourseIdRouteRouteWithChildren =
 
 interface ProtectedInstructorCoursesRouteRouteChildren {
   ProtectedInstructorCoursesCourseIdRouteRoute: typeof ProtectedInstructorCoursesCourseIdRouteRouteWithChildren
+  ProtectedInstructorCoursesCreateRoute: typeof ProtectedInstructorCoursesCreateRoute
   ProtectedInstructorCoursesEnrollmentsRoute: typeof ProtectedInstructorCoursesEnrollmentsRoute
   ProtectedInstructorCoursesReviewsRoute: typeof ProtectedInstructorCoursesReviewsRoute
   ProtectedInstructorCoursesIndexRoute: typeof ProtectedInstructorCoursesIndexRoute
@@ -1047,6 +1068,8 @@ const ProtectedInstructorCoursesRouteRouteChildren: ProtectedInstructorCoursesRo
   {
     ProtectedInstructorCoursesCourseIdRouteRoute:
       ProtectedInstructorCoursesCourseIdRouteRouteWithChildren,
+    ProtectedInstructorCoursesCreateRoute:
+      ProtectedInstructorCoursesCreateRoute,
     ProtectedInstructorCoursesEnrollmentsRoute:
       ProtectedInstructorCoursesEnrollmentsRoute,
     ProtectedInstructorCoursesReviewsRoute:
