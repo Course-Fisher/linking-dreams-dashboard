@@ -17,7 +17,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "#/components/ui/card";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -159,7 +159,7 @@ function RouteComponent() {
           <form.Subscribe
             selector={(state) => [state.isSubmitting, state.canSubmit]}
             children={([isSubmitting, canSubmit]) => (
-              <Field orientation="horizontal">
+              <Field orientation="horizontal" data-invalid={isInvalid}>
                 <Button
                   type="button"
                   variant="outline"

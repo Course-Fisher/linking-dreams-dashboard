@@ -1,4 +1,4 @@
-import { getAdminCourseOptions } from "@/features/admin/courses/api";
+import { getAdminCourseOptions } from "#/features/admin/courses/api";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 

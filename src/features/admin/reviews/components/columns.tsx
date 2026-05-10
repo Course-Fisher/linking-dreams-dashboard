@@ -1,9 +1,9 @@
-import type { ColumnDef } from "@tanstack/react-table";
+import { DataTableActions } from "#/components/common/table/data-table-actions";
 import { StarIcon } from "lucide-react";
-import { DataTableActions } from "@/components/common/table/data-table-actions";
-import { ReviewForm } from "@/features/common/components/form/review";
+import type { IReview } from "#/features/common/types";
+import type { ColumnDef } from "@tanstack/react-table";
 import { useUpdateAdminReview, useDeleteAdminReview } from "../api";
-import type { IReview } from "../types";
+import { ReviewForm } from "#/features/common/components/form/review";
 
 const ActionCell = ({ review }: { review: IReview }) => {
   const updateReview = useUpdateAdminReview();
@@ -11,22 +11,10 @@ const ActionCell = ({ review }: { review: IReview }) => {
 
   return (
     <DataTableActions
-      entityName="Review"
-      onDelete={() => deleteReview.mutate(review.id)}
-      isDeletePending={deleteReview.isPending}
-      editDialog={{
-        title: "Edit Review",
-        description: "Adjust the rating or comment for this student review.",
-        content: (
-          <ReviewForm
-            initialValues={review}
-            onSubmit={(values) =>
-              updateReview.mutate({ id: review.id, data: values })
-            }
-            isPending={updateReview.isPending}
-          />
-        ),
-      }}
+      item={review}
+      mutationUpdate={updateReview}
+      mutationDelete={deleteReview}
+      EditForm={(props) => <ReviewForm {...props} />}
     />
   );
 };
@@ -66,6 +54,3 @@ export const columns: ColumnDef<IReview>[] = [
     cell: ({ row }) => <ActionCell review={row.original} />,
   },
 ];
-
-
-

@@ -1,5 +1,5 @@
-import { FeatureHeader } from "@/components/common/header/feature-header";
-import { DataTable } from "@/components/common/table/data-table";
+import { FeatureHeader } from "#/components/common/header/feature-header";
+import { DataTable } from "#/components/common/table/data-table";
 import { useQuery } from "@tanstack/react-query";
 import { getInstructorStudentsOptions } from "../api";
 import { columns } from "../components/columns";
@@ -32,4 +32,3 @@ const InstructorStudentsView = () => {
 };
 
 export default InstructorStudentsView;
-

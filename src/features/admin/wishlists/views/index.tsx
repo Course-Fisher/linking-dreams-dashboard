@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { DataTable } from "@/components/common/table/data-table";
-import { WishlistHeader } from "@/features/common/components/headers/wishlist";
-import { wishlistColumns } from "@/features/common/components/table/columns/wishlist";
+import { DataTable } from "#/components/common/table/data-table";
+import { FeatureHeader } from "#/components/common/header/feature-header";
+import { wishlistColumns } from "#/features/common/components/table/columns/wishlist";
 import { getAdminWishlistsOptions } from "../api";
 
 const AdminWishlistsView = () => {
@@ -17,7 +17,10 @@ const AdminWishlistsView = () => {
 
   return (
     <div className="space-y-4">
-      <WishlistHeader />
+      <FeatureHeader
+        title="Global Wishlists"
+        description="Monitor student interest in platform courses."
+      />
       <DataTable
         columns={wishlistColumns}
         data={wishlists || []}
@@ -29,6 +32,3 @@ const AdminWishlistsView = () => {
 };
 
 export default AdminWishlistsView;
-
-
-

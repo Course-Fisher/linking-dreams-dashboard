@@ -23,7 +23,7 @@ import {
   type ICreateNotificationPayload,
 } from "../../schemas/notification";
 import type { INotification } from "../../types";
-import { Combobox } from "@/components/common/combobox";
+import { Combobox } from "#/components/common/combobox";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 

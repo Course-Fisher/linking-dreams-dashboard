@@ -1,25 +1,44 @@
+import { CreateDialog } from "#/components/common/dialog/create-dialog";
+import { FeatureHeader } from "#/components/common/header/feature-header";
+import { LoadingState } from "#/components/common/loading-state";
+import { DataTable } from "#/components/common/table/data-table";
+import { CourseForm } from "#/features/common/components/form/course";
 import { useQuery } from "@tanstack/react-query";
-import { DataTable } from "@/components/common/table/data-table";
-import { CourseHeader } from "@/features/common/components/headers/course";
-import { columns } from "../components/columns";
+import { useState } from "react";
 import { getInstructorCoursesOptions, useCreateInstructorCourse } from "../api";
+import { columns } from "../components/columns/course";
 
 const InstructorCoursesView = () => {
-  const { data: courses, isLoading } = useQuery(
-    getInstructorCoursesOptions()
-  );
+  const [isOpen, setIsOpen] = useState(false);
 
   const createCourse = useCreateInstructorCourse();
+  const { data: courses, isLoading } = useQuery(getInstructorCoursesOptions());
 
-  if (isLoading) return <div>Loading courses...</div>;
+  if (isLoading) return <LoadingState />;
 
   return (
-    <div className="space-y-4">
-      <CourseHeader 
-        canCreate 
-        onSubmit={(values) => createCourse.mutate(values)}
-        isPending={createCourse.isPending}
-      />
+    <div>
+      <FeatureHeader
+        title="Manage Courses"
+        description="Manage the courses you are offering as an instructor. Click the button below to create a new course."
+      >
+        <CreateDialog
+          title="Create Course"
+          description="Enter the details for your new course. Click save when you're done."
+          isOpen={isOpen}
+          onOpenChange={setIsOpen}
+        >
+          <CourseForm
+            onSubmit={(values) => {
+              createCourse.mutate(values, {
+                onSuccess: () => setIsOpen(false),
+              });
+            }}
+            isPending={createCourse.isPending}
+          />
+        </CreateDialog>
+      </FeatureHeader>
+
       <DataTable
         columns={columns}
         data={courses || []}
@@ -31,6 +50,3 @@ const InstructorCoursesView = () => {
 };
 
 export default InstructorCoursesView;
-
-
-

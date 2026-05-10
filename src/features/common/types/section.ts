@@ -5,6 +5,7 @@ export interface ISection {
   description?: string;
   order: number;
   isPublished: boolean;
+  isFree: boolean;
   courseId: string;
   createdAt: string;
   updatedAt: string;

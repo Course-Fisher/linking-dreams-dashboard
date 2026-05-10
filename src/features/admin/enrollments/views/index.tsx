@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { DataTable } from "@/components/common/table/data-table";
-import { EnrollmentHeader } from "@/features/common/components/headers/enrollment";
-import { enrollmentColumns } from "@/features/common/components/table/columns/enrollment";
+import { DataTable } from "#/components/common/table/data-table";
+import { FeatureHeader } from "#/components/common/header/feature-header";
+import { enrollmentColumns } from "#/features/common/components/table/columns/enrollment";
 import { getAdminEnrollmentsOptions } from "../api";
 
 const AdminEnrollmentsView = () => {
@@ -17,7 +17,10 @@ const AdminEnrollmentsView = () => {
 
   return (
     <div className="space-y-4">
-      <EnrollmentHeader />
+      <FeatureHeader
+        title="Enrollments"
+        description="Track student course participation across the platform."
+      />
       <DataTable
         columns={enrollmentColumns}
         data={enrollments || []}
@@ -29,6 +32,3 @@ const AdminEnrollmentsView = () => {
 };
 
 export default AdminEnrollmentsView;
-
-
-

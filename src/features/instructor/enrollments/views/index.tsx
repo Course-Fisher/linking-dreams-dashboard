@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { DataTable } from "@/components/common/table/data-table";
-import { FeatureHeader } from "@/components/common/header/feature-header";
-import { enrollmentColumns } from "@/features/common/components/table/columns/enrollment";
+import { DataTable } from "#/components/common/table/data-table";
+import { FeatureHeader } from "#/components/common/header/feature-header";
+import { enrollmentColumns } from "#/features/common/components/table/columns/enrollment";
 import { getInstructorEnrollmentsOptions } from "../api";
 
 const InstructorEnrollmentsView = () => {
@@ -32,5 +32,3 @@ const InstructorEnrollmentsView = () => {
 };
 
 export default InstructorEnrollmentsView;
-
-

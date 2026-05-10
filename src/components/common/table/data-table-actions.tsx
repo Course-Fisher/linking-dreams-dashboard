@@ -1,72 +1,124 @@
-import { useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { Pencil, Trash } from "lucide-react";
-import { EditDialog } from "../dialog/edit-dialog";
-import { DeleteDialog } from "../dialog/delete-dialog";
+import { DeleteDialog } from "#/components/common/dialog/delete-dialog";
+import { EditDialog } from "#/components/common/dialog/edit-dialog";
+import { Button } from "#/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "#/components/ui/dropdown-menu";
+import type { UseMutationResult } from "@tanstack/react-query";
+import { EditIcon, MoreHorizontal, TrashIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 
-interface DataTableActionsProps {
-  entityName: string;
-  onDelete?: () => void;
-  isDeletePending?: boolean;
-  editDialog?: {
-    title: string;
-    description: string;
-    content: ReactNode;
-  };
-  children?: ReactNode;
+interface WithId {
+  id: string | number;
 }
 
-export function DataTableActions({
-  entityName,
-  onDelete,
-  isDeletePending = false,
-  editDialog,
-  children,
-}: DataTableActionsProps) {
+interface FormProps<T> {
+  initialValues: T;
+  onSubmit: (values: Partial<T>) => void;
+  isPending: boolean;
+}
+
+interface DataTableActionsProps<T extends WithId> {
+  item: T;
+  mutationUpdate?: UseMutationResult<
+    unknown,
+    Error,
+    { id: T["id"]; data: any }
+  >;
+  mutationDelete?: UseMutationResult<unknown, Error, T["id"]>;
+  EditForm?: React.ComponentType<FormProps<T>>;
+}
+
+export function DataTableActions<T extends WithId>({
+  item,
+  mutationUpdate,
+  mutationDelete,
+  EditForm: Form,
+}: DataTableActionsProps<T>) {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
+  const canEdit = !!Form && !!mutationUpdate;
+
+  useEffect(() => {
+    if (mutationUpdate?.isSuccess) setIsEditOpen(false);
+  }, [mutationUpdate?.isSuccess]);
+
+  useEffect(() => {
+    if (mutationDelete?.isSuccess) setIsDeleteOpen(false);
+  }, [mutationDelete?.isSuccess]);
+
+  const handleEditOpen = () => {
+    setIsEditOpen(true);
+  };
+
+  const handleDeleteOpen = () => {
+    setIsDeleteOpen(true);
+  };
+
+  const onUpdate = (values: Partial<T>) => {
+    mutationUpdate?.mutate({ id: item.id, data: values });
+  };
+
+  const onDelete = () => {
+    mutationDelete?.mutate(item.id);
+  };
+
+  if (!canEdit && !mutationDelete) return null;
+
   return (
-    <div className="flex gap-2">
-      {editDialog && (
-        <Button variant="outline" size="sm" onClick={() => setIsEditOpen(true)}>
-          <Pencil className="mr-2 h-4 w-4" /> Edit Info
-        </Button>
-      )}
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="h-8 w-8">
+            <MoreHorizontal className="h-4 w-4" />
+            <span className="sr-only">Open actions</span>
+          </Button>
+        </DropdownMenuTrigger>
 
-      {children}
+        <DropdownMenuContent align="end">
+          {canEdit && (
+            <DropdownMenuItem onClick={handleEditOpen}>
+              <EditIcon />
+              Edit
+            </DropdownMenuItem>
+          )}
 
-      {onDelete && (
-        <Button
-          variant="destructive"
-          size="sm"
-          onClick={() => setIsDeleteOpen(true)}
-        >
-          <Trash className="h-4 w-4" />
-        </Button>
-      )}
+          {mutationDelete && (
+            <DropdownMenuItem variant="destructive" onClick={handleDeleteOpen}>
+              <TrashIcon />
+              Delete
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
-      {editDialog && (
+      {canEdit && (
         <EditDialog
-          title={editDialog.title}
-          description={editDialog.description}
+          title="Edit"
+          description=""
           isOpen={isEditOpen}
           onOpenChange={setIsEditOpen}
         >
-          {editDialog.content}
+          <Form
+            initialValues={item}
+            onSubmit={onUpdate}
+            isPending={mutationUpdate!.isPending}
+          />
         </EditDialog>
       )}
 
-      {onDelete && (
+      {mutationDelete && (
         <DeleteDialog
-          title={`Delete ${entityName}`}
-          description={`Are you sure you want to delete this ${entityName.toLowerCase()}? This action cannot be undone.`}
           isOpen={isDeleteOpen}
           onOpenChange={setIsDeleteOpen}
-          isPending={isDeletePending}
+          isPending={mutationDelete.isPending}
           onConfirm={onDelete}
         />
       )}
-    </div>
+    </>
   );
 }

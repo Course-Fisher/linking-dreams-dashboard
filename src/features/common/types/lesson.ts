@@ -13,4 +13,10 @@ export interface ILesson {
   sectionId: string;
   createdAt: string;
   updatedAt: string;
+
+  section: {
+    id: string;
+    title: string;
+    courseId: string;
+  }
 }

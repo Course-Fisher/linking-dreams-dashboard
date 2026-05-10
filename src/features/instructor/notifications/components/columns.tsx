@@ -1,9 +1,12 @@
+import { DataTableActions } from "#/components/common/table/data-table-actions";
+import { notificationColumns } from "#/features/common/components/table/columns/notification";
+import type { INotification } from "#/features/common/types";
 import type { ColumnDef } from "@tanstack/react-table";
-import { DataTableActions } from "@/components/common/table/data-table-actions";
-import { NotificationForm } from "@/features/common/components/form/notification";
-import { notificationColumns } from "@/features/common/components/table/columns/notification";
-import { useUpdateInstructorNotification, useDeleteInstructorNotification } from "../api";
-import type { INotification } from "@/features/common/types";
+import {
+  useUpdateInstructorNotification,
+  useDeleteInstructorNotification,
+} from "../api";
+import { NotificationForm } from "#/features/common/components/form/notification";
 
 const ActionCell = ({ notification }: { notification: INotification }) => {
   const updateNotification = useUpdateInstructorNotification();
@@ -11,23 +14,10 @@ const ActionCell = ({ notification }: { notification: INotification }) => {
 
   return (
     <DataTableActions
-      entityName="Notification"
-      onDelete={() => deleteNotification.mutate(notification.id)}
-      isDeletePending={deleteNotification.isPending}
-      editDialog={{
-        title: "Edit Notification",
-        description: "Update the alert content.",
-        content: (
-          <NotificationForm
-            role="instructor"
-            initialValues={notification}
-            onSubmit={(values) =>
-              updateNotification.mutate({ id: notification.id, data: values })
-            }
-            isPending={updateNotification.isPending}
-          />
-        ),
-      }}
+      item={notification}
+      mutationUpdate={updateNotification}
+      mutationDelete={deleteNotification}
+      EditForm={(props) => <NotificationForm role="instructor" {...props} />}
     />
   );
 };
@@ -39,4 +29,3 @@ export const columns: ColumnDef<INotification>[] = [
     cell: ({ row }) => <ActionCell notification={row.original} />,
   },
 ];
-

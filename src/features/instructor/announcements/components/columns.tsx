@@ -1,9 +1,12 @@
+import { DataTableActions } from "#/components/common/table/data-table-actions";
+import { announcementColumns } from "#/features/common/components/table/columns/announcement";
+import type { IAnnouncement } from "#/features/common/types";
 import type { ColumnDef } from "@tanstack/react-table";
-import { DataTableActions } from "@/components/common/table/data-table-actions";
-import { AnnouncementForm } from "@/features/common/components/form/announcement";
-import { announcementColumns } from "@/features/common/components/table/columns/announcement";
-import { useUpdateInstructorAnnouncement, useDeleteInstructorAnnouncement } from "../api";
-import type { IAnnouncement } from "@/components/common/types";
+import {
+  useDeleteInstructorAnnouncement,
+  useUpdateInstructorAnnouncement,
+} from "../api";
+import { AnnouncementForm } from "#/features/common/components/form/announcement";
 
 const ActionCell = ({ announcement }: { announcement: IAnnouncement }) => {
   const updateAnnouncement = useUpdateInstructorAnnouncement();
@@ -11,22 +14,10 @@ const ActionCell = ({ announcement }: { announcement: IAnnouncement }) => {
 
   return (
     <DataTableActions
-      entityName="Announcement"
-      onDelete={() => deleteAnnouncement.mutate(announcement.id)}
-      isDeletePending={deleteAnnouncement.isPending}
-      editDialog={{
-        title: "Edit Announcement",
-        description: "Update the message title or content.",
-        content: (
-          <AnnouncementForm
-            initialValues={announcement}
-            onSubmit={(values) =>
-              updateAnnouncement.mutate({ id: announcement.id, data: values })
-            }
-            isPending={updateAnnouncement.isPending}
-          />
-        ),
-      }}
+      item={announcement}
+      mutationUpdate={updateAnnouncement}
+      mutationDelete={deleteAnnouncement}
+      EditForm={(props) => <AnnouncementForm {...props} />}
     />
   );
 };
@@ -38,6 +29,3 @@ export const columns: ColumnDef<IAnnouncement>[] = [
     cell: ({ row }) => <ActionCell announcement={row.original} />,
   },
 ];
-
-
-

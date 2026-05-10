@@ -5,7 +5,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "#/components/ui/breadcrumb";
 import { type AnyRouteMatch, Link, useMatches } from "@tanstack/react-router";
 import { Fragment } from "react";
 

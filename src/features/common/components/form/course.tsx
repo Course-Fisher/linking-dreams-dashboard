@@ -9,12 +9,12 @@ import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { Switch } from "#/components/ui/switch";
 import { Textarea } from "#/components/ui/textarea";
-import type { ICourse } from "@/components/common/types";
-import { useForm } from "@tanstack/react-form";
 import {
   courseSchema,
   type ICreateCoursePayload,
-} from "@/features/common/schemas/course";
+} from "#/features/common/schemas/course";
+import type { ICourse } from "#/features/common/types";
+import { useForm } from "@tanstack/react-form";
 
 interface CourseFormProps {
   initialValues?: ICourse;
@@ -31,13 +31,15 @@ export function CourseForm({
 
   const form = useForm({
     defaultValues: {
-      title: initialValues?.title || "",
-      description: initialValues?.description || "",
-      price: initialValues?.price || 0,
-      discountedPrice: initialValues?.discountedPrice || 0,
-      isPublished: initialValues?.isPublished || false,
+      title: initialValues?.title ?? "",
+      description: initialValues?.description ?? "",
+      price: initialValues?.price ?? 0,
+      discountedPrice: initialValues?.discountedPrice ?? 0,
+      isPublished: initialValues?.isPublished ?? false,
+      isFree: initialValues?.isFree ?? false,
     },
     validators: {
+      // @ts-ignore
       onSubmit: courseSchema,
     },
     onSubmit: async ({ value }) => {
@@ -97,62 +99,92 @@ export function CourseForm({
             )}
           />
 
-          <div className="grid grid-cols-2 gap-4">
-            <form.Field
-              name="price"
-              children={(field) => (
-                <Field>
-                  <FieldLabel htmlFor={field.name}>Price ($)</FieldLabel>
-                  <Input
-                    id={field.name}
-                    name={field.name}
-                    type="number"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) =>
-                      field.handleChange(parseFloat(e.target.value) || 0)
-                    }
-                  />
-                </Field>
-              )}
-            />
-
-            <form.Field
-              name="discountedPrice"
-              children={(field) => (
-                <Field>
-                  <FieldLabel htmlFor={field.name}>
-                    Discounted Price ($)
-                  </FieldLabel>
-                  <Input
-                    id={field.name}
-                    name={field.name}
-                    type="number"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) =>
-                      field.handleChange(parseFloat(e.target.value) || 0)
-                    }
-                  />
-                </Field>
-              )}
-            />
-          </div>
-
           <form.Field
-            name="isPublished"
+            name="isFree"
             children={(field) => (
               <Field orientation="horizontal">
                 <Switch
                   id={field.name}
                   name={field.name}
                   checked={field.state.value}
-                  onCheckedChange={field.handleChange}
+                  onCheckedChange={(checked) => {
+                    field.handleChange(checked);
+                    if (checked) {
+                      form.setFieldValue("price", 0);
+                      form.setFieldValue("discountedPrice", 0);
+                    }
+                  }}
                 />
-                <FieldLabel htmlFor={field.name}>Published</FieldLabel>
+                <FieldLabel htmlFor={field.name}>Free Course</FieldLabel>
               </Field>
             )}
           />
+
+          <form.Subscribe
+            selector={(state) => [state.values.isFree]}
+            children={([isFree]) =>
+              !isFree && (
+                <div className="grid grid-cols-2 gap-4">
+                  <form.Field
+                    name="price"
+                    children={(field) => (
+                      <Field>
+                        <FieldLabel htmlFor={field.name}>Price</FieldLabel>
+                        <Input
+                          id={field.name}
+                          name={field.name}
+                          type="number"
+                          value={field.state.value}
+                          onBlur={field.handleBlur}
+                          onChange={(e) =>
+                            field.handleChange(parseFloat(e.target.value) || 0)
+                          }
+                        />
+                      </Field>
+                    )}
+                  />
+
+                  <form.Field
+                    name="discountedPrice"
+                    children={(field) => (
+                      <Field>
+                        <FieldLabel htmlFor={field.name}>
+                          Discounted Price
+                        </FieldLabel>
+                        <Input
+                          id={field.name}
+                          name={field.name}
+                          type="number"
+                          value={field.state.value}
+                          onBlur={field.handleBlur}
+                          onChange={(e) =>
+                            field.handleChange(parseFloat(e.target.value) || 0)
+                          }
+                        />
+                      </Field>
+                    )}
+                  />
+                </div>
+              )
+            }
+          />
+
+          {isEdit && (
+            <form.Field
+              name="isPublished"
+              children={(field) => (
+                <Field orientation="horizontal">
+                  <Switch
+                    id={field.name}
+                    name={field.name}
+                    checked={field.state.value}
+                    onCheckedChange={field.handleChange}
+                  />
+                  <FieldLabel htmlFor={field.name}>Published</FieldLabel>
+                </Field>
+              )}
+            />
+          )}
         </FieldGroup>
       </form>
 
@@ -175,7 +207,7 @@ export function CourseForm({
               disabled={isSubmitting || isPending || !canSubmit}
             >
               {(isSubmitting || isPending) && <Spinner />}
-              {isEdit ? "Update Course" : "Create Course"}
+              {isEdit ? "Save" : "Create"}
             </Button>
           </Field>
         )}
@@ -183,5 +215,3 @@ export function CourseForm({
     </div>
   );
 }
-
-

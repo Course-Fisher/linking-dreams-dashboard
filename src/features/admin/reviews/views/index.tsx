@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { DataTable } from "@/components/common/table/data-table";
-import { ReviewHeader } from "@/features/common/components/headers/review";
+import { DataTable } from "#/components/common/table/data-table";
+import { FeatureHeader } from "#/components/common/header/feature-header";
 import { columns } from "../components/columns";
 import { getAdminReviewsOptions } from "../api";
 
@@ -17,7 +17,10 @@ const AdminReviewsView = () => {
 
   return (
     <div className="space-y-4">
-      <ReviewHeader />
+      <FeatureHeader
+        title="Course Reviews"
+        description="Monitor student feedback and course ratings."
+      />
       <DataTable
         columns={columns}
         data={reviews || []}
@@ -29,6 +32,3 @@ const AdminReviewsView = () => {
 };
 
 export default AdminReviewsView;
-
-
-

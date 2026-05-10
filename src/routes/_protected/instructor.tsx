@@ -1,12 +1,12 @@
 import HeaderBreadCrumb from "#/components/header-breadcrumb";
 import InstructorSidebar from "#/components/instructor-sidebar";
 import { getSession } from "#/lib/auth.functions";
-import { Separator } from "@/components/ui/separator";
+import { Separator } from "#/components/ui/separator";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
-} from "@/components/ui/sidebar";
+} from "#/components/ui/sidebar";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_protected/instructor")({

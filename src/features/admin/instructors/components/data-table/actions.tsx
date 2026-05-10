@@ -1,11 +1,11 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "#/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "#/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
 
 import type { ICourse } from "./columns";

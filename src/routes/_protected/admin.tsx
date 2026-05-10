@@ -1,11 +1,11 @@
 import AdminSidebar from "#/components/admin-sidebar";
 import HeaderBreadCrumb from "#/components/header-breadcrumb";
-import { Separator } from "@/components/ui/separator";
+import { Separator } from "#/components/ui/separator";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
-} from "@/components/ui/sidebar";
+} from "#/components/ui/sidebar";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { getSession } from "../../lib/auth.functions";
 

@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/api-client";
-import type { IWishlist } from "@/components/common/types";
+import type { IWishlist } from "#/features/common/types";
 
 export const adminWishlistsKeys = {
   all: ["admin", "wishlists"] as const,

@@ -12,7 +12,7 @@ import { Textarea } from "#/components/ui/textarea";
 import {
   sectionSchema,
   type ICreateSectionPayload,
-} from "@/features/common/schemas/section";
+} from "#/features/common/schemas/section";
 import { useForm } from "@tanstack/react-form";
 import type { ISection } from "../../types";
 
@@ -35,6 +35,7 @@ export function SectionForm({
       description: initialValues?.description || "",
       order: initialValues?.order || 1,
       isPublished: initialValues?.isPublished || false,
+      isFree: initialValues?.isFree || false,
     },
     validators: {
       onSubmit: sectionSchema,
@@ -116,6 +117,20 @@ export function SectionForm({
           />
 
           <form.Field
+            name="isFree"
+            children={(field) => (
+              <Field orientation="horizontal">
+                <Switch
+                  id={field.name}
+                  name={field.name}
+                  checked={field.state.value}
+                  onCheckedChange={field.handleChange}
+                />
+                <FieldLabel htmlFor={field.name}>Is Free</FieldLabel>
+              </Field>
+            )}
+          />
+          <form.Field
             name="isPublished"
             children={(field) => (
               <Field orientation="horizontal">
@@ -151,7 +166,7 @@ export function SectionForm({
               disabled={isSubmitting || isPending || !canSubmit}
             >
               {(isSubmitting || isPending) && <Spinner />}
-              {isEdit ? "Update Section" : "Create Section"}
+              {isEdit ? "Save" : "Create"}
             </Button>
           </Field>
         )}
@@ -159,5 +174,3 @@ export function SectionForm({
     </div>
   );
 }
-
-

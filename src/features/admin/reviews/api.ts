@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/api-client";
-import type { IUpdateReviewPayload } from "@/features/common/schemas/review";
-import type { IReview } from "@/components/common/types";
+import type { IUpdateReviewPayload } from "#/features/common/schemas/review";
+import type { IReview } from "#/features/common/types";
 
 export const adminReviewsKeys = {
   all: ["admin", "reviews"] as const,
