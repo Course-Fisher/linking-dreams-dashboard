@@ -5,30 +5,30 @@ import type { IAnnouncement } from "#/features/common/types";
 
 export const adminAnnouncementsKeys = {
   all: ["admin", "announcements"] as const,
-  lists: () => [...adminAnnouncementsKeys.all, "list"] as const,
+  lists: (courseId: string) => [...adminAnnouncementsKeys.all, "list", courseId] as const,
   detail: (id: string) => [...adminAnnouncementsKeys.all, "detail", id] as const,
 };
 
-export const getAdminAnnouncementsOptions = () => {
+export const getAdminCourseAnnouncementsOptions = (courseId: string) => {
   return queryOptions({
-    queryKey: adminAnnouncementsKeys.lists(),
+    queryKey: adminAnnouncementsKeys.lists(courseId),
     queryFn: async () => {
-      const { data } = await axiosInstance.get<IAnnouncement[]>("/admin/announcements");
+      const { data } = await axiosInstance.get<IAnnouncement[]>(`/courses/${courseId}/announcements`);
       return data;
     },
   });
 };
 
-export function useCreateAdminAnnouncement() {
+export function useCreateAdminAnnouncement(courseId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (data: ICreateAnnouncementPayload) => {
-      const response = await axiosInstance.post<IAnnouncement>("/admin/announcements", data);
+      const response = await axiosInstance.post<IAnnouncement>(`/courses/${courseId}/announcements`, data);
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminAnnouncementsKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: adminAnnouncementsKeys.lists(courseId) });
     },
   });
 }
@@ -38,25 +38,24 @@ export function useUpdateAdminAnnouncement() {
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: IUpdateAnnouncementPayload }) => {
-      const response = await axiosInstance.patch<IAnnouncement>(`/admin/announcements/${id}`, data);
+      const response = await axiosInstance.patch<IAnnouncement>(`/announcements/${id}`, data);
       return response.data;
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: adminAnnouncementsKeys.lists() });
       queryClient.invalidateQueries({ queryKey: adminAnnouncementsKeys.detail(data.id) });
     },
   });
 }
 
-export function useDeleteAdminAnnouncement() {
+export function useDeleteAdminAnnouncement(courseId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (id: string) => {
-      await axiosInstance.delete(`/admin/announcements/${id}`);
+      await axiosInstance.delete(`/announcements/${id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adminAnnouncementsKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: adminAnnouncementsKeys.lists(courseId) });
     },
   });
 }

@@ -8,11 +8,21 @@ export const adminReviewsKeys = {
   lists: () => [...adminReviewsKeys.all, "list"] as const,
 };
 
+export const getAdminCourseReviewsOptions = (courseId: string) => {
+  return queryOptions({
+    queryKey: [...adminReviewsKeys.lists(), "course", courseId],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<IReview[]>(`/courses/${courseId}/reviews`);
+      return data;
+    },
+  });
+};
+
 export const getAdminReviewsOptions = () => {
   return queryOptions({
     queryKey: adminReviewsKeys.lists(),
     queryFn: async () => {
-      const { data } = await axiosInstance.get<IReview[]>("/admin/reviews");
+      const { data } = await axiosInstance.get<IReview[]>("/courses/-/reviews");
       return data;
     },
   });
@@ -23,7 +33,7 @@ export function useUpdateAdminReview() {
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: IUpdateReviewPayload }) => {
-      const response = await axiosInstance.patch<IReview>(`/admin/reviews/${id}`, data);
+      const response = await axiosInstance.patch<IReview>(`/reviews/${id}`, data);
       return response.data;
     },
     onSuccess: () => {
@@ -37,7 +47,7 @@ export function useDeleteAdminReview() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      await axiosInstance.delete(`/admin/reviews/${id}`);
+      await axiosInstance.delete(`/reviews/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminReviewsKeys.lists() });

@@ -5,6 +5,7 @@ import { CreateDialog } from "#/components/common/dialog/create-dialog";
 import { FeatureHeader } from "#/components/common/header/feature-header";
 import { AnnouncementForm } from "#/features/common/components/form/announcement";
 import { columns } from "../components/columns";
+import { getAdminCoursesOptions } from "../../courses/api";
 import {
   getAdminAnnouncementsOptions,
   useCreateAdminAnnouncement,
@@ -12,12 +13,24 @@ import {
 import { LoadingState } from "#/components/common/loading-state";
 
 const AdminAnnouncementsView = () => {
-  const { data: announcements, isLoading } = useQuery(
+  const { data: announcements, isLoading: isAnnouncementsLoading } = useQuery(
     getAdminAnnouncementsOptions(),
+  );
+
+  const { data: courses, isLoading: isCoursesLoading } = useQuery(
+    getAdminCoursesOptions(),
   );
 
   const createAnnouncement = useCreateAdminAnnouncement();
   const [isOpen, setIsOpen] = useState(false);
+
+  const isLoading = isAnnouncementsLoading || isCoursesLoading;
+
+  const courseOptions =
+    courses?.map((course) => ({
+      label: course.title,
+      value: course.id,
+    })) || [];
 
   if (isLoading) return <LoadingState />;
   return (
@@ -33,6 +46,7 @@ const AdminAnnouncementsView = () => {
           onOpenChange={setIsOpen}
         >
           <AnnouncementForm
+            courses={courseOptions}
             onSubmit={(values) => {
               createAnnouncement.mutate(values, {
                 onSuccess: () => setIsOpen(false),

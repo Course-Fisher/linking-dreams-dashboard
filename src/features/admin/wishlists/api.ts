@@ -11,7 +11,7 @@ export const getAdminWishlistsOptions = () => {
   return queryOptions({
     queryKey: adminWishlistsKeys.lists(),
     queryFn: async () => {
-      const { data } = await axiosInstance.get<IWishlist[]>("/admin/wishlists");
+      const { data } = await axiosInstance.get<IWishlist[]>("/wishlists");
       return data;
     },
   });
