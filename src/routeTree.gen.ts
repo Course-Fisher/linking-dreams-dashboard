@@ -9,24 +9,75 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AboutRouteImport } from './routes/about'
+import { Route as InstructorRouteImport } from './routes/instructor'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as InstructorIndexRouteImport } from './routes/instructor/index'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo/tanstack-query'
 import { Route as DemoTableRouteImport } from './routes/demo/table'
 import { Route as DemoBetterAuthRouteImport } from './routes/demo/better-auth'
+import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as InstructorStudentsRouteRouteImport } from './routes/instructor/students/route'
+import { Route as InstructorCoursesRouteRouteImport } from './routes/instructor/courses/route'
+import { Route as AdminStudentsRouteRouteImport } from './routes/admin/students/route'
+import { Route as AdminInstructorsRouteRouteImport } from './routes/admin/instructors/route'
+import { Route as AdminCoursesRouteRouteImport } from './routes/admin/courses/route'
+import { Route as InstructorStudentsIndexRouteImport } from './routes/instructor/students/index'
+import { Route as InstructorCoursesIndexRouteImport } from './routes/instructor/courses/index'
+import { Route as AdminStudentsIndexRouteImport } from './routes/admin/students/index'
+import { Route as AdminInstructorsIndexRouteImport } from './routes/admin/instructors/index'
+import { Route as AdminCoursesIndexRouteImport } from './routes/admin/courses/index'
+import { Route as InstructorStudentsWishlistsRouteImport } from './routes/instructor/students/wishlists'
+import { Route as InstructorStudentsNotificationsRouteImport } from './routes/instructor/students/notifications'
+import { Route as InstructorCoursesReviewsRouteImport } from './routes/instructor/courses/reviews'
+import { Route as InstructorCoursesEnrollmentsRouteImport } from './routes/instructor/courses/enrollments'
 import { Route as DemoFormSimpleRouteImport } from './routes/demo/form.simple'
 import { Route as DemoFormAddressRouteImport } from './routes/demo/form.address'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as AdminStudentsWishlistsRouteImport } from './routes/admin/students/wishlists'
+import { Route as AdminStudentsNotificationsRouteImport } from './routes/admin/students/notifications'
+import { Route as AdminCoursesReviewsRouteImport } from './routes/admin/courses/reviews'
+import { Route as AdminCoursesEnrollmentsRouteImport } from './routes/admin/courses/enrollments'
+import { Route as InstructorStudentsStudentIdRouteRouteImport } from './routes/instructor/students/$studentId/route'
+import { Route as InstructorCoursesCourseIdRouteRouteImport } from './routes/instructor/courses/$courseId/route'
+import { Route as AdminStudentsStudentIdRouteRouteImport } from './routes/admin/students/$studentId/route'
+import { Route as AdminInstructorsInstructorIdRouteRouteImport } from './routes/admin/instructors/$instructorId/route'
+import { Route as AdminCoursesCourseIdRouteRouteImport } from './routes/admin/courses/$courseId/route'
+import { Route as InstructorStudentsStudentIdIndexRouteImport } from './routes/instructor/students/$studentId/index'
+import { Route as InstructorCoursesCourseIdIndexRouteImport } from './routes/instructor/courses/$courseId/index'
+import { Route as AdminStudentsStudentIdIndexRouteImport } from './routes/admin/students/$studentId/index'
+import { Route as AdminInstructorsInstructorIdIndexRouteImport } from './routes/admin/instructors/$instructorId/index'
+import { Route as AdminCoursesCourseIdIndexRouteImport } from './routes/admin/courses/$courseId/index'
+import { Route as InstructorCoursesCourseIdEditRouteImport } from './routes/instructor/courses/$courseId/edit'
+import { Route as AdminInstructorsInstructorIdEditRouteImport } from './routes/admin/instructors/$instructorId/edit'
+import { Route as AdminCoursesCourseIdEditRouteImport } from './routes/admin/courses/$courseId/edit'
+import { Route as InstructorCoursesCourseIdChapterIdIndexRouteImport } from './routes/instructor/courses/$courseId/$chapterId/index'
 
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
+const InstructorRoute = InstructorRouteImport.update({
+  id: '/instructor',
+  path: '/instructor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const InstructorIndexRoute = InstructorIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InstructorRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const DemoTanstackQueryRoute = DemoTanstackQueryRouteImport.update({
   id: '/demo/tanstack-query',
@@ -43,6 +94,85 @@ const DemoBetterAuthRoute = DemoBetterAuthRouteImport.update({
   path: '/demo/better-auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstructorStudentsRouteRoute = InstructorStudentsRouteRouteImport.update({
+  id: '/students',
+  path: '/students',
+  getParentRoute: () => InstructorRoute,
+} as any)
+const InstructorCoursesRouteRoute = InstructorCoursesRouteRouteImport.update({
+  id: '/courses',
+  path: '/courses',
+  getParentRoute: () => InstructorRoute,
+} as any)
+const AdminStudentsRouteRoute = AdminStudentsRouteRouteImport.update({
+  id: '/students',
+  path: '/students',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInstructorsRouteRoute = AdminInstructorsRouteRouteImport.update({
+  id: '/instructors',
+  path: '/instructors',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCoursesRouteRoute = AdminCoursesRouteRouteImport.update({
+  id: '/courses',
+  path: '/courses',
+  getParentRoute: () => AdminRoute,
+} as any)
+const InstructorStudentsIndexRoute = InstructorStudentsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InstructorStudentsRouteRoute,
+} as any)
+const InstructorCoursesIndexRoute = InstructorCoursesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InstructorCoursesRouteRoute,
+} as any)
+const AdminStudentsIndexRoute = AdminStudentsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminStudentsRouteRoute,
+} as any)
+const AdminInstructorsIndexRoute = AdminInstructorsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminInstructorsRouteRoute,
+} as any)
+const AdminCoursesIndexRoute = AdminCoursesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminCoursesRouteRoute,
+} as any)
+const InstructorStudentsWishlistsRoute =
+  InstructorStudentsWishlistsRouteImport.update({
+    id: '/wishlists',
+    path: '/wishlists',
+    getParentRoute: () => InstructorStudentsRouteRoute,
+  } as any)
+const InstructorStudentsNotificationsRoute =
+  InstructorStudentsNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => InstructorStudentsRouteRoute,
+  } as any)
+const InstructorCoursesReviewsRoute =
+  InstructorCoursesReviewsRouteImport.update({
+    id: '/reviews',
+    path: '/reviews',
+    getParentRoute: () => InstructorCoursesRouteRoute,
+  } as any)
+const InstructorCoursesEnrollmentsRoute =
+  InstructorCoursesEnrollmentsRouteImport.update({
+    id: '/enrollments',
+    path: '/enrollments',
+    getParentRoute: () => InstructorCoursesRouteRoute,
+  } as any)
 const DemoFormSimpleRoute = DemoFormSimpleRouteImport.update({
   id: '/demo/form/simple',
   path: '/demo/form/simple',
@@ -58,74 +188,373 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminStudentsWishlistsRoute = AdminStudentsWishlistsRouteImport.update({
+  id: '/wishlists',
+  path: '/wishlists',
+  getParentRoute: () => AdminStudentsRouteRoute,
+} as any)
+const AdminStudentsNotificationsRoute =
+  AdminStudentsNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AdminStudentsRouteRoute,
+  } as any)
+const AdminCoursesReviewsRoute = AdminCoursesReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => AdminCoursesRouteRoute,
+} as any)
+const AdminCoursesEnrollmentsRoute = AdminCoursesEnrollmentsRouteImport.update({
+  id: '/enrollments',
+  path: '/enrollments',
+  getParentRoute: () => AdminCoursesRouteRoute,
+} as any)
+const InstructorStudentsStudentIdRouteRoute =
+  InstructorStudentsStudentIdRouteRouteImport.update({
+    id: '/$studentId',
+    path: '/$studentId',
+    getParentRoute: () => InstructorStudentsRouteRoute,
+  } as any)
+const InstructorCoursesCourseIdRouteRoute =
+  InstructorCoursesCourseIdRouteRouteImport.update({
+    id: '/$courseId',
+    path: '/$courseId',
+    getParentRoute: () => InstructorCoursesRouteRoute,
+  } as any)
+const AdminStudentsStudentIdRouteRoute =
+  AdminStudentsStudentIdRouteRouteImport.update({
+    id: '/$studentId',
+    path: '/$studentId',
+    getParentRoute: () => AdminStudentsRouteRoute,
+  } as any)
+const AdminInstructorsInstructorIdRouteRoute =
+  AdminInstructorsInstructorIdRouteRouteImport.update({
+    id: '/$instructorId',
+    path: '/$instructorId',
+    getParentRoute: () => AdminInstructorsRouteRoute,
+  } as any)
+const AdminCoursesCourseIdRouteRoute =
+  AdminCoursesCourseIdRouteRouteImport.update({
+    id: '/$courseId',
+    path: '/$courseId',
+    getParentRoute: () => AdminCoursesRouteRoute,
+  } as any)
+const InstructorStudentsStudentIdIndexRoute =
+  InstructorStudentsStudentIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => InstructorStudentsStudentIdRouteRoute,
+  } as any)
+const InstructorCoursesCourseIdIndexRoute =
+  InstructorCoursesCourseIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => InstructorCoursesCourseIdRouteRoute,
+  } as any)
+const AdminStudentsStudentIdIndexRoute =
+  AdminStudentsStudentIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AdminStudentsStudentIdRouteRoute,
+  } as any)
+const AdminInstructorsInstructorIdIndexRoute =
+  AdminInstructorsInstructorIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AdminInstructorsInstructorIdRouteRoute,
+  } as any)
+const AdminCoursesCourseIdIndexRoute =
+  AdminCoursesCourseIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AdminCoursesCourseIdRouteRoute,
+  } as any)
+const InstructorCoursesCourseIdEditRoute =
+  InstructorCoursesCourseIdEditRouteImport.update({
+    id: '/edit',
+    path: '/edit',
+    getParentRoute: () => InstructorCoursesCourseIdRouteRoute,
+  } as any)
+const AdminInstructorsInstructorIdEditRoute =
+  AdminInstructorsInstructorIdEditRouteImport.update({
+    id: '/edit',
+    path: '/edit',
+    getParentRoute: () => AdminInstructorsInstructorIdRouteRoute,
+  } as any)
+const AdminCoursesCourseIdEditRoute =
+  AdminCoursesCourseIdEditRouteImport.update({
+    id: '/edit',
+    path: '/edit',
+    getParentRoute: () => AdminCoursesCourseIdRouteRoute,
+  } as any)
+const InstructorCoursesCourseIdChapterIdIndexRoute =
+  InstructorCoursesCourseIdChapterIdIndexRouteImport.update({
+    id: '/$chapterId/',
+    path: '/$chapterId/',
+    getParentRoute: () => InstructorCoursesCourseIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/instructor': typeof InstructorRouteWithChildren
+  '/admin/courses': typeof AdminCoursesRouteRouteWithChildren
+  '/admin/instructors': typeof AdminInstructorsRouteRouteWithChildren
+  '/admin/students': typeof AdminStudentsRouteRouteWithChildren
+  '/instructor/courses': typeof InstructorCoursesRouteRouteWithChildren
+  '/instructor/students': typeof InstructorStudentsRouteRouteWithChildren
+  '/auth/login': typeof AuthLoginRoute
   '/demo/better-auth': typeof DemoBetterAuthRoute
   '/demo/table': typeof DemoTableRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/admin/': typeof AdminIndexRoute
+  '/instructor/': typeof InstructorIndexRoute
+  '/admin/courses/$courseId': typeof AdminCoursesCourseIdRouteRouteWithChildren
+  '/admin/instructors/$instructorId': typeof AdminInstructorsInstructorIdRouteRouteWithChildren
+  '/admin/students/$studentId': typeof AdminStudentsStudentIdRouteRouteWithChildren
+  '/instructor/courses/$courseId': typeof InstructorCoursesCourseIdRouteRouteWithChildren
+  '/instructor/students/$studentId': typeof InstructorStudentsStudentIdRouteRouteWithChildren
+  '/admin/courses/enrollments': typeof AdminCoursesEnrollmentsRoute
+  '/admin/courses/reviews': typeof AdminCoursesReviewsRoute
+  '/admin/students/notifications': typeof AdminStudentsNotificationsRoute
+  '/admin/students/wishlists': typeof AdminStudentsWishlistsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
+  '/instructor/courses/enrollments': typeof InstructorCoursesEnrollmentsRoute
+  '/instructor/courses/reviews': typeof InstructorCoursesReviewsRoute
+  '/instructor/students/notifications': typeof InstructorStudentsNotificationsRoute
+  '/instructor/students/wishlists': typeof InstructorStudentsWishlistsRoute
+  '/admin/courses/': typeof AdminCoursesIndexRoute
+  '/admin/instructors/': typeof AdminInstructorsIndexRoute
+  '/admin/students/': typeof AdminStudentsIndexRoute
+  '/instructor/courses/': typeof InstructorCoursesIndexRoute
+  '/instructor/students/': typeof InstructorStudentsIndexRoute
+  '/admin/courses/$courseId/edit': typeof AdminCoursesCourseIdEditRoute
+  '/admin/instructors/$instructorId/edit': typeof AdminInstructorsInstructorIdEditRoute
+  '/instructor/courses/$courseId/edit': typeof InstructorCoursesCourseIdEditRoute
+  '/admin/courses/$courseId/': typeof AdminCoursesCourseIdIndexRoute
+  '/admin/instructors/$instructorId/': typeof AdminInstructorsInstructorIdIndexRoute
+  '/admin/students/$studentId/': typeof AdminStudentsStudentIdIndexRoute
+  '/instructor/courses/$courseId/': typeof InstructorCoursesCourseIdIndexRoute
+  '/instructor/students/$studentId/': typeof InstructorStudentsStudentIdIndexRoute
+  '/instructor/courses/$courseId/$chapterId/': typeof InstructorCoursesCourseIdChapterIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
+  '/auth/login': typeof AuthLoginRoute
   '/demo/better-auth': typeof DemoBetterAuthRoute
   '/demo/table': typeof DemoTableRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/admin': typeof AdminIndexRoute
+  '/instructor': typeof InstructorIndexRoute
+  '/admin/courses/enrollments': typeof AdminCoursesEnrollmentsRoute
+  '/admin/courses/reviews': typeof AdminCoursesReviewsRoute
+  '/admin/students/notifications': typeof AdminStudentsNotificationsRoute
+  '/admin/students/wishlists': typeof AdminStudentsWishlistsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
+  '/instructor/courses/enrollments': typeof InstructorCoursesEnrollmentsRoute
+  '/instructor/courses/reviews': typeof InstructorCoursesReviewsRoute
+  '/instructor/students/notifications': typeof InstructorStudentsNotificationsRoute
+  '/instructor/students/wishlists': typeof InstructorStudentsWishlistsRoute
+  '/admin/courses': typeof AdminCoursesIndexRoute
+  '/admin/instructors': typeof AdminInstructorsIndexRoute
+  '/admin/students': typeof AdminStudentsIndexRoute
+  '/instructor/courses': typeof InstructorCoursesIndexRoute
+  '/instructor/students': typeof InstructorStudentsIndexRoute
+  '/admin/courses/$courseId/edit': typeof AdminCoursesCourseIdEditRoute
+  '/admin/instructors/$instructorId/edit': typeof AdminInstructorsInstructorIdEditRoute
+  '/instructor/courses/$courseId/edit': typeof InstructorCoursesCourseIdEditRoute
+  '/admin/courses/$courseId': typeof AdminCoursesCourseIdIndexRoute
+  '/admin/instructors/$instructorId': typeof AdminInstructorsInstructorIdIndexRoute
+  '/admin/students/$studentId': typeof AdminStudentsStudentIdIndexRoute
+  '/instructor/courses/$courseId': typeof InstructorCoursesCourseIdIndexRoute
+  '/instructor/students/$studentId': typeof InstructorStudentsStudentIdIndexRoute
+  '/instructor/courses/$courseId/$chapterId': typeof InstructorCoursesCourseIdChapterIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/instructor': typeof InstructorRouteWithChildren
+  '/admin/courses': typeof AdminCoursesRouteRouteWithChildren
+  '/admin/instructors': typeof AdminInstructorsRouteRouteWithChildren
+  '/admin/students': typeof AdminStudentsRouteRouteWithChildren
+  '/instructor/courses': typeof InstructorCoursesRouteRouteWithChildren
+  '/instructor/students': typeof InstructorStudentsRouteRouteWithChildren
+  '/auth/login': typeof AuthLoginRoute
   '/demo/better-auth': typeof DemoBetterAuthRoute
   '/demo/table': typeof DemoTableRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/admin/': typeof AdminIndexRoute
+  '/instructor/': typeof InstructorIndexRoute
+  '/admin/courses/$courseId': typeof AdminCoursesCourseIdRouteRouteWithChildren
+  '/admin/instructors/$instructorId': typeof AdminInstructorsInstructorIdRouteRouteWithChildren
+  '/admin/students/$studentId': typeof AdminStudentsStudentIdRouteRouteWithChildren
+  '/instructor/courses/$courseId': typeof InstructorCoursesCourseIdRouteRouteWithChildren
+  '/instructor/students/$studentId': typeof InstructorStudentsStudentIdRouteRouteWithChildren
+  '/admin/courses/enrollments': typeof AdminCoursesEnrollmentsRoute
+  '/admin/courses/reviews': typeof AdminCoursesReviewsRoute
+  '/admin/students/notifications': typeof AdminStudentsNotificationsRoute
+  '/admin/students/wishlists': typeof AdminStudentsWishlistsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/demo/form/address': typeof DemoFormAddressRoute
   '/demo/form/simple': typeof DemoFormSimpleRoute
+  '/instructor/courses/enrollments': typeof InstructorCoursesEnrollmentsRoute
+  '/instructor/courses/reviews': typeof InstructorCoursesReviewsRoute
+  '/instructor/students/notifications': typeof InstructorStudentsNotificationsRoute
+  '/instructor/students/wishlists': typeof InstructorStudentsWishlistsRoute
+  '/admin/courses/': typeof AdminCoursesIndexRoute
+  '/admin/instructors/': typeof AdminInstructorsIndexRoute
+  '/admin/students/': typeof AdminStudentsIndexRoute
+  '/instructor/courses/': typeof InstructorCoursesIndexRoute
+  '/instructor/students/': typeof InstructorStudentsIndexRoute
+  '/admin/courses/$courseId/edit': typeof AdminCoursesCourseIdEditRoute
+  '/admin/instructors/$instructorId/edit': typeof AdminInstructorsInstructorIdEditRoute
+  '/instructor/courses/$courseId/edit': typeof InstructorCoursesCourseIdEditRoute
+  '/admin/courses/$courseId/': typeof AdminCoursesCourseIdIndexRoute
+  '/admin/instructors/$instructorId/': typeof AdminInstructorsInstructorIdIndexRoute
+  '/admin/students/$studentId/': typeof AdminStudentsStudentIdIndexRoute
+  '/instructor/courses/$courseId/': typeof InstructorCoursesCourseIdIndexRoute
+  '/instructor/students/$studentId/': typeof InstructorStudentsStudentIdIndexRoute
+  '/instructor/courses/$courseId/$chapterId/': typeof InstructorCoursesCourseIdChapterIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/about'
+    | '/admin'
+    | '/instructor'
+    | '/admin/courses'
+    | '/admin/instructors'
+    | '/admin/students'
+    | '/instructor/courses'
+    | '/instructor/students'
+    | '/auth/login'
     | '/demo/better-auth'
     | '/demo/table'
     | '/demo/tanstack-query'
+    | '/admin/'
+    | '/instructor/'
+    | '/admin/courses/$courseId'
+    | '/admin/instructors/$instructorId'
+    | '/admin/students/$studentId'
+    | '/instructor/courses/$courseId'
+    | '/instructor/students/$studentId'
+    | '/admin/courses/enrollments'
+    | '/admin/courses/reviews'
+    | '/admin/students/notifications'
+    | '/admin/students/wishlists'
     | '/api/auth/$'
     | '/demo/form/address'
     | '/demo/form/simple'
+    | '/instructor/courses/enrollments'
+    | '/instructor/courses/reviews'
+    | '/instructor/students/notifications'
+    | '/instructor/students/wishlists'
+    | '/admin/courses/'
+    | '/admin/instructors/'
+    | '/admin/students/'
+    | '/instructor/courses/'
+    | '/instructor/students/'
+    | '/admin/courses/$courseId/edit'
+    | '/admin/instructors/$instructorId/edit'
+    | '/instructor/courses/$courseId/edit'
+    | '/admin/courses/$courseId/'
+    | '/admin/instructors/$instructorId/'
+    | '/admin/students/$studentId/'
+    | '/instructor/courses/$courseId/'
+    | '/instructor/students/$studentId/'
+    | '/instructor/courses/$courseId/$chapterId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/about'
+    | '/auth/login'
     | '/demo/better-auth'
     | '/demo/table'
     | '/demo/tanstack-query'
+    | '/admin'
+    | '/instructor'
+    | '/admin/courses/enrollments'
+    | '/admin/courses/reviews'
+    | '/admin/students/notifications'
+    | '/admin/students/wishlists'
     | '/api/auth/$'
     | '/demo/form/address'
     | '/demo/form/simple'
+    | '/instructor/courses/enrollments'
+    | '/instructor/courses/reviews'
+    | '/instructor/students/notifications'
+    | '/instructor/students/wishlists'
+    | '/admin/courses'
+    | '/admin/instructors'
+    | '/admin/students'
+    | '/instructor/courses'
+    | '/instructor/students'
+    | '/admin/courses/$courseId/edit'
+    | '/admin/instructors/$instructorId/edit'
+    | '/instructor/courses/$courseId/edit'
+    | '/admin/courses/$courseId'
+    | '/admin/instructors/$instructorId'
+    | '/admin/students/$studentId'
+    | '/instructor/courses/$courseId'
+    | '/instructor/students/$studentId'
+    | '/instructor/courses/$courseId/$chapterId'
   id:
     | '__root__'
     | '/'
-    | '/about'
+    | '/admin'
+    | '/instructor'
+    | '/admin/courses'
+    | '/admin/instructors'
+    | '/admin/students'
+    | '/instructor/courses'
+    | '/instructor/students'
+    | '/auth/login'
     | '/demo/better-auth'
     | '/demo/table'
     | '/demo/tanstack-query'
+    | '/admin/'
+    | '/instructor/'
+    | '/admin/courses/$courseId'
+    | '/admin/instructors/$instructorId'
+    | '/admin/students/$studentId'
+    | '/instructor/courses/$courseId'
+    | '/instructor/students/$studentId'
+    | '/admin/courses/enrollments'
+    | '/admin/courses/reviews'
+    | '/admin/students/notifications'
+    | '/admin/students/wishlists'
     | '/api/auth/$'
     | '/demo/form/address'
     | '/demo/form/simple'
+    | '/instructor/courses/enrollments'
+    | '/instructor/courses/reviews'
+    | '/instructor/students/notifications'
+    | '/instructor/students/wishlists'
+    | '/admin/courses/'
+    | '/admin/instructors/'
+    | '/admin/students/'
+    | '/instructor/courses/'
+    | '/instructor/students/'
+    | '/admin/courses/$courseId/edit'
+    | '/admin/instructors/$instructorId/edit'
+    | '/instructor/courses/$courseId/edit'
+    | '/admin/courses/$courseId/'
+    | '/admin/instructors/$instructorId/'
+    | '/admin/students/$studentId/'
+    | '/instructor/courses/$courseId/'
+    | '/instructor/students/$studentId/'
+    | '/instructor/courses/$courseId/$chapterId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  InstructorRoute: typeof InstructorRouteWithChildren
+  AuthLoginRoute: typeof AuthLoginRoute
   DemoBetterAuthRoute: typeof DemoBetterAuthRoute
   DemoTableRoute: typeof DemoTableRoute
   DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
@@ -136,11 +565,18 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+    '/instructor': {
+      id: '/instructor'
+      path: '/instructor'
+      fullPath: '/instructor'
+      preLoaderRoute: typeof InstructorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -149,6 +585,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/instructor/': {
+      id: '/instructor/'
+      path: '/'
+      fullPath: '/instructor/'
+      preLoaderRoute: typeof InstructorIndexRouteImport
+      parentRoute: typeof InstructorRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/demo/tanstack-query': {
       id: '/demo/tanstack-query'
@@ -171,6 +621,111 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoBetterAuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/instructor/students': {
+      id: '/instructor/students'
+      path: '/students'
+      fullPath: '/instructor/students'
+      preLoaderRoute: typeof InstructorStudentsRouteRouteImport
+      parentRoute: typeof InstructorRoute
+    }
+    '/instructor/courses': {
+      id: '/instructor/courses'
+      path: '/courses'
+      fullPath: '/instructor/courses'
+      preLoaderRoute: typeof InstructorCoursesRouteRouteImport
+      parentRoute: typeof InstructorRoute
+    }
+    '/admin/students': {
+      id: '/admin/students'
+      path: '/students'
+      fullPath: '/admin/students'
+      preLoaderRoute: typeof AdminStudentsRouteRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/instructors': {
+      id: '/admin/instructors'
+      path: '/instructors'
+      fullPath: '/admin/instructors'
+      preLoaderRoute: typeof AdminInstructorsRouteRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/courses': {
+      id: '/admin/courses'
+      path: '/courses'
+      fullPath: '/admin/courses'
+      preLoaderRoute: typeof AdminCoursesRouteRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/instructor/students/': {
+      id: '/instructor/students/'
+      path: '/'
+      fullPath: '/instructor/students/'
+      preLoaderRoute: typeof InstructorStudentsIndexRouteImport
+      parentRoute: typeof InstructorStudentsRouteRoute
+    }
+    '/instructor/courses/': {
+      id: '/instructor/courses/'
+      path: '/'
+      fullPath: '/instructor/courses/'
+      preLoaderRoute: typeof InstructorCoursesIndexRouteImport
+      parentRoute: typeof InstructorCoursesRouteRoute
+    }
+    '/admin/students/': {
+      id: '/admin/students/'
+      path: '/'
+      fullPath: '/admin/students/'
+      preLoaderRoute: typeof AdminStudentsIndexRouteImport
+      parentRoute: typeof AdminStudentsRouteRoute
+    }
+    '/admin/instructors/': {
+      id: '/admin/instructors/'
+      path: '/'
+      fullPath: '/admin/instructors/'
+      preLoaderRoute: typeof AdminInstructorsIndexRouteImport
+      parentRoute: typeof AdminInstructorsRouteRoute
+    }
+    '/admin/courses/': {
+      id: '/admin/courses/'
+      path: '/'
+      fullPath: '/admin/courses/'
+      preLoaderRoute: typeof AdminCoursesIndexRouteImport
+      parentRoute: typeof AdminCoursesRouteRoute
+    }
+    '/instructor/students/wishlists': {
+      id: '/instructor/students/wishlists'
+      path: '/wishlists'
+      fullPath: '/instructor/students/wishlists'
+      preLoaderRoute: typeof InstructorStudentsWishlistsRouteImport
+      parentRoute: typeof InstructorStudentsRouteRoute
+    }
+    '/instructor/students/notifications': {
+      id: '/instructor/students/notifications'
+      path: '/notifications'
+      fullPath: '/instructor/students/notifications'
+      preLoaderRoute: typeof InstructorStudentsNotificationsRouteImport
+      parentRoute: typeof InstructorStudentsRouteRoute
+    }
+    '/instructor/courses/reviews': {
+      id: '/instructor/courses/reviews'
+      path: '/reviews'
+      fullPath: '/instructor/courses/reviews'
+      preLoaderRoute: typeof InstructorCoursesReviewsRouteImport
+      parentRoute: typeof InstructorCoursesRouteRoute
+    }
+    '/instructor/courses/enrollments': {
+      id: '/instructor/courses/enrollments'
+      path: '/enrollments'
+      fullPath: '/instructor/courses/enrollments'
+      preLoaderRoute: typeof InstructorCoursesEnrollmentsRouteImport
+      parentRoute: typeof InstructorCoursesRouteRoute
+    }
     '/demo/form/simple': {
       id: '/demo/form/simple'
       path: '/demo/form/simple'
@@ -192,12 +747,347 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/students/wishlists': {
+      id: '/admin/students/wishlists'
+      path: '/wishlists'
+      fullPath: '/admin/students/wishlists'
+      preLoaderRoute: typeof AdminStudentsWishlistsRouteImport
+      parentRoute: typeof AdminStudentsRouteRoute
+    }
+    '/admin/students/notifications': {
+      id: '/admin/students/notifications'
+      path: '/notifications'
+      fullPath: '/admin/students/notifications'
+      preLoaderRoute: typeof AdminStudentsNotificationsRouteImport
+      parentRoute: typeof AdminStudentsRouteRoute
+    }
+    '/admin/courses/reviews': {
+      id: '/admin/courses/reviews'
+      path: '/reviews'
+      fullPath: '/admin/courses/reviews'
+      preLoaderRoute: typeof AdminCoursesReviewsRouteImport
+      parentRoute: typeof AdminCoursesRouteRoute
+    }
+    '/admin/courses/enrollments': {
+      id: '/admin/courses/enrollments'
+      path: '/enrollments'
+      fullPath: '/admin/courses/enrollments'
+      preLoaderRoute: typeof AdminCoursesEnrollmentsRouteImport
+      parentRoute: typeof AdminCoursesRouteRoute
+    }
+    '/instructor/students/$studentId': {
+      id: '/instructor/students/$studentId'
+      path: '/$studentId'
+      fullPath: '/instructor/students/$studentId'
+      preLoaderRoute: typeof InstructorStudentsStudentIdRouteRouteImport
+      parentRoute: typeof InstructorStudentsRouteRoute
+    }
+    '/instructor/courses/$courseId': {
+      id: '/instructor/courses/$courseId'
+      path: '/$courseId'
+      fullPath: '/instructor/courses/$courseId'
+      preLoaderRoute: typeof InstructorCoursesCourseIdRouteRouteImport
+      parentRoute: typeof InstructorCoursesRouteRoute
+    }
+    '/admin/students/$studentId': {
+      id: '/admin/students/$studentId'
+      path: '/$studentId'
+      fullPath: '/admin/students/$studentId'
+      preLoaderRoute: typeof AdminStudentsStudentIdRouteRouteImport
+      parentRoute: typeof AdminStudentsRouteRoute
+    }
+    '/admin/instructors/$instructorId': {
+      id: '/admin/instructors/$instructorId'
+      path: '/$instructorId'
+      fullPath: '/admin/instructors/$instructorId'
+      preLoaderRoute: typeof AdminInstructorsInstructorIdRouteRouteImport
+      parentRoute: typeof AdminInstructorsRouteRoute
+    }
+    '/admin/courses/$courseId': {
+      id: '/admin/courses/$courseId'
+      path: '/$courseId'
+      fullPath: '/admin/courses/$courseId'
+      preLoaderRoute: typeof AdminCoursesCourseIdRouteRouteImport
+      parentRoute: typeof AdminCoursesRouteRoute
+    }
+    '/instructor/students/$studentId/': {
+      id: '/instructor/students/$studentId/'
+      path: '/'
+      fullPath: '/instructor/students/$studentId/'
+      preLoaderRoute: typeof InstructorStudentsStudentIdIndexRouteImport
+      parentRoute: typeof InstructorStudentsStudentIdRouteRoute
+    }
+    '/instructor/courses/$courseId/': {
+      id: '/instructor/courses/$courseId/'
+      path: '/'
+      fullPath: '/instructor/courses/$courseId/'
+      preLoaderRoute: typeof InstructorCoursesCourseIdIndexRouteImport
+      parentRoute: typeof InstructorCoursesCourseIdRouteRoute
+    }
+    '/admin/students/$studentId/': {
+      id: '/admin/students/$studentId/'
+      path: '/'
+      fullPath: '/admin/students/$studentId/'
+      preLoaderRoute: typeof AdminStudentsStudentIdIndexRouteImport
+      parentRoute: typeof AdminStudentsStudentIdRouteRoute
+    }
+    '/admin/instructors/$instructorId/': {
+      id: '/admin/instructors/$instructorId/'
+      path: '/'
+      fullPath: '/admin/instructors/$instructorId/'
+      preLoaderRoute: typeof AdminInstructorsInstructorIdIndexRouteImport
+      parentRoute: typeof AdminInstructorsInstructorIdRouteRoute
+    }
+    '/admin/courses/$courseId/': {
+      id: '/admin/courses/$courseId/'
+      path: '/'
+      fullPath: '/admin/courses/$courseId/'
+      preLoaderRoute: typeof AdminCoursesCourseIdIndexRouteImport
+      parentRoute: typeof AdminCoursesCourseIdRouteRoute
+    }
+    '/instructor/courses/$courseId/edit': {
+      id: '/instructor/courses/$courseId/edit'
+      path: '/edit'
+      fullPath: '/instructor/courses/$courseId/edit'
+      preLoaderRoute: typeof InstructorCoursesCourseIdEditRouteImport
+      parentRoute: typeof InstructorCoursesCourseIdRouteRoute
+    }
+    '/admin/instructors/$instructorId/edit': {
+      id: '/admin/instructors/$instructorId/edit'
+      path: '/edit'
+      fullPath: '/admin/instructors/$instructorId/edit'
+      preLoaderRoute: typeof AdminInstructorsInstructorIdEditRouteImport
+      parentRoute: typeof AdminInstructorsInstructorIdRouteRoute
+    }
+    '/admin/courses/$courseId/edit': {
+      id: '/admin/courses/$courseId/edit'
+      path: '/edit'
+      fullPath: '/admin/courses/$courseId/edit'
+      preLoaderRoute: typeof AdminCoursesCourseIdEditRouteImport
+      parentRoute: typeof AdminCoursesCourseIdRouteRoute
+    }
+    '/instructor/courses/$courseId/$chapterId/': {
+      id: '/instructor/courses/$courseId/$chapterId/'
+      path: '/$chapterId'
+      fullPath: '/instructor/courses/$courseId/$chapterId/'
+      preLoaderRoute: typeof InstructorCoursesCourseIdChapterIdIndexRouteImport
+      parentRoute: typeof InstructorCoursesCourseIdRouteRoute
+    }
   }
 }
 
+interface AdminCoursesCourseIdRouteRouteChildren {
+  AdminCoursesCourseIdEditRoute: typeof AdminCoursesCourseIdEditRoute
+  AdminCoursesCourseIdIndexRoute: typeof AdminCoursesCourseIdIndexRoute
+}
+
+const AdminCoursesCourseIdRouteRouteChildren: AdminCoursesCourseIdRouteRouteChildren =
+  {
+    AdminCoursesCourseIdEditRoute: AdminCoursesCourseIdEditRoute,
+    AdminCoursesCourseIdIndexRoute: AdminCoursesCourseIdIndexRoute,
+  }
+
+const AdminCoursesCourseIdRouteRouteWithChildren =
+  AdminCoursesCourseIdRouteRoute._addFileChildren(
+    AdminCoursesCourseIdRouteRouteChildren,
+  )
+
+interface AdminCoursesRouteRouteChildren {
+  AdminCoursesCourseIdRouteRoute: typeof AdminCoursesCourseIdRouteRouteWithChildren
+  AdminCoursesEnrollmentsRoute: typeof AdminCoursesEnrollmentsRoute
+  AdminCoursesReviewsRoute: typeof AdminCoursesReviewsRoute
+  AdminCoursesIndexRoute: typeof AdminCoursesIndexRoute
+}
+
+const AdminCoursesRouteRouteChildren: AdminCoursesRouteRouteChildren = {
+  AdminCoursesCourseIdRouteRoute: AdminCoursesCourseIdRouteRouteWithChildren,
+  AdminCoursesEnrollmentsRoute: AdminCoursesEnrollmentsRoute,
+  AdminCoursesReviewsRoute: AdminCoursesReviewsRoute,
+  AdminCoursesIndexRoute: AdminCoursesIndexRoute,
+}
+
+const AdminCoursesRouteRouteWithChildren =
+  AdminCoursesRouteRoute._addFileChildren(AdminCoursesRouteRouteChildren)
+
+interface AdminInstructorsInstructorIdRouteRouteChildren {
+  AdminInstructorsInstructorIdEditRoute: typeof AdminInstructorsInstructorIdEditRoute
+  AdminInstructorsInstructorIdIndexRoute: typeof AdminInstructorsInstructorIdIndexRoute
+}
+
+const AdminInstructorsInstructorIdRouteRouteChildren: AdminInstructorsInstructorIdRouteRouteChildren =
+  {
+    AdminInstructorsInstructorIdEditRoute:
+      AdminInstructorsInstructorIdEditRoute,
+    AdminInstructorsInstructorIdIndexRoute:
+      AdminInstructorsInstructorIdIndexRoute,
+  }
+
+const AdminInstructorsInstructorIdRouteRouteWithChildren =
+  AdminInstructorsInstructorIdRouteRoute._addFileChildren(
+    AdminInstructorsInstructorIdRouteRouteChildren,
+  )
+
+interface AdminInstructorsRouteRouteChildren {
+  AdminInstructorsInstructorIdRouteRoute: typeof AdminInstructorsInstructorIdRouteRouteWithChildren
+  AdminInstructorsIndexRoute: typeof AdminInstructorsIndexRoute
+}
+
+const AdminInstructorsRouteRouteChildren: AdminInstructorsRouteRouteChildren = {
+  AdminInstructorsInstructorIdRouteRoute:
+    AdminInstructorsInstructorIdRouteRouteWithChildren,
+  AdminInstructorsIndexRoute: AdminInstructorsIndexRoute,
+}
+
+const AdminInstructorsRouteRouteWithChildren =
+  AdminInstructorsRouteRoute._addFileChildren(
+    AdminInstructorsRouteRouteChildren,
+  )
+
+interface AdminStudentsStudentIdRouteRouteChildren {
+  AdminStudentsStudentIdIndexRoute: typeof AdminStudentsStudentIdIndexRoute
+}
+
+const AdminStudentsStudentIdRouteRouteChildren: AdminStudentsStudentIdRouteRouteChildren =
+  {
+    AdminStudentsStudentIdIndexRoute: AdminStudentsStudentIdIndexRoute,
+  }
+
+const AdminStudentsStudentIdRouteRouteWithChildren =
+  AdminStudentsStudentIdRouteRoute._addFileChildren(
+    AdminStudentsStudentIdRouteRouteChildren,
+  )
+
+interface AdminStudentsRouteRouteChildren {
+  AdminStudentsStudentIdRouteRoute: typeof AdminStudentsStudentIdRouteRouteWithChildren
+  AdminStudentsNotificationsRoute: typeof AdminStudentsNotificationsRoute
+  AdminStudentsWishlistsRoute: typeof AdminStudentsWishlistsRoute
+  AdminStudentsIndexRoute: typeof AdminStudentsIndexRoute
+}
+
+const AdminStudentsRouteRouteChildren: AdminStudentsRouteRouteChildren = {
+  AdminStudentsStudentIdRouteRoute:
+    AdminStudentsStudentIdRouteRouteWithChildren,
+  AdminStudentsNotificationsRoute: AdminStudentsNotificationsRoute,
+  AdminStudentsWishlistsRoute: AdminStudentsWishlistsRoute,
+  AdminStudentsIndexRoute: AdminStudentsIndexRoute,
+}
+
+const AdminStudentsRouteRouteWithChildren =
+  AdminStudentsRouteRoute._addFileChildren(AdminStudentsRouteRouteChildren)
+
+interface AdminRouteChildren {
+  AdminCoursesRouteRoute: typeof AdminCoursesRouteRouteWithChildren
+  AdminInstructorsRouteRoute: typeof AdminInstructorsRouteRouteWithChildren
+  AdminStudentsRouteRoute: typeof AdminStudentsRouteRouteWithChildren
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminCoursesRouteRoute: AdminCoursesRouteRouteWithChildren,
+  AdminInstructorsRouteRoute: AdminInstructorsRouteRouteWithChildren,
+  AdminStudentsRouteRoute: AdminStudentsRouteRouteWithChildren,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface InstructorCoursesCourseIdRouteRouteChildren {
+  InstructorCoursesCourseIdEditRoute: typeof InstructorCoursesCourseIdEditRoute
+  InstructorCoursesCourseIdIndexRoute: typeof InstructorCoursesCourseIdIndexRoute
+  InstructorCoursesCourseIdChapterIdIndexRoute: typeof InstructorCoursesCourseIdChapterIdIndexRoute
+}
+
+const InstructorCoursesCourseIdRouteRouteChildren: InstructorCoursesCourseIdRouteRouteChildren =
+  {
+    InstructorCoursesCourseIdEditRoute: InstructorCoursesCourseIdEditRoute,
+    InstructorCoursesCourseIdIndexRoute: InstructorCoursesCourseIdIndexRoute,
+    InstructorCoursesCourseIdChapterIdIndexRoute:
+      InstructorCoursesCourseIdChapterIdIndexRoute,
+  }
+
+const InstructorCoursesCourseIdRouteRouteWithChildren =
+  InstructorCoursesCourseIdRouteRoute._addFileChildren(
+    InstructorCoursesCourseIdRouteRouteChildren,
+  )
+
+interface InstructorCoursesRouteRouteChildren {
+  InstructorCoursesCourseIdRouteRoute: typeof InstructorCoursesCourseIdRouteRouteWithChildren
+  InstructorCoursesEnrollmentsRoute: typeof InstructorCoursesEnrollmentsRoute
+  InstructorCoursesReviewsRoute: typeof InstructorCoursesReviewsRoute
+  InstructorCoursesIndexRoute: typeof InstructorCoursesIndexRoute
+}
+
+const InstructorCoursesRouteRouteChildren: InstructorCoursesRouteRouteChildren =
+  {
+    InstructorCoursesCourseIdRouteRoute:
+      InstructorCoursesCourseIdRouteRouteWithChildren,
+    InstructorCoursesEnrollmentsRoute: InstructorCoursesEnrollmentsRoute,
+    InstructorCoursesReviewsRoute: InstructorCoursesReviewsRoute,
+    InstructorCoursesIndexRoute: InstructorCoursesIndexRoute,
+  }
+
+const InstructorCoursesRouteRouteWithChildren =
+  InstructorCoursesRouteRoute._addFileChildren(
+    InstructorCoursesRouteRouteChildren,
+  )
+
+interface InstructorStudentsStudentIdRouteRouteChildren {
+  InstructorStudentsStudentIdIndexRoute: typeof InstructorStudentsStudentIdIndexRoute
+}
+
+const InstructorStudentsStudentIdRouteRouteChildren: InstructorStudentsStudentIdRouteRouteChildren =
+  {
+    InstructorStudentsStudentIdIndexRoute:
+      InstructorStudentsStudentIdIndexRoute,
+  }
+
+const InstructorStudentsStudentIdRouteRouteWithChildren =
+  InstructorStudentsStudentIdRouteRoute._addFileChildren(
+    InstructorStudentsStudentIdRouteRouteChildren,
+  )
+
+interface InstructorStudentsRouteRouteChildren {
+  InstructorStudentsStudentIdRouteRoute: typeof InstructorStudentsStudentIdRouteRouteWithChildren
+  InstructorStudentsNotificationsRoute: typeof InstructorStudentsNotificationsRoute
+  InstructorStudentsWishlistsRoute: typeof InstructorStudentsWishlistsRoute
+  InstructorStudentsIndexRoute: typeof InstructorStudentsIndexRoute
+}
+
+const InstructorStudentsRouteRouteChildren: InstructorStudentsRouteRouteChildren =
+  {
+    InstructorStudentsStudentIdRouteRoute:
+      InstructorStudentsStudentIdRouteRouteWithChildren,
+    InstructorStudentsNotificationsRoute: InstructorStudentsNotificationsRoute,
+    InstructorStudentsWishlistsRoute: InstructorStudentsWishlistsRoute,
+    InstructorStudentsIndexRoute: InstructorStudentsIndexRoute,
+  }
+
+const InstructorStudentsRouteRouteWithChildren =
+  InstructorStudentsRouteRoute._addFileChildren(
+    InstructorStudentsRouteRouteChildren,
+  )
+
+interface InstructorRouteChildren {
+  InstructorCoursesRouteRoute: typeof InstructorCoursesRouteRouteWithChildren
+  InstructorStudentsRouteRoute: typeof InstructorStudentsRouteRouteWithChildren
+  InstructorIndexRoute: typeof InstructorIndexRoute
+}
+
+const InstructorRouteChildren: InstructorRouteChildren = {
+  InstructorCoursesRouteRoute: InstructorCoursesRouteRouteWithChildren,
+  InstructorStudentsRouteRoute: InstructorStudentsRouteRouteWithChildren,
+  InstructorIndexRoute: InstructorIndexRoute,
+}
+
+const InstructorRouteWithChildren = InstructorRoute._addFileChildren(
+  InstructorRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
+  AdminRoute: AdminRouteWithChildren,
+  InstructorRoute: InstructorRouteWithChildren,
+  AuthLoginRoute: AuthLoginRoute,
   DemoBetterAuthRoute: DemoBetterAuthRoute,
   DemoTableRoute: DemoTableRoute,
   DemoTanstackQueryRoute: DemoTanstackQueryRoute,
