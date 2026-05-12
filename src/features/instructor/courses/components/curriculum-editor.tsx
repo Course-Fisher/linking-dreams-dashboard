@@ -1,10 +1,10 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "#/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+} from "#/components/ui/collapsible";
 import { useQuery } from "@tanstack/react-query";
 import {
   FileTextIcon,
@@ -24,11 +24,11 @@ import {
   useUpdateInstructorSection,
   useDeleteInstructorSection,
 } from "../api";
-import { LessonForm } from "@/features/common/components/form/lesson";
-import { SectionForm } from "@/features/common/components/form/section";
-import { EditDialog } from "@/components/common/dialog/edit-dialog";
-import { DeleteDialog } from "@/components/common/dialog/delete-dialog";
-import type { ILesson, ISection } from "@/features/common/types";
+import { LessonForm } from "#/features/common/components/form/lesson";
+import { SectionForm } from "#/features/common/components/form/section";
+import { EditDialog } from "#/components/common/dialog/edit-dialog";
+import { DeleteDialog } from "#/components/common/dialog/delete-dialog";
+import type { ILesson, ISection } from "#/features/common/types";
 
 export function CurriculumEditor({ courseId }: { courseId: string }) {
   const [activeSection, setActiveSection] = useState<{
@@ -284,4 +284,3 @@ function SectionItem({
     </Card>
   );
 }
-

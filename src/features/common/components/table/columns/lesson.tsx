@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "#/components/ui/badge";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { ILesson } from "../../../types";
 
@@ -6,19 +6,35 @@ export const lessonColumns: ColumnDef<ILesson>[] = [
   {
     accessorKey: "title",
     header: "Title",
+    cell: ({ row }) => (
+      <div className="flex flex-col gap-1">
+        <h2 className="font-heading text-base leading-snug font-medium">
+          {row.original.title}
+        </h2>
+        <p className="text-sm text-muted-foreground max-w-72 truncate">
+          {row.original.description}
+        </p>
+      </div>
+    ),
   },
   {
     accessorKey: "type",
     header: "Type",
     cell: ({ row }) => (
-      <Badge variant="outline" className="capitalize">
-        {row.getValue("type")}
-      </Badge>
+      <Badge className="capitalize">{row.getValue("type")}</Badge>
     ),
   },
   {
-    accessorKey: "order",
-    header: "Order",
+    accessorKey: "isFreePreview",
+    header: "Free",
+    cell: ({ row }) => {
+      const isFreePreview = row.getValue("isFreePreview");
+      return (
+        <Badge variant={isFreePreview ? "default" : "secondary"}>
+          {isFreePreview ? "Yes" : "No"}
+        </Badge>
+      );
+    },
   },
   {
     accessorKey: "isPublished",

@@ -5,7 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "#/components/ui/dialog";
 import { PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "#/components/ui/button";
@@ -38,7 +38,7 @@ export function CreateDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <div className="py-4">{children}</div>
+        <div>{children}</div>
       </DialogContent>
     </Dialog>
   );

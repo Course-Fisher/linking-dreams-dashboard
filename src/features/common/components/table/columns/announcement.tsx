@@ -1,5 +1,5 @@
-import type { IAnnouncement } from "@/components/common/types";
-import { Badge } from "@/components/ui/badge";
+import type { IAnnouncement } from "#/features/common/types";
+import { Badge } from "#/components/ui/badge";
 import type { ColumnDef } from "@tanstack/react-table";
 
 export const announcementColumns: ColumnDef<IAnnouncement>[] = [
@@ -33,4 +33,3 @@ export const announcementColumns: ColumnDef<IAnnouncement>[] = [
     cell: ({ row }) => new Date(row.getValue("createdAt")).toLocaleDateString(),
   },
 ];
-

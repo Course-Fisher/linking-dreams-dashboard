@@ -1,9 +1,9 @@
-import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import type { ICreateCoursePayload, IUpdateCoursePayload } from "#/features/common/schemas/course";
+import type { ICreateLessonPayload, IUpdateLessonPayload } from "#/features/common/schemas/lesson";
+import type { ICreateSectionPayload, IUpdateSectionPayload } from "#/features/common/schemas/section";
+import type { ICourse, ILesson, ISection } from "#/features/common/types";
 import { axiosInstance } from "@/lib/api-client";
-import type { ICreateCoursePayload, IUpdateCoursePayload } from "@/features/common/schemas/course";
-import type { ICreateSectionPayload, IUpdateSectionPayload } from "@/features/common/schemas/section";
-import type { ICreateLessonPayload, IUpdateLessonPayload } from "@/features/common/schemas/lesson";
-import type { ICourse, ISection, ILesson } from "@/features/common/types";
+import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const instructorCoursesKeys = {
   all: ["instructor", "courses"] as const,
@@ -92,7 +92,7 @@ export function useUpdateInstructorSection(courseId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: IUpdateSectionPayload }) => {
-      const response = await axiosInstance.patch<ISection>(`/instructors/sections/${id}`, data);
+      const response = await axiosInstance.patch<ISection>(`/instructors/courses/${courseId}/sections/${id}`, data);
       return response.data;
     },
     onSuccess: () => {
@@ -105,7 +105,7 @@ export function useDeleteInstructorSection(courseId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      await axiosInstance.delete(`/instructors/sections/${id}`);
+      await axiosInstance.delete(`/instructors/courses/${courseId}/sections/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: instructorSectionsKeys.lists(courseId) });
@@ -115,27 +115,38 @@ export function useDeleteInstructorSection(courseId: string) {
 
 export const instructorLessonsKeys = {
   all: ["instructor", "lessons"] as const,
+  lists: (courseId: string, sectionId: string) => [...instructorLessonsKeys.all, "list", courseId, sectionId] as const,
   detail: (id: string) => [...instructorLessonsKeys.all, "detail", id] as const,
+};
+
+export const getInstructorLessonsOptions = (courseId: string, sectionId: string) => {
+  return queryOptions({
+    queryKey: instructorLessonsKeys.lists(courseId, sectionId),
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<ILesson[]>(`/instructors/courses/${courseId}/sections/${sectionId}/lessons`);
+      return data;
+    },
+  });
 };
 
 export function useCreateInstructorLesson(courseId: string, sectionId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: ICreateLessonPayload) => {
-      const response = await axiosInstance.post<ILesson>(`/instructors/sections/${sectionId}/lessons`, data);
+      const response = await axiosInstance.post<ILesson>(`/instructors/courses/${courseId}/sections/${sectionId}/lessons`, data);
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: instructorSectionsKeys.lists(courseId) });
+      queryClient.invalidateQueries({ queryKey: instructorLessonsKeys.lists(courseId, sectionId) });
     },
   });
 }
 
-export function useUpdateInstructorLesson(courseId: string) {
+export function useUpdateInstructorLesson(courseId: string, sectionId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: IUpdateLessonPayload }) => {
-      const response = await axiosInstance.patch<ILesson>(`/instructors/lessons/${id}`, data);
+      const response = await axiosInstance.patch<ILesson>(`/instructors/courses/${courseId}/sections/${sectionId}/lessons/${id}`, data);
       return response.data;
     },
     onSuccess: () => {
@@ -144,11 +155,11 @@ export function useUpdateInstructorLesson(courseId: string) {
   });
 }
 
-export function useDeleteInstructorLesson(courseId: string) {
+export function useDeleteInstructorLesson(courseId: string, sectionId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      await axiosInstance.delete(`/instructors/lessons/${id}`);
+      await axiosInstance.delete(`/instructors/courses/${courseId}/sections/${sectionId}/lessons/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: instructorSectionsKeys.lists(courseId) });

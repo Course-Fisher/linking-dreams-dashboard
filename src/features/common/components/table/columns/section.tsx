@@ -1,12 +1,8 @@
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "#/components/ui/badge";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { ISection } from "../../../types";
 
 export const sectionColumns: ColumnDef<ISection>[] = [
-  {
-    accessorKey: "title",
-    header: "Title",
-  },
   {
     accessorKey: "order",
     header: "Order",

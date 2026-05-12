@@ -1,20 +1,16 @@
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "#/components/ui/badge";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { ICourse } from "../../../types";
 
 export const courseColumns: ColumnDef<ICourse>[] = [
   {
-    accessorKey: "title",
-    header: "Title",
-  },
-  {
-    accessorKey: "slug",
-    header: "Slug",
-  },
-  {
     accessorKey: "price",
     header: "Price",
     cell: ({ row }) => {
+      const isFree = row.original.isFree;
+      if (isFree) {
+        return <Badge variant="outline">Free</Badge>;
+      }
       const price = parseFloat(row.getValue("price") || "0");
       const formatted = new Intl.NumberFormat("en-US", {
         style: "currency",

@@ -1,5 +1,5 @@
-import type { IStudent } from "@/components/common/types";
-import { Badge } from "@/components/ui/badge";
+import type { IStudent } from "#/features/common/types";
+import { Badge } from "#/components/ui/badge";
 import type { ColumnDef } from "@tanstack/react-table";
 
 export const columns: ColumnDef<IStudent>[] = [
@@ -31,4 +31,3 @@ export const columns: ColumnDef<IStudent>[] = [
     },
   },
 ];
-

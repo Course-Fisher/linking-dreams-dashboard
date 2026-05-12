@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/api-client";
-import type { IEnrollment } from "@/components/common/types";
+import type { IEnrollment } from "#/features/common/types";
 
 export const adminEnrollmentsKeys = {
   all: ["admin", "enrollments"] as const,

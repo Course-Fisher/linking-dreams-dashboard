@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/api-client";
-import type { ICreateNotificationPayload, IUpdateNotificationPayload } from "@/features/common/schemas/notification";
-import type { INotification } from "@/features/common/types";
+import type { ICreateNotificationPayload, IUpdateNotificationPayload } from "#/features/common/schemas/notification";
+import type { INotification } from "#/features/common/types";
 
 export const adminNotificationsKeys = {
   all: ["admin", "notifications"] as const,

@@ -9,6 +9,7 @@ export interface ICourse {
   discountedPrice: number;
   level?: string;
   isPublished: boolean;
+  isFree: boolean;
   instructorId: string;
   categoryId?: string;
   createdAt: string;

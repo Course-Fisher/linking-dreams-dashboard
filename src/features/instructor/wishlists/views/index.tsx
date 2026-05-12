@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { DataTable } from "@/components/common/table/data-table";
-import { FeatureHeader } from "@/components/common/header/feature-header";
-import { wishlistColumns } from "@/features/common/components/table/columns/wishlist";
+import { DataTable } from "#/components/common/table/data-table";
+import { FeatureHeader } from "#/components/common/header/feature-header";
+import { wishlistColumns } from "#/features/common/components/table/columns/wishlist";
 import { getInstructorWishlistsOptions } from "../api";
 
 const InstructorWishlistsView = () => {

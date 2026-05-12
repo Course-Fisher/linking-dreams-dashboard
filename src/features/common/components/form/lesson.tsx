@@ -19,7 +19,7 @@ import {
 import {
   lessonSchema,
   type ICreateLessonPayload,
-} from "@/features/common/schemas/lesson";
+} from "#/features/common/schemas/lesson";
 import { useForm } from "@tanstack/react-form";
 import type { ILesson } from "../../types";
 
@@ -272,7 +272,7 @@ export function LessonForm({
               disabled={isSubmitting || isPending || !canSubmit}
             >
               {(isSubmitting || isPending) && <Spinner />}
-              {isEdit ? "Update Lesson" : "Create Lesson"}
+              {isEdit ? "Save" : "Create"}
             </Button>
           </Field>
         )}
@@ -280,5 +280,3 @@ export function LessonForm({
     </div>
   );
 }
-
-

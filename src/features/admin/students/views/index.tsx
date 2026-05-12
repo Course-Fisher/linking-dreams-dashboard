@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { DataTable } from "@/components/common/table/data-table";
-import { StudentHeader } from "@/features/common/components/headers/student";
+import { DataTable } from "#/components/common/table/data-table";
+import { FeatureHeader } from "#/components/common/header/feature-header";
 import { columns } from "../components/columns";
 import { getAdminStudentsOptions } from "../api";
 
@@ -11,7 +11,10 @@ const AdminStudentsView = () => {
 
   return (
     <div className="space-y-4">
-      <StudentHeader />
+      <FeatureHeader
+        title="Student Directory"
+        description="View and manage students registered on the platform."
+      />
       <DataTable
         columns={columns}
         data={students || []}

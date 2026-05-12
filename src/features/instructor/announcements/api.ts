@@ -1,7 +1,7 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/api-client";
-import type { ICreateAnnouncementPayload, IUpdateAnnouncementPayload } from "@/features/common/schemas/announcement";
-import type { IAnnouncement } from "@/components/common/types";
+import type { ICreateAnnouncementPayload, IUpdateAnnouncementPayload } from "#/features/common/schemas/announcement";
+import type { IAnnouncement } from "#/features/common/types";
 
 export const instructorAnnouncementsKeys = {
   all: ["instructor", "announcements"] as const,

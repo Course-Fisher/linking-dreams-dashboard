@@ -1,8 +1,8 @@
-import { DataTable } from "@/components/common/table/data-table";
+import { DataTable } from "#/components/common/table/data-table";
 import { useQuery } from "@tanstack/react-query";
 import { getAdminCoursesOptions } from "../api";
 import { columns } from "../components/columns";
-import { CourseHeader } from "#/features/common/components/headers/course";
+import { FeatureHeader } from "#/components/common/header/feature-header";
 
 const AdminCoursesView = () => {
   const {
@@ -22,7 +22,10 @@ const AdminCoursesView = () => {
 
   return (
     <div className="space-y-4">
-      <CourseHeader />
+      <FeatureHeader
+        title="All Courses"
+        description="Manage platform courses and track student progress."
+      />
       <DataTable
         columns={columns}
         data={courses || []}

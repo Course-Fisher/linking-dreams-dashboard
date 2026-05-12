@@ -1,4 +1,4 @@
-import type { IEnrollment } from "@/components/common/types";
+import type { IEnrollment } from "#/features/common/types";
 import type { ColumnDef } from "@tanstack/react-table";
 
 export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
@@ -25,4 +25,3 @@ export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
     },
   },
 ];
-

@@ -5,6 +5,7 @@ export const sectionSchema = z.object({
   description: z.string(),
   order: z.number().min(1),
   isPublished: z.boolean(),
+  isFree: z.boolean(),
 });
 
 export type ICreateSectionPayload = z.infer<typeof sectionSchema>;
