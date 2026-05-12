@@ -1,14 +1,24 @@
 import HeaderBreadCrumb from "#/components/header-breadcrumb";
 import InstructorSidebar from "#/components/instructor-sidebar";
+import { getSession } from "#/lib/auth.functions";
 import { Separator } from "@/components/ui/separator";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_protected/instructor")({
+  beforeLoad: async () => {
+    const session = await getSession();
+
+    if (session?.user.role !== "instructor") {
+      throw redirect({
+        to: "/login",
+      });
+    }
+  },
   component: RouteComponent,
   staticData: {
     breadcrumb: "Dashboard",

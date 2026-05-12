@@ -6,9 +6,19 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { getSession } from "../../lib/auth.functions";
 
 export const Route = createFileRoute("/_protected/admin")({
+  beforeLoad: async () => {
+    const session = await getSession();
+
+    if (session?.user.role !== "admin") {
+      throw redirect({
+        to: "/login",
+      });
+    }
+  },
   component: RouteComponent,
   staticData: {
     breadcrumb: "Dashboard",

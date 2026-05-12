@@ -1,4 +1,4 @@
-import AdminWishlistsView from "#/features/admin/students/views/wishlists";
+import AdminWishlistsView from "#/features/admin/wishlists/views";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_protected/admin/students/wishlists")({

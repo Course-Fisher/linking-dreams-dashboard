@@ -1,19 +1,23 @@
-import { DataTable } from "../components/data-table";
-import { columns, type ICourse } from "../components/data-table/columns";
+import { useQuery } from "@tanstack/react-query";
+import { DataTable } from "@/components/common/table/data-table";
+import { StudentHeader } from "@/features/common/components/headers/student";
+import { columns } from "../components/columns";
+import { getAdminStudentsOptions } from "../api";
 
 const AdminStudentsView = () => {
-  const data: ICourse[] = [
-    {
-      id: "728ed52f",
-      amount: 100,
-      status: "pending",
-      email: "m@example.com",
-    },
-  ];
+  const { data: students, isLoading } = useQuery(getAdminStudentsOptions());
+
+  if (isLoading) return <div>Loading students...</div>;
 
   return (
-    <div>
-      <DataTable columns={columns} data={data} />
+    <div className="space-y-4">
+      <StudentHeader />
+      <DataTable
+        columns={columns}
+        data={students || []}
+        searchKey="name"
+        searchPlaceholder="Search by name..."
+      />
     </div>
   );
 };
