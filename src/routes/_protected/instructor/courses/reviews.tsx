@@ -1,3 +1,4 @@
+import InstructorReviewsView from "#/features/instructor/courses/views/reviews";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_protected/instructor/courses/reviews")({
@@ -6,5 +7,5 @@ export const Route = createFileRoute("/_protected/instructor/courses/reviews")({
 });
 
 function RouteComponent() {
-  return <div></div>;
+  return <InstructorReviewsView />;
 }

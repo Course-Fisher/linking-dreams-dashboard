@@ -166,3 +166,18 @@ export function useDeleteInstructorLesson(courseId: string, sectionId: string) {
     },
   });
 }
+
+export const instructorReviewsKeys = {
+  all: ["instructor", "reviews"] as const,
+  lists: () => [...instructorReviewsKeys.all, "list"] as const,
+};
+
+export const getInstructorReviewsOptions = () => {
+  return queryOptions({
+    queryKey: instructorReviewsKeys.lists(),
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<any[]>("/instructors/courses/reviews");
+      return data;
+    },
+  });
+};

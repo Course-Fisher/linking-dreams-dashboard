@@ -1,14 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
-import { DataTable } from "#/components/common/table/data-table";
-import { useState } from "react";
 import { CreateDialog } from "#/components/common/dialog/create-dialog";
 import { FeatureHeader } from "#/components/common/header/feature-header";
+import { LoadingState } from "#/components/common/loading-state";
+import { DataTable } from "#/components/common/table/data-table";
 import { AnnouncementForm } from "#/features/common/components/form/announcement";
-import { columns } from "../components/columns";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import {
   getInstructorAnnouncementsOptions,
   useCreateInstructorAnnouncement,
 } from "../api";
+import { columns } from "../components/columns";
 
 const InstructorAnnouncementsView = () => {
   const { data: announcements, isLoading } = useQuery(
@@ -18,8 +19,7 @@ const InstructorAnnouncementsView = () => {
   const createAnnouncement = useCreateInstructorAnnouncement();
   const [isOpen, setIsOpen] = useState(false);
 
-  if (isLoading) return <div>Loading announcements...</div>;
-
+  if (isLoading) return <LoadingState />;
   return (
     <div className="space-y-4">
       <FeatureHeader

@@ -1,7 +1,7 @@
 import type { IStudent } from "#/features/common/types";
 import type { ColumnDef } from "@tanstack/react-table";
 
-export const columns: ColumnDef<IStudent>[] = [
+export const studentColumns: ColumnDef<IStudent>[] = [
   {
     accessorKey: "name",
     header: "Name",
