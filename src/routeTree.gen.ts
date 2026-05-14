@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as IndexRouteImport } from './routes/index'
@@ -17,6 +18,7 @@ import { Route as DemoTableRouteImport } from './routes/demo/table'
 import { Route as DemoBetterAuthRouteImport } from './routes/demo/better-auth'
 import { Route as ProtectedInstructorRouteImport } from './routes/_protected/instructor'
 import { Route as ProtectedAdminRouteImport } from './routes/_protected/admin'
+import { Route as ProtectedOnboardingIndexRouteImport } from './routes/_protected/onboarding/index'
 import { Route as ProtectedInstructorIndexRouteImport } from './routes/_protected/instructor/index'
 import { Route as ProtectedAdminIndexRouteImport } from './routes/_protected/admin/index'
 import { Route as DemoFormSimpleRouteImport } from './routes/demo/form.simple'
@@ -43,6 +45,11 @@ import { Route as ProtectedAdminInstructorsInstructorIdIndexRouteImport } from '
 import { Route as ProtectedAdminCoursesCourseIdIndexRouteImport } from './routes/_protected/admin/courses/$courseId/index'
 import { Route as ProtectedAdminInstructorsInstructorIdEditRouteImport } from './routes/_protected/admin/instructors/$instructorId/edit'
 
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -82,6 +89,12 @@ const ProtectedAdminRoute = ProtectedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const ProtectedOnboardingIndexRoute =
+  ProtectedOnboardingIndexRouteImport.update({
+    id: '/onboarding/',
+    path: '/onboarding/',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
 const ProtectedInstructorIndexRoute =
   ProtectedInstructorIndexRouteImport.update({
     id: '/',
@@ -233,6 +246,7 @@ const ProtectedAdminInstructorsInstructorIdEditRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
   '/admin': typeof ProtectedAdminRouteWithChildren
   '/instructor': typeof ProtectedInstructorRouteWithChildren
   '/demo/better-auth': typeof DemoBetterAuthRoute
@@ -247,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/demo/form/simple': typeof DemoFormSimpleRoute
   '/admin/': typeof ProtectedAdminIndexRoute
   '/instructor/': typeof ProtectedInstructorIndexRoute
+  '/onboarding/': typeof ProtectedOnboardingIndexRoute
   '/admin/courses/$courseId': typeof ProtectedAdminCoursesCourseIdRouteRouteWithChildren
   '/admin/instructors/$instructorId': typeof ProtectedAdminInstructorsInstructorIdRouteRouteWithChildren
   '/admin/students/$studentId': typeof ProtectedAdminStudentsStudentIdRouteRouteWithChildren
@@ -267,6 +282,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
   '/demo/better-auth': typeof DemoBetterAuthRoute
   '/demo/table': typeof DemoTableRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
@@ -274,6 +290,7 @@ export interface FileRoutesByTo {
   '/demo/form/simple': typeof DemoFormSimpleRoute
   '/admin': typeof ProtectedAdminIndexRoute
   '/instructor': typeof ProtectedInstructorIndexRoute
+  '/onboarding': typeof ProtectedOnboardingIndexRoute
   '/admin/courses': typeof ProtectedAdminCoursesIndexRoute
   '/admin/instructors': typeof ProtectedAdminInstructorsIndexRoute
   '/admin/students': typeof ProtectedAdminStudentsIndexRoute
@@ -291,6 +308,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_protected': typeof ProtectedRouteWithChildren
   '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
   '/_protected/admin': typeof ProtectedAdminRouteWithChildren
   '/_protected/instructor': typeof ProtectedInstructorRouteWithChildren
   '/demo/better-auth': typeof DemoBetterAuthRoute
@@ -305,6 +323,7 @@ export interface FileRoutesById {
   '/demo/form/simple': typeof DemoFormSimpleRoute
   '/_protected/admin/': typeof ProtectedAdminIndexRoute
   '/_protected/instructor/': typeof ProtectedInstructorIndexRoute
+  '/_protected/onboarding/': typeof ProtectedOnboardingIndexRoute
   '/_protected/admin/courses/$courseId': typeof ProtectedAdminCoursesCourseIdRouteRouteWithChildren
   '/_protected/admin/instructors/$instructorId': typeof ProtectedAdminInstructorsInstructorIdRouteRouteWithChildren
   '/_protected/admin/students/$studentId': typeof ProtectedAdminStudentsStudentIdRouteRouteWithChildren
@@ -327,6 +346,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/signup'
     | '/admin'
     | '/instructor'
     | '/demo/better-auth'
@@ -341,6 +361,7 @@ export interface FileRouteTypes {
     | '/demo/form/simple'
     | '/admin/'
     | '/instructor/'
+    | '/onboarding/'
     | '/admin/courses/$courseId'
     | '/admin/instructors/$instructorId'
     | '/admin/students/$studentId'
@@ -361,6 +382,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/signup'
     | '/demo/better-auth'
     | '/demo/table'
     | '/demo/tanstack-query'
@@ -368,6 +390,7 @@ export interface FileRouteTypes {
     | '/demo/form/simple'
     | '/admin'
     | '/instructor'
+    | '/onboarding'
     | '/admin/courses'
     | '/admin/instructors'
     | '/admin/students'
@@ -384,6 +407,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_protected'
     | '/login'
+    | '/signup'
     | '/_protected/admin'
     | '/_protected/instructor'
     | '/demo/better-auth'
@@ -398,6 +422,7 @@ export interface FileRouteTypes {
     | '/demo/form/simple'
     | '/_protected/admin/'
     | '/_protected/instructor/'
+    | '/_protected/onboarding/'
     | '/_protected/admin/courses/$courseId'
     | '/_protected/admin/instructors/$instructorId'
     | '/_protected/admin/students/$studentId'
@@ -420,6 +445,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProtectedRoute: typeof ProtectedRouteWithChildren
   LoginRoute: typeof LoginRoute
+  SignupRoute: typeof SignupRoute
   DemoBetterAuthRoute: typeof DemoBetterAuthRoute
   DemoTableRoute: typeof DemoTableRoute
   DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
@@ -429,6 +455,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -483,6 +516,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof ProtectedAdminRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/onboarding/': {
+      id: '/_protected/onboarding/'
+      path: '/onboarding'
+      fullPath: '/onboarding/'
+      preLoaderRoute: typeof ProtectedOnboardingIndexRouteImport
       parentRoute: typeof ProtectedRoute
     }
     '/_protected/instructor/': {
@@ -867,11 +907,13 @@ const ProtectedInstructorRouteWithChildren =
 interface ProtectedRouteChildren {
   ProtectedAdminRoute: typeof ProtectedAdminRouteWithChildren
   ProtectedInstructorRoute: typeof ProtectedInstructorRouteWithChildren
+  ProtectedOnboardingIndexRoute: typeof ProtectedOnboardingIndexRoute
 }
 
 const ProtectedRouteChildren: ProtectedRouteChildren = {
   ProtectedAdminRoute: ProtectedAdminRouteWithChildren,
   ProtectedInstructorRoute: ProtectedInstructorRouteWithChildren,
+  ProtectedOnboardingIndexRoute: ProtectedOnboardingIndexRoute,
 }
 
 const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(
@@ -882,6 +924,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProtectedRoute: ProtectedRouteWithChildren,
   LoginRoute: LoginRoute,
+  SignupRoute: SignupRoute,
   DemoBetterAuthRoute: DemoBetterAuthRoute,
   DemoTableRoute: DemoTableRoute,
   DemoTanstackQueryRoute: DemoTanstackQueryRoute,

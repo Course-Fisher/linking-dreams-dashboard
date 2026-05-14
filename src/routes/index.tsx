@@ -19,7 +19,7 @@ import {
   CardTitle,
 } from "#/components/ui/card";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import * as z from "zod";
 
@@ -74,7 +74,7 @@ function RouteComponent() {
       } else if (role === "instructor") {
         await navigate({ to: "/instructor", replace: true });
       } else {
-        toast.error("Error while login");
+        await navigate({ to: "/signup", replace: true });
       }
     },
   });
@@ -182,6 +182,12 @@ function RouteComponent() {
           />
         </CardFooter>
       </Card>
+      <div className="mt-4 text-center text-sm text-muted-foreground">
+        Don&apos;t have an account?{" "}
+        <Link to="/signup" className="text-primary underline-offset-4 hover:underline">
+          Sign up
+        </Link>
+      </div>
     </div>
   );
 }

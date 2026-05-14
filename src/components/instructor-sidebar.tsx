@@ -14,7 +14,7 @@ import {
 } from "#/components/ui/sidebar.tsx";
 import type { IUser } from "#/routes/_protected";
 import { Link } from "@tanstack/react-router";
-import { BookIcon, GroupIcon, LibraryIcon } from "lucide-react";
+import { BookIcon, GroupIcon, LibraryIcon, UserCheckIcon } from "lucide-react";
 import { NavSecondary } from "./nav-secondary";
 
 const data = {
@@ -23,6 +23,13 @@ const data = {
     email: "nabin.dhami@example.com",
     avatar: "/logo192.png",
   },
+  onboarding: [
+    {
+      title: "Onboarding",
+      url: "/onboarding",
+      icon: <UserCheckIcon />,
+    },
+  ],
   students: [
     {
       title: "Students",
@@ -65,6 +72,7 @@ const InstructorSidebar = ({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
+        <NavSecondary items={data.onboarding} title="Getting Started" />
         <NavSecondary items={data.courses} title="Courses Management" />
         <NavSecondary items={data.students} title="Students Management" />
       </SidebarContent>
