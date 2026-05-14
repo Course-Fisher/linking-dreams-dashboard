@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/api-client";
-import type { ICourse, IEnrollment, IStudent } from "#/features/common/types";
+import type { ICourse, IEnrollment, IStudent, ITransaction } from "#/features/common/types";
 
 export interface IAdminDashboardOverview {
   totalCourses: number;
@@ -11,6 +11,7 @@ export interface IAdminDashboardOverview {
   draftCourses: number;
   activeEnrollments: number;
   completedEnrollments: number;
+  pendingTransactions: number;
 }
 
 export interface IAdminDashboardRevenue {
@@ -28,6 +29,7 @@ export const adminDashboardKeys = {
   courses: (params?: Record<string, any>) => [...adminDashboardKeys.all, "courses", params] as const,
   students: (params?: Record<string, any>) => [...adminDashboardKeys.all, "students", params] as const,
   enrollments: (params?: Record<string, any>) => [...adminDashboardKeys.all, "enrollments", params] as const,
+  transactions: (params?: Record<string, any>) => [...adminDashboardKeys.all, "transactions", params] as const,
 };
 
 export const getAdminDashboardOverviewOptions = () => {
@@ -75,6 +77,16 @@ export const getAdminDashboardEnrollmentsOptions = (params?: { cursor?: string; 
     queryKey: adminDashboardKeys.enrollments(params),
     queryFn: async () => {
       const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>("/admin/dashboard/enrollments", { params });
+      return data;
+    },
+  });
+};
+
+export const getAdminDashboardTransactionsOptions = (params?: { status?: string; cursor?: string; limit?: number }) => {
+  return queryOptions({
+    queryKey: adminDashboardKeys.transactions(params),
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<IPaginatedResponse<ITransaction>>("/admin/dashboard/transactions", { params });
       return data;
     },
   });
