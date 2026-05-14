@@ -1,12 +1,17 @@
-import { z } from "zod";
+import * as z from "zod";
 
 export const notificationSchema = z.object({
-  title: z.string().min(1, "Title is required"),
-  message: z.string().min(1, "Message is required"),
-  type: z.enum(["info", "warning", "success", "error"]),
-  recipientType: z.enum(["all", "course", "student"]),
-  courseId: z.string(),
-  studentId: z.string(),
+	userId: z.string().min(1, "User ID is required"),
+	type: z.enum([
+		"announcement",
+		"review",
+		"enrollment",
+		"course_published",
+		"transaction_initiated",
+		"transaction_completed",
+	]),
+	message: z.string().min(1, "Message is required"),
+	relatedId: z.number().optional(),
 });
 
 export type ICreateNotificationPayload = z.infer<typeof notificationSchema>;
