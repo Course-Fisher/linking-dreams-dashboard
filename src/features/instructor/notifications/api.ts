@@ -12,7 +12,7 @@ export const getInstructorNotificationsOptions = () => {
   return queryOptions({
     queryKey: instructorNotificationsKeys.lists(),
     queryFn: async () => {
-      const { data } = await axiosInstance.get<INotification[]>("/instructors/notifications");
+      const { data } = await axiosInstance.get<INotification[]>("/notifications");
       return data;
     },
   });
@@ -23,7 +23,7 @@ export function useCreateInstructorNotification() {
 
   return useMutation({
     mutationFn: async (data: ICreateNotificationPayload) => {
-      const response = await axiosInstance.post<INotification>("/instructors/notifications", data);
+      const response = await axiosInstance.post<INotification>("/notifications", data);
       return response.data;
     },
     onSuccess: () => {
@@ -37,7 +37,7 @@ export function useUpdateInstructorNotification() {
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: IUpdateNotificationPayload }) => {
-      const response = await axiosInstance.patch<INotification>(`/instructors/notifications/${id}`, data);
+      const response = await axiosInstance.patch<INotification>(`/notifications/${id}`, data);
       return response.data;
     },
     onSuccess: () => {
@@ -51,7 +51,7 @@ export function useDeleteInstructorNotification() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      await axiosInstance.delete(`/instructors/notifications/${id}`);
+      await axiosInstance.delete(`/notifications/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: instructorNotificationsKeys.lists() });

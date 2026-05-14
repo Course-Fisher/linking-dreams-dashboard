@@ -12,7 +12,7 @@ export const getAdminNotificationsOptions = () => {
   return queryOptions({
     queryKey: adminNotificationsKeys.lists(),
     queryFn: async () => {
-      const { data } = await axiosInstance.get<INotification[]>("/admin/notifications");
+      const { data } = await axiosInstance.get<INotification[]>("/notifications");
       return data;
     },
   });
@@ -23,7 +23,7 @@ export function useCreateAdminNotification() {
 
   return useMutation({
     mutationFn: async (data: ICreateNotificationPayload) => {
-      const response = await axiosInstance.post<INotification>("/admin/notifications", data);
+      const response = await axiosInstance.post<INotification>("/notifications", data);
       return response.data;
     },
     onSuccess: () => {
@@ -37,7 +37,7 @@ export function useUpdateAdminNotification() {
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: IUpdateNotificationPayload }) => {
-      const response = await axiosInstance.patch<INotification>(`/admin/notifications/${id}`, data);
+      const response = await axiosInstance.patch<INotification>(`/notifications/${id}`, data);
       return response.data;
     },
     onSuccess: () => {
@@ -51,7 +51,7 @@ export function useDeleteAdminNotification() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      await axiosInstance.delete(`/admin/notifications/${id}`);
+      await axiosInstance.delete(`/notifications/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminNotificationsKeys.lists() });

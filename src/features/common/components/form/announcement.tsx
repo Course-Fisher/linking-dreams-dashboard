@@ -10,6 +10,7 @@ import { Spinner } from "#/components/ui/spinner";
 import { Switch } from "#/components/ui/switch";
 import { Textarea } from "#/components/ui/textarea";
 import { useForm } from "@tanstack/react-form";
+import { Combobox } from "#/components/common/combobox";
 import {
   announcementSchema,
   type ICreateAnnouncementPayload,
@@ -18,12 +19,14 @@ import type { IAnnouncement } from "../../types";
 
 interface AnnouncementFormProps {
   initialValues?: IAnnouncement;
+  courses: { label: string; value: number }[];
   onSubmit: (values: ICreateAnnouncementPayload) => void;
   isPending: boolean;
 }
 
 export function AnnouncementForm({
   initialValues,
+  courses,
   onSubmit,
   isPending,
 }: AnnouncementFormProps) {
@@ -33,6 +36,7 @@ export function AnnouncementForm({
     defaultValues: {
       title: initialValues?.title || "",
       content: initialValues?.content || "",
+      courseId: initialValues?.courseId ? Number(initialValues.courseId) : (courses[0]?.value ?? 0),
       isPublished: initialValues?.isPublished ?? true,
     },
     validators: {
@@ -54,6 +58,28 @@ export function AnnouncementForm({
         }}
       >
         <FieldGroup>
+          <form.Field
+            name="courseId"
+            children={(field) => {
+              const isInvalid =
+                field.state.meta.isTouched && !field.state.meta.isValid;
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor={field.name}>Course</FieldLabel>
+                  <Combobox
+                    options={courses}
+                    value={field.state.value}
+                    onValueChange={field.handleChange}
+                    placeholder="Select a course"
+                    searchPlaceholder="Search courses..."
+                    emptyText="No courses found."
+                  />
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
+          />
+
           <form.Field
             name="title"
             children={(field) => {

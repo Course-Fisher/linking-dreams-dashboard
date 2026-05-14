@@ -5,6 +5,7 @@ import { DataTable } from "#/components/common/table/data-table";
 import { AnnouncementForm } from "#/features/common/components/form/announcement";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { getInstructorCoursesOptions } from "../../courses/api";
 import {
   getInstructorAnnouncementsOptions,
   useCreateInstructorAnnouncement,
@@ -12,12 +13,24 @@ import {
 import { columns } from "../components/columns";
 
 const InstructorAnnouncementsView = () => {
-  const { data: announcements, isLoading } = useQuery(
+  const { data: announcements, isLoading: isAnnouncementsLoading } = useQuery(
     getInstructorAnnouncementsOptions(),
+  );
+
+  const { data: courses, isLoading: isCoursesLoading } = useQuery(
+    getInstructorCoursesOptions(),
   );
 
   const createAnnouncement = useCreateInstructorAnnouncement();
   const [isOpen, setIsOpen] = useState(false);
+
+  const isLoading = isAnnouncementsLoading || isCoursesLoading;
+
+  const courseOptions =
+    courses?.map((course) => ({
+      label: course.title,
+      value: course.id,
+    })) || [];
 
   if (isLoading) return <LoadingState />;
   return (
@@ -33,6 +46,7 @@ const InstructorAnnouncementsView = () => {
           onOpenChange={setIsOpen}
         >
           <AnnouncementForm
+            courses={courseOptions}
             onSubmit={(values) => {
               createAnnouncement.mutate(values, {
                 onSuccess: () => setIsOpen(false),

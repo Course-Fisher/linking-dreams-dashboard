@@ -11,7 +11,7 @@ export const getInstructorWishlistsOptions = () => {
   return queryOptions({
     queryKey: instructorWishlistsKeys.lists(),
     queryFn: async () => {
-      const { data } = await axiosInstance.get<IWishlist[]>("/instructors/wishlists");
+      const { data } = await axiosInstance.get<IWishlist[]>("/wishlists");
       return data;
     },
   });
