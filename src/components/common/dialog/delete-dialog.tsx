@@ -8,6 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "#/components/ui/alert-dialog";
+import { Spinner } from "#/components/ui/spinner";
 
 interface DeleteDialogProps {
   title?: string;
@@ -43,7 +44,7 @@ export function DeleteDialog({
             }}
             disabled={isPending}
           >
-            {isPending ? "Deleting..." : "Delete"}
+            {isPending && <Spinner />} Delete
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

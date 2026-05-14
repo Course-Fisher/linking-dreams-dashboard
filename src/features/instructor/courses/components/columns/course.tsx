@@ -5,13 +5,13 @@ import type { ICourse } from "#/features/common/types";
 import { Link } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
-  useDeleteInstructorCourse,
-  useUpdateInstructorCourse,
-} from "../../api";
+  useUpdateCourse,
+  useDeleteCourse,
+} from "#/features/common/api/courses";
 
 const ActionCell = ({ course }: { course: ICourse }) => {
-  const updateCourse = useUpdateInstructorCourse();
-  const deleteCourse = useDeleteInstructorCourse();
+  const updateCourse = useUpdateCourse();
+  const deleteCourse = useDeleteCourse();
 
   return (
     <DataTableActions
@@ -23,7 +23,7 @@ const ActionCell = ({ course }: { course: ICourse }) => {
   );
 };
 
-export const columns: ColumnDef<ICourse>[] = [
+export const instructorCourseColumns: ColumnDef<ICourse>[] = [
   {
     accessorKey: "title",
     header: "Title",

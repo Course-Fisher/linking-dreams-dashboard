@@ -12,18 +12,10 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
-import { Link } from "@tanstack/react-router";
-import {
-  BellIcon,
-  BookIcon,
-  GroupIcon,
-  LibraryIcon,
-  MapIcon,
-  StarIcon,
-  ThumbsUpIcon,
-} from "lucide-react";
-import { NavSecondary } from "./nav-secondary";
 import type { IUser } from "#/routes/_protected";
+import { Link } from "@tanstack/react-router";
+import { BookIcon, GroupIcon, LibraryIcon } from "lucide-react";
+import { NavSecondary } from "./nav-secondary";
 
 const data = {
   user: {
@@ -37,32 +29,12 @@ const data = {
       url: "/instructor/students",
       icon: <GroupIcon />,
     },
-    {
-      title: "Wishlists",
-      url: "/instructor/students/wishlists",
-      icon: <StarIcon />,
-    },
-    {
-      title: "Notifications",
-      url: "/instructor/students/notifications",
-      icon: <BellIcon />,
-    },
   ],
   courses: [
     {
       title: "Courses",
       url: "/instructor/courses",
       icon: <LibraryIcon />,
-    },
-    {
-      title: "Reviews",
-      url: "/instructor/courses/reviews",
-      icon: <ThumbsUpIcon />,
-    },
-    {
-      title: "Enrollments",
-      url: "/instructor/courses/enrollments",
-      icon: <MapIcon />,
     },
   ],
 };

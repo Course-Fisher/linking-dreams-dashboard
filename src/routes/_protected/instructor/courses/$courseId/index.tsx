@@ -1,4 +1,4 @@
-import InstructorSectionsView from "#/features/instructor/courses/views/sections";
+import CourseDetailsView from "#/features/common/views/courses/details";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute(
@@ -12,7 +12,7 @@ function RouteComponent() {
 
   return (
     <div>
-      <InstructorSectionsView courseId={courseId} />
+      <CourseDetailsView courseId={courseId} />
     </div>
   );
 }

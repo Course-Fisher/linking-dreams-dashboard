@@ -1,4 +1,4 @@
-import AdminCoursesView from "#/features/admin/courses/views";
+import CoursesView from "#/features/common/views/courses";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_protected/admin/courses/")({
@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_protected/admin/courses/")({
 function RouteComponent() {
   return (
     <div>
-      <AdminCoursesView />
+      <CoursesView isAdmin />
     </div>
   );
 }
