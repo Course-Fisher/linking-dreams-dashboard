@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/api-client";
+import type { ICourse, IEnrollment, IStudent } from "#/features/common/types";
 
 export interface IAdminDashboardOverview {
   totalCourses: number;
@@ -18,10 +19,15 @@ export interface IAdminDashboardRevenue {
   byCourse: { courseId: number; courseTitle: string; amount: string }[];
 }
 
+import type { IPaginatedResponse } from "#/types";
+
 export const adminDashboardKeys = {
   all: ["admin", "dashboard"] as const,
   overview: () => [...adminDashboardKeys.all, "overview"] as const,
   revenue: (params?: Record<string, any>) => [...adminDashboardKeys.all, "revenue", params] as const,
+  courses: (params?: Record<string, any>) => [...adminDashboardKeys.all, "courses", params] as const,
+  students: (params?: Record<string, any>) => [...adminDashboardKeys.all, "students", params] as const,
+  enrollments: (params?: Record<string, any>) => [...adminDashboardKeys.all, "enrollments", params] as const,
 };
 
 export const getAdminDashboardOverviewOptions = () => {
@@ -39,6 +45,36 @@ export const getAdminDashboardRevenueOptions = (params?: { range?: string; from?
     queryKey: adminDashboardKeys.revenue(params),
     queryFn: async () => {
       const { data } = await axiosInstance.get<IAdminDashboardRevenue>("/admin/dashboard/revenue", { params });
+      return data;
+    },
+  });
+};
+
+export const getAdminDashboardCoursesOptions = (params?: { cursor?: string; limit?: number; search?: string; isPublished?: boolean }) => {
+  return queryOptions({
+    queryKey: adminDashboardKeys.courses(params),
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>("/admin/dashboard/courses", { params });
+      return data;
+    },
+  });
+};
+
+export const getAdminDashboardStudentsOptions = (params?: { cursor?: string; limit?: number; search?: string }) => {
+  return queryOptions({
+    queryKey: adminDashboardKeys.students(params),
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>("/admin/dashboard/students", { params });
+      return data;
+    },
+  });
+};
+
+export const getAdminDashboardEnrollmentsOptions = (params?: { cursor?: string; limit?: number; status?: string }) => {
+  return queryOptions({
+    queryKey: adminDashboardKeys.enrollments(params),
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>("/admin/dashboard/enrollments", { params });
       return data;
     },
   });

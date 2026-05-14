@@ -24,12 +24,12 @@ export function EditDialog({
 }: EditDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <div className="py-4">{children}</div>
+        <div>{children}</div>
       </DialogContent>
     </Dialog>
   );

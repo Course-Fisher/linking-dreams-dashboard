@@ -2,28 +2,41 @@ import { queryOptions } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/api-client";
 import type { IStudent } from "#/features/common/types";
 
+import type { IPaginatedResponse } from "#/types";
+
 export const adminStudentsKeys = {
   all: ["admin", "students"] as const,
-  lists: () => [...adminStudentsKeys.all, "list"] as const,
+  lists: (params?: Record<string, any>) => [...adminStudentsKeys.all, "list", params] as const,
   dashboard: () => [...adminStudentsKeys.all, "dashboard"] as const,
   dashboardList: (params?: Record<string, any>) => [...adminStudentsKeys.dashboard(), "list", params] as const,
+  detail: (id: string) => [...adminStudentsKeys.all, "detail", id] as const,
 };
 
 export const getAdminDashboardStudentsOptions = (params?: { cursor?: string; limit?: number; search?: string }) => {
   return queryOptions({
     queryKey: adminStudentsKeys.dashboardList(params),
     queryFn: async () => {
-      const { data } = await axiosInstance.get<{ data: IStudent[]; pagination: { nextCursor: string | null; hasMore: boolean; total: number } }>("/admin/dashboard/students", { params });
+      const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>("/admin/dashboard/students", { params });
       return data;
     },
   });
 };
 
-export const getAdminStudentsOptions = () => {
+export const getAdminStudentsOptions = (params?: { cursor?: string; limit?: number; search?: string }) => {
   return queryOptions({
-    queryKey: adminStudentsKeys.lists(),
+    queryKey: adminStudentsKeys.lists(params),
     queryFn: async () => {
-      const { data } = await axiosInstance.get<IStudent[]>("/students");
+      const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>("/students", { params });
+      return data;
+    },
+  });
+};
+
+export const getAdminStudentOptions = (id: string) => {
+  return queryOptions({
+    queryKey: adminStudentsKeys.detail(id),
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<IStudent>(`/students/${id}`);
       return data;
     },
   });

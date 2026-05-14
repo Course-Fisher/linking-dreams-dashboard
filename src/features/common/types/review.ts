@@ -4,6 +4,7 @@ export interface IReview {
   comment: string;
   studentId: string;
   courseId: string;
+  isPublished: boolean;
   student?: {
     id: string;
     name: string;

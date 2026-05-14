@@ -19,9 +19,7 @@ import {
   GraduationCapIcon,
   GroupIcon,
   LibraryIcon,
-  MapIcon,
   StarIcon,
-  ThumbsUpIcon,
 } from "lucide-react";
 import { NavSecondary } from "./nav-secondary";
 import type { IUser } from "#/routes/_protected";
@@ -54,16 +52,6 @@ const data = {
       title: "Courses",
       url: "/admin/courses",
       icon: <LibraryIcon />,
-    },
-    {
-      title: "Reviews",
-      url: "/admin/courses/reviews",
-      icon: <ThumbsUpIcon />,
-    },
-    {
-      title: "Enrollments",
-      url: "/admin/courses/enrollments",
-      icon: <MapIcon />,
     },
   ],
   instructors: [

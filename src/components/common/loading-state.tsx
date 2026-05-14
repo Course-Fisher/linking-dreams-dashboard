@@ -5,7 +5,7 @@ export function LoadingState() {
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-2 h-full w-full min-h-[200px]",
+        "flex flex-col items-center justify-center gap-2 h-full w-full min-h-50",
       )}
     >
       <Spinner className="size-8 text-primary" />
