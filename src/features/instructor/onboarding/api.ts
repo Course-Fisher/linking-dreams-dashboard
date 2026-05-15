@@ -1,107 +1,100 @@
-import { axiosInstance } from "@/lib/api-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { axiosInstance } from "@/lib/api-client";
 
 export interface IInstructorProfile {
-  id: number;
-  userId: string;
-  bio: string | null;
-  qualifications: string | null;
-  expertiseAreas: string | null;
-  yearsOfExperience: number | null;
-  socialLinks: string | null;
-  phoneNumber: string | null;
-  profileImage: string | null;
-  documents: { name: string; url: string }[];
-  verificationStatus: "pending" | "approved" | "rejected";
-  rejectionReason: string | null;
-  verifiedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
+	id: number;
+	userId: string;
+	bio: string | null;
+	qualifications: string | null;
+	expertiseAreas: string | null;
+	yearsOfExperience: number | null;
+	socialLinks: string | null;
+	phoneNumber: string | null;
+	profileImage: string | null;
+	documents: { name: string; url: string }[];
+	verificationStatus: "pending" | "approved" | "rejected";
+	rejectionReason: string | null;
+	verifiedAt: string | null;
+	createdAt: string;
+	updatedAt: string;
 }
 
 export interface ICreateProfilePayload {
-  bio: string;
-  qualifications?: string;
-  expertiseAreas?: string;
-  yearsOfExperience?: number;
-  socialLinks?: string;
-  phoneNumber?: string;
-  profileImage?: string;
-  documents?: { name: string; url: string }[];
+	bio: string;
+	qualifications?: string;
+	expertiseAreas?: string;
+	yearsOfExperience?: number;
+	socialLinks?: string;
+	phoneNumber?: string;
+	profileImage?: string;
+	documents?: { name: string; url: string }[];
 }
 
 export type IUpdateProfilePayload = Partial<ICreateProfilePayload>;
 
 export const onboardingKeys = {
-  all: ["instructor", "onboarding"] as const,
-  profile: () => [...onboardingKeys.all, "profile"] as const,
+	all: ["instructor", "onboarding"] as const,
+	profile: () => [...onboardingKeys.all, "profile"] as const,
 };
 
 export function useGetProfile() {
-  return useMutation({
-    mutationKey: onboardingKeys.profile(),
-    mutationFn: async () => {
-      const { data } =
-        await axiosInstance.get<IInstructorProfile>(
-          "/instructor/onboarding/profile",
-        );
-      return data;
-    },
-  });
+	return useMutation({
+		mutationKey: onboardingKeys.profile(),
+		mutationFn: async () => {
+			const { data } = await axiosInstance.get<IInstructorProfile>(
+				"/instructor/onboarding/profile",
+			);
+			return data;
+		},
+	});
 }
 
-export function useCreateProfile(options?: {
-  onSuccess?: () => void;
-}) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (payload: ICreateProfilePayload) => {
-      const { data } = await axiosInstance.post<IInstructorProfile>(
-        "/instructor/onboarding/profile",
-        payload,
-      );
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
-      options?.onSuccess?.();
-    },
-  });
+export function useCreateProfile(options?: { onSuccess?: () => void }) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (payload: ICreateProfilePayload) => {
+			const { data } = await axiosInstance.post<IInstructorProfile>(
+				"/instructor/onboarding/profile",
+				payload,
+			);
+			return data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
+			options?.onSuccess?.();
+		},
+	});
 }
 
-export function useUpdateProfile(options?: {
-  onSuccess?: () => void;
-}) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (payload: IUpdateProfilePayload) => {
-      const { data } = await axiosInstance.patch<IInstructorProfile>(
-        "/instructor/onboarding/profile",
-        payload,
-      );
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
-      options?.onSuccess?.();
-    },
-  });
+export function useUpdateProfile(options?: { onSuccess?: () => void }) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (payload: IUpdateProfilePayload) => {
+			const { data } = await axiosInstance.patch<IInstructorProfile>(
+				"/instructor/onboarding/profile",
+				payload,
+			);
+			return data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
+			options?.onSuccess?.();
+		},
+	});
 }
 
-export function useSubmitForReview(options?: {
-  onSuccess?: () => void;
-}) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async () => {
-      const { data } = await axiosInstance.post<IInstructorProfile>(
-        "/instructor/onboarding/profile/submit",
-      );
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
-      options?.onSuccess?.();
-    },
-  });
+export function useSubmitForReview(options?: { onSuccess?: () => void }) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async () => {
+			const { data } = await axiosInstance.post<IInstructorProfile>(
+				"/instructor/onboarding/profile/submit",
+			);
+			return data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
+			options?.onSuccess?.();
+		},
+	});
 }

@@ -1,37 +1,37 @@
-import { useEffect } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { API_BASE_URL } from '@/lib/api-client';
-import { toast } from 'sonner';
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { toast } from "sonner";
+import { API_BASE_URL } from "@/lib/api-client";
 
 export function useNotificationsStream() {
-  const queryClient = useQueryClient();
+	const queryClient = useQueryClient();
 
-  useEffect(() => {
-    const url = `${API_BASE_URL}/notifications/stream`;
-    const eventSource = new EventSource(url, { withCredentials: true });
+	useEffect(() => {
+		const url = `${API_BASE_URL}/notifications/stream`;
+		const eventSource = new EventSource(url, { withCredentials: true });
 
-    eventSource.onmessage = (event) => {
-      try {
-        const notification = JSON.parse(event.data);
-        
-        queryClient.invalidateQueries({ queryKey: ['notifications'] });
-        queryClient.invalidateQueries({ queryKey: ['unread-count'] });
+		eventSource.onmessage = (event) => {
+			try {
+				const notification = JSON.parse(event.data);
 
-        toast.info('New Notification', {
-          description: notification.message,
-        });
-      } catch (error) {
-        console.error('Error parsing notification:', error);
-      }
-    };
+				queryClient.invalidateQueries({ queryKey: ["notifications"] });
+				queryClient.invalidateQueries({ queryKey: ["unread-count"] });
 
-    eventSource.onerror = (error) => {
-      console.error('SSE Error:', error);
-      eventSource.close();
-    };
+				toast.info("New Notification", {
+					description: notification.message,
+				});
+			} catch (error) {
+				console.error("Error parsing notification:", error);
+			}
+		};
 
-    return () => {
-      eventSource.close();
-    };
-  }, [queryClient]);
+		eventSource.onerror = (error) => {
+			console.error("SSE Error:", error);
+			eventSource.close();
+		};
+
+		return () => {
+			eventSource.close();
+		};
+	}, [queryClient]);
 }

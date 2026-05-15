@@ -13,7 +13,7 @@ import { axiosInstance } from "@/lib/api-client";
 
 export const notificationsKeys = {
 	all: ["notifications"] as const,
-	lists: (params?: Record<string, any>) =>
+	lists: (params?: Record<string, unknown>) =>
 		[...notificationsKeys.all, "list", params] as const,
 	unreadCount: () => [...notificationsKeys.all, "unread"] as const,
 	detail: (id: string) => [...notificationsKeys.all, "detail", id] as const,

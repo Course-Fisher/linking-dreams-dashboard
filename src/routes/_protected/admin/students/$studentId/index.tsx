@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_protected/admin/students/$studentId/")({
-  component: RouteComponent,
+	component: RouteComponent,
 });
 
 function RouteComponent() {
-  const { studentId } = Route.useParams();
-  return <div>{studentId}</div>;
+	const { studentId } = Route.useParams();
+	return <div>{studentId}</div>;
 }

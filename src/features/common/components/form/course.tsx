@@ -1,405 +1,436 @@
+import { useForm } from "@tanstack/react-form";
+import { useQuery } from "@tanstack/react-query";
+import { ImageUpload } from "#/components/common/image-upload";
 import { Button } from "#/components/ui/button";
 import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
+	Field,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
 import { Switch } from "#/components/ui/switch";
 import { Textarea } from "#/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "#/components/ui/select";
 import { getCategoriesOptions } from "#/features/common/api/categories";
-import { useQuery } from "@tanstack/react-query";
 import {
-  courseSchema,
-  type ICreateCoursePayload,
+	courseSchema,
+	type ICreateCoursePayload,
 } from "#/features/common/schemas/course";
 import type { ICourse } from "#/features/common/types";
-import { useForm } from "@tanstack/react-form";
-import { ImageUpload } from "#/components/common/image-upload";
 
 interface CourseFormProps {
-  initialValues?: ICourse;
-  onSubmit: (values: ICreateCoursePayload) => void;
-  isPending: boolean;
+	initialValues?: ICourse;
+	onSubmit: (values: ICreateCoursePayload) => void;
+	isPending: boolean;
 }
 
 export function CourseForm({
-  initialValues,
-  onSubmit,
-  isPending,
+	initialValues,
+	onSubmit,
+	isPending,
 }: CourseFormProps) {
-  const isEdit = !!initialValues;
+	const isEdit = !!initialValues;
 
-  const form = useForm({
-    defaultValues: {
-      title: initialValues?.title ?? "",
-      description: initialValues?.description ?? "",
-      price: initialValues?.price ?? 0,
-      discountedPrice: initialValues?.discountedPrice ?? 0,
-      isPublished: initialValues?.isPublished ?? false,
-      isFree: initialValues?.isFree ?? false,
-      categoryId: initialValues?.categoryId,
-      level: initialValues?.level ?? "beginner",
-      isFeatured: initialValues?.isFeatured ?? false,
-      resources: initialValues?.resources?.join(", ") ?? "",
-      promotionalVideo: initialValues?.promotionalVideo ?? "",
-      thumbnail: initialValues?.thumbnail ?? "",
-    },
-    validators: {
-      // @ts-ignore
-      onSubmit: courseSchema,
-    },
-    onSubmit: async ({ value }) => {
-      const payload = {
-        ...value,
-        resources: value.resources ? value.resources.split(",").map(r => r.trim()).filter(Boolean) : [],
-      };
-      // @ts-ignore
-      onSubmit(payload);
-    },
-  });
+	const form = useForm({
+		defaultValues: {
+			title: initialValues?.title ?? "",
+			description: initialValues?.description ?? "",
+			price: initialValues?.price ?? 0,
+			discountedPrice: initialValues?.discountedPrice ?? 0,
+			isPublished: initialValues?.isPublished ?? false,
+			isFree: initialValues?.isFree ?? false,
+			categoryId: initialValues?.categoryId,
+			level: initialValues?.level ?? "beginner",
+			isFeatured: initialValues?.isFeatured ?? false,
+			resources: initialValues?.resources?.join(", ") ?? "",
+			promotionalVideo: initialValues?.promotionalVideo ?? "",
+			thumbnail: initialValues?.thumbnail ?? "",
+		},
+		validators: {
+			// @ts-expect-error
+			onSubmit: courseSchema,
+		},
+		onSubmit: async ({ value }) => {
+			const payload = {
+				...value,
+				resources: value.resources
+					? value.resources
+							.split(",")
+							.map((r) => r.trim())
+							.filter(Boolean)
+					: [],
+			};
+			onSubmit(payload);
+		},
+	});
 
-  const { data: categories = [] } = useQuery(getCategoriesOptions());
+	const { data: categories = [] } = useQuery(getCategoriesOptions());
 
-  return (
-    <div className="space-y-6">
-      <form
-        id="course-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          form.handleSubmit();
-        }}
-        className="max-w-2xl"
-      >
-        <FieldGroup>
-          <form.Field
-            name="title"
-            children={(field) => {
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid;
-              return (
-                <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor={field.name}>Title</FieldLabel>
-                  <Input
-                    id={field.name}
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    aria-invalid={isInvalid}
-                    placeholder="Course title"
-                  />
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                </Field>
-              );
-            }}
-          />
+	return (
+		<div className="space-y-6">
+			<form
+				id="course-form"
+				onSubmit={(e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					form.handleSubmit();
+				}}
+				className="max-w-2xl"
+			>
+				<FieldGroup>
+					<form.Field name="title">
+						{(field) => {
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
+							return (
+								<Field data-invalid={isInvalid}>
+									<FieldLabel htmlFor={field.name}>Title</FieldLabel>
+									<Input
+										id={field.name}
+										name={field.name}
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+										aria-invalid={isInvalid}
+										placeholder="Course title"
+									/>
+									{isInvalid && <FieldError errors={field.state.meta.errors} />}
+								</Field>
+							);
+						}}
+					</form.Field>
 
-          <form.Field
-            name="thumbnail"
-            children={(field) => {
-              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-              return (
-                <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor={field.name}>Course Thumbnail</FieldLabel>
-                  <ImageUpload
-                    value={field.state.value}
-                    onChange={field.handleChange}
-                    onRemove={() => field.handleChange("")}
-                    folder="courses"
-                  />
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                </Field>
-              );
-            }}
-          />
+					<form.Field name="thumbnail">
+						{(field) => {
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
+							return (
+								<Field data-invalid={isInvalid}>
+									<FieldLabel htmlFor={field.name}>Course Thumbnail</FieldLabel>
+									<ImageUpload
+										value={field.state.value}
+										onChange={field.handleChange}
+										onRemove={() => field.handleChange("")}
+										folder="courses"
+									/>
+									{isInvalid && <FieldError errors={field.state.meta.errors} />}
+								</Field>
+							);
+						}}
+					</form.Field>
 
-          <form.Field
-            name="description"
-            children={(field) => {
-              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-              return (
-                <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor={field.name}>Description</FieldLabel>
-                  <Textarea
-                    id={field.name}
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    placeholder="Course description"
-                    aria-invalid={isInvalid}
-                  />
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                </Field>
-              );
-            }}
-          />
+					<form.Field name="description">
+						{(field) => {
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
+							return (
+								<Field data-invalid={isInvalid}>
+									<FieldLabel htmlFor={field.name}>Description</FieldLabel>
+									<Textarea
+										id={field.name}
+										name={field.name}
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+										placeholder="Course description"
+										aria-invalid={isInvalid}
+									/>
+									{isInvalid && <FieldError errors={field.state.meta.errors} />}
+								</Field>
+							);
+						}}
+					</form.Field>
 
-          <div className="grid grid-cols-2 gap-4">
-            <form.Field
-              name="categoryId"
-              children={(field) => {
-                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-                return (
-                  <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name}>Category</FieldLabel>
-                    <Select
-                      value={field.state.value?.toString() ?? ""}
-                      onValueChange={(val) => field.handleChange(val ? Number(val) : undefined)}
-                    >
-                      <SelectTrigger id={field.name} aria-invalid={isInvalid}>
-                        <SelectValue placeholder="Select a category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories.map((category) => (
-                          <SelectItem key={category.id} value={category.id.toString()}>
-                            {category.title}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                  </Field>
-                );
-              }}
-            />
+					<div className="grid grid-cols-2 gap-4">
+						<form.Field name="categoryId">
+							{(field) => {
+								const isInvalid =
+									field.state.meta.isTouched && !field.state.meta.isValid;
+								return (
+									<Field data-invalid={isInvalid}>
+										<FieldLabel htmlFor={field.name}>Category</FieldLabel>
+										<Select
+											value={field.state.value?.toString() ?? ""}
+											onValueChange={(val) =>
+												field.handleChange(val ? Number(val) : undefined)
+											}
+										>
+											<SelectTrigger id={field.name} aria-invalid={isInvalid}>
+												<SelectValue placeholder="Select a category" />
+											</SelectTrigger>
+											<SelectContent>
+												{categories.map((category) => (
+													<SelectItem
+														key={category.id}
+														value={category.id.toString()}
+													>
+														{category.title}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+										{isInvalid && (
+											<FieldError errors={field.state.meta.errors} />
+										)}
+									</Field>
+								);
+							}}
+						</form.Field>
 
-            <form.Field
-              name="level"
-              children={(field) => {
-                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-                return (
-                  <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name}>Level</FieldLabel>
-                    <Select
-                      value={field.state.value}
-                      onValueChange={(val) => field.handleChange(val as any)}
-                    >
-                      <SelectTrigger id={field.name} aria-invalid={isInvalid}>
-                        <SelectValue placeholder="Select a level" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="beginner">Beginner</SelectItem>
-                        <SelectItem value="intermediate">Intermediate</SelectItem>
-                        <SelectItem value="advanced">Advanced</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                  </Field>
-                );
-              }}
-            />
-          </div>
+						<form.Field name="level">
+							{(field) => {
+								const isInvalid =
+									field.state.meta.isTouched && !field.state.meta.isValid;
+								return (
+									<Field data-invalid={isInvalid}>
+										<FieldLabel htmlFor={field.name}>Level</FieldLabel>
+										<Select
+											value={field.state.value}
+											// biome-ignore lint/suspicious/noExplicitAny: form field value cast
+											onValueChange={(val) => field.handleChange(val as any)}
+										>
+											<SelectTrigger id={field.name} aria-invalid={isInvalid}>
+												<SelectValue placeholder="Select a level" />
+											</SelectTrigger>
+											<SelectContent>
+												<SelectItem value="beginner">Beginner</SelectItem>
+												<SelectItem value="intermediate">
+													Intermediate
+												</SelectItem>
+												<SelectItem value="advanced">Advanced</SelectItem>
+											</SelectContent>
+										</Select>
+										{isInvalid && (
+											<FieldError errors={field.state.meta.errors} />
+										)}
+									</Field>
+								);
+							}}
+						</form.Field>
+					</div>
 
-          <form.Field
-            name="promotionalVideo"
-            children={(field) => {
-              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-              return (
-                <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor={field.name}>Promotional Video URL</FieldLabel>
-                  <Input
-                    id={field.name}
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    placeholder="https://..."
-                    aria-invalid={isInvalid}
-                  />
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                </Field>
-              );
-            }}
-          />
+					<form.Field name="promotionalVideo">
+						{(field) => {
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
+							return (
+								<Field data-invalid={isInvalid}>
+									<FieldLabel htmlFor={field.name}>
+										Promotional Video URL
+									</FieldLabel>
+									<Input
+										id={field.name}
+										name={field.name}
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+										placeholder="https://..."
+										aria-invalid={isInvalid}
+									/>
+									{isInvalid && <FieldError errors={field.state.meta.errors} />}
+								</Field>
+							);
+						}}
+					</form.Field>
 
-          <form.Field
-            name="resources"
-            children={(field) => {
-              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-              return (
-                <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor={field.name}>Resources (comma-separated URLs)</FieldLabel>
-                  <Textarea
-                    id={field.name}
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    placeholder="https://link1.com, https://link2.com"
-                    aria-invalid={isInvalid}
-                  />
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                </Field>
-              );
-            }}
-          />
+					<form.Field name="resources">
+						{(field) => {
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
+							return (
+								<Field data-invalid={isInvalid}>
+									<FieldLabel htmlFor={field.name}>
+										Resources (comma-separated URLs)
+									</FieldLabel>
+									<Textarea
+										id={field.name}
+										name={field.name}
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+										placeholder="https://link1.com, https://link2.com"
+										aria-invalid={isInvalid}
+									/>
+									{isInvalid && <FieldError errors={field.state.meta.errors} />}
+								</Field>
+							);
+						}}
+					</form.Field>
 
-          <form.Field
-            name="isFree"
-            children={(field) => {
-              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-              return (
-                <Field orientation="horizontal" data-invalid={isInvalid}>
-                  <Switch
-                    id={field.name}
-                    name={field.name}
-                    checked={field.state.value}
-                    onCheckedChange={(checked) => {
-                      field.handleChange(checked);
-                      if (checked) {
-                        form.setFieldValue("price", 0);
-                        form.setFieldValue("discountedPrice", 0);
-                      }
-                    }}
-                    aria-invalid={isInvalid}
-                  />
-                  <FieldLabel htmlFor={field.name}>Free Course</FieldLabel>
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                </Field>
-              );
-            }}
-          />
+					<form.Field name="isFree">
+						{(field) => {
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
+							return (
+								<Field orientation="horizontal" data-invalid={isInvalid}>
+									<Switch
+										id={field.name}
+										name={field.name}
+										checked={field.state.value}
+										onCheckedChange={(checked) => {
+											field.handleChange(checked);
+											if (checked) {
+												form.setFieldValue("price", 0);
+												form.setFieldValue("discountedPrice", 0);
+											}
+										}}
+										aria-invalid={isInvalid}
+									/>
+									<FieldLabel htmlFor={field.name}>Free Course</FieldLabel>
+									{isInvalid && <FieldError errors={field.state.meta.errors} />}
+								</Field>
+							);
+						}}
+					</form.Field>
 
-          <form.Subscribe
-            selector={(state) => [state.values.isFree]}
-            children={([isFree]) =>
-              !isFree && (
-                <div className="grid grid-cols-2 gap-4">
-                  <form.Field
-                    name="price"
-                    children={(field) => {
-                      const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-                      return (
-                        <Field data-invalid={isInvalid}>
-                          <FieldLabel htmlFor={field.name}>Price</FieldLabel>
-                          <Input
-                            id={field.name}
-                            name={field.name}
-                            type="number"
-                            value={field.state.value}
-                            onBlur={field.handleBlur}
-                            onChange={(e) =>
-                              field.handleChange(parseFloat(e.target.value) || 0)
-                            }
-                            aria-invalid={isInvalid}
-                          />
-                          {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                        </Field>
-                      );
-                    }}
-                  />
+					<form.Subscribe selector={(state) => [state.values.isFree]}>
+						{([isFree]) =>
+							!isFree && (
+								<div className="grid grid-cols-2 gap-4">
+									<form.Field name="price">
+										{(field) => {
+											const isInvalid =
+												field.state.meta.isTouched && !field.state.meta.isValid;
+											return (
+												<Field data-invalid={isInvalid}>
+													<FieldLabel htmlFor={field.name}>Price</FieldLabel>
+													<Input
+														id={field.name}
+														name={field.name}
+														type="number"
+														value={field.state.value}
+														onBlur={field.handleBlur}
+														onChange={(e) =>
+															field.handleChange(
+																parseFloat(e.target.value) || 0,
+															)
+														}
+														aria-invalid={isInvalid}
+													/>
+													{isInvalid && (
+														<FieldError errors={field.state.meta.errors} />
+													)}
+												</Field>
+											);
+										}}
+									</form.Field>
 
-                  <form.Field
-                    name="discountedPrice"
-                    children={(field) => {
-                      const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-                      return (
-                        <Field data-invalid={isInvalid}>
-                          <FieldLabel htmlFor={field.name}>
-                            Discounted Price
-                          </FieldLabel>
-                          <Input
-                            id={field.name}
-                            name={field.name}
-                            type="number"
-                            value={field.state.value}
-                            onBlur={field.handleBlur}
-                            onChange={(e) =>
-                              field.handleChange(parseFloat(e.target.value) || 0)
-                            }
-                            aria-invalid={isInvalid}
-                          />
-                          {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                        </Field>
-                      );
-                    }}
-                  />
-                </div>
-              )
-            }
-          />
+									<form.Field name="discountedPrice">
+										{(field) => {
+											const isInvalid =
+												field.state.meta.isTouched && !field.state.meta.isValid;
+											return (
+												<Field data-invalid={isInvalid}>
+													<FieldLabel htmlFor={field.name}>
+														Discounted Price
+													</FieldLabel>
+													<Input
+														id={field.name}
+														name={field.name}
+														type="number"
+														value={field.state.value}
+														onBlur={field.handleBlur}
+														onChange={(e) =>
+															field.handleChange(
+																parseFloat(e.target.value) || 0,
+															)
+														}
+														aria-invalid={isInvalid}
+													/>
+													{isInvalid && (
+														<FieldError errors={field.state.meta.errors} />
+													)}
+												</Field>
+											);
+										}}
+									</form.Field>
+								</div>
+							)
+						}
+					</form.Subscribe>
 
-          {isEdit && (
-            <div className="flex gap-8">
-              <form.Field
-                name="isPublished"
-                children={(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-                  return (
-                    <Field orientation="horizontal" data-invalid={isInvalid}>
-                      <Switch
-                        id={field.name}
-                        name={field.name}
-                        checked={field.state.value}
-                        onCheckedChange={field.handleChange}
-                        aria-invalid={isInvalid}
-                      />
-                      <FieldLabel htmlFor={field.name}>Published</FieldLabel>
-                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                    </Field>
-                  );
-                }}
-              />
-              <form.Field
-                name="isFeatured"
-                children={(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-                  return (
-                    <Field orientation="horizontal" data-invalid={isInvalid}>
-                      <Switch
-                        id={field.name}
-                        name={field.name}
-                        checked={field.state.value}
-                        onCheckedChange={field.handleChange}
-                        aria-invalid={isInvalid}
-                      />
-                      <FieldLabel htmlFor={field.name}>Featured</FieldLabel>
-                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                    </Field>
-                  );
-                }}
-              />
-            </div>
-          )}
-        </FieldGroup>
-      </form>
+					{isEdit && (
+						<div className="flex gap-8">
+							<form.Field name="isPublished">
+								{(field) => {
+									const isInvalid =
+										field.state.meta.isTouched && !field.state.meta.isValid;
+									return (
+										<Field orientation="horizontal" data-invalid={isInvalid}>
+											<Switch
+												id={field.name}
+												name={field.name}
+												checked={field.state.value}
+												onCheckedChange={field.handleChange}
+												aria-invalid={isInvalid}
+											/>
+											<FieldLabel htmlFor={field.name}>Published</FieldLabel>
+											{isInvalid && (
+												<FieldError errors={field.state.meta.errors} />
+											)}
+										</Field>
+									);
+								}}
+							</form.Field>
+							<form.Field name="isFeatured">
+								{(field) => {
+									const isInvalid =
+										field.state.meta.isTouched && !field.state.meta.isValid;
+									return (
+										<Field orientation="horizontal" data-invalid={isInvalid}>
+											<Switch
+												id={field.name}
+												name={field.name}
+												checked={field.state.value}
+												onCheckedChange={field.handleChange}
+												aria-invalid={isInvalid}
+											/>
+											<FieldLabel htmlFor={field.name}>Featured</FieldLabel>
+											{isInvalid && (
+												<FieldError errors={field.state.meta.errors} />
+											)}
+										</Field>
+									);
+								}}
+							</form.Field>
+						</div>
+					)}
+				</FieldGroup>
+			</form>
 
-      <form.Subscribe
-        selector={(state) => [state.isSubmitting, state.canSubmit]}
-        children={([isSubmitting, canSubmit]) => (
-          <Field orientation="horizontal">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => form.reset()}
-              disabled={isSubmitting || isPending}
-            >
-              Reset
-            </Button>
+			<form.Subscribe
+				selector={(state) => [state.isSubmitting, state.canSubmit]}
+			>
+				{([isSubmitting, canSubmit]) => (
+					<Field orientation="horizontal">
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() => form.reset()}
+							disabled={isSubmitting || isPending}
+						>
+							Reset
+						</Button>
 
-            <Button
-              type="submit"
-              form="course-form"
-              disabled={isSubmitting || isPending || !canSubmit}
-            >
-              {(isSubmitting || isPending) && <Spinner />}
-              {isEdit ? "Save" : "Create"}
-            </Button>
-          </Field>
-        )}
-      />
-    </div>
-  );
+						<Button
+							type="submit"
+							form="course-form"
+							disabled={isSubmitting || isPending || !canSubmit}
+						>
+							{(isSubmitting || isPending) && <Spinner />}
+							{isEdit ? "Save" : "Create"}
+						</Button>
+					</Field>
+				)}
+			</form.Subscribe>
+		</div>
+	);
 }

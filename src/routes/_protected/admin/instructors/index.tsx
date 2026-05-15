@@ -1,14 +1,14 @@
-import AdminInstructorsView from "#/features/admin/instructors/views";
 import { createFileRoute } from "@tanstack/react-router";
+import AdminInstructorsView from "#/features/admin/instructors/views";
 
 export const Route = createFileRoute("/_protected/admin/instructors/")({
-  component: RouteComponent,
+	component: RouteComponent,
 });
 
 function RouteComponent() {
-  return (
-    <div>
-      <AdminInstructorsView />
-    </div>
-  );
+	return (
+		<div>
+			<AdminInstructorsView />
+		</div>
+	);
 }
