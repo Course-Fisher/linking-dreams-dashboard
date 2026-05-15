@@ -20,6 +20,7 @@ import {
   GroupIcon,
   LibraryIcon,
   StarIcon,
+  ReceiptIcon,
 } from "lucide-react";
 import { NavSecondary } from "./nav-secondary";
 import type { IUser } from "#/routes/_protected";
@@ -30,6 +31,13 @@ const data = {
     email: "nabin.dhami@example.com",
     avatar: "/logo192.png",
   },
+  financial: [
+    {
+      title: "Transactions",
+      url: "/admin/transactions",
+      icon: <ReceiptIcon />,
+    },
+  ],
   students: [
     {
       title: "Students",
@@ -92,6 +100,7 @@ const AdminSidebar = ({
         <NavSecondary items={data.courses} title="Courses Management" />
         <NavSecondary items={data.students} title="Students Management" />
         <NavSecondary items={data.instructors} title="Instructors Management" />
+        <NavSecondary items={data.financial} title="Financial" />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

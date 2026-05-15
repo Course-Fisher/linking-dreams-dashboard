@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/api-client";
-import type { ICourse, IEnrollment, IStudent } from "#/features/common/types";
+import type { ICourse, IEnrollment, IStudent, ITransaction } from "#/features/common/types";
 
 export interface IInstructorDashboardOverview {
   totalCourses: number;
@@ -12,6 +12,7 @@ export interface IInstructorDashboardOverview {
   activeEnrollments: number;
   completedEnrollments: number;
   averageRating: string;
+  pendingTransactions: number;
 }
 
 export interface IInstructorDashboardRevenue {
@@ -29,6 +30,7 @@ export const instructorDashboardKeys = {
   courses: (params?: Record<string, any>) => [...instructorDashboardKeys.all, "courses", params] as const,
   students: (params?: Record<string, any>) => [...instructorDashboardKeys.all, "students", params] as const,
   enrollments: (params?: Record<string, any>) => [...instructorDashboardKeys.all, "enrollments", params] as const,
+  transactions: (params?: Record<string, any>) => [...instructorDashboardKeys.all, "transactions", params] as const,
 };
 
 export const getInstructorDashboardOverviewOptions = () => {
@@ -76,6 +78,16 @@ export const getInstructorDashboardEnrollmentsOptions = (params?: { cursor?: str
     queryKey: instructorDashboardKeys.enrollments(params),
     queryFn: async () => {
       const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>("/instructor/dashboard/enrollments", { params });
+      return data;
+    },
+  });
+};
+
+export const getInstructorDashboardTransactionsOptions = (params?: { status?: string; cursor?: string; limit?: number }) => {
+  return queryOptions({
+    queryKey: instructorDashboardKeys.transactions(params),
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<IPaginatedResponse<ITransaction>>("/instructor/dashboard/transactions", { params });
       return data;
     },
   });

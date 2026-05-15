@@ -5,3 +5,4 @@ export * from "./wishlists";
 export * from "./courses";
 export * from "./reviews";
 export * from "./students";
+export * from "./transactions";

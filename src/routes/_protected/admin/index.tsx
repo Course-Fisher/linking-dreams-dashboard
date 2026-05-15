@@ -1,9 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { TrendingUp, Users, BookOpen, DollarSign, GraduationCap, CheckCircle2 } from "lucide-react";
+import {
+  TrendingUp,
+  Users,
+  BookOpen,
+  DollarSign,
+  GraduationCap,
+  CheckCircle2,
+  Clock,
+  ArrowRight,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
+import { Button } from "#/components/ui/button";
 import { getAdminDashboardOverviewOptions } from "#/features/admin/dashboard/api";
 import { cn } from "#/lib/utils";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_protected/admin/")({
   component: AdminDashboard,
@@ -45,6 +56,14 @@ function AdminDashboard() {
       color: "text-amber-600",
       bgColor: "bg-amber-50 dark:bg-amber-950",
     },
+    {
+      title: "Pending Transactions",
+      value: overview?.pendingTransactions ?? 0,
+      subtitle: "Awaiting verification",
+      icon: Clock,
+      color: "text-orange-600",
+      bgColor: "bg-orange-50 dark:bg-orange-950",
+    },
   ];
 
   if (isLoading) {
@@ -65,7 +84,7 @@ function AdminDashboard() {
         <p className="text-muted-foreground">Platform statistics and performance metrics</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {stats.map((stat) => (
           <Card key={stat.title} className="relative overflow-hidden transition-all hover:shadow-md">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -91,6 +110,21 @@ function AdminDashboard() {
             <CardTitle className="text-lg font-semibold">Quick Actions</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
+            <Link
+              to="/admin/transactions"
+              className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-accent transition-colors"
+            >
+              <Clock className="size-5 text-orange-600" />
+              <div className="flex flex-1 items-center justify-between">
+                <div className="flex flex-col">
+                  <span className="font-medium">Review Transactions</span>
+                  <span className="text-xs text-muted-foreground">
+                    {overview?.pendingTransactions ?? 0} pending verifications
+                  </span>
+                </div>
+                <ArrowRight className="size-4 text-muted-foreground" />
+              </div>
+            </Link>
             <a
               href="/admin/courses"
               className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-accent transition-colors"
