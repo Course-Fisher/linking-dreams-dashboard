@@ -223,6 +223,25 @@ function OnboardingTab() {
                     {profile.socialLinks}
                   </p>
                 )}
+                {profile.documents?.length > 0 && (
+                  <div className="text-sm">
+                    <span className="font-medium">Verification Documents:</span>
+                    <ul className="mt-1 space-y-1">
+                      {profile.documents.map((doc, i) => (
+                        <li key={i}>
+                          <a
+                            href={doc.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-500 hover:underline"
+                          >
+                            {doc.name || `Document ${i + 1}`}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </CardContent>
               {profile.verificationStatus === "pending" && (
                 <div className="px-6 pb-4">
