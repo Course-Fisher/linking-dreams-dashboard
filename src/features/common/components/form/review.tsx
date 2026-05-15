@@ -55,26 +55,30 @@ export function ReviewForm({
         <FieldGroup>
           <form.Field
             name="rating"
-            children={(field) => (
-              <Field>
-                <FieldLabel htmlFor={field.name}>Rating</FieldLabel>
-                <Select
-                  value={field.state.value.toString()}
-                  onValueChange={(value) => field.handleChange(parseInt(value))}
-                >
-                  <SelectTrigger id={field.name}>
-                    <SelectValue placeholder="Select rating" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {[5, 4, 3, 2, 1].map((n) => (
-                      <SelectItem key={n} value={n.toString()}>
-                        {n} Stars
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-            )}
+            children={(field) => {
+              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor={field.name}>Rating</FieldLabel>
+                  <Select
+                    value={field.state.value.toString()}
+                    onValueChange={(value) => field.handleChange(parseInt(value))}
+                  >
+                    <SelectTrigger id={field.name} aria-invalid={isInvalid}>
+                      <SelectValue placeholder="Select rating" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[5, 4, 3, 2, 1].map((n) => (
+                        <SelectItem key={n} value={n.toString()}>
+                          {n} Stars
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
           />
 
           <form.Field

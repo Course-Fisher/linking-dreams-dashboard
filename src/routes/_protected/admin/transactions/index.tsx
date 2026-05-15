@@ -135,7 +135,7 @@ function AdminTransactionsPage() {
 						setDialogOpen(open);
 						if (!open) setSelectedTx(null);
 					}}
-					userRole="admin"
+					currentRole="admin"
 				/>
 			)}
 		</div>

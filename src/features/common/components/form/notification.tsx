@@ -8,6 +8,7 @@ import {
 } from "#/components/ui/field";
 import { Spinner } from "#/components/ui/spinner";
 import { Textarea } from "#/components/ui/textarea";
+import { Input } from "#/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -19,22 +20,25 @@ import { useForm } from "@tanstack/react-form";
 import { useStore } from "@tanstack/react-store";
 import { useQuery } from "@tanstack/react-query";
 import {
-  notificationSchema,
-  type ICreateNotificationPayload,
+  sendNotificationSchema,
+  type ISendNotificationPayload,
 } from "../../schemas/notification";
 import type { INotification } from "../../types";
 import { Combobox } from "#/components/common/combobox";
 import * as React from "react";
-import { cn } from "@/lib/utils";
 
-import { getInstructorCoursesOptions } from "@/features/instructor/courses/api";
-import { getAdminCoursesOptions } from "@/features/admin/courses/api";
-import { getAdminStudentsOptions } from "@/features/admin/students/api";
-import { getInstructorStudentsOptions } from "@/features/instructor/students/api";
+import {
+  getAdminDashboardCoursesOptions,
+  getInstructorDashboardCoursesOptions,
+} from "#/features/common/api/courses";
+import {
+  getAdminDashboardStudentsOptions,
+  getInstructorDashboardStudentsOptions,
+} from "#/features/common/api/students";
 
 interface NotificationFormProps {
   initialValues?: INotification;
-  onSubmit: (values: ICreateNotificationPayload) => void;
+  onSubmit: (values: ISendNotificationPayload) => void;
   isPending: boolean;
   role: "admin" | "instructor";
 }
@@ -49,16 +53,14 @@ export function NotificationForm({
 
   const form = useForm({
     defaultValues: {
-      title: initialValues?.title ?? "",
-      message: initialValues?.message ?? "",
-      type: (initialValues?.type ??
-        "info") as ICreateNotificationPayload["type"],
-      recipientType: (initialValues?.recipientType ??
-        "course") as ICreateNotificationPayload["recipientType"],
-      courseId: initialValues?.courseId ?? "",
-      studentId: initialValues?.studentId ?? "",
+      title: "",
+      message: "",
+      type: "info" as ISendNotificationPayload["type"],
+      recipientType: "course" as ISendNotificationPayload["recipientType"],
+      courseId: "",
+      studentId: "",
     },
-    validators: { onSubmit: notificationSchema },
+    validators: { onSubmit: sendNotificationSchema },
     onSubmit: async ({ value }) => onSubmit(value),
   });
 
@@ -67,13 +69,13 @@ export function NotificationForm({
     (state) => state.values.recipientType,
   );
   const { data: adminCourses, isLoading: isAdminCoursesLoading } = useQuery({
-    ...getAdminCoursesOptions(),
+    ...getAdminDashboardCoursesOptions(),
     enabled: role === "admin" && recipientType === "course",
   });
 
   const { data: instructorCourses, isLoading: isInstructorCoursesLoading } =
     useQuery({
-      ...getInstructorCoursesOptions(),
+      ...getInstructorDashboardCoursesOptions(),
       enabled: role === "instructor" && recipientType === "course",
     });
 
@@ -82,12 +84,12 @@ export function NotificationForm({
     role === "admin" ? isAdminCoursesLoading : isInstructorCoursesLoading;
 
   const { data: adminStudents, isLoading: isAdminStudentsLoading } = useQuery({
-    ...getAdminStudentsOptions(),
+    ...getAdminDashboardStudentsOptions(),
     enabled: role === "admin" && recipientType === "student",
   });
   const { data: instructorStudents, isLoading: isInstructorStudentsLoading } =
     useQuery({
-      ...getInstructorStudentsOptions(),
+      ...getInstructorDashboardStudentsOptions(),
       enabled: role === "instructor" && recipientType === "student",
     });
 
@@ -96,11 +98,11 @@ export function NotificationForm({
     role === "admin" ? isAdminStudentsLoading : isInstructorStudentsLoading;
 
   const courseOptions = React.useMemo(
-    () => (courses ?? []).map((c) => ({ label: c.title, value: c.id })),
+    () => (courses?.data ?? []).map((c) => ({ label: c.title, value: c.id })),
     [courses],
   );
   const studentOptions = React.useMemo(
-    () => (students ?? []).map((s) => ({ label: s.name, value: s.id })),
+    () => (students?.data ?? []).map((s) => ({ label: s.name, value: s.id })),
     [students],
   );
 
@@ -168,18 +170,10 @@ export function NotificationForm({
                       <FieldLabel htmlFor="notification-type">
                         Alert Type
                       </FieldLabel>
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
                     </FieldContent>
                     <Select
-                      name={field.name}
                       value={field.state.value}
-                      onValueChange={(val) =>
-                        field.handleChange(
-                          val as ICreateNotificationPayload["type"],
-                        )
-                      }
+                      onValueChange={(val) => field.handleChange(val as any)}
                     >
                       <SelectTrigger
                         id="notification-type"
@@ -194,6 +188,9 @@ export function NotificationForm({
                         <SelectItem value="error">Error</SelectItem>
                       </SelectContent>
                     </Select>
+                    {isInvalid && (
+                      <FieldError errors={field.state.meta.errors} />
+                    )}
                   </Field>
                 );
               }}
@@ -209,18 +206,10 @@ export function NotificationForm({
                       <FieldLabel htmlFor="notification-recipient">
                         Send To
                       </FieldLabel>
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
                     </FieldContent>
                     <Select
-                      name={field.name}
                       value={field.state.value}
-                      onValueChange={(val) =>
-                        field.handleChange(
-                          val as ICreateNotificationPayload["recipientType"],
-                        )
-                      }
+                      onValueChange={(val) => field.handleChange(val as any)}
                     >
                       <SelectTrigger
                         id="notification-recipient"
@@ -238,6 +227,9 @@ export function NotificationForm({
                         </SelectItem>
                       </SelectContent>
                     </Select>
+                    {isInvalid && (
+                      <FieldError errors={field.state.meta.errors} />
+                    )}
                   </Field>
                 );
               }}
@@ -258,7 +250,7 @@ export function NotificationForm({
                           <Combobox
                             items={courseOptions}
                             value={field.state.value}
-                            onSelect={field.handleChange}
+                            onSelect={(val) => field.handleChange(val)}
                             placeholder="Select a course..."
                             searchPlaceholder="Search courses..."
                             isLoading={isCoursesLoading}
@@ -282,7 +274,7 @@ export function NotificationForm({
                           <Combobox
                             items={studentOptions}
                             value={field.state.value}
-                            onSelect={field.handleChange}
+                            onSelect={(val) => field.handleChange(val)}
                             placeholder="Select a student..."
                             searchPlaceholder="Search students..."
                             isLoading={isStudentsLoading}
@@ -301,24 +293,21 @@ export function NotificationForm({
         </FieldGroup>
       </form>
 
-      <div className="flex justify-end gap-3">
-        <Button type="submit" form="notification-form" disabled={isPending}>
-          {isPending && <Spinner />}
-          {isEdit ? "Update Notification" : "Send Notification"}
-        </Button>
-      </div>
+      <form.Subscribe
+        selector={(state) => [state.isSubmitting, state.canSubmit]}
+        children={([isSubmitting, canSubmit]) => (
+          <div className="flex justify-end gap-3">
+            <Button
+              type="submit"
+              form="notification-form"
+              disabled={isSubmitting || isPending || !canSubmit}
+            >
+              {(isSubmitting || isPending) && <Spinner />}
+              {isEdit ? "Update Notification" : "Send Notification"}
+            </Button>
+          </div>
+        )}
+      />
     </div>
-  );
-}
-
-function Input({ ...props }: React.ComponentProps<"input">) {
-  return (
-    <input
-      {...props}
-      className={cn(
-        "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-        props.className,
-      )}
-    />
   );
 }

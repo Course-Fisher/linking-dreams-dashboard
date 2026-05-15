@@ -14,6 +14,7 @@ import {
 } from "#/components/ui/card"
 import { Badge } from "#/components/ui/badge"
 import { Separator } from "#/components/ui/separator"
+import { Spinner } from "#/components/ui/spinner"
 import {
   Field,
   FieldError,
@@ -148,18 +149,23 @@ function ProfileForm({
       <FieldGroup>
         <form.Field
           name="profileImage"
-          children={(field) => (
-            <Field>
-              <FieldLabel htmlFor={field.name}>Profile Image</FieldLabel>
-              <ImageUpload
-                value={field.state.value}
-                onChange={field.handleChange}
-                onRemove={() => field.handleChange("")}
-                folder="profiles"
-              />
-            </Field>
-          )}
+          children={(field) => {
+            const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
+            return (
+              <Field data-invalid={isInvalid}>
+                <FieldLabel htmlFor={field.name}>Profile Image</FieldLabel>
+                <ImageUpload
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  onRemove={() => field.handleChange("")}
+                  folder="profiles"
+                />
+                {isInvalid && <FieldError errors={field.state.meta.errors} />}
+              </Field>
+            )
+          }}
         />
+
         <form.Field
           name="bio"
           children={(field) => {
@@ -370,25 +376,44 @@ function ProfileForm({
         </div>
       </FieldGroup>
 
-      <div className="mt-6 flex gap-3">
-        <Button type="submit" form="profile-form">
-          {profile ? "Save Changes" : "Create Profile"}
-        </Button>
+      <form.Subscribe
+        selector={(state) => [state.isSubmitting, state.canSubmit]}
+        children={([isSubmitting, canSubmit]) => (
+          <div className="mt-6 flex gap-3">
+            <Button
+              type="submit"
+              form="profile-form"
+              disabled={isSubmitting || createProfile.isPending || updateProfile.isPending || !canSubmit}
+            >
+              {(isSubmitting || createProfile.isPending || updateProfile.isPending) && (
+                <Spinner className="mr-2 h-4 w-4" />
+              )}
+              {profile ? "Save Changes" : "Create Profile"}
+            </Button>
 
-        {profile && !isVerificationPending && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={submitForReview.isPending}
-            onClick={async () => {
-              await submitForReview.mutateAsync()
-              toast.success("Profile submitted for review")
-            }}
-          >
-            {submitForReview.isPending ? "Submitting..." : "Submit for Review"}
-          </Button>
+            {profile && !isVerificationPending && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={submitForReview.isPending}
+                onClick={async () => {
+                  await submitForReview.mutateAsync()
+                  toast.success("Profile submitted for review")
+                }}
+              >
+                {submitForReview.isPending ? (
+                  <>
+                    <Spinner className="mr-2 h-4 w-4" />
+                    Submitting...
+                  </>
+                ) : (
+                  "Submit for Review"
+                )}
+              </Button>
+            )}
+          </div>
         )}
-      </div>
+      />
     </form>
   )
 }

@@ -65,21 +65,22 @@ export function BannerForm({
       <FieldGroup>
         <form.Field
           name="imageUrl"
-          children={(field) => (
-            <Field>
-              <FieldLabel>Banner Image</FieldLabel>
-              <ImageUpload
-                value={field.state.value}
-                onChange={field.handleChange}
-                onRemove={() => field.handleChange("")}
-                folder="banners"
-                label="Upload Banner"
-              />
-              {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
-                <FieldError errors={field.state.meta.errors} />
-              )}
-            </Field>
-          )}
+          children={(field) => {
+            const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+            return (
+              <Field data-invalid={isInvalid}>
+                <FieldLabel>Banner Image</FieldLabel>
+                <ImageUpload
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  onRemove={() => field.handleChange("")}
+                  folder="banners"
+                  label="Upload Banner"
+                />
+                {isInvalid && <FieldError errors={field.state.meta.errors} />}
+              </Field>
+            );
+          }}
         />
 
         <form.Field
@@ -96,6 +97,7 @@ export function BannerForm({
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
                   placeholder="Banner title"
+                  aria-invalid={isInvalid}
                 />
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
@@ -106,70 +108,90 @@ export function BannerForm({
         <div className="grid grid-cols-2 gap-4">
           <form.Field
             name="category"
-            children={(field) => (
-              <Field>
-                <FieldLabel htmlFor={field.name}>Category</FieldLabel>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="e.g. Home, Courses"
-                />
-              </Field>
-            )}
+            children={(field) => {
+              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor={field.name}>Category</FieldLabel>
+                  <Input
+                    id={field.name}
+                    name={field.name}
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    placeholder="e.g. Home, Courses"
+                    aria-invalid={isInvalid}
+                  />
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
           />
 
           <form.Field
             name="linkUrl"
-            children={(field) => (
-              <Field>
-                <FieldLabel htmlFor={field.name}>Link URL (Optional)</FieldLabel>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  placeholder="https://..."
-                />
-              </Field>
-            )}
+            children={(field) => {
+              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor={field.name}>Link URL (Optional)</FieldLabel>
+                  <Input
+                    id={field.name}
+                    name={field.name}
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    placeholder="https://..."
+                    aria-invalid={isInvalid}
+                  />
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <form.Field
             name="order"
-            children={(field) => (
-              <Field>
-                <FieldLabel htmlFor={field.name}>Display Order</FieldLabel>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  type="number"
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(Number(e.target.value))}
-                />
-              </Field>
-            )}
+            children={(field) => {
+              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor={field.name}>Display Order</FieldLabel>
+                  <Input
+                    id={field.name}
+                    name={field.name}
+                    type="number"
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(e) => field.handleChange(Number(e.target.value))}
+                    aria-invalid={isInvalid}
+                  />
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
           />
 
           <form.Field
             name="isPublished"
-            children={(field) => (
-              <Field orientation="horizontal">
-                <Switch
-                  id={field.name}
-                  name={field.name}
-                  checked={field.state.value}
-                  onCheckedChange={field.handleChange}
-                />
-                <FieldLabel htmlFor={field.name}>Published</FieldLabel>
-              </Field>
-            )}
+            children={(field) => {
+              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+              return (
+                <Field orientation="horizontal" data-invalid={isInvalid}>
+                  <Switch
+                    id={field.name}
+                    name={field.name}
+                    checked={field.state.value}
+                    onCheckedChange={field.handleChange}
+                    aria-invalid={isInvalid}
+                  />
+                  <FieldLabel htmlFor={field.name}>Published</FieldLabel>
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
           />
         </div>
       </FieldGroup>
