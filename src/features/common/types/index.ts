@@ -8,3 +8,4 @@ export * from "./wishlist";
 export * from "./announcement";
 export * from "./notification";
 export * from "./transaction";
+export * from "./category";
