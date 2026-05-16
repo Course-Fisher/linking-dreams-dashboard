@@ -7,11 +7,14 @@ export interface ICourse {
   videoUrl?: string;
   price: number;
   discountedPrice: number;
-  level?: string;
+  level?: "beginner" | "intermediate" | "advanced";
   isPublished: boolean;
   isFree: boolean;
+  isFeatured?: boolean;
   instructorId: string;
-  categoryId?: string;
+  categoryId?: number;
+  resources?: string[];
+  promotionalVideo?: string;
   createdAt: string;
   updatedAt: string;
 }
