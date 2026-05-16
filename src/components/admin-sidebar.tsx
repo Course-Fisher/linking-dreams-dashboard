@@ -60,6 +60,13 @@ const data = {
 			icon: <GraduationCapIcon />,
 		},
 	],
+	website: [
+		{
+			title: "Banners",
+			url: "/admin/banners",
+			icon: <LibraryIcon />,
+		},
+	],
 };
 
 const AdminSidebar = ({
@@ -108,6 +115,7 @@ const AdminSidebar = ({
 					</SidebarGroupContent>
 				</SidebarGroup>
 				<NavSecondary items={data.instructors} title="Instructors Management" />
+				<NavSecondary items={data.website} title="Website Management" />
 				<NavSecondary items={data.financial} title="Financial" />
 			</SidebarContent>
 			<SidebarFooter>
