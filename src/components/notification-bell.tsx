@@ -10,13 +10,14 @@ export function NotificationBell({ role }: { role: "admin" | "instructor" }) {
   const unreadCount = data?.unreadCount ?? 0;
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="relative"
-      asChild
-    >
-      <Link to={role === "admin" ? "/admin/students/notifications" : "/instructor/students/notifications"}>
+    <Button variant="ghost" size="icon" className="relative" asChild>
+      <Link
+        to={
+          role === "admin"
+            ? "/admin/notifications"
+            : "/instructor/notifications"
+        }
+      >
         <BellIcon className="size-5" />
         {unreadCount > 0 && (
           <Badge
