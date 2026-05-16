@@ -18,6 +18,8 @@ import type {
 import type { ICourse, ILesson, ISection } from "#/features/common/types";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
+import { toast } from "sonner";
+import type { AxiosError } from "axios";
 
 export const coursesKeys = {
 	all: ["courses"] as const,
@@ -105,6 +107,9 @@ export function useCreateCourse(onSuccessCallback?: () => void) {
 			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
 			if (onSuccessCallback) onSuccessCallback();
 		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to create section");
+		},
 	});
 }
 
@@ -129,6 +134,9 @@ export function useUpdateCourse(onSuccessCallback?: () => void) {
 			queryClient.invalidateQueries({ queryKey: coursesKeys.detail(data.id) });
 			if (onSuccessCallback) onSuccessCallback();
 		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to create section");
+		},
 	});
 }
 
@@ -141,6 +149,9 @@ export function useDeleteCourse(onSuccessCallback?: () => void) {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
 			if (onSuccessCallback) onSuccessCallback();
+		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to create section");
 		},
 	});
 }
@@ -185,6 +196,9 @@ export function useCreateSection(
 			queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
 			if (onSuccessCallback) onSuccessCallback();
 		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to create section");
+		},
 	});
 }
 
@@ -211,6 +225,9 @@ export function useUpdateSection(
 			queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
 			if (onSuccessCallback) onSuccessCallback();
 		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to create section");
+		},
 	});
 }
 
@@ -226,6 +243,9 @@ export function useDeleteSection(
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
 			if (onSuccessCallback) onSuccessCallback();
+		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to create section");
 		},
 	});
 }
@@ -266,6 +286,9 @@ export function useCreateLesson(sectionId: string) {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: lessonsKeys.lists(sectionId) });
 		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to create section");
+		},
 	});
 }
 
@@ -288,6 +311,9 @@ export function useUpdateLesson() {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: lessonsKeys.all });
 		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to create section");
+		},
 	});
 }
 
@@ -299,6 +325,9 @@ export function useDeleteLesson() {
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: lessonsKeys.all });
+		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to create section");
 		},
 	});
 }
