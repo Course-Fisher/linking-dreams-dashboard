@@ -135,7 +135,7 @@ function InstructorTransactionsPage() {
 						setDialogOpen(open);
 						if (!open) setSelectedTx(null);
 					}}
-					userRole="instructor"
+					currentRole="instructor"
 				/>
 			)}
 		</div>

@@ -82,8 +82,7 @@ export function AnnouncementForm({
           <form.Field
             name="content"
             children={(field) => {
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid;
+              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
               return (
                 <Field data-invalid={isInvalid}>
                   <FieldLabel htmlFor={field.name}>Content</FieldLabel>
@@ -95,6 +94,7 @@ export function AnnouncementForm({
                     onChange={(e) => field.handleChange(e.target.value)}
                     placeholder="Write your message here..."
                     rows={6}
+                    aria-invalid={isInvalid}
                   />
                   {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
@@ -104,17 +104,22 @@ export function AnnouncementForm({
 
           <form.Field
             name="isPublished"
-            children={(field) => (
-              <Field orientation="horizontal">
-                <Switch
-                  id={field.name}
-                  name={field.name}
-                  checked={field.state.value}
-                  onCheckedChange={field.handleChange}
-                />
-                <FieldLabel htmlFor={field.name}>Published</FieldLabel>
-              </Field>
-            )}
+            children={(field) => {
+              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+              return (
+                <Field orientation="horizontal" data-invalid={isInvalid}>
+                  <Switch
+                    id={field.name}
+                    name={field.name}
+                    checked={field.state.value}
+                    onCheckedChange={field.handleChange}
+                    aria-invalid={isInvalid}
+                  />
+                  <FieldLabel htmlFor={field.name}>Published</FieldLabel>
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
           />
         </FieldGroup>
       </form>

@@ -1,5 +1,13 @@
 import { Button } from "#/components/ui/button";
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "#/components/ui/card";
+import {
   Field,
   FieldError,
   FieldGroup,
@@ -10,16 +18,13 @@ import { InputGroup, InputGroupInput } from "#/components/ui/input-group";
 import { Spinner } from "#/components/ui/spinner";
 import { authClient } from "#/lib/auth-client";
 import { getSession } from "#/lib/auth.functions";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "#/components/ui/card";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  redirect,
+  useNavigate,
+} from "@tanstack/react-router";
 import { toast } from "sonner";
 import * as z from "zod";
 
@@ -159,12 +164,13 @@ function RouteComponent() {
           <form.Subscribe
             selector={(state) => [state.isSubmitting, state.canSubmit]}
             children={([isSubmitting, canSubmit]) => (
-              <Field orientation="horizontal" data-invalid={isInvalid}>
+              <div className="flex w-full items-center gap-2">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => form.reset()}
                   disabled={isSubmitting}
+                  className="flex-1"
                 >
                   Reset
                 </Button>
@@ -173,18 +179,22 @@ function RouteComponent() {
                   type="submit"
                   form="login-form"
                   disabled={isSubmitting || !canSubmit}
+                  className="flex-1"
                 >
                   {isSubmitting && <Spinner />}
                   Login
                 </Button>
-              </Field>
+              </div>
             )}
           />
         </CardFooter>
       </Card>
       <div className="mt-4 text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
-        <Link to="/signup" className="text-primary underline-offset-4 hover:underline">
+        <Link
+          to="/signup"
+          className="text-primary underline-offset-4 hover:underline"
+        >
           Sign up
         </Link>
       </div>

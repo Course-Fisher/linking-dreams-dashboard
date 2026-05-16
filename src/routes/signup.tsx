@@ -22,6 +22,7 @@ import {
 import { Input } from "#/components/ui/input"
 import { Separator } from "#/components/ui/separator"
 import { authClient } from "#/lib/auth-client"
+import { Spinner } from "#/components/ui/spinner"
 
 export const Route = createFileRoute("/signup")({
   component: SignupPage,
@@ -181,9 +182,20 @@ function SignupPage() {
           </form>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-          <Button type="submit" form="signup-form" className="w-full">
-            Create Account
-          </Button>
+          <form.Subscribe
+            selector={(state) => [state.isSubmitting, state.canSubmit]}
+            children={([isSubmitting, canSubmit]) => (
+              <Button
+                type="submit"
+                form="signup-form"
+                className="w-full"
+                disabled={isSubmitting || !canSubmit}
+              >
+                {isSubmitting && <Spinner className="mr-2 h-4 w-4" />}
+                Create Account
+              </Button>
+            )}
+          />
           <div className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link to="/login" className="text-primary underline-offset-4 hover:underline">
