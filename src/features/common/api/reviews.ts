@@ -1,52 +1,82 @@
+import {
+	queryOptions,
+	useMutation,
+	useQueryClient,
+} from "@tanstack/react-query";
 import type { IUpdateReviewPayload } from "#/features/common/schemas/review";
 import type { IReview } from "#/features/common/types";
-import { axiosInstance } from "@/lib/api-client";
-import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
-
 import type { IPaginatedResponse } from "#/types";
+import { axiosInstance } from "@/lib/api-client";
 
 export const reviewsKeys = {
-  all: ["reviews"] as const,
-  lists: (params?: Record<string, any>) => [...reviewsKeys.all, "list", params] as const,
-  listsByCourse: (courseId: string, params?: Record<string, any>) => [...reviewsKeys.all, "list", courseId, params] as const,
+	all: ["reviews"] as const,
+	lists: (params?: Record<string, unknown>) =>
+		[...reviewsKeys.all, "list", params] as const,
+	listsByCourse: (courseId: string, params?: Record<string, unknown>) =>
+		[...reviewsKeys.all, "list", courseId, params] as const,
 };
 
-
-export const getCourseReviewsOptions = (courseId: string, params?: { cursor?: string; limit?: number; rating?: number; isPublished?: boolean }) => {
-  return queryOptions({
-    queryKey: reviewsKeys.listsByCourse(courseId, params),
-    queryFn: async () => {
-      const { data } = await axiosInstance.get<IPaginatedResponse<IReview>>(`/courses/${courseId}/reviews`, { params });
-      return data;
-    },
-  });
+export const getCourseReviewsOptions = (
+	courseId: string,
+	params?: {
+		cursor?: string;
+		limit?: number;
+		rating?: number;
+		isPublished?: boolean;
+	},
+) => {
+	return queryOptions({
+		queryKey: reviewsKeys.listsByCourse(courseId, params),
+		queryFn: async () => {
+			const { data } = await axiosInstance.get<IPaginatedResponse<IReview>>(
+				`/courses/${courseId}/reviews`,
+				{ params },
+			);
+			return data;
+		},
+	});
 };
 
-export function useUpdateReview(courseId: string, onSuccessCallback?: () => void) {
-  const queryClient = useQueryClient();
+export function useUpdateReview(
+	courseId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: IUpdateReviewPayload }) => {
-      const response = await axiosInstance.patch<IReview>(`/courses/${courseId}/reviews/${id}`, data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: reviewsKeys.lists() });
-      if (onSuccessCallback) onSuccessCallback();
-    },
-  });
+	return useMutation({
+		mutationFn: async ({
+			id,
+			data,
+		}: {
+			id: string;
+			data: IUpdateReviewPayload;
+		}) => {
+			const response = await axiosInstance.patch<IReview>(
+				`/courses/${courseId}/reviews/${id}`,
+				data,
+			);
+			return response.data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: reviewsKeys.lists() });
+			if (onSuccessCallback) onSuccessCallback();
+		},
+	});
 }
 
-export function useDeleteReview(courseId: string, onSuccessCallback?: () => void) {
-  const queryClient = useQueryClient();
+export function useDeleteReview(
+	courseId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async (id: string) => {
-      await axiosInstance.delete(`/courses/${courseId}/reviews/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: reviewsKeys.lists() });
-      if (onSuccessCallback) onSuccessCallback();
-    },
-  });
+	return useMutation({
+		mutationFn: async (id: string) => {
+			await axiosInstance.delete(`/courses/${courseId}/reviews/${id}`);
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: reviewsKeys.lists() });
+			if (onSuccessCallback) onSuccessCallback();
+		},
+	});
 }

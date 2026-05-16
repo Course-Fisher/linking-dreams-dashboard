@@ -1,18 +1,18 @@
-import CourseDetailsView from "#/features/common/views/courses/details";
 import { createFileRoute } from "@tanstack/react-router";
+import CourseDetailsView from "#/features/common/views/courses/details";
 
 export const Route = createFileRoute(
-  "/_protected/instructor/courses/$courseId/",
+	"/_protected/instructor/courses/$courseId/",
 )({
-  component: RouteComponent,
+	component: RouteComponent,
 });
 
 function RouteComponent() {
-  const { courseId } = Route.useParams();
+	const { courseId } = Route.useParams();
 
-  return (
-    <div>
-      <CourseDetailsView courseId={courseId} />
-    </div>
-  );
+	return (
+		<div>
+			<CourseDetailsView courseId={courseId} />
+		</div>
+	);
 }

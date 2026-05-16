@@ -1,210 +1,304 @@
-import type { ICreateCoursePayload, IUpdateCoursePayload } from "#/features/common/schemas/course";
-import type { ICreateLessonPayload, IUpdateLessonPayload } from "#/features/common/schemas/lesson";
-import type { ICreateSectionPayload, IUpdateSectionPayload } from "#/features/common/schemas/section";
+import {
+	queryOptions,
+	useMutation,
+	useQueryClient,
+} from "@tanstack/react-query";
+import type {
+	ICreateCoursePayload,
+	IUpdateCoursePayload,
+} from "#/features/common/schemas/course";
+import type {
+	ICreateLessonPayload,
+	IUpdateLessonPayload,
+} from "#/features/common/schemas/lesson";
+import type {
+	ICreateSectionPayload,
+	IUpdateSectionPayload,
+} from "#/features/common/schemas/section";
 import type { ICourse, ILesson, ISection } from "#/features/common/types";
-import { axiosInstance } from "@/lib/api-client";
-import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
-
 import type { IPaginatedResponse } from "#/types";
+import { axiosInstance } from "@/lib/api-client";
 
 export const coursesKeys = {
-  all: ["courses"] as const,
-  lists: (params?: Record<string, any>) => [...coursesKeys.all, "list", params] as const,
-  dashboardAdmin: (params?: Record<string, any>) => ["admin", "dashboard", "courses", params] as const,
-  dashboardInstructor: (params?: Record<string, any>) => ["instructor", "dashboard", "courses", params] as const,
-  detail: (id: string) => [...coursesKeys.all, "detail", id] as const,
+	all: ["courses"] as const,
+	lists: (params?: Record<string, unknown>) =>
+		[...coursesKeys.all, "list", params] as const,
+	dashboardAdmin: (params?: Record<string, unknown>) =>
+		["admin", "dashboard", "courses", params] as const,
+	dashboardInstructor: (params?: Record<string, unknown>) =>
+		["instructor", "dashboard", "courses", params] as const,
+	detail: (id: string) => [...coursesKeys.all, "detail", id] as const,
 };
 
-export const getCoursesOptions = (params?: { cursor?: string; limit?: number; search?: string; isPublished?: boolean }) => {
-  return queryOptions({
-    queryKey: coursesKeys.lists(params),
-    queryFn: async () => {
-      const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>("/courses", { params });
-      return data;
-    },
-  });
+export const getCoursesOptions = (params?: {
+	cursor?: string;
+	limit?: number;
+	search?: string;
+	isPublished?: boolean;
+}) => {
+	return queryOptions({
+		queryKey: coursesKeys.lists(params),
+		queryFn: async () => {
+			const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
+				"/courses",
+				{ params },
+			);
+			return data;
+		},
+	});
 };
 
 export const getCourseOptions = (id: string) => {
-  return queryOptions({
-    queryKey: coursesKeys.detail(id),
-    queryFn: async () => {
-      const { data } = await axiosInstance.get<ICourse>(`/courses/${id}`);
-      return data;
-    },
-  });
+	return queryOptions({
+		queryKey: coursesKeys.detail(id),
+		queryFn: async () => {
+			const { data } = await axiosInstance.get<ICourse>(`/courses/${id}`);
+			return data;
+		},
+	});
 };
 
-export const getAdminDashboardCoursesOptions = (params?: { cursor?: string; limit?: number; search?: string; isPublished?: boolean }) => {
-  return queryOptions({
-    queryKey: coursesKeys.dashboardAdmin(params),
-    queryFn: async () => {
-      const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>("/admin/dashboard/courses", { params });
-      return data;
-    },
-  });
+export const getAdminDashboardCoursesOptions = (params?: {
+	cursor?: string;
+	limit?: number;
+	search?: string;
+	isPublished?: boolean;
+}) => {
+	return queryOptions({
+		queryKey: coursesKeys.dashboardAdmin(params),
+		queryFn: async () => {
+			const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
+				"/admin/dashboard/courses",
+				{ params },
+			);
+			return data;
+		},
+	});
 };
 
-export const getInstructorDashboardCoursesOptions = (params?: { cursor?: string; limit?: number; search?: string; isPublished?: boolean }) => {
-  return queryOptions({
-    queryKey: coursesKeys.dashboardInstructor(params),
-    queryFn: async () => {
-      const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>("/instructor/dashboard/courses", { params });
-      return data;
-    },
-  });
+export const getInstructorDashboardCoursesOptions = (params?: {
+	cursor?: string;
+	limit?: number;
+	search?: string;
+	isPublished?: boolean;
+}) => {
+	return queryOptions({
+		queryKey: coursesKeys.dashboardInstructor(params),
+		queryFn: async () => {
+			const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
+				"/instructor/dashboard/courses",
+				{ params },
+			);
+			return data;
+		},
+	});
 };
 
 export function useCreateCourse(onSuccessCallback?: () => void) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (data: ICreateCoursePayload) => {
-      const response = await axiosInstance.post<ICourse>("/courses", data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
-      if (onSuccessCallback) onSuccessCallback();
-
-    },
-  });
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (data: ICreateCoursePayload) => {
+			const response = await axiosInstance.post<ICourse>("/courses", data);
+			return response.data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
+			if (onSuccessCallback) onSuccessCallback();
+		},
+	});
 }
 
 export function useUpdateCourse(onSuccessCallback?: () => void) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: IUpdateCoursePayload }) => {
-      const response = await axiosInstance.patch<ICourse>(`/courses/${id}`, data);
-      return response.data;
-    },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: coursesKeys.detail(data.id) });
-      if (onSuccessCallback) onSuccessCallback();
-    },
-  });
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async ({
+			id,
+			data,
+		}: {
+			id: string;
+			data: IUpdateCoursePayload;
+		}) => {
+			const response = await axiosInstance.patch<ICourse>(
+				`/courses/${id}`,
+				data,
+			);
+			return response.data;
+		},
+		onSuccess: (data) => {
+			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
+			queryClient.invalidateQueries({ queryKey: coursesKeys.detail(data.id) });
+			if (onSuccessCallback) onSuccessCallback();
+		},
+	});
 }
 
 export function useDeleteCourse(onSuccessCallback?: () => void) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id: string) => {
-      await axiosInstance.delete(`/courses/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
-      if (onSuccessCallback) onSuccessCallback();
-    },
-  });
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (id: string) => {
+			await axiosInstance.delete(`/courses/${id}`);
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
+			if (onSuccessCallback) onSuccessCallback();
+		},
+	});
 }
 
 export const sectionsKeys = {
-  all: ["sections"] as const,
-  lists: (courseId: string, params?: Record<string, any>) => [...sectionsKeys.all, "list", courseId, params] as const,
-  detail: (id: string) => [...sectionsKeys.all, "detail", id] as const,
+	all: ["sections"] as const,
+	lists: (courseId: string, params?: Record<string, unknown>) =>
+		[...sectionsKeys.all, "list", courseId, params] as const,
+	detail: (id: string) => [...sectionsKeys.all, "detail", id] as const,
 };
 
-export const getSectionsOptions = (courseId: string, params?: { cursor?: string; limit?: number; search?: string }) => {
-  return queryOptions({
-    queryKey: sectionsKeys.lists(courseId, params),
-    queryFn: async () => {
-      const { data } = await axiosInstance.get<IPaginatedResponse<ISection>>(`/courses/${courseId}/sections`, { params });
-      return data;
-    },
-  });
+export const getSectionsOptions = (
+	courseId: string,
+	params?: { cursor?: string; limit?: number; search?: string },
+) => {
+	return queryOptions({
+		queryKey: sectionsKeys.lists(courseId, params),
+		queryFn: async () => {
+			const { data } = await axiosInstance.get<IPaginatedResponse<ISection>>(
+				`/courses/${courseId}/sections`,
+				{ params },
+			);
+			return data;
+		},
+	});
 };
 
-export function useCreateSection(courseId: string, onSuccessCallback?: () => void) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (data: ICreateSectionPayload) => {
-      const response = await axiosInstance.post<ISection>(`/courses/${courseId}/sections`, data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
-      if (onSuccessCallback) onSuccessCallback();
-    },
-  });
+export function useCreateSection(
+	courseId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (data: ICreateSectionPayload) => {
+			const response = await axiosInstance.post<ISection>(
+				`/courses/${courseId}/sections`,
+				data,
+			);
+			return response.data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
+			if (onSuccessCallback) onSuccessCallback();
+		},
+	});
 }
 
-export function useUpdateSection(courseId: string, onSuccessCallback?: () => void) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: IUpdateSectionPayload }) => {
-      const response = await axiosInstance.patch<ISection>(`/courses/${courseId}/sections/${id}`, data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
-      if (onSuccessCallback) onSuccessCallback();
-    },
-  });
+export function useUpdateSection(
+	courseId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async ({
+			id,
+			data,
+		}: {
+			id: string;
+			data: IUpdateSectionPayload;
+		}) => {
+			const response = await axiosInstance.patch<ISection>(
+				`/courses/${courseId}/sections/${id}`,
+				data,
+			);
+			return response.data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
+			if (onSuccessCallback) onSuccessCallback();
+		},
+	});
 }
 
-export function useDeleteSection(courseId: string, onSuccessCallback?: () => void) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id: string) => {
-      await axiosInstance.delete(`/courses/${courseId}/sections/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
-      if (onSuccessCallback) onSuccessCallback();
-    },
-  });
+export function useDeleteSection(
+	courseId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (id: string) => {
+			await axiosInstance.delete(`/courses/${courseId}/sections/${id}`);
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
+			if (onSuccessCallback) onSuccessCallback();
+		},
+	});
 }
 
 export const lessonsKeys = {
-  all: ["lessons"] as const,
-  lists: (sectionId: string, params?: Record<string, any>) => [...lessonsKeys.all, "list", sectionId, params] as const,
-  detail: (id: string) => [...lessonsKeys.all, "detail", id] as const,
+	all: ["lessons"] as const,
+	lists: (sectionId: string, params?: Record<string, unknown>) =>
+		[...lessonsKeys.all, "list", sectionId, params] as const,
+	detail: (id: string) => [...lessonsKeys.all, "detail", id] as const,
 };
 
-export const getLessonsOptions = (sectionId: string, params?: { cursor?: string; limit?: number; search?: string }) => {
-  return queryOptions({
-    queryKey: lessonsKeys.lists(sectionId, params),
-    queryFn: async () => {
-      const { data } = await axiosInstance.get<IPaginatedResponse<ILesson>>(`/sections/${sectionId}/lessons`, { params });
-      return data;
-    },
-  });
+export const getLessonsOptions = (
+	sectionId: string,
+	params?: { cursor?: string; limit?: number; search?: string },
+) => {
+	return queryOptions({
+		queryKey: lessonsKeys.lists(sectionId, params),
+		queryFn: async () => {
+			const { data } = await axiosInstance.get<IPaginatedResponse<ILesson>>(
+				`/sections/${sectionId}/lessons`,
+				{ params },
+			);
+			return data;
+		},
+	});
 };
 
 export function useCreateLesson(sectionId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (data: ICreateLessonPayload) => {
-      const response = await axiosInstance.post<ILesson>(`/sections/${sectionId}/lessons`, data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: lessonsKeys.lists(sectionId) });
-    },
-  });
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (data: ICreateLessonPayload) => {
+			const response = await axiosInstance.post<ILesson>(
+				`/sections/${sectionId}/lessons`,
+				data,
+			);
+			return response.data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: lessonsKeys.lists(sectionId) });
+		},
+	});
 }
 
 export function useUpdateLesson() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: IUpdateLessonPayload }) => {
-      const response = await axiosInstance.patch<ILesson>(`/lessons/${id}`, data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: lessonsKeys.all });
-    },
-  });
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async ({
+			id,
+			data,
+		}: {
+			id: string;
+			data: IUpdateLessonPayload;
+		}) => {
+			const response = await axiosInstance.patch<ILesson>(
+				`/lessons/${id}`,
+				data,
+			);
+			return response.data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: lessonsKeys.all });
+		},
+	});
 }
 
 export function useDeleteLesson() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id: string) => {
-      await axiosInstance.delete(`/lessons/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: lessonsKeys.all });
-    },
-  });
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (id: string) => {
+			await axiosInstance.delete(`/lessons/${id}`);
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: lessonsKeys.all });
+		},
+	});
 }
