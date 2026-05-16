@@ -49,15 +49,19 @@ const statusColors: Record<
   rejected: "destructive",
 }
 
+const documentSchema = z.object({
+  name: z.string().min(1, "Document name is required"),
+  url: z.string().url("Must be a valid URL"),
+})
+
 const formSchema = z.object({
-  bio: z
-    .string()
-    .min(10, "Bio must be at least 10 characters"),
+  bio: z.string().min(10, "Bio must be at least 10 characters"),
   qualifications: z.string().optional(),
   expertiseAreas: z.string().optional(),
   yearsOfExperience: z.coerce.number().min(0).optional(),
   socialLinks: z.string().optional(),
   phoneNumber: z.string().optional(),
+  documents: z.array(documentSchema).optional(),
 })
 
 function VerificationStatusBadge({
@@ -84,6 +88,11 @@ function ProfileForm({
   const updateProfile = useUpdateProfile({ onSuccess: onSaved })
   const submitForReview = useSubmitForReview({ onSuccess: onSaved })
 
+  // Local state for the dynamic documents list
+  const [documents, setDocuments] = useState<{ name: string; url: string }[]>(
+    () => (profile?.documents?.length ? profile.documents : [{ name: "", url: "" }]),
+  )
+
   const form = useForm({
     defaultValues: {
       bio: profile?.bio ?? "",
@@ -94,22 +103,37 @@ function ProfileForm({
       phoneNumber: profile?.phoneNumber ?? "",
     },
     onSubmit: async ({ value }) => {
-      const result = formSchema.safeParse(value)
+      const payload = { ...value, documents }
+      const result = formSchema.safeParse(payload)
       if (!result.success) {
         toast.error(result.error.issues.map((e) => e.message).join(", "))
         return
       }
 
       if (profile) {
-        await updateProfile.mutateAsync(value)
+        await updateProfile.mutateAsync(payload)
       } else {
-        await createProfile.mutateAsync(value as Parameters<typeof createProfile.mutateAsync>[0])
+        await createProfile.mutateAsync(payload as Parameters<typeof createProfile.mutateAsync>[0])
       }
       toast.success(profile ? "Profile updated" : "Profile created")
     },
   })
 
   const isVerificationPending = profile?.verificationStatus === "pending"
+
+  function addDocument() {
+    setDocuments((prev) => [...prev, { name: "", url: "" }])
+  }
+
+  function removeDocument(index: number) {
+    setDocuments((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  function updateDocument(index: number, key: "name" | "url", value: string) {
+    setDocuments((prev) =>
+      prev.map((doc, i) => (i === index ? { ...doc, [key]: value } : doc)),
+    )
+  }
 
   return (
     <form
@@ -261,6 +285,61 @@ function ProfileForm({
             )
           }}
         />
+
+        {/* Dynamic Documents Section */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <FieldLabel>Verification Documents</FieldLabel>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Add links to your resume, certifications, or ID documents (Google Drive, Dropbox, etc.)
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={addDocument}
+            >
+              + Add Document
+            </Button>
+          </div>
+
+          {documents.map((doc, index) => (
+            <div
+              key={index}
+              className="grid grid-cols-[1fr_2fr_auto] gap-2 rounded-md border p-3"
+            >
+              <Input
+                placeholder="Document name (e.g. Resume)"
+                value={doc.name}
+                onChange={(e) => updateDocument(index, "name", e.target.value)}
+                autoComplete="off"
+              />
+              <Input
+                placeholder="https://drive.google.com/..."
+                value={doc.url}
+                onChange={(e) => updateDocument(index, "url", e.target.value)}
+                autoComplete="off"
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:text-destructive"
+                onClick={() => removeDocument(index)}
+              >
+                ✕
+              </Button>
+            </div>
+          ))}
+
+          {documents.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-4 border rounded-md border-dashed">
+              No documents added. Click "Add Document" to attach verification materials.
+            </p>
+          )}
+        </div>
       </FieldGroup>
 
       <div className="mt-6 flex gap-3">

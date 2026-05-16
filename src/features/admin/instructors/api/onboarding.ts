@@ -12,6 +12,7 @@ export interface IAdminInstructorProfile {
   socialLinks: string | null;
   phoneNumber: string | null;
   profileImage: string | null;
+  documents: { name: string; url: string }[];
   verificationStatus: "pending" | "approved" | "rejected";
   rejectionReason: string | null;
   verifiedAt: string | null;
