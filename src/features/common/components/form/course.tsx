@@ -24,6 +24,7 @@ import {
 } from "#/features/common/schemas/course";
 import type { ICourse } from "#/features/common/types";
 import { useForm } from "@tanstack/react-form";
+import { ImageUpload } from "#/components/common/image-upload";
 
 interface CourseFormProps {
   initialValues?: ICourse;
@@ -51,6 +52,7 @@ export function CourseForm({
       isFeatured: initialValues?.isFeatured ?? false,
       resources: initialValues?.resources?.join(", ") ?? "",
       promotionalVideo: initialValues?.promotionalVideo ?? "",
+      thumbnail: initialValues?.thumbnail ?? "",
     },
     validators: {
       // @ts-ignore
@@ -101,6 +103,21 @@ export function CourseForm({
                 </Field>
               );
             }}
+          />
+
+          <form.Field
+            name="thumbnail"
+            children={(field) => (
+              <Field>
+                <FieldLabel htmlFor={field.name}>Course Thumbnail</FieldLabel>
+                <ImageUpload
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  onRemove={() => field.handleChange("")}
+                  folder="courses"
+                />
+              </Field>
+            )}
           />
 
           <form.Field

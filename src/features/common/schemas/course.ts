@@ -12,6 +12,7 @@ export const courseSchema = z.object({
   isFeatured: z.boolean().optional().default(false),
   resources: z.array(z.string()).optional().default([]),
   promotionalVideo: z.string().optional(),
+  thumbnail: z.string().optional(),
 });
 
 export type ICreateCoursePayload = z.infer<typeof courseSchema>;

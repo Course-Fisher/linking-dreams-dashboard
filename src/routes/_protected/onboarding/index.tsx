@@ -30,6 +30,7 @@ import {
   useSubmitForReview,
   type IInstructorProfile,
 } from "#/features/instructor/onboarding/api"
+import { ImageUpload } from "#/components/common/image-upload"
 
 export const Route = createFileRoute(
   "/_protected/onboarding/",
@@ -61,6 +62,7 @@ const formSchema = z.object({
   yearsOfExperience: z.coerce.number().min(0).optional(),
   socialLinks: z.string().optional(),
   phoneNumber: z.string().optional(),
+  profileImage: z.string().optional(),
   documents: z.array(documentSchema).optional(),
 })
 
@@ -101,6 +103,7 @@ function ProfileForm({
       yearsOfExperience: profile?.yearsOfExperience ?? undefined,
       socialLinks: profile?.socialLinks ?? "",
       phoneNumber: profile?.phoneNumber ?? "",
+      profileImage: profile?.profileImage ?? "",
     },
     onSubmit: async ({ value }) => {
       const payload = { ...value, documents }
@@ -144,6 +147,20 @@ function ProfileForm({
       }}
     >
       <FieldGroup>
+        <form.Field
+          name="profileImage"
+          children={(field) => (
+            <Field>
+              <FieldLabel htmlFor={field.name}>Profile Image</FieldLabel>
+              <ImageUpload
+                value={field.state.value}
+                onChange={field.handleChange}
+                onRemove={() => field.handleChange("")}
+                folder="profiles"
+              />
+            </Field>
+          )}
+        />
         <form.Field
           name="bio"
           children={(field) => {
@@ -308,29 +325,42 @@ function ProfileForm({
           {documents.map((doc, index) => (
             <div
               key={index}
-              className="grid grid-cols-[1fr_2fr_auto] gap-2 rounded-md border p-3"
+              className="flex flex-col gap-4 rounded-md border p-4 bg-muted/20"
             >
-              <Input
-                placeholder="Document name (e.g. Resume)"
-                value={doc.name}
-                onChange={(e) => updateDocument(index, "name", e.target.value)}
-                autoComplete="off"
-              />
-              <Input
-                placeholder="https://drive.google.com/..."
-                value={doc.url}
-                onChange={(e) => updateDocument(index, "url", e.target.value)}
-                autoComplete="off"
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-destructive hover:text-destructive"
-                onClick={() => removeDocument(index)}
-              >
-                ✕
-              </Button>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex-1">
+                  <FieldLabel className="text-xs">Document Name</FieldLabel>
+                  <Input
+                    placeholder="e.g. Resume, ID Card"
+                    value={doc.name}
+                    onChange={(e) => updateDocument(index, "name", e.target.value)}
+                    autoComplete="off"
+                    className="mt-1"
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="self-end text-destructive hover:text-destructive h-9"
+                  onClick={() => removeDocument(index)}
+                >
+                  Remove
+                </Button>
+              </div>
+              <div>
+                <FieldLabel className="text-xs">File</FieldLabel>
+                <div className="mt-1">
+                  <ImageUpload
+                    value={doc.url}
+                    onChange={(url) => updateDocument(index, "url", url)}
+                    onRemove={() => updateDocument(index, "url", "")}
+                    folder="verification_documents"
+                    accept=".pdf,image/*"
+                    label="Upload Document"
+                  />
+                </div>
+              </div>
             </div>
           ))}
 
