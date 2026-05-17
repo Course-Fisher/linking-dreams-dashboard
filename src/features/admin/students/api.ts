@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type { IStudent } from "#/features/common/types";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
@@ -31,19 +31,22 @@ export const getAdminDashboardStudentsOptions = (params?: {
 };
 
 export const getAdminStudentsOptions = (params?: {
-	cursor?: string;
 	limit?: number;
 	search?: string;
 }) => {
-	return queryOptions({
-		queryKey: adminStudentsKeys.lists(params),
-		queryFn: async () => {
+	return infiniteQueryOptions({
+		queryKey: adminStudentsKeys.lists(params as Record<string, unknown>),
+		queryFn: async ({ pageParam }) => {
 			const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
 				"/students",
-				{ params },
+				{
+					params: { ...params, cursor: pageParam, limit: params?.limit ?? 10 },
+				},
 			);
 			return data;
 		},
+		initialPageParam: undefined as string | undefined,
+		getNextPageParam: (lastPage) => lastPage.pagination.nextCursor ?? undefined,
 	});
 };
 

@@ -1,8 +1,13 @@
-import { axiosInstance } from "@/lib/api-client";
-import { useMutation, useQueryClient, queryOptions, useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
-import type { InstructorOnboardingFormSchema } from "./schema";
+import {
+	queryOptions,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import type { AxiosError } from "axios";
+import { toast } from "sonner";
+import { axiosInstance } from "@/lib/api-client";
+import type { InstructorOnboardingFormSchema } from "./schema";
 
 export interface IInstructorProfile {
 	id: number;
@@ -40,15 +45,16 @@ export const onboardingKeys = {
 	profile: () => [...onboardingKeys.all, "profile"] as const,
 };
 
-export const getProfileOptions = () => queryOptions({
-	queryKey: onboardingKeys.profile(),
-	queryFn: async () => {
-		const { data } = await axiosInstance.get<IInstructorProfile>(
-			"/instructor/onboarding/profile",
-		);
-		return data;
-	},
-});
+export const getProfileOptions = () =>
+	queryOptions({
+		queryKey: onboardingKeys.profile(),
+		queryFn: async () => {
+			const { data } = await axiosInstance.get<IInstructorProfile>(
+				"/instructor/onboarding/profile",
+			);
+			return data;
+		},
+	});
 
 export function useGetProfile() {
 	return useQuery(getProfileOptions());
@@ -65,7 +71,7 @@ export function useCreateProfile(options?: { onSuccess?: () => void }) {
 			return data;
 		},
 		onSuccess: ({ message }) => {
-			toast.success(message)
+			toast.success(message);
 			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
 			options?.onSuccess?.();
 		},

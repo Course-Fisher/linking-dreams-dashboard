@@ -1,18 +1,25 @@
-import { useQuery } from "@tanstack/react-query";
-import { DataTable } from "#/components/common/table/data-table";
+import { useInfiniteQuery } from "@tanstack/react-query";
+
+import { Button } from "#/components/ui/button";
 import {
 	Card,
 	CardContent,
 	CardDescription,
+	CardFooter,
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
+import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
+import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
 import { getAdminStudentsOptions } from "../api";
-import { columns } from "../components/columns";
+import { StudentItem } from "../components/item";
 
 const AdminStudentsView = () => {
-	const { data: students, isLoading } = useQuery(getAdminStudentsOptions());
+	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
+		useInfiniteQuery(getAdminStudentsOptions());
+
+	const students = data?.pages.flatMap((page) => page.data) ?? [];
 
 	return (
 		<Card>
@@ -27,15 +34,36 @@ const AdminStudentsView = () => {
 					<div className="flex min-h-[200px] items-center justify-center">
 						<Spinner className="size-8" />
 					</div>
+				) : students.length === 0 ? (
+					<Empty>
+						<EmptyTitle>No students found</EmptyTitle>
+						<EmptyDescription>
+							Students will appear here once they register on the platform.
+						</EmptyDescription>
+					</Empty>
 				) : (
-					<DataTable
-						columns={columns}
-						data={students || []}
-						searchKey="name"
-						searchPlaceholder="Search by name..."
-					/>
+					<ItemGroup>
+						{students.map((student) => (
+							<StudentItem key={student.id} student={student} />
+						))}
+					</ItemGroup>
 				)}
 			</CardContent>
+
+			{hasNextPage && (
+				<CardFooter>
+					<div className="flex w-full justify-center">
+						<Button
+							variant="outline"
+							onClick={() => fetchNextPage()}
+							disabled={isFetchingNextPage}
+						>
+							{isFetchingNextPage ? <Spinner className="mr-2" /> : null}
+							Load More
+						</Button>
+					</div>
+				</CardFooter>
+			)}
 		</Card>
 	);
 };

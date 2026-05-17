@@ -6,13 +6,17 @@ import * as z from "zod";
 // });
 
 export const instructorOnboardingFormSchema = z.object({
-    // bio: z.string().min(10, "Bio must be at least 10 characters"),
-    // qualifications: z.string().optional(),
-    // expertiseAreas: z.string().optional(),
-    // yearsOfExperience: z.coerce.number().min(0).optional(),
-    // socialLinks: z.string().optional(),
-    phoneNumber: z.string().length(10, "Phone number must be at least 10 characters"),
-    profileImage: z.string(),
-    // documents: z.array(documentSchema).optional(),
-})
-export type InstructorOnboardingFormSchema = z.infer<typeof instructorOnboardingFormSchema>
+	// bio: z.string().min(10, "Bio must be at least 10 characters"),
+	// qualifications: z.string().optional(),
+	// expertiseAreas: z.string().optional(),
+	// yearsOfExperience: z.coerce.number().min(0).optional(),
+	// socialLinks: z.string().optional(),
+	phoneNumber: z
+		.string()
+		.length(10, "Phone number must be at least 10 characters"),
+	profileImage: z.string(),
+	// documents: z.array(documentSchema).optional(),
+});
+export type InstructorOnboardingFormSchema = z.infer<
+	typeof instructorOnboardingFormSchema
+>;

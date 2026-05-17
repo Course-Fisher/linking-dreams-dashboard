@@ -14,6 +14,7 @@ import type { ICourse, ILesson, ISection } from "#/features/common/types";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 import {
+	infiniteQueryOptions,
 	queryOptions,
 	useMutation,
 	useQueryClient,
@@ -33,20 +34,21 @@ export const coursesKeys = {
 };
 
 export const getCoursesOptions = (params?: {
-	cursor?: string;
 	limit?: number;
 	search?: string;
 	isPublished?: boolean;
 }) => {
-	return queryOptions({
-		queryKey: coursesKeys.lists(params),
-		queryFn: async () => {
+	return infiniteQueryOptions({
+		queryKey: coursesKeys.lists(params as Record<string, unknown>),
+		queryFn: async ({ pageParam }) => {
 			const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
 				"/courses",
-				{ params },
+				{ params: { ...params, cursor: pageParam, limit: params?.limit ?? 10 } },
 			);
 			return data;
 		},
+		initialPageParam: undefined as string | undefined,
+		getNextPageParam: (lastPage) => lastPage.pagination.nextCursor ?? undefined,
 		staleTime: 5 * 60 * 1000,
 	});
 };

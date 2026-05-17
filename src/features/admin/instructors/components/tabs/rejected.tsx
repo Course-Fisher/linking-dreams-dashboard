@@ -1,101 +1,123 @@
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { DeleteDialog } from "#/components/common/dialog/delete-dialog";
-import { LoadingState } from "#/components/common/loading-state";
 import { Button } from "#/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+	Card,
+	CardContent,
+	CardFooter,
+	CardHeader,
+	CardTitle,
 } from "#/components/ui/card";
+import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
-} from "@/components/ui/item";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemMedia,
+	ItemTitle,
+} from "#/components/ui/item";
+import { Spinner } from "#/components/ui/spinner";
 import {
-  getAdminOnboardingProfilesOptions,
-  useReviewProfile,
-  type IAdminInstructorProfile,
+	getAdminOnboardingProfilesOptions,
+	type IAdminInstructorProfile,
+	useReviewProfile,
 } from "../../api";
 
 function InstructorItem({ item }: { item: IAdminInstructorProfile }) {
-  const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false);
+	const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false);
 
-  const reviewProfile = useReviewProfile({
-    onSuccess: () => {
-      setIsApproveDialogOpen(false);
-    },
-  });
+	const reviewProfile = useReviewProfile({
+		onSuccess: () => {
+			setIsApproveDialogOpen(false);
+		},
+	});
 
-  return (
-    <>
-      <Item variant="muted" size="default">
-        <ItemMedia variant="image">
-          <img src={item.profileImage} alt={item.user.name} />
-        </ItemMedia>
-        <ItemContent>
-          <ItemTitle className="line-clamp-1">{item.user.name}</ItemTitle>
-          <ItemDescription className="line-clamp-1">
-            {item.user.email} <span className="mx-1">|</span> {item.phoneNumber}
-          </ItemDescription>
-        </ItemContent>
-        <ItemActions>
-          <Button size="sm" onClick={() => setIsApproveDialogOpen(true)}>
-            Approve
-          </Button>
-        </ItemActions>
-      </Item>
+	return (
+		<>
+			<Item variant="muted" size="default">
+				<ItemMedia variant="image">
+					<img src={item.profileImage} alt={item.user.name} />
+				</ItemMedia>
+				<ItemContent>
+					<ItemTitle className="line-clamp-1">{item.user.name}</ItemTitle>
+					<ItemDescription className="line-clamp-1">
+						{item.user.email} <span className="mx-1">|</span> {item.phoneNumber}
+					</ItemDescription>
+				</ItemContent>
+				<ItemActions>
+					<Button size="sm" onClick={() => setIsApproveDialogOpen(true)}>
+						Approve
+					</Button>
+				</ItemActions>
+			</Item>
 
-      {isApproveDialogOpen && (
-        <DeleteDialog
-          isOpen={isApproveDialogOpen}
-          onOpenChange={setIsApproveDialogOpen}
-          isPending={reviewProfile.isPending}
-          onConfirm={() =>
-            reviewProfile.mutate({
-              id: item.id,
-              payload: {
-                action: "approve",
-              },
-            })
-          }
-        />
-      )}
-    </>
-  );
+			{isApproveDialogOpen && (
+				<DeleteDialog
+					isOpen={isApproveDialogOpen}
+					onOpenChange={setIsApproveDialogOpen}
+					isPending={reviewProfile.isPending}
+					onConfirm={() =>
+						reviewProfile.mutate({
+							id: item.id,
+							payload: { action: "approve" },
+						})
+					}
+				/>
+			)}
+		</>
+	);
 }
-const InstructorRejectedRequestsTab = () => {
-  const { data, isLoading } = useQuery(
-    getAdminOnboardingProfilesOptions({
-      status: "rejected",
-    }),
-  );
 
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Rejected Requests</CardTitle>
-        <CardDescription></CardDescription>
-      </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <LoadingState />
-        ) : (
-          <div className="space-y-4">
-            {data?.data?.map((profile) => (
-              <InstructorItem key={profile.id} item={profile} />
-            ))}
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
+const InstructorRejectedRequestsTab = () => {
+	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
+		useInfiniteQuery(getAdminOnboardingProfilesOptions({ status: "rejected" }));
+
+	const profiles = data?.pages.flatMap((page) => page.data) ?? [];
+
+	return (
+		<Card>
+			<CardHeader>
+				<CardTitle>Rejected Requests</CardTitle>
+			</CardHeader>
+			<CardContent>
+				{isLoading ? (
+					<div className="flex min-h-[200px] items-center justify-center">
+						<Spinner className="size-8" />
+					</div>
+				) : profiles.length === 0 ? (
+					<Empty>
+						<EmptyTitle>No rejected requests</EmptyTitle>
+						<EmptyDescription>
+							Rejected instructor requests will appear here.
+						</EmptyDescription>
+					</Empty>
+				) : (
+					<div className="flex flex-col gap-2">
+						{profiles.map((profile) => (
+							<InstructorItem key={profile.id} item={profile} />
+						))}
+					</div>
+				)}
+			</CardContent>
+
+			{hasNextPage && (
+				<CardFooter>
+					<div className="flex w-full justify-center">
+						<Button
+							variant="outline"
+							onClick={() => fetchNextPage()}
+							disabled={isFetchingNextPage}
+						>
+							{isFetchingNextPage ? <Spinner className="mr-2" /> : null}
+							Load More
+						</Button>
+					</div>
+				</CardFooter>
+			)}
+		</Card>
+	);
 };
 
 export default InstructorRejectedRequestsTab;
