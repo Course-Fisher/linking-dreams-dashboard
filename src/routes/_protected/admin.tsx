@@ -46,7 +46,7 @@ function RouteComponent() {
             <HeaderBreadCrumb />
           </div>
           <div className="flex items-center gap-2">
-            <NotificationBell role="admin" />
+            <NotificationBell userRole="admin" />
           </div>
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4 pt-0">

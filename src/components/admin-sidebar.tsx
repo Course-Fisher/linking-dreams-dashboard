@@ -22,7 +22,6 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
-import { SidebarNotificationItem } from "#/features/common/components/sidebar-notification-item";
 import type { IUser } from "#/routes/_protected";
 import { NavSecondary } from "./nav-secondary";
 
@@ -110,7 +109,6 @@ const AdminSidebar = ({
 									</SidebarMenuButton>
 								</SidebarMenuItem>
 							))}
-							<SidebarNotificationItem baseUrl="/admin/students/notifications" />
 						</SidebarMenu>
 					</SidebarGroupContent>
 				</SidebarGroup>
