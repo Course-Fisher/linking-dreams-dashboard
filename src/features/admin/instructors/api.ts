@@ -1,10 +1,10 @@
+import type { IPaginatedResponse } from "#/types";
+import { axiosInstance } from "@/lib/api-client";
 import {
 	queryOptions,
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
-import type { IPaginatedResponse } from "#/types";
-import { axiosInstance } from "@/lib/api-client";
 
 export interface IAdminInstructorProfile {
 	id: number;
@@ -15,15 +15,17 @@ export interface IAdminInstructorProfile {
 	yearsOfExperience: number | null;
 	socialLinks: string | null;
 	phoneNumber: string | null;
-	profileImage: string | null;
+	profileImage: string;
 	documents: { name: string; url: string }[];
 	verificationStatus: "pending" | "approved" | "rejected";
 	rejectionReason: string | null;
 	verifiedAt: string | null;
 	createdAt: string;
 	updatedAt: string;
-	userName: string;
-	userEmail: string;
+	user: {
+		name: string
+		email: string
+	}
 }
 
 export interface IReviewPayload {
@@ -48,7 +50,7 @@ export const getAdminOnboardingProfilesOptions = (params?: {
 		queryFn: async () => {
 			const { data } = await axiosInstance.get<
 				IPaginatedResponse<IAdminInstructorProfile>
-			>("/admin/instructor-onboarding/profiles", { params });
+			>("admin/instructor/onboarding/profiles", { params });
 			return data;
 		},
 	});
@@ -65,7 +67,7 @@ export function useReviewProfile(options?: { onSuccess?: () => void }) {
 			payload: IReviewPayload;
 		}) => {
 			const { data } = await axiosInstance.patch<IAdminInstructorProfile>(
-				`/admin/instructor-onboarding/profiles/${id}/review`,
+				`admin/instructor/onboarding/profiles/${id}/review`,
 				payload,
 			);
 			return data;

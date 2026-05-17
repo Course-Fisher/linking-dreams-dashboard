@@ -1,5 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { axiosInstance } from "@/lib/api-client";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import type { InstructorOnboardingFormSchema } from "./schema";
+import type { AxiosError } from "axios";
 
 export interface IInstructorProfile {
 	id: number;
@@ -52,16 +55,20 @@ export function useGetProfile() {
 export function useCreateProfile(options?: { onSuccess?: () => void }) {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: async (payload: ICreateProfilePayload) => {
-			const { data } = await axiosInstance.post<IInstructorProfile>(
+		mutationFn: async (payload: InstructorOnboardingFormSchema) => {
+			const { data } = await axiosInstance.post<{ message: string }>(
 				"/instructor/onboarding/profile",
 				payload,
 			);
 			return data;
 		},
-		onSuccess: () => {
+		onSuccess: ({ message }) => {
+			toast.success(message)
 			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
 			options?.onSuccess?.();
+		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message ?? "Failed to create profile");
 		},
 	});
 }

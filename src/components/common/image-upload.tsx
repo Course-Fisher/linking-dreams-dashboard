@@ -1,9 +1,9 @@
-import { useState, useCallback } from "react";
-import axios from "axios";
-import { UploadCloud, X, ImageIcon, FileText } from "lucide-react";
 import { Button } from "#/components/ui/button";
-import { toast } from "sonner";
 import { Spinner } from "#/components/ui/spinner";
+import axios from "axios";
+import { FileText, UploadCloud, X } from "lucide-react";
+import { useCallback, useState } from "react";
+import { toast } from "sonner";
 
 interface ImageUploadProps {
   value?: string;
@@ -89,7 +89,7 @@ export function ImageUpload({
     <div className="space-y-4 w-full">
       <div className="flex flex-col gap-4">
         {value ? (
-          <div className="relative w-full max-w-[300px] aspect-video rounded-lg overflow-hidden border border-border group">
+          <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border group">
             <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
               <Button
                 type="button"
@@ -117,7 +117,7 @@ export function ImageUpload({
           <div className="relative">
             <label
               className={`
-                flex flex-col items-center justify-center w-full max-w-[300px] h-32 
+                flex flex-col items-center justify-center w-full h-32 
                 border-2 border-dashed rounded-lg cursor-pointer
                 transition-colors hover:bg-muted/50
                 ${isUploading ? "pointer-events-none opacity-50" : "border-border"}

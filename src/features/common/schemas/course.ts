@@ -10,7 +10,6 @@ export const courseSchema = z.object({
 	categoryId: z.number().optional(),
 	level: z.enum(["beginner", "intermediate", "advanced"]),
 	isFeatured: z.boolean(),
-	resources: z.array(z.string()).optional(),
 	promotionalVideo: z.string().optional(),
 	thumbnail: z.string().optional(),
 });
