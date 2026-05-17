@@ -6,6 +6,18 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 
+export interface IAdminInstructorDocument {
+	id: number;
+	profileId: number;
+	name: string;
+	url: string;
+	type: string;
+	cloudinaryPublicId: string | null;
+	createdAt: string;
+	updatedAt: string;
+	downloadUrl: string;
+}
+
 export interface IAdminInstructorProfile {
 	id: number;
 	userId: string;
@@ -16,7 +28,7 @@ export interface IAdminInstructorProfile {
 	socialLinks: string | null;
 	phoneNumber: string | null;
 	profileImage: string;
-	documents: { name: string; url: string }[];
+	documents: IAdminInstructorDocument[];
 	verificationStatus: "pending" | "approved" | "rejected";
 	rejectionReason: string | null;
 	verifiedAt: string | null;
@@ -38,6 +50,18 @@ export const adminOnboardingKeys = {
 	profiles: (params?: Record<string, unknown>) =>
 		[...adminOnboardingKeys.all, "profiles", params] as const,
 	profile: (id: number) => [...adminOnboardingKeys.all, "profile", id] as const,
+};
+
+export const getAdminInstructorProfileOptions = (id: number) => {
+	return queryOptions({
+		queryKey: adminOnboardingKeys.profile(id),
+		queryFn: async () => {
+			const { data } = await axiosInstance.get<IAdminInstructorProfile>(
+				`admin/instructor/onboarding/profiles/${id}`,
+			);
+			return data;
+		},
+	});
 };
 
 export const getAdminOnboardingProfilesOptions = (params?: {

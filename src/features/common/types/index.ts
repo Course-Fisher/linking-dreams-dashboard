@@ -1,6 +1,7 @@
 export * from "./announcement";
 export * from "./category";
 export * from "./course";
+export * from "./document";
 export * from "./enrollment";
 export * from "./lesson";
 export * from "./notification";

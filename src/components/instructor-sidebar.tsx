@@ -14,19 +14,20 @@ import type { IUser } from "#/routes/_protected";
 import { Link } from "@tanstack/react-router";
 import {
   BookIcon,
+  FileTextIcon,
   GroupIcon,
   LibraryIcon,
   ReceiptIcon,
-  UserCheckIcon,
+  UserCircleIcon,
 } from "lucide-react";
 import { NavSecondary } from "./nav-secondary";
 
 const data = {
-  onboarding: [
+  profile: [
     {
-      title: "Onboarding",
-      url: "/onboarding",
-      icon: <UserCheckIcon />,
+      title: "Profile",
+      url: "/instructor/profile",
+      icon: <UserCircleIcon />,
     },
   ],
   financial: [
@@ -78,7 +79,7 @@ const InstructorSidebar = ({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavSecondary items={data.onboarding} title="Getting Started" />
+        <NavSecondary items={data.profile} title="Profile" />
         <NavSecondary items={data.courses} title="Courses Management" />
         <NavSecondary items={data.students} title="Students Management" />
         <NavSecondary items={data.financial} title="Financial" />
