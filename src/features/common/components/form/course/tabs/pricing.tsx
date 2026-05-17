@@ -6,9 +6,12 @@ import { Button } from "#/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import {
   Field,
+  FieldContent,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldTitle,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
@@ -64,23 +67,24 @@ export function PricingTab({ course }: Props) {
                 const isInvalid =
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
-                  <Field orientation="horizontal" data-invalid={isInvalid}>
-                    <Switch
-                      id={field.name}
-                      name={field.name}
-                      checked={field.state.value}
-                      onCheckedChange={(checked) => {
-                        field.handleChange(checked);
-                        if (checked) {
-                          form.setFieldValue("price", 0);
-                          form.setFieldValue("discountedPrice", 0);
-                        }
-                      }}
-                      aria-invalid={isInvalid}
-                    />
-                    <FieldLabel htmlFor={field.name}>Free Course</FieldLabel>
-                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                  </Field>
+                  <FieldLabel htmlFor={field.name}>
+                    <Field orientation="horizontal" data-invalid={isInvalid}>
+                      <FieldContent>
+                        <FieldTitle>Free</FieldTitle>
+                        <FieldDescription>Paid or Free</FieldDescription>
+                      </FieldContent>
+                      <Switch
+                        id={field.name}
+                        name={field.name}
+                        checked={field.state.value}
+                        onCheckedChange={field.handleChange}
+                        aria-invalid={isInvalid}
+                      />
+                    </Field>
+                    {isInvalid && (
+                      <FieldError errors={field.state.meta.errors} />
+                    )}
+                  </FieldLabel>
                 );
               }}
             </form.Field>
@@ -92,7 +96,8 @@ export function PricingTab({ course }: Props) {
                     <form.Field name="price">
                       {(field) => {
                         const isInvalid =
-                          field.state.meta.isTouched && !field.state.meta.isValid;
+                          field.state.meta.isTouched &&
+                          !field.state.meta.isValid;
                         return (
                           <Field data-invalid={isInvalid}>
                             <FieldLabel htmlFor={field.name}>Price</FieldLabel>
@@ -103,7 +108,9 @@ export function PricingTab({ course }: Props) {
                               value={field.state.value}
                               onBlur={field.handleBlur}
                               onChange={(e) =>
-                                field.handleChange(parseFloat(e.target.value) || 0)
+                                field.handleChange(
+                                  parseFloat(e.target.value) || 0,
+                                )
                               }
                               aria-invalid={isInvalid}
                             />
@@ -118,7 +125,8 @@ export function PricingTab({ course }: Props) {
                     <form.Field name="discountedPrice">
                       {(field) => {
                         const isInvalid =
-                          field.state.meta.isTouched && !field.state.meta.isValid;
+                          field.state.meta.isTouched &&
+                          !field.state.meta.isValid;
                         return (
                           <Field data-invalid={isInvalid}>
                             <FieldLabel htmlFor={field.name}>
@@ -131,7 +139,9 @@ export function PricingTab({ course }: Props) {
                               value={field.state.value}
                               onBlur={field.handleBlur}
                               onChange={(e) =>
-                                field.handleChange(parseFloat(e.target.value) || 0)
+                                field.handleChange(
+                                  parseFloat(e.target.value) || 0,
+                                )
                               }
                               aria-invalid={isInvalid}
                             />

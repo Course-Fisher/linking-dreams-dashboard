@@ -1,12 +1,11 @@
+import type { IReview } from "#/features/common/types";
+import type { IPaginatedResponse } from "#/types";
+import { axiosInstance } from "@/lib/api-client";
 import {
 	queryOptions,
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
-import type { IUpdateReviewPayload } from "#/features/common/schemas/review";
-import type { IReview } from "#/features/common/types";
-import type { IPaginatedResponse } from "#/types";
-import { axiosInstance } from "@/lib/api-client";
 import type { AxiosError } from "axios";
 import { toast } from "sonner";
 
@@ -51,15 +50,16 @@ export function useUpdateReview(
 			data,
 		}: {
 			id: string;
-			data: IUpdateReviewPayload;
+			data: { isPublished: boolean };
 		}) => {
-			const response = await axiosInstance.patch<IReview>(
+			const response = await axiosInstance.patch<{ message: string }>(
 				`/courses/${courseId}/reviews/${id}`,
 				data,
 			);
 			return response.data;
 		},
-		onSuccess: () => {
+		onSuccess: ({ message }) => {
+			toast.success(message);
 			queryClient.invalidateQueries({
 				queryKey: reviewsKeys.listsByCourse(courseId),
 			});
@@ -79,9 +79,13 @@ export function useDeleteReview(
 
 	return useMutation({
 		mutationFn: async (id: string) => {
-			await axiosInstance.delete(`/courses/${courseId}/reviews/${id}`);
+			const res = await axiosInstance.delete<{ message: string }>(
+				`/courses/${courseId}/reviews/${id}`
+			);
+			return res.data;
 		},
-		onSuccess: () => {
+		onSuccess: ({ message }) => {
+			toast.success(message);
 			queryClient.invalidateQueries({
 				queryKey: reviewsKeys.listsByCourse(courseId),
 			});
