@@ -9,7 +9,7 @@ function RouteComponent() {
 	const { courseId } = Route.useParams();
 
 	return (
-		<div>
+		<div className="py-4">
 			<CourseDetailsView courseId={courseId} isAdmin />
 		</div>
 	);

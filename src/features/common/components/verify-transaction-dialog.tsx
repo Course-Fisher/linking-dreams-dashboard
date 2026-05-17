@@ -106,14 +106,14 @@ export function VerifyTransactionDialog({
 					<div className="grid grid-cols-2 gap-4 text-sm">
 						<div>
 							<span className="text-muted-foreground">Student</span>
-							<p className="font-medium">{transaction.studentName}</p>
+							<p className="font-medium">{transaction.student.name}</p>
 							<p className="text-xs text-muted-foreground">
-								{transaction.studentEmail}
+								{transaction.student.email}
 							</p>
 						</div>
 						<div>
 							<span className="text-muted-foreground">Course</span>
-							<p className="font-medium">{transaction.courseTitle}</p>
+							<p className="font-medium">{transaction.course.title}</p>
 						</div>
 						<div>
 							<span className="text-muted-foreground">Amount</span>
