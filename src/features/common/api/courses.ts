@@ -108,7 +108,7 @@ export function useCreateCourse(onSuccessCallback?: (course: ICourse) => void) {
 			if (onSuccessCallback) onSuccessCallback(course);
 		},
 		onError: (error: AxiosError<{ message: string }>) => {
-			toast.error(error.response?.data.message || "Failed to create section");
+			toast.error(error.response?.data.message || "Failed to create course");
 		},
 	});
 }
@@ -135,7 +135,7 @@ export function useUpdateCourse(onSuccessCallback?: () => void) {
 			if (onSuccessCallback) onSuccessCallback();
 		},
 		onError: (error: AxiosError<{ message: string }>) => {
-			toast.error(error.response?.data.message || "Failed to create section");
+			toast.error(error.response?.data.message || "Failed to update course");
 		},
 	});
 }
@@ -151,16 +151,9 @@ export function useDeleteCourse(onSuccessCallback?: () => void) {
 			if (onSuccessCallback) onSuccessCallback();
 		},
 		onError: (error: AxiosError<{ message: string }>) => {
-			toast.error(error.response?.data.message || "Failed to create section");
+			toast.error(error.response?.data.message || "Failed to delete course");
 		},
 	});
-}
-
-export const sectionsKeys = {
-	all: ["sections"] as const,
-	lists: (courseId: string, params?: Record<string, unknown>) =>
-		[...sectionsKeys.all, "list", courseId, params] as const,
-	detail: (id: string) => [...sectionsKeys.all, "detail", id] as const,
 };
 
 export const getSectionsOptions = (
