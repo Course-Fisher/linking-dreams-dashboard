@@ -5,6 +5,8 @@ import {
 } from "@tanstack/react-query";
 import type { ICategory } from "#/features/common/types";
 import { axiosInstance } from "@/lib/api-client";
+import type { AxiosError } from "axios";
+import { toast } from "sonner";
 
 export const categoriesKeys = {
 	all: ["categories"] as const,
@@ -19,6 +21,7 @@ export const getCategoriesOptions = () => {
 			const { data } = await axiosInstance.get<ICategory[]>("/categories");
 			return data;
 		},
+		staleTime: 10 * 60 * 1000,
 	});
 };
 
@@ -43,6 +46,9 @@ export function useCreateCategory(onSuccessCallback?: () => void) {
 			queryClient.invalidateQueries({ queryKey: categoriesKeys.lists() });
 			if (onSuccessCallback) onSuccessCallback();
 		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to create category");
+		},
 	});
 }
 
@@ -63,6 +69,9 @@ export function useUpdateCategory(onSuccessCallback?: () => void) {
 			});
 			if (onSuccessCallback) onSuccessCallback();
 		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to update category");
+		},
 	});
 }
 
@@ -75,6 +84,9 @@ export function useDeleteCategory(onSuccessCallback?: () => void) {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: categoriesKeys.lists() });
 			if (onSuccessCallback) onSuccessCallback();
+		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to delete category");
 		},
 	});
 }

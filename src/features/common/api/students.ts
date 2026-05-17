@@ -10,6 +10,10 @@ export const studentsKeys = {
 	listsByCourse: (courseId: string, params?: Record<string, unknown>) =>
 		[...studentsKeys.all, "list", courseId, params] as const,
 	detail: (id: string) => [...studentsKeys.all, "detail", id] as const,
+	dashboardAdmin: (params?: Record<string, unknown>) =>
+		[...studentsKeys.all, "dashboard", "admin", params] as const,
+	dashboardInstructor: (params?: Record<string, unknown>) =>
+		[...studentsKeys.all, "dashboard", "instructor", params] as const,
 };
 
 export const getStudentsOptions = (params?: {
@@ -61,7 +65,7 @@ export const getAdminDashboardStudentsOptions = (params?: {
 	search?: string;
 }) => {
 	return queryOptions({
-		queryKey: ["admin", "dashboard", "students", params],
+		queryKey: studentsKeys.dashboardAdmin(params),
 		queryFn: async () => {
 			const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
 				"/admin/dashboard/students",
@@ -78,7 +82,7 @@ export const getInstructorDashboardStudentsOptions = (params?: {
 	search?: string;
 }) => {
 	return queryOptions({
-		queryKey: ["instructor", "dashboard", "students", params],
+		queryKey: studentsKeys.dashboardInstructor(params),
 		queryFn: async () => {
 			const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
 				"/instructor/dashboard/students",

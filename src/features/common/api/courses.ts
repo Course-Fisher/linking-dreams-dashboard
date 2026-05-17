@@ -1,8 +1,3 @@
-import {
-	queryOptions,
-	useMutation,
-	useQueryClient,
-} from "@tanstack/react-query";
 import type {
 	ICreateCoursePayload,
 	IUpdateCoursePayload,
@@ -18,17 +13,22 @@ import type {
 import type { ICourse, ILesson, ISection } from "#/features/common/types";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
-import { toast } from "sonner";
+import {
+	queryOptions,
+	useMutation,
+	useQueryClient,
+} from "@tanstack/react-query";
 import type { AxiosError } from "axios";
+import { toast } from "sonner";
 
 export const coursesKeys = {
 	all: ["courses"] as const,
 	lists: (params?: Record<string, unknown>) =>
 		[...coursesKeys.all, "list", params] as const,
 	dashboardAdmin: (params?: Record<string, unknown>) =>
-		["admin", "dashboard", "courses", params] as const,
+		[...coursesKeys.all, "dashboard", "admin", params] as const,
 	dashboardInstructor: (params?: Record<string, unknown>) =>
-		["instructor", "dashboard", "courses", params] as const,
+		[...coursesKeys.all, "dashboard", "instructor", params] as const,
 	detail: (id: string) => [...coursesKeys.all, "detail", id] as const,
 };
 
@@ -47,6 +47,7 @@ export const getCoursesOptions = (params?: {
 			);
 			return data;
 		},
+		staleTime: 5 * 60 * 1000,
 	});
 };
 
@@ -57,6 +58,7 @@ export const getCourseOptions = (id: string) => {
 			const { data } = await axiosInstance.get<ICourse>(`/courses/${id}`);
 			return data;
 		},
+		staleTime: 5 * 60 * 1000,
 	});
 };
 
@@ -75,6 +77,7 @@ export const getAdminDashboardCoursesOptions = (params?: {
 			);
 			return data;
 		},
+		staleTime: 5 * 60 * 1000,
 	});
 };
 
@@ -93,6 +96,7 @@ export const getInstructorDashboardCoursesOptions = (params?: {
 			);
 			return data;
 		},
+		staleTime: 5 * 60 * 1000,
 	});
 };
 
@@ -156,6 +160,14 @@ export function useDeleteCourse(onSuccessCallback?: () => void) {
 	});
 };
 
+
+export const sectionsKeys = {
+	all: ["sections"] as const,
+	lists: (courseId: string, params?: Record<string, unknown>) =>
+		[...sectionsKeys.all, "list", courseId, params] as const,
+};
+
+
 export const getSectionsOptions = (
 	courseId: string,
 	params?: { cursor?: string; limit?: number; search?: string },
@@ -187,6 +199,7 @@ export function useCreateSection(
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
+			queryClient.invalidateQueries({ queryKey: coursesKeys.detail(courseId) });
 			if (onSuccessCallback) onSuccessCallback();
 		},
 		onError: (error: AxiosError<{ message: string }>) => {
@@ -216,10 +229,11 @@ export function useUpdateSection(
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
+			queryClient.invalidateQueries({ queryKey: coursesKeys.detail(courseId) });
 			if (onSuccessCallback) onSuccessCallback();
 		},
 		onError: (error: AxiosError<{ message: string }>) => {
-			toast.error(error.response?.data.message || "Failed to create section");
+			toast.error(error.response?.data.message || "Failed to update section");
 		},
 	});
 }
@@ -235,10 +249,11 @@ export function useDeleteSection(
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
+			queryClient.invalidateQueries({ queryKey: coursesKeys.detail(courseId) });
 			if (onSuccessCallback) onSuccessCallback();
 		},
 		onError: (error: AxiosError<{ message: string }>) => {
-			toast.error(error.response?.data.message || "Failed to create section");
+			toast.error(error.response?.data.message || "Failed to delete section");
 		},
 	});
 }
@@ -280,12 +295,12 @@ export function useCreateLesson(sectionId: string) {
 			queryClient.invalidateQueries({ queryKey: lessonsKeys.lists(sectionId) });
 		},
 		onError: (error: AxiosError<{ message: string }>) => {
-			toast.error(error.response?.data.message || "Failed to create section");
+			toast.error(error.response?.data.message || "Failed to create lesson");
 		},
 	});
 }
 
-export function useUpdateLesson() {
+export function useUpdateLesson(sectionId: string) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: async ({
@@ -302,25 +317,25 @@ export function useUpdateLesson() {
 			return response.data;
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: lessonsKeys.all });
+			queryClient.invalidateQueries({ queryKey: lessonsKeys.lists(sectionId) });
 		},
 		onError: (error: AxiosError<{ message: string }>) => {
-			toast.error(error.response?.data.message || "Failed to create section");
+			toast.error(error.response?.data.message || "Failed to update lesson");
 		},
 	});
 }
 
-export function useDeleteLesson() {
+export function useDeleteLesson(sectionId: string) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: async (id: string) => {
 			await axiosInstance.delete(`/lessons/${id}`);
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: lessonsKeys.all });
+			queryClient.invalidateQueries({ queryKey: lessonsKeys.lists(sectionId) });
 		},
 		onError: (error: AxiosError<{ message: string }>) => {
-			toast.error(error.response?.data.message || "Failed to create section");
+			toast.error(error.response?.data.message || "Failed to delete lesson");
 		},
 	});
 }

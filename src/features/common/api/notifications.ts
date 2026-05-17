@@ -10,6 +10,8 @@ import type {
 import type { INotification } from "#/features/common/types";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
+import type { AxiosError } from "axios";
+import { toast } from "sonner";
 
 export const notificationsKeys = {
 	all: ["notifications"] as const,
@@ -62,6 +64,9 @@ export function useCreateNotification() {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: notificationsKeys.lists() });
 		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to create notification");
+		},
 	});
 }
 
@@ -85,6 +90,9 @@ export function useUpdateNotification() {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: notificationsKeys.lists() });
 		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to update notification");
+		},
 	});
 }
 
@@ -97,6 +105,9 @@ export function useDeleteNotification() {
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: notificationsKeys.lists() });
+		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to delete notification");
 		},
 	});
 }

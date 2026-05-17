@@ -41,8 +41,8 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
   return (
     <>
       <Item variant={item.isPublished ? "primary" : "muted"}>
-        <ItemMedia variant="icon">
-          <GripVerticalIcon />
+        <ItemMedia variant="image">
+          <img src={item.thumbnail} alt={item.title} />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>
@@ -102,7 +102,9 @@ const CoursesView = ({ isAdmin = false }: { isAdmin?: boolean }) => {
         <CardDescription>Manage your courses</CardDescription>
         <CardAction>
           {!isAdmin && (
-            <Button onClick={() => navigate({ to: "/instructor/courses/create" })}>
+            <Button
+              onClick={() => navigate({ to: "/instructor/courses/create" })}
+            >
               <PlusIcon className="size-4" />
               Create
             </Button>
