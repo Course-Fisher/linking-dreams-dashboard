@@ -96,16 +96,16 @@ export const getInstructorDashboardCoursesOptions = (params?: {
 	});
 };
 
-export function useCreateCourse(onSuccessCallback?: () => void) {
+export function useCreateCourse(onSuccessCallback?: (course: ICourse) => void) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: async (data: ICreateCoursePayload) => {
 			const response = await axiosInstance.post<ICourse>("/courses", data);
 			return response.data;
 		},
-		onSuccess: () => {
+		onSuccess: (course) => {
 			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
-			if (onSuccessCallback) onSuccessCallback();
+			if (onSuccessCallback) onSuccessCallback(course);
 		},
 		onError: (error: AxiosError<{ message: string }>) => {
 			toast.error(error.response?.data.message || "Failed to create section");
