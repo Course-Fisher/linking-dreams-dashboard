@@ -1,3 +1,4 @@
+import { Button } from "#/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,7 +9,6 @@ import {
 } from "#/components/ui/dialog";
 import { PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "#/components/ui/button";
 
 interface CreateDialogProps {
   title: string;
@@ -33,6 +33,26 @@ export function CreateDialog({
           Create
         </Button>
       </DialogTrigger>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <div>{children}</div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function CreateDialogV2({
+  title,
+  description,
+  isOpen,
+  onOpenChange,
+  children,
+}: CreateDialogProps) {
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
