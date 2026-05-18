@@ -10,11 +10,10 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
-import type { IUser } from "#/routes/_protected";
+import type { IUser } from "#/routes/__root";
 import { Link } from "@tanstack/react-router";
 import {
   BookIcon,
-  FileTextIcon,
   GroupIcon,
   LibraryIcon,
   ReceiptIcon,
@@ -79,10 +78,8 @@ const InstructorSidebar = ({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavSecondary items={data.profile} title="Profile" />
         <NavSecondary items={data.courses} title="Courses Management" />
-        <NavSecondary items={data.students} title="Students Management" />
-        <NavSecondary items={data.financial} title="Financial" />
+        <NavSecondary items={data.profile} title="Profile Management" />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

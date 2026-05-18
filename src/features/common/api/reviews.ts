@@ -7,6 +7,8 @@ import type { IUpdateReviewPayload } from "#/features/common/schemas/review";
 import type { IReview } from "#/features/common/types";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
+import type { AxiosError } from "axios";
+import { toast } from "sonner";
 
 export const reviewsKeys = {
 	all: ["reviews"] as const,
@@ -58,8 +60,13 @@ export function useUpdateReview(
 			return response.data;
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: reviewsKeys.lists() });
+			queryClient.invalidateQueries({
+				queryKey: reviewsKeys.listsByCourse(courseId),
+			});
 			if (onSuccessCallback) onSuccessCallback();
+		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to update review");
 		},
 	});
 }
@@ -75,8 +82,13 @@ export function useDeleteReview(
 			await axiosInstance.delete(`/courses/${courseId}/reviews/${id}`);
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: reviewsKeys.lists() });
+			queryClient.invalidateQueries({
+				queryKey: reviewsKeys.listsByCourse(courseId),
+			});
 			if (onSuccessCallback) onSuccessCallback();
+		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to delete review");
 		},
 	});
 }

@@ -10,6 +10,10 @@ export const enrollmentsKeys = {
 	listsByCourse: (courseId: string, params?: Record<string, unknown>) =>
 		[...enrollmentsKeys.all, "list", courseId, params] as const,
 	my: () => [...enrollmentsKeys.all, "my"] as const,
+	dashboardAdmin: (params?: Record<string, unknown>) =>
+		[...enrollmentsKeys.all, "dashboard", "admin", params] as const,
+	dashboardInstructor: (params?: Record<string, unknown>) =>
+		[...enrollmentsKeys.all, "dashboard", "instructor", params] as const,
 };
 
 export const getCourseEnrollmentsOptions = (
@@ -34,7 +38,7 @@ export const getAdminDashboardEnrollmentsOptions = (params?: {
 	status?: string;
 }) => {
 	return queryOptions({
-		queryKey: ["admin", "dashboard", "enrollments", params],
+		queryKey: enrollmentsKeys.dashboardAdmin(params),
 		queryFn: async () => {
 			const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
 				"/admin/dashboard/enrollments",
@@ -51,7 +55,7 @@ export const getInstructorDashboardEnrollmentsOptions = (params?: {
 	status?: string;
 }) => {
 	return queryOptions({
-		queryKey: ["instructor", "dashboard", "enrollments", params],
+		queryKey: enrollmentsKeys.dashboardInstructor(params),
 		queryFn: async () => {
 			const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
 				"/instructor/dashboard/enrollments",

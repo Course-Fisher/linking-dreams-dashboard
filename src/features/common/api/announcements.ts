@@ -10,6 +10,8 @@ import type {
 import type { IAnnouncement } from "#/features/common/types";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
+import type { AxiosError } from "axios";
+import { toast } from "sonner";
 
 export const announcementsKeys = {
 	all: ["announcements"] as const,
@@ -71,6 +73,9 @@ export function useCreateAnnouncement(
 			});
 			if (onSuccessCallback) onSuccessCallback();
 		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to create announcement");
+		},
 	});
 }
 
@@ -98,7 +103,13 @@ export function useUpdateAnnouncement(
 			queryClient.invalidateQueries({
 				queryKey: announcementsKeys.detail(data.id),
 			});
+			queryClient.invalidateQueries({
+				queryKey: announcementsKeys.listsByCourse(courseId),
+			});
 			if (onSuccessCallback) onSuccessCallback();
+		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to update announcement");
 		},
 	});
 }
@@ -118,6 +129,9 @@ export function useDeleteAnnouncement(
 				queryKey: announcementsKeys.listsByCourse(courseId),
 			});
 			if (onSuccessCallback) onSuccessCallback();
+		},
+		onError: (error: AxiosError<{ message: string }>) => {
+			toast.error(error.response?.data.message || "Failed to delete announcement");
 		},
 	});
 }

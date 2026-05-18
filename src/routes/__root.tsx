@@ -11,12 +11,12 @@ import { TooltipProvider } from "#/components/ui/tooltip";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
 
-type IUser = {
+export interface IUser {
   id: string;
   email: string;
   name: string;
   role: string;
-};
+}
 
 interface MyRouterContext {
   queryClient: QueryClient;
