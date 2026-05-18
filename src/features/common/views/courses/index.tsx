@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { EditIcon, GripVerticalIcon, TrashIcon } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { EditIcon, GripVerticalIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
-import { CreateDialog } from "#/components/common/dialog/create-dialog";
+
 import { DeleteDialog } from "#/components/common/dialog/delete-dialog";
-import { EditDialog } from "#/components/common/dialog/edit-dialog";
 import { LoadingState } from "#/components/common/loading-state";
 import { Button } from "#/components/ui/button";
 import {
@@ -25,19 +24,19 @@ import {
 } from "#/components/ui/item";
 import {
   getCoursesOptions,
-  useCreateCourse,
   useDeleteCourse,
-  useUpdateCourse,
 } from "#/features/common/api/courses";
-import { CourseForm } from "../../components/form/course";
 import type { ICourse } from "../../types";
 
 function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
-  const [isEditOpen, setIsEditOpen] = useState(false);
+  const navigate = useNavigate();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-  const updateMutation = useUpdateCourse(() => setIsEditOpen(false));
   const deleteMutation = useDeleteCourse(() => setIsDeleteOpen(false));
+
+  const editUrl = isAdmin
+    ? "/admin/courses/$courseId/edit"
+    : "/instructor/courses/$courseId/edit";
 
   return (
     <>
@@ -64,7 +63,9 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
           <Button
             variant="ghost"
             size="icon-sm"
-            onClick={() => setIsEditOpen(true)}
+            onClick={() =>
+              navigate({ to: editUrl, params: { courseId: item.id } })
+            }
           >
             <EditIcon />
           </Button>
@@ -77,23 +78,6 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
           </Button>
         </ItemActions>
       </Item>
-
-      {isEditOpen && (
-        <EditDialog
-          title="Edit"
-          description="Update the content of the section"
-          isOpen={isEditOpen}
-          onOpenChange={setIsEditOpen}
-        >
-          <CourseForm
-            initialValues={item}
-            onSubmit={(values) =>
-              updateMutation.mutate({ id: item.id, data: values })
-            }
-            isPending={updateMutation.isPending}
-          />
-        </EditDialog>
-      )}
 
       {isDeleteOpen && (
         <DeleteDialog
@@ -108,29 +92,20 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
 }
 
 const CoursesView = ({ isAdmin = false }: { isAdmin?: boolean }) => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const createMutation = useCreateCourse(() => setIsOpen(false));
+  const navigate = useNavigate();
   const { data, isLoading } = useQuery(getCoursesOptions());
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Course Management</CardTitle>
-        <CardDescription>Manage sections</CardDescription>
+        <CardDescription>Manage your courses</CardDescription>
         <CardAction>
           {!isAdmin && (
-            <CreateDialog
-              title="Create Course"
-              description="Create new course"
-              isOpen={isOpen}
-              onOpenChange={setIsOpen}
-            >
-              <CourseForm
-                onSubmit={(values) => createMutation.mutate(values)}
-                isPending={createMutation.isPending}
-              />
-            </CreateDialog>
+            <Button onClick={() => navigate({ to: "/instructor/courses/create" })}>
+              <PlusIcon className="size-4" />
+              Create
+            </Button>
           )}
         </CardAction>
       </CardHeader>
