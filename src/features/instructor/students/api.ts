@@ -1,6 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
 import type {
-	INotification,
 	IStudent,
 	IWishlist,
 } from "#/features/common/types";
@@ -16,8 +15,6 @@ export const instructorStudentsKeys = {
 		[...instructorStudentsKeys.dashboard(), "list", params] as const,
 	wishlists: (params?: Record<string, unknown>) =>
 		[...instructorStudentsKeys.all, "wishlists", params] as const,
-	notifications: (params?: Record<string, unknown>) =>
-		[...instructorStudentsKeys.all, "notifications", params] as const,
 };
 
 export const getInstructorDashboardStudentsOptions = (params?: {
@@ -70,19 +67,3 @@ export const getInstructorWishlistsOptions = (params?: {
 	});
 };
 
-export const getInstructorNotificationsOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-	type?: string;
-	isRead?: boolean;
-}) => {
-	return queryOptions({
-		queryKey: instructorStudentsKeys.notifications(params),
-		queryFn: async () => {
-			const { data } = await axiosInstance.get<
-				IPaginatedResponse<INotification>
-			>("/notifications", { params });
-			return data;
-		},
-	});
-};
