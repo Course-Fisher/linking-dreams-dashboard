@@ -24,7 +24,7 @@ export const getCourseEnrollmentsOptions = (
 		queryKey: enrollmentsKeys.listsByCourse(courseId, params),
 		queryFn: async () => {
 			const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
-				`/enrollments/courses/${courseId}`,
+				`/courses/${courseId}/enrollments`,
 				{ params },
 			);
 			return data;

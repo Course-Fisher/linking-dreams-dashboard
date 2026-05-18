@@ -127,16 +127,17 @@ export function useUpdateCourse(onSuccessCallback?: () => void) {
 			id: string;
 			data: IUpdateCoursePayload;
 		}) => {
-			const response = await axiosInstance.patch<ICourse>(
+			const response = await axiosInstance.patch<{ id: string, message: string }>(
 				`/courses/${id}`,
 				data,
 			);
 			return response.data;
 		},
-		onSuccess: (data) => {
+		onSuccess: ({ id, message }) => {
 			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
-			queryClient.invalidateQueries({ queryKey: coursesKeys.detail(data.id) });
+			queryClient.invalidateQueries({ queryKey: coursesKeys.detail(id) });
 			if (onSuccessCallback) onSuccessCallback();
+			toast.success(message)
 		},
 		onError: (error: AxiosError<{ message: string }>) => {
 			toast.error(error.response?.data.message || "Failed to update course");
