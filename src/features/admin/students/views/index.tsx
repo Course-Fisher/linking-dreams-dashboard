@@ -1,27 +1,42 @@
 import { useQuery } from "@tanstack/react-query";
-import { FeatureHeader } from "#/components/common/header/feature-header";
-import { LoadingState } from "#/components/common/loading-state";
 import { DataTable } from "#/components/common/table/data-table";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "#/components/ui/card";
+import { Spinner } from "#/components/ui/spinner";
 import { getAdminStudentsOptions } from "../api";
 import { columns } from "../components/columns";
 
 const AdminStudentsView = () => {
 	const { data: students, isLoading } = useQuery(getAdminStudentsOptions());
 
-	if (isLoading) return <LoadingState />;
 	return (
-		<div className="space-y-4">
-			<FeatureHeader
-				title="Student Directory"
-				description="View and manage students registered on the platform."
-			/>
-			<DataTable
-				columns={columns}
-				data={students || []}
-				searchKey="name"
-				searchPlaceholder="Search by name..."
-			/>
-		</div>
+		<Card>
+			<CardHeader>
+				<CardTitle>Student Directory</CardTitle>
+				<CardDescription>
+					View and manage students registered on the platform.
+				</CardDescription>
+			</CardHeader>
+			<CardContent>
+				{isLoading ? (
+					<div className="flex min-h-[200px] items-center justify-center">
+						<Spinner className="size-8" />
+					</div>
+				) : (
+					<DataTable
+						columns={columns}
+						data={students || []}
+						searchKey="name"
+						searchPlaceholder="Search by name..."
+					/>
+				)}
+			</CardContent>
+		</Card>
 	);
 };
 

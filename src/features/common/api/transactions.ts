@@ -1,6 +1,5 @@
-import { queryOptions } from "@tanstack/react-query";
-import type { ITransaction } from "#/features/common/types";
-import type { IPaginatedResponse } from "#/types";
+import { infiniteQueryOptions } from "@tanstack/react-query";
+import type { ITransactionsResponse } from "#/features/common/types";
 import { axiosInstance } from "@/lib/api-client";
 
 export const transactionsKeys = {
@@ -15,33 +14,41 @@ export const transactionsKeys = {
 
 export const getAdminTransactionsOptions = (params?: {
 	status?: string;
-	cursor?: string;
 	limit?: number;
 }) => {
-	return queryOptions({
+	return infiniteQueryOptions({
 		queryKey: transactionsKeys.admin(params as Record<string, unknown>),
-		queryFn: async () => {
-			const { data } = await axiosInstance.get<
-				IPaginatedResponse<ITransaction>
-			>("/admin/dashboard/transactions", { params });
+		queryFn: async ({ pageParam }) => {
+			const { data } = await axiosInstance.get<ITransactionsResponse>(
+				"/admin/dashboard/transactions",
+				{
+					params: { ...params, cursor: pageParam, limit: params?.limit ?? 10 },
+				},
+			);
 			return data;
 		},
+		initialPageParam: undefined as string | undefined,
+		getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
 	});
 };
 
 export const getInstructorTransactionsOptions = (params?: {
 	status?: string;
-	cursor?: string;
 	limit?: number;
 }) => {
-	return queryOptions({
+	return infiniteQueryOptions({
 		queryKey: transactionsKeys.instructor(params as Record<string, unknown>),
-		queryFn: async () => {
-			const { data } = await axiosInstance.get<
-				IPaginatedResponse<ITransaction>
-			>("/instructor/dashboard/transactions", { params });
+		queryFn: async ({ pageParam }) => {
+			const { data } = await axiosInstance.get<ITransactionsResponse>(
+				"/instructor/dashboard/transactions",
+				{
+					params: { ...params, cursor: pageParam, limit: params?.limit ?? 10 },
+				},
+			);
 			return data;
 		},
+		initialPageParam: undefined as string | undefined,
+		getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
 	});
 };
 

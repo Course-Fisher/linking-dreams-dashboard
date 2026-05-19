@@ -6,5 +6,5 @@ export const Route = createFileRoute("/_protected/admin/students/$studentId/")({
 
 function RouteComponent() {
 	const { studentId } = Route.useParams();
-	return <div>{studentId}</div>;
+	return <div className="py-4">{studentId}</div>;
 }

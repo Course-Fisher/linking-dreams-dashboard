@@ -6,7 +6,7 @@ export const Route = createFileRoute("/_protected/admin/students/")({
 });
 function RouteComponent() {
 	return (
-		<div>
+		<div className="py-4">
 			<AdminStudentsView />
 		</div>
 	);

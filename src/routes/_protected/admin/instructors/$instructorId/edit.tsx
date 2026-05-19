@@ -11,5 +11,5 @@ export const Route = createFileRoute(
 
 function RouteComponent() {
 	const { instructorId } = Route.useParams();
-	return <div>{instructorId}</div>;
+	return <div className="py-4">{instructorId}</div>;
 }
