@@ -1,8 +1,5 @@
-import { queryOptions } from "@tanstack/react-query";
-import type {
-	IStudent,
-	IWishlist,
-} from "#/features/common/types";
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import type { IStudent, IWishlist } from "#/features/common/types";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 
@@ -35,35 +32,40 @@ export const getInstructorDashboardStudentsOptions = (params?: {
 };
 
 export const getInstructorStudentsOptions = (params?: {
-	cursor?: string;
 	limit?: number;
 	search?: string;
 }) => {
-	return queryOptions({
-		queryKey: instructorStudentsKeys.lists(params),
-		queryFn: async () => {
+	return infiniteQueryOptions({
+		queryKey: instructorStudentsKeys.lists(params as Record<string, unknown>),
+		queryFn: async ({ pageParam }) => {
 			const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
 				"/students",
-				{ params },
+				{
+					params: { ...params, cursor: pageParam, limit: params?.limit ?? 10 },
+				},
 			);
 			return data;
 		},
+		initialPageParam: undefined as string | undefined,
+		getNextPageParam: (lastPage) => lastPage.pagination.nextCursor ?? undefined,
 	});
 };
 
-export const getInstructorWishlistsOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-}) => {
-	return queryOptions({
-		queryKey: instructorStudentsKeys.wishlists(params),
-		queryFn: async () => {
+export const getInstructorWishlistsOptions = (params?: { limit?: number }) => {
+	return infiniteQueryOptions({
+		queryKey: instructorStudentsKeys.wishlists(
+			params as Record<string, unknown>,
+		),
+		queryFn: async ({ pageParam }) => {
 			const { data } = await axiosInstance.get<IPaginatedResponse<IWishlist>>(
 				"/students/-/wishlists",
-				{ params },
+				{
+					params: { ...params, cursor: pageParam, limit: params?.limit ?? 10 },
+				},
 			);
 			return data;
 		},
+		initialPageParam: undefined as string | undefined,
+		getNextPageParam: (lastPage) => lastPage.pagination.nextCursor ?? undefined,
 	});
 };
-

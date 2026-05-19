@@ -1,10 +1,11 @@
-import type { IPaginatedResponse } from "#/types";
-import { axiosInstance } from "@/lib/api-client";
 import {
+	infiniteQueryOptions,
 	queryOptions,
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
+import type { IPaginatedResponse } from "#/types";
+import { axiosInstance } from "@/lib/api-client";
 
 export interface IAdminInstructorDocument {
 	id: number;
@@ -35,9 +36,9 @@ export interface IAdminInstructorProfile {
 	createdAt: string;
 	updatedAt: string;
 	user: {
-		name: string
-		email: string
-	}
+		name: string;
+		email: string;
+	};
 }
 
 export interface IReviewPayload {
@@ -66,17 +67,20 @@ export const getAdminInstructorProfileOptions = (id: number) => {
 
 export const getAdminOnboardingProfilesOptions = (params?: {
 	status?: string;
-	cursor?: string;
 	limit?: number;
 }) => {
-	return queryOptions({
-		queryKey: adminOnboardingKeys.profiles(params),
-		queryFn: async () => {
+	return infiniteQueryOptions({
+		queryKey: adminOnboardingKeys.profiles(params as Record<string, unknown>),
+		queryFn: async ({ pageParam }) => {
 			const { data } = await axiosInstance.get<
 				IPaginatedResponse<IAdminInstructorProfile>
-			>("admin/instructor/onboarding/profiles", { params });
+			>("admin/instructor/onboarding/profiles", {
+				params: { ...params, cursor: pageParam, limit: params?.limit ?? 10 },
+			});
 			return data;
 		},
+		initialPageParam: undefined as string | undefined,
+		getNextPageParam: (lastPage) => lastPage.pagination.nextCursor ?? undefined,
 	});
 };
 
