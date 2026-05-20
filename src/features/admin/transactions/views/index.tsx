@@ -2,7 +2,7 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
-
+import { SelectFilter } from "#/components/shared/select-filter";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -14,18 +14,11 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { ItemGroup } from "#/components/ui/item";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
 
-import { getAdminTransactionsOptions } from "#/features/common/api/transactions";
-import { VerifyTransactionDialog } from "#/features/common/components/verify-transaction-dialog";
-import type { ITransaction } from "#/features/common/types";
+import { getAdminTransactionsOptions } from "#/features/shared/transactions/api";
+import { VerifyTransactionDialog } from "#/features/shared/transactions/components/verify-transaction-dialog";
+import type { ITransaction } from "#/features/shared/transactions/types";
 import { TransactionItem } from "../components/item";
 
 export function AdminTransactionsView() {
@@ -55,18 +48,18 @@ export function AdminTransactionsView() {
 							Review and manage enrollment transactions
 						</CardDescription>
 						<CardAction>
-							<Select value={statusFilter} onValueChange={setStatusFilter}>
-								<SelectTrigger className="w-[180px]">
-									<SelectValue placeholder="Filter by status" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="all">All Status</SelectItem>
-									<SelectItem value="pending">Pending</SelectItem>
-									<SelectItem value="completed">Completed</SelectItem>
-									<SelectItem value="failed">Failed</SelectItem>
-									<SelectItem value="refunded">Refunded</SelectItem>
-								</SelectContent>
-							</Select>
+							<SelectFilter
+								value={statusFilter}
+								onValueChange={setStatusFilter}
+								placeholder="Filter by status"
+								items={[
+									{ value: "all", label: "All Status" },
+									{ value: "pending", label: "Pending" },
+									{ value: "completed", label: "Completed" },
+									{ value: "failed", label: "Failed" },
+									{ value: "refunded", label: "Refunded" },
+								]}
+							/>
 						</CardAction>
 					</CardHeader>
 					<CardContent>

@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { EditIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
-import { DeleteDialog } from "#/components/common/dialog/delete-dialog";
-import { EditDialog } from "#/components/common/dialog/edit-dialog";
+import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { EditDialog } from "#/components/shared/dialog/edit-dialog";
 import { Button } from "#/components/ui/button";
 import {
 	Item,
@@ -11,7 +11,7 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
-import type { IBanner } from "#/features/common/types/banner";
+import type { IBanner } from "#/features/admin/banners/types";
 import { bannersKeys, useDeleteBanner } from "../../api/banners";
 import { BannerForm } from "./form";
 

@@ -9,8 +9,8 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ImageUpload } from "#/components/common/image-upload";
-import { Stepper } from "#/components/common/stepper";
+import { ImageUpload } from "#/components/shared/image-upload";
+import { Stepper } from "#/components/shared/stepper";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -91,7 +91,6 @@ const InstructorOnboardingView = () => {
 			queryClient.invalidateQueries({ queryKey: instructorDocumentsKeys.all });
 			toast.success("Document uploaded");
 		},
-		onError: () => toast.error("Failed to upload document"),
 	});
 
 	const deleteMutation = useMutation({
@@ -256,7 +255,8 @@ const InstructorOnboardingView = () => {
 
 				{step === 1 && (
 					<div className="space-y-4">
-						<div
+						<button
+							type="button"
 							onDragOver={(e) => {
 								if (!uploadMutation.isPending) e.preventDefault();
 							}}
@@ -268,6 +268,17 @@ const InstructorOnboardingView = () => {
 									"doc-upload-input",
 								) as HTMLInputElement;
 								input?.click();
+							}}
+							onKeyDown={(e) => {
+								if (e.key === "Enter" || e.key === " ") {
+									e.preventDefault();
+									if (!uploadMutation.isPending) {
+										const input = document.getElementById(
+											"doc-upload-input",
+										) as HTMLInputElement;
+										input?.click();
+									}
+								}
 							}}
 						>
 							<UploadIcon className="size-6 text-muted-foreground" />
@@ -285,7 +296,7 @@ const InstructorOnboardingView = () => {
 								className="hidden"
 								onChange={handleFileSelect}
 							/>
-						</div>
+						</button>
 
 						<div className="space-y-2">
 							{(!documents || documents.length === 0) && (

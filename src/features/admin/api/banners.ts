@@ -4,7 +4,7 @@ import type {
 	IBannersResponse,
 	ICreateBannerPayload,
 	IUpdateBannerPayload,
-} from "#/features/common/types/banner";
+} from "#/features/admin/banners/types";
 import { axiosInstance } from "@/lib/api-client";
 
 export const bannersKeys = {
@@ -23,12 +23,13 @@ export const getBannersOptions = (filters?: {
 		queryKey: bannersKeys.lists(filters),
 		queryFn: async ({ pageParam }) => {
 			const { data } = await axiosInstance.get<IBannersResponse>("/banners", {
-				params: { ...filters, cursor: pageParam, limit: 10 },
+				params: { ...filters, page: pageParam, limit: 10 },
 			});
 			return data;
 		},
-		initialPageParam: undefined as number | undefined,
-		getNextPageParam: (lastPage) => lastPage.nextCursor,
+		initialPageParam: 1,
+		getNextPageParam: (lastPage, allPages) =>
+			lastPage.hasMore ? allPages.length + 1 : undefined,
 	});
 };
 

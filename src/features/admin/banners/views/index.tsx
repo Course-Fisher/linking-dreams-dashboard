@@ -1,8 +1,8 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { CreateDialogV2 } from "#/components/common/dialog/create-dialog";
-import { LoadingState } from "#/components/common/loading-state";
+import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
