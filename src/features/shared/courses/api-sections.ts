@@ -10,6 +10,7 @@ import type {
 import type { ISection } from "#/features/shared/courses/types/section";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
+import { coursesKeys } from "./api";
 
 export const sectionsKeys = {
 	all: ["sections"] as const,
@@ -96,6 +97,36 @@ export function useDeleteSection(
 			queryClient.invalidateQueries({ queryKey: sectionsKeys.lists(courseId) });
 			queryClient.invalidateQueries({ queryKey: coursesKeys.detail(courseId) });
 			if (onSuccessCallback) onSuccessCallback();
+		},
+	});
+}
+
+export function useReorderSections(
+	courseId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (orders: { id: number; order: number }[]) => {
+			const response = await axiosInstance.patch<{ success: boolean }>(
+				`/courses/${courseId}/sections/reorder`,
+				{ orders },
+			);
+			return response.data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: sectionsKeys.lists(courseId),
+			});
+			queryClient.invalidateQueries({
+				queryKey: coursesKeys.detail(courseId),
+			});
+			if (onSuccessCallback) onSuccessCallback();
+		},
+		onError: () => {
+			queryClient.invalidateQueries({
+				queryKey: sectionsKeys.lists(courseId),
+			});
 		},
 	});
 }
