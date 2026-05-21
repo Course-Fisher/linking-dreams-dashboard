@@ -12,9 +12,10 @@ import type { ISection } from "#/features/shared/courses/types/section";
 interface SectionListProps {
 	sections: ISection[];
 	courseId: string;
+	isAdmin?: boolean;
 }
 
-export function SectionList({ sections, courseId }: SectionListProps) {
+export function SectionList({ sections, courseId, isAdmin }: SectionListProps) {
 	const queryClient = useQueryClient();
 	const reorderMutation = useReorderSections(courseId);
 
@@ -37,7 +38,7 @@ export function SectionList({ sections, courseId }: SectionListProps) {
 		<DraggableList
 			items={sections}
 			getItemId={(item) => item.id}
-			renderItem={(item) => <SectionItem item={item} />}
+			renderItem={(item) => <SectionItem item={item} isAdmin={isAdmin} />}
 			onReorder={handleReorder}
 			isPending={reorderMutation.isPending}
 		/>

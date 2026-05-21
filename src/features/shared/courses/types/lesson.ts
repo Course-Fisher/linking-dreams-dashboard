@@ -3,7 +3,7 @@ export interface ILesson {
 	title: string;
 	slug: string;
 	description?: string;
-	type: "video" | "text" | "quiz";
+	type: "video" | "article";
 	content?: string;
 	videoUrl?: string;
 	videoDuration?: number;
@@ -13,10 +13,4 @@ export interface ILesson {
 	sectionId: string;
 	createdAt: string;
 	updatedAt: string;
-
-	section: {
-		id: string;
-		title: string;
-		courseId: string;
-	};
 }

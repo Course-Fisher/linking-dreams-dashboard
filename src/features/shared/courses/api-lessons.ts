@@ -61,7 +61,7 @@ export function useUpdateLesson(sectionId: string) {
 			data: IUpdateLessonPayload;
 		}) => {
 			const response = await axiosInstance.patch<ILesson>(
-				`/lessons/${id}`,
+				`/sections/${sectionId}/lessons/${id}`,
 				data,
 			);
 			return response.data;
@@ -72,11 +72,52 @@ export function useUpdateLesson(sectionId: string) {
 	});
 }
 
+export function useReorderLessons(
+	sectionId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (orders: { id: number; order: number }[]) => {
+			const response = await axiosInstance.patch<{ success: boolean }>(
+				`/sections/${sectionId}/lessons/reorder`,
+				{ orders },
+			);
+			return response.data;
+		},
+		onMutate: async () => {
+			await queryClient.cancelQueries({
+				queryKey: lessonsKeys.lists(sectionId),
+			});
+			const previousData = queryClient.getQueryData(
+				lessonsKeys.lists(sectionId),
+			);
+			return { previousData };
+		},
+		onError: (_err, _orders, context) => {
+			if (context?.previousData) {
+				queryClient.setQueryData(
+					lessonsKeys.lists(sectionId),
+					context.previousData,
+				);
+			}
+		},
+		onSuccess: () => {
+			if (onSuccessCallback) onSuccessCallback();
+		},
+		onSettled: () => {
+			queryClient.invalidateQueries({
+				queryKey: lessonsKeys.lists(sectionId),
+			});
+		},
+	});
+}
+
 export function useDeleteLesson(sectionId: string) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: async (id: string) => {
-			await axiosInstance.delete(`/lessons/${id}`);
+			await axiosInstance.delete(`/sections/${sectionId}/lessons/${id}`);
 		},
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: lessonsKeys.lists(sectionId) });
