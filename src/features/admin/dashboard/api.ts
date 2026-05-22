@@ -49,6 +49,8 @@ export const getAdminDashboardOverviewOptions = () => {
 			);
 			return data;
 		},
+		staleTime: 5 * 60 * 1000,
+		gcTime: 10 * 60 * 1000,
 	});
 };
 
@@ -66,6 +68,8 @@ export const getAdminDashboardRevenueOptions = (params?: {
 			);
 			return data;
 		},
+		staleTime: 5 * 60 * 1000,
+		gcTime: 10 * 60 * 1000,
 	});
 };
 
@@ -84,6 +88,7 @@ export const getAdminDashboardCoursesOptions = (params?: {
 			);
 			return data;
 		},
+		staleTime: 2 * 60 * 1000,
 	});
 };
 
@@ -101,6 +106,7 @@ export const getAdminDashboardStudentsOptions = (params?: {
 			);
 			return data;
 		},
+		staleTime: 2 * 60 * 1000,
 	});
 };
 
@@ -118,6 +124,7 @@ export const getAdminDashboardEnrollmentsOptions = (params?: {
 			);
 			return data;
 		},
+		staleTime: 2 * 60 * 1000,
 	});
 };
 
@@ -134,5 +141,6 @@ export const getAdminDashboardTransactionsOptions = (params?: {
 			>("/admin/dashboard/transactions", { params });
 			return data;
 		},
+		staleTime: 2 * 60 * 1000,
 	});
 };
