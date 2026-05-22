@@ -20,6 +20,11 @@ const CourseDetailsView = ({
 			component: CourseSectionTab,
 		},
 		{
+			value: "resources",
+			label: "Resources",
+			component: CourseResourcesTab,
+		},
+		{
 			value: "announcements",
 			label: "Announcements",
 			component: CourseAnnouncementsTab,
@@ -33,11 +38,6 @@ const CourseDetailsView = ({
 			value: "reviews",
 			label: "Reviews",
 			component: CourseReviewsTab,
-		},
-		{
-			value: "resources",
-			label: "Resources",
-			component: CourseResourcesTab,
 		},
 		{
 			value: "wishlists",

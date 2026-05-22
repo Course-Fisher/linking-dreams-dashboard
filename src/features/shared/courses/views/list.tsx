@@ -5,6 +5,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { EditIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 
+import { Badge } from "#/components/ui/badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Button } from "#/components/ui/button";
 import {
@@ -50,7 +51,7 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
 					<img src={item.thumbnail || "/logo192.png"} alt={item.title} />
 				</ItemMedia>
 				<ItemContent>
-					<ItemTitle>
+				<ItemTitle>
 						<Link
 							to={
 								isAdmin
@@ -61,6 +62,11 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
 						>
 							{item.title}
 						</Link>
+						{item.sectionsCount !== undefined && (
+							<Badge variant="outline" className="ml-2">
+								{item.sectionsCount} {item.sectionsCount === 1 ? "section" : "sections"}
+							</Badge>
+						)}
 					</ItemTitle>
 					<ItemDescription>{item.description}</ItemDescription>
 				</ItemContent>
