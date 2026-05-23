@@ -1,3 +1,8 @@
+import {
+	queryOptions,
+	useMutation,
+	useQueryClient,
+} from "@tanstack/react-query";
 import type {
 	ICreateSectionPayload,
 	IUpdateSectionPayload,
@@ -5,12 +10,6 @@ import type {
 import type { ISection } from "#/features/shared/courses/types/section";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
-import {
-	queryOptions,
-	useMutation,
-	useQueryClient,
-} from "@tanstack/react-query";
-
 
 export const sectionsKeys = {
 	all: ["sections"] as const,
@@ -18,8 +17,7 @@ export const sectionsKeys = {
 		[...sectionsKeys.all, "list", courseId, params] as const,
 };
 
-export { coursesKeys } from "./api";
-export { useUpdateCourse } from "./api";
+export { coursesKeys, useUpdateCourse } from "./api";
 
 export const getSectionsOptions = (
 	courseId: string,

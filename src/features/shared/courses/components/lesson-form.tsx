@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form";
+import { FormSelectField } from "#/components/shared/form-select-field";
 import { Button } from "#/components/ui/button";
 import {
 	Field,
@@ -6,7 +7,6 @@ import {
 	FieldGroup,
 	FieldLabel,
 } from "#/components/ui/field";
-import { FormSelectField } from "#/components/shared/form-select-field";
 import { Input } from "#/components/ui/input";
 import { SelectItem } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";

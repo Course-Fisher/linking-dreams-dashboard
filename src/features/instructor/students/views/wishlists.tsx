@@ -12,7 +12,13 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
-import { Item, ItemContent, ItemGroup, ItemMedia, ItemTitle } from "#/components/ui/item";
+import {
+	Item,
+	ItemContent,
+	ItemGroup,
+	ItemMedia,
+	ItemTitle,
+} from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
 import { getInstructorWishlistsOptions } from "../api";
 

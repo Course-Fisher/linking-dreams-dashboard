@@ -1,14 +1,14 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import HeaderBreadCrumb from "#/layout/header-breadcrumb";
-import InstructorSidebar from "#/features/instructor/layout/instructor-sidebar";
-import { NotificationBell } from "#/layout/notification-bell";
 import { Separator } from "#/components/ui/separator";
 import {
 	SidebarInset,
 	SidebarProvider,
 	SidebarTrigger,
 } from "#/components/ui/sidebar";
+import InstructorSidebar from "#/features/instructor/layout/instructor-sidebar";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
+import HeaderBreadCrumb from "#/layout/header-breadcrumb";
+import { NotificationBell } from "#/layout/notification-bell";
 import { getSession } from "#/lib/auth.functions";
 
 export const Route = createFileRoute("/_protected/instructor")({

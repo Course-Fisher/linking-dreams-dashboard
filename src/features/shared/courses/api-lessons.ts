@@ -1,3 +1,8 @@
+import {
+	queryOptions,
+	useMutation,
+	useQueryClient,
+} from "@tanstack/react-query";
 import type {
 	ICreateLessonPayload,
 	IUpdateLessonPayload,
@@ -5,12 +10,6 @@ import type {
 import type { ILesson } from "#/features/shared/courses/types/lesson";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
-import {
-	queryOptions,
-	useMutation,
-	useQueryClient,
-} from "@tanstack/react-query";
-
 
 export const lessonsKeys = {
 	all: ["lessons"] as const,

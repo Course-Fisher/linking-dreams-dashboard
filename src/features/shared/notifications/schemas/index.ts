@@ -25,4 +25,6 @@ export const sendNotificationSchema = z.object({
 
 export type ICreateNotificationPayload = z.infer<typeof notificationSchema>;
 export type ISendNotificationPayload = z.infer<typeof sendNotificationSchema>;
-export type IUpdateNotificationPayload = Partial<ICreateNotificationPayload> & { isRead?: boolean };
+export type IUpdateNotificationPayload = Partial<ICreateNotificationPayload> & {
+	isRead?: boolean;
+};

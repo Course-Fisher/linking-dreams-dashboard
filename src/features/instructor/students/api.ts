@@ -48,7 +48,8 @@ export const getInstructorStudentsOptions = (params?: {
 			return data;
 		},
 		initialPageParam: 1,
-		getNextPageParam: (lastPage, allPages) => lastPage.hasMore ? allPages.length + 1 : undefined,
+		getNextPageParam: (lastPage, allPages) =>
+			lastPage.hasMore ? allPages.length + 1 : undefined,
 	});
 };
 
@@ -67,6 +68,7 @@ export const getInstructorWishlistsOptions = (params?: { limit?: number }) => {
 			return data;
 		},
 		initialPageParam: 1,
-		getNextPageParam: (lastPage, allPages) => lastPage.hasMore ? allPages.length + 1 : undefined,
+		getNextPageParam: (lastPage, allPages) =>
+			lastPage.hasMore ? allPages.length + 1 : undefined,
 	});
 };

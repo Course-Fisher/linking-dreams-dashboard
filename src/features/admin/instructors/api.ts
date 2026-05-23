@@ -80,7 +80,8 @@ export const getAdminOnboardingProfilesOptions = (params?: {
 			return data;
 		},
 		initialPageParam: 1,
-		getNextPageParam: (lastPage, allPages) => lastPage.hasMore ? allPages.length + 1 : undefined,
+		getNextPageParam: (lastPage, allPages) =>
+			lastPage.hasMore ? allPages.length + 1 : undefined,
 	});
 };
 

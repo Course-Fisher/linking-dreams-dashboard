@@ -2,7 +2,7 @@ import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
-
+import { FormSelectField } from "#/components/shared/form-select-field";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -18,7 +18,6 @@ import {
 	FieldGroup,
 	FieldLabel,
 } from "#/components/ui/field";
-import { FormSelectField } from "#/components/shared/form-select-field";
 import { Input } from "#/components/ui/input";
 import { SelectItem } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
@@ -156,9 +155,7 @@ export function CourseCreatePage() {
 										placeholder="Select a level"
 									>
 										<SelectItem value="beginner">Beginner</SelectItem>
-										<SelectItem value="intermediate">
-											Intermediate
-										</SelectItem>
+										<SelectItem value="intermediate">Intermediate</SelectItem>
 										<SelectItem value="advanced">Advanced</SelectItem>
 									</FormSelectField>
 								)}

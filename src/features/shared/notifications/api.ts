@@ -11,7 +11,6 @@ import type { INotification } from "#/features/shared/notifications/types";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 
-
 export const notificationsKeys = {
 	all: ["notifications"] as const,
 	lists: (params?: Record<string, unknown>) =>

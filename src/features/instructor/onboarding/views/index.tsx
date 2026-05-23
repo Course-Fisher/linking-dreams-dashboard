@@ -263,7 +263,8 @@ const InstructorOnboardingView = () => {
 				{step === 1 && (
 					<div className="space-y-4">
 						{/* Drag & drop zone */}
-						<div
+						<button
+							type="button"
 							onDragOver={(e) => {
 								if (!uploadMutation.isPending) e.preventDefault();
 							}}
@@ -275,6 +276,17 @@ const InstructorOnboardingView = () => {
 									"doc-upload-input",
 								) as HTMLInputElement;
 								input?.click();
+							}}
+							onKeyDown={(e) => {
+								if (e.key === "Enter" || e.key === " ") {
+									e.preventDefault();
+									if (!uploadMutation.isPending) {
+										const input = document.getElementById(
+											"doc-upload-input",
+										) as HTMLInputElement;
+										input?.click();
+									}
+								}
 							}}
 						>
 							<UploadIcon className="size-6 text-muted-foreground" />
@@ -292,7 +304,7 @@ const InstructorOnboardingView = () => {
 								className="hidden"
 								onChange={handleFileSelect}
 							/>
-						</div>
+						</button>
 
 						{/* Document list */}
 						<div className="space-y-2">

@@ -1,12 +1,12 @@
-import type { IReview } from "#/features/shared/reviews/types";
-import type { IPaginatedResponse } from "#/types";
-import { axiosInstance } from "@/lib/api-client";
 import {
 	queryOptions,
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
+import type { IReview } from "#/features/shared/reviews/types";
+import type { IPaginatedResponse } from "#/types";
+import { axiosInstance } from "@/lib/api-client";
 
 export const reviewsKeys = {
 	all: ["reviews"] as const,
@@ -76,7 +76,7 @@ export function useDeleteReview(
 	return useMutation({
 		mutationFn: async (id: string) => {
 			const res = await axiosInstance.delete<{ message: string }>(
-				`/courses/${courseId}/reviews/${id}`
+				`/courses/${courseId}/reviews/${id}`,
 			);
 			return res.data;
 		},

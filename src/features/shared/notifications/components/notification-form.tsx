@@ -181,9 +181,7 @@ export function NotificationForm({
 										<SelectItem value="all">Everyone</SelectItem>
 									)}
 									<SelectItem value="course">Entire Course</SelectItem>
-									<SelectItem value="student">
-										Specific Student
-									</SelectItem>
+									<SelectItem value="student">Specific Student</SelectItem>
 								</FormSelectField>
 							)}
 						</form.Field>

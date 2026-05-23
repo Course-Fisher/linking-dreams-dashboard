@@ -15,8 +15,7 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.response.use(
 	(response) => response,
 	(error: import("axios").AxiosError<{ message: string }>) => {
-		const message =
-			error.response?.data?.message || "Something went wrong";
+		const message = error.response?.data?.message || "Something went wrong";
 		toast.error(message);
 		return Promise.reject(error);
 	},

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { BellIcon } from "lucide-react";
 import { useState } from "react";
@@ -53,8 +53,7 @@ const typeLabels: Record<string, { label: string; className: string }> = {
 function NotificationItem({ notification }: { notification: INotification }) {
   const info = typeLabels[notification.type] ?? {
     label: notification.type,
-    className:
-      "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
+    className: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
   };
 
   return (
@@ -74,7 +73,11 @@ function NotificationItem({ notification }: { notification: INotification }) {
   );
 }
 
-export function NotificationBell({ userRole }: { userRole: "admin" | "instructor" }) {
+export function NotificationBell({
+  userRole: _userRole,
+}: {
+  userRole: "admin" | "instructor";
+}) {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
 
@@ -116,11 +119,7 @@ export function NotificationBell({ userRole }: { userRole: "admin" | "instructor
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="w-80 p-0"
-        sideOffset={8}
-      >
+      <DropdownMenuContent align="end" className="w-80 p-0" sideOffset={8}>
         <div className="flex items-center justify-between px-3 py-2.5 border-b">
           <span className="text-sm font-semibold">Notifications</span>
           <span className="text-xs text-muted-foreground">

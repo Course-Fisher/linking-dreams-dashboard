@@ -6,7 +6,6 @@ import {
 import type { ICategory } from "#/features/shared/categories/types";
 import { axiosInstance } from "@/lib/api-client";
 
-
 export const categoriesKeys = {
 	all: ["categories"] as const,
 	lists: () => [...categoriesKeys.all, "list"] as const,

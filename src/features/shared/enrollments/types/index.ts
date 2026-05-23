@@ -1,7 +1,7 @@
 export interface IEnrollment {
 	id: string;
 	status: string;
-	pricePaid: string,
+	pricePaid: string;
 	student: {
 		id: string;
 		name: string;

@@ -1,10 +1,3 @@
-import type {
-	ICreateCoursePayload,
-	IUpdateCoursePayload,
-} from "#/features/shared/courses/schemas/course";
-import type { ICourse } from "#/features/shared/courses/types/course";
-import type { IPaginatedResponse } from "#/types";
-import { axiosInstance } from "@/lib/api-client";
 import {
 	infiniteQueryOptions,
 	queryOptions,
@@ -12,6 +5,13 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
+import type {
+	ICreateCoursePayload,
+	IUpdateCoursePayload,
+} from "#/features/shared/courses/schemas/course";
+import type { ICourse } from "#/features/shared/courses/types/course";
+import type { IPaginatedResponse } from "#/types";
+import { axiosInstance } from "@/lib/api-client";
 
 export const coursesKeys = {
 	all: ["courses"] as const,
@@ -39,7 +39,8 @@ export const getCoursesOptions = (params?: {
 			return data;
 		},
 		initialPageParam: 1,
-		getNextPageParam: (lastPage, allPages) => lastPage.hasMore ? allPages.length + 1 : undefined,
+		getNextPageParam: (lastPage, allPages) =>
+			lastPage.hasMore ? allPages.length + 1 : undefined,
 		staleTime: 5 * 60 * 1000,
 	});
 };
@@ -117,17 +118,17 @@ export function useUpdateCourse(onSuccessCallback?: () => void) {
 			id: string;
 			data: IUpdateCoursePayload;
 		}) => {
-			const response = await axiosInstance.patch<{ id: string, message: string }>(
-				`/courses/${id}`,
-				data,
-			);
+			const response = await axiosInstance.patch<{
+				id: string;
+				message: string;
+			}>(`/courses/${id}`, data);
 			return response.data;
 		},
 		onSuccess: ({ id, message }) => {
 			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
 			queryClient.invalidateQueries({ queryKey: coursesKeys.detail(id) });
 			if (onSuccessCallback) onSuccessCallback();
-			toast.success(message)
+			toast.success(message);
 		},
 	});
 }
@@ -143,7 +144,4 @@ export function useDeleteCourse(onSuccessCallback?: () => void) {
 			if (onSuccessCallback) onSuccessCallback();
 		},
 	});
-};
-
-
-
+}
