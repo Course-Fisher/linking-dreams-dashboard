@@ -26,11 +26,18 @@ export interface IInstructorDashboardRevenue {
 
 import type { IPaginatedResponse } from "#/types";
 
+export interface IEnrollmentTrend {
+	month: string;
+	count: number;
+}
+
 export const instructorDashboardKeys = {
 	all: ["instructor", "dashboard"] as const,
 	overview: () => [...instructorDashboardKeys.all, "overview"] as const,
 	revenue: (params?: Record<string, unknown>) =>
 		[...instructorDashboardKeys.all, "revenue", params] as const,
+	enrollmentTrend: (params?: Record<string, unknown>) =>
+		[...instructorDashboardKeys.all, "enrollmentTrend", params] as const,
 	courses: (params?: Record<string, unknown>) =>
 		[...instructorDashboardKeys.all, "courses", params] as const,
 	students: (params?: Record<string, unknown>) =>
@@ -50,6 +57,8 @@ export const getInstructorDashboardOverviewOptions = () => {
 			);
 			return data;
 		},
+		staleTime: 5 * 60 * 1000,
+		gcTime: 10 * 60 * 1000,
 	});
 };
 
@@ -67,6 +76,27 @@ export const getInstructorDashboardRevenueOptions = (params?: {
 			);
 			return data;
 		},
+		staleTime: 5 * 60 * 1000,
+		gcTime: 10 * 60 * 1000,
+	});
+};
+
+export const getInstructorDashboardEnrollmentTrendOptions = (params?: {
+	range?: string;
+	from?: string;
+	to?: string;
+}) => {
+	return queryOptions({
+		queryKey: instructorDashboardKeys.enrollmentTrend(params),
+		queryFn: async () => {
+			const { data } = await axiosInstance.get<IEnrollmentTrend[]>(
+				"/instructor/dashboard/enrollment-trend",
+				{ params },
+			);
+			return data;
+		},
+		staleTime: 5 * 60 * 1000,
+		gcTime: 10 * 60 * 1000,
 	});
 };
 
@@ -85,6 +115,7 @@ export const getInstructorDashboardCoursesOptions = (params?: {
 			);
 			return data;
 		},
+		staleTime: 2 * 60 * 1000,
 	});
 };
 
@@ -102,6 +133,7 @@ export const getInstructorDashboardStudentsOptions = (params?: {
 			);
 			return data;
 		},
+		staleTime: 2 * 60 * 1000,
 	});
 };
 
@@ -119,6 +151,7 @@ export const getInstructorDashboardEnrollmentsOptions = (params?: {
 			);
 			return data;
 		},
+		staleTime: 2 * 60 * 1000,
 	});
 };
 
@@ -135,5 +168,6 @@ export const getInstructorDashboardTransactionsOptions = (params?: {
 			>("/instructor/dashboard/transactions", { params });
 			return data;
 		},
+		staleTime: 2 * 60 * 1000,
 	});
 };
