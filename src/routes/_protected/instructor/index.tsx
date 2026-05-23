@@ -7,7 +7,7 @@ import {
 	GraduationCap,
 	Users,
 } from "lucide-react";
-import { LoadingState } from "#/components/common/loading-state";
+import { LoadingState } from "#/components/shared/loading-state";
 import {
 	Card,
 	CardContent,

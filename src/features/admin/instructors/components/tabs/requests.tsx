@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { DeleteDialog } from "#/components/common/dialog/delete-dialog";
+import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Button } from "#/components/ui/button";
 import {
 	Card,

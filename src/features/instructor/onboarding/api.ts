@@ -4,7 +4,6 @@ import {
 	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
-import type { AxiosError } from "axios";
 import { toast } from "sonner";
 import { axiosInstance } from "@/lib/api-client";
 import type { InstructorOnboardingFormSchema } from "./schema";
@@ -75,9 +74,6 @@ export function useCreateProfile(options?: { onSuccess?: () => void }) {
 			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
 			options?.onSuccess?.();
 		},
-		onError: (error: AxiosError<{ message: string }>) => {
-			toast.error(error.response?.data.message ?? "Failed to create profile");
-		},
 	});
 }
 
@@ -128,9 +124,6 @@ export function useResubmitProfile(options?: { onSuccess?: () => void }) {
 			toast.success("Profile resubmitted for review");
 			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
 			options?.onSuccess?.();
-		},
-		onError: (error: AxiosError<{ message: string }>) => {
-			toast.error(error.response?.data.message ?? "Failed to resubmit profile");
 		},
 	});
 }

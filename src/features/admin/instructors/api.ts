@@ -75,12 +75,12 @@ export const getAdminOnboardingProfilesOptions = (params?: {
 			const { data } = await axiosInstance.get<
 				IPaginatedResponse<IAdminInstructorProfile>
 			>("admin/instructor/onboarding/profiles", {
-				params: { ...params, cursor: pageParam, limit: params?.limit ?? 10 },
+				params: { ...params, page: pageParam, limit: params?.limit ?? 10 },
 			});
 			return data;
 		},
-		initialPageParam: undefined as string | undefined,
-		getNextPageParam: (lastPage) => lastPage.pagination.nextCursor ?? undefined,
+		initialPageParam: 1,
+		getNextPageParam: (lastPage, allPages) => lastPage.hasMore ? allPages.length + 1 : undefined,
 	});
 };
 

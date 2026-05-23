@@ -1,5 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
-import type { IStudent, IWishlist } from "#/features/common/types";
+import type { IStudent } from "#/features/shared/students/types";
+import type { IWishlist } from "#/features/shared/wishlists/types";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 
@@ -41,13 +42,13 @@ export const getInstructorStudentsOptions = (params?: {
 			const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
 				"/students",
 				{
-					params: { ...params, cursor: pageParam, limit: params?.limit ?? 10 },
+					params: { ...params, page: pageParam, limit: params?.limit ?? 10 },
 				},
 			);
 			return data;
 		},
-		initialPageParam: undefined as string | undefined,
-		getNextPageParam: (lastPage) => lastPage.pagination.nextCursor ?? undefined,
+		initialPageParam: 1,
+		getNextPageParam: (lastPage, allPages) => lastPage.hasMore ? allPages.length + 1 : undefined,
 	});
 };
 
@@ -60,12 +61,12 @@ export const getInstructorWishlistsOptions = (params?: { limit?: number }) => {
 			const { data } = await axiosInstance.get<IPaginatedResponse<IWishlist>>(
 				"/students/-/wishlists",
 				{
-					params: { ...params, cursor: pageParam, limit: params?.limit ?? 10 },
+					params: { ...params, page: pageParam, limit: params?.limit ?? 10 },
 				},
 			);
 			return data;
 		},
-		initialPageParam: undefined as string | undefined,
-		getNextPageParam: (lastPage) => lastPage.pagination.nextCursor ?? undefined,
+		initialPageParam: 1,
+		getNextPageParam: (lastPage, allPages) => lastPage.hasMore ? allPages.length + 1 : undefined,
 	});
 };

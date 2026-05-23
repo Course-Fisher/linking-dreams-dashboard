@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { IDocument } from "#/features/common/types";
+import type { IDocument } from "#/features/instructor/documents/types";
 import { axiosInstance } from "@/lib/api-client";
 
 export const instructorDocumentsKeys = {

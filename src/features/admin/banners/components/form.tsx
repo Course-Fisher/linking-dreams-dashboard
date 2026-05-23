@@ -1,7 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { ImageUpload } from "#/components/common/image-upload";
+import { ImageUpload } from "#/components/shared/image-upload";
 import { Button } from "#/components/ui/button";
 import {
 	Field,
@@ -18,7 +18,7 @@ import { Textarea } from "#/components/ui/textarea";
 import type {
 	IBanner,
 	ICreateBannerPayload,
-} from "#/features/common/types/banner";
+} from "#/features/admin/banners/types";
 import {
 	bannersKeys,
 	useCreateBanner,

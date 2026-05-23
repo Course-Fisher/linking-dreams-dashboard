@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import AdminSidebar from "#/components/admin-sidebar";
-import HeaderBreadCrumb from "#/components/header-breadcrumb";
-import { NotificationBell } from "#/components/notification-bell";
+import AdminSidebar from "#/features/admin/layout/admin-sidebar";
+import HeaderBreadCrumb from "#/layout/header-breadcrumb";
+import { NotificationBell } from "#/layout/notification-bell";
 import { Separator } from "#/components/ui/separator";
 import {
 	SidebarInset,

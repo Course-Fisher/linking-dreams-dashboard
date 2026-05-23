@@ -9,8 +9,8 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ImageUpload } from "#/components/common/image-upload";
-import { Stepper } from "#/components/common/stepper";
+import { ImageUpload } from "#/components/shared/image-upload";
+import { Stepper } from "#/components/shared/stepper";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -93,7 +93,6 @@ const InstructorOnboardingView = () => {
 			queryClient.invalidateQueries({ queryKey: instructorDocumentsKeys.all });
 			toast.success("Document uploaded");
 		},
-		onError: () => toast.error("Failed to upload document"),
 	});
 
 	const deleteMutation = useMutation({

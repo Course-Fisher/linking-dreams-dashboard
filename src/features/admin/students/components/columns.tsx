@@ -1,6 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "#/components/ui/badge";
-import type { IStudent } from "#/features/common/types";
+import type { IStudent } from "#/features/shared/students/types";
 
 export const columns: ColumnDef<IStudent>[] = [
 	{

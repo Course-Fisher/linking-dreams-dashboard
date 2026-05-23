@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FileTextIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ImageUpload } from "#/components/common/image-upload";
+import { ImageUpload } from "#/components/shared/image-upload";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -163,7 +163,6 @@ function DocumentsTab() {
 			setSelectedFile(null);
 			toast.success("Document uploaded");
 		},
-		onError: () => toast.error("Failed to upload document"),
 	});
 
 	const deleteMutation = useMutation({

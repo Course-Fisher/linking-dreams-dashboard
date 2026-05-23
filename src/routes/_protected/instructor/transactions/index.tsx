@@ -13,18 +13,12 @@ import {
   CardTitle,
 } from "#/components/ui/card";
 import { ItemGroup } from "#/components/ui/item";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "#/components/ui/select";
+import { SelectFilter } from "#/components/shared/select-filter";
 import { Spinner } from "#/components/ui/spinner";
 import { TransactionItem } from "#/features/admin/transactions/components/item";
-import { getInstructorTransactionsOptions } from "#/features/common/api/transactions";
-import { VerifyTransactionDialog } from "#/features/common/components/verify-transaction-dialog";
-import type { ITransaction } from "#/features/common/types";
+import { getInstructorTransactionsOptions } from "#/features/shared/transactions/api";
+import { VerifyTransactionDialog } from "#/features/shared/transactions/components/verify-transaction-dialog";
+import type { ITransaction } from "#/features/shared/transactions/types";
 
 export const Route = createFileRoute("/_protected/instructor/transactions/")({
   component: InstructorTransactionsPage,
@@ -59,18 +53,18 @@ function InstructorTransactionsPage() {
               Review enrollment transactions for your courses
             </CardDescription>
             <CardAction>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Filter by status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="failed">Failed</SelectItem>
-                  <SelectItem value="refunded">Refunded</SelectItem>
-                </SelectContent>
-              </Select>
+              <SelectFilter
+                value={statusFilter}
+                onValueChange={setStatusFilter}
+                placeholder="Filter by status"
+                items={[
+                  { value: "all", label: "All Status" },
+                  { value: "pending", label: "Pending" },
+                  { value: "completed", label: "Completed" },
+                  { value: "failed", label: "Failed" },
+                  { value: "refunded", label: "Refunded" },
+                ]}
+              />
             </CardAction>
           </CardHeader>
           <CardContent>
