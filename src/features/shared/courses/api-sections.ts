@@ -114,16 +114,30 @@ export function useReorderSections(
 			);
 			return response.data;
 		},
-		onSuccess: () => {
-			queryClient.invalidateQueries({
+		onMutate: async () => {
+			await queryClient.cancelQueries({
 				queryKey: sectionsKeys.lists(courseId),
 			});
+			const previousData = queryClient.getQueryData(
+				sectionsKeys.lists(courseId),
+			);
+			return { previousData };
+		},
+		onError: (_err, _orders, context) => {
+			if (context?.previousData) {
+				queryClient.setQueryData(
+					sectionsKeys.lists(courseId),
+					context.previousData,
+				);
+			}
+		},
+		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: coursesKeys.detail(courseId),
 			});
 			if (onSuccessCallback) onSuccessCallback();
 		},
-		onError: () => {
+		onSettled: () => {
 			queryClient.invalidateQueries({
 				queryKey: sectionsKeys.lists(courseId),
 			});

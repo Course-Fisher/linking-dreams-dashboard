@@ -1,6 +1,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { CourseAnnouncementsTab } from "./tabs/announcements";
 import { CourseEnrollmentsTab } from "./tabs/enrollments";
+import { CourseResourcesTab } from "./tabs/resources";
 import { CourseReviewsTab } from "./tabs/reviews";
 import { CourseSectionTab } from "./tabs/sections";
 import { CourseWishlistsTab } from "./tabs/wishlists";
@@ -32,6 +33,11 @@ const CourseDetailsView = ({
 			value: "reviews",
 			label: "Reviews",
 			component: CourseReviewsTab,
+		},
+		{
+			value: "resources",
+			label: "Resources",
+			component: CourseResourcesTab,
 		},
 		{
 			value: "wishlists",
