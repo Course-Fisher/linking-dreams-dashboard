@@ -9,4 +9,5 @@ export interface ISection {
 	courseId: string;
 	createdAt: string;
 	updatedAt: string;
+	lessonsCount?: number;
 }

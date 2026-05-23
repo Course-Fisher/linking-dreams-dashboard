@@ -1,11 +1,7 @@
 import type { FieldApi } from "@tanstack/react-form";
 import type { ReactNode } from "react";
 
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from "#/components/ui/field";
+import { Field, FieldError, FieldLabel } from "#/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -28,15 +24,16 @@ export function FormSelectField({
   onValueChange,
   children,
 }: FormSelectFieldProps) {
-  const isInvalid =
-    field.state.meta.isTouched && !field.state.meta.isValid;
+  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
   return (
     <Field data-invalid={isInvalid}>
       <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
       <Select
         value={field.state.value?.toString() ?? ""}
-        onValueChange={onValueChange ?? ((val) => field.handleChange(val as never))}
+        onValueChange={
+          onValueChange ?? ((val) => field.handleChange(val as never))
+        }
       >
         <SelectTrigger id={field.name} aria-invalid={isInvalid}>
           <SelectValue placeholder={placeholder} />

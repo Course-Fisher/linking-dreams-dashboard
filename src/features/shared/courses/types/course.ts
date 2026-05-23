@@ -17,4 +17,5 @@ export interface ICourse {
 	promotionalVideo?: string;
 	createdAt: string;
 	updatedAt: string;
+	sectionsCount?: number;
 }
