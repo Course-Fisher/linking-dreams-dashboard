@@ -5,6 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { Link } from "@tanstack/react-router";
 import { EditIcon, GripVerticalIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "#/components/ui/badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EditDialog } from "#/components/shared/dialog/edit-dialog";
 import { Button } from "#/components/ui/button";
@@ -74,6 +75,11 @@ export function SectionItem({
               >
                 {item.title}
               </Link>
+              {item.lessonsCount !== undefined && (
+                <Badge variant="outline" className="ml-2">
+                  {item.lessonsCount} {item.lessonsCount === 1 ? "lesson" : "lessons"}
+                </Badge>
+              )}
             </ItemTitle>
             <ItemDescription>
               {item.description}
