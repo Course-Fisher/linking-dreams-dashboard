@@ -1,37 +1,35 @@
+import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { API_BASE_URL } from "@/lib/api-client";
+import { notificationsKeys } from "#/features/shared/notifications/api";
+import { API_BASE_URL } from "#/lib/api-client";
 
 export function useNotificationsStream() {
 	const queryClient = useQueryClient();
 
 	useEffect(() => {
-		const url = `${API_BASE_URL}/notifications/stream`;
-		const eventSource = new EventSource(url, { withCredentials: true });
+		const controller = new AbortController();
 
-		eventSource.onmessage = (event) => {
-			try {
-				const notification = JSON.parse(event.data);
+		fetchEventSource(`${API_BASE_URL}/notifications/stream`, {
+			credentials: "include",
+			signal: controller.signal,
+			onmessage(ev) {
+				if (ev.event === "heartbeat") return;
+				try {
+					const notification = JSON.parse(ev.data) as { message: string };
+					queryClient.invalidateQueries({ queryKey: notificationsKeys.all });
+					toast.info("New Notification", {
+						description: notification.message,
+					});
+				} catch {
+				}
+			},
+			onerror(err) {
+				throw err;
+			},
+		});
 
-				queryClient.invalidateQueries({ queryKey: ["notifications"] });
-				queryClient.invalidateQueries({ queryKey: ["unread-count"] });
-
-				toast.info("New Notification", {
-					description: notification.message,
-				});
-			} catch (error) {
-				console.error("Error parsing notification:", error);
-			}
-		};
-
-		eventSource.onerror = (error) => {
-			console.error("SSE Error:", error);
-			eventSource.close();
-		};
-
-		return () => {
-			eventSource.close();
-		};
+		return () => controller.abort();
 	}, [queryClient]);
 }
