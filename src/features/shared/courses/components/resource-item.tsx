@@ -13,12 +13,12 @@ import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EditDialog } from "#/components/shared/dialog/edit-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { ResourceForm } from "#/features/shared/courses/components/resource-form";
 import {
 	useDeleteResource,
 	useUpdateResource,
-} from "#/features/shared/courses/api-resources";
-import { ResourceForm } from "#/features/shared/courses/components/resource-form";
-import type { IResource } from "#/features/shared/courses/types/resource";
+} from "#/features/shared/resources/mutations";
+import type { IResource } from "#/features/shared/resources/types";
 import {
 	Item,
 	ItemActions,

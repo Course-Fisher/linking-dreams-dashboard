@@ -8,12 +8,12 @@ import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EditDialog } from "#/components/shared/dialog/edit-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { LessonForm } from "#/features/shared/courses/components/lesson-form";
 import {
 	useDeleteLesson,
 	useUpdateLesson,
-} from "#/features/shared/courses/api-lessons";
-import { LessonForm } from "#/features/shared/courses/components/lesson-form";
-import type { ILesson } from "#/features/shared/courses/types/lesson";
+} from "#/features/shared/lessons/mutations";
+import type { ILesson } from "#/features/shared/lessons/types";
 import {
 	Item,
 	ItemActions,

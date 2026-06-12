@@ -16,8 +16,8 @@ import { Textarea } from "#/components/ui/textarea";
 import {
 	courseSchema,
 	type ICreateCoursePayload,
-} from "#/features/shared/courses/schemas/course";
-import type { ICourse } from "#/features/shared/courses/types/course";
+} from "#/features/shared/courses/schema";
+import type { ICourse } from "#/features/shared/courses/types";
 
 interface CourseFormProps {
 	initialValues?: ICourse;

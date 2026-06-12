@@ -18,8 +18,8 @@ import { Textarea } from "#/components/ui/textarea";
 import {
 	type ICreateResourcePayload,
 	resourceSchema,
-} from "#/features/shared/courses/schemas/resource";
-import type { IResource } from "#/features/shared/courses/types/resource";
+} from "#/features/shared/resources/schema";
+import type { IResource } from "#/features/shared/resources/types";
 
 interface ResourceFormProps {
 	initialValues?: IResource;

@@ -15,8 +15,9 @@ import { SelectItem } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
 import { Textarea } from "#/components/ui/textarea";
 import { getCategoriesOptions } from "#/features/shared/categories/api";
-import { coursesKeys, useUpdateCourse } from "#/features/shared/courses/api";
-import type { ICourse } from "#/features/shared/courses/types/course";
+import { coursesKeys } from "#/features/shared/courses/constants";
+import { useUpdateCourse } from "#/features/shared/courses/mutations";
+import type { ICourse } from "#/features/shared/courses/types";
 
 const schema = z.object({
 	title: z.string().min(1, "Title is required"),
