@@ -2,7 +2,7 @@ import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { notificationsKeys } from "#/features/shared/notifications/api";
+import { notificationsKeys } from "#/features/shared/notifications/constants";
 import { API_BASE_URL } from "#/lib/api-client";
 
 export function useNotificationsStream() {

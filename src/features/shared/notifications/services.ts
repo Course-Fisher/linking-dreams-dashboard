@@ -1,0 +1,54 @@
+import type { INotification } from "./types";
+import type {
+	ICreateNotificationPayload,
+	IUpdateNotificationPayload,
+} from "./schema";
+import type { IPaginatedResponse } from "#/types";
+import { axiosInstance } from "@/lib/api-client";
+
+export async function getNotifications(params?: {
+	cursor?: string;
+	limit?: number;
+	type?: string;
+	isRead?: boolean;
+}): Promise<IPaginatedResponse<INotification>> {
+	const { data } = await axiosInstance.get<IPaginatedResponse<INotification>>(
+		"/notifications",
+		{ params },
+	);
+	return data;
+}
+
+export async function getUnreadNotificationsCount(): Promise<{
+	unreadCount: number;
+}> {
+	const { data } = await axiosInstance.get<{ unreadCount: number }>(
+		"/notifications/unread",
+	);
+	return data;
+}
+
+export async function createNotification(
+	payload: ICreateNotificationPayload,
+): Promise<INotification> {
+	const { data } = await axiosInstance.post<INotification>(
+		"/notifications",
+		payload,
+	);
+	return data;
+}
+
+export async function updateNotification(
+	id: string,
+	payload: IUpdateNotificationPayload,
+): Promise<INotification> {
+	const { data } = await axiosInstance.patch<INotification>(
+		`/notifications/${id}`,
+		payload,
+	);
+	return data;
+}
+
+export async function deleteNotification(id: string): Promise<void> {
+	await axiosInstance.delete(`/notifications/${id}`);
+}
