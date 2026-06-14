@@ -15,7 +15,7 @@ import {
 } from "#/components/ui/card";
 import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
-import { getBannersOptions } from "../../api/banners";
+import { getBannersOptions } from "#/features/admin/banners/queries";
 import { BannerForm } from "../components/form";
 import { BannerItem } from "../components/item";
 

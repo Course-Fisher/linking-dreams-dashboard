@@ -1,0 +1,34 @@
+import type { IBanner, ICreateBannerPayload, IUpdateBannerPayload } from "./types";
+import { axiosInstance } from "@/lib/api-client";
+
+export const useCreateBanner = (onSuccess?: () => void) => ({
+	mutationFn: async (payload: ICreateBannerPayload) => {
+		const { data } = await axiosInstance.post<IBanner>("/banners", payload);
+		return data;
+	},
+	onSuccess,
+});
+
+export const useUpdateBanner = (onSuccess?: () => void) => ({
+	mutationFn: async ({
+		id,
+		payload,
+	}: {
+		id: number;
+		payload: IUpdateBannerPayload;
+	}) => {
+		const { data } = await axiosInstance.patch<IBanner>(
+			`/banners/${id}`,
+			payload,
+		);
+		return data;
+	},
+	onSuccess,
+});
+
+export const useDeleteBanner = (onSuccess?: () => void) => ({
+	mutationFn: async (id: number) => {
+		await axiosInstance.delete(`/banners/${id}`);
+	},
+	onSuccess,
+});
