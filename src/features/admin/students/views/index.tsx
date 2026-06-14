@@ -12,7 +12,7 @@ import {
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
-import { getAdminStudentsOptions } from "../api";
+import { getAdminStudentsOptions } from "#/features/admin/students/queries";
 import { StudentItem } from "../components/item";
 
 const AdminStudentsView = () => {
