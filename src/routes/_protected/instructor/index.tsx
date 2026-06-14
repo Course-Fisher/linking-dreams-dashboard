@@ -19,7 +19,7 @@ import {
 	getInstructorDashboardOverviewOptions,
 	getInstructorDashboardRevenueOptions,
 	getInstructorDashboardEnrollmentTrendOptions,
-} from "#/features/instructor/dashboard/api";
+} from "#/features/instructor/dashboard/queries";
 import RevenueTrendChart from "#/features/instructor/dashboard/components/revenue-trend-chart";
 import RevenueByCourseChart from "#/features/instructor/dashboard/components/revenue-by-course-chart";
 import EnrollmentTrendChart from "#/features/instructor/dashboard/components/enrollment-trend-chart";
