@@ -13,11 +13,11 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
+import { getCourseReviewsOptions } from "#/features/shared/reviews/queries";
 import {
-	getCourseReviewsOptions,
 	useDeleteReview,
 	useUpdateReview,
-} from "#/features/shared/reviews/api";
+} from "#/features/shared/reviews/mutations";
 import type { IReview } from "#/features/shared/reviews/types";
 import {
 	Item,

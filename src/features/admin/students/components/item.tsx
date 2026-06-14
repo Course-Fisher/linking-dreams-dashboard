@@ -1,7 +1,7 @@
 import { MailIcon } from "lucide-react";
 import { Badge } from "#/components/ui/badge";
 import { Item, ItemContent, ItemMedia, ItemTitle } from "#/components/ui/item";
-import type { IStudent } from "#/features/shared/students/types";
+import type { IStudent } from "#/features/shared/students/types.ts";
 
 interface StudentItemProps {
 	student: IStudent;
