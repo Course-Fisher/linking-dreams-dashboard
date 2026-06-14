@@ -76,7 +76,7 @@ function NotificationItem({ notification }: { notification: INotification }) {
 export function NotificationBell({
 	userRole: _userRole,
 }: {
-	userRole: "admin" | "instructor";
+	userRole: "admin" | "instructor" | "student";
 }) {
 	const [open, setOpen] = useState(false);
 	const queryClient = useQueryClient();
