@@ -12,7 +12,7 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import { getAdminInstructorProfileOptions } from "#/features/admin/instructors/api";
+import { getAdminInstructorProfileOptions } from "#/features/admin/instructors/queries";
 
 export const Route = createFileRoute(
 	"/_protected/admin/instructors/$instructorId/",

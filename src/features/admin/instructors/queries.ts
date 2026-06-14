@@ -1,0 +1,24 @@
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import { adminOnboardingKeys } from "./constants";
+import { fetchAdminInstructorProfile, fetchAdminOnboardingProfiles } from "./services";
+
+export const getAdminInstructorProfileOptions = (id: number) => {
+	return queryOptions({
+		queryKey: adminOnboardingKeys.profile(id),
+		queryFn: () => fetchAdminInstructorProfile(id),
+	});
+};
+
+export const getAdminOnboardingProfilesOptions = (params?: {
+	status?: string;
+	limit?: number;
+}) => {
+	return infiniteQueryOptions({
+		queryKey: adminOnboardingKeys.profiles(params as Record<string, unknown>),
+		queryFn: async ({ pageParam }) =>
+			fetchAdminOnboardingProfiles(params, pageParam as number),
+		initialPageParam: 1,
+		getNextPageParam: (lastPage, allPages) =>
+			lastPage.hasMore ? allPages.length + 1 : undefined,
+	});
+};
