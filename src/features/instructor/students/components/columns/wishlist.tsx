@@ -1,6 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
-import type { IWishlist } from "#/features/shared/wishlists/types";
+import type { IWishlist } from "#/features/shared/wishlists/types.ts";
 
 export const wishlistColumns: ColumnDef<IWishlist>[] = [
 	{

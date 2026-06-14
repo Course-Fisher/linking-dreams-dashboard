@@ -1,4 +1,4 @@
-import type { ITransaction } from "#/features/shared/transactions/types";
+import type { ITransaction } from "#/features/shared/transactions/types.ts";
 
 export const transactionStatusBadge: Record<
 	ITransaction["status"],

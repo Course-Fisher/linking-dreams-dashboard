@@ -10,8 +10,8 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { getCourseWishlistsOptions } from "#/features/shared/wishlists/api";
-import type { IWishlist } from "#/features/shared/wishlists/types";
+import { getCourseWishlistsOptions } from "#/features/shared/wishlists/queries";
+import type { IWishlist } from "#/features/shared/wishlists/types.ts";
 import {
 	Item,
 	ItemContent,

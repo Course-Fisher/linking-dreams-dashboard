@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type { IStudent } from "#/features/shared/students/types.ts";
-import type { IWishlist } from "#/features/shared/wishlists/types";
+import type { IWishlist } from "#/features/shared/wishlists/types.ts";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 

@@ -7,7 +7,7 @@ import {
 	ItemDescription,
 	ItemTitle,
 } from "#/components/ui/item";
-import type { ITransaction } from "#/features/shared/transactions/types";
+import type { ITransaction } from "#/features/shared/transactions/types.ts";
 
 interface TransactionItemProps {
 	item: ITransaction;

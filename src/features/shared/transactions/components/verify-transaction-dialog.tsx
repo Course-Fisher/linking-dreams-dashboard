@@ -22,11 +22,9 @@ import {
 import { Spinner } from "#/components/ui/spinner";
 import { Textarea } from "#/components/ui/textarea";
 
-import {
-	transactionsKeys,
-	verifyTransaction,
-} from "#/features/shared/transactions/api";
-import type { ITransaction } from "#/features/shared/transactions/types";
+import { transactionsKeys } from "#/features/shared/transactions/constants";
+import { verifyTransaction } from "#/features/shared/transactions/services";
+import type { ITransaction } from "#/features/shared/transactions/types.ts";
 import { transactionStatusBadge } from "#/features/shared/transactions/utils/transaction";
 
 interface VerifyTransactionDialogProps {
