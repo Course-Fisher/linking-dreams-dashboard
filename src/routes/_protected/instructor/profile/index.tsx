@@ -25,11 +25,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { instructorDocumentsKeys } from "#/features/instructor/documents/constants";
 import { getDocumentsOptions } from "#/features/instructor/documents/queries";
 import { uploadDocument } from "#/features/instructor/documents/services";
+import { getProfileOptions } from "#/features/instructor/onboarding/queries";
 import {
-	useGetProfile,
 	useSubmitForReview,
 	useUpdateProfile,
-} from "#/features/instructor/onboarding/api";
+} from "#/features/instructor/onboarding/mutations";
 
 export const Route = createFileRoute("/_protected/instructor/profile/")({
 	component: InstructorProfilePage,
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_protected/instructor/profile/")({
 });
 
 function BasicInfoTab() {
-	const { data: profile, isLoading } = useGetProfile();
+	const { data: profile, isLoading } = useQuery(getProfileOptions());
 	const updateProfile = useUpdateProfile();
 	const submitForReview = useSubmitForReview();
 
