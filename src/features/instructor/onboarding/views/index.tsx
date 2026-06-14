@@ -29,12 +29,12 @@ import {
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
+import { instructorDocumentsKeys } from "#/features/instructor/documents/constants";
+import { getDocumentsOptions } from "#/features/instructor/documents/queries";
 import {
 	deleteDocument,
-	getDocumentsOptions,
-	instructorDocumentsKeys,
 	uploadDocument,
-} from "#/features/instructor/documents/api";
+} from "#/features/instructor/documents/services";
 import { useCreateProfile, useGetProfile, useResubmitProfile } from "../api";
 import { instructorOnboardingFormSchema } from "../schema";
 

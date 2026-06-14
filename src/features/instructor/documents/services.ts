@@ -1,22 +1,11 @@
-import { queryOptions } from "@tanstack/react-query";
-import type { IDocument } from "#/features/instructor/documents/types";
 import { axiosInstance } from "@/lib/api-client";
+import type { IDocument } from "./types";
 
-export const instructorDocumentsKeys = {
-	all: ["instructor", "documents"] as const,
-	list: () => [...instructorDocumentsKeys.all, "list"] as const,
-};
-
-export const getDocumentsOptions = () => {
-	return queryOptions({
-		queryKey: instructorDocumentsKeys.list(),
-		queryFn: async () => {
-			const { data } = await axiosInstance.get<IDocument[]>(
-				"/instructor/dashboard/documents",
-			);
-			return data;
-		},
-	});
+export const fetchDocuments = async () => {
+	const { data } = await axiosInstance.get<IDocument[]>(
+		"/instructor/dashboard/documents",
+	);
+	return data;
 };
 
 export const uploadDocument = async ({
