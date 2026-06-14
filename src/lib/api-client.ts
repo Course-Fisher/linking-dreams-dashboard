@@ -1,10 +1,9 @@
 import axios from "axios";
 import { toast } from "sonner";
 
-export const API_BASE_URL =
-	import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-const axiosInstance = axios.create({
+const api = axios.create({
 	baseURL: API_BASE_URL,
 	withCredentials: true,
 	headers: {
@@ -12,7 +11,7 @@ const axiosInstance = axios.create({
 	},
 });
 
-axiosInstance.interceptors.response.use(
+api.interceptors.response.use(
 	(response) => response,
 	(error: import("axios").AxiosError<{ message: string }>) => {
 		const message = error.response?.data?.message || "Something went wrong";
@@ -21,5 +20,4 @@ axiosInstance.interceptors.response.use(
 	},
 );
 
-export default axiosInstance;
-export { axiosInstance };
+export default api;
