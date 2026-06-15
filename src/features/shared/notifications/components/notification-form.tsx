@@ -22,7 +22,7 @@ import {
 import {
 	getAdminDashboardStudentsOptions,
 	getInstructorDashboardStudentsOptions,
-} from "#/features/shared/students/api";
+} from "#/features/shared/students/queries";
 import {
 	type ISendNotificationPayload,
 	sendNotificationSchema,
