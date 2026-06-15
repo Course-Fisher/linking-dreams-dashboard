@@ -35,7 +35,8 @@ import {
 	deleteDocument,
 	uploadDocument,
 } from "#/features/instructor/documents/services";
-import { useCreateProfile, useGetProfile, useResubmitProfile } from "../api";
+import { getProfileOptions } from "#/features/instructor/onboarding/queries";
+import { useCreateProfile, useResubmitProfile } from "#/features/instructor/onboarding/mutations";
 import { instructorOnboardingFormSchema } from "../schema";
 
 const STEPS = [
@@ -72,7 +73,7 @@ function AwaitingReviewCard() {
 
 const InstructorOnboardingView = () => {
 	const navigate = useNavigate();
-	const { data: profile, isLoading } = useGetProfile();
+	const { data: profile, isLoading } = useQuery(getProfileOptions());
 	const [step, setStep] = useState(0);
 	const queryClient = useQueryClient();
 	const { data: documents } = useQuery(getDocumentsOptions());
