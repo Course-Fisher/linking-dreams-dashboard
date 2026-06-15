@@ -19,11 +19,9 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
-import {
-	getAdminOnboardingProfilesOptions,
-	type IAdminInstructorProfile,
-	useReviewProfile,
-} from "../../api";
+import { getAdminOnboardingProfilesOptions } from "#/features/admin/instructors/queries";
+import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
+import { useReviewProfile } from "#/features/admin/instructors/mutations";
 
 function InstructorItem({ item }: { item: IAdminInstructorProfile }) {
 	const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false);
