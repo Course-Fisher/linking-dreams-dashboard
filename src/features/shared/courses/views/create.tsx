@@ -22,7 +22,7 @@ import { Input } from "#/components/ui/input";
 import { SelectItem } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
 import { Textarea } from "#/components/ui/textarea";
-import { getCategoriesOptions } from "#/features/shared/categories/api";
+import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { useCreateCourse } from "#/features/shared/courses/mutations";
 
 const createCourseSchema = z.object({
