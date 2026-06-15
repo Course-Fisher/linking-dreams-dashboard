@@ -19,11 +19,11 @@ import type {
 	IBanner,
 	ICreateBannerPayload,
 } from "#/features/admin/banners/types";
+import { bannersKeys } from "#/features/admin/banners/constants";
 import {
-	bannersKeys,
 	useCreateBanner,
 	useUpdateBanner,
-} from "../../api/banners";
+} from "#/features/admin/banners/mutations";
 
 const bannerSchema = z.object({
 	title: z.string().min(1, "Title is required"),
