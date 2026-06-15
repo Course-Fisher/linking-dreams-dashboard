@@ -18,10 +18,12 @@ import {
 } from "#/components/ui/card";
 import {
 	getCourseAnnouncementsOptions,
+} from "#/features/shared/announcements/queries";
+import {
 	useCreateAnnouncement,
 	useDeleteAnnouncement,
 	useUpdateAnnouncement,
-} from "#/features/shared/announcements/api";
+} from "#/features/shared/announcements/mutations";
 import { AnnouncementForm } from "#/features/shared/announcements/components/announcement-form";
 import type { IAnnouncement } from "#/features/shared/announcements/types";
 import {
