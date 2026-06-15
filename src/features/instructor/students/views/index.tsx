@@ -13,7 +13,7 @@ import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
 import { StudentItem } from "#/features/admin/students/components/item";
-import { getInstructorStudentsOptions } from "../api";
+import { getInstructorStudentsOptions } from "#/features/instructor/students/queries";
 
 const InstructorStudentsView = () => {
 	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =

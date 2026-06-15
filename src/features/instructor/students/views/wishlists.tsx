@@ -20,7 +20,7 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
-import { getInstructorWishlistsOptions } from "../api";
+import { getInstructorWishlistsOptions } from "#/features/instructor/students/queries";
 
 const InstructorWishlistsView = () => {
 	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
