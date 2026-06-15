@@ -15,9 +15,9 @@ import {
 import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
 import { TransactionItem } from "#/features/admin/transactions/components/item";
-import { getInstructorTransactionsOptions } from "#/features/shared/transactions/api";
+import { getInstructorTransactionsOptions } from "#/features/shared/transactions/queries";
 import { VerifyTransactionDialog } from "#/features/shared/transactions/components/verify-transaction-dialog";
-import type { ITransaction } from "#/features/shared/transactions/types";
+import type { ITransaction } from "#/features/shared/transactions/types.ts";
 
 export const Route = createFileRoute("/_protected/instructor/transactions/")({
 	component: InstructorTransactionsPage,

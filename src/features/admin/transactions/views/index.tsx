@@ -16,9 +16,9 @@ import {
 import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
 
-import { getAdminTransactionsOptions } from "#/features/shared/transactions/api";
+import { getAdminTransactionsOptions } from "#/features/shared/transactions/queries";
 import { VerifyTransactionDialog } from "#/features/shared/transactions/components/verify-transaction-dialog";
-import type { ITransaction } from "#/features/shared/transactions/types";
+import type { ITransaction } from "#/features/shared/transactions/types.ts";
 import { TransactionItem } from "../components/item";
 
 export function AdminTransactionsView() {
