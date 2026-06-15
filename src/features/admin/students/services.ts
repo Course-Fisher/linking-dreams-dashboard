@@ -1,12 +1,8 @@
 import type { IStudent } from "#/features/shared/students/types.ts";
-import type { IPaginatedResponse } from "#/types";
+import type { CursorSearchPaginationParams, IPaginatedResponse, SearchPaginationParams } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 
-export const fetchAdminDashboardStudents = async (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-}) => {
+export const fetchAdminDashboardStudents = async (params?: CursorSearchPaginationParams) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
 		"/admin/dashboard/students",
 		{ params },
@@ -15,10 +11,7 @@ export const fetchAdminDashboardStudents = async (params?: {
 };
 
 export const fetchAdminStudents = async (
-	params?: {
-		limit?: number;
-		search?: string;
-	},
+	params?: SearchPaginationParams,
 	pageParam?: number,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(

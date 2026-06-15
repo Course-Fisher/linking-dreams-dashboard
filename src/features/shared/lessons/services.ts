@@ -1,11 +1,11 @@
 import { axiosInstance } from "@/lib/api-client";
 import type { ILesson } from "./types";
-import type { IPaginatedResponse } from "#/types";
+import type { CursorSearchPaginationParams, IPaginatedResponse } from "#/types";
 import type { ICreateLessonPayload, IUpdateLessonPayload } from "./schema";
 
 export async function fetchLessons(
   sectionId: string,
-  params?: { cursor?: string; limit?: number; search?: string },
+  params?: CursorSearchPaginationParams,
 ) {
   const { data } = await axiosInstance.get<IPaginatedResponse<ILesson>>(
     `/sections/${sectionId}/lessons`,

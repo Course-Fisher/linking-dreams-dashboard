@@ -1,3 +1,4 @@
+import type { CursorSearchPaginationParams, SearchPaginationParams } from "#/types";
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { coursesKeys } from "./constants";
 import {
@@ -7,11 +8,7 @@ import {
 	fetchInstructorDashboardCourses,
 } from "./services";
 
-export const getCoursesOptions = (params?: {
-	limit?: number;
-	search?: string;
-	isPublished?: boolean;
-}) =>
+export const getCoursesOptions = (params?: SearchPaginationParams & { isPublished?: boolean }) =>
 	infiniteQueryOptions({
 		queryKey: coursesKeys.lists(params as Record<string, unknown>),
 		queryFn: ({ pageParam }) =>
@@ -29,24 +26,14 @@ export const getCourseOptions = (id: string) =>
 		staleTime: 5 * 60 * 1000,
 	});
 
-export const getAdminDashboardCoursesOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-	isPublished?: boolean;
-}) =>
+export const getAdminDashboardCoursesOptions = (params?: CursorSearchPaginationParams & { isPublished?: boolean }) =>
 	queryOptions({
 		queryKey: coursesKeys.dashboardAdmin(params),
 		queryFn: () => fetchAdminDashboardCourses(params),
 		staleTime: 5 * 60 * 1000,
 	});
 
-export const getInstructorDashboardCoursesOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-	isPublished?: boolean;
-}) =>
+export const getInstructorDashboardCoursesOptions = (params?: CursorSearchPaginationParams & { isPublished?: boolean }) =>
 	queryOptions({
 		queryKey: coursesKeys.dashboardInstructor(params),
 		queryFn: () => fetchInstructorDashboardCourses(params),

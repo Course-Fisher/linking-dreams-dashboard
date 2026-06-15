@@ -1,3 +1,4 @@
+import type { CursorSearchPaginationParams, CursorStatusPaginationParams, DateRangeParams } from "#/types";
 import { queryOptions } from "@tanstack/react-query";
 import { adminDashboardKeys } from "./constants";
 import {
@@ -18,11 +19,7 @@ export const getAdminDashboardOverviewOptions = () => {
 	});
 };
 
-export const getAdminDashboardRevenueOptions = (params?: {
-	range?: string;
-	from?: string;
-	to?: string;
-}) => {
+export const getAdminDashboardRevenueOptions = (params?: DateRangeParams) => {
 	return queryOptions({
 		queryKey: adminDashboardKeys.revenue(params),
 		queryFn: () => fetchAdminDashboardRevenue(params),
@@ -31,12 +28,7 @@ export const getAdminDashboardRevenueOptions = (params?: {
 	});
 };
 
-export const getAdminDashboardCoursesOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-	isPublished?: boolean;
-}) => {
+export const getAdminDashboardCoursesOptions = (params?: CursorSearchPaginationParams & { isPublished?: boolean }) => {
 	return queryOptions({
 		queryKey: adminDashboardKeys.courses(params),
 		queryFn: () => fetchAdminDashboardCourses(params),
@@ -44,11 +36,7 @@ export const getAdminDashboardCoursesOptions = (params?: {
 	});
 };
 
-export const getAdminDashboardStudentsOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-}) => {
+export const getAdminDashboardStudentsOptions = (params?: CursorSearchPaginationParams) => {
 	return queryOptions({
 		queryKey: adminDashboardKeys.students(params),
 		queryFn: () => fetchAdminDashboardStudents(params),
@@ -56,11 +44,7 @@ export const getAdminDashboardStudentsOptions = (params?: {
 	});
 };
 
-export const getAdminDashboardEnrollmentsOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-	status?: string;
-}) => {
+export const getAdminDashboardEnrollmentsOptions = (params?: CursorStatusPaginationParams) => {
 	return queryOptions({
 		queryKey: adminDashboardKeys.enrollments(params),
 		queryFn: () => fetchAdminDashboardEnrollments(params),
@@ -68,11 +52,7 @@ export const getAdminDashboardEnrollmentsOptions = (params?: {
 	});
 };
 
-export const getAdminDashboardTransactionsOptions = (params?: {
-	status?: string;
-	cursor?: string;
-	limit?: number;
-}) => {
+export const getAdminDashboardTransactionsOptions = (params?: CursorStatusPaginationParams) => {
 	return queryOptions({
 		queryKey: adminDashboardKeys.transactions(params),
 		queryFn: () => fetchAdminDashboardTransactions(params),

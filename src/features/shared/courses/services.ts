@@ -1,14 +1,9 @@
-import type { IPaginatedResponse } from "#/types";
+import type { CursorSearchPaginationParams, IPaginatedResponse, SearchPaginationParams } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 import type { ICreateCoursePayload, IUpdateCoursePayload } from "./schema";
 import type { ICourse } from "./types";
 
-export async function fetchCourses(params?: {
-	limit?: number;
-	search?: string;
-	isPublished?: boolean;
-	page?: number;
-}) {
+export async function fetchCourses(params?: SearchPaginationParams & { isPublished?: boolean; page?: number }) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
 		"/courses",
 		{ params: { ...params, limit: params?.limit ?? 10 } },
@@ -21,12 +16,7 @@ export async function fetchCourse(id: string) {
 	return data;
 }
 
-export async function fetchAdminDashboardCourses(params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-	isPublished?: boolean;
-}) {
+export async function fetchAdminDashboardCourses(params?: CursorSearchPaginationParams & { isPublished?: boolean }) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
 		"/admin/dashboard/courses",
 		{ params },
@@ -34,12 +24,7 @@ export async function fetchAdminDashboardCourses(params?: {
 	return data;
 }
 
-export async function fetchInstructorDashboardCourses(params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-	isPublished?: boolean;
-}) {
+export async function fetchInstructorDashboardCourses(params?: CursorSearchPaginationParams & { isPublished?: boolean }) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
 		"/instructor/dashboard/courses",
 		{ params },

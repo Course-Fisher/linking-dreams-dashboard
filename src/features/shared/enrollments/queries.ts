@@ -1,3 +1,4 @@
+import type { CursorStatusPaginationParams } from "#/types";
 import { queryOptions } from "@tanstack/react-query";
 import { enrollmentsKeys } from "./constants";
 import {
@@ -8,7 +9,7 @@ import {
 
 export const getCourseEnrollmentsOptions = (
 	courseId: string,
-	params?: { cursor?: string; limit?: number; status?: string },
+	params?: CursorStatusPaginationParams,
 ) => {
 	return queryOptions({
 		queryKey: enrollmentsKeys.listsByCourse(courseId, params),
@@ -16,22 +17,14 @@ export const getCourseEnrollmentsOptions = (
 	});
 };
 
-export const getAdminDashboardEnrollmentsOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-	status?: string;
-}) => {
+export const getAdminDashboardEnrollmentsOptions = (params?: CursorStatusPaginationParams) => {
 	return queryOptions({
 		queryKey: enrollmentsKeys.dashboardAdmin(params),
 		queryFn: () => getAdminDashboardEnrollments(params),
 	});
 };
 
-export const getInstructorDashboardEnrollmentsOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-	status?: string;
-}) => {
+export const getInstructorDashboardEnrollmentsOptions = (params?: CursorStatusPaginationParams) => {
 	return queryOptions({
 		queryKey: enrollmentsKeys.dashboardInstructor(params),
 		queryFn: () => getInstructorDashboardEnrollments(params),

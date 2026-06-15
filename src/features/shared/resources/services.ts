@@ -1,11 +1,11 @@
 import { axiosInstance } from "@/lib/api-client";
 import type { IResource } from "./types";
-import type { IPaginatedResponse } from "#/types";
+import type { CursorPaginationParams, IPaginatedResponse } from "#/types";
 import type { ICreateResourcePayload, IUpdateResourcePayload } from "./schema";
 
 export async function fetchResources(
   courseId: string,
-  params?: { cursor?: string; limit?: number },
+  params?: CursorPaginationParams,
 ) {
   const { data } = await axiosInstance.get<IPaginatedResponse<IResource>>(
     `/courses/${courseId}/resources`,

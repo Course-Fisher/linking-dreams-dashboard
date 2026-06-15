@@ -1,10 +1,11 @@
+import type { CursorPaginationParams } from "#/types";
 import { queryOptions } from "@tanstack/react-query";
 import { resourcesKeys } from "./constants";
 import { fetchResources } from "./services";
 
 export const getResourcesOptions = (
   courseId: string,
-  params?: { cursor?: string; limit?: number },
+  params?: CursorPaginationParams,
 ) =>
   queryOptions({
     queryKey: resourcesKeys.lists(courseId, params),

@@ -1,10 +1,10 @@
 import type { IEnrollment } from "./types";
-import type { IPaginatedResponse } from "#/types";
+import type { CursorStatusPaginationParams, IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 
 export async function getCourseEnrollments(
 	courseId: string,
-	params?: { cursor?: string; limit?: number; status?: string },
+	params?: CursorStatusPaginationParams,
 ): Promise<IPaginatedResponse<IEnrollment>> {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
 		`/courses/${courseId}/enrollments`,
@@ -13,11 +13,7 @@ export async function getCourseEnrollments(
 	return data;
 }
 
-export async function getAdminDashboardEnrollments(params?: {
-	cursor?: string;
-	limit?: number;
-	status?: string;
-}): Promise<IPaginatedResponse<IEnrollment>> {
+export async function getAdminDashboardEnrollments(params?: CursorStatusPaginationParams): Promise<IPaginatedResponse<IEnrollment>> {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
 		"/admin/dashboard/enrollments",
 		{ params },
@@ -25,11 +21,7 @@ export async function getAdminDashboardEnrollments(params?: {
 	return data;
 }
 
-export async function getInstructorDashboardEnrollments(params?: {
-	cursor?: string;
-	limit?: number;
-	status?: string;
-}): Promise<IPaginatedResponse<IEnrollment>> {
+export async function getInstructorDashboardEnrollments(params?: CursorStatusPaginationParams): Promise<IPaginatedResponse<IEnrollment>> {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
 		"/instructor/dashboard/enrollments",
 		{ params },

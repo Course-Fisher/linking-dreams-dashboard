@@ -1,13 +1,16 @@
 import type { IStudent } from "#/features/shared/students/types.ts";
 import type { IWishlist } from "#/features/shared/wishlists/types.ts";
-import type { IPaginatedResponse } from "#/types";
+import type {
+	CursorSearchPaginationParams,
+	IPaginatedResponse,
+	LimitPaginationParams,
+	SearchPaginationParams,
+} from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 
-export const fetchInstructorDashboardStudents = async (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-}) => {
+export const fetchInstructorDashboardStudents = async (
+	params?: CursorSearchPaginationParams,
+) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
 		"/instructor/dashboard/students",
 		{ params },
@@ -16,10 +19,7 @@ export const fetchInstructorDashboardStudents = async (params?: {
 };
 
 export const fetchInstructorStudents = async (
-	params?: {
-		limit?: number;
-		search?: string;
-	},
+	params?: SearchPaginationParams,
 	pageParam?: number,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
@@ -32,7 +32,7 @@ export const fetchInstructorStudents = async (
 };
 
 export const fetchInstructorWishlists = async (
-	params?: { limit?: number },
+	params?: LimitPaginationParams,
 	pageParam?: number,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IWishlist>>(
