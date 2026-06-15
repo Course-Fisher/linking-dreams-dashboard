@@ -13,7 +13,7 @@ import { LoadingState } from "#/components/shared/loading-state";
 import {
 	getAdminDashboardOverviewOptions,
 	getAdminDashboardRevenueOptions,
-} from "#/features/admin/dashboard/api";
+} from "#/features/admin/dashboard/queries";
 import TotalEnrollmentsChart from "#/features/admin/dashboard/components/total-enrollments";
 import TotalVisitorsChart from "#/features/admin/dashboard/components/total-visitors";
 import { cn } from "#/lib/utils";
