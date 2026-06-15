@@ -1,5 +1,5 @@
 import { axiosInstance } from "@/lib/api-client";
-import type { IPaginatedResponse } from "#/types";
+import type { CursorPaginationParams, IPaginatedResponse } from "#/types";
 import type { IAnnouncement } from "./types";
 import type {
 	ICreateAnnouncementPayload,
@@ -8,7 +8,7 @@ import type {
 
 export async function fetchCourseAnnouncements(
 	courseId: string,
-	params?: { cursor?: string; limit?: number },
+	params?: CursorPaginationParams,
 ): Promise<IPaginatedResponse<IAnnouncement>> {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IAnnouncement>>(
 		`/courses/${courseId}/announcements`,

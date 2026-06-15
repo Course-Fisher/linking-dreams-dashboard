@@ -1,11 +1,9 @@
+import type { StatusPaginationParams } from "#/types";
 import { infiniteQueryOptions } from "@tanstack/react-query";
 import { transactionsKeys } from "./constants";
 import { fetchAdminTransactions, fetchInstructorTransactions } from "./services";
 
-export const getAdminTransactionsOptions = (params?: {
-	status?: string;
-	limit?: number;
-}) => {
+export const getAdminTransactionsOptions = (params?: StatusPaginationParams) => {
 	return infiniteQueryOptions({
 		queryKey: transactionsKeys.admin(params as Record<string, unknown>),
 		queryFn: ({ pageParam }) =>
@@ -16,10 +14,7 @@ export const getAdminTransactionsOptions = (params?: {
 	});
 };
 
-export const getInstructorTransactionsOptions = (params?: {
-	status?: string;
-	limit?: number;
-}) => {
+export const getInstructorTransactionsOptions = (params?: StatusPaginationParams) => {
 	return infiniteQueryOptions({
 		queryKey: transactionsKeys.instructor(params as Record<string, unknown>),
 		queryFn: ({ pageParam }) =>

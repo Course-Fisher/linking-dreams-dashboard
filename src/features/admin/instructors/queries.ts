@@ -1,3 +1,4 @@
+import type { StatusPaginationParams } from "#/types";
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { adminOnboardingKeys } from "./constants";
 import { fetchAdminInstructorProfile, fetchAdminOnboardingProfiles } from "./services";
@@ -9,10 +10,7 @@ export const getAdminInstructorProfileOptions = (id: number) => {
 	});
 };
 
-export const getAdminOnboardingProfilesOptions = (params?: {
-	status?: string;
-	limit?: number;
-}) => {
+export const getAdminOnboardingProfilesOptions = (params?: StatusPaginationParams) => {
 	return infiniteQueryOptions({
 		queryKey: adminOnboardingKeys.profiles(params as Record<string, unknown>),
 		queryFn: async ({ pageParam }) =>

@@ -1,4 +1,4 @@
-import type { IPaginatedResponse } from "#/types";
+import type { IPaginatedResponse, StatusPaginationParams } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 import type {
 	IAdminInstructorProfile,
@@ -13,10 +13,7 @@ export const fetchAdminInstructorProfile = async (id: number) => {
 };
 
 export const fetchAdminOnboardingProfiles = async (
-	params?: {
-		status?: string;
-		limit?: number;
-	},
+	params?: StatusPaginationParams,
 	pageParam?: number,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IAdminInstructorProfile>>(

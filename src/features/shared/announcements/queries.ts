@@ -1,10 +1,11 @@
+import type { CursorPaginationParams } from "#/types";
 import { queryOptions } from "@tanstack/react-query";
 import { announcementsKeys } from "./constants";
 import { fetchCourseAnnouncements } from "./services";
 
 export const getCourseAnnouncementsOptions = (
 	courseId: string,
-	params?: { cursor?: string; limit?: number },
+	params?: CursorPaginationParams,
 ) => {
 	return queryOptions({
 		queryKey: announcementsKeys.listsByCourse(courseId, params),

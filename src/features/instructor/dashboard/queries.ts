@@ -1,3 +1,8 @@
+import type {
+	CursorSearchPaginationParams,
+	CursorStatusPaginationParams,
+	DateRangeParams,
+} from "#/types";
 import { queryOptions } from "@tanstack/react-query";
 import { instructorDashboardKeys } from "./constants";
 import {
@@ -19,11 +24,9 @@ export const getInstructorDashboardOverviewOptions = () => {
 	});
 };
 
-export const getInstructorDashboardRevenueOptions = (params?: {
-	range?: string;
-	from?: string;
-	to?: string;
-}) => {
+export const getInstructorDashboardRevenueOptions = (
+	params?: DateRangeParams,
+) => {
 	return queryOptions({
 		queryKey: instructorDashboardKeys.revenue(params),
 		queryFn: () => fetchInstructorDashboardRevenue(params),
@@ -32,11 +35,9 @@ export const getInstructorDashboardRevenueOptions = (params?: {
 	});
 };
 
-export const getInstructorDashboardEnrollmentTrendOptions = (params?: {
-	range?: string;
-	from?: string;
-	to?: string;
-}) => {
+export const getInstructorDashboardEnrollmentTrendOptions = (
+	params?: DateRangeParams,
+) => {
 	return queryOptions({
 		queryKey: instructorDashboardKeys.enrollmentTrend(params),
 		queryFn: () => fetchInstructorDashboardEnrollmentTrend(params),
@@ -45,12 +46,9 @@ export const getInstructorDashboardEnrollmentTrendOptions = (params?: {
 	});
 };
 
-export const getInstructorDashboardCoursesOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-	isPublished?: boolean;
-}) => {
+export const getInstructorDashboardCoursesOptions = (
+	params?: CursorSearchPaginationParams & { isPublished?: boolean },
+) => {
 	return queryOptions({
 		queryKey: instructorDashboardKeys.courses(params),
 		queryFn: () => fetchInstructorDashboardCourses(params),
@@ -58,11 +56,9 @@ export const getInstructorDashboardCoursesOptions = (params?: {
 	});
 };
 
-export const getInstructorDashboardStudentsOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-}) => {
+export const getInstructorDashboardStudentsOptions = (
+	params?: CursorSearchPaginationParams,
+) => {
 	return queryOptions({
 		queryKey: instructorDashboardKeys.students(params),
 		queryFn: () => fetchInstructorDashboardStudents(params),
@@ -70,11 +66,9 @@ export const getInstructorDashboardStudentsOptions = (params?: {
 	});
 };
 
-export const getInstructorDashboardEnrollmentsOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-	status?: string;
-}) => {
+export const getInstructorDashboardEnrollmentsOptions = (
+	params?: CursorStatusPaginationParams,
+) => {
 	return queryOptions({
 		queryKey: instructorDashboardKeys.enrollments(params),
 		queryFn: () => fetchInstructorDashboardEnrollments(params),
@@ -82,11 +76,9 @@ export const getInstructorDashboardEnrollmentsOptions = (params?: {
 	});
 };
 
-export const getInstructorDashboardTransactionsOptions = (params?: {
-	status?: string;
-	cursor?: string;
-	limit?: number;
-}) => {
+export const getInstructorDashboardTransactionsOptions = (
+	params?: CursorStatusPaginationParams,
+) => {
 	return queryOptions({
 		queryKey: instructorDashboardKeys.transactions(params),
 		queryFn: () => fetchInstructorDashboardTransactions(params),

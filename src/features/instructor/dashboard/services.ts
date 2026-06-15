@@ -2,7 +2,12 @@ import type { ICourse } from "#/features/shared/courses/types";
 import type { IEnrollment } from "#/features/shared/enrollments/types.ts";
 import type { IStudent } from "#/features/shared/students/types.ts";
 import type { ITransaction } from "#/features/shared/transactions/types.ts";
-import type { IPaginatedResponse } from "#/types";
+import type {
+	CursorSearchPaginationParams,
+	CursorStatusPaginationParams,
+	DateRangeParams,
+	IPaginatedResponse,
+} from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 import type {
 	IEnrollmentTrend,
@@ -17,11 +22,9 @@ export const fetchInstructorDashboardOverview = async () => {
 	return data;
 };
 
-export const fetchInstructorDashboardRevenue = async (params?: {
-	range?: string;
-	from?: string;
-	to?: string;
-}) => {
+export const fetchInstructorDashboardRevenue = async (
+	params?: DateRangeParams,
+) => {
 	const { data } = await axiosInstance.get<IInstructorDashboardRevenue>(
 		"/instructor/dashboard/revenue",
 		{ params },
@@ -29,11 +32,9 @@ export const fetchInstructorDashboardRevenue = async (params?: {
 	return data;
 };
 
-export const fetchInstructorDashboardEnrollmentTrend = async (params?: {
-	range?: string;
-	from?: string;
-	to?: string;
-}) => {
+export const fetchInstructorDashboardEnrollmentTrend = async (
+	params?: DateRangeParams,
+) => {
 	const { data } = await axiosInstance.get<IEnrollmentTrend[]>(
 		"/instructor/dashboard/enrollment-trend",
 		{ params },
@@ -41,12 +42,9 @@ export const fetchInstructorDashboardEnrollmentTrend = async (params?: {
 	return data;
 };
 
-export const fetchInstructorDashboardCourses = async (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-	isPublished?: boolean;
-}) => {
+export const fetchInstructorDashboardCourses = async (
+	params?: CursorSearchPaginationParams & { isPublished?: boolean },
+) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
 		"/instructor/dashboard/courses",
 		{ params },
@@ -54,11 +52,9 @@ export const fetchInstructorDashboardCourses = async (params?: {
 	return data;
 };
 
-export const fetchInstructorDashboardStudents = async (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-}) => {
+export const fetchInstructorDashboardStudents = async (
+	params?: CursorSearchPaginationParams,
+) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
 		"/instructor/dashboard/students",
 		{ params },
@@ -66,11 +62,9 @@ export const fetchInstructorDashboardStudents = async (params?: {
 	return data;
 };
 
-export const fetchInstructorDashboardEnrollments = async (params?: {
-	cursor?: string;
-	limit?: number;
-	status?: string;
-}) => {
+export const fetchInstructorDashboardEnrollments = async (
+	params?: CursorStatusPaginationParams,
+) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
 		"/instructor/dashboard/enrollments",
 		{ params },
@@ -78,11 +72,9 @@ export const fetchInstructorDashboardEnrollments = async (params?: {
 	return data;
 };
 
-export const fetchInstructorDashboardTransactions = async (params?: {
-	status?: string;
-	cursor?: string;
-	limit?: number;
-}) => {
+export const fetchInstructorDashboardTransactions = async (
+	params?: CursorStatusPaginationParams,
+) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ITransaction>>(
 		"/instructor/dashboard/transactions",
 		{ params },

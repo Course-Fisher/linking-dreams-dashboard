@@ -1,3 +1,4 @@
+import type { StatusPaginationParams } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 import type { ITransactionsResponse } from "./types";
 
@@ -6,7 +7,7 @@ export const fetchAdminTransactions = async ({
 	params,
 }: {
 	pageParam: number;
-	params?: { status?: string; limit?: number };
+	params?: StatusPaginationParams;
 }) => {
 	const { data } = await axiosInstance.get<ITransactionsResponse>(
 		"/admin/dashboard/transactions",
@@ -22,7 +23,7 @@ export const fetchInstructorTransactions = async ({
 	params,
 }: {
 	pageParam: number;
-	params?: { status?: string; limit?: number };
+	params?: StatusPaginationParams;
 }) => {
 	const { data } = await axiosInstance.get<ITransactionsResponse>(
 		"/instructor/dashboard/transactions",

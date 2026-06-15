@@ -1,3 +1,8 @@
+import type {
+	CursorSearchPaginationParams,
+	LimitPaginationParams,
+	SearchPaginationParams,
+} from "#/types";
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { instructorStudentsKeys } from "./constants";
 import {
@@ -6,21 +11,18 @@ import {
 	fetchInstructorWishlists,
 } from "./services";
 
-export const getInstructorDashboardStudentsOptions = (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-}) => {
+export const getInstructorDashboardStudentsOptions = (
+	params?: CursorSearchPaginationParams,
+) => {
 	return queryOptions({
 		queryKey: instructorStudentsKeys.dashboardList(params),
 		queryFn: () => fetchInstructorDashboardStudents(params),
 	});
 };
 
-export const getInstructorStudentsOptions = (params?: {
-	limit?: number;
-	search?: string;
-}) => {
+export const getInstructorStudentsOptions = (
+	params?: SearchPaginationParams,
+) => {
 	return infiniteQueryOptions({
 		queryKey: instructorStudentsKeys.lists(params as Record<string, unknown>),
 		queryFn: async ({ pageParam }) =>
@@ -31,7 +33,9 @@ export const getInstructorStudentsOptions = (params?: {
 	});
 };
 
-export const getInstructorWishlistsOptions = (params?: { limit?: number }) => {
+export const getInstructorWishlistsOptions = (
+	params?: LimitPaginationParams,
+) => {
 	return infiniteQueryOptions({
 		queryKey: instructorStudentsKeys.wishlists(
 			params as Record<string, unknown>,

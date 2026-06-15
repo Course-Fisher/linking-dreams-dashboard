@@ -2,7 +2,7 @@ import type { ICourse } from "#/features/shared/courses/types";
 import type { IEnrollment } from "#/features/shared/enrollments/types.ts";
 import type { IStudent } from "#/features/shared/students/types.ts";
 import type { ITransaction } from "#/features/shared/transactions/types.ts";
-import type { IPaginatedResponse } from "#/types";
+import type { CursorSearchPaginationParams, CursorStatusPaginationParams, DateRangeParams, IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 import type { IAdminDashboardOverview, IAdminDashboardRevenue } from "./types";
 
@@ -13,11 +13,7 @@ export const fetchAdminDashboardOverview = async () => {
 	return data;
 };
 
-export const fetchAdminDashboardRevenue = async (params?: {
-	range?: string;
-	from?: string;
-	to?: string;
-}) => {
+export const fetchAdminDashboardRevenue = async (params?: DateRangeParams) => {
 	const { data } = await axiosInstance.get<IAdminDashboardRevenue>(
 		"/admin/dashboard/revenue",
 		{ params },
@@ -25,12 +21,7 @@ export const fetchAdminDashboardRevenue = async (params?: {
 	return data;
 };
 
-export const fetchAdminDashboardCourses = async (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-	isPublished?: boolean;
-}) => {
+export const fetchAdminDashboardCourses = async (params?: CursorSearchPaginationParams & { isPublished?: boolean }) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
 		"/admin/dashboard/courses",
 		{ params },
@@ -38,11 +29,7 @@ export const fetchAdminDashboardCourses = async (params?: {
 	return data;
 };
 
-export const fetchAdminDashboardStudents = async (params?: {
-	cursor?: string;
-	limit?: number;
-	search?: string;
-}) => {
+export const fetchAdminDashboardStudents = async (params?: CursorSearchPaginationParams) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
 		"/admin/dashboard/students",
 		{ params },
@@ -50,11 +37,7 @@ export const fetchAdminDashboardStudents = async (params?: {
 	return data;
 };
 
-export const fetchAdminDashboardEnrollments = async (params?: {
-	cursor?: string;
-	limit?: number;
-	status?: string;
-}) => {
+export const fetchAdminDashboardEnrollments = async (params?: CursorStatusPaginationParams) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
 		"/admin/dashboard/enrollments",
 		{ params },
@@ -62,11 +45,7 @@ export const fetchAdminDashboardEnrollments = async (params?: {
 	return data;
 };
 
-export const fetchAdminDashboardTransactions = async (params?: {
-	status?: string;
-	cursor?: string;
-	limit?: number;
-}) => {
+export const fetchAdminDashboardTransactions = async (params?: CursorStatusPaginationParams) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ITransaction>>(
 		"/admin/dashboard/transactions",
 		{ params },
