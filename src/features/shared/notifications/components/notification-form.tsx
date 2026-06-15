@@ -18,7 +18,7 @@ import { Textarea } from "#/components/ui/textarea";
 import {
 	getAdminDashboardCoursesOptions,
 	getInstructorDashboardCoursesOptions,
-} from "#/features/shared/courses/api";
+} from "#/features/shared/courses/queries";
 import {
 	getAdminDashboardStudentsOptions,
 	getInstructorDashboardStudentsOptions,
