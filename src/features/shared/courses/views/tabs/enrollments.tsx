@@ -11,8 +11,8 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { getCourseEnrollmentsOptions } from "#/features/shared/enrollments/api";
-import type { IEnrollment } from "#/features/shared/enrollments/types";
+import { getCourseEnrollmentsOptions } from "#/features/shared/enrollments/queries";
+import type { IEnrollment } from "#/features/shared/enrollments/types.ts";
 import {
 	Item,
 	ItemContent,

@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { ICourse } from "#/features/shared/courses/types/course";
-import type { IEnrollment } from "#/features/shared/enrollments/types";
-import type { IStudent } from "#/features/shared/students/types";
+import type { IEnrollment } from "#/features/shared/enrollments/types.ts";
+import type { IStudent } from "#/features/shared/students/types.ts";
 import type { ITransaction } from "#/features/shared/transactions/types";
 import { axiosInstance } from "@/lib/api-client";
 
