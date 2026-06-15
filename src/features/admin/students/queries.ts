@@ -1,0 +1,39 @@
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import { adminStudentsKeys } from "./constants";
+import {
+	fetchAdminDashboardStudents,
+	fetchAdminStudent,
+	fetchAdminStudents,
+} from "./services";
+
+export const getAdminDashboardStudentsOptions = (params?: {
+	cursor?: string;
+	limit?: number;
+	search?: string;
+}) => {
+	return queryOptions({
+		queryKey: adminStudentsKeys.dashboardList(params),
+		queryFn: () => fetchAdminDashboardStudents(params),
+	});
+};
+
+export const getAdminStudentsOptions = (params?: {
+	limit?: number;
+	search?: string;
+}) => {
+	return infiniteQueryOptions({
+		queryKey: adminStudentsKeys.lists(params as Record<string, unknown>),
+		queryFn: async ({ pageParam }) =>
+			fetchAdminStudents(params, pageParam as number),
+		initialPageParam: 1,
+		getNextPageParam: (lastPage, allPages) =>
+			lastPage.hasMore ? allPages.length + 1 : undefined,
+	});
+};
+
+export const getAdminStudentOptions = (id: string) => {
+	return queryOptions({
+		queryKey: adminStudentsKeys.detail(id),
+		queryFn: () => fetchAdminStudent(id),
+	});
+};
