@@ -12,12 +12,10 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import {
-	getResourcesOptions,
-	useCreateResource,
-} from "#/features/shared/courses/api-resources";
 import { ResourceForm } from "#/features/shared/courses/components/resource-form";
 import { ResourceList } from "#/features/shared/courses/components/resource-list";
+import { useCreateResource } from "#/features/shared/resources/mutations";
+import { getResourcesOptions } from "#/features/shared/resources/queries";
 
 export function CourseResourcesTab({
 	courseId,

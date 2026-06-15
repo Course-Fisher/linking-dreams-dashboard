@@ -2,13 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 
 import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import { getCourseOptions } from "#/features/shared/courses/api";
 import {
 	BasicInfoTab,
 	MediaTab,
 	PricingTab,
 	SettingsTab,
 } from "#/features/shared/courses/components/course-form/tab-forms";
+import { getCourseOptions } from "#/features/shared/courses/queries";
 
 interface CourseEditPageProps {
 	courseId: string;

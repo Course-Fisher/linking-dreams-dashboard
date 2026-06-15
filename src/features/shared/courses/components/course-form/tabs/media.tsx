@@ -13,8 +13,9 @@ import {
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
-import { coursesKeys, useUpdateCourse } from "#/features/shared/courses/api";
-import type { ICourse } from "#/features/shared/courses/types/course";
+import { coursesKeys } from "#/features/shared/courses/constants";
+import { useUpdateCourse } from "#/features/shared/courses/mutations";
+import type { ICourse } from "#/features/shared/courses/types";
 
 const schema = z.object({
 	thumbnail: z.string().optional(),

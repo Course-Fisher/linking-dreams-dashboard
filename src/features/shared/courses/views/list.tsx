@@ -4,9 +4,8 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { EditIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
-
-import { Badge } from "#/components/ui/badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -28,11 +27,9 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
-import {
-	getCoursesOptions,
-	useDeleteCourse,
-} from "#/features/shared/courses/api";
-import type { ICourse } from "../types/course";
+import { useDeleteCourse } from "#/features/shared/courses/mutations";
+import { getCoursesOptions } from "#/features/shared/courses/queries";
+import type { ICourse } from "#/features/shared/courses/types";
 
 function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
 	const navigate = useNavigate();
@@ -51,7 +48,7 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
 					<img src={item.thumbnail || "/logo192.png"} alt={item.title} />
 				</ItemMedia>
 				<ItemContent>
-				<ItemTitle>
+					<ItemTitle>
 						<Link
 							to={
 								isAdmin
@@ -64,7 +61,8 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
 						</Link>
 						{item.sectionsCount !== undefined && (
 							<Badge variant="outline" className="ml-2">
-								{item.sectionsCount} {item.sectionsCount === 1 ? "section" : "sections"}
+								{item.sectionsCount}{" "}
+								{item.sectionsCount === 1 ? "section" : "sections"}
 							</Badge>
 						)}
 					</ItemTitle>

@@ -2,12 +2,10 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { DraggableList } from "#/components/shared/draggable-list";
-import {
-	lessonsKeys,
-	useReorderLessons,
-} from "#/features/shared/courses/api-lessons";
 import { LessonItem } from "#/features/shared/courses/components/lesson-item";
-import type { ILesson } from "#/features/shared/courses/types/lesson";
+import { lessonsKeys } from "#/features/shared/lessons/constants";
+import { useReorderLessons } from "#/features/shared/lessons/mutations";
+import type { ILesson } from "#/features/shared/lessons/types";
 
 interface LessonListProps {
 	lessons: ILesson[];

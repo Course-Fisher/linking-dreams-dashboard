@@ -2,12 +2,10 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { DraggableList } from "#/components/shared/draggable-list";
-import {
-	sectionsKeys,
-	useReorderSections,
-} from "#/features/shared/courses/api-sections";
 import { SectionItem } from "#/features/shared/courses/components/section-item";
-import type { ISection } from "#/features/shared/courses/types/section";
+import { sectionsKeys } from "#/features/shared/sections/constants";
+import { useReorderSections } from "#/features/shared/sections/mutations";
+import type { ISection } from "#/features/shared/sections/types";
 
 interface SectionListProps {
 	sections: ISection[];
