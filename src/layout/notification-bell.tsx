@@ -14,10 +14,10 @@ import { Spinner } from "#/components/ui/spinner";
 import {
 	getNotificationsOptions,
 	getUnreadNotificationsCountOptions,
-	notificationsKeys,
-	useUpdateNotification,
-} from "#/features/shared/notifications/api";
-import type { INotification } from "#/features/shared/notifications/types";
+} from "#/features/shared/notifications/queries";
+import { notificationsKeys } from "#/features/shared/notifications/constants";
+import { useUpdateNotification } from "#/features/shared/notifications/mutations";
+import type { INotification } from "#/features/shared/notifications/types.ts";
 
 const typeLabels: Record<string, { label: string; className: string }> = {
 	announcement: {
