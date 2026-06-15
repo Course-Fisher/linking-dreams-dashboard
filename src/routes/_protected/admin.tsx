@@ -9,6 +9,7 @@ import AdminSidebar from "#/features/admin/layout/admin-sidebar";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
 import { NotificationBell } from "#/layout/notification-bell";
+import { authClient } from "../../lib/auth-client";
 import { getSession } from "../../lib/auth.functions";
 
 export const Route = createFileRoute("/_protected/admin")({
@@ -20,6 +21,16 @@ export const Route = createFileRoute("/_protected/admin")({
 				to: "/login",
 				replace: true,
 			});
+		}
+
+		if (!session.session.activeOrganizationId) {
+			const organizations = await authClient.organization.list();
+			const platformOrg = organizations.data?.[0];
+			if (platformOrg) {
+				await authClient.organization.setActive({
+					organizationId: platformOrg.id,
+				});
+			}
 		}
 	},
 	component: RouteComponent,
