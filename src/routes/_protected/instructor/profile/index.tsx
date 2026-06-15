@@ -22,11 +22,9 @@ import {
 import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import {
-	getDocumentsOptions,
-	instructorDocumentsKeys,
-	uploadDocument,
-} from "#/features/instructor/documents/api";
+import { instructorDocumentsKeys } from "#/features/instructor/documents/constants";
+import { getDocumentsOptions } from "#/features/instructor/documents/queries";
+import { uploadDocument } from "#/features/instructor/documents/services";
 import {
 	useGetProfile,
 	useSubmitForReview,
@@ -168,7 +166,7 @@ function DocumentsTab() {
 	const deleteMutation = useMutation({
 		mutationFn: async (id: number) => {
 			const { deleteDocument } = await import(
-				"#/features/instructor/documents/api"
+				"#/features/instructor/documents/services"
 			);
 			return deleteDocument(id);
 		},
