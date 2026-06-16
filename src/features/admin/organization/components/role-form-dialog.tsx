@@ -9,7 +9,7 @@ import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { organizationKeys } from "../constants";
 import { useCreateRole, useUpdateRole } from "../mutations";
-import { ACTIONS, RESOURCES, type IOrganizationRole } from "../types";
+import { ACTIONS, type IOrganizationRole, RESOURCES } from "../types";
 
 const roleSchema = z.object({
 	name: z.string().min(1, "Role name is required"),
@@ -99,9 +99,15 @@ export function RoleFormDialog({ isOpen, onOpenChange, initialValues }: RoleForm
 											{ACTIONS.map((action) => {
 												const current = field.state.value[resource] ?? [];
 												const checked = current.includes(action);
+												const checkboxId = `${resource}-${action}`;
 												return (
-													<label key={action} className="flex items-center gap-2 text-sm">
+													<label
+														key={action}
+														htmlFor={checkboxId}
+														className="flex items-center gap-2 text-sm"
+													>
 														<Checkbox
+															id={checkboxId}
 															checked={checked}
 															onCheckedChange={(value) => {
 																const next = value
