@@ -60,7 +60,7 @@ export function MembersTable() {
 								onValueChange={(role) =>
 									updateRoleMutation.mutate({ memberId: member.id, role })
 								}
-								disabled={member.role === "owner"}
+								disabled={member.role === "owner" || updateRoleMutation.isPending}
 							>
 								<SelectTrigger className="w-40">
 									<SelectValue />
@@ -78,7 +78,7 @@ export function MembersTable() {
 							<Button
 								variant="ghost"
 								size="icon"
-								disabled={member.role === "owner"}
+								disabled={member.role === "owner" || removeMemberMutation.isPending}
 								onClick={() => removeMemberMutation.mutate(member.id)}
 							>
 								<TrashIcon className="size-4" />
