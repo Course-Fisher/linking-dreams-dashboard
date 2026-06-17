@@ -1,22 +1,28 @@
-import { axiosInstance } from "@/lib/api-client";
+import { axiosInstance } from "#/lib/api-client";
 import type {
 	IAddMemberPayload,
 	ICreateRolePayload,
 	IMember,
+	IOrganization,
 	IOrganizationRole,
 	IUpdateRolePayload,
 } from "./types";
 
+export const fetchCurrentOrganization = async () => {
+	const { data } = await axiosInstance.get<IOrganization>("/organization");
+	return data;
+};
+
 export const fetchMembers = async () => {
 	const { data } = await axiosInstance.get<{ members: IMember[] }>(
-		"/admin/organization/members",
+		"/organization/members",
 	);
 	return data.members;
 };
 
 export const addMember = async (payload: IAddMemberPayload) => {
 	const { data } = await axiosInstance.post<IMember>(
-		"/admin/organization/members",
+		"/organization/members",
 		payload,
 	);
 	return data;
@@ -30,26 +36,26 @@ export const updateMemberRole = async ({
 	role: string;
 }) => {
 	const { data } = await axiosInstance.patch<IMember>(
-		`/admin/organization/members/${memberId}`,
+		`/organization/members/${memberId}`,
 		{ role },
 	);
 	return data;
 };
 
 export const removeMember = async (memberId: string) => {
-	await axiosInstance.delete(`/admin/organization/members/${memberId}`);
+	await axiosInstance.delete(`/organization/members/${memberId}`);
 };
 
 export const fetchRoles = async () => {
 	const { data } = await axiosInstance.get<{ roles: IOrganizationRole[] }>(
-		"/admin/organization/roles",
+		"/organization/roles",
 	);
 	return data.roles;
 };
 
 export const createRole = async (payload: ICreateRolePayload) => {
 	const { data } = await axiosInstance.post<IOrganizationRole>(
-		"/admin/organization/roles",
+		"/organization/roles",
 		payload,
 	);
 	return data;
@@ -63,12 +69,12 @@ export const updateRole = async ({
 	payload: IUpdateRolePayload;
 }) => {
 	const { data } = await axiosInstance.patch<IOrganizationRole>(
-		`/admin/organization/roles/${roleId}`,
+		`/organization/roles/${roleId}`,
 		payload,
 	);
 	return data;
 };
 
 export const deleteRole = async (roleId: string) => {
-	await axiosInstance.delete(`/admin/organization/roles/${roleId}`);
+	await axiosInstance.delete(`/organization/roles/${roleId}`);
 };

@@ -1,3 +1,15 @@
+export interface IOrganization {
+	id: string;
+	name: string;
+	slug: string;
+	logo?: string;
+	kind: "platform" | "instructor";
+	metadata?: Record<string, unknown>;
+	resources?: string[];
+	createdAt: string;
+	updatedAt?: string;
+}
+
 export interface IMember {
 	id: string;
 	organizationId: string;
@@ -20,17 +32,6 @@ export interface IOrganizationRole {
 	createdAt: string;
 	updatedAt?: string;
 }
-
-export const RESOURCES = [
-	"courses",
-	"categories",
-	"banners",
-	"announcements",
-	"transactions",
-	"instructors",
-	"students",
-	"reviews",
-] as const;
 
 export const ACTIONS = ["create", "read", "update", "delete"] as const;
 
