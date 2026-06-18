@@ -1,10 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { organizationKeys } from "./constants";
-import {
-	fetchCurrentOrganization,
-	fetchMembers,
-	fetchRoles,
-} from "./services";
+import { fetchCurrentOrganization, fetchMembers, fetchRoles } from "./services";
 
 export const getCurrentOrganizationOptions = () =>
 	queryOptions({

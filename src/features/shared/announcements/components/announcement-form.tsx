@@ -16,7 +16,7 @@ import { Textarea } from "#/components/ui/textarea";
 import {
 	announcementSchema,
 	type ICreateAnnouncementPayload,
-} from "../schemas";
+} from "../schema";
 import type { IAnnouncement } from "../types";
 
 interface AnnouncementFormProps {

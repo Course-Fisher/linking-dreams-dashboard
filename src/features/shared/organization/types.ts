@@ -36,5 +36,8 @@ export interface IOrganizationRole {
 export const ACTIONS = ["create", "read", "update", "delete"] as const;
 
 export type IAddMemberPayload = { email: string; role?: string };
-export type ICreateRolePayload = { name: string; permission: Record<string, string[]> };
+export type ICreateRolePayload = {
+	name: string;
+	permission: Record<string, string[]>;
+};
 export type IUpdateRolePayload = { permission: Record<string, string[]> };

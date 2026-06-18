@@ -1,4 +1,3 @@
-
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
@@ -22,7 +21,8 @@ export function RolesList() {
 	const deleteRoleConfig = useDeleteRole();
 	const deleteMutation = useMutation({
 		mutationFn: deleteRoleConfig.mutationFn,
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: organizationKeys.roles() }),
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: organizationKeys.roles() }),
 	});
 
 	if (isLoading) return null;
@@ -38,14 +38,23 @@ export function RolesList() {
 				</CardHeader>
 				<CardContent className="space-y-3">
 					{(roles ?? []).map((role) => (
-						<div key={role.id} className="flex items-center justify-between border rounded-lg p-3">
+						<div
+							key={role.id}
+							className="flex items-center justify-between border rounded-lg p-3"
+						>
 							<div className="flex items-center gap-2">
 								<span className="font-medium">{role.role}</span>
-								{SEED_ROLES.includes(role.role) && <Badge variant="secondary">built-in</Badge>}
+								{SEED_ROLES.includes(role.role) && (
+									<Badge variant="secondary">built-in</Badge>
+								)}
 							</div>
 							{!SEED_ROLES.includes(role.role) && (
 								<div className="flex gap-2">
-									<Button variant="ghost" size="icon" onClick={() => setEditing(role)}>
+									<Button
+										variant="ghost"
+										size="icon"
+										onClick={() => setEditing(role)}
+									>
 										<PencilIcon className="size-4" />
 									</Button>
 									<Button

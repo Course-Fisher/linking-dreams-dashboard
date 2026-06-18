@@ -1,4 +1,3 @@
-
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "#/components/ui/button";
@@ -39,7 +38,10 @@ export function TeamView() {
 			</Tabs>
 
 			{isAddMemberOpen && (
-				<AddMemberDialog isOpen={isAddMemberOpen} onOpenChange={setIsAddMemberOpen} />
+				<AddMemberDialog
+					isOpen={isAddMemberOpen}
+					onOpenChange={setIsAddMemberOpen}
+				/>
 			)}
 		</div>
 	);

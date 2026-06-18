@@ -1,4 +1,3 @@
-
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TrashIcon } from "lucide-react";
 import { Button } from "#/components/ui/button";
@@ -29,13 +28,15 @@ export function MembersTable() {
 	const updateRoleConfig = useUpdateMemberRole();
 	const updateRoleMutation = useMutation({
 		mutationFn: updateRoleConfig.mutationFn,
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: organizationKeys.members() }),
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: organizationKeys.members() }),
 	});
 
 	const removeMemberConfig = useRemoveMember();
 	const removeMemberMutation = useMutation({
 		mutationFn: removeMemberConfig.mutationFn,
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: organizationKeys.members() }),
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: organizationKeys.members() }),
 	});
 
 	if (isLoading) return null;
@@ -61,7 +62,9 @@ export function MembersTable() {
 								onValueChange={(role) =>
 									updateRoleMutation.mutate({ memberId: member.id, role })
 								}
-								disabled={member.role === "owner" || updateRoleMutation.isPending}
+								disabled={
+									member.role === "owner" || updateRoleMutation.isPending
+								}
 							>
 								<SelectTrigger className="w-40">
 									<SelectValue />
@@ -79,7 +82,9 @@ export function MembersTable() {
 							<Button
 								variant="ghost"
 								size="icon"
-								disabled={member.role === "owner" || removeMemberMutation.isPending}
+								disabled={
+									member.role === "owner" || removeMemberMutation.isPending
+								}
 								onClick={() => removeMemberMutation.mutate(member.id)}
 							>
 								<TrashIcon className="size-4" />
