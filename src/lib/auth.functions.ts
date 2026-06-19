@@ -5,10 +5,16 @@ import { authClient } from "./auth-client";
 export const getSession = createServerFn({ method: "GET" }).handler(
 	async () => {
 		const headers = getRequestHeaders();
-		const { data: session } = await authClient.getSession({
-			fetchOptions: { headers },
-		});
 
-		return session;
+		try {
+			const { data: session } = await authClient.getSession({
+				fetchOptions: { headers },
+			});
+
+			return session;
+		} catch (error) {
+			console.error("getSession: failed to reach auth backend", error);
+			return null;
+		}
 	},
 );
