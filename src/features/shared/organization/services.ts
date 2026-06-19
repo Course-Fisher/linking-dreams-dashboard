@@ -9,7 +9,7 @@ import type {
 } from "./types";
 
 export const fetchCurrentOrganization = async () => {
-	const { data } = await axiosInstance.get<IOrganization>("/organization");
+	const { data } = await axiosInstance.get<IOrganization>("/organization/me");
 	return data;
 };
 

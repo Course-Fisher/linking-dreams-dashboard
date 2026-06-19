@@ -52,7 +52,7 @@ export function AddMemberDialog({ isOpen, onOpenChange }: AddMemberDialogProps) 
 	return (
 		<CreateDialogV2
 			title="Add team member"
-			description="Add an existing platform user to the admin team"
+			description="Add an existing user to your team"
 			isOpen={isOpen}
 			onOpenChange={onOpenChange}
 		>
