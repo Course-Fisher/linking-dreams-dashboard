@@ -1,10 +1,14 @@
-
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
 import { Button } from "#/components/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field";
+import {
+	Field,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+} from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import {
 	Select,
@@ -28,7 +32,10 @@ interface AddMemberDialogProps {
 	onOpenChange: (open: boolean) => void;
 }
 
-export function AddMemberDialog({ isOpen, onOpenChange }: AddMemberDialogProps) {
+export function AddMemberDialog({
+	isOpen,
+	onOpenChange,
+}: AddMemberDialogProps) {
 	const queryClient = useQueryClient();
 	const { data: roles } = useQuery(getRolesOptions());
 	const addMemberConfig = useAddMember();
@@ -67,7 +74,8 @@ export function AddMemberDialog({ isOpen, onOpenChange }: AddMemberDialogProps) 
 				<FieldGroup>
 					<form.Field name="email">
 						{(field) => {
-							const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
 							return (
 								<Field data-invalid={isInvalid}>
 									<FieldLabel htmlFor={field.name}>Email</FieldLabel>
@@ -88,11 +96,15 @@ export function AddMemberDialog({ isOpen, onOpenChange }: AddMemberDialogProps) 
 
 					<form.Field name="role">
 						{(field) => {
-							const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
 							return (
 								<Field data-invalid={isInvalid}>
 									<FieldLabel>Role</FieldLabel>
-									<Select value={field.state.value} onValueChange={field.handleChange}>
+									<Select
+										value={field.state.value}
+										onValueChange={field.handleChange}
+									>
 										<SelectTrigger>
 											<SelectValue placeholder="Select a role" />
 										</SelectTrigger>
@@ -111,10 +123,15 @@ export function AddMemberDialog({ isOpen, onOpenChange }: AddMemberDialogProps) 
 					</form.Field>
 				</FieldGroup>
 
-				<form.Subscribe selector={(state) => [state.isSubmitting, state.canSubmit]}>
+				<form.Subscribe
+					selector={(state) => [state.isSubmitting, state.canSubmit]}
+				>
 					{([isSubmitting, canSubmit]) => (
 						<div className="flex justify-end gap-3">
-							<Button type="submit" disabled={isSubmitting || mutation.isPending || !canSubmit}>
+							<Button
+								type="submit"
+								disabled={isSubmitting || mutation.isPending || !canSubmit}
+							>
 								{(isSubmitting || mutation.isPending) && <Spinner />}
 								Add member
 							</Button>

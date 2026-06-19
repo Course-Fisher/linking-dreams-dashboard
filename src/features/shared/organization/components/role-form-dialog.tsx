@@ -4,7 +4,12 @@ import { z } from "zod";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
-import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field";
+import {
+	Field,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+} from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { organizationKeys } from "../constants";
@@ -23,7 +28,11 @@ interface RoleFormDialogProps {
 	initialValues?: IOrganizationRole;
 }
 
-export function RoleFormDialog({ isOpen, onOpenChange, initialValues }: RoleFormDialogProps) {
+export function RoleFormDialog({
+	isOpen,
+	onOpenChange,
+	initialValues,
+}: RoleFormDialogProps) {
 	const queryClient = useQueryClient();
 	const isEdit = !!initialValues;
 	const { data: organization } = useQuery(getCurrentOrganizationOptions());
@@ -35,7 +44,10 @@ export function RoleFormDialog({ isOpen, onOpenChange, initialValues }: RoleForm
 	const mutation = useMutation({
 		mutationFn: isEdit
 			? (values: { name: string; permission: Record<string, string[]> }) =>
-					updateConfig.mutationFn({ roleId: initialValues.id, payload: { permission: values.permission } })
+					updateConfig.mutationFn({
+						roleId: initialValues.id,
+						payload: { permission: values.permission },
+					})
 			: createConfig.mutationFn,
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: organizationKeys.roles() });
@@ -72,7 +84,8 @@ export function RoleFormDialog({ isOpen, onOpenChange, initialValues }: RoleForm
 				<FieldGroup>
 					<form.Field name="name">
 						{(field) => {
-							const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
 							return (
 								<Field data-invalid={isInvalid}>
 									<FieldLabel htmlFor={field.name}>Role name</FieldLabel>
@@ -134,10 +147,15 @@ export function RoleFormDialog({ isOpen, onOpenChange, initialValues }: RoleForm
 					</form.Field>
 				</FieldGroup>
 
-				<form.Subscribe selector={(state) => [state.isSubmitting, state.canSubmit]}>
+				<form.Subscribe
+					selector={(state) => [state.isSubmitting, state.canSubmit]}
+				>
 					{([isSubmitting, canSubmit]) => (
 						<div className="flex justify-end gap-3">
-							<Button type="submit" disabled={isSubmitting || mutation.isPending || !canSubmit}>
+							<Button
+								type="submit"
+								disabled={isSubmitting || mutation.isPending || !canSubmit}
+							>
 								{(isSubmitting || mutation.isPending) && <Spinner />}
 								{isEdit ? "Save" : "Create"}
 							</Button>
