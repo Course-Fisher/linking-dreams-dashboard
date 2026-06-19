@@ -1,3 +1,4 @@
+// dashboard/src/features/admin/organization/types.ts
 export interface IMember {
 	id: string;
 	organizationId: string;

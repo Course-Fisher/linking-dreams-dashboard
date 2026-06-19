@@ -10,6 +10,7 @@ import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
 import { NotificationBell } from "#/layout/notification-bell";
 import { getSession } from "../../lib/auth.functions";
+import { authClient } from "../../lib/auth-client";
 
 export const Route = createFileRoute("/_protected/admin")({
 	beforeLoad: async () => {
@@ -20,6 +21,16 @@ export const Route = createFileRoute("/_protected/admin")({
 				to: "/login",
 				replace: true,
 			});
+		}
+
+		if (!session.session.activeOrganizationId) {
+			const organizations = await authClient.organization.list();
+			const platformOrg = organizations.data?.[0];
+			if (platformOrg) {
+				await authClient.organization.setActive({
+					organizationId: platformOrg.id,
+				});
+			}
 		}
 	},
 	component: RouteComponent,
