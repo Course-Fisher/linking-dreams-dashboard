@@ -1,6 +1,5 @@
-// dashboard/src/features/admin/organization/components/role-form-dialog.tsx
 import { useForm } from "@tanstack/react-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
 import { Button } from "#/components/ui/button";
@@ -10,7 +9,8 @@ import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { organizationKeys } from "../constants";
 import { useCreateRole, useUpdateRole } from "../mutations";
-import { ACTIONS, type IOrganizationRole, RESOURCES } from "../types";
+import { getCurrentOrganizationOptions } from "../queries";
+import { ACTIONS, type IOrganizationRole } from "../types";
 
 const roleSchema = z.object({
 	name: z.string().min(1, "Role name is required"),
@@ -26,6 +26,8 @@ interface RoleFormDialogProps {
 export function RoleFormDialog({ isOpen, onOpenChange, initialValues }: RoleFormDialogProps) {
 	const queryClient = useQueryClient();
 	const isEdit = !!initialValues;
+	const { data: organization } = useQuery(getCurrentOrganizationOptions());
+	const resources = organization?.resources ?? [];
 
 	const createConfig = useCreateRole();
 	const updateConfig = useUpdateRole();
@@ -93,7 +95,7 @@ export function RoleFormDialog({ isOpen, onOpenChange, initialValues }: RoleForm
 					<form.Field name="permission">
 						{(field) => (
 							<div className="space-y-3">
-								{RESOURCES.map((resource) => (
+								{resources.map((resource) => (
 									<Field key={resource}>
 										<FieldLabel className="capitalize">{resource}</FieldLabel>
 										<div className="flex gap-4">

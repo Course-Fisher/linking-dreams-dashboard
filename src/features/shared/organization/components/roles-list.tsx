@@ -1,4 +1,4 @@
-// dashboard/src/features/admin/organization/components/roles-list.tsx
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";

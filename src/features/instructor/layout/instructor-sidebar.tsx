@@ -7,6 +7,7 @@ import {
 	LibraryIcon,
 	ReceiptIcon,
 	UserCircleIcon,
+	UsersIcon,
 } from "lucide-react";
 import {
 	Sidebar,
@@ -27,6 +28,13 @@ const data = {
 			title: "Profile",
 			url: "/instructor/profile",
 			icon: <UserCircleIcon />,
+		},
+	],
+	team: [
+		{
+			title: "Team",
+			url: "/instructor/team",
+			icon: <UsersIcon />,
 		},
 	],
 	financial: [
@@ -80,6 +88,7 @@ const InstructorSidebar = ({
 			<SidebarContent>
 				<NavSecondary items={data.courses} title="Courses Management" />
 				<NavSecondary items={data.profile} title="Profile Management" />
+				<NavSecondary items={data.team} title="Team Management" />
 				{/* <NavSecondary items={data.students} title="Students Management" /> */}
 				{/* <NavSecondary items={data.financial} title="Financial" /> */}
 			</SidebarContent>

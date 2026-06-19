@@ -1,4 +1,3 @@
-// dashboard/src/features/admin/organization/mutations.ts
 import {
 	addMember,
 	createRole,

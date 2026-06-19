@@ -1,4 +1,4 @@
-// dashboard/src/features/admin/organization/views/index.tsx
+
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "#/components/ui/button";

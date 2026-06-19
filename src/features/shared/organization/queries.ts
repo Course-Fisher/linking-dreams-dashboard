@@ -1,7 +1,17 @@
-// dashboard/src/features/admin/organization/queries.ts
 import { queryOptions } from "@tanstack/react-query";
 import { organizationKeys } from "./constants";
-import { fetchMembers, fetchRoles } from "./services";
+import {
+	fetchCurrentOrganization,
+	fetchMembers,
+	fetchRoles,
+} from "./services";
+
+export const getCurrentOrganizationOptions = () =>
+	queryOptions({
+		queryKey: organizationKeys.current(),
+		queryFn: fetchCurrentOrganization,
+		staleTime: 5 * 60 * 1000,
+	});
 
 export const getMembersOptions = () =>
 	queryOptions({
