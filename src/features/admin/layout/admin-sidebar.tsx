@@ -9,6 +9,7 @@ import {
 	LibraryIcon,
 	ReceiptIcon,
 	StarIcon,
+	UsersIcon,
 } from "lucide-react";
 import {
 	Sidebar,
@@ -60,6 +61,11 @@ const data = {
 			title: "Banners",
 			url: "/admin/banners",
 			icon: <LibraryIcon />,
+		},
+		{
+			title: "Team",
+			url: "/admin/team",
+			icon: <UsersIcon />,
 		},
 		{
 			title: "Transactions",
