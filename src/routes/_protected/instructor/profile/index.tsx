@@ -26,10 +26,7 @@ import { instructorDocumentsKeys } from "#/features/instructor/documents/constan
 import { getDocumentsOptions } from "#/features/instructor/documents/queries";
 import { uploadDocument } from "#/features/instructor/documents/services";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
-import {
-	useSubmitForReview,
-	useUpdateProfile,
-} from "#/features/instructor/onboarding/mutations";
+import { useUpdateProfile } from "#/features/instructor/onboarding/mutations";
 
 export const Route = createFileRoute("/_protected/instructor/profile/")({
 	component: InstructorProfilePage,
@@ -41,7 +38,6 @@ export const Route = createFileRoute("/_protected/instructor/profile/")({
 function BasicInfoTab() {
 	const { data: profile, isLoading } = useQuery(getProfileOptions());
 	const updateProfile = useUpdateProfile();
-	const submitForReview = useSubmitForReview();
 
 	const form = useForm({
 		defaultValues: {
@@ -49,7 +45,7 @@ function BasicInfoTab() {
 			profileImage: profile?.profileImage ?? "",
 		},
 		onSubmit: async ({ value }) => {
-			updateProfile.mutate(value);
+			updateProfile.mutate({ payload: value });
 		},
 	});
 
@@ -118,17 +114,6 @@ function BasicInfoTab() {
 						{updateProfile.isPending && <Spinner />}
 						Save Changes
 					</Button>
-					{profile?.verificationStatus === "pending" && (
-						<Button
-							type="button"
-							variant="outline"
-							onClick={() => submitForReview.mutate()}
-							disabled={submitForReview.isPending}
-						>
-							{submitForReview.isPending && <Spinner />}
-							Submit for Review
-						</Button>
-					)}
 				</div>
 			</form>
 

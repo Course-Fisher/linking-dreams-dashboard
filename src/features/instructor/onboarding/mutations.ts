@@ -4,7 +4,7 @@ import { onboardingKeys } from "./constants";
 import type { InstructorOnboardingFormSchema } from "./schema";
 import {
 	createProfile,
-	submitForReview,
+	type IProfileDocumentFile,
 	updateProfile,
 } from "./services";
 import type { IUpdateProfilePayload } from "./types";
@@ -12,7 +12,13 @@ import type { IUpdateProfilePayload } from "./types";
 export function useCreateProfile(options?: { onSuccess?: () => void }) {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (payload: InstructorOnboardingFormSchema) => createProfile(payload),
+		mutationFn: ({
+			payload,
+			files,
+		}: {
+			payload: InstructorOnboardingFormSchema;
+			files?: IProfileDocumentFile[];
+		}) => createProfile(payload, files),
 		onSuccess: ({ message }) => {
 			toast.success(message);
 			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
@@ -24,34 +30,15 @@ export function useCreateProfile(options?: { onSuccess?: () => void }) {
 export function useUpdateProfile(options?: { onSuccess?: () => void }) {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (payload: IUpdateProfilePayload) => updateProfile(payload),
+		mutationFn: ({
+			payload,
+			files,
+		}: {
+			payload: IUpdateProfilePayload;
+			files?: IProfileDocumentFile[];
+		}) => updateProfile(payload, files),
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
-			options?.onSuccess?.();
-		},
-	});
-}
-
-export function useSubmitForReview(options?: { onSuccess?: () => void }) {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: submitForReview,
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
-			options?.onSuccess?.();
-		},
-	});
-}
-
-export function useResubmitProfile(options?: { onSuccess?: () => void }) {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: async (payload: InstructorOnboardingFormSchema) => {
-			await updateProfile(payload);
-			return submitForReview();
-		},
-		onSuccess: () => {
-			toast.success("Profile resubmitted for review");
+			toast.success("Profile saved");
 			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
 			options?.onSuccess?.();
 		},

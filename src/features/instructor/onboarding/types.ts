@@ -24,7 +24,6 @@ export interface ICreateProfilePayload {
 	socialLinks?: string;
 	phoneNumber?: string;
 	profileImage?: string;
-	documents?: { name: string; url: string }[];
 }
 
 export type IUpdateProfilePayload = Partial<ICreateProfilePayload>;
