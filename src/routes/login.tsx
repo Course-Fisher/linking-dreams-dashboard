@@ -1,10 +1,7 @@
 import { useForm } from "@tanstack/react-form";
-import {
-	createFileRoute,
-	Link,
-	redirect,
-	useNavigate,
-} from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import * as z from "zod";
 import { Button } from "#/components/ui/button";
@@ -25,23 +22,11 @@ import {
 import { Input } from "#/components/ui/input";
 import { InputGroup, InputGroupInput } from "#/components/ui/input-group";
 import { Spinner } from "#/components/ui/spinner";
-import { getSession } from "#/lib/auth.functions";
+import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/login")({
 	component: RouteComponent,
-	beforeLoad: async () => {
-		const session = await getSession();
-
-		const role = session?.user.role;
-		if (role === "instructor") {
-			throw redirect({ to: "/instructor", replace: true });
-		} else if (role === "admin") {
-			throw redirect({ to: "/admin", replace: true });
-		} else if (role) {
-			throw redirect({ to: "/onboarding", replace: true });
-		}
-	},
 });
 
 const formSchema = z.object({
@@ -54,6 +39,21 @@ const formSchema = z.object({
 
 function RouteComponent() {
 	const navigate = useNavigate();
+	const { data: session } = authClient.useSession();
+
+	const { data: organization } = useQuery({
+		...getCurrentOrganizationOptions(),
+		enabled: !!session?.user,
+		retry: false,
+	});
+
+	useEffect(() => {
+		if (organization?.kind === "platform") {
+			navigate({ to: "/admin", replace: true });
+		} else if (organization?.kind === "instructor") {
+			navigate({ to: "/instructor", replace: true });
+		}
+	}, [organization, navigate]);
 
 	const form = useForm({
 		defaultValues: {
@@ -64,7 +64,7 @@ function RouteComponent() {
 			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
-			const { data, error } = await authClient.signIn.email({
+			const { error } = await authClient.signIn.email({
 				email: value.email,
 				password: value.password,
 			});
@@ -72,17 +72,6 @@ function RouteComponent() {
 			if (error) {
 				toast.error(error?.message ?? "Error while login");
 				return;
-			}
-
-			const role = data?.user.role;
-			if (role === "instructor") {
-				await navigate({ to: "/instructor" });
-			} else if (role === "admin") {
-				await navigate({ to: "/admin" });
-			} else if (role === "student") {
-				await navigate({ to: "/onboarding" });
-			} else {
-				await navigate({ to: "/login" });
 			}
 		},
 	});

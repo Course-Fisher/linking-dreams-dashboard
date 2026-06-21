@@ -3,6 +3,7 @@
 import { Link } from "@tanstack/react-router";
 import {
 	BookIcon,
+	ClipboardCheckIcon,
 	GroupIcon,
 	LibraryIcon,
 	ReceiptIcon,
@@ -23,6 +24,13 @@ import { NavUser } from "#/layout/nav-user.tsx";
 import type { IUser } from "#/routes/__root";
 
 const data = {
+	onboarding: [
+		{
+			title: "Onboarding",
+			url: "/instructor/onboarding",
+			icon: <ClipboardCheckIcon />,
+		},
+	],
 	profile: [
 		{
 			title: "Profile",
@@ -62,8 +70,12 @@ const data = {
 
 const InstructorSidebar = ({
 	user,
+	isOnboarded,
 	...props
-}: React.ComponentProps<typeof Sidebar> & { user: IUser }) => {
+}: React.ComponentProps<typeof Sidebar> & {
+	user: IUser;
+	isOnboarded: boolean;
+}) => {
 	return (
 		<Sidebar variant="inset" {...props}>
 			<SidebarHeader>
@@ -86,9 +98,24 @@ const InstructorSidebar = ({
 				</SidebarMenu>
 			</SidebarHeader>
 			<SidebarContent>
-				<NavSecondary items={data.courses} title="Courses Management" />
-				<NavSecondary items={data.profile} title="Profile Management" />
-				<NavSecondary items={data.team} title="Team Management" />
+				{!isOnboarded && (
+					<NavSecondary items={data.onboarding} title="Get Started" />
+				)}
+				<NavSecondary
+					items={data.courses}
+					title="Courses Management"
+					disabled={!isOnboarded}
+				/>
+				<NavSecondary
+					items={data.profile}
+					title="Profile Management"
+					disabled={!isOnboarded}
+				/>
+				<NavSecondary
+					items={data.team}
+					title="Team Management"
+					disabled={!isOnboarded}
+				/>
 			</SidebarContent>
 			<SidebarFooter>
 				<NavUser user={user} />

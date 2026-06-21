@@ -45,10 +45,11 @@ function SignupPage() {
 			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
-			const { data, error } = await authClient.signUp.email({
+			const { error } = await authClient.signUp.email({
 				name: value.name,
 				email: value.email,
 				password: value.password,
+				accountType: "instructor",
 			});
 
 			if (error) {
@@ -56,16 +57,7 @@ function SignupPage() {
 				return;
 			}
 
-			const role = data?.user.role;
-			if (role === "instructor") {
-				await navigate({ to: "/instructor" });
-			} else if (role === "admin") {
-				await navigate({ to: "/admin" });
-			} else if (role === "student") {
-				await navigate({ to: "/onboarding" });
-			} else {
-				await navigate({ to: "/login" });
-			}
+			await navigate({ to: "/instructor" });
 		},
 	});
 

@@ -1,39 +1,106 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import {
+	createFileRoute,
+	Outlet,
+	useLocation,
+	useNavigate,
+} from "@tanstack/react-router";
+import { useEffect } from "react";
 import { Separator } from "#/components/ui/separator";
 import {
 	SidebarInset,
 	SidebarProvider,
 	SidebarTrigger,
 } from "#/components/ui/sidebar";
+import { Spinner } from "#/components/ui/spinner";
 import InstructorSidebar from "#/features/instructor/layout/instructor-sidebar";
+import { getProfileOptions } from "#/features/instructor/onboarding/queries";
+import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
 import { NotificationBell } from "#/layout/notification-bell";
-import { getSession } from "#/lib/auth.functions";
+import { authClient } from "#/lib/auth-client";
+import type { IUser } from "../__root";
 
 export const Route = createFileRoute("/_protected/instructor")({
-	beforeLoad: async () => {
-		const session = await getSession();
-
-		if (session?.user.role !== "instructor") {
-			throw redirect({
-				to: "/login",
-			});
-		}
-	},
 	component: RouteComponent,
 	staticData: {
 		breadcrumb: "Dashboard",
 	},
 });
 
+const ONBOARDING_PATH = "/instructor/onboarding";
+
 function RouteComponent() {
-	const { user } = Route.useRouteContext();
+	const { data: session, isPending } = authClient.useSession();
+	const navigate = useNavigate();
+	const location = useLocation();
 	useNotificationsStream();
+
+	const { data: organization, isLoading: isOrgLoading } = useQuery({
+		...getCurrentOrganizationOptions(),
+		enabled: !!session?.user,
+		retry: false,
+	});
+	const { data: profile, isLoading: isProfileLoading } = useQuery({
+		...getProfileOptions(),
+		enabled: !!session?.user,
+	});
+
+	const isOnboarded = organization?.kind === "instructor";
+	const hasInstructorIntent =
+		!!profile || session?.user.accountType === "instructor";
+	const isOnboardingRoute = location.pathname.startsWith(ONBOARDING_PATH);
+
+	useEffect(() => {
+		if (isPending || isOrgLoading || isProfileLoading) return;
+
+		if (!session?.user) {
+			navigate({ to: "/login", replace: true });
+			return;
+		}
+
+		if (!isOnboarded && !hasInstructorIntent) {
+			navigate({ to: "/login", replace: true });
+			return;
+		}
+
+		if (!isOnboarded && !isOnboardingRoute) {
+			navigate({ to: ONBOARDING_PATH, replace: true });
+		}
+	}, [
+		isPending,
+		isOrgLoading,
+		isProfileLoading,
+		session,
+		isOnboarded,
+		hasInstructorIntent,
+		isOnboardingRoute,
+		navigate,
+	]);
+
+	if (isPending || isOrgLoading || isProfileLoading || !session?.user) {
+		return (
+			<div className="flex min-h-svh items-center justify-center">
+				<Spinner />
+			</div>
+		);
+	}
+
+	if (!isOnboarded && !isOnboardingRoute) {
+		return (
+			<div className="flex min-h-svh items-center justify-center">
+				<Spinner />
+			</div>
+		);
+	}
 
 	return (
 		<SidebarProvider>
-			<InstructorSidebar user={user} />
+			<InstructorSidebar
+				user={session.user as IUser}
+				isOnboarded={isOnboarded}
+			/>
 			<SidebarInset>
 				<header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
 					<div className="flex items-center gap-2">

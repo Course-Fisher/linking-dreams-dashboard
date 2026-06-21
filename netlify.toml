@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build"
+  # Nitro outputs static assets into the 'public' folder inside .output
+  publish = ".output/public"
+
+[functions]
+  # Nitro creates a server handler that needs to be deployed as a function
+  directory = ".output/server"

@@ -1,38 +1,22 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { Separator } from "#/components/ui/separator";
 import {
 	SidebarInset,
 	SidebarProvider,
 	SidebarTrigger,
 } from "#/components/ui/sidebar";
+import { Spinner } from "#/components/ui/spinner";
 import AdminSidebar from "#/features/admin/layout/admin-sidebar";
+import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
 import { NotificationBell } from "#/layout/notification-bell";
-import { getSession } from "../../lib/auth.functions";
 import { authClient } from "../../lib/auth-client";
+import type { IUser } from "../__root";
 
 export const Route = createFileRoute("/_protected/admin")({
-	beforeLoad: async () => {
-		const session = await getSession();
-
-		if (session?.user.role !== "admin") {
-			throw redirect({
-				to: "/login",
-				replace: true,
-			});
-		}
-
-		if (!session.session.activeOrganizationId) {
-			const organizations = await authClient.organization.list();
-			const platformOrg = organizations.data?.[0];
-			if (platformOrg) {
-				await authClient.organization.setActive({
-					organizationId: platformOrg.id,
-				});
-			}
-		}
-	},
 	component: RouteComponent,
 	staticData: {
 		breadcrumb: "Dashboard",
@@ -40,12 +24,59 @@ export const Route = createFileRoute("/_protected/admin")({
 });
 
 function RouteComponent() {
-	const { user } = Route.useRouteContext();
+	const { data: session, isPending } = authClient.useSession();
+	const navigate = useNavigate();
 	useNotificationsStream();
+
+	const { data: organization, isLoading: isOrgLoading } = useQuery({
+		...getCurrentOrganizationOptions(),
+		enabled: !!session?.user,
+		retry: false,
+	});
+
+	useEffect(() => {
+		if (isPending) return;
+
+		if (!session?.user) {
+			navigate({ to: "/login", replace: true });
+			return;
+		}
+
+		if (!session.session.activeOrganizationId) {
+			authClient.organization.list().then((res) => {
+				const platformOrg = res.data?.[0];
+				if (platformOrg) {
+					authClient.organization.setActive({
+						organizationId: platformOrg.id,
+					});
+				} else {
+					navigate({ to: "/login", replace: true });
+				}
+			});
+			return;
+		}
+
+		if (!isOrgLoading && organization?.kind !== "platform") {
+			navigate({ to: "/login", replace: true });
+		}
+	}, [isPending, session, organization, isOrgLoading, navigate]);
+
+	if (
+		isPending ||
+		isOrgLoading ||
+		!session?.user ||
+		organization?.kind !== "platform"
+	) {
+		return (
+			<div className="flex min-h-svh items-center justify-center">
+				<Spinner />
+			</div>
+		);
+	}
 
 	return (
 		<SidebarProvider>
-			<AdminSidebar user={user} />
+			<AdminSidebar user={session.user as IUser} />
 			<SidebarInset>
 				<header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
 					<div className="flex items-center gap-2">
