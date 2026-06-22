@@ -43,7 +43,7 @@ function RouteComponent() {
 		const role = session?.user.role;
 		if (role === "admin") {
 			navigate({ to: "/admin", replace: true });
-		} else if (role) {
+		} else if (role === "instructor") {
 			navigate({ to: "/instructor", replace: true });
 		}
 	}, [session, navigate]);
@@ -70,8 +70,10 @@ function RouteComponent() {
 			const role = data?.user.role;
 			if (role === "admin") {
 				await navigate({ to: "/admin" });
-			} else {
+			} else if (role === "instructor") {
 				await navigate({ to: "/instructor" });
+			} else {
+				toast.error("This account doesn't have dashboard access.");
 			}
 		},
 	});

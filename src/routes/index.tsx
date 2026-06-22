@@ -40,9 +40,11 @@ function RouteComponent() {
 	const { data: session } = authClient.useSession();
 
 	useEffect(() => {
-		if (session?.user.role) {
-			const target = session.user.role === "admin" ? "/admin" : "/instructor";
-			navigate({ to: target, replace: true });
+		const role = session?.user.role;
+		if (role === "admin") {
+			navigate({ to: "/admin", replace: true });
+		} else if (role === "instructor") {
+			navigate({ to: "/instructor", replace: true });
 		}
 	}, [session, navigate]);
 
