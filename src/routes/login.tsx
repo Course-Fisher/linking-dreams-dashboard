@@ -41,12 +41,10 @@ function RouteComponent() {
 
 	useEffect(() => {
 		const role = session?.user.role;
-		if (role === "instructor") {
-			navigate({ to: "/instructor", replace: true });
-		} else if (role === "admin") {
+		if (role === "admin") {
 			navigate({ to: "/admin", replace: true });
 		} else if (role) {
-			navigate({ to: "/onboarding", replace: true });
+			navigate({ to: "/instructor", replace: true });
 		}
 	}, [session, navigate]);
 
@@ -70,14 +68,10 @@ function RouteComponent() {
 			}
 
 			const role = data?.user.role;
-			if (role === "instructor") {
-				await navigate({ to: "/instructor" });
-			} else if (role === "admin") {
+			if (role === "admin") {
 				await navigate({ to: "/admin" });
-			} else if (role === "student") {
-				await navigate({ to: "/onboarding" });
 			} else {
-				await navigate({ to: "/login" });
+				await navigate({ to: "/instructor" });
 			}
 		},
 	});

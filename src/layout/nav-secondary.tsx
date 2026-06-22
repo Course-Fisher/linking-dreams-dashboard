@@ -12,6 +12,7 @@ import {
 export function NavSecondary({
 	items,
 	title,
+	disabled,
 }: {
 	title: string;
 	items: {
@@ -19,6 +20,7 @@ export function NavSecondary({
 		url: string;
 		icon: React.ReactNode;
 	}[];
+	disabled?: boolean;
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
 	const location = useLocation();
 	return (
@@ -26,16 +28,28 @@ export function NavSecondary({
 			<SidebarGroupLabel>{title}</SidebarGroupLabel>
 			<SidebarGroupContent>
 				<SidebarMenu>
-					{items.map((item) => (
-						<SidebarMenuItem key={item.title}>
-							<SidebarMenuButton asChild isActive={location.href === item.url}>
-								<Link to={item.url}>
+					{items.map((item) =>
+						disabled ? (
+							<SidebarMenuItem key={item.title}>
+								<SidebarMenuButton disabled>
 									{item.icon}
 									<span>{item.title}</span>
-								</Link>
-							</SidebarMenuButton>
-						</SidebarMenuItem>
-					))}
+								</SidebarMenuButton>
+							</SidebarMenuItem>
+						) : (
+							<SidebarMenuItem key={item.title}>
+								<SidebarMenuButton
+									asChild
+									isActive={location.href === item.url}
+								>
+									<Link to={item.url}>
+										{item.icon}
+										<span>{item.title}</span>
+									</Link>
+								</SidebarMenuButton>
+							</SidebarMenuItem>
+						),
+					)}
 				</SidebarMenu>
 			</SidebarGroupContent>
 		</SidebarGroup>
