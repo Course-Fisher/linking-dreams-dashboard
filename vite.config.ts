@@ -10,11 +10,11 @@ import { defineConfig } from "vite";
 const config = defineConfig({
 	resolve: { tsconfigPaths: true },
 	plugins: [
+		tanstackStart(),
+		netlify(),
 		devtools(),
 		nitro({ rollupConfig: { external: [/^@sentry\//] } }),
 		tailwindcss(),
-		tanstackStart(),
-		netlify(),
 		viteReact(),
 		babel({ presets: [reactCompilerPreset()] }),
 	],

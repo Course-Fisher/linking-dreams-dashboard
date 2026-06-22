@@ -1,10 +1,6 @@
 import { useForm } from "@tanstack/react-form";
-import {
-	createFileRoute,
-	Link,
-	redirect,
-	useNavigate,
-} from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import * as z from "zod";
 import { Button } from "#/components/ui/button";
@@ -25,21 +21,10 @@ import {
 import { Input } from "#/components/ui/input";
 import { InputGroup, InputGroupInput } from "#/components/ui/input-group";
 import { Spinner } from "#/components/ui/spinner";
-import { getSession } from "#/lib/auth.functions";
 import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/")({
 	component: RouteComponent,
-	beforeLoad: async () => {
-		const session = await getSession();
-		if (session?.user.role) {
-			const target = session?.user.role === "admin" ? "/admin" : "/instructor";
-			throw redirect({
-				to: target,
-				replace: true,
-			});
-		}
-	},
 });
 
 const formSchema = z.object({
@@ -52,6 +37,14 @@ const formSchema = z.object({
 
 function RouteComponent() {
 	const navigate = useNavigate();
+	const { data: session } = authClient.useSession();
+
+	useEffect(() => {
+		if (session?.user.role) {
+			const target = session.user.role === "admin" ? "/admin" : "/instructor";
+			navigate({ to: target, replace: true });
+		}
+	}, [session, navigate]);
 
 	const form = useForm({
 		defaultValues: {
