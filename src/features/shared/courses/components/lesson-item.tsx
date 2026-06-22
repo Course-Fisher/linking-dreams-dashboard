@@ -2,12 +2,24 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { EditIcon, GripVerticalIcon, TrashIcon } from "lucide-react";
+import {
+	EditIcon,
+	FileTextIcon,
+	GripVerticalIcon,
+	PlayCircleIcon,
+	TrashIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { EditDialog } from "#/components/shared/dialog/edit-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import {
+	Sheet,
+	SheetContent,
+	SheetDescription,
+	SheetHeader,
+	SheetTitle,
+} from "#/components/ui/sheet";
 import { LessonForm } from "#/features/shared/courses/components/lesson-form";
 import {
 	useDeleteLesson,
@@ -21,7 +33,7 @@ import {
 	ItemDescription,
 	ItemMedia,
 	ItemTitle,
-} from "@/components/ui/item";
+} from "#/components/ui/item";
 
 interface LessonItemProps {
 	item: ILesson;
@@ -31,6 +43,11 @@ interface LessonItemProps {
 const TYPE_LABELS: Record<string, string> = {
 	video: "Video",
 	article: "Article",
+};
+
+const TYPE_ICONS: Record<string, typeof PlayCircleIcon> = {
+	video: PlayCircleIcon,
+	article: FileTextIcon,
 };
 
 export function LessonItem({ item, sectionId }: LessonItemProps) {
@@ -72,7 +89,13 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 					</ItemContent>
 					<ItemActions>
 						{item.isFreePreview && <Badge variant="outline">Free</Badge>}
-						<Badge variant="secondary">{TYPE_LABELS[item.type]}</Badge>
+						<Badge variant="secondary">
+							{(() => {
+								const TypeIcon = TYPE_ICONS[item.type];
+								return <TypeIcon className="size-3" />;
+							})()}
+							{TYPE_LABELS[item.type]}
+						</Badge>
 						<Button
 							variant="ghost"
 							size="icon-sm"
@@ -91,25 +114,26 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 				</Item>
 			</div>
 
-			{isEditOpen && (
-				<EditDialog
-					title="Edit Lesson"
-					description="Update the lesson content"
-					isOpen={isEditOpen}
-					onOpenChange={setIsEditOpen}
-				>
-					<LessonForm
-						initialValues={item}
-						onSubmit={(values) =>
-							updateMutation.mutate(
-								{ id: item.id, data: values },
-								{ onSuccess: () => setIsEditOpen(false) },
-							)
-						}
-						isPending={updateMutation.isPending}
-					/>
-				</EditDialog>
-			)}
+			<Sheet open={isEditOpen} onOpenChange={setIsEditOpen}>
+				<SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+					<SheetHeader>
+						<SheetTitle>Edit Lesson</SheetTitle>
+						<SheetDescription>Update the lesson content</SheetDescription>
+					</SheetHeader>
+					<div className="px-4 pb-4">
+						<LessonForm
+							initialValues={item}
+							onSubmit={(values) =>
+								updateMutation.mutate(
+									{ id: item.id, data: values },
+									{ onSuccess: () => setIsEditOpen(false) },
+								)
+							}
+							isPending={updateMutation.isPending}
+						/>
+					</div>
+				</SheetContent>
+			</Sheet>
 
 			{isDeleteOpen && (
 				<DeleteDialog
