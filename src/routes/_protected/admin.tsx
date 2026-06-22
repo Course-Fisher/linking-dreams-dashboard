@@ -1,13 +1,15 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Separator } from "#/components/ui/separator";
 import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
+	SidebarInset,
+	SidebarProvider,
+	SidebarTrigger,
 } from "#/components/ui/sidebar";
 import { Spinner } from "#/components/ui/spinner";
 import AdminSidebar from "#/features/admin/layout/admin-sidebar";
+import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
 import { NotificationBell } from "#/layout/notification-bell";
@@ -15,66 +17,82 @@ import { authClient } from "../../lib/auth-client";
 import type { IUser } from "../__root";
 
 export const Route = createFileRoute("/_protected/admin")({
-  component: RouteComponent,
-  staticData: {
-    breadcrumb: "Dashboard",
-  },
+	component: RouteComponent,
+	staticData: {
+		breadcrumb: "Dashboard",
+	},
 });
 
 function RouteComponent() {
-  const { data: session, isPending } = authClient.useSession();
-  const navigate = useNavigate();
-  useNotificationsStream();
+	const { data: session, isPending } = authClient.useSession();
+	const navigate = useNavigate();
+	useNotificationsStream();
 
-  useEffect(() => {
-    if (isPending) return;
+	const { data: organization, isLoading: isOrgLoading } = useQuery({
+		...getCurrentOrganizationOptions(),
+		enabled: !!session?.user,
+		retry: false,
+	});
 
-    if (session?.user.role !== "admin") {
-      navigate({ to: "/login", replace: true });
-      return;
-    }
+	useEffect(() => {
+		if (isPending) return;
 
-    if (!session.session.activeOrganizationId) {
-      authClient.organization.list().then((res) => {
-        const platformOrg = res.data?.[0];
-        if (platformOrg) {
-          authClient.organization.setActive({
-            organizationId: platformOrg.id,
-          });
-        }
-      });
-    }
-  }, [isPending, session, navigate]);
+		if (!session?.user) {
+			navigate({ to: "/login", replace: true });
+			return;
+		}
 
-  if (isPending || session?.user.role !== "admin") {
-    return (
-      <div className="flex min-h-svh items-center justify-center">
-        <Spinner />
-      </div>
-    );
-  }
+		if (!session.session.activeOrganizationId) {
+			authClient.organization.list().then((res) => {
+				const platformOrg = res.data?.[0];
+				if (platformOrg) {
+					authClient.organization.setActive({
+						organizationId: platformOrg.id,
+					});
+				}
+			});
+			return;
+		}
 
-  return (
-    <SidebarProvider>
-      <AdminSidebar user={session.user as IUser} />
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-2">
-            <SidebarTrigger className="-ml-1" />
-            <Separator
-              orientation="vertical"
-              className="mr-2 data-[orientation=vertical]:h-4"
-            />
-            <HeaderBreadCrumb />
-          </div>
-          <div className="flex items-center gap-2">
-            <NotificationBell userRole="admin" />
-          </div>
-        </header>
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          <Outlet />
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
-  );
+		if (!isOrgLoading && organization?.kind !== "platform") {
+			navigate({ to: "/login", replace: true });
+		}
+	}, [isPending, session, organization, isOrgLoading, navigate]);
+
+	if (
+		isPending ||
+		isOrgLoading ||
+		!session?.user ||
+		organization?.kind !== "platform"
+	) {
+		return (
+			<div className="flex min-h-svh items-center justify-center">
+				<Spinner />
+			</div>
+		);
+	}
+
+	return (
+		<SidebarProvider>
+			<AdminSidebar user={session.user as IUser} />
+			<SidebarInset>
+				<header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+					<div className="flex items-center gap-2">
+						<SidebarTrigger className="-ml-1" />
+						<Separator
+							orientation="vertical"
+							className="mr-2 data-[orientation=vertical]:h-4"
+						/>
+						<HeaderBreadCrumb />
+					</div>
+					<div className="flex items-center gap-2">
+						<NotificationBell userRole="admin" />
+					</div>
+				</header>
+				<div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+					<Outlet />
+				</div>
+			</SidebarInset>
+		</SidebarProvider>
+	);
 }

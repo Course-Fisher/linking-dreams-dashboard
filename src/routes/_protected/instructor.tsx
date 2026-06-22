@@ -15,6 +15,7 @@ import {
 import { Spinner } from "#/components/ui/spinner";
 import InstructorSidebar from "#/features/instructor/layout/instructor-sidebar";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
+import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
 import { NotificationBell } from "#/layout/notification-bell";
@@ -36,32 +37,49 @@ function RouteComponent() {
 	const location = useLocation();
 	useNotificationsStream();
 
+	const { data: organization, isLoading: isOrgLoading } = useQuery({
+		...getCurrentOrganizationOptions(),
+		enabled: !!session?.user,
+		retry: false,
+	});
 	const { data: profile, isLoading: isProfileLoading } = useQuery({
 		...getProfileOptions(),
 		enabled: !!session?.user,
 	});
-	const isOnboarded = profile?.verificationStatus === "approved";
+
+	const isOnboarded = organization?.kind === "instructor";
+	const hasInstructorIntent =
+		!!profile || session?.user.accountType === "instructor";
 	const isOnboardingRoute = location.pathname.startsWith(ONBOARDING_PATH);
 
 	useEffect(() => {
-		if (!isPending && session?.user.role !== "instructor") {
+		if (isPending || isOrgLoading || isProfileLoading) return;
+
+		if (!session?.user) {
 			navigate({ to: "/login", replace: true });
 			return;
 		}
 
-		if (!isPending && !isProfileLoading && !isOnboarded && !isOnboardingRoute) {
+		if (!isOnboarded && !hasInstructorIntent) {
+			navigate({ to: "/login", replace: true });
+			return;
+		}
+
+		if (!isOnboarded && !isOnboardingRoute) {
 			navigate({ to: ONBOARDING_PATH, replace: true });
 		}
 	}, [
 		isPending,
+		isOrgLoading,
 		isProfileLoading,
-		isOnboarded,
-		isOnboardingRoute,
 		session,
+		isOnboarded,
+		hasInstructorIntent,
+		isOnboardingRoute,
 		navigate,
 	]);
 
-	if (isPending || isProfileLoading || session?.user.role !== "instructor") {
+	if (isPending || isOrgLoading || isProfileLoading || !session?.user) {
 		return (
 			<div className="flex min-h-svh items-center justify-center">
 				<Spinner />

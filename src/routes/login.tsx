@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -21,6 +22,7 @@ import {
 import { Input } from "#/components/ui/input";
 import { InputGroup, InputGroupInput } from "#/components/ui/input-group";
 import { Spinner } from "#/components/ui/spinner";
+import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/login")({
@@ -39,14 +41,19 @@ function RouteComponent() {
 	const navigate = useNavigate();
 	const { data: session } = authClient.useSession();
 
+	const { data: organization } = useQuery({
+		...getCurrentOrganizationOptions(),
+		enabled: !!session?.user,
+		retry: false,
+	});
+
 	useEffect(() => {
-		const role = session?.user.role;
-		if (role === "admin") {
+		if (organization?.kind === "platform") {
 			navigate({ to: "/admin", replace: true });
-		} else if (role === "instructor") {
+		} else if (organization?.kind === "instructor") {
 			navigate({ to: "/instructor", replace: true });
 		}
-	}, [session, navigate]);
+	}, [organization, navigate]);
 
 	const form = useForm({
 		defaultValues: {
@@ -57,7 +64,7 @@ function RouteComponent() {
 			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
-			const { data, error } = await authClient.signIn.email({
+			const { error } = await authClient.signIn.email({
 				email: value.email,
 				password: value.password,
 			});
@@ -65,15 +72,6 @@ function RouteComponent() {
 			if (error) {
 				toast.error(error?.message ?? "Error while login");
 				return;
-			}
-
-			const role = data?.user.role;
-			if (role === "admin") {
-				await navigate({ to: "/admin" });
-			} else if (role === "instructor") {
-				await navigate({ to: "/instructor" });
-			} else {
-				toast.error("This account doesn't have dashboard access.");
 			}
 		},
 	});
