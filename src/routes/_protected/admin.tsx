@@ -49,6 +49,8 @@ function RouteComponent() {
 					authClient.organization.setActive({
 						organizationId: platformOrg.id,
 					});
+				} else {
+					navigate({ to: "/login", replace: true });
 				}
 			});
 			return;
