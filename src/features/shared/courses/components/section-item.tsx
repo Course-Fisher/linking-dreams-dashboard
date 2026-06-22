@@ -2,27 +2,28 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { EditIcon, GripVerticalIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
-import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { EditDialog } from "#/components/shared/dialog/edit-dialog";
+import {
+	AccordionContent,
+	AccordionItem,
+	AccordionTrigger,
+} from "#/components/ui/accordion";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { EditDialog } from "#/components/shared/dialog/edit-dialog";
+import { LoadingState } from "#/components/shared/loading-state";
+import { AddLectureInline } from "#/features/shared/courses/components/add-lecture-inline";
+import { LessonList } from "#/features/shared/courses/components/lesson-list";
 import { SectionForm } from "#/features/shared/courses/components/section-form";
+import { getLessonsOptions } from "#/features/shared/lessons/queries";
 import {
 	useDeleteSection,
 	useUpdateSection,
 } from "#/features/shared/sections/mutations";
 import type { ISection } from "#/features/shared/sections/types";
-import {
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemMedia,
-	ItemTitle,
-} from "@/components/ui/item";
 
 export function SectionItem({
 	item,
@@ -40,6 +41,11 @@ export function SectionItem({
 	const deleteMutation = useDeleteSection(item.courseId, () =>
 		setIsDeleteOpen(false),
 	);
+
+	const { data: lessonsData, isLoading: lessonsLoading } = useQuery(
+		getLessonsOptions(item.id),
+	);
+	const lessons = lessonsData?.data ?? [];
 
 	const {
 		attributes,
@@ -59,48 +65,57 @@ export function SectionItem({
 	return (
 		<>
 			<div ref={setNodeRef} style={style}>
-				<Item variant={item.isPublished ? "primary" : "muted"}>
-					<ItemMedia variant="icon" {...attributes} {...listeners}>
-						<GripVerticalIcon className="cursor-grab active:cursor-grabbing" />
-					</ItemMedia>
-					<ItemContent>
-						<ItemTitle>
-							<Link
-								to={
-									isAdmin
-										? "/admin/courses/$courseId/lessons/$sectionId"
-										: "/instructor/courses/$courseId/lessons/$sectionId"
-								}
-								params={{ courseId: item.courseId, sectionId: item.id }}
+				<AccordionItem
+					value={item.id}
+					className="rounded-md border px-3 last:border-b"
+				>
+					<div className="flex items-center gap-2">
+						<button
+							type="button"
+							{...attributes}
+							{...listeners}
+							className="cursor-grab text-muted-foreground active:cursor-grabbing"
+						>
+							<GripVerticalIcon className="size-4" />
+						</button>
+						<AccordionTrigger className="flex-1 py-3 hover:no-underline">
+							<div className="flex items-center gap-2 text-left">
+								<span className="font-medium">{item.title}</span>
+								{item.lessonsCount !== undefined && (
+									<Badge variant="outline">
+										{item.lessonsCount}{" "}
+										{item.lessonsCount === 1 ? "lesson" : "lessons"}
+									</Badge>
+								)}
+								{!item.isPublished && <Badge variant="secondary">Draft</Badge>}
+							</div>
+						</AccordionTrigger>
+						<div className="flex items-center gap-1">
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								onClick={() => setIsEditOpen(true)}
 							>
-								{item.title}
-							</Link>
-							{item.lessonsCount !== undefined && (
-								<Badge variant="outline" className="ml-2">
-									{item.lessonsCount}{" "}
-									{item.lessonsCount === 1 ? "lesson" : "lessons"}
-								</Badge>
-							)}
-						</ItemTitle>
-						<ItemDescription>{item.description}</ItemDescription>
-					</ItemContent>
-					<ItemActions>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							onClick={() => setIsEditOpen(true)}
-						>
-							<EditIcon />
-						</Button>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							onClick={() => setIsDeleteOpen(true)}
-						>
-							<TrashIcon />
-						</Button>
-					</ItemActions>
-				</Item>
+								<EditIcon />
+							</Button>
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								onClick={() => setIsDeleteOpen(true)}
+							>
+								<TrashIcon />
+							</Button>
+						</div>
+					</div>
+					<AccordionContent className="space-y-3 pb-4">
+						{lessonsLoading ? (
+							<LoadingState />
+						) : (
+							<LessonList lessons={lessons} sectionId={item.id} />
+						)}
+						{!isAdmin && <AddLectureInline sectionId={item.id} />}
+					</AccordionContent>
+				</AccordionItem>
 			</div>
 
 			{isEditOpen && (
