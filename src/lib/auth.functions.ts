@@ -11,6 +11,7 @@ export const getSession = createServerFn({ method: "GET" }).handler(
 				fetchOptions: { headers },
 			});
 
+			console.log(session)
 			return session;
 		} catch (error) {
 			console.error("getSession: failed to reach auth backend", error);

@@ -6,77 +6,82 @@ import {
 	FileTextIcon,
 	Trash2Icon,
 	UploadIcon,
+	XIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ImageUpload } from "#/components/shared/image-upload";
-import { Stepper } from "#/components/shared/stepper";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "#/components/ui/empty";
 import {
 	Field,
+	FieldDescription,
 	FieldError,
 	FieldGroup,
 	FieldLabel,
+	FieldLegend,
+	FieldSeparator,
+	FieldSet,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemGroup,
+	ItemMedia,
+	ItemTitle,
+} from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
+import { Textarea } from "#/components/ui/textarea";
 import { instructorDocumentsKeys } from "#/features/instructor/documents/constants";
 import { getDocumentsOptions } from "#/features/instructor/documents/queries";
+import { deleteDocument } from "#/features/instructor/documents/services";
 import {
-	deleteDocument,
-	uploadDocument,
-} from "#/features/instructor/documents/services";
+	useCreateProfile,
+	useUpdateProfile,
+} from "#/features/instructor/onboarding/mutations";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
-import { useCreateProfile, useResubmitProfile } from "#/features/instructor/onboarding/mutations";
 import { instructorOnboardingFormSchema } from "../schema";
 
-const STEPS = [
-	{ title: "Basic Info", description: "Your personal details" },
-	{ title: "Documents", description: "Upload qualifications" },
-];
-
-function AwaitingReviewCard() {
+function AwaitingReviewState() {
 	return (
-		<Card className="w-full sm:max-w-lg">
-			<CardHeader className="text-center">
-				<div className="flex justify-center mb-4">
-					<div className="flex items-center justify-center size-16 rounded-full bg-green-100">
-						<CheckCircle2Icon className="size-8 text-green-600" />
-					</div>
-				</div>
-				<CardTitle>Profile Submitted</CardTitle>
-				<CardDescription>
+		<Empty className="min-h-[60vh]">
+			<EmptyHeader>
+				<EmptyMedia variant="icon" className="bg-green-100 text-green-600">
+					<CheckCircle2Icon />
+				</EmptyMedia>
+				<EmptyTitle>Profile Submitted</EmptyTitle>
+				<EmptyDescription>
 					Your instructor profile is under review. We&apos;ll notify you once
 					it&apos;s approved.
-				</CardDescription>
-				<div className="flex justify-center pt-2">
-					<Badge
-						variant="secondary"
-						className="bg-yellow-100 text-yellow-800 border-yellow-300"
-					>
-						Pending Review
-					</Badge>
-				</div>
-			</CardHeader>
-		</Card>
+				</EmptyDescription>
+			</EmptyHeader>
+			<Badge
+				variant="secondary"
+				className="bg-yellow-100 text-yellow-800 border-yellow-300"
+			>
+				Pending Review
+			</Badge>
+		</Empty>
 	);
 }
 
 const InstructorOnboardingView = () => {
 	const navigate = useNavigate();
 	const { data: profile, isLoading } = useQuery(getProfileOptions());
-	const [step, setStep] = useState(0);
 	const queryClient = useQueryClient();
 	const { data: documents } = useQuery(getDocumentsOptions());
+	const [pendingFiles, setPendingFiles] = useState<
+		{ id: string; file: File; label: string }[]
+	>([]);
 
 	const isRejected = profile?.verificationStatus === "rejected";
 
@@ -87,28 +92,25 @@ const InstructorOnboardingView = () => {
 		}
 	}, [profile, navigate]);
 
-	// ── Upload mutation ─────────────────────────────────────────────
-	const uploadMutation = useMutation({
-		mutationFn: uploadDocument,
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: instructorDocumentsKeys.all });
-			toast.success("Document uploaded");
-		},
-	});
-
 	const deleteMutation = useMutation({
-		mutationFn: async (id: number) => {
-			return deleteDocument(id);
-		},
+		mutationFn: (id: number) => deleteDocument(id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: instructorDocumentsKeys.all });
-			toast.success("Document deleted");
+			toast.success("Document removed");
 		},
 	});
 
-	// ── Form ────────────────────────────────────────────────────────
+	const createMutation = useCreateProfile();
+	const updateMutation = useUpdateProfile();
+	const isPending = createMutation.isPending || updateMutation.isPending;
+
 	const form = useForm({
 		defaultValues: {
+			bio: isRejected ? (profile?.bio ?? "") : "",
+			qualifications: isRejected ? (profile?.qualifications ?? "") : "",
+			expertiseAreas: isRejected ? (profile?.expertiseAreas ?? "") : "",
+			yearsOfExperience: isRejected ? (profile?.yearsOfExperience ?? 0) : 0,
+			socialLinks: isRejected ? (profile?.socialLinks ?? "") : "",
 			phoneNumber: isRejected ? (profile?.phoneNumber ?? "") : "",
 			profileImage: isRejected ? (profile?.profileImage ?? "") : "",
 		},
@@ -116,47 +118,56 @@ const InstructorOnboardingView = () => {
 			onSubmit: instructorOnboardingFormSchema,
 		},
 		onSubmit: async ({ value }) => {
-			if (isRejected) {
-				resubmitMutation.mutate(value);
+			const files = pendingFiles.map((pending) => ({
+				file: pending.file,
+				label: pending.label,
+			}));
+			if (profile) {
+				updateMutation.mutate(
+					{ payload: value, files },
+					{ onSuccess: () => setPendingFiles([]) },
+				);
 			} else {
-				onboardingMutation.mutate(value);
+				createMutation.mutate(
+					{ payload: value, files },
+					{ onSuccess: () => setPendingFiles([]) },
+				);
 			}
 		},
 	});
 
-	const onboardingMutation = useCreateProfile({
-		onSuccess: () => {
-			queryClient.invalidateQueries({
-				queryKey: ["instructor", "onboarding", "profile"],
-			});
-		},
-	});
+	const addFiles = (files: FileList | null) => {
+		if (!files || files.length === 0) return;
+		setPendingFiles((prev) => [
+			...prev,
+			...Array.from(files).map((file) => ({
+				id: crypto.randomUUID(),
+				file,
+				label: file.name.replace(/\.[^/.]+$/, ""),
+			})),
+		]);
+	};
 
-	const resubmitMutation = useResubmitProfile({
-		onSuccess: () => {
-			queryClient.invalidateQueries({
-				queryKey: ["instructor", "onboarding", "profile"],
-			});
-		},
-	});
-
-	const isPending = onboardingMutation.isPending || resubmitMutation.isPending;
+	const relabelPendingFile = (id: string, label: string) => {
+		setPendingFiles((prev) =>
+			prev.map((pending) =>
+				pending.id === id ? { ...pending, label } : pending,
+			),
+		);
+	};
 
 	const handleDrop = (e: React.DragEvent) => {
 		e.preventDefault();
-		if (uploadMutation.isPending) return;
-		const file = e.dataTransfer.files?.[0];
-		if (file) {
-			uploadMutation.mutate({ file, name: file.name });
-		}
+		addFiles(e.dataTransfer.files);
 	};
 
 	const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-		if (uploadMutation.isPending) return;
-		const file = e.target.files?.[0];
-		if (file) {
-			uploadMutation.mutate({ file, name: file.name });
-		}
+		addFiles(e.target.files);
+		e.target.value = "";
+	};
+
+	const removePendingFile = (id: string) => {
+		setPendingFiles((prev) => prev.filter((pending) => pending.id !== id));
 	};
 
 	// ── Loading state ──────────────────────────────────────────────
@@ -170,11 +181,7 @@ const InstructorOnboardingView = () => {
 
 	// ── Pending state ──────────────────────────────────────────────
 	if (profile?.verificationStatus === "pending") {
-		return (
-			<div className="flex items-center justify-center h-screen">
-				<AwaitingReviewCard />
-			</div>
-		);
+		return <AwaitingReviewState />;
 	}
 
 	// ── Approved (redirect handled in useEffect) ──────────────────
@@ -182,50 +189,59 @@ const InstructorOnboardingView = () => {
 		return null;
 	}
 
-	// ── No profile / error / rejected → show form ─────────────────
+	const hasDocuments =
+		(documents && documents.length > 0) || pendingFiles.length > 0;
+
+	// ── No profile / rejected → show form ──────────────────────────
 	return (
-		<Card className="w-full sm:max-w-lg">
-			<CardHeader>
-				{isRejected && profile?.rejectionReason && (
-					<div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-800">
-						<p className="font-medium">Your profile was rejected</p>
-						<p className="mt-1">{profile.rejectionReason}</p>
-					</div>
-				)}
-				<CardTitle>Complete your profile</CardTitle>
-				<CardDescription>
-					Once submitted, your profile will be sent for review.
-				</CardDescription>
-				<div className="pt-4">
-					<Stepper steps={STEPS} currentStep={step} />
+		<div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6">
+			<div className="space-y-1.5">
+				<h1 className="text-2xl font-semibold tracking-tight">
+					Complete your instructor profile
+				</h1>
+				<p className="text-muted-foreground">
+					Tell us about yourself and upload your qualification documents.
+					Everything is submitted together for review.
+				</p>
+			</div>
+
+			{isRejected && profile?.rejectionReason && (
+				<div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+					<p className="font-medium">Your profile was rejected</p>
+					<p className="mt-1">{profile.rejectionReason}</p>
 				</div>
-			</CardHeader>
-			<CardContent>
-				{step === 0 && (
-					<form
-						id="instructor-onboarding-form"
-						onSubmit={(e) => {
-							e.preventDefault();
-							form.handleSubmit();
-						}}
-					>
+			)}
+
+			<form
+				id="instructor-onboarding-form"
+				onSubmit={(e) => {
+					e.preventDefault();
+					form.handleSubmit();
+				}}
+			>
+				<div className="space-y-8">
+					<FieldSet>
+						<FieldLegend>Personal information</FieldLegend>
+						<FieldDescription>
+							This is how students will get to know you.
+						</FieldDescription>
 						<FieldGroup>
-							<form.Field name="phoneNumber">
+							<form.Field name="bio">
 								{(field) => {
 									const isInvalid =
 										field.state.meta.isTouched && !field.state.meta.isValid;
 									return (
 										<Field data-invalid={isInvalid}>
-											<FieldLabel htmlFor={field.name}>Phone Number</FieldLabel>
-											<Input
+											<FieldLabel htmlFor={field.name}>Bio</FieldLabel>
+											<Textarea
 												id={field.name}
 												name={field.name}
 												value={field.state.value}
 												onBlur={field.handleBlur}
 												onChange={(e) => field.handleChange(e.target.value)}
-												type="tel"
+												placeholder="Tell students about your background and teaching experience"
 												aria-invalid={isInvalid}
-												placeholder="98********"
+												rows={4}
 											/>
 											{isInvalid && (
 												<FieldError errors={field.state.meta.errors} />
@@ -234,6 +250,51 @@ const InstructorOnboardingView = () => {
 									);
 								}}
 							</form.Field>
+
+							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+								<form.Field name="phoneNumber">
+									{(field) => {
+										const isInvalid =
+											field.state.meta.isTouched && !field.state.meta.isValid;
+										return (
+											<Field data-invalid={isInvalid}>
+												<FieldLabel htmlFor={field.name}>
+													Phone Number
+												</FieldLabel>
+												<Input
+													id={field.name}
+													name={field.name}
+													value={field.state.value}
+													onBlur={field.handleBlur}
+													onChange={(e) => field.handleChange(e.target.value)}
+													type="tel"
+													aria-invalid={isInvalid}
+													placeholder="98********"
+												/>
+												{isInvalid && (
+													<FieldError errors={field.state.meta.errors} />
+												)}
+											</Field>
+										);
+									}}
+								</form.Field>
+
+								<form.Field name="socialLinks">
+									{(field) => (
+										<Field>
+											<FieldLabel htmlFor={field.name}>Social links</FieldLabel>
+											<Input
+												id={field.name}
+												name={field.name}
+												value={field.state.value}
+												onBlur={field.handleBlur}
+												onChange={(e) => field.handleChange(e.target.value)}
+												placeholder="https://linkedin.com/in/you"
+											/>
+										</Field>
+									)}
+								</form.Field>
+							</div>
 
 							<form.Field name="profileImage">
 								{(field) => {
@@ -258,111 +319,196 @@ const InstructorOnboardingView = () => {
 								}}
 							</form.Field>
 						</FieldGroup>
-					</form>
-				)}
+					</FieldSet>
 
-				{step === 1 && (
-					<div className="space-y-4">
-						{/* Drag & drop zone */}
-						<button
-							type="button"
-							onDragOver={(e) => {
-								if (!uploadMutation.isPending) e.preventDefault();
-							}}
-							onDrop={handleDrop}
-							className={`flex flex-col items-center justify-center gap-2 p-6 rounded-lg border-2 border-dashed border-muted-foreground/30 hover:border-muted-foreground/50 transition-colors cursor-pointer ${uploadMutation.isPending ? "pointer-events-none opacity-60" : ""}`}
-							onClick={() => {
-								if (uploadMutation.isPending) return;
-								const input = document.getElementById(
-									"doc-upload-input",
-								) as HTMLInputElement;
-								input?.click();
-							}}
-							onKeyDown={(e) => {
-								if (e.key === "Enter" || e.key === " ") {
-									e.preventDefault();
-									if (!uploadMutation.isPending) {
-										const input = document.getElementById(
-											"doc-upload-input",
-										) as HTMLInputElement;
-										input?.click();
+					<FieldSeparator />
+
+					<FieldSet>
+						<FieldLegend>Professional details</FieldLegend>
+						<FieldDescription>
+							Help admins evaluate your teaching credentials.
+						</FieldDescription>
+						<FieldGroup>
+							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+								<form.Field name="qualifications">
+									{(field) => (
+										<Field>
+											<FieldLabel htmlFor={field.name}>
+												Qualifications
+											</FieldLabel>
+											<Input
+												id={field.name}
+												name={field.name}
+												value={field.state.value}
+												onBlur={field.handleBlur}
+												onChange={(e) => field.handleChange(e.target.value)}
+												placeholder="M.Sc. Computer Science"
+											/>
+										</Field>
+									)}
+								</form.Field>
+
+								<form.Field name="expertiseAreas">
+									{(field) => (
+										<Field>
+											<FieldLabel htmlFor={field.name}>
+												Areas of expertise
+											</FieldLabel>
+											<Input
+												id={field.name}
+												name={field.name}
+												value={field.state.value}
+												onBlur={field.handleBlur}
+												onChange={(e) => field.handleChange(e.target.value)}
+												placeholder="Web Development, Data Science"
+											/>
+										</Field>
+									)}
+								</form.Field>
+							</div>
+
+							<form.Field name="yearsOfExperience">
+								{(field) => (
+									<Field className="sm:max-w-[50%]">
+										<FieldLabel htmlFor={field.name}>
+											Years of experience
+										</FieldLabel>
+										<Input
+											id={field.name}
+											name={field.name}
+											type="number"
+											min={0}
+											value={field.state.value}
+											onBlur={field.handleBlur}
+											onChange={(e) =>
+												field.handleChange(Number(e.target.value))
+											}
+										/>
+									</Field>
+								)}
+							</form.Field>
+						</FieldGroup>
+					</FieldSet>
+
+					<FieldSeparator />
+
+					<FieldSet>
+						<FieldLegend>Qualification documents</FieldLegend>
+						<FieldDescription>
+							PDF, DOC, DOCX, JPG or PNG — uploaded when you submit.
+						</FieldDescription>
+						<FieldGroup>
+							<button
+								type="button"
+								onDragOver={(e) => e.preventDefault()}
+								onDrop={handleDrop}
+								className="flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-muted-foreground/30 p-6 transition-colors hover:border-muted-foreground/50"
+								onClick={() => {
+									document.getElementById("doc-upload-input")?.click();
+								}}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" || e.key === " ") {
+										e.preventDefault();
+										document.getElementById("doc-upload-input")?.click();
 									}
-								}
-							}}
-						>
-							<UploadIcon className="size-6 text-muted-foreground" />
-							<p className="text-sm text-muted-foreground">
-								Drag files here or click to upload
-							</p>
-							<p className="text-xs text-muted-foreground">
-								PDF, DOC, DOCX, JPG, PNG
-							</p>
-							{uploadMutation.isPending && <Spinner className="size-4" />}
-							<Input
-								id="doc-upload-input"
-								type="file"
-								accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-								className="hidden"
-								onChange={handleFileSelect}
-							/>
-						</button>
-
-						{/* Document list */}
-						<div className="space-y-2">
-							{(!documents || documents.length === 0) && (
-								<p className="text-sm text-muted-foreground text-center py-4">
-									No documents uploaded yet
+								}}
+							>
+								<UploadIcon className="size-6 text-muted-foreground" />
+								<p className="text-sm text-muted-foreground">
+									Drag files here or click to select
 								</p>
-							)}
-							{documents?.map((doc) => (
-								<div
-									key={doc.id}
-									className="flex items-center justify-between p-3 rounded-lg border"
-								>
-									<div className="flex items-center gap-2">
-										<FileTextIcon className="size-4 text-muted-foreground" />
-										<span className="text-sm font-medium">{doc.name}</span>
-									</div>
-									<div className="flex items-center gap-1">
-										<Button
-											size="sm"
-											variant="ghost"
-											onClick={() => deleteMutation.mutate(doc.id)}
-											disabled={deleteMutation.isPending}
+								<Input
+									id="doc-upload-input"
+									type="file"
+									multiple
+									accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+									className="hidden"
+									onChange={handleFileSelect}
+								/>
+							</button>
+
+							{hasDocuments ? (
+								<ItemGroup>
+									{documents?.map((doc) => (
+										<Item key={doc.id} variant="outline">
+											<ItemMedia variant="icon">
+												<FileTextIcon />
+											</ItemMedia>
+											<ItemContent>
+												<ItemTitle>{doc.name}</ItemTitle>
+											</ItemContent>
+											<ItemActions>
+												<Button
+													type="button"
+													size="sm"
+													variant="ghost"
+													onClick={() => deleteMutation.mutate(doc.id)}
+													disabled={deleteMutation.isPending}
+												>
+													<Trash2Icon className="size-4 text-destructive" />
+												</Button>
+											</ItemActions>
+										</Item>
+									))}
+
+									{pendingFiles.map((pending) => (
+										<Item
+											key={pending.id}
+											variant="outline"
+											className="border-dashed"
 										>
-											<Trash2Icon className="size-4 text-destructive" />
-										</Button>
-									</div>
-								</div>
-							))}
-						</div>
-					</div>
-				)}
-			</CardContent>
-			<CardFooter>
-				<div className="flex justify-between w-full">
-					<Button
-						variant="outline"
-						onClick={() => setStep((s) => Math.max(0, s - 1))}
-						disabled={step === 0}
-					>
-						Previous
-					</Button>
-					{step < STEPS.length - 1 ? (
-						<Button onClick={() => setStep((s) => s + 1)}>Next</Button>
-					) : (
-						<Button
-							type="submit"
-							form="instructor-onboarding-form"
-							disabled={isPending}
-						>
-							{isPending && <Spinner />}
-							{isRejected ? "Resubmit for Review" : "Submit for Review"}
-						</Button>
-					)}
+											<ItemMedia variant="icon">
+												<FileTextIcon />
+											</ItemMedia>
+											<ItemContent className="gap-1.5">
+												<Input
+													value={pending.label}
+													onChange={(e) =>
+														relabelPendingFile(pending.id, e.target.value)
+													}
+													placeholder="Label this document"
+													className="h-8"
+												/>
+												<span className="text-xs text-muted-foreground">
+													{pending.file.name}
+												</span>
+											</ItemContent>
+											<ItemActions>
+												<Badge variant="outline">Pending upload</Badge>
+												<Button
+													type="button"
+													size="sm"
+													variant="ghost"
+													onClick={() => removePendingFile(pending.id)}
+												>
+													<XIcon className="size-4 text-destructive" />
+												</Button>
+											</ItemActions>
+										</Item>
+									))}
+								</ItemGroup>
+							) : (
+								<Empty className="border border-dashed py-8">
+									<EmptyHeader>
+										<EmptyMedia variant="icon">
+											<FileTextIcon />
+										</EmptyMedia>
+										<EmptyTitle>No documents added yet</EmptyTitle>
+									</EmptyHeader>
+								</Empty>
+							)}
+						</FieldGroup>
+					</FieldSet>
 				</div>
-			</CardFooter>
-		</Card>
+
+				<div className="mt-6 flex justify-end">
+					<Button type="submit" disabled={isPending} size="lg">
+						{isPending && <Spinner />}
+						{isRejected ? "Resubmit for Review" : "Submit for Review"}
+					</Button>
+				</div>
+			</form>
+		</div>
 	);
 };
 
