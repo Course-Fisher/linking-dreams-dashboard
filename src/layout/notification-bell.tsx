@@ -1,7 +1,7 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { BellIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -11,13 +11,14 @@ import {
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
 import { Spinner } from "#/components/ui/spinner";
-import { notificationsKeys } from "#/features/shared/notifications/constants";
-import { useUpdateNotification } from "#/features/shared/notifications/mutations";
+import { useMarkAllNotificationsRead } from "#/features/shared/notifications/mutations";
 import {
 	getNotificationsOptions,
 	getUnreadNotificationsCountOptions,
 } from "#/features/shared/notifications/queries";
 import type { INotification } from "#/features/shared/notifications/types.ts";
+
+const SCROLL_SETTLE_MS = 500;
 
 const typeLabels: Record<string, { label: string; className: string }> = {
 	announcement: {
@@ -83,30 +84,55 @@ export function NotificationBell({
 	userRole: "admin" | "instructor" | "student";
 }) {
 	const [open, setOpen] = useState(false);
-	const queryClient = useQueryClient();
 
 	const { data: unreadData } = useQuery(getUnreadNotificationsCountOptions());
 	const { data: notificationsData, isLoading } = useQuery(
 		getNotificationsOptions({ limit: 20 }),
 	);
 
-	const updateNotification = useUpdateNotification();
+	const markAllRead = useMarkAllNotificationsRead();
 
 	const unreadCount = unreadData?.unreadCount ?? 0;
 	const notifications = notificationsData?.data ?? [];
-	const unreadNotifications = notifications.filter((n) => !n.isRead);
+	const hasUnread = notifications.some((n) => !n.isRead);
+
+	const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const hasMarkedRef = useRef(false);
+
+	const markRead = () => {
+		if (hasMarkedRef.current || !hasUnread) return;
+		hasMarkedRef.current = true;
+		markAllRead.mutate();
+	};
+
+	const clearScrollTimer = () => {
+		if (scrollTimer.current) {
+			clearTimeout(scrollTimer.current);
+			scrollTimer.current = null;
+		}
+	};
+
+	const handleScroll = () => {
+		if (hasMarkedRef.current || !hasUnread) return;
+		clearScrollTimer();
+		scrollTimer.current = setTimeout(markRead, SCROLL_SETTLE_MS);
+	};
 
 	const handleOpenChange = (isOpen: boolean) => {
 		setOpen(isOpen);
-		if (isOpen && unreadNotifications.length > 0) {
-			unreadNotifications.forEach((n) => {
-				updateNotification.mutate({ id: String(n.id), data: { isRead: true } });
-			});
-			queryClient.invalidateQueries({
-				queryKey: notificationsKeys.unreadCount(),
-			});
+		if (isOpen) {
+			hasMarkedRef.current = false;
+		} else {
+			clearScrollTimer();
+			markRead();
 		}
 	};
+
+	useEffect(() => {
+		return () => {
+			if (scrollTimer.current) clearTimeout(scrollTimer.current);
+		};
+	}, []);
 
 	return (
 		<DropdownMenu open={open} onOpenChange={handleOpenChange}>
@@ -139,7 +165,7 @@ export function NotificationBell({
 						No notifications yet
 					</div>
 				) : (
-					<div className="max-h-80 overflow-y-auto">
+					<div className="max-h-80 overflow-y-auto" onScroll={handleScroll}>
 						{notifications.map((notification) => (
 							<NotificationItem
 								key={notification.id}

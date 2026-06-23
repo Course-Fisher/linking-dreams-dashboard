@@ -1,10 +1,10 @@
-import type { INotification } from "./types";
+import type { IPaginatedResponse } from "#/types";
+import { axiosInstance } from "@/lib/api-client";
 import type {
 	ICreateNotificationPayload,
 	IUpdateNotificationPayload,
 } from "./schema";
-import type { IPaginatedResponse } from "#/types";
-import { axiosInstance } from "@/lib/api-client";
+import type { INotification } from "./types";
 
 export async function getNotifications(params?: {
 	cursor?: string;
@@ -51,4 +51,8 @@ export async function updateNotification(
 
 export async function deleteNotification(id: string): Promise<void> {
 	await axiosInstance.delete(`/notifications/${id}`);
+}
+
+export async function markAllNotificationsRead(): Promise<void> {
+	await axiosInstance.patch("/notifications/read-all");
 }

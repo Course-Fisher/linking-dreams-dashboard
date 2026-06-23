@@ -44,7 +44,11 @@ const InstructorStudentsView = () => {
 				) : (
 					<ItemGroup>
 						{students.map((student) => (
-							<StudentItem key={student.id} student={student} />
+							<StudentItem
+								key={student.id}
+								student={student}
+								basePath="instructor"
+							/>
 						))}
 					</ItemGroup>
 				)}

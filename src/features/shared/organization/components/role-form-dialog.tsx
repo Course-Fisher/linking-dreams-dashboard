@@ -1,17 +1,29 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ShieldCheckIcon } from "lucide-react";
 import { z } from "zod";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "#/components/ui/empty";
+import {
 	Field,
+	FieldDescription,
 	FieldError,
 	FieldGroup,
 	FieldLabel,
+	FieldLegend,
+	FieldSet,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
+import { cn } from "#/lib/utils";
 import { organizationKeys } from "../constants";
 import { useCreateRole, useUpdateRole } from "../mutations";
 import { getCurrentOrganizationOptions } from "../queries";
@@ -21,6 +33,9 @@ const roleSchema = z.object({
 	name: z.string().min(1, "Role name is required"),
 	permission: z.record(z.string(), z.array(z.string())),
 });
+
+const PERMISSION_GRID =
+	"grid grid-cols-[minmax(6rem,1fr)_repeat(4,3.75rem)] items-center gap-x-2";
 
 interface RoleFormDialogProps {
 	isOpen: boolean;
@@ -99,51 +114,189 @@ export function RoleFormDialog({
 										placeholder="finance-admin"
 										aria-invalid={isInvalid}
 									/>
-									{isInvalid && <FieldError errors={field.state.meta.errors} />}
+									{isInvalid ? (
+										<FieldError errors={field.state.meta.errors} />
+									) : (
+										!isEdit && (
+											<FieldDescription>
+												A short, lowercase identifier, it can't be changed
+												later.
+											</FieldDescription>
+										)
+									)}
 								</Field>
 							);
 						}}
 					</form.Field>
 
 					<form.Field name="permission">
-						{(field) => (
-							<div className="flex flex-col gap-3">
-								{resources.map((resource) => (
-									<Field key={resource}>
-										<FieldLabel className="capitalize">{resource}</FieldLabel>
-										<div className="flex gap-4">
-											{ACTIONS.map((action) => {
-												const current = field.state.value[resource] ?? [];
-												const checked = current.includes(action);
-												const checkboxId = `${resource}-${action}`;
-												return (
-													<label
+						{(field) => {
+							const value = field.state.value;
+							const commit = (next: Record<string, string[]>) =>
+								field.handleChange(next);
+
+							const triState = (selected: number, total: number) =>
+								selected === 0
+									? false
+									: selected === total
+										? true
+										: ("indeterminate" as const);
+
+							const toggleCell = (
+								resource: string,
+								action: string,
+								checked: boolean,
+							) => {
+								const current = value[resource] ?? [];
+								commit({
+									...value,
+									[resource]: checked
+										? [...current, action]
+										: current.filter((a) => a !== action),
+								});
+							};
+
+							const rowState = (resource: string) =>
+								triState((value[resource] ?? []).length, ACTIONS.length);
+							const toggleRow = (resource: string, checked: boolean) =>
+								commit({ ...value, [resource]: checked ? [...ACTIONS] : [] });
+
+							const columnState = (action: string) =>
+								triState(
+									resources.filter((r) => (value[r] ?? []).includes(action))
+										.length,
+									resources.length,
+								);
+							const toggleColumn = (action: string, checked: boolean) => {
+								const next = { ...value };
+								for (const r of resources) {
+									const current = next[r] ?? [];
+									next[r] = checked
+										? Array.from(new Set([...current, action]))
+										: current.filter((a) => a !== action);
+								}
+								commit(next);
+							};
+
+							const allState = () =>
+								triState(
+									resources.reduce(
+										(sum, r) => sum + (value[r] ?? []).length,
+										0,
+									),
+									resources.length * ACTIONS.length,
+								);
+							const toggleAll = (checked: boolean) =>
+								commit(
+									Object.fromEntries(
+										resources.map((r) => [r, checked ? [...ACTIONS] : []]),
+									),
+								);
+
+							return (
+								<FieldSet>
+									<FieldLegend variant="label">Permissions</FieldLegend>
+									<FieldDescription>
+										Choose which actions this role can perform on each resource.
+									</FieldDescription>
+
+									{resources.length === 0 ? (
+										<Empty className="rounded-lg border border-dashed py-8">
+											<EmptyHeader>
+												<EmptyMedia variant="icon">
+													<ShieldCheckIcon />
+												</EmptyMedia>
+												<EmptyTitle>No resources</EmptyTitle>
+												<EmptyDescription>
+													This organization has no resources to grant access to
+													yet.
+												</EmptyDescription>
+											</EmptyHeader>
+										</Empty>
+									) : (
+										<div className="overflow-hidden rounded-lg border">
+											<div
+												className={cn(
+													PERMISSION_GRID,
+													"border-b bg-muted/40 px-3 py-2",
+												)}
+											>
+												<span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+													<Checkbox
+														checked={allState()}
+														aria-label="Select all permissions"
+														onCheckedChange={(v) => toggleAll(v === true)}
+													/>
+													Resource
+												</span>
+												{ACTIONS.map((action) => (
+													<div
 														key={action}
-														htmlFor={checkboxId}
-														className="flex items-center gap-2 text-sm"
+														className="flex flex-col items-center gap-1.5 justify-self-center"
 													>
+														<span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+															{action}
+														</span>
 														<Checkbox
-															id={checkboxId}
-															checked={checked}
-															onCheckedChange={(value) => {
-																const next = value
-																	? [...current, action]
-																	: current.filter((a) => a !== action);
-																field.handleChange({
-																	...field.state.value,
-																	[resource]: next,
-																});
-															}}
+															checked={columnState(action)}
+															aria-label={`Select ${action} for all resources`}
+															onCheckedChange={(v) =>
+																toggleColumn(action, v === true)
+															}
 														/>
-														{action}
-													</label>
-												);
-											})}
+													</div>
+												))}
+											</div>
+
+											<div className="divide-y">
+												{resources.map((resource, index) => {
+													const current = value[resource] ?? [];
+													return (
+														<div
+															key={resource}
+															className={cn(
+																PERMISSION_GRID,
+																"fade-in slide-in-from-bottom-1 animate-in px-3 py-2.5 transition-colors hover:bg-muted/40",
+															)}
+															style={{ animationDelay: `${index * 40}ms` }}
+														>
+															<span className="flex items-center gap-2 text-sm font-medium capitalize">
+																<Checkbox
+																	checked={rowState(resource)}
+																	aria-label={`Select all ${resource} permissions`}
+																	onCheckedChange={(v) =>
+																		toggleRow(resource, v === true)
+																	}
+																/>
+																{resource}
+															</span>
+															{ACTIONS.map((action) => (
+																<div
+																	key={action}
+																	className="justify-self-center"
+																>
+																	<Checkbox
+																		checked={current.includes(action)}
+																		aria-label={`${action} ${resource}`}
+																		onCheckedChange={(value) =>
+																			toggleCell(
+																				resource,
+																				action,
+																				value === true,
+																			)
+																		}
+																	/>
+																</div>
+															))}
+														</div>
+													);
+												})}
+											</div>
 										</div>
-									</Field>
-								))}
-							</div>
-						)}
+									)}
+								</FieldSet>
+							);
+						}}
 					</form.Field>
 				</FieldGroup>
 
