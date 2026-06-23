@@ -7,7 +7,8 @@ export interface INotification {
 		| "enrollment"
 		| "course_published"
 		| "transaction_initiated"
-		| "transaction_completed";
+		| "transaction_completed"
+		| "welcome";
 	relatedId: number | null;
 	message: string;
 	isRead: boolean;

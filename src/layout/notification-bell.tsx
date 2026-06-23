@@ -11,12 +11,12 @@ import {
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
 import { Spinner } from "#/components/ui/spinner";
+import { notificationsKeys } from "#/features/shared/notifications/constants";
+import { useUpdateNotification } from "#/features/shared/notifications/mutations";
 import {
 	getNotificationsOptions,
 	getUnreadNotificationsCountOptions,
 } from "#/features/shared/notifications/queries";
-import { notificationsKeys } from "#/features/shared/notifications/constants";
-import { useUpdateNotification } from "#/features/shared/notifications/mutations";
 import type { INotification } from "#/features/shared/notifications/types.ts";
 
 const typeLabels: Record<string, { label: string; className: string }> = {
@@ -47,6 +47,10 @@ const typeLabels: Record<string, { label: string; className: string }> = {
 		label: "Tx Completed",
 		className:
 			"bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
+	},
+	welcome: {
+		label: "Welcome",
+		className: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200",
 	},
 };
 
