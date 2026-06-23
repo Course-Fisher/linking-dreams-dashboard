@@ -86,7 +86,7 @@ export function ImageUpload({
     value?.includes("image/upload");
 
   return (
-    <div className="space-y-4 w-full">
+    <div className="flex flex-col gap-4 w-full">
       <div className="flex flex-col gap-4">
         {value ? (
           <div className="relative w-full aspect-video rounded-lg overflow-hidden border border-border group">

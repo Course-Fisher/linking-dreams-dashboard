@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { DownloadIcon, FileTextIcon } from "lucide-react";
 
+import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -11,6 +12,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
+import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { getAdminInstructorProfileOptions } from "#/features/admin/instructors/queries";
 
@@ -20,25 +22,19 @@ export const Route = createFileRoute(
 	component: AdminInstructorDetailPage,
 });
 
-const statusBadge = (status: string): { label: string; className: string } => {
+const statusBadge = (
+	status: string,
+): {
+	label: string;
+	variant: React.ComponentProps<typeof Badge>["variant"];
+} => {
 	switch (status) {
 		case "approved":
-			return {
-				label: "Approved",
-				className:
-					"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-			};
+			return { label: "Approved", variant: "default" };
 		case "rejected":
-			return {
-				label: "Rejected",
-				className: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
-			};
+			return { label: "Rejected", variant: "destructive" };
 		default:
-			return {
-				label: "Pending",
-				className:
-					"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-			};
+			return { label: "Pending", variant: "secondary" };
 	}
 };
 
@@ -50,26 +46,22 @@ function InstructorInfoTab({
 	const badge = statusBadge(profile.verificationStatus);
 
 	return (
-		<div className="space-y-6">
+		<div className="flex flex-col gap-6">
 			<div className="flex items-center gap-4">
-				{profile.profileImage ? (
-					<img
-						src={profile.profileImage}
+				<Avatar className="size-20">
+					<AvatarImage
+						src={profile.profileImage ?? undefined}
 						alt={profile.user.name}
-						className="size-20 rounded-full object-cover border"
 					/>
-				) : (
-					<div className="size-20 rounded-full bg-muted flex items-center justify-center">
-						<span className="text-2xl font-bold text-muted-foreground">
-							{profile.user.name?.charAt(0)?.toUpperCase()}
-						</span>
-					</div>
-				)}
+					<AvatarFallback className="text-2xl font-bold">
+						{profile.user.name?.charAt(0)?.toUpperCase()}
+					</AvatarFallback>
+				</Avatar>
 				<div>
 					<h3 className="text-lg font-semibold">{profile.user.name}</h3>
 					<p className="text-sm text-muted-foreground">{profile.user.email}</p>
 					<div className="mt-1">
-						<Badge className={badge.className}>{badge.label}</Badge>
+						<Badge variant={badge.variant}>{badge.label}</Badge>
 					</div>
 				</div>
 			</div>
@@ -117,7 +109,7 @@ function InstructorDocumentsTab({
 	}
 
 	return (
-		<div className="space-y-2">
+		<div className="flex flex-col gap-2">
 			{docs.map((doc) => (
 				<div
 					key={doc.id}
@@ -132,7 +124,7 @@ function InstructorDocumentsTab({
 					</div>
 					<Button size="sm" variant="outline" asChild>
 						<a href={doc.downloadUrl} target="_blank" rel="noopener noreferrer">
-							<DownloadIcon className="size-3.5 mr-1" />
+							<DownloadIcon data-icon="inline-start" />
 							Download
 						</a>
 					</Button>
@@ -151,7 +143,7 @@ function AdminInstructorDetailPage() {
 	if (isLoading) {
 		return (
 			<div className="flex items-center justify-center min-h-[400px]">
-				<div className="size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+				<Spinner className="size-8" />
 			</div>
 		);
 	}

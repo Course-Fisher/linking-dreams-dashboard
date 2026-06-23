@@ -79,7 +79,7 @@ export function RoleFormDialog({
 					e.stopPropagation();
 					form.handleSubmit();
 				}}
-				className="space-y-6"
+				className="flex flex-col gap-6"
 			>
 				<FieldGroup>
 					<form.Field name="name">
@@ -107,7 +107,7 @@ export function RoleFormDialog({
 
 					<form.Field name="permission">
 						{(field) => (
-							<div className="space-y-3">
+							<div className="flex flex-col gap-3">
 								{resources.map((resource) => (
 									<Field key={resource}>
 										<FieldLabel className="capitalize">{resource}</FieldLabel>

@@ -11,6 +11,7 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ImageUpload } from "#/components/shared/image-upload";
+import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -64,12 +65,7 @@ function AwaitingReviewState() {
 					it&apos;s approved.
 				</EmptyDescription>
 			</EmptyHeader>
-			<Badge
-				variant="secondary"
-				className="bg-yellow-100 text-yellow-800 border-yellow-300"
-			>
-				Pending Review
-			</Badge>
+			<Badge variant="secondary">Pending Review</Badge>
 		</Empty>
 	);
 }
@@ -189,8 +185,8 @@ const InstructorOnboardingView = () => {
 		(documents && documents.length > 0) || pendingFiles.length > 0;
 
 	return (
-		<div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6">
-			<div className="space-y-1.5">
+		<div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6">
+			<div className="flex flex-col gap-1.5">
 				<h1 className="text-2xl font-semibold tracking-tight">
 					Complete your instructor profile
 				</h1>
@@ -201,10 +197,10 @@ const InstructorOnboardingView = () => {
 			</div>
 
 			{isRejected && profile?.rejectionReason && (
-				<div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-					<p className="font-medium">Your profile was rejected</p>
-					<p className="mt-1">{profile.rejectionReason}</p>
-				</div>
+				<Alert variant="destructive">
+					<AlertTitle>Your profile was rejected</AlertTitle>
+					<AlertDescription>{profile.rejectionReason}</AlertDescription>
+				</Alert>
 			)}
 
 			<form
@@ -214,7 +210,7 @@ const InstructorOnboardingView = () => {
 					form.handleSubmit();
 				}}
 			>
-				<div className="space-y-8">
+				<div className="flex flex-col gap-8">
 					<FieldSet>
 						<FieldLegend>Personal information</FieldLegend>
 						<FieldDescription>

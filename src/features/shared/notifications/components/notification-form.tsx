@@ -102,7 +102,7 @@ export function NotificationForm({
 	);
 
 	return (
-		<div className="space-y-6">
+		<div className="flex flex-col gap-6">
 			<form
 				id="notification-form"
 				onSubmit={(e) => {

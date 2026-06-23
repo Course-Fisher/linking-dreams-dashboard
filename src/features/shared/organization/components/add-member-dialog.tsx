@@ -69,7 +69,7 @@ export function AddMemberDialog({
 					e.stopPropagation();
 					form.handleSubmit();
 				}}
-				className="space-y-6"
+				className="flex flex-col gap-6"
 			>
 				<FieldGroup>
 					<form.Field name="email">

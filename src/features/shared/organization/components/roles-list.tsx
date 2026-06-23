@@ -36,7 +36,7 @@ export function RolesList() {
 						<PlusIcon /> New role
 					</Button>
 				</CardHeader>
-				<CardContent className="space-y-3">
+				<CardContent className="flex flex-col gap-3">
 					{(roles ?? []).map((role) => (
 						<div
 							key={role.id}

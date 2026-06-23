@@ -25,8 +25,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { instructorDocumentsKeys } from "#/features/instructor/documents/constants";
 import { getDocumentsOptions } from "#/features/instructor/documents/queries";
 import { uploadDocument } from "#/features/instructor/documents/services";
-import { getProfileOptions } from "#/features/instructor/onboarding/queries";
 import { useUpdateProfile } from "#/features/instructor/onboarding/mutations";
+import { getProfileOptions } from "#/features/instructor/onboarding/queries";
 
 export const Route = createFileRoute("/_protected/instructor/profile/")({
 	component: InstructorProfilePage,
@@ -52,13 +52,13 @@ function BasicInfoTab() {
 	if (isLoading) {
 		return (
 			<div className="flex items-center justify-center min-h-[200px]">
-				<div className="size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+				<Spinner className="size-8" />
 			</div>
 		);
 	}
 
 	return (
-		<div className="space-y-4">
+		<div className="flex flex-col gap-4">
 			<form
 				onSubmit={(e) => {
 					e.preventDefault();
@@ -164,13 +164,13 @@ function DocumentsTab() {
 	if (isLoading) {
 		return (
 			<div className="flex items-center justify-center min-h-[200px]">
-				<div className="size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+				<Spinner className="size-8" />
 			</div>
 		);
 	}
 
 	return (
-		<div className="space-y-4">
+		<div className="flex flex-col gap-4">
 			<div className="flex items-center gap-2">
 				<Input
 					type="file"
@@ -198,7 +198,7 @@ function DocumentsTab() {
 				</Button>
 			</div>
 
-			<div className="space-y-2">
+			<div className="flex flex-col gap-2">
 				{(!documents || documents.length === 0) && (
 					<p className="text-sm text-muted-foreground text-center py-8">
 						No documents uploaded yet
