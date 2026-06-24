@@ -65,10 +65,7 @@ export function SectionItem({
 	return (
 		<>
 			<div ref={setNodeRef} style={style}>
-				<AccordionItem
-					value={item.id}
-					className="rounded-md border px-3 last:border-b"
-				>
+				<AccordionItem value={item.id} className="rounded-md border px-3">
 					<div className="flex items-center gap-2">
 						<button
 							type="button"
@@ -79,15 +76,24 @@ export function SectionItem({
 							<GripVerticalIcon className="size-4" />
 						</button>
 						<AccordionTrigger className="flex-1 py-3 hover:no-underline">
-							<div className="flex items-center gap-2 text-left">
-								<span className="font-medium">{item.title}</span>
-								{item.lessonsCount !== undefined && (
-									<Badge variant="outline">
-										{item.lessonsCount}{" "}
-										{item.lessonsCount === 1 ? "lesson" : "lessons"}
-									</Badge>
+							<div className="flex flex-col gap-1 text-left">
+								<div className="flex items-center gap-2">
+									<span className="font-medium">{item.title}</span>
+									{item.lessonsCount !== undefined && (
+										<Badge variant="outline">
+											{item.lessonsCount}{" "}
+											{item.lessonsCount === 1 ? "lesson" : "lessons"}
+										</Badge>
+									)}
+									{!item.isPublished && (
+										<Badge variant="secondary">Draft</Badge>
+									)}
+								</div>
+								{item.description && (
+									<p className="text-xs text-muted-foreground">
+										{item.description}
+									</p>
 								)}
-								{!item.isPublished && <Badge variant="secondary">Draft</Badge>}
 							</div>
 						</AccordionTrigger>
 						<div className="flex items-center gap-1">

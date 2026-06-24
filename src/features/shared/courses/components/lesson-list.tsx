@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { DraggableList } from "#/components/shared/draggable-list";
+import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import { LessonItem } from "#/features/shared/courses/components/lesson-item";
 import { lessonsKeys } from "#/features/shared/lessons/constants";
 import { useReorderLessons } from "#/features/shared/lessons/mutations";
@@ -29,6 +30,15 @@ export function LessonList({ lessons, sectionId }: LessonListProps) {
 		});
 
 		reorderMutation.mutate(orders);
+	}
+
+	if (lessons.length === 0) {
+		return (
+			<Empty>
+				<EmptyTitle>No lessons</EmptyTitle>
+				<EmptyDescription>No lessons in this section yet.</EmptyDescription>
+			</Empty>
+		);
 	}
 
 	return (
