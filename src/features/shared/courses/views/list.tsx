@@ -49,14 +49,7 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
 				</ItemMedia>
 				<ItemContent>
 					<ItemTitle>
-						<Link
-							to={
-								isAdmin
-									? "/admin/courses/$courseId"
-									: "/instructor/courses/$courseId"
-							}
-							params={{ courseId: item.id }}
-						>
+						<Link to={editUrl} params={{ courseId: item.id }}>
 							{item.title}
 						</Link>
 						{item.sectionsCount !== undefined && (
