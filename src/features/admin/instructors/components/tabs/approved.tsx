@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Button } from "#/components/ui/button";
@@ -19,9 +20,9 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
+import { useReviewProfile } from "#/features/admin/instructors/mutations";
 import { getAdminOnboardingProfilesOptions } from "#/features/admin/instructors/queries";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
-import { useReviewProfile } from "#/features/admin/instructors/mutations";
 
 function InstructorItem({ item }: { item: IAdminInstructorProfile }) {
 	const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
@@ -39,7 +40,15 @@ function InstructorItem({ item }: { item: IAdminInstructorProfile }) {
 					<img src={item.profileImage} alt={item.user.name} />
 				</ItemMedia>
 				<ItemContent>
-					<ItemTitle className="line-clamp-1">{item.user.name}</ItemTitle>
+					<ItemTitle className="line-clamp-1">
+						<Link
+							to="/admin/instructors/$instructorId"
+							params={{ instructorId: String(item.id) }}
+							className="hover:underline"
+						>
+							{item.user.name}
+						</Link>
+					</ItemTitle>
 					<ItemDescription className="line-clamp-1">
 						{item.user.email} <span className="mx-1">|</span> {item.phoneNumber}
 					</ItemDescription>

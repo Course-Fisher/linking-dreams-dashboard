@@ -41,6 +41,10 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
 		? "/admin/courses/$courseId/edit"
 		: "/instructor/courses/$courseId/edit";
 
+	const detailUrl = isAdmin
+		? "/admin/courses/$courseId"
+		: "/instructor/courses/$courseId";
+
 	return (
 		<>
 			<Item variant={item.isPublished ? "primary" : "muted"}>
@@ -49,7 +53,11 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
 				</ItemMedia>
 				<ItemContent>
 					<ItemTitle>
-						<Link to={editUrl} params={{ courseId: item.id }}>
+						<Link
+							to={detailUrl}
+							params={{ courseId: item.id }}
+							className="hover:underline"
+						>
 							{item.title}
 						</Link>
 						{item.sectionsCount !== undefined && (

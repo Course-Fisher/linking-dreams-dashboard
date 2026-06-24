@@ -1,22 +1,22 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { Combobox } from "#/components/shared/combobox";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
 import { Button } from "#/components/ui/button";
+import {
+	Combobox,
+	ComboboxContent,
+	ComboboxEmpty,
+	ComboboxInput,
+	ComboboxItem,
+	ComboboxList,
+} from "#/components/ui/combobox";
 import {
 	Field,
 	FieldError,
 	FieldGroup,
 	FieldLabel,
 } from "#/components/ui/field";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
 import { organizationKeys } from "../constants";
 import { useAddMember } from "../mutations";
@@ -30,6 +30,57 @@ const addMemberSchema = z.object({
 	email: z.string().email("Enter a valid email"),
 	role: z.string().min(1, "Select a role"),
 });
+
+type ComboboxOption = { label: string; value: string };
+
+function ComboboxField({
+	options,
+	value,
+	onChange,
+	placeholder,
+	emptyText = "No results found",
+	disabled,
+	invalid,
+}: {
+	options: ComboboxOption[];
+	value: string;
+	onChange: (value: string) => void;
+	placeholder?: string;
+	emptyText?: string;
+	disabled?: boolean;
+	invalid?: boolean;
+}) {
+	const selected = options.find((option) => option.value === value) ?? null;
+
+	return (
+		<Combobox
+			items={options}
+			value={selected}
+			onValueChange={(option: ComboboxOption | null) =>
+				onChange(option?.value ?? "")
+			}
+			itemToStringLabel={(option: ComboboxOption) => option.label}
+			disabled={disabled}
+		>
+			<ComboboxInput
+				placeholder={placeholder}
+				disabled={disabled}
+				aria-invalid={invalid}
+				showClear
+			/>
+			<ComboboxContent>
+				<ComboboxEmpty>{emptyText}</ComboboxEmpty>
+				<ComboboxList>
+					{(option: ComboboxOption) => (
+						<ComboboxItem key={option.value} value={option}>
+							{option.label}
+						</ComboboxItem>
+					)}
+				</ComboboxList>
+			</ComboboxContent>
+		</Combobox>
+	);
+}
 
 interface AddMemberDialogProps {
 	isOpen: boolean;
@@ -49,12 +100,17 @@ export function AddMemberDialog({
 	const addMemberConfig = useAddMember();
 
 	const memberEmails = new Set((members ?? []).map((m) => m.user.email));
-	const userOptions = (users ?? [])
+	const userOptions: ComboboxOption[] = (users ?? [])
 		.filter((u) => u.email && !memberEmails.has(u.email))
 		.map((u) => ({
 			label: u.name ? `${u.name} (${u.email})` : u.email,
 			value: u.email,
 		}));
+
+	const roleOptions: ComboboxOption[] = (roles ?? []).map((role) => ({
+		label: role.role,
+		value: role.role,
+	}));
 
 	const mutation = useMutation({
 		mutationFn: addMemberConfig.mutationFn,
@@ -95,14 +151,18 @@ export function AddMemberDialog({
 							return (
 								<Field data-invalid={isInvalid}>
 									<FieldLabel>User</FieldLabel>
-									<Combobox
-										items={userOptions}
+									<ComboboxField
+										options={userOptions}
 										value={field.state.value}
-										onSelect={field.handleChange}
-										placeholder="Select a user"
-										searchPlaceholder="Search by name or email"
+										onChange={field.handleChange}
+										placeholder={
+											isUsersLoading
+												? "Loading users…"
+												: "Search by name or email"
+										}
 										emptyText="No users found"
-										isLoading={isUsersLoading}
+										disabled={isUsersLoading}
+										invalid={isInvalid}
 									/>
 									{isInvalid && <FieldError errors={field.state.meta.errors} />}
 								</Field>
@@ -117,21 +177,14 @@ export function AddMemberDialog({
 							return (
 								<Field data-invalid={isInvalid}>
 									<FieldLabel>Role</FieldLabel>
-									<Select
+									<ComboboxField
+										options={roleOptions}
 										value={field.state.value}
-										onValueChange={field.handleChange}
-									>
-										<SelectTrigger>
-											<SelectValue placeholder="Select a role" />
-										</SelectTrigger>
-										<SelectContent>
-											{(roles ?? []).map((role) => (
-												<SelectItem key={role.id} value={role.role}>
-													{role.role}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
+										onChange={field.handleChange}
+										placeholder="Search a role"
+										emptyText="No roles found"
+										invalid={isInvalid}
+									/>
 									{isInvalid && <FieldError errors={field.state.meta.errors} />}
 								</Field>
 							);

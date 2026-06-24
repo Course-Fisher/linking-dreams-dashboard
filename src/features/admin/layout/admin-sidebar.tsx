@@ -7,8 +7,8 @@ import {
 	GroupIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
-	ReceiptIcon,
 	StarIcon,
+	UserCircleIcon,
 	UsersIcon,
 } from "lucide-react";
 import {
@@ -53,7 +53,7 @@ const data = {
 	],
 	content: [
 		{
-			title: "Home",
+			title: "Dashboard",
 			url: "/admin",
 			icon: <LayoutDashboardIcon />,
 		},
@@ -68,9 +68,14 @@ const data = {
 			icon: <UsersIcon />,
 		},
 		{
-			title: "Transactions",
-			url: "/admin/transactions",
-			icon: <ReceiptIcon />,
+			title: "Enrollments",
+			url: "/admin/enrollments",
+			icon: <GraduationCapIcon />,
+		},
+		{
+			title: "Profile",
+			url: "/admin/profile",
+			icon: <UserCircleIcon />,
 		},
 	],
 };

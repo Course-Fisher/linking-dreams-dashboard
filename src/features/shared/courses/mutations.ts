@@ -21,7 +21,25 @@ export function useUpdateCourse(onSuccessCallback?: () => void) {
 	return useMutation({
 		mutationFn: ({ id, data }: { id: string; data: IUpdateCoursePayload }) =>
 			updateCourse(id, data),
-		onSuccess: ({ id, message }) => {
+		onMutate: async ({ id, data }) => {
+			await queryClient.cancelQueries({ queryKey: coursesKeys.detail(id) });
+			const previous = queryClient.getQueryData<ICourse>(
+				coursesKeys.detail(id),
+			);
+			if (previous) {
+				queryClient.setQueryData<ICourse>(coursesKeys.detail(id), {
+					...previous,
+					...data,
+				} as ICourse);
+			}
+			return { previous };
+		},
+		onError: (_error, { id }, context) => {
+			if (context?.previous) {
+				queryClient.setQueryData(coursesKeys.detail(id), context.previous);
+			}
+		},
+		onSuccess: ({ message }, { id }) => {
 			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
 			queryClient.invalidateQueries({ queryKey: coursesKeys.detail(id) });
 			onSuccessCallback?.();

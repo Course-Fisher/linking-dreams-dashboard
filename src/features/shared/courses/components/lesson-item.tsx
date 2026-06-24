@@ -14,18 +14,12 @@ import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
-	Sheet,
-	SheetContent,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-} from "#/components/ui/sheet";
-import { LessonForm } from "#/features/shared/courses/components/lesson-form";
-import {
-	useDeleteLesson,
-	useUpdateLesson,
-} from "#/features/shared/lessons/mutations";
-import type { ILesson } from "#/features/shared/lessons/types";
+	Drawer,
+	DrawerContent,
+	DrawerDescription,
+	DrawerHeader,
+	DrawerTitle,
+} from "#/components/ui/drawer";
 import {
 	Item,
 	ItemActions,
@@ -34,6 +28,12 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
+import { LessonForm } from "#/features/shared/courses/components/lesson-form";
+import {
+	useDeleteLesson,
+	useUpdateLesson,
+} from "#/features/shared/lessons/mutations";
+import type { ILesson } from "#/features/shared/lessons/types";
 
 interface LessonItemProps {
 	item: ILesson;
@@ -114,13 +114,13 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 				</Item>
 			</div>
 
-			<Sheet open={isEditOpen} onOpenChange={setIsEditOpen}>
-				<SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-					<SheetHeader>
-						<SheetTitle>Edit Lesson</SheetTitle>
-						<SheetDescription>Update the lesson content</SheetDescription>
-					</SheetHeader>
-					<div className="px-4 pb-4">
+			<Drawer open={isEditOpen} onOpenChange={setIsEditOpen}>
+				<DrawerContent>
+					<DrawerHeader>
+						<DrawerTitle>Edit Lesson</DrawerTitle>
+						<DrawerDescription>Update the lesson content</DrawerDescription>
+					</DrawerHeader>
+					<div className="overflow-y-auto px-4 pb-4">
 						<LessonForm
 							initialValues={item}
 							onSubmit={(values) =>
@@ -132,8 +132,8 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 							isPending={updateMutation.isPending}
 						/>
 					</div>
-				</SheetContent>
-			</Sheet>
+				</DrawerContent>
+			</Drawer>
 
 			{isDeleteOpen && (
 				<DeleteDialog
