@@ -1,16 +1,15 @@
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { AlertCircleIcon } from "lucide-react";
 import { useState } from "react";
 import * as z from "zod";
 
-import { AuthSplitLayout } from "#/components/auth/auth-split-layout";
+import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
+import { AuthFormHeader } from "#/components/auth/auth-split-layout";
 import { PasswordInput } from "#/components/auth/password-input";
 import {
 	PASSWORD_REQUIREMENTS,
 	PasswordRequirements,
 } from "#/components/auth/password-requirements";
-import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { Button } from "#/components/ui/button";
 import {
 	Field,
@@ -22,15 +21,7 @@ import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { authClient } from "#/lib/auth-client";
 
-export const Route = createFileRoute("/signup")({
-	head: () => ({
-		links: [
-			{
-				rel: "stylesheet",
-				href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap",
-			},
-		],
-	}),
+export const Route = createFileRoute("/_auth/signup")({
 	component: SignupPage,
 });
 
@@ -86,22 +77,18 @@ function SignupPage() {
 	});
 
 	return (
-		<AuthSplitLayout>
-			<div className="mb-8">
-				<h2 className="auth-display text-2xl font-medium text-foreground">
-					Create your instructor account
-				</h2>
-				<p className="mt-2 text-sm text-muted-foreground">
-					Start building courses and teaching on Linking Dreams.
-				</p>
-			</div>
+		<>
+			<AuthFormHeader
+				kicker="Become an instructor"
+				title="Create your account"
+				description="Start building courses and teaching on Linking Dreams."
+			/>
 
 			{formError && (
-				<Alert variant="destructive" className="mb-6">
-					<AlertCircleIcon />
-					<AlertTitle>Couldn't create your account</AlertTitle>
-					<AlertDescription>{formError}</AlertDescription>
-				</Alert>
+				<AuthErrorAlert
+					title="Couldn't create your account"
+					message={formError}
+				/>
 			)}
 
 			<form
@@ -232,6 +219,6 @@ function SignupPage() {
 					Sign in
 				</Link>
 			</p>
-		</AuthSplitLayout>
+		</>
 	);
 }

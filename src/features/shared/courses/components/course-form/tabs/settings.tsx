@@ -31,7 +31,7 @@ interface Props {
 
 export function SettingsTab({ course, isAdmin }: Props) {
 	const queryClient = useQueryClient();
-	const updateMutation = useUpdateCourse(() => {
+	const updateMutation = useUpdateCourse(!!isAdmin, () => {
 		queryClient.invalidateQueries({ queryKey: coursesKeys.detail(course.id) });
 	});
 

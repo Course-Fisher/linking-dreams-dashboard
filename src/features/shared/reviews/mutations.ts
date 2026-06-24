@@ -4,6 +4,7 @@ import { reviewsKeys } from "#/features/shared/reviews/constants";
 import { deleteReview, updateReview } from "#/features/shared/reviews/services";
 
 export function useUpdateReview(
+	isAdmin: boolean,
 	courseId: string,
 	onSuccessCallback?: () => void,
 ) {
@@ -16,7 +17,7 @@ export function useUpdateReview(
 		}: {
 			id: string;
 			data: { isPublished: boolean };
-		}) => updateReview(courseId, id, data),
+		}) => updateReview(isAdmin, courseId, id, data),
 		onSuccess: ({ message }) => {
 			toast.success(message);
 			queryClient.invalidateQueries({
@@ -28,13 +29,14 @@ export function useUpdateReview(
 }
 
 export function useDeleteReview(
+	isAdmin: boolean,
 	courseId: string,
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: async (id: string) => deleteReview(courseId, id),
+		mutationFn: async (id: string) => deleteReview(isAdmin, courseId, id),
 		onSuccess: ({ message }) => {
 			toast.success(message);
 			queryClient.invalidateQueries({

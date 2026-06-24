@@ -19,13 +19,18 @@ import { getResourcesOptions } from "#/features/shared/resources/queries";
 
 export function CourseResourcesTab({
 	courseId,
+	isAdmin,
 }: {
 	courseId: string;
 	isAdmin?: boolean;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
-	const { data, isLoading } = useQuery(getResourcesOptions(courseId));
-	const createMutation = useCreateResource(courseId, () => setIsOpen(false));
+	const { data, isLoading } = useQuery(
+		getResourcesOptions(!!isAdmin, courseId),
+	);
+	const createMutation = useCreateResource(!!isAdmin, courseId, () =>
+		setIsOpen(false),
+	);
 
 	const resources = data?.data ?? [];
 
@@ -52,7 +57,11 @@ export function CourseResourcesTab({
 				{isLoading ? (
 					<LoadingState />
 				) : (
-					<ResourceList resources={resources} courseId={courseId} />
+					<ResourceList
+						resources={resources}
+						courseId={courseId}
+						isAdmin={isAdmin}
+					/>
 				)}
 			</CardContent>
 		</Card>

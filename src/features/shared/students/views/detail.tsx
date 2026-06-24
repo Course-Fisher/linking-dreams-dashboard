@@ -31,6 +31,7 @@ import {
 	getStudentActivityOptions,
 	getStudentDetailOptions,
 } from "#/features/shared/students/queries";
+import type { StudentScope } from "#/features/shared/students/services";
 import type {
 	IStudentActivityItem,
 	StudentActivityType,
@@ -115,12 +116,16 @@ function activitySecondary(item: IStudentActivityItem) {
 }
 
 interface StudentDetailViewProps {
+	scope: StudentScope;
 	studentId: string;
 }
 
-export function StudentDetailView({ studentId }: StudentDetailViewProps) {
-	const detailQuery = useQuery(getStudentDetailOptions(studentId));
-	const activityQuery = useQuery(getStudentActivityOptions(studentId));
+export function StudentDetailView({
+	scope,
+	studentId,
+}: StudentDetailViewProps) {
+	const detailQuery = useQuery(getStudentDetailOptions(scope, studentId));
+	const activityQuery = useQuery(getStudentActivityOptions(scope, studentId));
 
 	if (detailQuery.isLoading) return <LoadingState />;
 	if (detailQuery.isError || !detailQuery.data)

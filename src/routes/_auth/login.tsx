@@ -1,10 +1,10 @@
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
 import * as z from "zod";
-import { AuthSplitLayout } from "#/components/auth/auth-split-layout";
+import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
+import { AuthFormHeader } from "#/components/auth/auth-split-layout";
 import { PasswordInput } from "#/components/auth/password-input";
 import { Button } from "#/components/ui/button";
 import {
@@ -18,15 +18,7 @@ import { Spinner } from "#/components/ui/spinner";
 import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
-export const Route = createFileRoute("/login")({
-	head: () => ({
-		links: [
-			{
-				rel: "stylesheet",
-				href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap",
-			},
-		],
-	}),
+export const Route = createFileRoute("/_auth/login")({
 	component: RouteComponent,
 });
 
@@ -41,6 +33,7 @@ const formSchema = z.object({
 function RouteComponent() {
 	const navigate = useNavigate();
 	const { data: session } = authClient.useSession();
+	const [formError, setFormError] = useState<string | null>(null);
 
 	const { data: organization } = useQuery({
 		...getCurrentOrganizationOptions(),
@@ -65,28 +58,31 @@ function RouteComponent() {
 			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
+			setFormError(null);
+
 			const { error } = await authClient.signIn.email({
 				email: value.email,
 				password: value.password,
 			});
 
 			if (error) {
-				toast.error(error?.message ?? "Error while login");
+				setFormError(error.message ?? "Error while login");
 				return;
 			}
 		},
 	});
 
 	return (
-		<AuthSplitLayout>
-			<div className="mb-8">
-				<h2 className="auth-display text-2xl font-medium text-foreground">
-					Welcome back
-				</h2>
-				<p className="mt-2 text-sm text-muted-foreground">
-					Sign in to manage your courses and students.
-				</p>
-			</div>
+		<>
+			<AuthFormHeader
+				kicker="Instructor sign in"
+				title="Welcome back"
+				description="Sign in to manage your courses and students."
+			/>
+
+			{formError && (
+				<AuthErrorAlert title="Couldn't sign in" message={formError} />
+			)}
 
 			<form
 				id="login-form"
@@ -178,6 +174,6 @@ function RouteComponent() {
 					Create an instructor account
 				</Link>
 			</p>
-		</AuthSplitLayout>
+		</>
 	);
 }

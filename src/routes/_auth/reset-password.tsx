@@ -1,9 +1,11 @@
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { toast } from "sonner";
 import * as z from "zod";
 
-import { AuthSplitLayout } from "#/components/auth/auth-split-layout";
+import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
+import { AuthFormHeader } from "#/components/auth/auth-split-layout";
 import { PasswordInput } from "#/components/auth/password-input";
 import { Button } from "#/components/ui/button";
 import {
@@ -19,16 +21,8 @@ const searchSchema = z.object({
 	token: z.string().optional(),
 });
 
-export const Route = createFileRoute("/reset-password")({
+export const Route = createFileRoute("/_auth/reset-password")({
 	validateSearch: (search) => searchSchema.parse(search),
-	head: () => ({
-		links: [
-			{
-				rel: "stylesheet",
-				href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap",
-			},
-		],
-	}),
 	component: ResetPasswordPage,
 });
 
@@ -45,6 +39,7 @@ const formSchema = z
 function ResetPasswordPage() {
 	const navigate = useNavigate();
 	const { token } = Route.useSearch();
+	const [formError, setFormError] = useState<string | null>(null);
 
 	const form = useForm({
 		defaultValues: {
@@ -55,13 +50,15 @@ function ResetPasswordPage() {
 			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
+			setFormError(null);
+
 			const { error } = await authClient.resetPassword({
 				newPassword: value.password,
 				token,
 			});
 
 			if (error) {
-				toast.error(error?.message ?? "Could not reset password");
+				setFormError(error.message ?? "Could not reset password");
 				return;
 			}
 
@@ -72,33 +69,30 @@ function ResetPasswordPage() {
 
 	if (!token) {
 		return (
-			<AuthSplitLayout>
-				<div className="mb-2">
-					<h2 className="auth-display text-2xl font-medium text-foreground">
-						Reset link invalid
-					</h2>
-					<p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-						This password reset link is missing or has expired. Request a new
-						one to continue.
-					</p>
-				</div>
-				<Button asChild className="mt-6 w-full">
+			<>
+				<AuthFormHeader
+					kicker="Reset link"
+					title="Reset link invalid"
+					description="This password reset link is missing or has expired. Request a new one to continue."
+				/>
+				<Button asChild className="w-full">
 					<Link to="/forgot-password">Request a new link</Link>
 				</Button>
-			</AuthSplitLayout>
+			</>
 		);
 	}
 
 	return (
-		<AuthSplitLayout>
-			<div className="mb-8">
-				<h2 className="auth-display text-2xl font-medium text-foreground">
-					Set a new password
-				</h2>
-				<p className="mt-2 text-sm text-muted-foreground">
-					Choose a strong password for your instructor account.
-				</p>
-			</div>
+		<>
+			<AuthFormHeader
+				kicker="Set a new password"
+				title="Choose a new password"
+				description="Pick a strong password for your instructor account."
+			/>
+
+			{formError && (
+				<AuthErrorAlert title="Couldn't reset password" message={formError} />
+			)}
 
 			<form
 				id="reset-password-form"
@@ -171,6 +165,6 @@ function ResetPasswordPage() {
 					</form.Subscribe>
 				</FieldGroup>
 			</form>
-		</AuthSplitLayout>
+		</>
 	);
 }

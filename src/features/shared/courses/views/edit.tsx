@@ -10,7 +10,9 @@ interface CourseEditPageProps {
 }
 
 export function CourseEditPage({ courseId, isAdmin }: CourseEditPageProps) {
-	const { data: course, isLoading } = useQuery(getCourseOptions(courseId));
+	const { data: course, isLoading } = useQuery(
+		getCourseOptions(!!isAdmin, courseId),
+	);
 
 	if (isLoading) {
 		return (

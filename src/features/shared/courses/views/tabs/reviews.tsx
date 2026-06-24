@@ -13,11 +13,11 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { getCourseReviewsOptions } from "#/features/shared/reviews/queries";
 import {
 	useDeleteReview,
 	useUpdateReview,
 } from "#/features/shared/reviews/mutations";
+import { getCourseReviewsOptions } from "#/features/shared/reviews/queries";
 import type { IReview } from "#/features/shared/reviews/types";
 import {
 	Item,
@@ -28,11 +28,17 @@ import {
 	ItemTitle,
 } from "@/components/ui/item";
 
-function CourseReviewItem({ item }: { item: IReview }) {
+function CourseReviewItem({
+	item,
+	isAdmin,
+}: {
+	item: IReview;
+	isAdmin?: boolean;
+}) {
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-	const updateMutation = useUpdateReview(item.courseId, () => {});
-	const deleteMutation = useDeleteReview(item.courseId, () =>
+	const updateMutation = useUpdateReview(!!isAdmin, item.courseId, () => {});
+	const deleteMutation = useDeleteReview(!!isAdmin, item.courseId, () =>
 		setIsDeleteOpen(false),
 	);
 
@@ -84,11 +90,14 @@ function CourseReviewItem({ item }: { item: IReview }) {
 
 export function CourseReviewsTab({
 	courseId,
+	isAdmin,
 }: {
 	courseId: string;
 	isAdmin?: boolean;
 }) {
-	const { data, isLoading } = useQuery(getCourseReviewsOptions(courseId));
+	const { data, isLoading } = useQuery(
+		getCourseReviewsOptions(!!isAdmin, courseId),
+	);
 
 	return (
 		<Card>
@@ -102,7 +111,7 @@ export function CourseReviewsTab({
 				) : (
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-2">
 						{data?.data.map((item) => (
-							<CourseReviewItem key={item.id} item={item} />
+							<CourseReviewItem key={item.id} item={item} isAdmin={isAdmin} />
 						))}
 					</div>
 				)}

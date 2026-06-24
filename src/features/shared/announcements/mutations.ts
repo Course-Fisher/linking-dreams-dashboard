@@ -1,23 +1,24 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { announcementsKeys } from "./constants";
-import {
-	createAnnouncement,
-	updateAnnouncement,
-	deleteAnnouncement,
-} from "./services";
 import type {
 	ICreateAnnouncementPayload,
 	IUpdateAnnouncementPayload,
 } from "./schema";
+import {
+	createAnnouncement,
+	deleteAnnouncement,
+	updateAnnouncement,
+} from "./services";
 
 export function useCreateAnnouncement(
+	isAdmin: boolean,
 	courseId: string,
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (data: ICreateAnnouncementPayload) =>
-			createAnnouncement(courseId, data),
+			createAnnouncement(isAdmin, courseId, data),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: announcementsKeys.listsByCourse(courseId),
@@ -28,13 +29,19 @@ export function useCreateAnnouncement(
 }
 
 export function useUpdateAnnouncement(
+	isAdmin: boolean,
 	courseId: string,
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: ({ id, data }: { id: string; data: IUpdateAnnouncementPayload }) =>
-			updateAnnouncement(courseId, id, data),
+		mutationFn: ({
+			id,
+			data,
+		}: {
+			id: string;
+			data: IUpdateAnnouncementPayload;
+		}) => updateAnnouncement(isAdmin, courseId, id, data),
 		onSuccess: (data) => {
 			queryClient.invalidateQueries({
 				queryKey: announcementsKeys.detail(data.id),
@@ -48,12 +55,13 @@ export function useUpdateAnnouncement(
 }
 
 export function useDeleteAnnouncement(
+	isAdmin: boolean,
 	courseId: string,
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (id: string) => deleteAnnouncement(courseId, id),
+		mutationFn: (id: string) => deleteAnnouncement(isAdmin, courseId, id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: announcementsKeys.listsByCourse(courseId),

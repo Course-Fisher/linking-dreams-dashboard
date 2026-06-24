@@ -10,5 +10,5 @@ export const Route = createFileRoute(
 
 function RouteComponent() {
 	const { studentId } = Route.useParams();
-	return <StudentDetailView studentId={studentId} />;
+	return <StudentDetailView scope="instructor" studentId={studentId} />;
 }

@@ -1,9 +1,9 @@
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type {
 	CursorSearchPaginationParams,
 	LimitPaginationParams,
 	SearchPaginationParams,
 } from "#/types";
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { instructorStudentsKeys } from "./constants";
 import {
 	fetchInstructorDashboardStudents,

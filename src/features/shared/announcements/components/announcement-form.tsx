@@ -13,10 +13,7 @@ import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { Switch } from "#/components/ui/switch";
 import { Textarea } from "#/components/ui/textarea";
-import {
-	announcementSchema,
-	type ICreateAnnouncementPayload,
-} from "../schema";
+import { announcementSchema, type ICreateAnnouncementPayload } from "../schema";
 import type { IAnnouncement } from "../types";
 
 interface AnnouncementFormProps {

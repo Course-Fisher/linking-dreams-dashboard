@@ -39,7 +39,7 @@ export function CourseCreatePage() {
 	const navigate = useNavigate();
 	const [step, setStep] = useState(0);
 	const { data: categories } = useQuery(getCategoriesOptions());
-	const createMutation = useCreateCourse((course) => {
+	const createMutation = useCreateCourse(false, (course) => {
 		navigate({
 			to: "/instructor/courses/$courseId/edit",
 			params: { courseId: course.id },
@@ -92,7 +92,10 @@ export function CourseCreatePage() {
 				>
 					<FieldGroup>
 						{step === 0 && (
-							<form.Field name="title" validators={{ onChange: titleStepSchema.shape.title }}>
+							<form.Field
+								name="title"
+								validators={{ onChange: titleStepSchema.shape.title }}
+							>
 								{(field) => {
 									const isInvalid =
 										field.state.meta.isTouched && !field.state.meta.isValid;
@@ -166,9 +169,7 @@ export function CourseCreatePage() {
 				<Button
 					variant="outline"
 					onClick={() =>
-						step === 0
-							? navigate({ to: "/instructor/courses" })
-							: setStep(0)
+						step === 0 ? navigate({ to: "/instructor/courses" }) : setStep(0)
 					}
 				>
 					{step === 0 ? "Cancel" : "Back"}

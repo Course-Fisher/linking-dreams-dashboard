@@ -42,11 +42,14 @@ function CourseEnrollmentItem({ item }: { item: IEnrollment }) {
 
 export function CourseEnrollmentsTab({
 	courseId,
+	isAdmin,
 }: {
 	courseId: string;
 	isAdmin?: boolean;
 }) {
-	const { data, isLoading } = useQuery(getCourseEnrollmentsOptions(courseId));
+	const { data, isLoading } = useQuery(
+		getCourseEnrollmentsOptions(!!isAdmin, courseId),
+	);
 
 	return (
 		<Card>

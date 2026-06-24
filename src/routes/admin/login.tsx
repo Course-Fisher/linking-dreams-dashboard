@@ -1,10 +1,9 @@
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ShieldIcon } from "lucide-react";
-import { useEffect } from "react";
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
 import * as z from "zod";
+import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { PasswordInput } from "#/components/auth/password-input";
 import { Button } from "#/components/ui/button";
 import {
@@ -33,6 +32,7 @@ const formSchema = z.object({
 function RouteComponent() {
 	const navigate = useNavigate();
 	const { data: session } = authClient.useSession();
+	const [formError, setFormError] = useState<string | null>(null);
 
 	const { data: organization } = useQuery({
 		...getCurrentOrganizationOptions(),
@@ -55,13 +55,15 @@ function RouteComponent() {
 			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
+			setFormError(null);
+
 			const { error } = await authClient.signIn.email({
 				email: value.email,
 				password: value.password,
 			});
 
 			if (error) {
-				toast.error(error?.message ?? "Error while login");
+				setFormError(error.message ?? "Error while login");
 				return;
 			}
 		},
@@ -69,34 +71,28 @@ function RouteComponent() {
 
 	return (
 		<div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-neutral-950 p-6">
-			<style>{`
-				.admin-grid {
-					background-image:
-						linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-						linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
-					background-size: 36px 36px;
-				}
-			`}</style>
-			<div className="admin-grid absolute inset-0" />
-			<div
-				className="absolute top-1/2 left-1/2 h-[36rem] w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-				style={{ background: "rgba(79, 184, 178, 0.08)" }}
-			/>
+			<div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[length:36px_36px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,black_40%,transparent_100%)]" />
 
 			<div className="relative z-10 w-full max-w-sm">
-				<div className="mb-8 flex flex-col items-center gap-3 text-center">
-					<div className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03]">
-						<ShieldIcon className="size-5 text-emerald-400" />
-					</div>
-					<div>
-						<span className="font-mono text-[0.65rem] tracking-[0.3em] text-emerald-400/80 uppercase">
-							Admin Console
-						</span>
-						<h1 className="mt-1.5 text-lg font-semibold text-white">
-							Linking Dreams
-						</h1>
-					</div>
+				<div className="mb-8 text-center">
+					<span className="font-mono text-xs tracking-[0.2em] text-emerald-400/90">
+						[ ADMIN<span className="animate-pulse">_</span> ]
+					</span>
+					<h1 className="mt-3 text-lg font-semibold text-white">
+						Linking Dreams
+					</h1>
+					<p className="mt-1 text-xs text-white/40">
+						Platform administration console
+					</p>
 				</div>
+
+				{formError && (
+					<AuthErrorAlert
+						title="Couldn't sign in"
+						message={formError}
+						className="border-red-500/20 bg-red-500/10 text-red-300 [&_[data-slot=alert-description]]:!text-red-300/80"
+					/>
+				)}
 
 				<div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 shadow-2xl shadow-black/40 backdrop-blur-sm">
 					<form

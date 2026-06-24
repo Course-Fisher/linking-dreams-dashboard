@@ -41,15 +41,15 @@ export function SectionItem({
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-	const updateMutation = useUpdateSection(item.courseId, () =>
+	const updateMutation = useUpdateSection(!!isAdmin, item.courseId, () =>
 		setIsEditOpen(false),
 	);
-	const deleteMutation = useDeleteSection(item.courseId, () =>
+	const deleteMutation = useDeleteSection(!!isAdmin, item.courseId, () =>
 		setIsDeleteOpen(false),
 	);
 
 	const { data: lessonsData, isLoading: lessonsLoading } = useQuery(
-		getLessonsOptions(item.id),
+		getLessonsOptions(!!isAdmin, item.id),
 	);
 	const lessons = lessonsData?.data ?? [];
 
@@ -123,9 +123,15 @@ export function SectionItem({
 						{lessonsLoading ? (
 							<LoadingState />
 						) : (
-							<LessonList lessons={lessons} sectionId={item.id} />
+							<LessonList
+								lessons={lessons}
+								sectionId={item.id}
+								isAdmin={isAdmin}
+							/>
 						)}
-						{!isAdmin && <AddLectureInline sectionId={item.id} />}
+						{!isAdmin && (
+							<AddLectureInline sectionId={item.id} isAdmin={isAdmin} />
+						)}
 					</AccordionContent>
 				</AccordionItem>
 			</div>

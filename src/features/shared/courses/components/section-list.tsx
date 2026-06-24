@@ -1,8 +1,8 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Accordion } from "#/components/ui/accordion";
 import { DraggableList } from "#/components/shared/draggable-list";
+import { Accordion } from "#/components/ui/accordion";
 import { SectionItem } from "#/features/shared/courses/components/section-item";
 import { sectionsKeys } from "#/features/shared/sections/constants";
 import { useReorderSections } from "#/features/shared/sections/mutations";
@@ -16,7 +16,7 @@ interface SectionListProps {
 
 export function SectionList({ sections, courseId, isAdmin }: SectionListProps) {
 	const queryClient = useQueryClient();
-	const reorderMutation = useReorderSections(courseId);
+	const reorderMutation = useReorderSections(!!isAdmin, courseId);
 
 	function handleReorder(orders: { id: number; order: number }[]) {
 		const orderMap = new Map(orders.map((o) => [o.id, o.order]));
