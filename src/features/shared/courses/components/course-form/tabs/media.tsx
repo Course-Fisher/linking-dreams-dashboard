@@ -55,7 +55,7 @@ export function MediaTab({ course }: Props) {
 						e.stopPropagation();
 						form.handleSubmit();
 					}}
-					className="max-w-2xl space-y-4"
+					className="flex max-w-2xl flex-col gap-4"
 				>
 					<FieldGroup>
 						<form.Field name="thumbnail">

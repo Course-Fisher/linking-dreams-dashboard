@@ -113,7 +113,7 @@ export function SectionItem({
 							</Button>
 						</div>
 					</div>
-					<AccordionContent className="space-y-3 pb-4">
+					<AccordionContent className="flex flex-col gap-3 pb-4">
 						{lessonsLoading ? (
 							<LoadingState />
 						) : (

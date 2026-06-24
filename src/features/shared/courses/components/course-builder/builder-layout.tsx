@@ -109,9 +109,9 @@ export function CourseBuilderLayout({
 	}
 
 	return (
-		<div className="space-y-4">
+		<div className="flex flex-col gap-4">
 			<div className="flex items-center justify-between gap-4 rounded-lg border bg-card p-4">
-				<div className="space-y-1">
+				<div className="flex flex-col gap-1">
 					<div className="flex items-center gap-2">
 						<h1 className="text-lg font-semibold">{course.title}</h1>
 						<Badge variant={course.isPublished ? "default" : "outline"}>
@@ -143,8 +143,8 @@ export function CourseBuilderLayout({
 			</div>
 
 			<div className="flex gap-6">
-				<nav className="w-56 shrink-0 space-y-4">
-					<div className="space-y-1">
+				<nav className="flex w-56 shrink-0 flex-col gap-4">
+					<div className="flex flex-col gap-1">
 						{PRIMARY_NAV.map(({ key, label, icon: Icon }) => (
 							<button
 								key={key}
@@ -162,7 +162,7 @@ export function CourseBuilderLayout({
 							</button>
 						))}
 					</div>
-					<div className="space-y-1 border-t pt-4">
+					<div className="flex flex-col gap-1 border-t pt-4">
 						{SECONDARY_NAV.map(({ key, label }) => (
 							<button
 								key={key}

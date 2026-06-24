@@ -47,7 +47,7 @@ export function AnnouncementForm({
 	});
 
 	return (
-		<div className="space-y-6">
+		<div className="flex flex-col gap-6">
 			<form
 				id="announcement-form"
 				onSubmit={(e) => {
