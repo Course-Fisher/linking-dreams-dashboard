@@ -4,9 +4,10 @@ import { Link } from "@tanstack/react-router";
 import {
 	BookIcon,
 	ClipboardCheckIcon,
+	GraduationCapIcon,
 	GroupIcon,
+	LayoutDashboardIcon,
 	LibraryIcon,
-	ReceiptIcon,
 	UserCircleIcon,
 	UsersIcon,
 } from "lucide-react";
@@ -24,6 +25,13 @@ import { NavUser } from "#/layout/nav-user.tsx";
 import type { IUser } from "#/routes/__root";
 
 const data = {
+	dashboard: [
+		{
+			title: "Dashboard",
+			url: "/instructor",
+			icon: <LayoutDashboardIcon />,
+		},
+	],
 	onboarding: [
 		{
 			title: "Onboarding",
@@ -45,11 +53,11 @@ const data = {
 			icon: <UsersIcon />,
 		},
 	],
-	financial: [
+	enrollments: [
 		{
-			title: "Transactions",
-			url: "/instructor/transactions",
-			icon: <ReceiptIcon />,
+			title: "Enrollments",
+			url: "/instructor/enrollments",
+			icon: <GraduationCapIcon />,
 		},
 	],
 	students: [
@@ -98,6 +106,11 @@ const InstructorSidebar = ({
 				</SidebarMenu>
 			</SidebarHeader>
 			<SidebarContent>
+				<NavSecondary
+					items={data.dashboard}
+					title="Overview"
+					disabled={!isOnboarded}
+				/>
 				{!isOnboarded && (
 					<NavSecondary items={data.onboarding} title="Get Started" />
 				)}
@@ -116,8 +129,12 @@ const InstructorSidebar = ({
 					title="Team Management"
 					disabled={!isOnboarded}
 				/>
+				<NavSecondary
+					items={data.enrollments}
+					title="Enrollments"
+					disabled={!isOnboarded}
+				/>
 				{/* <NavSecondary items={data.students} title="Students Management" /> */}
-				{/* <NavSecondary items={data.financial} title="Financial" /> */}
 			</SidebarContent>
 			<SidebarFooter>
 				<NavUser user={user} />

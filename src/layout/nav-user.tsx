@@ -2,12 +2,9 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import {
-	ChevronsUpDownIcon,
-	LogOutIcon,
-	Settings2Icon,
-	SettingsIcon,
-} from "lucide-react";
+import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon } from "lucide-react";
+import { useState } from "react";
+import { ChangePasswordDialog } from "#/components/shared/change-password-dialog";
 import {
 	Avatar,
 	AvatarFallback,
@@ -29,12 +26,13 @@ import {
 	useSidebar,
 } from "#/components/ui/sidebar.tsx";
 import { authClient } from "#/lib/auth-client";
-import type { IUser } from "#/routes/_protected";
+import type { IUser } from "#/routes/__root";
 
 export function NavUser({ user }: { user: IUser }) {
 	const navigate = useNavigate();
 	const { isMobile } = useSidebar();
 	const queryClient = useQueryClient();
+	const [isPasswordOpen, setIsPasswordOpen] = useState(false);
 
 	async function handleSignOut() {
 		await authClient.signOut({
@@ -86,13 +84,14 @@ export function NavUser({ user }: { user: IUser }) {
 						</DropdownMenuLabel>
 						<DropdownMenuSeparator />
 						<DropdownMenuGroup>
-							<DropdownMenuItem>
-								<SettingsIcon />
-								Settings
-							</DropdownMenuItem>
-							<DropdownMenuItem>
-								<Settings2Icon />
-								Customizations
+							<DropdownMenuItem
+								onSelect={(e) => {
+									e.preventDefault();
+									setIsPasswordOpen(true);
+								}}
+							>
+								<KeyRoundIcon />
+								Change password
 							</DropdownMenuItem>
 						</DropdownMenuGroup>
 						<DropdownMenuSeparator />
@@ -103,6 +102,11 @@ export function NavUser({ user }: { user: IUser }) {
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</SidebarMenuItem>
+
+			<ChangePasswordDialog
+				open={isPasswordOpen}
+				onOpenChange={setIsPasswordOpen}
+			/>
 		</SidebarMenu>
 	);
 }

@@ -1,9 +1,9 @@
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type { CursorStatusPaginationParams } from "#/types";
-import { queryOptions } from "@tanstack/react-query";
 import { enrollmentsKeys } from "./constants";
 import {
-	getCourseEnrollments,
 	getAdminDashboardEnrollments,
+	getCourseEnrollments,
 	getInstructorDashboardEnrollments,
 } from "./services";
 
@@ -17,16 +17,24 @@ export const getCourseEnrollmentsOptions = (
 	});
 };
 
-export const getAdminDashboardEnrollmentsOptions = (params?: CursorStatusPaginationParams) => {
-	return queryOptions({
-		queryKey: enrollmentsKeys.dashboardAdmin(params),
-		queryFn: () => getAdminDashboardEnrollments(params),
+// Single factory (parameterized by role) so callers don't pass a union of two
+// differently-typed option objects to useInfiniteQuery.
+export const getEnrollmentsInfiniteOptions = (
+	isAdmin: boolean,
+	params?: { status?: string },
+) =>
+	infiniteQueryOptions({
+		queryKey: [
+			...enrollmentsKeys.all,
+			"dashboard",
+			isAdmin ? "admin" : "instructor",
+			params,
+		] as const,
+		queryFn: ({ pageParam }) =>
+			(isAdmin
+				? getAdminDashboardEnrollments
+				: getInstructorDashboardEnrollments)({ ...params, page: pageParam }),
+		initialPageParam: 1,
+		getNextPageParam: (lastPage) =>
+			lastPage.hasMore ? lastPage.page + 1 : undefined,
 	});
-};
-
-export const getInstructorDashboardEnrollmentsOptions = (params?: CursorStatusPaginationParams) => {
-	return queryOptions({
-		queryKey: enrollmentsKeys.dashboardInstructor(params),
-		queryFn: () => getInstructorDashboardEnrollments(params),
-	});
-};

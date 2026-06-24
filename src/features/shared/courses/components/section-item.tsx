@@ -5,6 +5,8 @@ import { CSS } from "@dnd-kit/utilities";
 import { useQuery } from "@tanstack/react-query";
 import { EditIcon, GripVerticalIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
+import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { LoadingState } from "#/components/shared/loading-state";
 import {
 	AccordionContent,
 	AccordionItem,
@@ -12,9 +14,13 @@ import {
 } from "#/components/ui/accordion";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { EditDialog } from "#/components/shared/dialog/edit-dialog";
-import { LoadingState } from "#/components/shared/loading-state";
+import {
+	Drawer,
+	DrawerContent,
+	DrawerDescription,
+	DrawerHeader,
+	DrawerTitle,
+} from "#/components/ui/drawer";
 import { AddLectureInline } from "#/features/shared/courses/components/add-lecture-inline";
 import { LessonList } from "#/features/shared/courses/components/lesson-list";
 import { SectionForm } from "#/features/shared/courses/components/section-form";
@@ -75,9 +81,9 @@ export function SectionItem({
 						>
 							<GripVerticalIcon className="size-4" />
 						</button>
-						<AccordionTrigger className="flex-1 py-3 hover:no-underline">
-							<div className="flex flex-col gap-1 text-left">
-								<div className="flex items-center gap-2">
+						<AccordionTrigger className="min-w-0 flex-1 py-3 hover:no-underline">
+							<div className="flex min-w-0 flex-col gap-1 text-left">
+								<div className="flex flex-wrap items-center gap-2">
 									<span className="font-medium">{item.title}</span>
 									{item.lessonsCount !== undefined && (
 										<Badge variant="outline">
@@ -124,22 +130,25 @@ export function SectionItem({
 				</AccordionItem>
 			</div>
 
-			{isEditOpen && (
-				<EditDialog
-					title="Edit"
-					description="Update the content of the section"
-					isOpen={isEditOpen}
-					onOpenChange={setIsEditOpen}
-				>
-					<SectionForm
-						initialValues={item}
-						onSubmit={(values) =>
-							updateMutation.mutate({ id: item.id, data: values })
-						}
-						isPending={updateMutation.isPending}
-					/>
-				</EditDialog>
-			)}
+			<Drawer open={isEditOpen} onOpenChange={setIsEditOpen}>
+				<DrawerContent>
+					<DrawerHeader>
+						<DrawerTitle>Edit</DrawerTitle>
+						<DrawerDescription>
+							Update the content of the section
+						</DrawerDescription>
+					</DrawerHeader>
+					<div className="overflow-y-auto px-4 pb-4">
+						<SectionForm
+							initialValues={item}
+							onSubmit={(values) =>
+								updateMutation.mutate({ id: item.id, data: values })
+							}
+							isPending={updateMutation.isPending}
+						/>
+					</div>
+				</DrawerContent>
+			</Drawer>
 
 			{isDeleteOpen && (
 				<DeleteDialog

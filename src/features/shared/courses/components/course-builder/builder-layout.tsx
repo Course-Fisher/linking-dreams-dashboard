@@ -11,6 +11,15 @@ import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Progress } from "#/components/ui/progress";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectLabel,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
 import {
 	BasicInfoTab,
@@ -110,17 +119,20 @@ export function CourseBuilderLayout({
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="flex items-center justify-between gap-4 rounded-lg border bg-card p-4">
-				<div className="flex flex-col gap-1">
+			<div className="flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+				<div className="flex min-w-0 flex-col gap-1">
 					<div className="flex items-center gap-2">
-						<h1 className="text-lg font-semibold">{course.title}</h1>
-						<Badge variant={course.isPublished ? "default" : "outline"}>
+						<h1 className="truncate text-lg font-semibold">{course.title}</h1>
+						<Badge
+							variant={course.isPublished ? "default" : "outline"}
+							className="shrink-0"
+						>
 							{course.isPublished ? "Published" : "Draft"}
 						</Badge>
 					</div>
 					<div className="flex items-center gap-2">
-						<Progress value={completionPercent} className="w-40" />
-						<span className="text-xs text-muted-foreground">
+						<Progress value={completionPercent} className="w-40 max-w-[50vw]" />
+						<span className="whitespace-nowrap text-xs text-muted-foreground">
 							{completionPercent}% complete
 						</span>
 					</div>
@@ -135,6 +147,7 @@ export function CourseBuilderLayout({
 								data: { isPublished: !course.isPublished },
 							})
 						}
+						className="w-full shrink-0 sm:w-auto"
 					>
 						{updateMutation.isPending && <Spinner />}
 						{course.isPublished ? "Unpublish" : "Publish"}
@@ -142,8 +155,39 @@ export function CourseBuilderLayout({
 				)}
 			</div>
 
-			<div className="flex gap-6">
-				<nav className="flex w-56 shrink-0 flex-col gap-4">
+			<div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
+				{/* Mobile section picker — replaces the sidebar below the lg breakpoint */}
+				<div className="lg:hidden">
+					<Select
+						value={activeNav}
+						onValueChange={(value) => setActiveNav(value as NavKey)}
+					>
+						<SelectTrigger className="w-full">
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectGroup>
+								<SelectLabel>Course</SelectLabel>
+								{PRIMARY_NAV.map(({ key, label, icon: Icon }) => (
+									<SelectItem key={key} value={key}>
+										<Icon />
+										{label}
+									</SelectItem>
+								))}
+							</SelectGroup>
+							<SelectGroup>
+								<SelectLabel>Manage</SelectLabel>
+								{SECONDARY_NAV.map(({ key, label }) => (
+									<SelectItem key={key} value={key}>
+										{label}
+									</SelectItem>
+								))}
+							</SelectGroup>
+						</SelectContent>
+					</Select>
+				</div>
+
+				<nav className="hidden w-56 shrink-0 flex-col gap-4 lg:flex">
 					<div className="flex flex-col gap-1">
 						{PRIMARY_NAV.map(({ key, label, icon: Icon }) => (
 							<button

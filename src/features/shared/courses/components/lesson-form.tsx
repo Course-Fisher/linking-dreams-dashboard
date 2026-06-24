@@ -1,5 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { FormSelectField } from "#/components/shared/form-select-field";
+import { RichTextEditor } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
 import {
 	Field,
@@ -14,7 +15,6 @@ import { Input } from "#/components/ui/input";
 import { SelectItem } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
 import { Switch } from "#/components/ui/switch";
-import { Textarea } from "#/components/ui/textarea";
 import {
 	type ICreateLessonPayload,
 	lessonSchema,
@@ -139,15 +139,10 @@ export function LessonForm({
 											return (
 												<Field data-invalid={isInvalid}>
 													<FieldLabel htmlFor={field.name}>Content</FieldLabel>
-													<Textarea
-														id={field.name}
-														name={field.name}
+													<RichTextEditor
 														value={field.state.value}
+														onChange={field.handleChange}
 														onBlur={field.handleBlur}
-														onChange={(e) => field.handleChange(e.target.value)}
-														placeholder="Lesson content text or markdown..."
-														rows={6}
-														aria-invalid={isInvalid}
 													/>
 													{isInvalid && (
 														<FieldError errors={field.state.meta.errors} />

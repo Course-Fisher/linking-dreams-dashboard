@@ -4,10 +4,13 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "#/components/ui/popover";
+	Drawer,
+	DrawerContent,
+	DrawerDescription,
+	DrawerHeader,
+	DrawerTitle,
+	DrawerTrigger,
+} from "#/components/ui/drawer";
 import { LessonForm } from "#/features/shared/courses/components/lesson-form";
 import { useCreateLesson } from "#/features/shared/lessons/mutations";
 import type { ICreateLessonPayload } from "#/features/shared/lessons/schema";
@@ -21,16 +24,25 @@ export function AddLectureInline({ sectionId }: { sectionId: string }) {
 	}
 
 	return (
-		<Popover open={isOpen} onOpenChange={setIsOpen}>
-			<PopoverTrigger asChild>
+		<Drawer open={isOpen} onOpenChange={setIsOpen}>
+			<DrawerTrigger asChild>
 				<Button variant="ghost" size="sm" className="text-muted-foreground">
 					<PlusIcon className="size-4" />
 					Add Lecture
 				</Button>
-			</PopoverTrigger>
-			<PopoverContent align="start" className="w-[28rem]">
-				<LessonForm onSubmit={handleCreate} isPending={createMutation.isPending} />
-			</PopoverContent>
-		</Popover>
+			</DrawerTrigger>
+			<DrawerContent>
+				<DrawerHeader>
+					<DrawerTitle>Add Lesson</DrawerTitle>
+					<DrawerDescription>Create a new lesson</DrawerDescription>
+				</DrawerHeader>
+				<div className="overflow-y-auto px-4 pb-4">
+					<LessonForm
+						onSubmit={handleCreate}
+						isPending={createMutation.isPending}
+					/>
+				</div>
+			</DrawerContent>
+		</Drawer>
 	);
 }
