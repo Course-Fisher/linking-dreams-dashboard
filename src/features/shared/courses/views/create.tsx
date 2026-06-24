@@ -1,8 +1,10 @@
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { z } from "zod";
 import { FormSelectField } from "#/components/shared/form-select-field";
+import { Stepper } from "#/components/shared/stepper";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -21,19 +23,21 @@ import {
 import { Input } from "#/components/ui/input";
 import { SelectItem } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
-import { Textarea } from "#/components/ui/textarea";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { useCreateCourse } from "#/features/shared/courses/mutations";
 
-const createCourseSchema = z.object({
+const STEPS = [
+	{ title: "Working title", description: "What will you teach?" },
+	{ title: "Category", description: "Help students find your course" },
+];
+
+const titleStepSchema = z.object({
 	title: z.string().min(1, "Title is required"),
-	description: z.string().optional(),
-	categoryId: z.number().optional(),
-	level: z.enum(["beginner", "intermediate", "advanced"]).optional(),
 });
 
 export function CourseCreatePage() {
 	const navigate = useNavigate();
+	const [step, setStep] = useState(0);
 	const { data: categories } = useQuery(getCategoriesOptions());
 	const createMutation = useCreateCourse((course) => {
 		navigate({
@@ -45,26 +49,37 @@ export function CourseCreatePage() {
 	const form = useForm({
 		defaultValues: {
 			title: "",
-			description: "",
 			categoryId: undefined as number | undefined,
 			level: "beginner" as string,
 		},
-		validators: {
-			onSubmit: createCourseSchema,
-		},
 		onSubmit: async ({ value }) => {
-			createMutation.mutate(value);
+			createMutation.mutate({
+				title: value.title,
+				categoryId: value.categoryId,
+				level: value.level as "beginner" | "intermediate" | "advanced",
+			});
 		},
 	});
+
+	function goToStep2() {
+		const titleResult = titleStepSchema.safeParse({
+			title: form.getFieldValue("title"),
+		});
+		if (!titleResult.success) {
+			form.setFieldMeta("title", (meta) => ({ ...meta, isTouched: true }));
+			return;
+		}
+		setStep(1);
+	}
 
 	return (
 		<Card className="max-w-2xl">
 			<CardHeader>
 				<CardTitle>Create Course</CardTitle>
 				<CardDescription>
-					Fill in the basic information to create your course. You can add more
-					details after creation.
+					Let's start with the basics. You can add full details after creation.
 				</CardDescription>
+				<Stepper steps={STEPS} currentStep={step} />
 			</CardHeader>
 			<CardContent>
 				<form
@@ -76,109 +91,102 @@ export function CourseCreatePage() {
 					}}
 				>
 					<FieldGroup>
-						<form.Field name="title">
-							{(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>Title</FieldLabel>
-										<Input
-											id={field.name}
-											name={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
-											aria-invalid={isInvalid}
-											placeholder="Course title"
-										/>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
-									</Field>
-								);
-							}}
-						</form.Field>
-
-						<form.Field name="description">
-							{(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>Description</FieldLabel>
-										<Textarea
-											id={field.name}
-											name={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
-											placeholder="Course description"
-											aria-invalid={isInvalid}
-										/>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
-									</Field>
-								);
-							}}
-						</form.Field>
-
-						<div className="grid grid-cols-2 gap-4">
-							<form.Field name="categoryId">
-								{(field) => (
-									<FormSelectField
-										field={field}
-										label="Category"
-										placeholder="Select a category"
-										onValueChange={(val) =>
-											field.handleChange(val ? Number(val) : undefined)
-										}
-									>
-										{(categories ?? []).map((category) => (
-											<SelectItem
-												key={category.id}
-												value={category.id.toString()}
-											>
-												{category.title}
-											</SelectItem>
-										))}
-									</FormSelectField>
-								)}
+						{step === 0 && (
+							<form.Field name="title" validators={{ onChange: titleStepSchema.shape.title }}>
+								{(field) => {
+									const isInvalid =
+										field.state.meta.isTouched && !field.state.meta.isValid;
+									return (
+										<Field data-invalid={isInvalid}>
+											<FieldLabel htmlFor={field.name}>
+												How about a working title?
+											</FieldLabel>
+											<Input
+												id={field.name}
+												name={field.name}
+												value={field.state.value}
+												onBlur={field.handleBlur}
+												onChange={(e) => field.handleChange(e.target.value)}
+												aria-invalid={isInvalid}
+												placeholder="e.g. Beginner's guide to React"
+												autoFocus
+											/>
+											{isInvalid && (
+												<FieldError errors={field.state.meta.errors} />
+											)}
+										</Field>
+									);
+								}}
 							</form.Field>
+						)}
 
-							<form.Field name="level">
-								{(field) => (
-									<FormSelectField
-										field={field}
-										label="Level"
-										placeholder="Select a level"
-									>
-										<SelectItem value="beginner">Beginner</SelectItem>
-										<SelectItem value="intermediate">Intermediate</SelectItem>
-										<SelectItem value="advanced">Advanced</SelectItem>
-									</FormSelectField>
-								)}
-							</form.Field>
-						</div>
+						{step === 1 && (
+							<div className="grid grid-cols-2 gap-4">
+								<form.Field name="categoryId">
+									{(field) => (
+										<FormSelectField
+											field={field}
+											label="Category"
+											placeholder="Select a category"
+											onValueChange={(val) =>
+												field.handleChange(val ? Number(val) : undefined)
+											}
+										>
+											{(categories ?? []).map((category) => (
+												<SelectItem
+													key={category.id}
+													value={category.id.toString()}
+												>
+													{category.title}
+												</SelectItem>
+											))}
+										</FormSelectField>
+									)}
+								</form.Field>
+
+								<form.Field name="level">
+									{(field) => (
+										<FormSelectField
+											field={field}
+											label="Level"
+											placeholder="Select a level"
+										>
+											<SelectItem value="beginner">Beginner</SelectItem>
+											<SelectItem value="intermediate">Intermediate</SelectItem>
+											<SelectItem value="advanced">Advanced</SelectItem>
+										</FormSelectField>
+									)}
+								</form.Field>
+							</div>
+						)}
 					</FieldGroup>
 				</form>
 			</CardContent>
 			<CardFooter className="justify-between">
 				<Button
 					variant="outline"
-					onClick={() => navigate({ to: "/instructor/courses" })}
+					onClick={() =>
+						step === 0
+							? navigate({ to: "/instructor/courses" })
+							: setStep(0)
+					}
 				>
-					Cancel
+					{step === 0 ? "Cancel" : "Back"}
 				</Button>
-				<Button
-					type="submit"
-					form="create-course-form"
-					disabled={createMutation.isPending}
-				>
-					{createMutation.isPending && <Spinner />}
-					Create Course
-				</Button>
+				{step === 0 ? (
+					<Button type="button" onClick={goToStep2}>
+						Continue
+					</Button>
+				) : (
+					<Button
+						type="submit"
+						form="create-course-form"
+						disabled={createMutation.isPending}
+					>
+						{createMutation.isPending && <Spinner />}
+						Create Course
+					</Button>
+				)}
 			</CardFooter>
 		</Card>
 	);
