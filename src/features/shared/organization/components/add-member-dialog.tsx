@@ -1,6 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { Combobox } from "#/components/shared/combobox";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
 import { Button } from "#/components/ui/button";
 import {
@@ -9,7 +10,6 @@ import {
 	FieldGroup,
 	FieldLabel,
 } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import {
 	Select,
 	SelectContent,
@@ -20,7 +20,11 @@ import {
 import { Spinner } from "#/components/ui/spinner";
 import { organizationKeys } from "../constants";
 import { useAddMember } from "../mutations";
-import { getRolesOptions } from "../queries";
+import {
+	getMembersOptions,
+	getRolesOptions,
+	getUsersOptions,
+} from "../queries";
 
 const addMemberSchema = z.object({
 	email: z.string().email("Enter a valid email"),
@@ -38,7 +42,20 @@ export function AddMemberDialog({
 }: AddMemberDialogProps) {
 	const queryClient = useQueryClient();
 	const { data: roles } = useQuery(getRolesOptions());
+	const { data: users, isLoading: isUsersLoading } = useQuery(
+		getUsersOptions(),
+	);
+	const { data: members } = useQuery(getMembersOptions());
 	const addMemberConfig = useAddMember();
+
+	// Offer only users who aren't already on the team.
+	const memberEmails = new Set((members ?? []).map((m) => m.user.email));
+	const userOptions = (users ?? [])
+		.filter((u) => u.email && !memberEmails.has(u.email))
+		.map((u) => ({
+			label: u.name ? `${u.name} (${u.email})` : u.email,
+			value: u.email,
+		}));
 
 	const mutation = useMutation({
 		mutationFn: addMemberConfig.mutationFn,
@@ -78,15 +95,15 @@ export function AddMemberDialog({
 								field.state.meta.isTouched && !field.state.meta.isValid;
 							return (
 								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>Email</FieldLabel>
-									<Input
-										id={field.name}
-										name={field.name}
+									<FieldLabel>User</FieldLabel>
+									<Combobox
+										items={userOptions}
 										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="admin@example.com"
-										aria-invalid={isInvalid}
+										onSelect={field.handleChange}
+										placeholder="Select a user"
+										searchPlaceholder="Search by name or email"
+										emptyText="No users found"
+										isLoading={isUsersLoading}
 									/>
 									{isInvalid && <FieldError errors={field.state.meta.errors} />}
 								</Field>

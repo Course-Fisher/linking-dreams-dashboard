@@ -3,4 +3,5 @@ export const organizationKeys = {
 	current: () => [...organizationKeys.all, "current"] as const,
 	members: () => [...organizationKeys.all, "members"] as const,
 	roles: () => [...organizationKeys.all, "roles"] as const,
+	users: () => [...organizationKeys.all, "users"] as const,
 };
