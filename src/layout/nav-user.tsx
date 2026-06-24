@@ -28,7 +28,13 @@ import {
 import { authClient } from "#/lib/auth-client";
 import type { IUser } from "#/routes/__root";
 
-export function NavUser({ user }: { user: IUser }) {
+export function NavUser({
+	user,
+	loginPath = "/login",
+}: {
+	user: IUser;
+	loginPath?: "/login" | "/admin/login";
+}) {
 	const navigate = useNavigate();
 	const { isMobile } = useSidebar();
 	const queryClient = useQueryClient();
@@ -39,7 +45,7 @@ export function NavUser({ user }: { user: IUser }) {
 			fetchOptions: {
 				onSuccess: () => {
 					queryClient.clear();
-					navigate({ to: "/login", replace: true });
+					navigate({ to: loginPath, replace: true });
 				},
 			},
 		});

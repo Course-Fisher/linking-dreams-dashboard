@@ -1,9 +1,9 @@
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { PasswordInput } from "#/components/auth/password-input";
 import { Button } from "#/components/ui/button";
 import { Field, FieldError, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { authClient } from "#/lib/auth-client";
 
@@ -65,10 +65,9 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
 					return (
 						<Field data-invalid={isInvalid}>
 							<FieldLabel htmlFor={field.name}>Current password</FieldLabel>
-							<Input
+							<PasswordInput
 								id={field.name}
 								name={field.name}
-								type="password"
 								autoComplete="current-password"
 								value={field.state.value}
 								onBlur={field.handleBlur}
@@ -88,10 +87,9 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
 					return (
 						<Field data-invalid={isInvalid}>
 							<FieldLabel htmlFor={field.name}>New password</FieldLabel>
-							<Input
+							<PasswordInput
 								id={field.name}
 								name={field.name}
-								type="password"
 								autoComplete="new-password"
 								value={field.state.value}
 								onBlur={field.handleBlur}
@@ -113,10 +111,9 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
 							<FieldLabel htmlFor={field.name}>
 								Confirm new password
 							</FieldLabel>
-							<Input
+							<PasswordInput
 								id={field.name}
 								name={field.name}
-								type="password"
 								autoComplete="new-password"
 								value={field.state.value}
 								onBlur={field.handleBlur}

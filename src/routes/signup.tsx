@@ -1,17 +1,17 @@
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { AlertCircleIcon } from "lucide-react";
+import { useState } from "react";
 import * as z from "zod";
 
-import { Button } from "#/components/ui/button";
+import { AuthSplitLayout } from "#/components/auth/auth-split-layout";
+import { PasswordInput } from "#/components/auth/password-input";
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
+	PASSWORD_REQUIREMENTS,
+	PasswordRequirements,
+} from "#/components/auth/password-requirements";
+import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
+import { Button } from "#/components/ui/button";
 import {
 	Field,
 	FieldError,
@@ -23,28 +23,52 @@ import { Spinner } from "#/components/ui/spinner";
 import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/signup")({
+	head: () => ({
+		links: [
+			{
+				rel: "stylesheet",
+				href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&display=swap",
+			},
+		],
+	}),
 	component: SignupPage,
 });
 
-const formSchema = z.object({
-	name: z.string().min(2, "Name must be at least 2 characters"),
-	email: z.email("Invalid email address"),
-	password: z.string().min(8, "Password must be at least 8 characters"),
-});
+const passwordSchema = PASSWORD_REQUIREMENTS.reduce(
+	(schema, requirement) =>
+		schema.refine(requirement.test, { message: requirement.label }),
+	z.string(),
+);
+
+const formSchema = z
+	.object({
+		name: z.string().min(2, "Name must be at least 2 characters"),
+		email: z.email("Invalid email address"),
+		password: passwordSchema,
+		confirmPassword: z.string(),
+	})
+	.refine((data) => data.password === data.confirmPassword, {
+		message: "Passwords do not match",
+		path: ["confirmPassword"],
+	});
 
 function SignupPage() {
 	const navigate = useNavigate();
+	const [formError, setFormError] = useState<string | null>(null);
 
 	const form = useForm({
 		defaultValues: {
 			name: "",
 			email: "",
 			password: "",
+			confirmPassword: "",
 		},
 		validators: {
 			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
+			setFormError(null);
+
 			const { error } = await authClient.signUp.email({
 				name: value.name,
 				email: value.email,
@@ -53,7 +77,7 @@ function SignupPage() {
 			});
 
 			if (error) {
-				toast.error(error?.message ?? "Error while signing up");
+				setFormError(error.message ?? "Error while signing up");
 				return;
 			}
 
@@ -62,102 +86,125 @@ function SignupPage() {
 	});
 
 	return (
-		<div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
-			<Card className="w-full sm:max-w-md">
-				<CardHeader>
-					<CardTitle>Create an Account</CardTitle>
-					<CardDescription>
-						Sign up to start learning or teaching on Linking Dreams.
-					</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<form
-						id="signup-form"
-						onSubmit={(e) => {
-							e.preventDefault();
-							form.handleSubmit();
+		<AuthSplitLayout>
+			<div className="mb-8">
+				<h2 className="auth-display text-2xl font-medium text-foreground">
+					Create your instructor account
+				</h2>
+				<p className="mt-2 text-sm text-muted-foreground">
+					Start building courses and teaching on Linking Dreams.
+				</p>
+			</div>
+
+			{formError && (
+				<Alert variant="destructive" className="mb-6">
+					<AlertCircleIcon />
+					<AlertTitle>Couldn't create your account</AlertTitle>
+					<AlertDescription>{formError}</AlertDescription>
+				</Alert>
+			)}
+
+			<form
+				id="signup-form"
+				onSubmit={(e) => {
+					e.preventDefault();
+					form.handleSubmit();
+				}}
+			>
+				<FieldGroup>
+					<form.Field name="name">
+						{(field) => {
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
+							return (
+								<Field data-invalid={isInvalid}>
+									<FieldLabel htmlFor={field.name}>Full name</FieldLabel>
+									<Input
+										id={field.name}
+										name={field.name}
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+										placeholder="John Doe"
+										autoComplete="name"
+										aria-invalid={isInvalid}
+									/>
+									{isInvalid && <FieldError errors={field.state.meta.errors} />}
+								</Field>
+							);
 						}}
-					>
-						<FieldGroup>
-							<form.Field name="name">
-								{(field) => {
-									const isInvalid =
-										field.state.meta.isTouched && !field.state.meta.isValid;
-									return (
-										<Field data-invalid={isInvalid}>
-											<FieldLabel htmlFor={field.name}>Full Name</FieldLabel>
-											<Input
-												id={field.name}
-												name={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-												placeholder="John Doe"
-												autoComplete="name"
-												aria-invalid={isInvalid}
-											/>
-											{isInvalid && (
-												<FieldError errors={field.state.meta.errors} />
-											)}
-										</Field>
-									);
-								}}
-							</form.Field>
+					</form.Field>
 
-							<form.Field name="email">
-								{(field) => {
-									const isInvalid =
-										field.state.meta.isTouched && !field.state.meta.isValid;
-									return (
-										<Field data-invalid={isInvalid}>
-											<FieldLabel htmlFor={field.name}>Email</FieldLabel>
-											<Input
-												id={field.name}
-												name={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-												placeholder="john@example.com"
-												autoComplete="email"
-												aria-invalid={isInvalid}
-											/>
-											{isInvalid && (
-												<FieldError errors={field.state.meta.errors} />
-											)}
-										</Field>
-									);
-								}}
-							</form.Field>
+					<form.Field name="email">
+						{(field) => {
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
+							return (
+								<Field data-invalid={isInvalid}>
+									<FieldLabel htmlFor={field.name}>Email</FieldLabel>
+									<Input
+										id={field.name}
+										name={field.name}
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+										placeholder="you@example.com"
+										autoComplete="email"
+										aria-invalid={isInvalid}
+									/>
+									{isInvalid && <FieldError errors={field.state.meta.errors} />}
+								</Field>
+							);
+						}}
+					</form.Field>
 
-							<form.Field name="password">
-								{(field) => {
-									const isInvalid =
-										field.state.meta.isTouched && !field.state.meta.isValid;
-									return (
-										<Field data-invalid={isInvalid}>
-											<FieldLabel htmlFor={field.name}>Password</FieldLabel>
-											<Input
-												id={field.name}
-												name={field.name}
-												type="password"
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-												placeholder="Min. 8 characters"
-												autoComplete="new-password"
-												aria-invalid={isInvalid}
-											/>
-											{isInvalid && (
-												<FieldError errors={field.state.meta.errors} />
-											)}
-										</Field>
-									);
-								}}
-							</form.Field>
-						</FieldGroup>
-					</form>
-				</CardContent>
-				<CardFooter className="flex flex-col gap-4">
+					<form.Field name="password">
+						{(field) => {
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
+							return (
+								<Field data-invalid={isInvalid}>
+									<FieldLabel htmlFor={field.name}>Password</FieldLabel>
+									<PasswordInput
+										id={field.name}
+										name={field.name}
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+										placeholder="Create a password"
+										autoComplete="new-password"
+										aria-invalid={isInvalid}
+									/>
+									<PasswordRequirements password={field.state.value} />
+									{isInvalid && <FieldError errors={field.state.meta.errors} />}
+								</Field>
+							);
+						}}
+					</form.Field>
+
+					<form.Field name="confirmPassword">
+						{(field) => {
+							const isInvalid =
+								field.state.meta.isTouched && !field.state.meta.isValid;
+							return (
+								<Field data-invalid={isInvalid}>
+									<FieldLabel htmlFor={field.name}>Confirm password</FieldLabel>
+									<PasswordInput
+										id={field.name}
+										name={field.name}
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+										placeholder="Re-enter your password"
+										autoComplete="new-password"
+										aria-invalid={isInvalid}
+									/>
+									{isInvalid && <FieldError errors={field.state.meta.errors} />}
+								</Field>
+							);
+						}}
+					</form.Field>
+
 					<form.Subscribe
 						selector={(state) => [state.isSubmitting, state.canSubmit]}
 					>
@@ -168,22 +215,23 @@ function SignupPage() {
 								className="w-full"
 								disabled={isSubmitting || !canSubmit}
 							>
-								{isSubmitting && <Spinner className="mr-2 h-4 w-4" />}
-								Create Account
+								{isSubmitting && <Spinner />}
+								Create account
 							</Button>
 						)}
 					</form.Subscribe>
-					<div className="text-center text-sm text-muted-foreground">
-						Already have an account?{" "}
-						<Link
-							to="/login"
-							className="text-primary underline-offset-4 hover:underline"
-						>
-							Sign in
-						</Link>
-					</div>
-				</CardFooter>
-			</Card>
-		</div>
+				</FieldGroup>
+			</form>
+
+			<p className="mt-6 text-center text-sm text-muted-foreground">
+				Already have an account?{" "}
+				<Link
+					to="/login"
+					className="font-medium text-primary underline-offset-4 hover:underline"
+				>
+					Sign in
+				</Link>
+			</p>
+		</AuthSplitLayout>
 	);
 }

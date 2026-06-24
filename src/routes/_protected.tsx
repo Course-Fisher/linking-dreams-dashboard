@@ -1,4 +1,9 @@
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Outlet,
+	useLocation,
+	useNavigate,
+} from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Spinner } from "#/components/ui/spinner";
 import { authClient } from "#/lib/auth-client";
@@ -10,16 +15,18 @@ export const Route = createFileRoute("/_protected")({
 function RouteComponent() {
 	const { data: session, isPending } = authClient.useSession();
 	const navigate = useNavigate();
+	const location = useLocation();
 
 	useEffect(() => {
 		if (!isPending && !session?.user) {
+			const isAdminRoute = location.pathname.startsWith("/admin");
 			navigate({
-				to: "/login",
+				to: isAdminRoute ? "/admin/login" : "/login",
 				search: { redirect: location.href },
 				replace: true,
 			});
 		}
-	}, [isPending, session, navigate]);
+	}, [isPending, session, navigate, location]);
 
 	if (isPending || !session?.user) {
 		return (

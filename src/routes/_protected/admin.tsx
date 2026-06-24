@@ -38,7 +38,7 @@ function RouteComponent() {
 		if (isPending) return;
 
 		if (!session?.user) {
-			navigate({ to: "/login", replace: true });
+			navigate({ to: "/admin/login", replace: true });
 			return;
 		}
 
@@ -50,14 +50,14 @@ function RouteComponent() {
 						organizationId: platformOrg.id,
 					});
 				} else {
-					navigate({ to: "/login", replace: true });
+					navigate({ to: "/admin/login", replace: true });
 				}
 			});
 			return;
 		}
 
 		if (!isOrgLoading && organization?.kind !== "platform") {
-			navigate({ to: "/login", replace: true });
+			navigate({ to: "/admin/login", replace: true });
 		}
 	}, [isPending, session, organization, isOrgLoading, navigate]);
 

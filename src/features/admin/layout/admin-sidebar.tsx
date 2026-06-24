@@ -112,7 +112,7 @@ const AdminSidebar = ({
 				<NavSecondary items={data.students} title="Students Management" />
 			</SidebarContent>
 			<SidebarFooter>
-				<NavUser user={user} />
+				<NavUser user={user} loginPath="/admin/login" />
 			</SidebarFooter>
 		</Sidebar>
 	);
