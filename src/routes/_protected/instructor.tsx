@@ -47,7 +47,8 @@ function RouteComponent() {
 		enabled: !!session?.user,
 	});
 
-	const isOnboarded = organization?.kind === "instructor";
+	const isApproved = profile?.verificationStatus === "approved";
+	const isOnboarded = organization?.kind === "instructor" && isApproved;
 	const hasInstructorIntent =
 		!!profile || session?.user.accountType === "instructor";
 	const isOnboardingRoute = location.pathname.startsWith(ONBOARDING_PATH);
