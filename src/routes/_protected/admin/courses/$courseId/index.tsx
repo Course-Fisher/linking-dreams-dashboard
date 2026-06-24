@@ -1,16 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import CourseDetailsView from "#/features/shared/courses/views/details";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_protected/admin/courses/$courseId/")({
-	component: RouteComponent,
+	beforeLoad: ({ params }) => {
+		throw redirect({
+			to: "/admin/courses/$courseId/edit",
+			params: { courseId: params.courseId },
+		});
+	},
 });
-
-function RouteComponent() {
-	const { courseId } = Route.useParams();
-
-	return (
-		<div className="py-4">
-			<CourseDetailsView courseId={courseId} isAdmin />
-		</div>
-	);
-}
