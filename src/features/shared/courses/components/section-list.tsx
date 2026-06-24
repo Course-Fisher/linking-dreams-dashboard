@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { Accordion } from "#/components/ui/accordion";
 import { DraggableList } from "#/components/shared/draggable-list";
 import { SectionItem } from "#/features/shared/courses/components/section-item";
 import { sectionsKeys } from "#/features/shared/sections/constants";
@@ -33,12 +34,14 @@ export function SectionList({ sections, courseId, isAdmin }: SectionListProps) {
 	}
 
 	return (
-		<DraggableList
-			items={sections}
-			getItemId={(item) => item.id}
-			renderItem={(item) => <SectionItem item={item} isAdmin={isAdmin} />}
-			onReorder={handleReorder}
-			isPending={reorderMutation.isPending}
-		/>
+		<Accordion type="multiple" className="space-y-2">
+			<DraggableList
+				items={sections}
+				getItemId={(item) => item.id}
+				renderItem={(item) => <SectionItem item={item} isAdmin={isAdmin} />}
+				onReorder={handleReorder}
+				isPending={reorderMutation.isPending}
+			/>
+		</Accordion>
 	);
 }
