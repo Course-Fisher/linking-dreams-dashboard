@@ -25,7 +25,7 @@ import { NavUser } from "#/layout/nav-user.tsx";
 import type { IUser } from "#/routes/__root";
 
 const data = {
-	dashboard: [
+	overview: [
 		{
 			title: "Dashboard",
 			url: "/instructor",
@@ -39,39 +39,33 @@ const data = {
 			icon: <ClipboardCheckIcon />,
 		},
 	],
-	profile: [
+	teaching: [
 		{
-			title: "Profile",
-			url: "/instructor/profile",
-			icon: <UserCircleIcon />,
+			title: "Courses",
+			url: "/instructor/courses",
+			icon: <LibraryIcon />,
 		},
-	],
-	team: [
-		{
-			title: "Team",
-			url: "/instructor/team",
-			icon: <UsersIcon />,
-		},
-	],
-	enrollments: [
 		{
 			title: "Enrollments",
 			url: "/instructor/enrollments",
 			icon: <GraduationCapIcon />,
 		},
-	],
-	students: [
 		{
 			title: "Students",
 			url: "/instructor/students",
 			icon: <GroupIcon />,
 		},
 	],
-	courses: [
+	account: [
 		{
-			title: "Courses",
-			url: "/instructor/courses",
-			icon: <LibraryIcon />,
+			title: "Profile",
+			url: "/instructor/profile",
+			icon: <UserCircleIcon />,
+		},
+		{
+			title: "Team",
+			url: "/instructor/team",
+			icon: <UsersIcon />,
 		},
 	],
 };
@@ -107,7 +101,7 @@ const InstructorSidebar = ({
 			</SidebarHeader>
 			<SidebarContent>
 				<NavSecondary
-					items={data.dashboard}
+					items={data.overview}
 					title="Overview"
 					disabled={!isOnboarded}
 				/>
@@ -115,26 +109,15 @@ const InstructorSidebar = ({
 					<NavSecondary items={data.onboarding} title="Get Started" />
 				)}
 				<NavSecondary
-					items={data.courses}
-					title="Courses Management"
+					items={data.teaching}
+					title="Teaching"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
-					items={data.profile}
-					title="Profile Management"
+					items={data.account}
+					title="Account"
 					disabled={!isOnboarded}
 				/>
-				<NavSecondary
-					items={data.team}
-					title="Team Management"
-					disabled={!isOnboarded}
-				/>
-				<NavSecondary
-					items={data.enrollments}
-					title="Enrollments"
-					disabled={!isOnboarded}
-				/>
-				{/* <NavSecondary items={data.students} title="Students Management" /> */}
 			</SidebarContent>
 			<SidebarFooter>
 				<NavUser user={user} />

@@ -74,6 +74,10 @@ function InstructorItem({ item }: { item: IAdminInstructorProfile }) {
 					isOpen={isApproveDialogOpen}
 					onOpenChange={setIsApproveDialogOpen}
 					isPending={reviewProfile.isPending}
+					title="Approve instructor?"
+					description="This will grant the instructor access to create and publish courses on the platform."
+					confirmLabel="Approve"
+					confirmVariant="default"
 					onConfirm={() =>
 						reviewProfile.mutate({
 							id: item.id,
@@ -88,6 +92,10 @@ function InstructorItem({ item }: { item: IAdminInstructorProfile }) {
 					isOpen={isRejectDialogOpen}
 					onOpenChange={setIsRejectDialogOpen}
 					isPending={reviewProfile.isPending}
+					title="Reject this application?"
+					description="The instructor's onboarding application will be marked as rejected. They can re-apply later."
+					confirmLabel="Reject"
+					confirmVariant="destructive"
 					onConfirm={() =>
 						reviewProfile.mutate({
 							id: item.id,
