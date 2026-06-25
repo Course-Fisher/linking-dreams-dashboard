@@ -6,6 +6,8 @@ import { useNavigate } from "@tanstack/react-router";
 import {
 	ArrowLeftIcon,
 	ArrowRightIcon,
+	BookIcon,
+	CheckIcon,
 	ClockIcon,
 	FileTextIcon,
 	SendIcon,
@@ -16,11 +18,9 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ImageUpload } from "#/components/shared/image-upload";
-import { Stepper } from "#/components/shared/stepper";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { Card, CardContent } from "#/components/ui/card";
 import {
 	Empty,
 	EmptyDescription,
@@ -54,6 +54,7 @@ import {
 	useUpdateProfile,
 } from "#/features/instructor/onboarding/mutations";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
+import { cn } from "#/lib/utils";
 import { instructorOnboardingFormSchema } from "../schema";
 
 const STEPS = [
@@ -86,30 +87,48 @@ const STEP_HEADINGS = [
 	},
 ];
 
+function BrandHeader() {
+	return (
+		<div className="flex items-center gap-2.5">
+			<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+				<BookIcon className="size-4" />
+			</div>
+			<span className="font-semibold text-sm">Linking Dreams</span>
+		</div>
+	);
+}
+
 function AwaitingReviewState() {
 	return (
-		<div className="mx-auto flex w-full max-w-md flex-col items-center gap-6 px-4 py-16 text-center">
-			<div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-				<ClockIcon className="size-8 text-primary" />
-			</div>
-			<div className="flex flex-col gap-2">
-				<h1 className="text-2xl font-semibold">Application submitted!</h1>
-				<p className="text-muted-foreground">
-					Your instructor profile is under review. We typically respond within
-					1-3 business days. You&apos;ll receive a notification once it&apos;s
-					approved.
-				</p>
-			</div>
-			<Badge variant="secondary" className="px-4 py-1.5">
-				Pending Review
-			</Badge>
-			<div className="w-full rounded-lg border p-4 text-left text-sm">
-				<p className="mb-2 font-medium">What happens next?</p>
-				<ol className="flex list-inside list-decimal flex-col gap-1.5 text-muted-foreground">
-					<li>Our team reviews your profile and documents</li>
-					<li>You&apos;ll be notified of the decision</li>
-					<li>Once approved, you can start creating courses</li>
-				</ol>
+		<div className="flex min-h-dvh flex-col">
+			<header className="border-b px-6 py-4">
+				<BrandHeader />
+			</header>
+			<div className="flex flex-1 items-center justify-center p-8">
+				<div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
+					<div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+						<ClockIcon className="size-8 text-primary" />
+					</div>
+					<div className="flex flex-col gap-2">
+						<h1 className="text-2xl font-semibold">Application submitted!</h1>
+						<p className="text-muted-foreground">
+							Your instructor profile is under review. We typically respond
+							within 1-3 business days. You&apos;ll receive a notification once
+							it&apos;s approved.
+						</p>
+					</div>
+					<Badge variant="secondary" className="px-4 py-1.5">
+						Pending Review
+					</Badge>
+					<div className="w-full rounded-lg border p-4 text-left text-sm">
+						<p className="mb-2 font-medium">What happens next?</p>
+						<ol className="flex list-inside list-decimal flex-col gap-1.5 text-muted-foreground">
+							<li>Our team reviews your profile and documents</li>
+							<li>You&apos;ll be notified of the decision</li>
+							<li>Once approved, you can start creating courses</li>
+						</ol>
+					</div>
+				</div>
 			</div>
 		</div>
 	);
@@ -250,7 +269,7 @@ const InstructorOnboardingView = () => {
 
 	if (isLoading) {
 		return (
-			<div className="flex min-h-[400px] items-center justify-center">
+			<div className="flex min-h-dvh items-center justify-center">
 				<Spinner className="size-8" />
 			</div>
 		);
@@ -268,45 +287,127 @@ const InstructorOnboardingView = () => {
 		(documents && documents.length > 0) || pendingFiles.length > 0;
 
 	return (
-		<div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
-			<div className="flex flex-col gap-1.5">
-				<h1 className="text-2xl font-semibold tracking-tight">
-					{isRejected ? "Update your application" : "Become an instructor"}
-				</h1>
-				<p className="text-sm text-muted-foreground">
-					{isRejected
-						? "Your previous application was rejected. Update the details below and resubmit."
-						: "Complete all 4 steps to submit your application for review."}
-				</p>
-			</div>
-
-			{isRejected && profile?.rejectionReason && (
-				<Alert variant="destructive">
-					<AlertTitle>Rejection reason</AlertTitle>
-					<AlertDescription>{profile.rejectionReason}</AlertDescription>
-				</Alert>
-			)}
-
-			<Stepper steps={STEPS} currentStep={currentStep} />
-
-			<form
-				id="instructor-onboarding-form"
-				onSubmit={(e) => {
-					e.preventDefault();
-					form.handleSubmit();
-				}}
-			>
-				<Card>
-					<CardContent className="pt-6">
-						<div className="mb-6">
-							<h2 className="text-lg font-semibold">
-								{STEP_HEADINGS[currentStep].title}
-							</h2>
-							<p className="mt-0.5 text-sm text-muted-foreground">
-								{STEP_HEADINGS[currentStep].description}
-							</p>
+		<div className="flex min-h-dvh">
+			<aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-72 lg:w-80 flex-col justify-between bg-primary p-8 text-primary-foreground">
+				<div>
+					<div className="mb-12 flex items-center gap-2.5">
+						<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-foreground/15">
+							<BookIcon className="size-4" />
 						</div>
+						<span className="font-semibold text-sm">Linking Dreams</span>
+					</div>
 
+					<div className="mb-2">
+						<h2 className="text-xl font-semibold leading-tight">
+							{isRejected ? "Update your application" : "Become an instructor"}
+						</h2>
+						<p className="mt-2 text-sm text-primary-foreground/60">
+							{isRejected
+								? "Review and resubmit your details below."
+								: "Complete all 4 steps to submit your application."}
+						</p>
+					</div>
+
+					<div className="mt-8 flex flex-col">
+						{STEPS.map((step, i) => {
+							const isCompleted = i < currentStep;
+							const isCurrent = i === currentStep;
+							return (
+								<div key={i}>
+									<div
+										className={cn(
+											"flex items-start gap-3",
+											!isCurrent && !isCompleted && "opacity-40",
+										)}
+									>
+										<div
+											className={cn(
+												"flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+												isCurrent
+													? "bg-primary-foreground text-primary"
+													: isCompleted
+														? "bg-primary-foreground/20 text-primary-foreground"
+														: "border border-primary-foreground/30 text-primary-foreground",
+											)}
+										>
+											{isCompleted ? (
+												<CheckIcon className="size-3.5" />
+											) : (
+												`0${i + 1}`
+											)}
+										</div>
+										<div className="pt-0.5">
+											<p className="text-sm font-medium">{step.title}</p>
+											<p className="mt-0.5 text-xs text-primary-foreground/60">
+												{step.description}
+											</p>
+										</div>
+									</div>
+									{i < STEPS.length - 1 && (
+										<div
+											className={cn(
+												"ml-3.5 my-2.5 h-6 w-px",
+												isCompleted
+													? "bg-primary-foreground/30"
+													: "bg-primary-foreground/15",
+											)}
+										/>
+									)}
+								</div>
+							);
+						})}
+					</div>
+				</div>
+
+				<p className="text-xs text-primary-foreground/40">
+					Share your knowledge with thousands of learners across Nepal.
+				</p>
+			</aside>
+
+			<main className="flex flex-1 flex-col items-center justify-center min-h-dvh p-6 sm:p-10">
+				<div className="w-full max-w-lg">
+					<div className="mb-8 md:hidden">
+						<BrandHeader />
+					</div>
+
+					<div className="mb-6 flex items-center gap-1.5 md:hidden">
+						{STEPS.map((_, i) => (
+							<div
+								key={i}
+								className={cn(
+									"h-1 flex-1 rounded-full transition-colors",
+									i <= currentStep ? "bg-primary" : "bg-muted",
+								)}
+							/>
+						))}
+					</div>
+
+					{isRejected && profile?.rejectionReason && (
+						<Alert variant="destructive" className="mb-6">
+							<AlertTitle>Rejection reason</AlertTitle>
+							<AlertDescription>{profile.rejectionReason}</AlertDescription>
+						</Alert>
+					)}
+
+					<div className="mb-8">
+						<p className="mb-1.5 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+							Step {currentStep + 1} of {STEPS.length}
+						</p>
+						<h1 className="text-2xl font-semibold tracking-tight">
+							{STEP_HEADINGS[currentStep].title}
+						</h1>
+						<p className="mt-2 text-muted-foreground">
+							{STEP_HEADINGS[currentStep].description}
+						</p>
+					</div>
+
+					<form
+						id="instructor-onboarding-form"
+						onSubmit={(e) => {
+							e.preventDefault();
+							form.handleSubmit();
+						}}
+					>
 						{currentStep === 0 && (
 							<FieldGroup>
 								<form.Field name="profileImage">
@@ -638,33 +739,33 @@ const InstructorOnboardingView = () => {
 								)}
 							</FieldGroup>
 						)}
-					</CardContent>
-				</Card>
 
-				<div className="mt-4 flex items-center justify-between">
-					<Button
-						type="button"
-						variant="ghost"
-						onClick={handleBack}
-						disabled={currentStep === 0}
-					>
-						<ArrowLeftIcon className="size-4" />
-						Back
-					</Button>
+						<div className="mt-8 flex items-center justify-between">
+							<Button
+								type="button"
+								variant="ghost"
+								onClick={handleBack}
+								disabled={currentStep === 0}
+							>
+								<ArrowLeftIcon className="size-4" />
+								Back
+							</Button>
 
-					{currentStep < STEPS.length - 1 ? (
-						<Button type="button" onClick={handleNext}>
-							Next
-							<ArrowRightIcon className="size-4" />
-						</Button>
-					) : (
-						<Button type="submit" disabled={isPending}>
-							{isPending ? <Spinner /> : <SendIcon className="size-4" />}
-							{isRejected ? "Resubmit for Review" : "Submit for Review"}
-						</Button>
-					)}
+							{currentStep < STEPS.length - 1 ? (
+								<Button type="button" onClick={handleNext}>
+									Next
+									<ArrowRightIcon className="size-4" />
+								</Button>
+							) : (
+								<Button type="submit" disabled={isPending}>
+									{isPending ? <Spinner /> : <SendIcon className="size-4" />}
+									{isRejected ? "Resubmit for Review" : "Submit for Review"}
+								</Button>
+							)}
+						</div>
+					</form>
 				</div>
-			</form>
+			</main>
 		</div>
 	);
 };

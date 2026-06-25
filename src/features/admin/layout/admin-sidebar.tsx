@@ -3,13 +3,11 @@
 import { Link } from "@tanstack/react-router";
 import {
 	BookIcon,
-	CreditCardIcon,
 	GraduationCapIcon,
 	GroupIcon,
 	ImageIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
-	StarIcon,
 	UserCircleIcon,
 	UsersIcon,
 } from "lucide-react";
@@ -45,11 +43,6 @@ const data = {
 			url: "/admin/enrollments",
 			icon: <GraduationCapIcon />,
 		},
-		{
-			title: "Transactions",
-			url: "/admin/transactions",
-			icon: <CreditCardIcon />,
-		},
 	],
 	people: [
 		{
@@ -61,11 +54,6 @@ const data = {
 			title: "Students",
 			url: "/admin/students",
 			icon: <GroupIcon />,
-		},
-		{
-			title: "Wishlists",
-			url: "/admin/students/wishlists",
-			icon: <StarIcon />,
 		},
 	],
 	settings: [

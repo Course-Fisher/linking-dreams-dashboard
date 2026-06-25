@@ -1,10 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-	createFileRoute,
-	Outlet,
-	useLocation,
-	useNavigate,
-} from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Separator } from "#/components/ui/separator";
 import {
@@ -29,12 +24,11 @@ export const Route = createFileRoute("/_protected/instructor")({
 	},
 });
 
-const ONBOARDING_PATH = "/instructor/onboarding";
+const ONBOARDING_PATH = "/onboarding";
 
 function RouteComponent() {
 	const { data: session, isPending } = authClient.useSession();
 	const navigate = useNavigate();
-	const location = useLocation();
 	useNotificationsStream();
 
 	const { data: organization, isLoading: isOrgLoading } = useQuery({
@@ -51,7 +45,6 @@ function RouteComponent() {
 	const isOnboarded = organization?.kind === "instructor" && isApproved;
 	const hasInstructorIntent =
 		!!profile || session?.user.accountType === "instructor";
-	const isOnboardingRoute = location.pathname.startsWith(ONBOARDING_PATH);
 
 	useEffect(() => {
 		if (isPending || isOrgLoading || isProfileLoading) return;
@@ -66,7 +59,7 @@ function RouteComponent() {
 			return;
 		}
 
-		if (!isOnboarded && !isOnboardingRoute) {
+		if (!isOnboarded) {
 			navigate({ to: ONBOARDING_PATH, replace: true });
 		}
 	}, [
@@ -76,7 +69,6 @@ function RouteComponent() {
 		session,
 		isOnboarded,
 		hasInstructorIntent,
-		isOnboardingRoute,
 		navigate,
 	]);
 
@@ -88,7 +80,7 @@ function RouteComponent() {
 		);
 	}
 
-	if (!isOnboarded && !isOnboardingRoute) {
+	if (!isOnboarded) {
 		return (
 			<div className="flex min-h-svh items-center justify-center">
 				<Spinner />
