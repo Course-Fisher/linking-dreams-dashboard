@@ -15,7 +15,7 @@ import {
 import { Spinner } from "#/components/ui/spinner";
 import InstructorSidebar from "#/features/instructor/layout/instructor-sidebar";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
-import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
+import { getCurrentOrganizationOptions } from "#/features/instructor/organization/queries";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
 import { NotificationBell } from "#/layout/notification-bell";

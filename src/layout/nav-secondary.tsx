@@ -23,6 +23,12 @@ export function NavSecondary({
 	disabled?: boolean;
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
 	const location = useLocation();
+
+	const isActive = (url: string) => {
+		const pathname = location.pathname;
+		return pathname === url || pathname.startsWith(`${url}/`);
+	};
+
 	return (
 		<SidebarGroup>
 			<SidebarGroupLabel>{title}</SidebarGroupLabel>
@@ -38,10 +44,7 @@ export function NavSecondary({
 							</SidebarMenuItem>
 						) : (
 							<SidebarMenuItem key={item.title}>
-								<SidebarMenuButton
-									asChild
-									isActive={location.href === item.url}
-								>
+								<SidebarMenuButton asChild isActive={isActive(item.url)}>
 									<Link to={item.url}>
 										{item.icon}
 										<span>{item.title}</span>

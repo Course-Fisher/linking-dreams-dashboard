@@ -13,6 +13,8 @@ import { Spinner } from "#/components/ui/spinner";
 interface DeleteDialogProps {
   title?: string;
   description?: string;
+  confirmLabel?: string;
+  confirmVariant?: "default" | "destructive";
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
@@ -22,6 +24,8 @@ interface DeleteDialogProps {
 export function DeleteDialog({
   title = "Are you absolutely sure?",
   description = "This action cannot be undone. This will permanently delete the item and all of its data.",
+  confirmLabel = "Delete",
+  confirmVariant = "destructive",
   isOpen,
   onOpenChange,
   onConfirm,
@@ -37,14 +41,18 @@ export function DeleteDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            className={
+              confirmVariant === "destructive"
+                ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                : undefined
+            }
             onClick={(e) => {
               e.preventDefault();
               onConfirm();
             }}
             disabled={isPending}
           >
-            {isPending && <Spinner />} Delete
+            {isPending && <Spinner />} {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

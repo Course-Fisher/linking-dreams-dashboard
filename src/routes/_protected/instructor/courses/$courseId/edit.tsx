@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CourseEditPage } from "#/features/shared/courses/views/edit";
+import { CourseEditPage } from "#/features/instructor/courses/views";
 
 export const Route = createFileRoute(
 	"/_protected/instructor/courses/$courseId/edit",

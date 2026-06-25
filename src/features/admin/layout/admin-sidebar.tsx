@@ -3,8 +3,10 @@
 import { Link } from "@tanstack/react-router";
 import {
 	BookIcon,
+	CreditCardIcon,
 	GraduationCapIcon,
 	GroupIcon,
+	ImageIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
 	StarIcon,
@@ -25,7 +27,36 @@ import { NavUser } from "#/layout/nav-user.tsx";
 import type { IUser } from "#/routes/__root";
 
 const data = {
-	students: [
+	overview: [
+		{
+			title: "Dashboard",
+			url: "/admin",
+			icon: <LayoutDashboardIcon />,
+		},
+	],
+	platform: [
+		{
+			title: "Courses",
+			url: "/admin/courses",
+			icon: <LibraryIcon />,
+		},
+		{
+			title: "Enrollments",
+			url: "/admin/enrollments",
+			icon: <GraduationCapIcon />,
+		},
+		{
+			title: "Transactions",
+			url: "/admin/transactions",
+			icon: <CreditCardIcon />,
+		},
+	],
+	people: [
+		{
+			title: "Instructors",
+			url: "/admin/instructors",
+			icon: <GraduationCapIcon />,
+		},
 		{
 			title: "Students",
 			url: "/admin/students",
@@ -37,40 +68,16 @@ const data = {
 			icon: <StarIcon />,
 		},
 	],
-	courses: [
-		{
-			title: "Courses",
-			url: "/admin/courses",
-			icon: <LibraryIcon />,
-		},
-	],
-	instructors: [
-		{
-			title: "Instructors",
-			url: "/admin/instructors",
-			icon: <GraduationCapIcon />,
-		},
-	],
-	content: [
-		{
-			title: "Dashboard",
-			url: "/admin",
-			icon: <LayoutDashboardIcon />,
-		},
+	settings: [
 		{
 			title: "Banners",
 			url: "/admin/banners",
-			icon: <LibraryIcon />,
+			icon: <ImageIcon />,
 		},
 		{
 			title: "Team",
 			url: "/admin/team",
 			icon: <UsersIcon />,
-		},
-		{
-			title: "Enrollments",
-			url: "/admin/enrollments",
-			icon: <GraduationCapIcon />,
 		},
 		{
 			title: "Profile",
@@ -106,10 +113,10 @@ const AdminSidebar = ({
 				</SidebarMenu>
 			</SidebarHeader>
 			<SidebarContent>
-				<NavSecondary items={data.content} title="Content Management" />
-				<NavSecondary items={data.courses} title="Courses Management" />
-				<NavSecondary items={data.instructors} title="Instructors Management" />
-				<NavSecondary items={data.students} title="Students Management" />
+				<NavSecondary items={data.overview} title="Overview" />
+				<NavSecondary items={data.platform} title="Platform" />
+				<NavSecondary items={data.people} title="People" />
+				<NavSecondary items={data.settings} title="Settings" />
 			</SidebarContent>
 			<SidebarFooter>
 				<NavUser user={user} loginPath="/admin/login" />

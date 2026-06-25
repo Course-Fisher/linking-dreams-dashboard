@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
 	BookOpen,
 	Clock,
@@ -19,7 +19,7 @@ import {
 	getInstructorDashboardRevenueOptions,
 } from "#/features/instructor/dashboard/queries";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
-import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
+import { getCurrentOrganizationOptions } from "#/features/instructor/organization/queries";
 import { cn } from "#/lib/utils";
 
 export const Route = createFileRoute("/_protected/instructor/")({
@@ -98,6 +98,45 @@ function InstructorDashboard() {
 	});
 
 	if (!canViewDashboard) {
+		const status = profile?.verificationStatus;
+		if (status === "pending") {
+			return (
+				<div className="flex flex-col items-center justify-center gap-4 min-h-[400px] text-center">
+					<div className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-950">
+						<Clock className="size-7 text-amber-600" />
+					</div>
+					<div className="flex flex-col gap-1">
+						<h2 className="text-xl font-semibold">Application Under Review</h2>
+						<p className="text-sm text-muted-foreground max-w-sm">
+							Your instructor application is being reviewed by the admin team.
+							You'll be notified once it's approved.
+						</p>
+					</div>
+				</div>
+			);
+		}
+		if (status === "rejected") {
+			return (
+				<div className="flex flex-col items-center justify-center gap-4 min-h-[400px] text-center">
+					<div className="flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10">
+						<GraduationCap className="size-7 text-destructive" />
+					</div>
+					<div className="flex flex-col gap-1">
+						<h2 className="text-xl font-semibold">Application Not Approved</h2>
+						<p className="text-sm text-muted-foreground max-w-sm">
+							Your instructor application was not approved. Please contact
+							support or re-submit your onboarding.
+						</p>
+					</div>
+					<Link
+						to="/instructor/onboarding"
+						className="text-sm font-medium underline underline-offset-4"
+					>
+						Go to Onboarding
+					</Link>
+				</div>
+			);
+		}
 		return <LoadingState />;
 	}
 
@@ -124,6 +163,15 @@ function InstructorDashboard() {
 
 	return (
 		<div className="flex flex-col gap-6 py-4">
+			<div className="flex flex-col gap-2">
+				<h1 className="text-3xl font-semibold tracking-tight">
+					Instructor Dashboard
+				</h1>
+				<p className="text-muted-foreground">
+					Your courses, students, and earnings at a glance
+				</p>
+			</div>
+
 			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
 				{statCards.map((stat) => {
 					const value = safeOverview[stat.key as keyof typeof safeOverview];

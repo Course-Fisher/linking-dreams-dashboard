@@ -1,5 +1,5 @@
-import type { IStudent } from "#/features/shared/students/types.ts";
-import type { IWishlist } from "#/features/shared/wishlists/types.ts";
+import type { IStudent } from "./types";
+import type { IWishlist } from "#/features/instructor/wishlists/types";
 import type {
 	CursorSearchPaginationParams,
 	IPaginatedResponse,

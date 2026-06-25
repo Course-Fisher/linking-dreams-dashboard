@@ -9,7 +9,7 @@ import {
 } from "#/components/ui/sidebar";
 import { Spinner } from "#/components/ui/spinner";
 import AdminSidebar from "#/features/admin/layout/admin-sidebar";
-import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
+import { getCurrentOrganizationOptions } from "#/features/admin/organization/queries";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
 import { NotificationBell } from "#/layout/notification-bell";

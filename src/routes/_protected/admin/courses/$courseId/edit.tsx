@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CourseEditPage } from "#/features/shared/courses/views/edit";
+import { CourseEditPage } from "#/features/admin/courses/views";
 
 export const Route = createFileRoute(
 	"/_protected/admin/courses/$courseId/edit",
@@ -14,7 +14,7 @@ function RouteComponent() {
 	const { courseId } = Route.useParams();
 	return (
 		<div className="py-4">
-			<CourseEditPage courseId={courseId} isAdmin />
+			<CourseEditPage courseId={courseId} />
 		</div>
 	);
 }

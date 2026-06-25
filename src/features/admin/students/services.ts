@@ -1,4 +1,4 @@
-import type { IStudent } from "#/features/shared/students/types.ts";
+import type { IStudent } from "./types";
 import type {
 	CursorSearchPaginationParams,
 	IPaginatedResponse,
