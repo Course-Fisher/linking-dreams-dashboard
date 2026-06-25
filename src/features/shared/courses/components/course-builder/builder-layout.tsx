@@ -81,7 +81,7 @@ export function CourseBuilderLayout({
 }: CourseBuilderLayoutProps) {
 	const [activeNav, setActiveNav] = useState<NavKey>("curriculum");
 
-	const updateMutation = useUpdateCourse();
+	const updateMutation = useUpdateCourse(!!isAdmin);
 
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
 		check(course),
@@ -95,11 +95,11 @@ export function CourseBuilderLayout({
 			case "curriculum":
 				return <CourseSectionTab courseId={courseId} isAdmin={isAdmin} />;
 			case "basics":
-				return <BasicInfoTab course={course} />;
+				return <BasicInfoTab course={course} isAdmin={isAdmin} />;
 			case "media":
-				return <MediaTab course={course} />;
+				return <MediaTab course={course} isAdmin={isAdmin} />;
 			case "pricing":
-				return <PricingTab course={course} />;
+				return <PricingTab course={course} isAdmin={isAdmin} />;
 			case "settings":
 				return <SettingsTab course={course} isAdmin={isAdmin} />;
 			case "resources":

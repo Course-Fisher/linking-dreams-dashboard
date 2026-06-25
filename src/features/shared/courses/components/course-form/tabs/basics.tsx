@@ -28,12 +28,13 @@ const schema = z.object({
 
 interface Props {
 	course: ICourse;
+	isAdmin?: boolean;
 }
 
-export function BasicInfoTab({ course }: Props) {
+export function BasicInfoTab({ course, isAdmin }: Props) {
 	const queryClient = useQueryClient();
 	const { data: categories } = useQuery(getCategoriesOptions());
-	const updateMutation = useUpdateCourse(() => {
+	const updateMutation = useUpdateCourse(!!isAdmin, () => {
 		queryClient.invalidateQueries({ queryKey: coursesKeys.detail(course.id) });
 	});
 

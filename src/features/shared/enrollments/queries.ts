@@ -8,12 +8,16 @@ import {
 } from "./services";
 
 export const getCourseEnrollmentsOptions = (
+	isAdmin: boolean,
 	courseId: string,
 	params?: CursorStatusPaginationParams,
 ) => {
 	return queryOptions({
-		queryKey: enrollmentsKeys.listsByCourse(courseId, params),
-		queryFn: () => getCourseEnrollments(courseId, params),
+		queryKey: [
+			...enrollmentsKeys.listsByCourse(courseId, params),
+			isAdmin ? "admin" : "instructor",
+		] as const,
+		queryFn: () => getCourseEnrollments(isAdmin, courseId, params),
 	});
 };
 

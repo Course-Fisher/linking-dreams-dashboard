@@ -23,7 +23,7 @@ export const fetchInstructorStudents = async (
 	pageParam?: number,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
-		"/students",
+		"/instructor/students",
 		{
 			params: { ...params, page: pageParam, limit: params?.limit ?? 10 },
 		},

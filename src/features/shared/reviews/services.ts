@@ -2,7 +2,11 @@ import type { IReview } from "#/features/shared/reviews/types";
 import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 
+const reviewsPath = (isAdmin: boolean, courseId: string) =>
+	`/${isAdmin ? "admin" : "instructor"}/courses/${courseId}/reviews`;
+
 export async function fetchCourseReviews(
+	isAdmin: boolean,
 	courseId: string,
 	params?: {
 		cursor?: string;
@@ -12,27 +16,32 @@ export async function fetchCourseReviews(
 	},
 ) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IReview>>(
-		`/courses/${courseId}/reviews`,
+		reviewsPath(isAdmin, courseId),
 		{ params },
 	);
 	return data;
 }
 
 export async function updateReview(
+	isAdmin: boolean,
 	courseId: string,
 	id: string,
 	data: { isPublished: boolean },
 ) {
 	const response = await axiosInstance.patch<{ message: string }>(
-		`/courses/${courseId}/reviews/${id}`,
+		`${reviewsPath(isAdmin, courseId)}/${id}`,
 		data,
 	);
 	return response.data;
 }
 
-export async function deleteReview(courseId: string, id: string) {
+export async function deleteReview(
+	isAdmin: boolean,
+	courseId: string,
+	id: string,
+) {
 	const res = await axiosInstance.delete<{ message: string }>(
-		`/courses/${courseId}/reviews/${id}`,
+		`${reviewsPath(isAdmin, courseId)}/${id}`,
 	);
 	return res.data;
 }

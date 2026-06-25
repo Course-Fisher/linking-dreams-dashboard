@@ -16,15 +16,13 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import {
-	getCourseAnnouncementsOptions,
-} from "#/features/shared/announcements/queries";
+import { AnnouncementForm } from "#/features/shared/announcements/components/announcement-form";
 import {
 	useCreateAnnouncement,
 	useDeleteAnnouncement,
 	useUpdateAnnouncement,
 } from "#/features/shared/announcements/mutations";
-import { AnnouncementForm } from "#/features/shared/announcements/components/announcement-form";
+import { getCourseAnnouncementsOptions } from "#/features/shared/announcements/queries";
 import type { IAnnouncement } from "#/features/shared/announcements/types";
 import {
 	Item,
@@ -38,17 +36,19 @@ import {
 function CourseAnnouncementItem({
 	item,
 	courseId,
+	isAdmin,
 }: {
 	item: IAnnouncement;
 	courseId: string;
+	isAdmin?: boolean;
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-	const updateMutation = useUpdateAnnouncement(courseId, () =>
+	const updateMutation = useUpdateAnnouncement(!!isAdmin, courseId, () =>
 		setIsEditOpen(false),
 	);
-	const deleteMutation = useDeleteAnnouncement(courseId, () =>
+	const deleteMutation = useDeleteAnnouncement(!!isAdmin, courseId, () =>
 		setIsDeleteOpen(false),
 	);
 
@@ -111,14 +111,17 @@ function CourseAnnouncementItem({
 
 export function CourseAnnouncementsTab({
 	courseId,
+	isAdmin,
 }: {
 	courseId: string;
 	isAdmin?: boolean;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
-	const { data, isLoading } = useQuery(getCourseAnnouncementsOptions(courseId));
+	const { data, isLoading } = useQuery(
+		getCourseAnnouncementsOptions(!!isAdmin, courseId),
+	);
 
-	const createMutation = useCreateAnnouncement(courseId, () =>
+	const createMutation = useCreateAnnouncement(!!isAdmin, courseId, () =>
 		setIsOpen(false),
 	);
 
@@ -151,6 +154,7 @@ export function CourseAnnouncementsTab({
 								key={item.id}
 								item={item}
 								courseId={courseId}
+								isAdmin={isAdmin}
 							/>
 						))}
 					</div>

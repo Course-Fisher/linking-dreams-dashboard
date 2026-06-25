@@ -8,5 +8,5 @@ export const Route = createFileRoute("/_protected/admin/students/$studentId/")({
 
 function RouteComponent() {
 	const { studentId } = Route.useParams();
-	return <StudentDetailView studentId={studentId} />;
+	return <StudentDetailView scope="admin" studentId={studentId} />;
 }

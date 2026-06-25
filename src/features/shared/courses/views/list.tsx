@@ -35,7 +35,9 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
 	const navigate = useNavigate();
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-	const deleteMutation = useDeleteCourse(() => setIsDeleteOpen(false));
+	const deleteMutation = useDeleteCourse(!!isAdmin, () =>
+		setIsDeleteOpen(false),
+	);
 
 	const editUrl = isAdmin
 		? "/admin/courses/$courseId/edit"
@@ -104,7 +106,7 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
 const CoursesView = ({ isAdmin = false }: { isAdmin?: boolean }) => {
 	const navigate = useNavigate();
 	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
-		useInfiniteQuery(getCoursesOptions());
+		useInfiniteQuery(getCoursesOptions(isAdmin));
 
 	const courses = data?.pages.flatMap((page) => page.data) ?? [];
 

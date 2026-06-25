@@ -15,9 +15,15 @@ import { LessonForm } from "#/features/shared/courses/components/lesson-form";
 import { useCreateLesson } from "#/features/shared/lessons/mutations";
 import type { ICreateLessonPayload } from "#/features/shared/lessons/schema";
 
-export function AddLectureInline({ sectionId }: { sectionId: string }) {
+export function AddLectureInline({
+	sectionId,
+	isAdmin,
+}: {
+	sectionId: string;
+	isAdmin?: boolean;
+}) {
 	const [isOpen, setIsOpen] = useState(false);
-	const createMutation = useCreateLesson(sectionId);
+	const createMutation = useCreateLesson(!!isAdmin, sectionId);
 
 	function handleCreate(values: ICreateLessonPayload) {
 		createMutation.mutate(values, { onSuccess: () => setIsOpen(false) });

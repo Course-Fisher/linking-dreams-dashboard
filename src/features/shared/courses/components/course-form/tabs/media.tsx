@@ -24,11 +24,12 @@ const schema = z.object({
 
 interface Props {
 	course: ICourse;
+	isAdmin?: boolean;
 }
 
-export function MediaTab({ course }: Props) {
+export function MediaTab({ course, isAdmin }: Props) {
 	const queryClient = useQueryClient();
-	const updateMutation = useUpdateCourse(() => {
+	const updateMutation = useUpdateCourse(!!isAdmin, () => {
 		queryClient.invalidateQueries({ queryKey: coursesKeys.detail(course.id) });
 	});
 

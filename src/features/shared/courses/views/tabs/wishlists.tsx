@@ -36,11 +36,14 @@ function CourseWishlistItem({ item }: { item: IWishlist }) {
 
 export function CourseWishlistsTab({
 	courseId,
+	isAdmin,
 }: {
 	courseId: string;
 	isAdmin?: boolean;
 }) {
-	const { data, isLoading } = useQuery(getCourseWishlistsOptions(courseId));
+	const { data, isLoading } = useQuery(
+		getCourseWishlistsOptions(!!isAdmin, courseId),
+	);
 
 	return (
 		<Card>

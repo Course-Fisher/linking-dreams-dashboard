@@ -10,11 +10,16 @@ import type { IResource } from "#/features/shared/resources/types";
 interface ResourceListProps {
 	resources: IResource[];
 	courseId: string;
+	isAdmin?: boolean;
 }
 
-export function ResourceList({ resources, courseId }: ResourceListProps) {
+export function ResourceList({
+	resources,
+	courseId,
+	isAdmin,
+}: ResourceListProps) {
 	const queryClient = useQueryClient();
-	const reorderMutation = useReorderResources(courseId);
+	const reorderMutation = useReorderResources(!!isAdmin, courseId);
 
 	function handleReorder(orders: { id: number; order: number }[]) {
 		const orderMap = new Map(orders.map((o) => [o.id, o.order]));
@@ -35,7 +40,7 @@ export function ResourceList({ resources, courseId }: ResourceListProps) {
 		<DraggableList
 			items={resources}
 			getItemId={(item) => item.id}
-			renderItem={(item) => <ResourceItem item={item} />}
+			renderItem={(item) => <ResourceItem item={item} isAdmin={isAdmin} />}
 			onReorder={handleReorder}
 			isPending={reorderMutation.isPending}
 		/>

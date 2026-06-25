@@ -1,14 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { coursesKeys } from "./constants";
-import type { IUpdateCoursePayload } from "./schema";
+import type { ICreateCoursePayload, IUpdateCoursePayload } from "./schema";
 import { createCourse, deleteCourse, updateCourse } from "./services";
 import type { ICourse } from "./types";
 
-export function useCreateCourse(onSuccessCallback?: (course: ICourse) => void) {
+export function useCreateCourse(
+	isAdmin: boolean,
+	onSuccessCallback?: (course: ICourse) => void,
+) {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: createCourse,
+		mutationFn: (data: ICreateCoursePayload) => createCourse(isAdmin, data),
 		onSuccess: (course) => {
 			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
 			onSuccessCallback?.(course);
@@ -16,11 +19,14 @@ export function useCreateCourse(onSuccessCallback?: (course: ICourse) => void) {
 	});
 }
 
-export function useUpdateCourse(onSuccessCallback?: () => void) {
+export function useUpdateCourse(
+	isAdmin: boolean,
+	onSuccessCallback?: () => void,
+) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: ({ id, data }: { id: string; data: IUpdateCoursePayload }) =>
-			updateCourse(id, data),
+			updateCourse(isAdmin, id, data),
 		// Optimistically merge the change into the cached course so the UI (e.g.
 		// the publish badge/button) flips immediately instead of waiting on a
 		// refetch.
@@ -54,10 +60,13 @@ export function useUpdateCourse(onSuccessCallback?: () => void) {
 	});
 }
 
-export function useDeleteCourse(onSuccessCallback?: () => void) {
+export function useDeleteCourse(
+	isAdmin: boolean,
+	onSuccessCallback?: () => void,
+) {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: deleteCourse,
+		mutationFn: (id: string) => deleteCourse(isAdmin, id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
 			onSuccessCallback?.();

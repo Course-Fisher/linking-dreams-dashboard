@@ -28,12 +28,22 @@ import {
 	ItemTitle,
 } from "@/components/ui/item";
 
-export function ResourceItem({ item }: { item: IResource }) {
+export function ResourceItem({
+	item,
+	isAdmin,
+}: {
+	item: IResource;
+	isAdmin?: boolean;
+}) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-	const updateMutation = useUpdateResource(() => setIsEditOpen(false));
-	const deleteMutation = useDeleteResource(() => setIsDeleteOpen(false));
+	const updateMutation = useUpdateResource(!!isAdmin, () =>
+		setIsEditOpen(false),
+	);
+	const deleteMutation = useDeleteResource(!!isAdmin, () =>
+		setIsDeleteOpen(false),
+	);
 
 	const {
 		attributes,

@@ -10,11 +10,12 @@ export interface EnrollmentsPageParams {
 }
 
 export async function getCourseEnrollments(
+	isAdmin: boolean,
 	courseId: string,
 	params?: CursorStatusPaginationParams,
 ): Promise<IPaginatedResponse<IEnrollment>> {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
-		`/courses/${courseId}/enrollments`,
+		`/${isAdmin ? "admin" : "instructor"}/courses/${courseId}/enrollments`,
 		{ params },
 	);
 	return data;

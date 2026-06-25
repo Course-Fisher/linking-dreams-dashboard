@@ -1,5 +1,8 @@
-import type { CursorSearchPaginationParams, SearchPaginationParams } from "#/types";
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import type {
+	CursorSearchPaginationParams,
+	SearchPaginationParams,
+} from "#/types";
 import { adminStudentsKeys } from "./constants";
 import {
 	fetchAdminDashboardStudents,
@@ -7,7 +10,9 @@ import {
 	fetchAdminStudents,
 } from "./services";
 
-export const getAdminDashboardStudentsOptions = (params?: CursorSearchPaginationParams) => {
+export const getAdminDashboardStudentsOptions = (
+	params?: CursorSearchPaginationParams,
+) => {
 	return queryOptions({
 		queryKey: adminStudentsKeys.dashboardList(params),
 		queryFn: () => fetchAdminDashboardStudents(params),

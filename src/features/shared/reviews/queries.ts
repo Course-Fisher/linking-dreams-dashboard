@@ -3,6 +3,7 @@ import { reviewsKeys } from "#/features/shared/reviews/constants";
 import { fetchCourseReviews } from "#/features/shared/reviews/services";
 
 export const getCourseReviewsOptions = (
+	isAdmin: boolean,
 	courseId: string,
 	params?: {
 		cursor?: string;
@@ -12,7 +13,10 @@ export const getCourseReviewsOptions = (
 	},
 ) => {
 	return queryOptions({
-		queryKey: reviewsKeys.listsByCourse(courseId, params),
-		queryFn: () => fetchCourseReviews(courseId, params),
+		queryKey: [
+			...reviewsKeys.listsByCourse(courseId, params),
+			isAdmin ? "admin" : "instructor",
+		] as const,
+		queryFn: () => fetchCourseReviews(isAdmin, courseId, params),
 	});
 };

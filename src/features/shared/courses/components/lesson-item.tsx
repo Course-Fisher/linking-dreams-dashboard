@@ -38,6 +38,7 @@ import type { ILesson } from "#/features/shared/lessons/types";
 interface LessonItemProps {
 	item: ILesson;
 	sectionId: string;
+	isAdmin?: boolean;
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -50,12 +51,12 @@ const TYPE_ICONS: Record<string, typeof PlayCircleIcon> = {
 	article: FileTextIcon,
 };
 
-export function LessonItem({ item, sectionId }: LessonItemProps) {
+export function LessonItem({ item, sectionId, isAdmin }: LessonItemProps) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-	const updateMutation = useUpdateLesson(sectionId);
-	const deleteMutation = useDeleteLesson(sectionId);
+	const updateMutation = useUpdateLesson(!!isAdmin, sectionId);
+	const deleteMutation = useDeleteLesson(!!isAdmin, sectionId);
 
 	const {
 		attributes,

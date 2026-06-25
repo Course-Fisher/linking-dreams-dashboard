@@ -11,11 +11,12 @@ import type { ILesson } from "#/features/shared/lessons/types";
 interface LessonListProps {
 	lessons: ILesson[];
 	sectionId: string;
+	isAdmin?: boolean;
 }
 
-export function LessonList({ lessons, sectionId }: LessonListProps) {
+export function LessonList({ lessons, sectionId, isAdmin }: LessonListProps) {
 	const queryClient = useQueryClient();
-	const reorderMutation = useReorderLessons(sectionId);
+	const reorderMutation = useReorderLessons(!!isAdmin, sectionId);
 
 	function handleReorder(orders: { id: number; order: number }[]) {
 		const orderMap = new Map(orders.map((o) => [o.id, o.order]));
@@ -45,7 +46,9 @@ export function LessonList({ lessons, sectionId }: LessonListProps) {
 		<DraggableList
 			items={lessons}
 			getItemId={(item) => item.id}
-			renderItem={(item) => <LessonItem item={item} sectionId={sectionId} />}
+			renderItem={(item) => (
+				<LessonItem item={item} sectionId={sectionId} isAdmin={isAdmin} />
+			)}
 			onReorder={handleReorder}
 			isPending={reorderMutation.isPending}
 		/>

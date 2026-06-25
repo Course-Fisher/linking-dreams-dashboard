@@ -34,8 +34,10 @@ export function CourseSectionTab({
 	isAdmin?: boolean;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
-	const { data, isLoading } = useQuery(getSectionsOptions(courseId));
-	const createMutation = useCreateSection(courseId, () => setIsOpen(false));
+	const { data, isLoading } = useQuery(getSectionsOptions(!!isAdmin, courseId));
+	const createMutation = useCreateSection(!!isAdmin, courseId, () =>
+		setIsOpen(false),
+	);
 
 	const sections = data?.data ?? [];
 
