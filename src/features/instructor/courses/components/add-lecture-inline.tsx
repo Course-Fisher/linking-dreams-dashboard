@@ -37,7 +37,10 @@ export function AddLectureInline({ sectionId }: { sectionId: string }) {
 					<DrawerDescription>Create a new lesson</DrawerDescription>
 				</DrawerHeader>
 				<div className="overflow-y-auto px-4 pb-4">
-					<LessonForm onSubmit={handleCreate} isPending={createMutation.isPending} />
+					<LessonForm
+						onSubmit={handleCreate}
+						isPending={createMutation.isPending}
+					/>
 				</div>
 			</DrawerContent>
 		</Drawer>

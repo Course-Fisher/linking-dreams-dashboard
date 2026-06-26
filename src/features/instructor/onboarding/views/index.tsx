@@ -1,6 +1,5 @@
 "use client";
 
-import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -24,6 +23,8 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useAppForm } from "#/components/form";
+import { DocTitleInput } from "#/components/shared/doc-title-input";
 import { ImageUpload } from "#/components/shared/image-upload";
 import { RichTextEditor } from "#/components/tiptap";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
@@ -53,7 +54,6 @@ import {
 	FieldGroup,
 	FieldLabel,
 } from "#/components/ui/field";
-import { DocTitleInput } from "#/components/shared/doc-title-input";
 import { Input } from "#/components/ui/input";
 import { Separator } from "#/components/ui/separator";
 import { Spinner } from "#/components/ui/spinner";
@@ -87,11 +87,13 @@ function parseSocial(raw: string | null): SocialEntry[] {
 	try {
 		const obj = raw ? JSON.parse(raw) : {};
 		if (typeof obj !== "object" || Array.isArray(obj)) return [];
-		return Object.entries(obj as Record<string, string>).map(([key, value]) => ({
-			id: crypto.randomUUID(),
-			key,
-			value,
-		}));
+		return Object.entries(obj as Record<string, string>).map(
+			([key, value]) => ({
+				id: crypto.randomUUID(),
+				key,
+				value,
+			}),
+		);
 	} catch {
 		return [];
 	}
@@ -103,7 +105,10 @@ function parseQuals(raw: string | null): QualEntry[] {
 		const parsed = JSON.parse(raw);
 		if (!Array.isArray(parsed)) return [];
 		if (parsed[0] && typeof parsed[0] === "object" && "category" in parsed[0]) {
-			return (parsed as QualEntry[]).map((e) => ({ ...e, id: e.id ?? crypto.randomUUID() }));
+			return (parsed as QualEntry[]).map((e) => ({
+				...e,
+				id: e.id ?? crypto.randomUUID(),
+			}));
 		}
 		return (parsed as string[]).map((s) => ({
 			id: crypto.randomUUID(),
@@ -140,22 +145,56 @@ const STEPS = [
 ];
 
 const STEP_HEADINGS = [
-	{ title: "Set up your profile", description: "A clear photo and phone number help students connect with you." },
-	{ title: "Tell us about yourself", description: "Write a compelling bio that showcases your teaching style." },
-	{ title: "Your credentials", description: "Add your education, experience, and certifications." },
-	{ title: "Social & portfolio links", description: "Add any links that apply, key can be anything (e.g. LinkedIn, YouTube)." },
-	{ title: "Upload documents", description: "Attach certificates to verify your credentials. Optional but recommended." },
-	{ title: "Review your application", description: "Everything look right? Submit when you're ready." },
+	{
+		title: "Set up your profile",
+		description:
+			"A clear photo and phone number help students connect with you.",
+	},
+	{
+		title: "Tell us about yourself",
+		description: "Write a compelling bio that showcases your teaching style.",
+	},
+	{
+		title: "Your credentials",
+		description: "Add your education, experience, and certifications.",
+	},
+	{
+		title: "Social & portfolio links",
+		description:
+			"Add any links that apply, key can be anything (e.g. LinkedIn, YouTube).",
+	},
+	{
+		title: "Upload documents",
+		description:
+			"Attach certificates to verify your credentials. Optional but recommended.",
+	},
+	{
+		title: "Review your application",
+		description: "Everything look right? Submit when you're ready.",
+	},
 ];
 
-const QUAL_CATEGORIES: { value: QualCategory; label: string; icon: React.ElementType; fields: { key: string; label: string; placeholder: string }[] }[] = [
+const QUAL_CATEGORIES: {
+	value: QualCategory;
+	label: string;
+	icon: React.ElementType;
+	fields: { key: string; label: string; placeholder: string }[];
+}[] = [
 	{
 		value: "education",
 		label: "Education",
 		icon: BookIcon,
 		fields: [
-			{ key: "degree", label: "Degree / Course", placeholder: "e.g. B.Sc Computer Science" },
-			{ key: "institution", label: "Institution", placeholder: "e.g. Tribhuvan University" },
+			{
+				key: "degree",
+				label: "Degree / Course",
+				placeholder: "e.g. B.Sc Computer Science",
+			},
+			{
+				key: "institution",
+				label: "Institution",
+				placeholder: "e.g. Tribhuvan University",
+			},
 			{ key: "year", label: "Year", placeholder: "e.g. 2020" },
 		],
 	},
@@ -164,8 +203,16 @@ const QUAL_CATEGORIES: { value: QualCategory; label: string; icon: React.Element
 		label: "Experience",
 		icon: BriefcaseIcon,
 		fields: [
-			{ key: "title", label: "Title / Role", placeholder: "e.g. Senior Software Engineer" },
-			{ key: "organization", label: "Company / Organization", placeholder: "e.g. Acme Corp" },
+			{
+				key: "title",
+				label: "Title / Role",
+				placeholder: "e.g. Senior Software Engineer",
+			},
+			{
+				key: "organization",
+				label: "Company / Organization",
+				placeholder: "e.g. Acme Corp",
+			},
 			{ key: "duration", label: "Duration", placeholder: "e.g. 2018-2022" },
 		],
 	},
@@ -174,8 +221,16 @@ const QUAL_CATEGORIES: { value: QualCategory; label: string; icon: React.Element
 		label: "Certification",
 		icon: AwardIcon,
 		fields: [
-			{ key: "name", label: "Certificate name", placeholder: "e.g. AWS Certified Developer" },
-			{ key: "issuer", label: "Issuing body", placeholder: "e.g. Amazon Web Services" },
+			{
+				key: "name",
+				label: "Certificate name",
+				placeholder: "e.g. AWS Certified Developer",
+			},
+			{
+				key: "issuer",
+				label: "Issuing body",
+				placeholder: "e.g. Amazon Web Services",
+			},
 			{ key: "year", label: "Year", placeholder: "e.g. 2023" },
 		],
 	},
@@ -184,12 +239,18 @@ const QUAL_CATEGORIES: { value: QualCategory; label: string; icon: React.Element
 		label: "Other",
 		icon: GlobeIcon,
 		fields: [
-			{ key: "description", label: "Description", placeholder: "Describe this credential" },
+			{
+				key: "description",
+				label: "Description",
+				placeholder: "Describe this credential",
+			},
 		],
 	},
 ];
 
-const CATEGORY_MAP = Object.fromEntries(QUAL_CATEGORIES.map((c) => [c.value, c]));
+const CATEGORY_MAP = Object.fromEntries(
+	QUAL_CATEGORIES.map((c) => [c.value, c]),
+);
 
 function BrandLogo() {
 	return (
@@ -197,7 +258,9 @@ function BrandLogo() {
 			<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
 				<BookIcon className="size-4" />
 			</div>
-			<span className="font-semibold text-sm tracking-tight">Linking Dreams</span>
+			<span className="font-semibold text-sm tracking-tight">
+				Linking Dreams
+			</span>
 		</div>
 	);
 }
@@ -218,12 +281,17 @@ function AwaitingReviewState({ onSignOut }: { onSignOut: () => void }) {
 						<ClockIcon className="size-8 text-amber-600 dark:text-amber-400" />
 					</div>
 					<div className="space-y-2">
-						<h1 className="text-2xl font-semibold tracking-tight">Application submitted!</h1>
+						<h1 className="text-2xl font-semibold tracking-tight">
+							Application submitted!
+						</h1>
 						<p className="text-sm text-muted-foreground leading-relaxed">
-							Your profile is under review. We typically respond within 1-3 business days.
+							Your profile is under review. We typically respond within 1-3
+							business days.
 						</p>
 					</div>
-					<Badge variant="secondary" className="px-4 py-1.5">Pending Review</Badge>
+					<Badge variant="secondary" className="px-4 py-1.5">
+						Pending Review
+					</Badge>
 					<div className="w-full rounded-xl border bg-muted/30 p-5 text-left text-sm">
 						<p className="mb-3 font-medium text-sm">What happens next?</p>
 						<ol className="space-y-2 text-muted-foreground list-decimal list-inside">
@@ -232,7 +300,12 @@ function AwaitingReviewState({ onSignOut }: { onSignOut: () => void }) {
 							<li>Once approved, you can start creating courses</li>
 						</ol>
 					</div>
-					<Button variant="ghost" size="sm" onClick={onSignOut} className="text-muted-foreground">
+					<Button
+						variant="ghost"
+						size="sm"
+						onClick={onSignOut}
+						className="text-muted-foreground"
+					>
 						<LogOutIcon className="size-4" />
 						Sign out
 					</Button>
@@ -249,7 +322,9 @@ const InstructorOnboardingView = () => {
 	const { data: documents } = useQuery(getDocumentsOptions());
 	const [currentStep, setCurrentStep] = useState(0);
 	const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
-	const [pendingFiles, setPendingFiles] = useState<{ id: string; file: File; label: string }[]>([]);
+	const [pendingFiles, setPendingFiles] = useState<
+		{ id: string; file: File; label: string }[]
+	>([]);
 
 	const [qualEntries, setQualEntries] = useState<QualEntry[]>([]);
 	const [draftCategory, setDraftCategory] = useState<QualCategory>("education");
@@ -271,11 +346,13 @@ const InstructorOnboardingView = () => {
 	}, [profile, navigate]);
 
 	useEffect(() => {
-		if (profile?.qualifications) setQualEntries(parseQuals(profile.qualifications));
+		if (profile?.qualifications)
+			setQualEntries(parseQuals(profile.qualifications));
 	}, [profile?.qualifications]);
 
 	useEffect(() => {
-		if (profile?.socialLinks) setSocialEntries(parseSocial(profile.socialLinks));
+		if (profile?.socialLinks)
+			setSocialEntries(parseSocial(profile.socialLinks));
 	}, [profile?.socialLinks]);
 
 	const deleteMutation = useMutation({
@@ -290,7 +367,7 @@ const InstructorOnboardingView = () => {
 	const updateMutation = useUpdateProfile();
 	const isPending = createMutation.isPending || updateMutation.isPending;
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			profileImage: profile?.profileImage ?? "",
 			phoneNumber: profile?.phoneNumber ?? "",
@@ -310,16 +387,26 @@ const InstructorOnboardingView = () => {
 
 			const payload = {
 				...value,
-				qualifications: qualsToStore.length > 0 ? JSON.stringify(qualsToStore) : undefined,
-				socialLinks: Object.keys(socialObj).length > 0 ? JSON.stringify(socialObj) : undefined,
+				qualifications:
+					qualsToStore.length > 0 ? JSON.stringify(qualsToStore) : undefined,
+				socialLinks:
+					Object.keys(socialObj).length > 0
+						? JSON.stringify(socialObj)
+						: undefined,
 			};
 
 			const files = pendingFiles.map((p) => ({ file: p.file, label: p.label }));
 
 			if (profile) {
-				updateMutation.mutate({ payload, files }, { onSuccess: () => setPendingFiles([]) });
+				updateMutation.mutate(
+					{ payload, files },
+					{ onSuccess: () => setPendingFiles([]) },
+				);
 			} else {
-				createMutation.mutate({ payload, files }, { onSuccess: () => setPendingFiles([]) });
+				createMutation.mutate(
+					{ payload, files },
+					{ onSuccess: () => setPendingFiles([]) },
+				);
 			}
 		},
 	});
@@ -327,29 +414,41 @@ const InstructorOnboardingView = () => {
 	const currentCategoryDef = CATEGORY_MAP[draftCategory];
 
 	const commitQual = () => {
-		const hasAnyField = currentCategoryDef.fields.some((f) => draftFields[f.key]?.trim());
+		const hasAnyField = currentCategoryDef.fields.some((f) =>
+			draftFields[f.key]?.trim(),
+		);
 		if (!hasAnyField) return;
 		setQualEntries((prev) => [
 			...prev,
-			{ id: crypto.randomUUID(), category: draftCategory, fields: { ...draftFields } },
+			{
+				id: crypto.randomUUID(),
+				category: draftCategory,
+				fields: { ...draftFields },
+			},
 		]);
 		setDraftFields({});
 		setShowQualForm(false);
 	};
 
-	const removeQual = (id: string) => setQualEntries((prev) => prev.filter((e) => e.id !== id));
+	const removeQual = (id: string) =>
+		setQualEntries((prev) => prev.filter((e) => e.id !== id));
 
 	const commitSocial = () => {
 		if (!draftSocialKey.trim() || !draftSocialValue.trim()) return;
 		setSocialEntries((prev) => [
 			...prev,
-			{ id: crypto.randomUUID(), key: draftSocialKey.trim(), value: draftSocialValue.trim() },
+			{
+				id: crypto.randomUUID(),
+				key: draftSocialKey.trim(),
+				value: draftSocialValue.trim(),
+			},
 		]);
 		setDraftSocialKey("");
 		setDraftSocialValue("");
 	};
 
-	const removeSocial = (id: string) => setSocialEntries((prev) => prev.filter((e) => e.id !== id));
+	const removeSocial = (id: string) =>
+		setSocialEntries((prev) => prev.filter((e) => e.id !== id));
 
 	const addFiles = (files: FileList | null) => {
 		if (!files || files.length === 0) return;
@@ -364,20 +463,27 @@ const InstructorOnboardingView = () => {
 	};
 
 	const relabelFile = (id: string, label: string) =>
-		setPendingFiles((prev) => prev.map((p) => (p.id === id ? { ...p, label } : p)));
+		setPendingFiles((prev) =>
+			prev.map((p) => (p.id === id ? { ...p, label } : p)),
+		);
 
 	const removeFile = (id: string) =>
 		setPendingFiles((prev) => prev.filter((p) => p.id !== id));
 
 	const clearFieldError = (field: string) =>
-		setStepErrors((prev) => { const next = { ...prev }; delete next[field]; return next; });
+		setStepErrors((prev) => {
+			const next = { ...prev };
+			delete next[field];
+			return next;
+		});
 
 	const handleNext = () => {
 		const values = form.state.values;
 		const errors: Record<string, string> = {};
 
 		if (currentStep === 0) {
-			if (!values.profileImage) errors.profileImage = "Profile image is required";
+			if (!values.profileImage)
+				errors.profileImage = "Profile image is required";
 			if (!values.phoneNumber || values.phoneNumber.length !== 10)
 				errors.phoneNumber = "Phone number must be exactly 10 digits";
 		} else if (currentStep === 1) {
@@ -403,10 +509,12 @@ const InstructorOnboardingView = () => {
 		);
 	}
 
-	if (profile?.verificationStatus === "pending") return <AwaitingReviewState onSignOut={handleSignOut} />;
+	if (profile?.verificationStatus === "pending")
+		return <AwaitingReviewState onSignOut={handleSignOut} />;
 	if (profile?.verificationStatus === "approved") return null;
 
-	const hasDocuments = (documents && documents.length > 0) || pendingFiles.length > 0;
+	const hasDocuments =
+		(documents && documents.length > 0) || pendingFiles.length > 0;
 	const fv = form.state.values;
 
 	return (
@@ -424,7 +532,9 @@ const InstructorOnboardingView = () => {
 						{isRejected ? "Update your application" : "Become an instructor"}
 					</h2>
 					<p className="mt-1.5 text-sm text-primary-foreground/55">
-						{isRejected ? "Review the feedback and resubmit." : "Complete each step to submit your application."}
+						{isRejected
+							? "Review the feedback and resubmit."
+							: "Complete each step to submit your application."}
 					</p>
 
 					<nav className="mt-8 flex flex-col">
@@ -433,22 +543,42 @@ const InstructorOnboardingView = () => {
 							const active = i === currentStep;
 							return (
 								<div key={i}>
-									<div className={cn("flex items-center gap-3", !active && !done && "opacity-35")}>
-										<div className={cn(
-											"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-colors",
-											active ? "bg-primary-foreground text-primary"
-												: done ? "bg-primary-foreground/25 text-primary-foreground"
-												: "border border-primary-foreground/25 text-primary-foreground",
-										)}>
+									<div
+										className={cn(
+											"flex items-center gap-3",
+											!active && !done && "opacity-35",
+										)}
+									>
+										<div
+											className={cn(
+												"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-colors",
+												active
+													? "bg-primary-foreground text-primary"
+													: done
+														? "bg-primary-foreground/25 text-primary-foreground"
+														: "border border-primary-foreground/25 text-primary-foreground",
+											)}
+										>
 											{done ? <CheckIcon className="size-3" /> : String(i + 1)}
 										</div>
 										<div>
-											<p className="text-sm font-medium leading-none">{step.title}</p>
-											<p className="mt-0.5 text-[11px] text-primary-foreground/50">{step.description}</p>
+											<p className="text-sm font-medium leading-none">
+												{step.title}
+											</p>
+											<p className="mt-0.5 text-[11px] text-primary-foreground/50">
+												{step.description}
+											</p>
 										</div>
 									</div>
 									{i < STEPS.length - 1 && (
-										<div className={cn("ml-3 my-2 h-4 w-px", done ? "bg-primary-foreground/30" : "bg-primary-foreground/12")} />
+										<div
+											className={cn(
+												"ml-3 my-2 h-4 w-px",
+												done
+													? "bg-primary-foreground/30"
+													: "bg-primary-foreground/12",
+											)}
+										/>
 									)}
 								</div>
 							);
@@ -488,7 +618,11 @@ const InstructorOnboardingView = () => {
 								key={i}
 								className={cn(
 									"h-1 flex-1 rounded-full transition-all",
-									i < currentStep ? "bg-primary" : i === currentStep ? "bg-primary/50" : "bg-muted",
+									i < currentStep
+										? "bg-primary"
+										: i === currentStep
+											? "bg-primary/50"
+											: "bg-muted",
 								)}
 							/>
 						))}
@@ -513,35 +647,54 @@ const InstructorOnboardingView = () => {
 						</p>
 					</div>
 
-					<form onSubmit={(e) => { e.preventDefault(); form.handleSubmit(); }}>
-
+					<form
+						onSubmit={(e) => {
+							e.preventDefault();
+							e.stopPropagation();
+							form.handleSubmit();
+						}}
+					>
 						{currentStep === 0 && (
 							<FieldGroup>
-								<form.Field name="profileImage">
+								<form.AppField name="profileImage">
 									{(field) => {
 										const hasError = !!stepErrors.profileImage;
 										return (
 											<Field data-invalid={hasError}>
-												<FieldLabel>Profile photo <span className="text-destructive">*</span></FieldLabel>
+												<FieldLabel>
+													Profile photo{" "}
+													<span className="text-destructive">*</span>
+												</FieldLabel>
 												<ImageUpload
 													value={field.state.value}
-													onChange={(v) => { field.handleChange(v); clearFieldError("profileImage"); }}
-													onRemove={() => { field.handleChange(""); clearFieldError("profileImage"); }}
+													onChange={(v) => {
+														field.handleChange(v);
+														clearFieldError("profileImage");
+													}}
+													onRemove={() => {
+														field.handleChange("");
+														clearFieldError("profileImage");
+													}}
 													folder="instructor-profiles"
 												/>
-												{hasError && <FieldError errors={[stepErrors.profileImage]} />}
+												{hasError && (
+													<FieldError
+														errors={[{ message: stepErrors.profileImage }]}
+													/>
+												)}
 											</Field>
 										);
 									}}
-								</form.Field>
+								</form.AppField>
 
-								<form.Field name="phoneNumber">
+								<form.AppField name="phoneNumber">
 									{(field) => {
 										const hasError = !!stepErrors.phoneNumber;
 										return (
 											<Field data-invalid={hasError}>
 												<FieldLabel htmlFor={field.name}>
-													Phone number <span className="text-destructive">*</span>
+													Phone number{" "}
+													<span className="text-destructive">*</span>
 												</FieldLabel>
 												<div className="relative">
 													<PhoneIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
@@ -550,93 +703,106 @@ const InstructorOnboardingView = () => {
 														name={field.name}
 														value={field.state.value}
 														onBlur={field.handleBlur}
-														onChange={(e) => { field.handleChange(e.target.value); clearFieldError("phoneNumber"); }}
+														onChange={(e) => {
+															field.handleChange(e.target.value);
+															clearFieldError("phoneNumber");
+														}}
 														type="tel"
 														aria-invalid={hasError}
 														placeholder="98XXXXXXXX"
 														className="pl-9"
 													/>
 												</div>
-												<FieldDescription>10-digit Nepali mobile number</FieldDescription>
-												{hasError && <FieldError errors={[stepErrors.phoneNumber]} />}
+												<FieldDescription>
+													10-digit Nepali mobile number
+												</FieldDescription>
+												{hasError && (
+													<FieldError
+														errors={[{ message: stepErrors.phoneNumber }]}
+													/>
+												)}
 											</Field>
 										);
 									}}
-								</form.Field>
+								</form.AppField>
 							</FieldGroup>
 						)}
 
 						{currentStep === 1 && (
 							<FieldGroup>
-								<form.Field name="bio">
+								<form.AppField name="bio">
 									{(field) => {
 										const hasError = !!stepErrors.bio;
 										const charCount = stripHtml(field.state.value).length;
 										return (
 											<Field data-invalid={hasError}>
 												<div className="flex items-center justify-between">
-													<FieldLabel>Bio <span className="text-destructive">*</span></FieldLabel>
-													<span className={cn("text-xs tabular-nums", charCount < 10 ? "text-destructive" : "text-muted-foreground")}>
+													<FieldLabel>
+														Bio <span className="text-destructive">*</span>
+													</FieldLabel>
+													<span
+														className={cn(
+															"text-xs tabular-nums",
+															charCount < 10
+																? "text-destructive"
+																: "text-muted-foreground",
+														)}
+													>
 														{charCount} chars
 													</span>
 												</div>
 												<RichTextEditor
 													value={field.state.value}
-													onChange={(v) => { field.handleChange(v); clearFieldError("bio"); }}
+													onChange={(v) => {
+														field.handleChange(v);
+														clearFieldError("bio");
+													}}
 													onBlur={field.handleBlur}
 												/>
-												<FieldDescription>Minimum 10 characters. A strong bio builds student trust.</FieldDescription>
-												{hasError && <FieldError errors={[stepErrors.bio]} />}
+												<FieldDescription>
+													Minimum 10 characters. A strong bio builds student
+													trust.
+												</FieldDescription>
+												{hasError && (
+													<FieldError errors={[{ message: stepErrors.bio }]} />
+												)}
 											</Field>
 										);
 									}}
-								</form.Field>
+								</form.AppField>
 							</FieldGroup>
 						)}
 
 						{currentStep === 2 && (
 							<FieldGroup>
 								<div className="grid grid-cols-2 gap-4">
-									<form.Field name="yearsOfExperience">
+									<form.AppField name="yearsOfExperience">
 										{(field) => (
-											<Field>
-												<FieldLabel htmlFor={field.name}>Years of experience</FieldLabel>
-												<Input
-													id={field.name}
-													name={field.name}
-													type="number"
-													min={0}
-													value={field.state.value}
-													onBlur={field.handleBlur}
-													onChange={(e) => field.handleChange(Number(e.target.value))}
-												/>
-											</Field>
+											<field.NumberField label="Years of experience" min={0} />
 										)}
-									</form.Field>
+									</form.AppField>
 
-									<form.Field name="expertiseAreas">
+									<form.AppField name="expertiseAreas">
 										{(field) => (
-											<Field>
-												<FieldLabel htmlFor={field.name}>Expertise areas</FieldLabel>
-												<Input
-													id={field.name}
-													name={field.name}
-													value={field.state.value}
-													onBlur={field.handleBlur}
-													onChange={(e) => field.handleChange(e.target.value)}
-													placeholder="Web Dev, Design"
-												/>
-												<FieldDescription>Comma-separated</FieldDescription>
-											</Field>
+											<field.TextField
+												label="Expertise areas"
+												placeholder="Web Dev, Design"
+												description="Comma-separated"
+											/>
 										)}
-									</form.Field>
+									</form.AppField>
 								</div>
 
 								<div className="space-y-3">
 									<div className="flex items-center justify-between">
 										<FieldLabel>Credentials</FieldLabel>
 										{!showQualForm && (
-											<Button type="button" variant="outline" size="sm" onClick={() => setShowQualForm(true)}>
+											<Button
+												type="button"
+												variant="outline"
+												size="sm"
+												onClick={() => setShowQualForm(true)}
+											>
 												<PlusIcon className="size-3.5" />
 												Add
 											</Button>
@@ -649,13 +815,20 @@ const InstructorOnboardingView = () => {
 												const def = CATEGORY_MAP[entry.category];
 												const Icon = def.icon;
 												return (
-													<div key={entry.id} className="flex items-start gap-3 rounded-lg border bg-muted/30 p-3">
+													<div
+														key={entry.id}
+														className="flex items-start gap-3 rounded-lg border bg-muted/30 p-3"
+													>
 														<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10">
 															<Icon className="size-3.5 text-primary" />
 														</div>
 														<div className="flex-1 min-w-0">
-															<p className="text-sm font-medium leading-snug">{qualLabel(entry)}</p>
-															<p className="text-xs text-muted-foreground mt-0.5 capitalize">{def.label}</p>
+															<p className="text-sm font-medium leading-snug">
+																{qualLabel(entry)}
+															</p>
+															<p className="text-xs text-muted-foreground mt-0.5 capitalize">
+																{def.label}
+															</p>
 														</div>
 														<Button
 															type="button"
@@ -679,7 +852,10 @@ const InstructorOnboardingView = () => {
 													<button
 														key={value}
 														type="button"
-														onClick={() => { setDraftCategory(value); setDraftFields({}); }}
+														onClick={() => {
+															setDraftCategory(value);
+															setDraftFields({});
+														}}
 														className={cn(
 															"inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
 															draftCategory === value
@@ -696,11 +872,18 @@ const InstructorOnboardingView = () => {
 											<div className="grid gap-3">
 												{currentCategoryDef.fields.map((f) => (
 													<Field key={f.key}>
-														<FieldLabel htmlFor={`qual-${f.key}`}>{f.label}</FieldLabel>
+														<FieldLabel htmlFor={`qual-${f.key}`}>
+															{f.label}
+														</FieldLabel>
 														<Input
 															id={`qual-${f.key}`}
 															value={draftFields[f.key] ?? ""}
-															onChange={(e) => setDraftFields((prev) => ({ ...prev, [f.key]: e.target.value }))}
+															onChange={(e) =>
+																setDraftFields((prev) => ({
+																	...prev,
+																	[f.key]: e.target.value,
+																}))
+															}
 															placeholder={f.placeholder}
 														/>
 													</Field>
@@ -712,7 +895,10 @@ const InstructorOnboardingView = () => {
 													type="button"
 													variant="ghost"
 													size="sm"
-													onClick={() => { setShowQualForm(false); setDraftFields({}); }}
+													onClick={() => {
+														setShowQualForm(false);
+														setDraftFields({});
+													}}
 												>
 													Cancel
 												</Button>
@@ -724,7 +910,9 @@ const InstructorOnboardingView = () => {
 									)}
 
 									{qualEntries.length === 0 && !showQualForm && (
-										<p className="text-xs text-muted-foreground">No credentials added yet. Optional.</p>
+										<p className="text-xs text-muted-foreground">
+											No credentials added yet. Optional.
+										</p>
 									)}
 								</div>
 							</FieldGroup>
@@ -735,10 +923,17 @@ const InstructorOnboardingView = () => {
 								{socialEntries.length > 0 && (
 									<div className="space-y-2">
 										{socialEntries.map((entry) => (
-											<div key={entry.id} className="flex items-center gap-2 rounded-lg border bg-muted/30 p-2.5">
+											<div
+												key={entry.id}
+												className="flex items-center gap-2 rounded-lg border bg-muted/30 p-2.5"
+											>
 												<GlobeIcon className="size-3.5 shrink-0 text-muted-foreground" />
-												<span className="text-xs font-medium w-24 shrink-0 truncate">{entry.key}</span>
-												<span className="text-xs text-muted-foreground flex-1 truncate">{entry.value}</span>
+												<span className="text-xs font-medium w-24 shrink-0 truncate">
+													{entry.key}
+												</span>
+												<span className="text-xs text-muted-foreground flex-1 truncate">
+													{entry.value}
+												</span>
 												<Button
 													type="button"
 													variant="ghost"
@@ -759,21 +954,38 @@ const InstructorOnboardingView = () => {
 										<Input
 											value={draftSocialKey}
 											onChange={(e) => setDraftSocialKey(e.target.value)}
-											onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitSocial(); } }}
+											onKeyDown={(e) => {
+												if (e.key === "Enter") {
+													e.preventDefault();
+													commitSocial();
+												}
+											}}
 											placeholder="Platform (e.g. LinkedIn)"
 											className="w-36 shrink-0"
 										/>
 										<Input
 											value={draftSocialValue}
 											onChange={(e) => setDraftSocialValue(e.target.value)}
-											onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitSocial(); } }}
+											onKeyDown={(e) => {
+												if (e.key === "Enter") {
+													e.preventDefault();
+													commitSocial();
+												}
+											}}
 											placeholder="URL or handle"
 										/>
-										<Button type="button" variant="outline" onClick={commitSocial} className="shrink-0">
+										<Button
+											type="button"
+											variant="outline"
+											onClick={commitSocial}
+											className="shrink-0"
+										>
 											<PlusIcon className="size-4" />
 										</Button>
 									</div>
-									<FieldDescription>Press Enter or + after each entry. All optional.</FieldDescription>
+									<FieldDescription>
+										Press Enter or + after each entry. All optional.
+									</FieldDescription>
 								</div>
 							</FieldGroup>
 						)}
@@ -783,7 +995,10 @@ const InstructorOnboardingView = () => {
 								<button
 									type="button"
 									onDragOver={(e) => e.preventDefault()}
-									onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
+									onDrop={(e) => {
+										e.preventDefault();
+										addFiles(e.dataTransfer.files);
+									}}
 									onClick={() => fileInputRef.current?.click()}
 									className="flex w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-muted-foreground/20 p-10 text-center transition-colors hover:border-primary/40 hover:bg-muted/20"
 								>
@@ -791,8 +1006,12 @@ const InstructorOnboardingView = () => {
 										<UploadIcon className="size-5 text-muted-foreground" />
 									</div>
 									<div>
-										<p className="text-sm font-medium">Drag & drop files here</p>
-										<p className="mt-0.5 text-xs text-muted-foreground">PDF, DOC, DOCX, JPG, PNG</p>
+										<p className="text-sm font-medium">
+											Drag & drop files here
+										</p>
+										<p className="mt-0.5 text-xs text-muted-foreground">
+											PDF, DOC, DOCX, JPG, PNG
+										</p>
 									</div>
 									<input
 										ref={fileInputRef}
@@ -800,7 +1019,10 @@ const InstructorOnboardingView = () => {
 										multiple
 										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
 										className="hidden"
-										onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }}
+										onChange={(e) => {
+											addFiles(e.target.files);
+											e.target.value = "";
+										}}
 									/>
 								</button>
 
@@ -808,7 +1030,9 @@ const InstructorOnboardingView = () => {
 									<AttachmentGroup className="flex-col">
 										{documents?.map((doc) => (
 											<Attachment key={doc.id} state="done" className="w-full">
-												<AttachmentMedia><FileTextIcon /></AttachmentMedia>
+												<AttachmentMedia>
+													<FileTextIcon />
+												</AttachmentMedia>
 												<AttachmentContent>
 													<AttachmentTitle>{doc.name}</AttachmentTitle>
 												</AttachmentContent>
@@ -825,18 +1049,30 @@ const InstructorOnboardingView = () => {
 											</Attachment>
 										))}
 										{pendingFiles.map((pending) => (
-											<Attachment key={pending.id} state="idle" className="w-full">
-												<AttachmentMedia><FileTextIcon /></AttachmentMedia>
+											<Attachment
+												key={pending.id}
+												state="idle"
+												className="w-full"
+											>
+												<AttachmentMedia>
+													<FileTextIcon />
+												</AttachmentMedia>
 												<AttachmentContent>
 													<DocTitleInput
 														value={pending.label}
 														onChange={(v) => relabelFile(pending.id, v)}
 														className="h-6 border-0 shadow-none text-sm font-medium"
 													/>
-													<AttachmentDescription>{pending.file.name}</AttachmentDescription>
+													<AttachmentDescription>
+														{pending.file.name}
+													</AttachmentDescription>
 												</AttachmentContent>
 												<AttachmentActions>
-													<AttachmentAction type="button" onClick={() => removeFile(pending.id)} aria-label="Remove">
+													<AttachmentAction
+														type="button"
+														onClick={() => removeFile(pending.id)}
+														aria-label="Remove"
+													>
 														<XIcon className="text-destructive" />
 													</AttachmentAction>
 												</AttachmentActions>
@@ -846,9 +1082,13 @@ const InstructorOnboardingView = () => {
 								) : (
 									<Empty className="border border-dashed rounded-xl py-8">
 										<EmptyHeader>
-											<EmptyMedia variant="icon"><FileTextIcon /></EmptyMedia>
+											<EmptyMedia variant="icon">
+												<FileTextIcon />
+											</EmptyMedia>
 											<EmptyTitle>No documents added</EmptyTitle>
-											<EmptyDescription>Documents help verify your credentials. Optional.</EmptyDescription>
+											<EmptyDescription>
+												Documents help verify your credentials. Optional.
+											</EmptyDescription>
 										</EmptyHeader>
 									</Empty>
 								)}
@@ -859,16 +1099,24 @@ const InstructorOnboardingView = () => {
 							<div className="space-y-5 rounded-xl border bg-card p-5">
 								<div className="flex items-center gap-4">
 									{fv.profileImage ? (
-										<img src={fv.profileImage} alt="Profile" className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-border" />
+										<img
+											src={fv.profileImage}
+											alt="Profile"
+											className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-border"
+										/>
 									) : (
 										<div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-muted">
 											<UserIcon className="size-6 text-muted-foreground" />
 										</div>
 									)}
 									<div>
-										<p className="font-medium text-sm">{fv.phoneNumber || "-"}</p>
+										<p className="font-medium text-sm">
+											{fv.phoneNumber || "-"}
+										</p>
 										<p className="text-xs text-muted-foreground mt-0.5">
-											{fv.profileImage ? "Profile photo uploaded" : "No photo added"}
+											{fv.profileImage
+												? "Profile photo uploaded"
+												: "No photo added"}
 										</p>
 									</div>
 								</div>
@@ -876,26 +1124,37 @@ const InstructorOnboardingView = () => {
 								<Separator />
 
 								<div className="space-y-1.5">
-									<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Bio</p>
+									<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+										Bio
+									</p>
 									{fv.bio ? (
 										<div
 											className="prose prose-sm dark:prose-invert max-w-none text-sm line-clamp-5"
 											dangerouslySetInnerHTML={{ __html: fv.bio }}
 										/>
 									) : (
-										<p className="text-sm text-muted-foreground">No bio added</p>
+										<p className="text-sm text-muted-foreground">
+											No bio added
+										</p>
 									)}
 								</div>
 
 								<Separator />
 
 								<div className="space-y-2">
-									<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Credentials</p>
+									<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+										Credentials
+									</p>
 									{fv.yearsOfExperience > 0 && (
-										<p className="text-sm">{fv.yearsOfExperience} year{fv.yearsOfExperience !== 1 ? "s" : ""} of experience</p>
+										<p className="text-sm">
+											{fv.yearsOfExperience} year
+											{fv.yearsOfExperience !== 1 ? "s" : ""} of experience
+										</p>
 									)}
 									{fv.expertiseAreas && (
-										<p className="text-xs text-muted-foreground">{fv.expertiseAreas}</p>
+										<p className="text-xs text-muted-foreground">
+											{fv.expertiseAreas}
+										</p>
 									)}
 									{qualEntries.length > 0 ? (
 										<div className="space-y-1.5 pt-1">
@@ -903,48 +1162,79 @@ const InstructorOnboardingView = () => {
 												const def = CATEGORY_MAP[entry.category];
 												const Icon = def.icon;
 												return (
-													<div key={entry.id} className="flex items-start gap-2 text-sm">
+													<div
+														key={entry.id}
+														className="flex items-start gap-2 text-sm"
+													>
 														<Icon className="size-3.5 mt-0.5 shrink-0 text-muted-foreground" />
-														<span className="text-xs text-muted-foreground w-20 shrink-0 capitalize">{def.label}</span>
+														<span className="text-xs text-muted-foreground w-20 shrink-0 capitalize">
+															{def.label}
+														</span>
 														<span>{qualLabel(entry)}</span>
 													</div>
 												);
 											})}
 										</div>
 									) : !fv.yearsOfExperience && !fv.expertiseAreas ? (
-										<p className="text-sm text-muted-foreground">No credentials added</p>
+										<p className="text-sm text-muted-foreground">
+											No credentials added
+										</p>
 									) : null}
 								</div>
 
 								<Separator />
 
 								<div className="space-y-2">
-									<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Social & Portfolio</p>
+									<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+										Social & Portfolio
+									</p>
 									{socialEntries.length > 0 ? (
 										<div className="space-y-1.5">
 											{socialEntries.map((e) => (
-												<div key={e.id} className="flex items-start gap-3 text-sm">
+												<div
+													key={e.id}
+													className="flex items-start gap-3 text-sm"
+												>
 													<GlobeIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-													<span className="w-20 shrink-0 text-xs font-medium text-muted-foreground">{e.key}</span>
+													<span className="w-20 shrink-0 text-xs font-medium text-muted-foreground">
+														{e.key}
+													</span>
 													<span className="min-w-0 break-all">{e.value}</span>
 												</div>
 											))}
 										</div>
 									) : (
-										<p className="text-sm text-muted-foreground">No social links added</p>
+										<p className="text-sm text-muted-foreground">
+											No social links added
+										</p>
 									)}
 								</div>
 
 								<Separator />
 
 								<div className="space-y-1.5">
-									<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Documents</p>
+									<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+										Documents
+									</p>
 									{(documents?.length ?? 0) + pendingFiles.length === 0 ? (
-										<p className="text-sm text-muted-foreground">No documents added</p>
+										<p className="text-sm text-muted-foreground">
+											No documents added
+										</p>
 									) : (
 										<p className="text-sm">
-											<span className="font-medium">{(documents?.length ?? 0) + pendingFiles.length}</span> document{(documents?.length ?? 0) + pendingFiles.length !== 1 ? "s" : ""}
-											{pendingFiles.length > 0 && <span className="text-muted-foreground"> · {pendingFiles.length} pending upload</span>}
+											<span className="font-medium">
+												{(documents?.length ?? 0) + pendingFiles.length}
+											</span>{" "}
+											document
+											{(documents?.length ?? 0) + pendingFiles.length !== 1
+												? "s"
+												: ""}
+											{pendingFiles.length > 0 && (
+												<span className="text-muted-foreground">
+													{" "}
+													· {pendingFiles.length} pending upload
+												</span>
+											)}
 										</p>
 									)}
 								</div>
@@ -952,7 +1242,12 @@ const InstructorOnboardingView = () => {
 						)}
 
 						<div className="mt-8 flex items-center justify-between">
-							<Button type="button" variant="ghost" onClick={handleBack} disabled={currentStep === 0}>
+							<Button
+								type="button"
+								variant="ghost"
+								onClick={handleBack}
+								disabled={currentStep === 0}
+							>
 								<ArrowLeftIcon className="size-4" />
 								Back
 							</Button>

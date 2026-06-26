@@ -1,8 +1,7 @@
 import { UploadIcon } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
-import { DocTitleInput } from "#/components/shared/doc-title-input";
-import { Dropzone } from "#/components/shared/dropzone";
+import * as z from "zod";
+import { useAppForm } from "#/components/form";
 import { Button } from "#/components/ui/button";
 import {
 	Dialog,
@@ -13,52 +12,50 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "#/components/ui/dialog";
-import { Field, FieldLabel } from "#/components/ui/field";
-import { Spinner } from "#/components/ui/spinner";
+import { FieldGroup } from "#/components/ui/field";
 import { useUploadDocument } from "../mutations";
+
+const uploadDocumentSchema = z.object({
+	title: z.string().trim().min(1, "Enter a title"),
+	file: z
+		.instanceof(File)
+		.nullable()
+		.refine((file): file is File => file !== null, "Select a file first"),
+});
 
 export function UploadDocumentDialog() {
 	const [open, setOpen] = useState(false);
-	const [file, setFile] = useState<File | null>(null);
-	const [title, setTitle] = useState("");
 
-	const reset = () => {
-		setFile(null);
-		setTitle("");
-	};
+	const upload = useUploadDocument();
 
-	const upload = useUploadDocument({
-		onSuccess: () => {
-			setOpen(false);
-			reset();
+	const form = useAppForm({
+		defaultValues: {
+			title: "",
+			file: null as File | null,
+		},
+		validators: {
+			onSubmit: uploadDocumentSchema,
+		},
+		onSubmit: async ({ value }) => {
+			if (!value.file) return;
+			upload.mutate(
+				{ file: value.file, name: value.title.trim() },
+				{
+					onSuccess: () => {
+						setOpen(false);
+						form.reset();
+					},
+				},
+			);
 		},
 	});
-
-	const handleSelect = (selected: File | null) => {
-		setFile(selected);
-		if (selected && !title) {
-			setTitle(selected.name.replace(/\.[^.]+$/, ""));
-		}
-	};
-
-	const handleUpload = () => {
-		if (!file) {
-			toast.error("Select a file first");
-			return;
-		}
-		if (!title.trim()) {
-			toast.error("Enter a title");
-			return;
-		}
-		upload.mutate({ file, name: title.trim() });
-	};
 
 	return (
 		<Dialog
 			open={open}
 			onOpenChange={(next) => {
 				setOpen(next);
-				if (!next) reset();
+				if (!next) form.reset();
 			}}
 		>
 			<DialogTrigger asChild>
@@ -76,21 +73,43 @@ export function UploadDocumentDialog() {
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="flex flex-col gap-4">
-					<Field>
-						<FieldLabel>Title</FieldLabel>
-						<DocTitleInput
-							value={title}
-							onChange={setTitle}
-							placeholder="e.g. Citizenship Certificate"
-						/>
-					</Field>
-					<Dropzone
-						file={file}
-						onSelect={handleSelect}
-						disabled={upload.isPending}
-					/>
-				</div>
+				<form
+					id="upload-document-form"
+					onSubmit={(e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						form.handleSubmit();
+					}}
+				>
+					<FieldGroup>
+						<form.AppField name="title">
+							{(field) => (
+								<field.TextField
+									label="Title"
+									placeholder="e.g. Citizenship Certificate"
+								/>
+							)}
+						</form.AppField>
+
+						<form.AppField
+							name="file"
+							listeners={{
+								onChange: ({ value }) => {
+									if (value && !form.getFieldValue("title")) {
+										form.setFieldValue(
+											"title",
+											value.name.replace(/\.[^.]+$/, ""),
+										);
+									}
+								},
+							}}
+						>
+							{(field) => (
+								<field.FileField label="File" disabled={upload.isPending} />
+							)}
+						</form.AppField>
+					</FieldGroup>
+				</form>
 
 				<DialogFooter>
 					<Button
@@ -100,10 +119,15 @@ export function UploadDocumentDialog() {
 					>
 						Cancel
 					</Button>
-					<Button onClick={handleUpload} disabled={upload.isPending}>
-						{upload.isPending ? <Spinner /> : <UploadIcon />}
-						Upload
-					</Button>
+					<form.AppForm>
+						<form.SubmitButton
+							formId="upload-document-form"
+							isPending={upload.isPending}
+						>
+							<UploadIcon />
+							Upload
+						</form.SubmitButton>
+					</form.AppForm>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>
