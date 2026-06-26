@@ -1,12 +1,11 @@
-import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { FileTextIcon } from "lucide-react";
-import { ImageUpload } from "#/components/shared/image-upload";
+import * as z from "zod";
+import { useAppForm } from "#/components/form";
 import { SecuritySection } from "#/components/shared/security-section";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
-import { Button } from "#/components/ui/button";
 import {
 	Card,
 	CardContent,
@@ -15,13 +14,7 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
-import {
-	Field,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
+import { FieldGroup } from "#/components/ui/field";
 import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
@@ -84,14 +77,26 @@ function ProfileHeader() {
 	);
 }
 
+const basicInfoSchema = z.object({
+	phoneNumber: z
+		.string()
+		.refine((value) => value === "" || value.length === 10, {
+			message: "Phone number must be 10 digits",
+		}),
+	profileImage: z.string(),
+});
+
 function BasicInfoTab() {
 	const { data: profile, isLoading } = useQuery(getProfileOptions());
 	const updateProfile = useUpdateProfile();
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			phoneNumber: profile?.phoneNumber ?? "",
 			profileImage: profile?.profileImage ?? "",
+		},
+		validators: {
+			onSubmit: basicInfoSchema,
 		},
 		onSubmit: async ({ value }) => {
 			updateProfile.mutate({ payload: value });
@@ -110,58 +115,37 @@ function BasicInfoTab() {
 		<form
 			onSubmit={(e) => {
 				e.preventDefault();
+				e.stopPropagation();
 				form.handleSubmit();
 			}}
 		>
 			<FieldGroup>
-				<form.Field name="phoneNumber">
-					{(field) => {
-						const isInvalid =
-							field.state.meta.isTouched && !field.state.meta.isValid;
-						return (
-							<Field data-invalid={isInvalid}>
-								<FieldLabel htmlFor={field.name}>Phone Number</FieldLabel>
-								<Input
-									id={field.name}
-									name={field.name}
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(e) => field.handleChange(e.target.value)}
-									type="tel"
-									aria-invalid={isInvalid}
-									placeholder="98********"
-								/>
-								{isInvalid && <FieldError errors={field.state.meta.errors} />}
-							</Field>
-						);
-					}}
-				</form.Field>
+				<form.AppField name="phoneNumber">
+					{(field) => (
+						<field.TextField
+							label="Phone Number"
+							type="tel"
+							placeholder="98********"
+						/>
+					)}
+				</form.AppField>
 
-				<form.Field name="profileImage">
-					{(field) => {
-						const isInvalid =
-							field.state.meta.isTouched && !field.state.meta.isValid;
-						return (
-							<Field data-invalid={isInvalid}>
-								<FieldLabel htmlFor={field.name}>Profile Image</FieldLabel>
-								<ImageUpload
-									value={field.state.value}
-									onChange={field.handleChange}
-									onRemove={() => field.handleChange("")}
-									folder="instructor-profiles"
-								/>
-								{isInvalid && <FieldError errors={field.state.meta.errors} />}
-							</Field>
-						);
-					}}
-				</form.Field>
+				<form.AppField name="profileImage">
+					{(field) => (
+						<field.ImageField
+							label="Profile Image"
+							folder="instructor-profiles"
+						/>
+					)}
+				</form.AppField>
 			</FieldGroup>
 
 			<div className="mt-6 flex gap-2">
-				<Button type="submit" disabled={updateProfile.isPending}>
-					{updateProfile.isPending && <Spinner />}
-					Save Changes
-				</Button>
+				<form.AppForm>
+					<form.SubmitButton isPending={updateProfile.isPending}>
+						Save Changes
+					</form.SubmitButton>
+				</form.AppForm>
 			</div>
 		</form>
 	);

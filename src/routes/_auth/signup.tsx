@@ -1,4 +1,3 @@
-import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import * as z from "zod";
@@ -10,15 +9,13 @@ import {
 	PASSWORD_REQUIREMENTS,
 	PasswordRequirements,
 } from "#/components/auth/password-requirements";
-import { Button } from "#/components/ui/button";
+import { useAppForm } from "#/components/form";
 import {
 	Field,
 	FieldError,
 	FieldGroup,
 	FieldLabel,
 } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
-import { Spinner } from "#/components/ui/spinner";
 import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/signup")({
@@ -47,7 +44,7 @@ function SignupPage() {
 	const navigate = useNavigate();
 	const [formError, setFormError] = useState<string | null>(null);
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			name: "",
 			email: "",
@@ -95,57 +92,28 @@ function SignupPage() {
 				id="signup-form"
 				onSubmit={(e) => {
 					e.preventDefault();
+					e.stopPropagation();
 					form.handleSubmit();
 				}}
 			>
 				<FieldGroup>
-					<form.Field name="name">
-						{(field) => {
-							const isInvalid =
-								field.state.meta.isTouched && !field.state.meta.isValid;
-							return (
-								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>Full name</FieldLabel>
-									<Input
-										id={field.name}
-										name={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="John Doe"
-										autoComplete="name"
-										aria-invalid={isInvalid}
-									/>
-									{isInvalid && <FieldError errors={field.state.meta.errors} />}
-								</Field>
-							);
-						}}
-					</form.Field>
+					<form.AppField name="name">
+						{(field) => (
+							<field.TextField label="Full name" placeholder="John Doe" />
+						)}
+					</form.AppField>
 
-					<form.Field name="email">
-						{(field) => {
-							const isInvalid =
-								field.state.meta.isTouched && !field.state.meta.isValid;
-							return (
-								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>Email</FieldLabel>
-									<Input
-										id={field.name}
-										name={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="you@example.com"
-										autoComplete="email"
-										aria-invalid={isInvalid}
-									/>
-									{isInvalid && <FieldError errors={field.state.meta.errors} />}
-								</Field>
-							);
-						}}
-					</form.Field>
+					<form.AppField name="email">
+						{(field) => (
+							<field.TextField
+								label="Email"
+								type="email"
+								placeholder="you@example.com"
+							/>
+						)}
+					</form.AppField>
 
-					<form.Field name="password">
+					<form.AppField name="password">
 						{(field) => {
 							const isInvalid =
 								field.state.meta.isTouched && !field.state.meta.isValid;
@@ -167,9 +135,9 @@ function SignupPage() {
 								</Field>
 							);
 						}}
-					</form.Field>
+					</form.AppField>
 
-					<form.Field name="confirmPassword">
+					<form.AppField name="confirmPassword">
 						{(field) => {
 							const isInvalid =
 								field.state.meta.isTouched && !field.state.meta.isValid;
@@ -190,23 +158,13 @@ function SignupPage() {
 								</Field>
 							);
 						}}
-					</form.Field>
+					</form.AppField>
 
-					<form.Subscribe
-						selector={(state) => [state.isSubmitting, state.canSubmit]}
-					>
-						{([isSubmitting, canSubmit]) => (
-							<Button
-								type="submit"
-								form="signup-form"
-								className="w-full"
-								disabled={isSubmitting || !canSubmit}
-							>
-								{isSubmitting && <Spinner />}
-								Create account
-							</Button>
-						)}
-					</form.Subscribe>
+					<form.AppForm>
+						<form.SubmitButton className="w-full">
+							Create account
+						</form.SubmitButton>
+					</form.AppForm>
 				</FieldGroup>
 			</form>
 

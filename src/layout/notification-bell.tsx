@@ -11,55 +11,35 @@ import {
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
 import { Spinner } from "#/components/ui/spinner";
+import {
+	NOTIFICATION_TYPE_FALLBACK,
+	NOTIFICATION_TYPE_META,
+	NOTIFICATION_TYPES,
+} from "#/features/shared/notifications/constants";
 import { useMarkAllNotificationsRead } from "#/features/shared/notifications/mutations";
 import {
 	getNotificationsOptions,
 	getUnreadNotificationsCountOptions,
 } from "#/features/shared/notifications/queries";
-import type { INotification } from "#/features/shared/notifications/types.ts";
+import type {
+	INotification,
+	NotificationType,
+} from "#/features/shared/notifications/types.ts";
+import { cn } from "#/lib/utils";
 
 const SCROLL_SETTLE_MS = 500;
 
-const typeLabels: Record<string, { label: string; className: string }> = {
-	announcement: {
-		label: "Announcement",
-		className: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-	},
-	review: {
-		label: "Review",
-		className:
-			"bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
-	},
-	enrollment: {
-		label: "Enrollment",
-		className:
-			"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-	},
-	course_published: {
-		label: "Course Published",
-		className: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200",
-	},
-	transaction_initiated: {
-		label: "Tx Initiated",
-		className:
-			"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-	},
-	transaction_completed: {
-		label: "Tx Completed",
-		className:
-			"bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
-	},
-	welcome: {
-		label: "Welcome",
-		className: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200",
-	},
-};
+type TypeFilter = NotificationType | "all";
+
+function typeMeta(type: string) {
+	return (
+		NOTIFICATION_TYPE_META[type as NotificationType] ??
+		NOTIFICATION_TYPE_FALLBACK
+	);
+}
 
 function NotificationItem({ notification }: { notification: INotification }) {
-	const info = typeLabels[notification.type] ?? {
-		label: notification.type,
-		className: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
-	};
+	const info = typeMeta(notification.type);
 
 	return (
 		<div className="flex flex-col gap-1 px-3 py-2.5 border-b last:border-b-0">
@@ -78,16 +58,47 @@ function NotificationItem({ notification }: { notification: INotification }) {
 	);
 }
 
+function TypeFilterChip({
+	active,
+	label,
+	activeClassName,
+	onClick,
+}: {
+	active: boolean;
+	label: string;
+	activeClassName: string;
+	onClick: () => void;
+}) {
+	return (
+		<button
+			type="button"
+			onClick={onClick}
+			className={cn(
+				"shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors",
+				active
+					? cn(activeClassName, "ring-1 ring-inset ring-current/30")
+					: "bg-muted text-muted-foreground hover:bg-muted/70",
+			)}
+		>
+			{label}
+		</button>
+	);
+}
+
 export function NotificationBell({
 	userRole: _userRole,
 }: {
 	userRole: "admin" | "instructor" | "student";
 }) {
 	const [open, setOpen] = useState(false);
+	const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
 
 	const { data: unreadData } = useQuery(getUnreadNotificationsCountOptions());
 	const { data: notificationsData, isLoading } = useQuery(
-		getNotificationsOptions({ limit: 20 }),
+		getNotificationsOptions({
+			limit: 20,
+			type: typeFilter === "all" ? undefined : typeFilter,
+		}),
 	);
 
 	const markAllRead = useMarkAllNotificationsRead();
@@ -156,13 +167,32 @@ export function NotificationBell({
 						{unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}
 					</span>
 				</div>
+				<div className="flex gap-1.5 overflow-x-auto border-b px-3 py-2">
+					<TypeFilterChip
+						active={typeFilter === "all"}
+						label="All"
+						activeClassName="bg-foreground text-background"
+						onClick={() => setTypeFilter("all")}
+					/>
+					{NOTIFICATION_TYPES.map((type) => (
+						<TypeFilterChip
+							key={type}
+							active={typeFilter === type}
+							label={NOTIFICATION_TYPE_META[type].label}
+							activeClassName={NOTIFICATION_TYPE_META[type].className}
+							onClick={() => setTypeFilter(type)}
+						/>
+					))}
+				</div>
 				{isLoading ? (
 					<div className="flex items-center justify-center py-8">
 						<Spinner className="size-5" />
 					</div>
 				) : notifications.length === 0 ? (
 					<div className="py-8 text-center text-sm text-muted-foreground">
-						No notifications yet
+						{typeFilter === "all"
+							? "No notifications yet"
+							: "No notifications of this type"}
 					</div>
 				) : (
 					<div className="max-h-80 overflow-y-auto" onScroll={handleScroll}>
