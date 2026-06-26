@@ -1,7 +1,7 @@
-import type { ICourse } from "#/features/shared/courses/types";
-import type { IEnrollment } from "#/features/shared/enrollments/types.ts";
-import type { IStudent } from "#/features/shared/students/types.ts";
-import type { ITransaction } from "#/features/shared/transactions/types.ts";
+import type { ICourse } from "#/features/instructor/courses/types";
+import type { IEnrollment } from "#/features/instructor/enrollments/types";
+import type { IStudent } from "#/features/instructor/students/types";
+import type { ITransaction } from "#/features/instructor/transactions/types";
 import type {
 	CursorSearchPaginationParams,
 	CursorStatusPaginationParams,

@@ -1,9 +1,14 @@
+"use client";
+
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
-	CheckCircle2Icon,
+	ArrowLeftIcon,
+	ArrowRightIcon,
+	ClockIcon,
 	FileTextIcon,
+	SendIcon,
 	Trash2Icon,
 	UploadIcon,
 	XIcon,
@@ -11,9 +16,11 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ImageUpload } from "#/components/shared/image-upload";
+import { Stepper } from "#/components/shared/stepper";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { Card, CardContent } from "#/components/ui/card";
 import {
 	Empty,
 	EmptyDescription,
@@ -27,9 +34,6 @@ import {
 	FieldError,
 	FieldGroup,
 	FieldLabel,
-	FieldLegend,
-	FieldSeparator,
-	FieldSet,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import {
@@ -52,21 +56,62 @@ import {
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
 import { instructorOnboardingFormSchema } from "../schema";
 
+const STEPS = [
+	{ title: "Profile", description: "Photo & contact" },
+	{ title: "Your Bio", description: "About you" },
+	{ title: "Credentials", description: "Experience" },
+	{ title: "Documents", description: "Verification" },
+];
+
+const STEP_HEADINGS = [
+	{
+		title: "Set up your profile",
+		description:
+			"Add a profile photo and contact details so students can recognise you.",
+	},
+	{
+		title: "Tell us about yourself",
+		description:
+			"Write a bio that showcases your background and teaching style.",
+	},
+	{
+		title: "Your credentials",
+		description:
+			"Share your qualifications, areas of expertise, and years of experience.",
+	},
+	{
+		title: "Upload documents",
+		description:
+			"Attach certificates or documents to help verify your credentials. Optional but recommended.",
+	},
+];
+
 function AwaitingReviewState() {
 	return (
-		<Empty className="min-h-[60vh]">
-			<EmptyHeader>
-				<EmptyMedia variant="icon" className="bg-green-100 text-green-600">
-					<CheckCircle2Icon />
-				</EmptyMedia>
-				<EmptyTitle>Profile Submitted</EmptyTitle>
-				<EmptyDescription>
-					Your instructor profile is under review. We&apos;ll notify you once
-					it&apos;s approved.
-				</EmptyDescription>
-			</EmptyHeader>
-			<Badge variant="secondary">Pending Review</Badge>
-		</Empty>
+		<div className="mx-auto flex w-full max-w-md flex-col items-center gap-6 px-4 py-16 text-center">
+			<div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+				<ClockIcon className="size-8 text-primary" />
+			</div>
+			<div className="flex flex-col gap-2">
+				<h1 className="text-2xl font-semibold">Application submitted!</h1>
+				<p className="text-muted-foreground">
+					Your instructor profile is under review. We typically respond within
+					1–3 business days. You&apos;ll receive a notification once it&apos;s
+					approved.
+				</p>
+			</div>
+			<Badge variant="secondary" className="px-4 py-1.5">
+				Pending Review
+			</Badge>
+			<div className="w-full rounded-lg border p-4 text-left text-sm">
+				<p className="mb-2 font-medium">What happens next?</p>
+				<ol className="flex list-inside list-decimal flex-col gap-1.5 text-muted-foreground">
+					<li>Our team reviews your profile and documents</li>
+					<li>You&apos;ll be notified of the decision</li>
+					<li>Once approved, you can start creating courses</li>
+				</ol>
+			</div>
+		</div>
 	);
 }
 
@@ -75,13 +120,14 @@ const InstructorOnboardingView = () => {
 	const { data: profile, isLoading } = useQuery(getProfileOptions());
 	const queryClient = useQueryClient();
 	const { data: documents } = useQuery(getDocumentsOptions());
+	const [currentStep, setCurrentStep] = useState(0);
+	const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
 	const [pendingFiles, setPendingFiles] = useState<
 		{ id: string; file: File; label: string }[]
 	>([]);
 
 	const isRejected = profile?.verificationStatus === "rejected";
 
-	// Redirect approved users
 	useEffect(() => {
 		if (profile?.verificationStatus === "approved") {
 			navigate({ to: "/instructor" });
@@ -102,13 +148,13 @@ const InstructorOnboardingView = () => {
 
 	const form = useForm({
 		defaultValues: {
-			bio: isRejected ? (profile?.bio ?? "") : "",
-			qualifications: isRejected ? (profile?.qualifications ?? "") : "",
-			expertiseAreas: isRejected ? (profile?.expertiseAreas ?? "") : "",
-			yearsOfExperience: isRejected ? (profile?.yearsOfExperience ?? 0) : 0,
-			socialLinks: isRejected ? (profile?.socialLinks ?? "") : "",
-			phoneNumber: isRejected ? (profile?.phoneNumber ?? "") : "",
-			profileImage: isRejected ? (profile?.profileImage ?? "") : "",
+			bio: profile?.bio ?? "",
+			qualifications: profile?.qualifications ?? "",
+			expertiseAreas: profile?.expertiseAreas ?? "",
+			yearsOfExperience: profile?.yearsOfExperience ?? 0,
+			socialLinks: profile?.socialLinks ?? "",
+			phoneNumber: profile?.phoneNumber ?? "",
+			profileImage: profile?.profileImage ?? "",
 		},
 		validators: {
 			onSubmit: instructorOnboardingFormSchema,
@@ -166,21 +212,54 @@ const InstructorOnboardingView = () => {
 		setPendingFiles((prev) => prev.filter((pending) => pending.id !== id));
 	};
 
-	// ── Loading state ──────────────────────────────────────────────
+	const clearFieldError = (field: string) => {
+		setStepErrors((prev) => {
+			const next = { ...prev };
+			delete next[field];
+			return next;
+		});
+	};
+
+	const handleNext = () => {
+		const values = form.state.values;
+		const errors: Record<string, string> = {};
+
+		if (currentStep === 0) {
+			if (!values.profileImage) {
+				errors.profileImage = "Profile image is required";
+			}
+			if (!values.phoneNumber || values.phoneNumber.length !== 10) {
+				errors.phoneNumber = "Phone number must be exactly 10 digits";
+			}
+		} else if (currentStep === 1) {
+			if (!values.bio || values.bio.length < 10) {
+				errors.bio = "Bio must be at least 10 characters";
+			}
+		}
+
+		setStepErrors(errors);
+		if (Object.keys(errors).length === 0) {
+			setCurrentStep((prev) => Math.min(prev + 1, STEPS.length - 1));
+		}
+	};
+
+	const handleBack = () => {
+		setStepErrors({});
+		setCurrentStep((prev) => Math.max(prev - 1, 0));
+	};
+
 	if (isLoading) {
 		return (
-			<div className="flex items-center justify-center h-screen">
+			<div className="flex min-h-[400px] items-center justify-center">
 				<Spinner className="size-8" />
 			</div>
 		);
 	}
 
-	// ── Pending state ──────────────────────────────────────────────
 	if (profile?.verificationStatus === "pending") {
 		return <AwaitingReviewState />;
 	}
 
-	// ── Approved (redirect handled in useEffect) ──────────────────
 	if (profile?.verificationStatus === "approved") {
 		return null;
 	}
@@ -188,25 +267,27 @@ const InstructorOnboardingView = () => {
 	const hasDocuments =
 		(documents && documents.length > 0) || pendingFiles.length > 0;
 
-	// ── No profile / rejected → show form ──────────────────────────
 	return (
-		<div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6">
+		<div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6">
 			<div className="flex flex-col gap-1.5">
 				<h1 className="text-2xl font-semibold tracking-tight">
-					Complete your instructor profile
+					{isRejected ? "Update your application" : "Become an instructor"}
 				</h1>
-				<p className="text-muted-foreground">
-					Tell us about yourself and upload your qualification documents.
-					Everything is submitted together for review.
+				<p className="text-sm text-muted-foreground">
+					{isRejected
+						? "Your previous application was rejected. Update the details below and resubmit."
+						: "Complete all 4 steps to submit your application for review."}
 				</p>
 			</div>
 
 			{isRejected && profile?.rejectionReason && (
 				<Alert variant="destructive">
-					<AlertTitle>Your profile was rejected</AlertTitle>
+					<AlertTitle>Rejection reason</AlertTitle>
 					<AlertDescription>{profile.rejectionReason}</AlertDescription>
 				</Alert>
 			)}
+
+			<Stepper steps={STEPS} currentStep={currentStep} />
 
 			<form
 				id="instructor-onboarding-form"
@@ -215,47 +296,102 @@ const InstructorOnboardingView = () => {
 					form.handleSubmit();
 				}}
 			>
-				<div className="flex flex-col gap-8">
-					<FieldSet>
-						<FieldLegend>Personal information</FieldLegend>
-						<FieldDescription>
-							This is how students will get to know you.
-						</FieldDescription>
-						<FieldGroup>
-							<form.Field name="bio">
-								{(field) => {
-									const isInvalid =
-										field.state.meta.isTouched && !field.state.meta.isValid;
-									return (
-										<Field data-invalid={isInvalid}>
-											<FieldLabel htmlFor={field.name}>Bio</FieldLabel>
-											<Textarea
-												id={field.name}
-												name={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-												placeholder="Tell students about your background and teaching experience"
-												aria-invalid={isInvalid}
-												rows={4}
-											/>
-											{isInvalid && (
-												<FieldError errors={field.state.meta.errors} />
-											)}
-										</Field>
-									);
-								}}
-							</form.Field>
+				<Card>
+					<CardContent className="pt-6">
+						<div className="mb-6">
+							<h2 className="text-lg font-semibold">
+								{STEP_HEADINGS[currentStep].title}
+							</h2>
+							<p className="mt-0.5 text-sm text-muted-foreground">
+								{STEP_HEADINGS[currentStep].description}
+							</p>
+						</div>
 
-							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-								<form.Field name="phoneNumber">
+						{/* ─── Step 0: Profile photo + contact ────────────── */}
+						{currentStep === 0 && (
+							<FieldGroup>
+								<form.Field name="profileImage">
 									{(field) => {
-										const isInvalid =
-											field.state.meta.isTouched && !field.state.meta.isValid;
+										const hasError =
+											!!stepErrors.profileImage ||
+											(field.state.meta.isTouched && !field.state.meta.isValid);
 										return (
-											<Field data-invalid={isInvalid}>
+											<Field data-invalid={hasError}>
 												<FieldLabel htmlFor={field.name}>
-													Phone Number
+													Profile photo{" "}
+													<span className="text-destructive">*</span>
+												</FieldLabel>
+												<ImageUpload
+													value={field.state.value}
+													onChange={(v) => {
+														field.handleChange(v);
+														clearFieldError("profileImage");
+													}}
+													onRemove={() => {
+														field.handleChange("");
+														clearFieldError("profileImage");
+													}}
+													folder="instructor-profiles"
+												/>
+												{hasError && (
+													<FieldError
+														errors={
+															stepErrors.profileImage
+																? [stepErrors.profileImage]
+																: field.state.meta.errors
+														}
+													/>
+												)}
+											</Field>
+										);
+									}}
+								</form.Field>
+
+								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+									<form.Field name="phoneNumber">
+										{(field) => {
+											const hasError =
+												!!stepErrors.phoneNumber ||
+												(field.state.meta.isTouched &&
+													!field.state.meta.isValid);
+											return (
+												<Field data-invalid={hasError}>
+													<FieldLabel htmlFor={field.name}>
+														Phone number{" "}
+														<span className="text-destructive">*</span>
+													</FieldLabel>
+													<Input
+														id={field.name}
+														name={field.name}
+														value={field.state.value}
+														onBlur={field.handleBlur}
+														onChange={(e) => {
+															field.handleChange(e.target.value);
+															clearFieldError("phoneNumber");
+														}}
+														type="tel"
+														aria-invalid={hasError}
+														placeholder="98XXXXXXXX"
+													/>
+													{hasError && (
+														<FieldError
+															errors={
+																stepErrors.phoneNumber
+																	? [stepErrors.phoneNumber]
+																	: field.state.meta.errors
+															}
+														/>
+													)}
+												</Field>
+											);
+										}}
+									</form.Field>
+
+									<form.Field name="socialLinks">
+										{(field) => (
+											<Field>
+												<FieldLabel htmlFor={field.name}>
+													Social / portfolio link
 												</FieldLabel>
 												<Input
 													id={field.name}
@@ -263,86 +399,110 @@ const InstructorOnboardingView = () => {
 													value={field.state.value}
 													onBlur={field.handleBlur}
 													onChange={(e) => field.handleChange(e.target.value)}
-													type="tel"
-													aria-invalid={isInvalid}
-													placeholder="98********"
+													placeholder="https://linkedin.com/in/you"
 												/>
-												{isInvalid && (
-													<FieldError errors={field.state.meta.errors} />
+											</Field>
+										)}
+									</form.Field>
+								</div>
+							</FieldGroup>
+						)}
+
+						{/* ─── Step 1: Bio ─────────────────────────────────── */}
+						{currentStep === 1 && (
+							<FieldGroup>
+								<form.Field name="bio">
+									{(field) => {
+										const hasError =
+											!!stepErrors.bio ||
+											(field.state.meta.isTouched && !field.state.meta.isValid);
+										const charCount = field.state.value.length;
+										return (
+											<Field data-invalid={hasError}>
+												<div className="flex items-center justify-between">
+													<FieldLabel htmlFor={field.name}>
+														Bio <span className="text-destructive">*</span>
+													</FieldLabel>
+													<span className="text-xs text-muted-foreground">
+														{charCount} chars
+													</span>
+												</div>
+												<Textarea
+													id={field.name}
+													name={field.name}
+													value={field.state.value}
+													onBlur={field.handleBlur}
+													onChange={(e) => {
+														field.handleChange(e.target.value);
+														clearFieldError("bio");
+													}}
+													placeholder="Tell students about your background, experience, and what makes you a great teacher..."
+													aria-invalid={hasError}
+													rows={7}
+												/>
+												<FieldDescription>
+													Minimum 10 characters. A strong bio builds student
+													trust.
+												</FieldDescription>
+												{hasError && (
+													<FieldError
+														errors={
+															stepErrors.bio
+																? [stepErrors.bio]
+																: field.state.meta.errors
+														}
+													/>
 												)}
 											</Field>
 										);
 									}}
 								</form.Field>
+							</FieldGroup>
+						)}
 
-								<form.Field name="socialLinks">
-									{(field) => (
-										<Field>
-											<FieldLabel htmlFor={field.name}>Social links</FieldLabel>
-											<Input
-												id={field.name}
-												name={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-												placeholder="https://linkedin.com/in/you"
-											/>
-										</Field>
-									)}
-								</form.Field>
-							</div>
+						{/* ─── Step 2: Credentials ─────────────────────────── */}
+						{currentStep === 2 && (
+							<FieldGroup>
+								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+									<form.Field name="qualifications">
+										{(field) => (
+											<Field>
+												<FieldLabel htmlFor={field.name}>
+													Qualifications
+												</FieldLabel>
+												<Input
+													id={field.name}
+													name={field.name}
+													value={field.state.value}
+													onBlur={field.handleBlur}
+													onChange={(e) => field.handleChange(e.target.value)}
+													placeholder="M.Sc. Computer Science"
+												/>
+											</Field>
+										)}
+									</form.Field>
 
-							<form.Field name="profileImage">
-								{(field) => {
-									const isInvalid =
-										field.state.meta.isTouched && !field.state.meta.isValid;
-									return (
-										<Field data-invalid={isInvalid}>
-											<FieldLabel htmlFor={field.name}>
-												Profile Image
-											</FieldLabel>
-											<ImageUpload
-												value={field.state.value}
-												onChange={field.handleChange}
-												onRemove={() => field.handleChange("")}
-												folder="instructor-profiles"
-											/>
-											{isInvalid && (
-												<FieldError errors={field.state.meta.errors} />
-											)}
-										</Field>
-									);
-								}}
-							</form.Field>
-						</FieldGroup>
-					</FieldSet>
-
-					<FieldSeparator />
-
-					<FieldSet>
-						<FieldLegend>Professional details</FieldLegend>
-						<FieldDescription>
-							Help admins evaluate your teaching credentials.
-						</FieldDescription>
-						<FieldGroup>
-							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-								<form.Field name="qualifications">
-									{(field) => (
-										<Field>
-											<FieldLabel htmlFor={field.name}>
-												Qualifications
-											</FieldLabel>
-											<Input
-												id={field.name}
-												name={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-												placeholder="M.Sc. Computer Science"
-											/>
-										</Field>
-									)}
-								</form.Field>
+									<form.Field name="yearsOfExperience">
+										{(field) => (
+											<Field>
+												<FieldLabel htmlFor={field.name}>
+													Years of experience
+												</FieldLabel>
+												<Input
+													id={field.name}
+													name={field.name}
+													type="number"
+													min={0}
+													value={field.state.value}
+													onBlur={field.handleBlur}
+													onChange={(e) =>
+														field.handleChange(Number(e.target.value))
+													}
+												/>
+											</Field>
+										)}
+									</form.Field>
+								</div>
 
 								<form.Field name="expertiseAreas">
 									{(field) => (
@@ -356,152 +516,157 @@ const InstructorOnboardingView = () => {
 												value={field.state.value}
 												onBlur={field.handleBlur}
 												onChange={(e) => field.handleChange(e.target.value)}
-												placeholder="Web Development, Data Science"
+												placeholder="Web Development, Data Science, UI/UX Design"
 											/>
+											<FieldDescription>
+												Separate multiple areas with commas.
+											</FieldDescription>
 										</Field>
 									)}
 								</form.Field>
-							</div>
+							</FieldGroup>
+						)}
 
-							<form.Field name="yearsOfExperience">
-								{(field) => (
-									<Field className="sm:max-w-[50%]">
-										<FieldLabel htmlFor={field.name}>
-											Years of experience
-										</FieldLabel>
-										<Input
-											id={field.name}
-											name={field.name}
-											type="number"
-											min={0}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) =>
-												field.handleChange(Number(e.target.value))
-											}
-										/>
-									</Field>
-								)}
-							</form.Field>
-						</FieldGroup>
-					</FieldSet>
-
-					<FieldSeparator />
-
-					<FieldSet>
-						<FieldLegend>Qualification documents</FieldLegend>
-						<FieldDescription>
-							PDF, DOC, DOCX, JPG or PNG — uploaded when you submit.
-						</FieldDescription>
-						<FieldGroup>
-							<button
-								type="button"
-								onDragOver={(e) => e.preventDefault()}
-								onDrop={handleDrop}
-								className="flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-muted-foreground/30 p-6 transition-colors hover:border-muted-foreground/50"
-								onClick={() => {
-									document.getElementById("doc-upload-input")?.click();
-								}}
-								onKeyDown={(e) => {
-									if (e.key === "Enter" || e.key === " ") {
-										e.preventDefault();
+						{/* ─── Step 3: Documents ───────────────────────────── */}
+						{currentStep === 3 && (
+							<FieldGroup>
+								<button
+									type="button"
+									onDragOver={(e) => e.preventDefault()}
+									onDrop={handleDrop}
+									className="flex w-full flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-muted-foreground/30 p-10 transition-colors hover:border-primary/50 hover:bg-muted/30"
+									onClick={() => {
 										document.getElementById("doc-upload-input")?.click();
-									}
-								}}
-							>
-								<UploadIcon className="size-6 text-muted-foreground" />
-								<p className="text-sm text-muted-foreground">
-									Drag files here or click to select
-								</p>
-								<Input
-									id="doc-upload-input"
-									type="file"
-									multiple
-									accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-									className="hidden"
-									onChange={handleFileSelect}
-								/>
-							</button>
+									}}
+									onKeyDown={(e) => {
+										if (e.key === "Enter" || e.key === " ") {
+											e.preventDefault();
+											document.getElementById("doc-upload-input")?.click();
+										}
+									}}
+								>
+									<div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+										<UploadIcon className="size-6 text-muted-foreground" />
+									</div>
+									<div className="text-center">
+										<p className="text-sm font-medium">
+											Drag & drop files here
+										</p>
+										<p className="mt-1 text-xs text-muted-foreground">
+											or click to browse — PDF, DOC, DOCX, JPG, PNG
+										</p>
+									</div>
+									<Input
+										id="doc-upload-input"
+										type="file"
+										multiple
+										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+										className="hidden"
+										onChange={handleFileSelect}
+									/>
+								</button>
 
-							{hasDocuments ? (
-								<ItemGroup>
-									{documents?.map((doc) => (
-										<Item key={doc.id} variant="outline">
-											<ItemMedia variant="icon">
+								{hasDocuments ? (
+									<ItemGroup>
+										{documents?.map((doc) => (
+											<Item key={doc.id} variant="outline">
+												<ItemMedia variant="icon">
+													<FileTextIcon />
+												</ItemMedia>
+												<ItemContent>
+													<ItemTitle>{doc.name}</ItemTitle>
+												</ItemContent>
+												<ItemActions>
+													<Button
+														type="button"
+														size="sm"
+														variant="ghost"
+														onClick={() => deleteMutation.mutate(doc.id)}
+														disabled={deleteMutation.isPending}
+													>
+														<Trash2Icon className="size-4 text-destructive" />
+													</Button>
+												</ItemActions>
+											</Item>
+										))}
+
+										{pendingFiles.map((pending) => (
+											<Item
+												key={pending.id}
+												variant="outline"
+												className="border-dashed"
+											>
+												<ItemMedia variant="icon">
+													<FileTextIcon />
+												</ItemMedia>
+												<ItemContent className="gap-1.5">
+													<Input
+														value={pending.label}
+														onChange={(e) =>
+															relabelPendingFile(pending.id, e.target.value)
+														}
+														placeholder="Label this document"
+														className="h-8"
+													/>
+													<span className="text-xs text-muted-foreground">
+														{pending.file.name}
+													</span>
+												</ItemContent>
+												<ItemActions>
+													<Badge variant="outline">Pending upload</Badge>
+													<Button
+														type="button"
+														size="sm"
+														variant="ghost"
+														onClick={() => removePendingFile(pending.id)}
+													>
+														<XIcon className="size-4 text-destructive" />
+													</Button>
+												</ItemActions>
+											</Item>
+										))}
+									</ItemGroup>
+								) : (
+									<Empty className="border border-dashed py-6">
+										<EmptyHeader>
+											<EmptyMedia variant="icon">
 												<FileTextIcon />
-											</ItemMedia>
-											<ItemContent>
-												<ItemTitle>{doc.name}</ItemTitle>
-											</ItemContent>
-											<ItemActions>
-												<Button
-													type="button"
-													size="sm"
-													variant="ghost"
-													onClick={() => deleteMutation.mutate(doc.id)}
-													disabled={deleteMutation.isPending}
-												>
-													<Trash2Icon className="size-4 text-destructive" />
-												</Button>
-											</ItemActions>
-										</Item>
-									))}
+											</EmptyMedia>
+											<EmptyTitle>No documents added yet</EmptyTitle>
+											<EmptyDescription>
+												Documents help verify your credentials and speed up
+												approval.
+											</EmptyDescription>
+										</EmptyHeader>
+									</Empty>
+								)}
+							</FieldGroup>
+						)}
+					</CardContent>
+				</Card>
 
-									{pendingFiles.map((pending) => (
-										<Item
-											key={pending.id}
-											variant="outline"
-											className="border-dashed"
-										>
-											<ItemMedia variant="icon">
-												<FileTextIcon />
-											</ItemMedia>
-											<ItemContent className="gap-1.5">
-												<Input
-													value={pending.label}
-													onChange={(e) =>
-														relabelPendingFile(pending.id, e.target.value)
-													}
-													placeholder="Label this document"
-													className="h-8"
-												/>
-												<span className="text-xs text-muted-foreground">
-													{pending.file.name}
-												</span>
-											</ItemContent>
-											<ItemActions>
-												<Badge variant="outline">Pending upload</Badge>
-												<Button
-													type="button"
-													size="sm"
-													variant="ghost"
-													onClick={() => removePendingFile(pending.id)}
-												>
-													<XIcon className="size-4 text-destructive" />
-												</Button>
-											</ItemActions>
-										</Item>
-									))}
-								</ItemGroup>
-							) : (
-								<Empty className="border border-dashed py-8">
-									<EmptyHeader>
-										<EmptyMedia variant="icon">
-											<FileTextIcon />
-										</EmptyMedia>
-										<EmptyTitle>No documents added yet</EmptyTitle>
-									</EmptyHeader>
-								</Empty>
-							)}
-						</FieldGroup>
-					</FieldSet>
-				</div>
-
-				<div className="mt-6 flex justify-end">
-					<Button type="submit" disabled={isPending} size="lg">
-						{isPending && <Spinner />}
-						{isRejected ? "Resubmit for Review" : "Submit for Review"}
+				<div className="mt-4 flex items-center justify-between">
+					<Button
+						type="button"
+						variant="ghost"
+						onClick={handleBack}
+						disabled={currentStep === 0}
+					>
+						<ArrowLeftIcon className="size-4" />
+						Back
 					</Button>
+
+					{currentStep < STEPS.length - 1 ? (
+						<Button type="button" onClick={handleNext}>
+							Next
+							<ArrowRightIcon className="size-4" />
+						</Button>
+					) : (
+						<Button type="submit" disabled={isPending}>
+							{isPending ? <Spinner /> : <SendIcon className="size-4" />}
+							{isRejected ? "Resubmit for Review" : "Submit for Review"}
+						</Button>
+					)}
 				</div>
 			</form>
 		</div>

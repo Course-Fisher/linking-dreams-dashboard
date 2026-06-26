@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { MailIcon } from "lucide-react";
 import { Badge } from "#/components/ui/badge";
 import { Item, ItemContent, ItemMedia, ItemTitle } from "#/components/ui/item";
-import type { IStudent } from "#/features/shared/students/types.ts";
+import type { IStudent } from "#/features/admin/students/types";
 
 interface StudentItemProps {
 	student: IStudent;

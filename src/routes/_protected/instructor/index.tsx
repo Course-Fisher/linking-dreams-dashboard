@@ -19,7 +19,7 @@ import {
 	getInstructorDashboardRevenueOptions,
 } from "#/features/instructor/dashboard/queries";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
-import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
+import { getCurrentOrganizationOptions } from "#/features/instructor/organization/queries";
 import { cn } from "#/lib/utils";
 
 export const Route = createFileRoute("/_protected/instructor/")({

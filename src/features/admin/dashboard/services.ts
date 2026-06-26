@@ -1,7 +1,7 @@
-import type { ICourse } from "#/features/shared/courses/types";
-import type { IEnrollment } from "#/features/shared/enrollments/types.ts";
-import type { IStudent } from "#/features/shared/students/types.ts";
-import type { ITransaction } from "#/features/shared/transactions/types.ts";
+import type { ICourse } from "#/features/admin/courses/types";
+import type { IEnrollment } from "#/features/admin/enrollments/types";
+import type { IStudent } from "#/features/admin/students/types";
+import type { ITransaction } from "#/features/admin/transactions/types";
 import type { CursorSearchPaginationParams, CursorStatusPaginationParams, DateRangeParams, IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 import type { IAdminDashboardOverview, IAdminDashboardRevenue } from "./types";

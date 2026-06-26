@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-import { StudentDetailView } from "#/features/shared/students/views/detail";
+import { StudentDetailView } from "#/features/admin/students/views/detail";
 
 export const Route = createFileRoute("/_protected/admin/students/$studentId/")({
 	component: RouteComponent,
@@ -8,5 +7,5 @@ export const Route = createFileRoute("/_protected/admin/students/$studentId/")({
 
 function RouteComponent() {
 	const { studentId } = Route.useParams();
-	return <StudentDetailView scope="admin" studentId={studentId} />;
+	return <StudentDetailView studentId={studentId} />;
 }
