@@ -129,7 +129,7 @@ function InstructorDashboard() {
 						</p>
 					</div>
 					<Link
-						to="/instructor/onboarding"
+						to="/onboarding"
 						className="text-sm font-medium underline underline-offset-4"
 					>
 						Go to Onboarding
