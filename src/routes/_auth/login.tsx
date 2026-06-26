@@ -35,19 +35,29 @@ function RouteComponent() {
 	const { data: session } = authClient.useSession();
 	const [formError, setFormError] = useState<string | null>(null);
 
-	const { data: organization } = useQuery({
+	const {
+		data: organization,
+		isLoading: isOrgLoading,
+		isError: isOrgError,
+	} = useQuery({
 		...getCurrentOrganizationOptions(),
 		enabled: !!session?.user,
 		retry: false,
 	});
 
 	useEffect(() => {
+		if (!session?.user || isOrgLoading) return;
+
 		if (organization?.kind === "platform") {
 			navigate({ to: "/admin", replace: true });
 		} else if (organization?.kind === "instructor") {
 			navigate({ to: "/instructor", replace: true });
+		} else if (isOrgError || !organization) {
+			if (session.user.accountType === "instructor") {
+				navigate({ to: "/onboarding", replace: true });
+			}
 		}
-	}, [organization, navigate]);
+	}, [organization, isOrgLoading, isOrgError, session, navigate]);
 
 	const form = useForm({
 		defaultValues: {

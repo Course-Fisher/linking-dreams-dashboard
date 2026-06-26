@@ -3,7 +3,6 @@
 import { Link } from "@tanstack/react-router";
 import {
 	BookIcon,
-	ClipboardCheckIcon,
 	GraduationCapIcon,
 	GroupIcon,
 	LayoutDashboardIcon,
@@ -30,13 +29,6 @@ const data = {
 			title: "Dashboard",
 			url: "/instructor",
 			icon: <LayoutDashboardIcon />,
-		},
-	],
-	onboarding: [
-		{
-			title: "Onboarding",
-			url: "/instructor/onboarding",
-			icon: <ClipboardCheckIcon />,
 		},
 	],
 	teaching: [
@@ -105,9 +97,6 @@ const InstructorSidebar = ({
 					title="Overview"
 					disabled={!isOnboarded}
 				/>
-				{!isOnboarded && (
-					<NavSecondary items={data.onboarding} title="Get Started" />
-				)}
 				<NavSecondary
 					items={data.teaching}
 					title="Teaching"
