@@ -1,13 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { onboardingKeys } from "./constants";
-import type { InstructorOnboardingFormSchema } from "./schema";
 import {
 	createProfile,
 	type IProfileDocumentFile,
 	updateProfile,
 } from "./services";
-import type { IUpdateProfilePayload } from "./types";
+import type { ICreateProfilePayload, IUpdateProfilePayload } from "./types";
 
 export function useCreateProfile(options?: { onSuccess?: () => void }) {
 	const queryClient = useQueryClient();
@@ -16,7 +15,7 @@ export function useCreateProfile(options?: { onSuccess?: () => void }) {
 			payload,
 			files,
 		}: {
-			payload: InstructorOnboardingFormSchema;
+			payload: ICreateProfilePayload;
 			files?: IProfileDocumentFile[];
 		}) => createProfile(payload, files),
 		onSuccess: ({ message }) => {

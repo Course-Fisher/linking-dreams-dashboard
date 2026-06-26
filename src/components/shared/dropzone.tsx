@@ -1,7 +1,16 @@
 import { FileIcon, UploadCloudIcon, XIcon } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "#/components/ui/button";
+import {
+	Attachment,
+	AttachmentAction,
+	AttachmentActions,
+	AttachmentContent,
+	AttachmentDescription,
+	AttachmentMedia,
+	AttachmentTitle,
+	AttachmentTrigger,
+} from "#/components/ui/attachment";
 import { cn } from "#/lib/utils";
 
 interface DropzoneProps {
@@ -41,38 +50,17 @@ export function Dropzone({
 		[maxSizeMb, onSelect],
 	);
 
-	if (file) {
-		return (
-			<div className="flex items-center gap-3 rounded-lg border bg-muted/40 p-3">
-				<div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-background">
-					<FileIcon className="size-5 text-muted-foreground" />
-				</div>
-				<div className="flex min-w-0 flex-1 flex-col">
-					<span className="truncate text-sm font-medium">{file.name}</span>
-					<span className="text-xs text-muted-foreground">
-						{formatSize(file.size)}
-					</span>
-				</div>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon-sm"
-					onClick={() => onSelect(null)}
-					disabled={disabled}
-				>
-					<XIcon />
-				</Button>
-			</div>
-		);
-	}
-
 	return (
-		<button
-			type="button"
-			onClick={() => inputRef.current?.click()}
+		<Attachment
+			state={file ? "done" : "idle"}
+			className={cn(
+				"w-full",
+				!file && isDragging && "border-primary bg-primary/5",
+				disabled && "pointer-events-none opacity-50",
+			)}
 			onDragOver={(e) => {
 				e.preventDefault();
-				if (!disabled) setIsDragging(true);
+				if (!disabled && !file) setIsDragging(true);
 			}}
 			onDragLeave={() => setIsDragging(false)}
 			onDrop={(e) => {
@@ -80,30 +68,57 @@ export function Dropzone({
 				setIsDragging(false);
 				if (!disabled) handleFiles(e.dataTransfer.files);
 			}}
-			disabled={disabled}
-			className={cn(
-				"flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 text-center transition-colors",
-				"hover:bg-muted/50 disabled:pointer-events-none disabled:opacity-50",
-				isDragging ? "border-primary bg-primary/5" : "border-border",
-			)}
 		>
-			<UploadCloudIcon className="size-8 text-muted-foreground" />
-			<div className="flex flex-col gap-0.5">
-				<span className="text-sm font-medium">
-					Drag &amp; drop or click to browse
-				</span>
-				<span className="text-xs text-muted-foreground">
-					PDF, DOC, or image · max {maxSizeMb}MB
-				</span>
-			</div>
+			<AttachmentMedia>
+				{file ? <FileIcon /> : <UploadCloudIcon />}
+			</AttachmentMedia>
+
+			<AttachmentContent>
+				{file ? (
+					<>
+						<AttachmentTitle>{file.name}</AttachmentTitle>
+						<AttachmentDescription>{formatSize(file.size)}</AttachmentDescription>
+					</>
+				) : (
+					<>
+						<AttachmentTitle>Drag & drop or click to browse</AttachmentTitle>
+						<AttachmentDescription>
+							PDF, DOC, or image · max {maxSizeMb}MB
+						</AttachmentDescription>
+					</>
+				)}
+			</AttachmentContent>
+
+			{!file && (
+				<AttachmentTrigger
+					onClick={() => inputRef.current?.click()}
+					disabled={disabled}
+				/>
+			)}
+
+			{file && (
+				<AttachmentActions>
+					<AttachmentAction
+						onClick={() => onSelect(null)}
+						disabled={disabled}
+						aria-label="Remove file"
+					>
+						<XIcon />
+					</AttachmentAction>
+				</AttachmentActions>
+			)}
+
 			<input
 				ref={inputRef}
 				type="file"
 				className="hidden"
 				accept={accept}
 				disabled={disabled}
-				onChange={(e) => handleFiles(e.target.files)}
+				onChange={(e) => {
+					handleFiles(e.target.files);
+					e.target.value = "";
+				}}
 			/>
-		</button>
+		</Attachment>
 	);
 }

@@ -1,6 +1,9 @@
+import type { IDocument } from "#/features/instructor/documents/types";
+
 export interface IInstructorProfile {
 	id: number;
 	userId: string;
+	organizationId: string | null;
 	bio: string | null;
 	qualifications: string | null;
 	expertiseAreas: string | null;
@@ -8,7 +11,7 @@ export interface IInstructorProfile {
 	socialLinks: string | null;
 	phoneNumber: string | null;
 	profileImage: string | null;
-	documents: { name: string; url: string }[];
+	documents: IDocument[];
 	verificationStatus: "pending" | "approved" | "rejected";
 	rejectionReason: string | null;
 	verifiedAt: string | null;
@@ -17,7 +20,7 @@ export interface IInstructorProfile {
 }
 
 export interface ICreateProfilePayload {
-	bio: string;
+	bio?: string;
 	qualifications?: string;
 	expertiseAreas?: string;
 	yearsOfExperience?: number;
