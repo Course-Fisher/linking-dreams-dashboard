@@ -1,0 +1,498 @@
+import type { ReactNode } from "react";
+
+import { CategoryCombobox } from "#/components/shared/category-combobox";
+import { Combobox } from "#/components/shared/combobox";
+import { Dropzone } from "#/components/shared/dropzone";
+import { ImageUpload } from "#/components/shared/image-upload";
+import { RichTextEditor } from "#/components/tiptap";
+import { Checkbox } from "#/components/ui/checkbox";
+import {
+	Field,
+	FieldContent,
+	FieldDescription,
+	FieldError,
+	FieldLabel,
+	FieldTitle,
+} from "#/components/ui/field";
+import { Input } from "#/components/ui/input";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupInput,
+	InputGroupText,
+} from "#/components/ui/input-group";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
+import { Switch } from "#/components/ui/switch";
+import { Textarea } from "#/components/ui/textarea";
+import { useFieldContext } from "./contexts";
+
+function useInvalid(meta: { isTouched: boolean; isValid: boolean }) {
+	return meta.isTouched && !meta.isValid;
+}
+
+interface BaseFieldProps {
+	label?: ReactNode;
+	description?: ReactNode;
+	className?: string;
+}
+
+interface TextFieldProps extends BaseFieldProps {
+	placeholder?: string;
+	type?: React.HTMLInputTypeAttribute;
+	autoFocus?: boolean;
+	disabled?: boolean;
+	prefix?: ReactNode;
+	suffix?: ReactNode;
+}
+
+export function TextField({
+	label,
+	description,
+	className,
+	placeholder,
+	type = "text",
+	autoFocus,
+	disabled,
+	prefix,
+	suffix,
+}: TextFieldProps) {
+	const field = useFieldContext<string>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	const input =
+		prefix || suffix ? (
+			<InputGroup>
+				{prefix && (
+					<InputGroupAddon>
+						<InputGroupText>{prefix}</InputGroupText>
+					</InputGroupAddon>
+				)}
+				<InputGroupInput
+					id={field.name}
+					name={field.name}
+					type={type}
+					value={field.state.value ?? ""}
+					onBlur={field.handleBlur}
+					onChange={(e) => field.handleChange(e.target.value)}
+					placeholder={placeholder}
+					autoFocus={autoFocus}
+					disabled={disabled}
+					aria-invalid={isInvalid}
+				/>
+				{suffix && (
+					<InputGroupAddon align="inline-end">
+						<InputGroupText>{suffix}</InputGroupText>
+					</InputGroupAddon>
+				)}
+			</InputGroup>
+		) : (
+			<Input
+				id={field.name}
+				name={field.name}
+				type={type}
+				value={field.state.value ?? ""}
+				onBlur={field.handleBlur}
+				onChange={(e) => field.handleChange(e.target.value)}
+				placeholder={placeholder}
+				autoFocus={autoFocus}
+				disabled={disabled}
+				aria-invalid={isInvalid}
+			/>
+		);
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel htmlFor={field.name}>{label}</FieldLabel>}
+			{input}
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+interface NumberFieldProps extends BaseFieldProps {
+	placeholder?: string;
+	min?: number;
+	max?: number;
+	step?: number;
+	disabled?: boolean;
+	prefix?: ReactNode;
+	suffix?: ReactNode;
+}
+
+export function NumberField({
+	label,
+	description,
+	className,
+	placeholder,
+	min,
+	max,
+	step,
+	disabled,
+	prefix,
+	suffix,
+}: NumberFieldProps) {
+	const field = useFieldContext<number>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	const handleChange = (raw: string) => {
+		field.handleChange(raw === "" ? 0 : Number.parseFloat(raw) || 0);
+	};
+
+	const commonProps = {
+		id: field.name,
+		name: field.name,
+		type: "number",
+		inputMode: "decimal" as const,
+		value: Number.isFinite(field.state.value) ? field.state.value : "",
+		min,
+		max,
+		step,
+		placeholder,
+		disabled,
+		onBlur: field.handleBlur,
+		onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+			handleChange(e.target.value),
+		"aria-invalid": isInvalid,
+	};
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel htmlFor={field.name}>{label}</FieldLabel>}
+			{prefix || suffix ? (
+				<InputGroup>
+					{prefix && (
+						<InputGroupAddon>
+							<InputGroupText>{prefix}</InputGroupText>
+						</InputGroupAddon>
+					)}
+					<InputGroupInput {...commonProps} />
+					{suffix && (
+						<InputGroupAddon align="inline-end">
+							<InputGroupText>{suffix}</InputGroupText>
+						</InputGroupAddon>
+					)}
+				</InputGroup>
+			) : (
+				<Input {...commonProps} />
+			)}
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+interface TextareaFieldProps extends BaseFieldProps {
+	placeholder?: string;
+	rows?: number;
+	disabled?: boolean;
+}
+
+export function TextareaField({
+	label,
+	description,
+	className,
+	placeholder,
+	rows,
+	disabled,
+}: TextareaFieldProps) {
+	const field = useFieldContext<string>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel htmlFor={field.name}>{label}</FieldLabel>}
+			<Textarea
+				id={field.name}
+				name={field.name}
+				value={field.state.value ?? ""}
+				onBlur={field.handleBlur}
+				onChange={(e) => field.handleChange(e.target.value)}
+				placeholder={placeholder}
+				rows={rows}
+				disabled={disabled}
+				aria-invalid={isInvalid}
+			/>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+export function RichTextField({ label, description, className }: BaseFieldProps) {
+	const field = useFieldContext<string>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel htmlFor={field.name}>{label}</FieldLabel>}
+			<RichTextEditor
+				value={field.state.value ?? ""}
+				onChange={field.handleChange}
+				onBlur={field.handleBlur}
+			/>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+interface SelectOption {
+	label: ReactNode;
+	value: string;
+}
+
+interface SelectFieldProps extends BaseFieldProps {
+	placeholder?: string;
+	options: SelectOption[];
+	disabled?: boolean;
+}
+
+export function SelectField({
+	label,
+	description,
+	className,
+	placeholder,
+	options,
+	disabled,
+}: SelectFieldProps) {
+	const field = useFieldContext<string>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel htmlFor={field.name}>{label}</FieldLabel>}
+			<Select
+				value={field.state.value?.toString() ?? ""}
+				onValueChange={(val) => field.handleChange(val)}
+				disabled={disabled}
+			>
+				<SelectTrigger
+					id={field.name}
+					aria-invalid={isInvalid}
+					className="w-full"
+				>
+					<SelectValue placeholder={placeholder} />
+				</SelectTrigger>
+				<SelectContent>
+					{options.map((option) => (
+						<SelectItem key={option.value} value={option.value}>
+							{option.label}
+						</SelectItem>
+					))}
+				</SelectContent>
+			</Select>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+interface ComboboxFieldProps extends BaseFieldProps {
+	items: { label: string; value: string }[];
+	placeholder?: string;
+	searchPlaceholder?: string;
+	emptyText?: string;
+	isLoading?: boolean;
+}
+
+export function ComboboxField({
+	label,
+	description,
+	className,
+	items,
+	placeholder,
+	searchPlaceholder,
+	emptyText,
+	isLoading,
+}: ComboboxFieldProps) {
+	const field = useFieldContext<string>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel>{label}</FieldLabel>}
+			<Combobox
+				items={items}
+				value={field.state.value}
+				onSelect={(val) => field.handleChange(val)}
+				placeholder={placeholder}
+				searchPlaceholder={searchPlaceholder}
+				emptyText={emptyText}
+				isLoading={isLoading}
+			/>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+interface CategoryFieldProps extends BaseFieldProps {
+	categories?: { id: number; title: string }[];
+}
+
+export function CategoryField({
+	label,
+	description,
+	className,
+	categories,
+}: CategoryFieldProps) {
+	const field = useFieldContext<number | undefined>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel>{label}</FieldLabel>}
+			<CategoryCombobox
+				value={field.state.value}
+				onChange={(id) => field.handleChange(id)}
+				categories={categories}
+			/>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+interface SwitchFieldProps extends BaseFieldProps {
+	title: ReactNode;
+	disabled?: boolean;
+}
+
+export function SwitchField({
+	title,
+	description,
+	className,
+	disabled,
+}: SwitchFieldProps) {
+	const field = useFieldContext<boolean>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<FieldLabel htmlFor={field.name} className={className}>
+			<Field orientation="horizontal" data-invalid={isInvalid}>
+				<FieldContent>
+					<FieldTitle>{title}</FieldTitle>
+					{description && <FieldDescription>{description}</FieldDescription>}
+				</FieldContent>
+				<Switch
+					id={field.name}
+					name={field.name}
+					checked={field.state.value}
+					onCheckedChange={(checked) => field.handleChange(checked)}
+					disabled={disabled}
+					aria-invalid={isInvalid}
+				/>
+			</Field>
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</FieldLabel>
+	);
+}
+
+interface CheckboxFieldProps extends BaseFieldProps {
+	title: ReactNode;
+	disabled?: boolean;
+}
+
+export function CheckboxField({
+	title,
+	description,
+	className,
+	disabled,
+}: CheckboxFieldProps) {
+	const field = useFieldContext<boolean>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<FieldLabel htmlFor={field.name} className={className}>
+			<Field orientation="horizontal" data-invalid={isInvalid}>
+				<Checkbox
+					id={field.name}
+					name={field.name}
+					checked={field.state.value}
+					onCheckedChange={(checked) => field.handleChange(checked === true)}
+					disabled={disabled}
+					aria-invalid={isInvalid}
+				/>
+				<FieldContent>
+					<FieldTitle>{title}</FieldTitle>
+					{description && <FieldDescription>{description}</FieldDescription>}
+				</FieldContent>
+			</Field>
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</FieldLabel>
+	);
+}
+
+interface ImageFieldProps extends BaseFieldProps {
+	folder?: string;
+	accept?: string;
+	uploadLabel?: string;
+}
+
+export function ImageField({
+	label,
+	description,
+	className,
+	folder,
+	accept,
+	uploadLabel,
+}: ImageFieldProps) {
+	const field = useFieldContext<string>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel>{label}</FieldLabel>}
+			<ImageUpload
+				value={field.state.value}
+				onChange={(url) => field.handleChange(url)}
+				onRemove={() => field.handleChange("")}
+				folder={folder}
+				accept={accept}
+				label={uploadLabel}
+			/>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+interface FileFieldProps extends BaseFieldProps {
+	accept?: string;
+	maxSizeMb?: number;
+	disabled?: boolean;
+}
+
+export function FileField({
+	label,
+	description,
+	className,
+	accept,
+	maxSizeMb,
+	disabled,
+}: FileFieldProps) {
+	const field = useFieldContext<File | null>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel>{label}</FieldLabel>}
+			<Dropzone
+				file={field.state.value ?? null}
+				onSelect={(file) => field.handleChange(file)}
+				accept={accept}
+				maxSizeMb={maxSizeMb}
+				disabled={disabled}
+			/>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}

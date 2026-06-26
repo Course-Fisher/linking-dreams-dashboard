@@ -1,10 +1,8 @@
-import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { PasswordInput } from "#/components/auth/password-input";
-import { Button } from "#/components/ui/button";
-import { Field, FieldError, FieldLabel } from "#/components/ui/field";
-import { Spinner } from "#/components/ui/spinner";
+import { useAppForm } from "#/components/form";
+import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field";
 import { authClient } from "#/lib/auth-client";
 
 const changePasswordSchema = z
@@ -23,7 +21,7 @@ interface ChangePasswordFormProps {
 }
 
 export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			currentPassword: "",
 			newPassword: "",
@@ -54,88 +52,86 @@ export function ChangePasswordForm({ onSuccess }: ChangePasswordFormProps) {
 		<form
 			onSubmit={(e) => {
 				e.preventDefault();
+				e.stopPropagation();
 				form.handleSubmit();
 			}}
 			className="flex flex-col gap-4"
 		>
-			<form.Field name="currentPassword">
-				{(field) => {
-					const isInvalid =
-						field.state.meta.isTouched && !field.state.meta.isValid;
-					return (
-						<Field data-invalid={isInvalid}>
-							<FieldLabel htmlFor={field.name}>Current password</FieldLabel>
-							<PasswordInput
-								id={field.name}
-								name={field.name}
-								autoComplete="current-password"
-								value={field.state.value}
-								onBlur={field.handleBlur}
-								onChange={(e) => field.handleChange(e.target.value)}
-								aria-invalid={isInvalid}
-							/>
-							{isInvalid && <FieldError errors={field.state.meta.errors} />}
-						</Field>
-					);
-				}}
-			</form.Field>
+			<FieldGroup>
+				<form.AppField name="currentPassword">
+					{(field) => {
+						const isInvalid =
+							field.state.meta.isTouched && !field.state.meta.isValid;
+						return (
+							<Field data-invalid={isInvalid}>
+								<FieldLabel htmlFor={field.name}>Current password</FieldLabel>
+								<PasswordInput
+									id={field.name}
+									name={field.name}
+									autoComplete="current-password"
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(e) => field.handleChange(e.target.value)}
+									aria-invalid={isInvalid}
+								/>
+								{isInvalid && <FieldError errors={field.state.meta.errors} />}
+							</Field>
+						);
+					}}
+				</form.AppField>
 
-			<form.Field name="newPassword">
-				{(field) => {
-					const isInvalid =
-						field.state.meta.isTouched && !field.state.meta.isValid;
-					return (
-						<Field data-invalid={isInvalid}>
-							<FieldLabel htmlFor={field.name}>New password</FieldLabel>
-							<PasswordInput
-								id={field.name}
-								name={field.name}
-								autoComplete="new-password"
-								value={field.state.value}
-								onBlur={field.handleBlur}
-								onChange={(e) => field.handleChange(e.target.value)}
-								aria-invalid={isInvalid}
-							/>
-							{isInvalid && <FieldError errors={field.state.meta.errors} />}
-						</Field>
-					);
-				}}
-			</form.Field>
+				<form.AppField name="newPassword">
+					{(field) => {
+						const isInvalid =
+							field.state.meta.isTouched && !field.state.meta.isValid;
+						return (
+							<Field data-invalid={isInvalid}>
+								<FieldLabel htmlFor={field.name}>New password</FieldLabel>
+								<PasswordInput
+									id={field.name}
+									name={field.name}
+									autoComplete="new-password"
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(e) => field.handleChange(e.target.value)}
+									aria-invalid={isInvalid}
+								/>
+								{isInvalid && <FieldError errors={field.state.meta.errors} />}
+							</Field>
+						);
+					}}
+				</form.AppField>
 
-			<form.Field name="confirmPassword">
-				{(field) => {
-					const isInvalid =
-						field.state.meta.isTouched && !field.state.meta.isValid;
-					return (
-						<Field data-invalid={isInvalid}>
-							<FieldLabel htmlFor={field.name}>
-								Confirm new password
-							</FieldLabel>
-							<PasswordInput
-								id={field.name}
-								name={field.name}
-								autoComplete="new-password"
-								value={field.state.value}
-								onBlur={field.handleBlur}
-								onChange={(e) => field.handleChange(e.target.value)}
-								aria-invalid={isInvalid}
-							/>
-							{isInvalid && <FieldError errors={field.state.meta.errors} />}
-						</Field>
-					);
-				}}
-			</form.Field>
+				<form.AppField name="confirmPassword">
+					{(field) => {
+						const isInvalid =
+							field.state.meta.isTouched && !field.state.meta.isValid;
+						return (
+							<Field data-invalid={isInvalid}>
+								<FieldLabel htmlFor={field.name}>
+									Confirm new password
+								</FieldLabel>
+								<PasswordInput
+									id={field.name}
+									name={field.name}
+									autoComplete="new-password"
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(e) => field.handleChange(e.target.value)}
+									aria-invalid={isInvalid}
+								/>
+								{isInvalid && <FieldError errors={field.state.meta.errors} />}
+							</Field>
+						);
+					}}
+				</form.AppField>
 
-			<div className="flex justify-end">
-				<form.Subscribe selector={(state) => state.isSubmitting}>
-					{(isSubmitting) => (
-						<Button type="submit" disabled={isSubmitting}>
-							{isSubmitting && <Spinner />}
-							Update password
-						</Button>
-					)}
-				</form.Subscribe>
-			</div>
+				<div className="flex justify-end">
+					<form.AppForm>
+						<form.SubmitButton>Update password</form.SubmitButton>
+					</form.AppForm>
+				</div>
+			</FieldGroup>
 		</form>
 	);
 }

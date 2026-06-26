@@ -1,9 +1,7 @@
-import { useForm } from "@tanstack/react-form";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheckIcon } from "lucide-react";
 import { z } from "zod";
+import { useAppForm } from "#/components/form";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
-import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import {
 	Empty,
@@ -13,20 +11,12 @@ import {
 	EmptyTitle,
 } from "#/components/ui/empty";
 import {
-	Field,
 	FieldDescription,
-	FieldError,
 	FieldGroup,
-	FieldLabel,
 	FieldLegend,
 	FieldSet,
 } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
-import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
-import { organizationKeys } from "../constants";
-import { useCreateRole, useUpdateRole } from "../mutations";
-import { getCurrentOrganizationOptions } from "../queries";
 import { ACTIONS, type IOrganizationRole } from "../types";
 
 const roleSchema = z.object({
@@ -34,50 +24,40 @@ const roleSchema = z.object({
 	permission: z.record(z.string(), z.array(z.string())),
 });
 
+type RoleFormValues = z.infer<typeof roleSchema>;
+
 const PERMISSION_GRID =
 	"grid grid-cols-[minmax(6rem,1fr)_repeat(4,3.75rem)] items-center gap-x-2";
+
+const ROLE_FORM_ID = "role-form";
 
 interface RoleFormDialogProps {
 	isOpen: boolean;
 	onOpenChange: (open: boolean) => void;
+	resources: string[];
 	initialValues?: IOrganizationRole;
+	onSubmit: (value: RoleFormValues) => void;
+	isPending?: boolean;
 }
 
 export function RoleFormDialog({
 	isOpen,
 	onOpenChange,
+	resources,
 	initialValues,
+	onSubmit,
+	isPending,
 }: RoleFormDialogProps) {
-	const queryClient = useQueryClient();
 	const isEdit = !!initialValues;
-	const { data: organization } = useQuery(getCurrentOrganizationOptions());
-	const resources = organization?.resources ?? [];
 
-	const createConfig = useCreateRole();
-	const updateConfig = useUpdateRole();
-
-	const mutation = useMutation({
-		mutationFn: isEdit
-			? (values: { name: string; permission: Record<string, string[]> }) =>
-					updateConfig.mutationFn({
-						roleId: initialValues.id,
-						payload: { permission: values.permission },
-					})
-			: createConfig.mutationFn,
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: organizationKeys.roles() });
-			onOpenChange(false);
-		},
-	});
-
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			name: initialValues?.role ?? "",
 			permission: initialValues?.permission ?? ({} as Record<string, string[]>),
 		},
 		validators: { onSubmit: roleSchema },
 		onSubmit: async ({ value }) => {
-			mutation.mutate(value);
+			onSubmit(value);
 		},
 	});
 
@@ -89,6 +69,7 @@ export function RoleFormDialog({
 			onOpenChange={onOpenChange}
 		>
 			<form
+				id={ROLE_FORM_ID}
 				onSubmit={(e) => {
 					e.preventDefault();
 					e.stopPropagation();
@@ -97,39 +78,22 @@ export function RoleFormDialog({
 				className="flex flex-col gap-6"
 			>
 				<FieldGroup>
-					<form.Field name="name">
-						{(field) => {
-							const isInvalid =
-								field.state.meta.isTouched && !field.state.meta.isValid;
-							return (
-								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>Role name</FieldLabel>
-									<Input
-										id={field.name}
-										name={field.name}
-										value={field.state.value}
-										disabled={isEdit}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="finance-admin"
-										aria-invalid={isInvalid}
-									/>
-									{isInvalid ? (
-										<FieldError errors={field.state.meta.errors} />
-									) : (
-										!isEdit && (
-											<FieldDescription>
-												A short, lowercase identifier, it can't be changed
-												later.
-											</FieldDescription>
-										)
-									)}
-								</Field>
-							);
-						}}
-					</form.Field>
+					<form.AppField name="name">
+						{(field) => (
+							<field.TextField
+								label="Role name"
+								placeholder="finance-admin"
+								disabled={isEdit}
+								description={
+									isEdit
+										? undefined
+										: "A short, lowercase identifier, it can't be changed later."
+								}
+							/>
+						)}
+					</form.AppField>
 
-					<form.Field name="permission">
+					<form.AppField name="permission">
 						{(field) => {
 							const value = field.state.value;
 							const commit = (next: Record<string, string[]>) =>
@@ -278,11 +242,11 @@ export function RoleFormDialog({
 																	<Checkbox
 																		checked={current.includes(action)}
 																		aria-label={`${action} ${resource}`}
-																		onCheckedChange={(value) =>
+																		onCheckedChange={(checked) =>
 																			toggleCell(
 																				resource,
 																				action,
-																				value === true,
+																				checked === true,
 																			)
 																		}
 																	/>
@@ -297,24 +261,16 @@ export function RoleFormDialog({
 								</FieldSet>
 							);
 						}}
-					</form.Field>
+					</form.AppField>
 				</FieldGroup>
 
-				<form.Subscribe
-					selector={(state) => [state.isSubmitting, state.canSubmit]}
-				>
-					{([isSubmitting, canSubmit]) => (
-						<div className="flex justify-end gap-3">
-							<Button
-								type="submit"
-								disabled={isSubmitting || mutation.isPending || !canSubmit}
-							>
-								{(isSubmitting || mutation.isPending) && <Spinner />}
-								{isEdit ? "Save" : "Create"}
-							</Button>
-						</div>
-					)}
-				</form.Subscribe>
+				<form.AppForm>
+					<div className="flex justify-end gap-3">
+						<form.SubmitButton formId={ROLE_FORM_ID} isPending={isPending}>
+							{isEdit ? "Save" : "Create"}
+						</form.SubmitButton>
+					</div>
+				</form.AppForm>
 			</form>
 		</CreateDialogV2>
 	);
