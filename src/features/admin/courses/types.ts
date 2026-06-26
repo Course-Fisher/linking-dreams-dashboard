@@ -13,6 +13,7 @@ export interface ICourse {
 	isFeatured?: boolean;
 	instructorId: string;
 	categoryId?: number;
+	category?: { id: number; slug: string; title: string; description?: string };
 	resources?: string[];
 	promotionalVideo?: string;
 	createdAt: string;

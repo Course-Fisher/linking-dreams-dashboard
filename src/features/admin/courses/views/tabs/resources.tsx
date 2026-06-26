@@ -12,6 +12,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import { ResourceForm } from "#/features/admin/courses/components/resource-form";
 import { ResourceList } from "#/features/admin/courses/components/resource-list";
 import { useCreateResource } from "#/features/admin/resources/mutations";
@@ -25,7 +26,7 @@ export function CourseResourcesTab({ courseId }: { courseId: string }) {
 	const resources = data?.data ?? [];
 
 	return (
-		<Card>
+		<Card className="min-h-0 flex-1">
 			<CardHeader>
 				<CardTitle>Course Resources</CardTitle>
 				<CardDescription>Manage course resources</CardDescription>
@@ -43,12 +44,14 @@ export function CourseResourcesTab({ courseId }: { courseId: string }) {
 					</CreateDialog>
 				</CardAction>
 			</CardHeader>
-			<CardContent>
-				{isLoading ? (
-					<LoadingState />
-				) : (
-					<ResourceList resources={resources} courseId={courseId} />
-				)}
+			<CardContent className="min-h-0 flex-1 flex flex-col overflow-hidden p-0">
+				<ScrollArea className="min-h-0 flex-1 px-4">
+					{isLoading ? (
+						<LoadingState />
+					) : (
+						<ResourceList resources={resources} courseId={courseId} />
+					)}
+				</ScrollArea>
 			</CardContent>
 		</Card>
 	);

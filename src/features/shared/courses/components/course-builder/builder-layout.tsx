@@ -35,6 +35,7 @@ import { CourseResourcesTab } from "#/features/shared/courses/views/tabs/resourc
 import { CourseReviewsTab } from "#/features/shared/courses/views/tabs/reviews";
 import { CourseSectionTab } from "#/features/shared/courses/views/tabs/sections";
 import { CourseWishlistsTab } from "#/features/shared/courses/views/tabs/wishlists";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import { cn } from "#/lib/utils";
 
 interface CourseBuilderLayoutProps {
@@ -118,8 +119,8 @@ export function CourseBuilderLayout({
 	}
 
 	return (
-		<div className="flex flex-col gap-4">
-			<div className="flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+		<div className="flex h-[calc(100svh-80px)] flex-col gap-4">
+			<div className="flex shrink-0 flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 flex-col gap-1">
 					<div className="flex items-center gap-2">
 						<h1 className="truncate text-lg font-semibold">{course.title}</h1>
@@ -155,7 +156,7 @@ export function CourseBuilderLayout({
 				)}
 			</div>
 
-			<div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
+			<div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-6">
 				<div className="lg:hidden">
 					<Select
 						value={activeNav}
@@ -224,7 +225,9 @@ export function CourseBuilderLayout({
 					</div>
 				</nav>
 
-				<div className="min-w-0 flex-1">{renderActiveNav()}</div>
+				<ScrollArea className="min-w-0 flex-1">
+					<div className="pr-3">{renderActiveNav()}</div>
+				</ScrollArea>
 			</div>
 		</div>
 	);

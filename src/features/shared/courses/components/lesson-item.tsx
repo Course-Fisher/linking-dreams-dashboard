@@ -14,12 +14,12 @@ import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerHeader,
-	DrawerTitle,
-} from "#/components/ui/drawer";
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from "#/components/ui/dialog";
 import {
 	Item,
 	ItemActions,
@@ -115,26 +115,24 @@ export function LessonItem({ item, sectionId, isAdmin }: LessonItemProps) {
 				</Item>
 			</div>
 
-			<Drawer open={isEditOpen} onOpenChange={setIsEditOpen}>
-				<DrawerContent>
-					<DrawerHeader>
-						<DrawerTitle>Edit Lesson</DrawerTitle>
-						<DrawerDescription>Update the lesson content</DrawerDescription>
-					</DrawerHeader>
-					<div className="overflow-y-auto px-4 pb-4">
-						<LessonForm
-							initialValues={item}
-							onSubmit={(values) =>
-								updateMutation.mutate(
-									{ id: item.id, data: values },
-									{ onSuccess: () => setIsEditOpen(false) },
-								)
-							}
-							isPending={updateMutation.isPending}
-						/>
-					</div>
-				</DrawerContent>
-			</Drawer>
+			<Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>Edit Lesson</DialogTitle>
+						<DialogDescription>Update the lesson content</DialogDescription>
+					</DialogHeader>
+					<LessonForm
+						initialValues={item}
+						onSubmit={(values) =>
+							updateMutation.mutate(
+								{ id: item.id, data: values },
+								{ onSuccess: () => setIsEditOpen(false) },
+							)
+						}
+						isPending={updateMutation.isPending}
+					/>
+				</DialogContent>
+			</Dialog>
 
 			{isDeleteOpen && (
 				<DeleteDialog

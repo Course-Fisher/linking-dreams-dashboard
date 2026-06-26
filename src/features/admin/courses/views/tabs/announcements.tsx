@@ -24,6 +24,7 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import { AnnouncementForm } from "#/features/admin/announcements/components/announcement-form";
 import {
 	useCreateAnnouncement,
@@ -109,15 +110,13 @@ function CourseAnnouncementItem({
 
 export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 	const [isOpen, setIsOpen] = useState(false);
-	const { data, isLoading } = useQuery(
-		getCourseAnnouncementsOptions(courseId),
-	);
+	const { data, isLoading } = useQuery(getCourseAnnouncementsOptions(courseId));
 	const createMutation = useCreateAnnouncement(courseId, () =>
 		setIsOpen(false),
 	);
 
 	return (
-		<Card>
+		<Card className="min-h-0 flex-1">
 			<CardHeader>
 				<CardTitle>Course Announcements</CardTitle>
 				<CardDescription>Manage announcements</CardDescription>
@@ -135,20 +134,22 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 					</CreateDialog>
 				</CardAction>
 			</CardHeader>
-			<CardContent>
-				{isLoading ? (
-					<LoadingState />
-				) : (
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-						{data?.data.map((item) => (
-							<CourseAnnouncementItem
-								key={item.id}
-								item={item}
-								courseId={courseId}
-							/>
-						))}
-					</div>
-				)}
+			<CardContent className="min-h-0 flex-1 flex flex-col overflow-hidden p-0">
+				<ScrollArea className="min-h-0 flex-1 px-4">
+					{isLoading ? (
+						<LoadingState />
+					) : (
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+							{data?.data.map((item) => (
+								<CourseAnnouncementItem
+									key={item.id}
+									item={item}
+									courseId={courseId}
+								/>
+							))}
+						</div>
+					)}
+				</ScrollArea>
 			</CardContent>
 		</Card>
 	);

@@ -12,6 +12,7 @@ import {
 	FieldLabel,
 	FieldTitle,
 } from "#/components/ui/field";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import { Spinner } from "#/components/ui/spinner";
 import { Switch } from "#/components/ui/switch";
 import { coursesKeys } from "#/features/admin/courses/constants";
@@ -41,80 +42,84 @@ export function SettingsTab({ course }: { course: ICourse }) {
 	});
 
 	return (
-		<Card>
+		<Card className="min-h-0 flex-1">
 			<CardHeader>
 				<CardTitle>Settings</CardTitle>
 			</CardHeader>
-			<CardContent>
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						e.stopPropagation();
-						form.handleSubmit();
-					}}
-					className="flex max-w-2xl flex-col gap-4"
-				>
-					<FieldGroup>
-						<form.Field name="isPublished">
-							{(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
-								return (
-									<FieldLabel htmlFor={field.name}>
-										<Field orientation="horizontal" data-invalid={isInvalid}>
-											<FieldContent>
-												<FieldTitle>Published</FieldTitle>
-												<FieldDescription>Draft or Published</FieldDescription>
-											</FieldContent>
-											<Switch
-												id={field.name}
-												name={field.name}
-												checked={field.state.value}
-												onCheckedChange={field.handleChange}
-												aria-invalid={isInvalid}
-											/>
-										</Field>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
-									</FieldLabel>
-								);
-							}}
-						</form.Field>
+			<CardContent className="min-h-0 flex-1 flex flex-col overflow-hidden p-0">
+				<ScrollArea className="min-h-0 flex-1 px-4">
+					<form
+						onSubmit={(e) => {
+							e.preventDefault();
+							e.stopPropagation();
+							form.handleSubmit();
+						}}
+						className="flex flex-col gap-4"
+					>
+						<FieldGroup>
+							<form.Field name="isPublished">
+								{(field) => {
+									const isInvalid =
+										field.state.meta.isTouched && !field.state.meta.isValid;
+									return (
+										<FieldLabel htmlFor={field.name}>
+											<Field orientation="horizontal" data-invalid={isInvalid}>
+												<FieldContent>
+													<FieldTitle>Published</FieldTitle>
+													<FieldDescription>
+														Draft or Published
+													</FieldDescription>
+												</FieldContent>
+												<Switch
+													id={field.name}
+													name={field.name}
+													checked={field.state.value}
+													onCheckedChange={field.handleChange}
+													aria-invalid={isInvalid}
+												/>
+											</Field>
+											{isInvalid && (
+												<FieldError errors={field.state.meta.errors} />
+											)}
+										</FieldLabel>
+									);
+								}}
+							</form.Field>
 
-						<form.Field name="isFeatured">
-							{(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
-								return (
-									<FieldLabel htmlFor={field.name}>
-										<Field orientation="horizontal" data-invalid={isInvalid}>
-											<FieldContent>
-												<FieldTitle>Featured</FieldTitle>
-												<FieldDescription>Featured course</FieldDescription>
-											</FieldContent>
-											<Switch
-												id={field.name}
-												name={field.name}
-												checked={field.state.value}
-												onCheckedChange={field.handleChange}
-												aria-invalid={isInvalid}
-											/>
-										</Field>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
-									</FieldLabel>
-								);
-							}}
-						</form.Field>
-					</FieldGroup>
+							<form.Field name="isFeatured">
+								{(field) => {
+									const isInvalid =
+										field.state.meta.isTouched && !field.state.meta.isValid;
+									return (
+										<FieldLabel htmlFor={field.name}>
+											<Field orientation="horizontal" data-invalid={isInvalid}>
+												<FieldContent>
+													<FieldTitle>Featured</FieldTitle>
+													<FieldDescription>Featured course</FieldDescription>
+												</FieldContent>
+												<Switch
+													id={field.name}
+													name={field.name}
+													checked={field.state.value}
+													onCheckedChange={field.handleChange}
+													aria-invalid={isInvalid}
+												/>
+											</Field>
+											{isInvalid && (
+												<FieldError errors={field.state.meta.errors} />
+											)}
+										</FieldLabel>
+									);
+								}}
+							</form.Field>
+						</FieldGroup>
 
-					<Button type="submit" disabled={updateMutation.isPending}>
-						{updateMutation.isPending && <Spinner />}
-						Save
-					</Button>
-				</form>
+						<Button type="submit" disabled={updateMutation.isPending}>
+							{updateMutation.isPending && <Spinner />}
+							Save
+						</Button>
+					</form>
+				</ScrollArea>
 			</CardContent>
 		</Card>
 	);

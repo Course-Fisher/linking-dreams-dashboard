@@ -9,6 +9,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import { SectionList } from "#/features/admin/courses/components/section-list";
 import { getSectionsOptions } from "#/features/admin/sections/queries";
 
@@ -17,17 +18,19 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 	const sections = data?.data ?? [];
 
 	return (
-		<Card>
+		<Card className="min-h-0 flex-1">
 			<CardHeader>
 				<CardTitle>Course Sections</CardTitle>
 				<CardDescription>Manage sections</CardDescription>
 			</CardHeader>
-			<CardContent>
-				{isLoading ? (
-					<LoadingState />
-				) : (
-					<SectionList sections={sections} courseId={courseId} />
-				)}
+			<CardContent className="min-h-0 flex-1 flex flex-col overflow-hidden p-0">
+				<ScrollArea className="min-h-0 flex-1 px-4">
+					{isLoading ? (
+						<LoadingState />
+					) : (
+						<SectionList sections={sections} courseId={courseId} />
+					)}
+				</ScrollArea>
 			</CardContent>
 		</Card>
 	);

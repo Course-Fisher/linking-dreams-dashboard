@@ -62,7 +62,6 @@ export function LessonForm({
 					e.stopPropagation();
 					form.handleSubmit();
 				}}
-				className="max-w-2xl"
 			>
 				<FieldGroup>
 					<form.Field name="title">

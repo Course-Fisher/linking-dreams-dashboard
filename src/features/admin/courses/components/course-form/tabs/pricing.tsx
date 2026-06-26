@@ -13,6 +13,7 @@ import {
 	FieldTitle,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import { Spinner } from "#/components/ui/spinner";
 import { Switch } from "#/components/ui/switch";
 import { coursesKeys } from "#/features/admin/courses/constants";
@@ -44,121 +45,125 @@ export function PricingTab({ course }: { course: ICourse }) {
 	});
 
 	return (
-		<Card>
+		<Card className="min-h-0 flex-1">
 			<CardHeader>
 				<CardTitle>Pricing</CardTitle>
 			</CardHeader>
-			<CardContent>
-				<form
-					onSubmit={(e) => {
-						e.preventDefault();
-						e.stopPropagation();
-						form.handleSubmit();
-					}}
-					className="flex max-w-2xl flex-col gap-4"
-				>
-					<FieldGroup>
-						<form.Field name="isFree">
-							{(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
-								return (
-									<FieldLabel htmlFor={field.name}>
-										<Field orientation="horizontal" data-invalid={isInvalid}>
-											<FieldContent>
-												<FieldTitle>Free</FieldTitle>
-												<FieldDescription>Paid or Free</FieldDescription>
-											</FieldContent>
-											<Switch
-												id={field.name}
-												name={field.name}
-												checked={field.state.value}
-												onCheckedChange={field.handleChange}
-												aria-invalid={isInvalid}
-											/>
-										</Field>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
-									</FieldLabel>
-								);
-							}}
-						</form.Field>
+			<CardContent className="min-h-0 flex-1 flex flex-col overflow-hidden p-0">
+				<ScrollArea className="min-h-0 flex-1 px-4">
+					<form
+						onSubmit={(e) => {
+							e.preventDefault();
+							e.stopPropagation();
+							form.handleSubmit();
+						}}
+						className="flex flex-col gap-4"
+					>
+						<FieldGroup>
+							<form.Field name="isFree">
+								{(field) => {
+									const isInvalid =
+										field.state.meta.isTouched && !field.state.meta.isValid;
+									return (
+										<FieldLabel htmlFor={field.name}>
+											<Field orientation="horizontal" data-invalid={isInvalid}>
+												<FieldContent>
+													<FieldTitle>Free</FieldTitle>
+													<FieldDescription>Paid or Free</FieldDescription>
+												</FieldContent>
+												<Switch
+													id={field.name}
+													name={field.name}
+													checked={field.state.value}
+													onCheckedChange={field.handleChange}
+													aria-invalid={isInvalid}
+												/>
+											</Field>
+											{isInvalid && (
+												<FieldError errors={field.state.meta.errors} />
+											)}
+										</FieldLabel>
+									);
+								}}
+							</form.Field>
 
-						<form.Subscribe selector={(state) => [state.values.isFree]}>
-							{([isFree]) =>
-								!isFree && (
-									<div className="grid grid-cols-2 gap-4">
-										<form.Field name="price">
-											{(field) => {
-												const isInvalid =
-													field.state.meta.isTouched &&
-													!field.state.meta.isValid;
-												return (
-													<Field data-invalid={isInvalid}>
-														<FieldLabel htmlFor={field.name}>Price</FieldLabel>
-														<Input
-															id={field.name}
-															name={field.name}
-															type="number"
-															value={field.state.value}
-															onBlur={field.handleBlur}
-															onChange={(e) =>
-																field.handleChange(
-																	parseFloat(e.target.value) || 0,
-																)
-															}
-															aria-invalid={isInvalid}
-														/>
-														{isInvalid && (
-															<FieldError errors={field.state.meta.errors} />
-														)}
-													</Field>
-												);
-											}}
-										</form.Field>
+							<form.Subscribe selector={(state) => [state.values.isFree]}>
+								{([isFree]) =>
+									!isFree && (
+										<div className="grid grid-cols-2 gap-4">
+											<form.Field name="price">
+												{(field) => {
+													const isInvalid =
+														field.state.meta.isTouched &&
+														!field.state.meta.isValid;
+													return (
+														<Field data-invalid={isInvalid}>
+															<FieldLabel htmlFor={field.name}>
+																Price
+															</FieldLabel>
+															<Input
+																id={field.name}
+																name={field.name}
+																type="number"
+																value={field.state.value}
+																onBlur={field.handleBlur}
+																onChange={(e) =>
+																	field.handleChange(
+																		parseFloat(e.target.value) || 0,
+																	)
+																}
+																aria-invalid={isInvalid}
+															/>
+															{isInvalid && (
+																<FieldError errors={field.state.meta.errors} />
+															)}
+														</Field>
+													);
+												}}
+											</form.Field>
 
-										<form.Field name="discountedPrice">
-											{(field) => {
-												const isInvalid =
-													field.state.meta.isTouched &&
-													!field.state.meta.isValid;
-												return (
-													<Field data-invalid={isInvalid}>
-														<FieldLabel htmlFor={field.name}>
-															Discounted Price
-														</FieldLabel>
-														<Input
-															id={field.name}
-															name={field.name}
-															type="number"
-															value={field.state.value}
-															onBlur={field.handleBlur}
-															onChange={(e) =>
-																field.handleChange(
-																	parseFloat(e.target.value) || 0,
-																)
-															}
-															aria-invalid={isInvalid}
-														/>
-														{isInvalid && (
-															<FieldError errors={field.state.meta.errors} />
-														)}
-													</Field>
-												);
-											}}
-										</form.Field>
-									</div>
-								)
-							}
-						</form.Subscribe>
-					</FieldGroup>
+											<form.Field name="discountedPrice">
+												{(field) => {
+													const isInvalid =
+														field.state.meta.isTouched &&
+														!field.state.meta.isValid;
+													return (
+														<Field data-invalid={isInvalid}>
+															<FieldLabel htmlFor={field.name}>
+																Discounted Price
+															</FieldLabel>
+															<Input
+																id={field.name}
+																name={field.name}
+																type="number"
+																value={field.state.value}
+																onBlur={field.handleBlur}
+																onChange={(e) =>
+																	field.handleChange(
+																		parseFloat(e.target.value) || 0,
+																	)
+																}
+																aria-invalid={isInvalid}
+															/>
+															{isInvalid && (
+																<FieldError errors={field.state.meta.errors} />
+															)}
+														</Field>
+													);
+												}}
+											</form.Field>
+										</div>
+									)
+								}
+							</form.Subscribe>
+						</FieldGroup>
 
-					<Button type="submit" disabled={updateMutation.isPending}>
-						{updateMutation.isPending && <Spinner />}
-						Save
-					</Button>
-				</form>
+						<Button type="submit" disabled={updateMutation.isPending}>
+							{updateMutation.isPending && <Spinner />}
+							Save
+						</Button>
+					</form>
+				</ScrollArea>
 			</CardContent>
 		</Card>
 	);

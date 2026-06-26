@@ -69,7 +69,9 @@ function CourseItem({ item, isAdmin }: { item: ICourse; isAdmin?: boolean }) {
 							</Badge>
 						)}
 					</ItemTitle>
-					<ItemDescription>{item.description}</ItemDescription>
+					<ItemDescription>
+						{(item.description ?? "").replace(/<[^>]*>/g, "").trim()}
+					</ItemDescription>
 				</ItemContent>
 				<ItemActions>
 					<Button

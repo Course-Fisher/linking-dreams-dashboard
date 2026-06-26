@@ -1,6 +1,7 @@
 import { UploadIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { DocTitleInput } from "#/components/shared/doc-title-input";
 import { Dropzone } from "#/components/shared/dropzone";
 import { Button } from "#/components/ui/button";
 import {
@@ -13,7 +14,6 @@ import {
 	DialogTrigger,
 } from "#/components/ui/dialog";
 import { Field, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { useUploadDocument } from "../mutations";
 
@@ -78,11 +78,10 @@ export function UploadDocumentDialog() {
 
 				<div className="flex flex-col gap-4">
 					<Field>
-						<FieldLabel htmlFor="document-title">Title</FieldLabel>
-						<Input
-							id="document-title"
+						<FieldLabel>Title</FieldLabel>
+						<DocTitleInput
 							value={title}
-							onChange={(e) => setTitle(e.target.value)}
+							onChange={setTitle}
 							placeholder="e.g. Citizenship Certificate"
 						/>
 					</Field>
