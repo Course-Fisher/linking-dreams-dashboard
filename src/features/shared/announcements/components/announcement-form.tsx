@@ -1,20 +1,10 @@
-import { useForm } from "@tanstack/react-form";
-import { Button } from "#/components/ui/button";
+import { useAppForm } from "#/components/form";
+import { FieldGroup } from "#/components/ui/field";
 import {
-	Field,
-	FieldContent,
-	FieldDescription,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-	FieldTitle,
-} from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
-import { Spinner } from "#/components/ui/spinner";
-import { Switch } from "#/components/ui/switch";
-import { Textarea } from "#/components/ui/textarea";
-import { announcementSchema, type ICreateAnnouncementPayload } from "../schema";
-import type { IAnnouncement } from "../types";
+	announcementSchema,
+	type ICreateAnnouncementPayload,
+} from "#/features/shared/announcements/schema";
+import type { IAnnouncement } from "#/features/shared/announcements/types";
 
 interface AnnouncementFormProps {
 	initialValues?: IAnnouncement;
@@ -29,15 +19,13 @@ export function AnnouncementForm({
 }: AnnouncementFormProps) {
 	const isEdit = !!initialValues;
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
-			title: initialValues?.title || "",
-			content: initialValues?.content || "",
+			title: initialValues?.title ?? "",
+			content: initialValues?.content ?? "",
 			isPublished: initialValues?.isPublished ?? true,
 		},
-		validators: {
-			onSubmit: announcementSchema,
-		},
+		validators: { onSubmit: announcementSchema },
 		onSubmit: async ({ value }) => {
 			onSubmit(value);
 		},
@@ -54,93 +42,44 @@ export function AnnouncementForm({
 				}}
 			>
 				<FieldGroup>
-					<form.Field name="title">
-						{(field) => {
-							const isInvalid =
-								field.state.meta.isTouched && !field.state.meta.isValid;
-							return (
-								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>Title</FieldLabel>
-									<Input
-										id={field.name}
-										name={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										aria-invalid={isInvalid}
-										placeholder="Announcement title"
-									/>
-									{isInvalid && <FieldError errors={field.state.meta.errors} />}
-								</Field>
-							);
-						}}
-					</form.Field>
+					<form.AppField name="title">
+						{(field) => (
+							<field.TextField
+								label="Title"
+								placeholder="Announcement title"
+								autoFocus
+							/>
+						)}
+					</form.AppField>
 
-					<form.Field name="content">
-						{(field) => {
-							const isInvalid =
-								field.state.meta.isTouched && !field.state.meta.isValid;
-							return (
-								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>Content</FieldLabel>
-									<Textarea
-										id={field.name}
-										name={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="Write your message here..."
-										rows={6}
-										aria-invalid={isInvalid}
-									/>
-									{isInvalid && <FieldError errors={field.state.meta.errors} />}
-								</Field>
-							);
-						}}
-					</form.Field>
-					<form.Field name="isPublished">
-						{(field) => {
-							const isInvalid =
-								field.state.meta.isTouched && !field.state.meta.isValid;
-							return (
-								<FieldLabel htmlFor={field.name}>
-									<Field orientation="horizontal" data-invalid={isInvalid}>
-										<FieldContent>
-											<FieldTitle>Published</FieldTitle>
-											<FieldDescription>Draft or Published</FieldDescription>
-										</FieldContent>
-										<Switch
-											id={field.name}
-											name={field.name}
-											checked={field.state.value}
-											onCheckedChange={field.handleChange}
-											aria-invalid={isInvalid}
-										/>
-									</Field>
-									{isInvalid && <FieldError errors={field.state.meta.errors} />}
-								</FieldLabel>
-							);
-						}}
-					</form.Field>
+					<form.AppField name="content">
+						{(field) => (
+							<field.TextareaField
+								label="Content"
+								placeholder="Write your message here..."
+								rows={6}
+							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="isPublished">
+						{(field) => (
+							<field.SwitchField
+								title="Published"
+								description="Draft or Published"
+							/>
+						)}
+					</form.AppField>
 				</FieldGroup>
 			</form>
 
-			<form.Subscribe
-				selector={(state) => [state.isSubmitting, state.canSubmit]}
-			>
-				{([isSubmitting, canSubmit]) => (
-					<div className="flex justify-end gap-3">
-						<Button
-							type="submit"
-							form="announcement-form"
-							disabled={isSubmitting || isPending || !canSubmit}
-						>
-							{(isSubmitting || isPending) && <Spinner />}
-							{isEdit ? "Save" : "Create"}
-						</Button>
-					</div>
-				)}
-			</form.Subscribe>
+			<form.AppForm>
+				<div className="flex justify-end gap-3">
+					<form.SubmitButton formId="announcement-form" isPending={isPending}>
+						{isEdit ? "Save" : "Create"}
+					</form.SubmitButton>
+				</div>
+			</form.AppForm>
 		</div>
 	);
 }

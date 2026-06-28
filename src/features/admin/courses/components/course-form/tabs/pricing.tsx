@@ -1,30 +1,20 @@
-import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { Button } from "#/components/ui/button";
+import { useAppForm } from "#/components/form";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
-import {
-	Field,
-	FieldContent,
-	FieldDescription,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-	FieldTitle,
-} from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
+import { FieldGroup } from "#/components/ui/field";
 import { ScrollArea } from "#/components/ui/scroll-area";
-import { Spinner } from "#/components/ui/spinner";
-import { Switch } from "#/components/ui/switch";
 import { coursesKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 
 const schema = z.object({
 	isFree: z.boolean(),
-	price: z.coerce.number().min(0),
-	discountedPrice: z.coerce.number().min(0),
+	price: z.number().min(0),
+	discountedPrice: z.number().min(0),
 });
+
+const FORM_ID = "course-pricing-form";
 
 export function PricingTab({ course }: { course: ICourse }) {
 	const queryClient = useQueryClient();
@@ -32,7 +22,7 @@ export function PricingTab({ course }: { course: ICourse }) {
 		queryClient.invalidateQueries({ queryKey: coursesKeys.detail(course.id) });
 	});
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			isFree: course.isFree ?? false,
 			price: course.price ?? 0,
@@ -49,121 +39,60 @@ export function PricingTab({ course }: { course: ICourse }) {
 			<CardHeader>
 				<CardTitle>Pricing</CardTitle>
 			</CardHeader>
-			<CardContent className="min-h-0 flex-1 flex flex-col overflow-hidden p-0">
-				<ScrollArea className="min-h-0 flex-1 px-4">
+			<CardContent className="flex min-h-0 flex-1 flex-col overflow-hidden p-0">
+				<ScrollArea className="min-h-0 flex-1 px-6">
 					<form
+						id={FORM_ID}
 						onSubmit={(e) => {
 							e.preventDefault();
 							e.stopPropagation();
 							form.handleSubmit();
 						}}
-						className="flex flex-col gap-4"
+						className="pb-2"
 					>
 						<FieldGroup>
-							<form.Field name="isFree">
-								{(field) => {
-									const isInvalid =
-										field.state.meta.isTouched && !field.state.meta.isValid;
-									return (
-										<FieldLabel htmlFor={field.name}>
-											<Field orientation="horizontal" data-invalid={isInvalid}>
-												<FieldContent>
-													<FieldTitle>Free</FieldTitle>
-													<FieldDescription>Paid or Free</FieldDescription>
-												</FieldContent>
-												<Switch
-													id={field.name}
-													name={field.name}
-													checked={field.state.value}
-													onCheckedChange={field.handleChange}
-													aria-invalid={isInvalid}
-												/>
-											</Field>
-											{isInvalid && (
-												<FieldError errors={field.state.meta.errors} />
-											)}
-										</FieldLabel>
-									);
-								}}
-							</form.Field>
+							<form.AppField name="isFree">
+								{(field) => (
+									<field.SwitchField title="Free" description="Paid or Free" />
+								)}
+							</form.AppField>
 
-							<form.Subscribe selector={(state) => [state.values.isFree]}>
-								{([isFree]) =>
+							<form.Subscribe selector={(state) => state.values.isFree}>
+								{(isFree) =>
 									!isFree && (
-										<div className="grid grid-cols-2 gap-4">
-											<form.Field name="price">
-												{(field) => {
-													const isInvalid =
-														field.state.meta.isTouched &&
-														!field.state.meta.isValid;
-													return (
-														<Field data-invalid={isInvalid}>
-															<FieldLabel htmlFor={field.name}>
-																Price
-															</FieldLabel>
-															<Input
-																id={field.name}
-																name={field.name}
-																type="number"
-																value={field.state.value}
-																onBlur={field.handleBlur}
-																onChange={(e) =>
-																	field.handleChange(
-																		parseFloat(e.target.value) || 0,
-																	)
-																}
-																aria-invalid={isInvalid}
-															/>
-															{isInvalid && (
-																<FieldError errors={field.state.meta.errors} />
-															)}
-														</Field>
-													);
-												}}
-											</form.Field>
+										<div className="grid gap-4 sm:grid-cols-2">
+											<form.AppField name="price">
+												{(field) => (
+													<field.NumberField label="Price" min={0} prefix="$" />
+												)}
+											</form.AppField>
 
-											<form.Field name="discountedPrice">
-												{(field) => {
-													const isInvalid =
-														field.state.meta.isTouched &&
-														!field.state.meta.isValid;
-													return (
-														<Field data-invalid={isInvalid}>
-															<FieldLabel htmlFor={field.name}>
-																Discounted Price
-															</FieldLabel>
-															<Input
-																id={field.name}
-																name={field.name}
-																type="number"
-																value={field.state.value}
-																onBlur={field.handleBlur}
-																onChange={(e) =>
-																	field.handleChange(
-																		parseFloat(e.target.value) || 0,
-																	)
-																}
-																aria-invalid={isInvalid}
-															/>
-															{isInvalid && (
-																<FieldError errors={field.state.meta.errors} />
-															)}
-														</Field>
-													);
-												}}
-											</form.Field>
+											<form.AppField name="discountedPrice">
+												{(field) => (
+													<field.NumberField
+														label="Discounted Price"
+														min={0}
+														prefix="$"
+													/>
+												)}
+											</form.AppField>
 										</div>
 									)
 								}
 							</form.Subscribe>
 						</FieldGroup>
-
-						<Button type="submit" disabled={updateMutation.isPending}>
-							{updateMutation.isPending && <Spinner />}
-							Save
-						</Button>
 					</form>
 				</ScrollArea>
+				<div className="flex justify-end border-t px-6 py-4">
+					<form.AppForm>
+						<form.SubmitButton
+							formId={FORM_ID}
+							isPending={updateMutation.isPending}
+						>
+							Save
+						</form.SubmitButton>
+					</form.AppForm>
+				</div>
 			</CardContent>
 		</Card>
 	);

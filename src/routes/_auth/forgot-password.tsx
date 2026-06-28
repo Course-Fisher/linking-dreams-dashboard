@@ -1,19 +1,12 @@
-import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import * as z from "zod";
 
 import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
+import { useAppForm } from "#/components/form";
 import { Button } from "#/components/ui/button";
-import {
-	Field,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
-import { Spinner } from "#/components/ui/spinner";
+import { FieldGroup } from "#/components/ui/field";
 import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/forgot-password")({
@@ -28,7 +21,7 @@ function ForgotPasswordPage() {
 	const [sentTo, setSentTo] = useState<string | null>(null);
 	const [formError, setFormError] = useState<string | null>(null);
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			email: "",
 		},
@@ -96,49 +89,26 @@ function ForgotPasswordPage() {
 				id="forgot-password-form"
 				onSubmit={(e) => {
 					e.preventDefault();
+					e.stopPropagation();
 					form.handleSubmit();
 				}}
 			>
 				<FieldGroup>
-					<form.Field name="email">
-						{(field) => {
-							const isInvalid =
-								field.state.meta.isTouched && !field.state.meta.isValid;
-							return (
-								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>Email</FieldLabel>
-									<Input
-										id={field.name}
-										name={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										aria-invalid={isInvalid}
-										type="email"
-										placeholder="you@example.com"
-										autoComplete="email"
-									/>
-									{isInvalid && <FieldError errors={field.state.meta.errors} />}
-								</Field>
-							);
-						}}
-					</form.Field>
-
-					<form.Subscribe
-						selector={(state) => [state.isSubmitting, state.canSubmit]}
-					>
-						{([isSubmitting, canSubmit]) => (
-							<Button
-								type="submit"
-								form="forgot-password-form"
-								disabled={isSubmitting || !canSubmit}
-								className="w-full"
-							>
-								{isSubmitting && <Spinner />}
-								Send reset link
-							</Button>
+					<form.AppField name="email">
+						{(field) => (
+							<field.TextField
+								label="Email"
+								type="email"
+								placeholder="you@example.com"
+							/>
 						)}
-					</form.Subscribe>
+					</form.AppField>
+
+					<form.AppForm>
+						<form.SubmitButton className="w-full">
+							Send reset link
+						</form.SubmitButton>
+					</form.AppForm>
 				</FieldGroup>
 			</form>
 
