@@ -18,6 +18,7 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import { getCourseEnrollmentsOptions } from "#/features/admin/enrollments/queries";
 import type { IEnrollment } from "#/features/admin/enrollments/types";
 
@@ -44,21 +45,23 @@ export function CourseEnrollmentsTab({ courseId }: { courseId: string }) {
 	const { data, isLoading } = useQuery(getCourseEnrollmentsOptions(courseId));
 
 	return (
-		<Card>
+		<Card className="min-h-0 flex-1">
 			<CardHeader>
 				<CardTitle>Course Enrollments</CardTitle>
 				<CardDescription>Manage enrollments</CardDescription>
 			</CardHeader>
-			<CardContent>
-				{isLoading ? (
-					<LoadingState />
-				) : (
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-						{data?.data.map((item) => (
-							<CourseEnrollmentItem key={item.id} item={item} />
-						))}
-					</div>
-				)}
+			<CardContent className="min-h-0 flex-1 flex flex-col overflow-hidden p-0">
+				<ScrollArea className="min-h-0 flex-1 px-4">
+					{isLoading ? (
+						<LoadingState />
+					) : (
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+							{data?.data.map((item) => (
+								<CourseEnrollmentItem key={item.id} item={item} />
+							))}
+						</div>
+					)}
+				</ScrollArea>
 			</CardContent>
 		</Card>
 	);
