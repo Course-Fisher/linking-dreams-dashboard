@@ -67,6 +67,24 @@ export const NOTIFICATION_TYPE_META: Record<
 		label: "Instructor Approved",
 		className: "bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200",
 	},
+	certificate_issued: {
+		label: "Certificate Issued",
+		className:
+			"bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200",
+	},
+	quiz_passed: {
+		label: "Quiz Passed",
+		className: "bg-lime-100 text-lime-800 dark:bg-lime-900 dark:text-lime-200",
+	},
+	qa_question: {
+		label: "New Question",
+		className: "bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200",
+	},
+	qa_answer: {
+		label: "New Answer",
+		className:
+			"bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-200",
+	},
 };
 
 export const NOTIFICATION_TYPES = Object.keys(

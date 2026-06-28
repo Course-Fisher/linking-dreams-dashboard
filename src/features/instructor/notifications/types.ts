@@ -12,7 +12,11 @@ export interface INotification {
 		| "transaction_completed"
 		| "welcome"
 		| "instructor_application"
-		| "instructor_approved";
+		| "instructor_approved"
+		| "certificate_issued"
+		| "quiz_passed"
+		| "qa_question"
+		| "qa_answer";
 	relatedId: number | null;
 	message: string;
 	isRead: boolean;
