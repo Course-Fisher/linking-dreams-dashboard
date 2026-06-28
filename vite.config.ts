@@ -1,4 +1,5 @@
 import babel from "@rolldown/plugin-babel";
+import { nitro } from 'nitro/vite'
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -13,6 +14,7 @@ const config = defineConfig({
 			injectSource: { enabled: false },
 		}),
 		tailwindcss(),
+		nitro(),
 		viteReact(),
 		babel({ presets: [reactCompilerPreset()] }),
 	],
