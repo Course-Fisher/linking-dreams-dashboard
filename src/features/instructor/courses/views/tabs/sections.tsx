@@ -14,13 +14,13 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import {
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerHeader,
-	DrawerTitle,
-	DrawerTrigger,
-} from "#/components/ui/drawer";
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "#/components/ui/dialog";
 import { SectionForm } from "#/features/instructor/courses/components/section-form";
 import { SectionList } from "#/features/instructor/courses/components/section-list";
 import { useCreateSection } from "#/features/instructor/sections/mutations";
@@ -39,26 +39,24 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 				<CardTitle>Course Sections</CardTitle>
 				<CardDescription>Manage sections</CardDescription>
 				<CardAction>
-					<Drawer open={isOpen} onOpenChange={setIsOpen}>
-						<DrawerTrigger asChild>
+					<Dialog open={isOpen} onOpenChange={setIsOpen}>
+						<DialogTrigger asChild>
 							<Button>
 								<PlusIcon />
 								Create
 							</Button>
-						</DrawerTrigger>
-						<DrawerContent>
-							<DrawerHeader>
-								<DrawerTitle>Create Section</DrawerTitle>
-								<DrawerDescription>Create new section</DrawerDescription>
-							</DrawerHeader>
-							<div className="overflow-y-auto px-4 pb-4">
-								<SectionForm
-									onSubmit={(values) => createMutation.mutate(values)}
-									isPending={createMutation.isPending}
-								/>
-							</div>
-						</DrawerContent>
-					</Drawer>
+						</DialogTrigger>
+						<DialogContent>
+							<DialogHeader>
+								<DialogTitle>Create Section</DialogTitle>
+								<DialogDescription>Create new section</DialogDescription>
+							</DialogHeader>
+							<SectionForm
+								onSubmit={(values) => createMutation.mutate(values)}
+								isPending={createMutation.isPending}
+							/>
+						</DialogContent>
+					</Dialog>
 				</CardAction>
 			</CardHeader>
 			<CardContent>

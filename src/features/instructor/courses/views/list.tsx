@@ -58,7 +58,9 @@ function CourseItem({ item }: { item: ICourse }) {
 							</Badge>
 						)}
 					</ItemTitle>
-					<ItemDescription>{item.description}</ItemDescription>
+					<ItemDescription>
+						{(item.description ?? "").replace(/<[^>]*>/g, "").trim()}
+					</ItemDescription>
 				</ItemContent>
 				<ItemActions>
 					<Button

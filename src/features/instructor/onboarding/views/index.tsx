@@ -53,6 +53,7 @@ import {
 	FieldGroup,
 	FieldLabel,
 } from "#/components/ui/field";
+import { DocTitleInput } from "#/components/shared/doc-title-input";
 import { Input } from "#/components/ui/input";
 import { Separator } from "#/components/ui/separator";
 import { Spinner } from "#/components/ui/spinner";
@@ -860,11 +861,10 @@ const InstructorOnboardingView = () => {
 											<Attachment key={pending.id} state="idle" className="w-full">
 												<AttachmentMedia><FileTextIcon /></AttachmentMedia>
 												<AttachmentContent>
-													<Input
+													<DocTitleInput
 														value={pending.label}
-														onChange={(e) => relabelFile(pending.id, e.target.value)}
-														placeholder="Label this document"
-														className="h-6 border-0 p-0 text-sm font-medium shadow-none focus-visible:ring-0"
+														onChange={(v) => relabelFile(pending.id, v)}
+														className="h-6 border-0 shadow-none text-sm font-medium"
 													/>
 													<AttachmentDescription>{pending.file.name}</AttachmentDescription>
 												</AttachmentContent>

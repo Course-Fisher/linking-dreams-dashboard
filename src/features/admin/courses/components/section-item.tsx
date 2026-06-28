@@ -15,12 +15,12 @@ import {
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerHeader,
-	DrawerTitle,
-} from "#/components/ui/drawer";
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from "#/components/ui/dialog";
 import { getLessonsOptions } from "#/features/admin/lessons/queries";
 import {
 	useDeleteSection,
@@ -122,25 +122,23 @@ export function SectionItem({ item }: { item: ISection }) {
 				</AccordionItem>
 			</div>
 
-			<Drawer open={isEditOpen} onOpenChange={setIsEditOpen}>
-				<DrawerContent>
-					<DrawerHeader>
-						<DrawerTitle>Edit</DrawerTitle>
-						<DrawerDescription>
+			<Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>Edit Section</DialogTitle>
+						<DialogDescription>
 							Update the content of the section
-						</DrawerDescription>
-					</DrawerHeader>
-					<div className="overflow-y-auto px-4 pb-4">
-						<SectionForm
-							initialValues={item}
-							onSubmit={(values) =>
-								updateMutation.mutate({ id: item.id, data: values })
-							}
-							isPending={updateMutation.isPending}
-						/>
-					</div>
-				</DrawerContent>
-			</Drawer>
+						</DialogDescription>
+					</DialogHeader>
+					<SectionForm
+						initialValues={item}
+						onSubmit={(values) =>
+							updateMutation.mutate({ id: item.id, data: values })
+						}
+						isPending={updateMutation.isPending}
+					/>
+				</DialogContent>
+			</Dialog>
 
 			{isDeleteOpen && (
 				<DeleteDialog

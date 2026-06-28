@@ -1,15 +1,11 @@
 import { useForm } from "@tanstack/react-form";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { CategoryCombobox } from "#/components/shared/category-combobox";
 import { FormSelectField } from "#/components/shared/form-select-field";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
-import {
-	Field,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "#/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { SelectItem } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
@@ -37,7 +33,7 @@ export function BasicInfoTab({ course }: { course: ICourse }) {
 		defaultValues: {
 			title: course.title ?? "",
 			description: course.description ?? "",
-			categoryId: course.categoryId ?? undefined,
+			categoryId: course.categoryId ?? course.category?.id ?? undefined,
 			level: course.level ?? "beginner",
 		},
 		validators: { onSubmit: schema },
@@ -58,7 +54,7 @@ export function BasicInfoTab({ course }: { course: ICourse }) {
 						e.stopPropagation();
 						form.handleSubmit();
 					}}
-					className="flex max-w-2xl flex-col gap-4"
+					className="flex flex-col gap-4"
 				>
 					<FieldGroup>
 						<form.Field name="title">
@@ -112,23 +108,14 @@ export function BasicInfoTab({ course }: { course: ICourse }) {
 						<div className="grid grid-cols-2 gap-4">
 							<form.Field name="categoryId">
 								{(field) => (
-									<FormSelectField
-										field={field}
-										label="Category"
-										placeholder="Select a category"
-										onValueChange={(val) =>
-											field.handleChange(val ? Number(val) : undefined)
-										}
-									>
-										{(categories ?? []).map((category) => (
-											<SelectItem
-												key={category.id}
-												value={category.id.toString()}
-											>
-												{category.title}
-											</SelectItem>
-										))}
-									</FormSelectField>
+									<Field>
+										<FieldLabel>Category</FieldLabel>
+										<CategoryCombobox
+											value={field.state.value}
+											onChange={field.handleChange}
+											categories={categories}
+										/>
+									</Field>
 								)}
 							</form.Field>
 

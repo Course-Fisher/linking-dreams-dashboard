@@ -3,9 +3,6 @@
 import {
 	BookOpenIcon,
 	FileTextIcon,
-	ImageIcon,
-	SettingsIcon,
-	TagIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
@@ -21,12 +18,7 @@ import {
 	SelectValue,
 } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
-import {
-	BasicInfoTab,
-	MediaTab,
-	PricingTab,
-	SettingsTab,
-} from "#/features/instructor/courses/components/course-form/tab-forms";
+import { CourseForm } from "#/features/instructor/courses/components/course-form";
 import { useUpdateCourse } from "#/features/instructor/courses/mutations";
 import type { ICourse } from "#/features/instructor/courses/types";
 import { CourseAnnouncementsTab } from "#/features/instructor/courses/views/tabs/announcements";
@@ -43,11 +35,8 @@ interface CourseBuilderLayoutProps {
 }
 
 const PRIMARY_NAV = [
-	{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
 	{ key: "basics", label: "Basics", icon: FileTextIcon },
-	{ key: "media", label: "Media", icon: ImageIcon },
-	{ key: "pricing", label: "Pricing", icon: TagIcon },
-	{ key: "settings", label: "Settings", icon: SettingsIcon },
+	{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
 ] as const;
 
 const SECONDARY_NAV = [
@@ -77,7 +66,7 @@ export function CourseBuilderLayout({
 	course,
 	courseId,
 }: CourseBuilderLayoutProps) {
-	const [activeNav, setActiveNav] = useState<NavKey>("curriculum");
+	const [activeNav, setActiveNav] = useState<NavKey>("basics");
 	const updateMutation = useUpdateCourse();
 
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
@@ -89,16 +78,10 @@ export function CourseBuilderLayout({
 
 	function renderActiveNav() {
 		switch (activeNav) {
+			case "basics":
+				return <CourseForm course={course} />;
 			case "curriculum":
 				return <CourseSectionTab courseId={courseId} />;
-			case "basics":
-				return <BasicInfoTab course={course} />;
-			case "media":
-				return <MediaTab course={course} />;
-			case "pricing":
-				return <PricingTab course={course} />;
-			case "settings":
-				return <SettingsTab course={course} />;
 			case "resources":
 				return <CourseResourcesTab courseId={courseId} />;
 			case "announcements":
