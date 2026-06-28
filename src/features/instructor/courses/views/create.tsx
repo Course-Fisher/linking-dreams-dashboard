@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 import { FormSelectField } from "#/components/shared/form-select-field";
+import { ImageUpload } from "#/components/shared/image-upload";
 import { Stepper } from "#/components/shared/stepper";
 import { Button } from "#/components/ui/button";
 import {
@@ -28,11 +29,14 @@ import { useCreateCourse } from "#/features/instructor/courses/mutations";
 
 const STEPS = [
 	{ title: "Working title", description: "What will you teach?" },
-	{ title: "Category", description: "Help students find your course" },
+	{ title: "Details", description: "Category, level & cover photo" },
 ];
 
-const titleStepSchema = z.object({
+const formSchema = z.object({
 	title: z.string().min(1, "Title is required"),
+	categoryId: z.number({ required_error: "Please select a category" }),
+	level: z.enum(["beginner", "intermediate", "advanced"]),
+	thumbnail: z.string().optional(),
 });
 
 export function CourseCreatePage() {
@@ -51,33 +55,43 @@ export function CourseCreatePage() {
 			title: "",
 			categoryId: undefined as number | undefined,
 			level: "beginner" as string,
+			thumbnail: "",
+		},
+		validators: {
+			onChange: formSchema.pick({ title: true }),
+			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
 			createMutation.mutate({
 				title: value.title,
 				categoryId: value.categoryId,
 				level: value.level as "beginner" | "intermediate" | "advanced",
+				thumbnail: value.thumbnail || undefined,
 			});
 		},
 	});
 
 	function goToStep2() {
-		const titleResult = titleStepSchema.safeParse({
-			title: form.getFieldValue("title"),
-		});
-		if (!titleResult.success) {
-			form.setFieldMeta("title", (meta) => ({ ...meta, isTouched: true }));
+		const title = form.getFieldValue("title");
+		if (!title || title.trim().length === 0) {
+			form.setFieldMeta("title", (meta) => ({
+				...meta,
+				isTouched: true,
+				errors: ["Title is required"],
+			}));
 			return;
 		}
+		form.setFieldMeta("title", (meta) => ({ ...meta, errors: [] }));
 		setStep(1);
 	}
 
 	return (
-		<Card className="max-w-2xl">
+		<Card className="w-full">
 			<CardHeader>
 				<CardTitle>Create Course</CardTitle>
 				<CardDescription>
-					Let's start with the basics. You can add full details after creation.
+					Let&apos;s start with the basics. You can add full details after
+					creation.
 				</CardDescription>
 				<Stepper steps={STEPS} currentStep={step} />
 			</CardHeader>
@@ -92,10 +106,7 @@ export function CourseCreatePage() {
 				>
 					<FieldGroup>
 						{step === 0 && (
-							<form.Field
-								name="title"
-								validators={{ onChange: titleStepSchema.shape.title }}
-							>
+							<form.Field name="title">
 								{(field) => {
 									const isInvalid =
 										field.state.meta.isTouched && !field.state.meta.isValid;
@@ -109,7 +120,9 @@ export function CourseCreatePage() {
 												name={field.name}
 												value={field.state.value}
 												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
+												onChange={(e) =>
+													field.handleChange(e.target.value)
+												}
 												aria-invalid={isInvalid}
 												placeholder="e.g. Beginner's guide to React"
 												autoFocus
@@ -124,40 +137,61 @@ export function CourseCreatePage() {
 						)}
 
 						{step === 1 && (
-							<div className="grid grid-cols-2 gap-4">
-								<form.Field name="categoryId">
-									{(field) => (
-										<FormSelectField
-											field={field}
-											label="Category"
-											placeholder="Select a category"
-											onValueChange={(val) =>
-												field.handleChange(val ? Number(val) : undefined)
-											}
-										>
-											{(categories ?? []).map((category) => (
-												<SelectItem
-													key={category.id}
-													value={category.id.toString()}
-												>
-													{category.title}
-												</SelectItem>
-											))}
-										</FormSelectField>
-									)}
-								</form.Field>
+							<div className="space-y-6">
+								<div className="grid grid-cols-2 gap-4">
+									<form.Field name="categoryId">
+										{(field) => (
+											<FormSelectField
+												field={field}
+												label="Category"
+												placeholder="Select a category"
+												onValueChange={(val) =>
+													field.handleChange(
+														val ? Number(val) : undefined,
+													)
+												}
+											>
+												{(categories ?? []).map((category) => (
+													<SelectItem
+														key={category.id}
+														value={category.id.toString()}
+													>
+														{category.title}
+													</SelectItem>
+												))}
+											</FormSelectField>
+										)}
+									</form.Field>
 
-								<form.Field name="level">
+									<form.Field name="level">
+										{(field) => (
+											<FormSelectField
+												field={field}
+												label="Level"
+												placeholder="Select a level"
+											>
+												<SelectItem value="beginner">Beginner</SelectItem>
+												<SelectItem value="intermediate">
+													Intermediate
+												</SelectItem>
+												<SelectItem value="advanced">Advanced</SelectItem>
+											</FormSelectField>
+										)}
+									</form.Field>
+								</div>
+
+								<form.Field name="thumbnail">
 									{(field) => (
-										<FormSelectField
-											field={field}
-											label="Level"
-											placeholder="Select a level"
-										>
-											<SelectItem value="beginner">Beginner</SelectItem>
-											<SelectItem value="intermediate">Intermediate</SelectItem>
-											<SelectItem value="advanced">Advanced</SelectItem>
-										</FormSelectField>
+										<Field>
+											<FieldLabel>Cover photo</FieldLabel>
+											<ImageUpload
+												value={field.state.value}
+												onChange={field.handleChange}
+												onRemove={() => field.handleChange("")}
+												folder="courses"
+												label="Upload cover photo"
+											/>
+										</Field>
 									)}
 								</form.Field>
 							</div>

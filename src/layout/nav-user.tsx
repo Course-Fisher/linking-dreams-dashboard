@@ -1,7 +1,5 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon } from "lucide-react";
 import { useState } from "react";
 import { ChangePasswordDialog } from "#/components/shared/change-password-dialog";
@@ -25,7 +23,7 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from "#/components/ui/sidebar.tsx";
-import { authClient } from "#/lib/auth-client";
+import { useSignOut } from "#/hooks/use-sign-out";
 import type { IUser } from "#/routes/__root";
 
 export function NavUser({
@@ -35,21 +33,9 @@ export function NavUser({
 	user: IUser;
 	loginPath?: "/login" | "/admin/login";
 }) {
-	const navigate = useNavigate();
 	const { isMobile } = useSidebar();
-	const queryClient = useQueryClient();
 	const [isPasswordOpen, setIsPasswordOpen] = useState(false);
-
-	async function handleSignOut() {
-		await authClient.signOut({
-			fetchOptions: {
-				onSuccess: () => {
-					queryClient.clear();
-					navigate({ to: loginPath, replace: true });
-				},
-			},
-		});
-	}
+	const handleSignOut = useSignOut(loginPath);
 	return (
 		<SidebarMenu>
 			<SidebarMenuItem>
