@@ -467,6 +467,7 @@ const InstructorOnboardingView = () => {
 	const [showQualForm, setShowQualForm] = useState(false);
 
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const formRef = useRef<HTMLFormElement>(null);
 	const handleSignOut = useSignOut();
 	const isRejected = profile?.verificationStatus === "rejected";
 
@@ -591,8 +592,15 @@ const InstructorOnboardingView = () => {
 		}
 
 		setStepErrors(errors);
-		if (Object.keys(errors).length === 0)
+		if (Object.keys(errors).length === 0) {
 			setCurrentStep((prev) => Math.min(prev + 1, STEPS.length - 1));
+		} else {
+			requestAnimationFrame(() => {
+				formRef.current
+					?.querySelector<HTMLElement>('[aria-invalid="true"]')
+					?.focus();
+			});
+		}
 	};
 
 	const handleBack = () => {
@@ -747,6 +755,7 @@ const InstructorOnboardingView = () => {
 					</div>
 
 					<form
+						ref={formRef}
 						onSubmit={(e) => {
 							e.preventDefault();
 							e.stopPropagation();
@@ -807,10 +816,16 @@ const InstructorOnboardingView = () => {
 														value={field.state.value}
 														onBlur={field.handleBlur}
 														onChange={(e) => {
-															field.handleChange(e.target.value);
+															const digits = e.target.value
+																.replace(/\D/g, "")
+																.slice(0, 10);
+															field.handleChange(digits);
 															clearFieldError("phoneNumber");
 														}}
 														type="tel"
+														inputMode="numeric"
+														autoComplete="tel"
+														maxLength={10}
 														aria-invalid={hasError}
 														placeholder="98XXXXXXXX"
 														className="pl-9"
@@ -846,7 +861,7 @@ const InstructorOnboardingView = () => {
 													<span
 														className={cn(
 															"text-xs tabular-nums",
-															charCount < 10
+															hasError
 																? "text-destructive"
 																: "text-muted-foreground",
 														)}
@@ -938,6 +953,7 @@ const InstructorOnboardingView = () => {
 															variant="ghost"
 															size="icon-xs"
 															onClick={() => removeQual(entry.id)}
+															aria-label="Remove credential"
 															className="shrink-0 text-muted-foreground hover:text-destructive"
 														>
 															<XIcon className="size-3.5" />
