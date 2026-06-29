@@ -1,8 +1,15 @@
-import { UploadIcon } from "lucide-react";
+import { PlusIcon, UploadIcon } from "lucide-react";
 import { useState } from "react";
-import * as z from "zod";
-import { useAppForm } from "#/components/form";
+import { Dropzone } from "#/components/shared/dropzone";
 import { Button } from "#/components/ui/button";
+import {
+	Combobox,
+	ComboboxContent,
+	ComboboxEmpty,
+	ComboboxInput,
+	ComboboxItem,
+	ComboboxList,
+} from "#/components/ui/combobox";
 import {
 	Dialog,
 	DialogContent,
@@ -12,103 +19,157 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "#/components/ui/dialog";
-import { FieldGroup } from "#/components/ui/field";
+import { Field, FieldError, FieldLabel } from "#/components/ui/field";
+import { Spinner } from "#/components/ui/spinner";
 import { useUploadDocument } from "../mutations";
 
-const uploadDocumentSchema = z.object({
-	title: z.string().trim().min(1, "Enter a title"),
-	file: z
-		.instanceof(File)
-		.nullable()
-		.refine((file): file is File => file !== null, "Select a file first"),
-});
+const DOCUMENT_TYPES = [
+	{ label: "Citizenship Certificate", value: "Citizenship Certificate" },
+	{ label: "National ID Card", value: "National ID Card" },
+	{ label: "Passport", value: "Passport" },
+	{ label: "Academic Degree", value: "Academic Degree" },
+	{ label: "Teaching License", value: "Teaching License" },
+	{ label: "Academic Transcript", value: "Academic Transcript" },
+	{ label: "Work Experience Letter", value: "Work Experience Letter" },
+	{ label: "Other", value: "Other" },
+];
 
 export function UploadDocumentDialog() {
 	const [open, setOpen] = useState(false);
+	const [title, setTitle] = useState<string>("");
+	const [files, setFiles] = useState<(File | null)[]>([null]);
+	const [titleError, setTitleError] = useState("");
+	const [filesError, setFilesError] = useState("");
 
 	const upload = useUploadDocument();
 
-	const form = useAppForm({
-		defaultValues: {
-			title: "",
-			file: null as File | null,
-		},
-		validators: {
-			onSubmit: uploadDocumentSchema,
-		},
-		onSubmit: async ({ value }) => {
-			if (!value.file) return;
-			upload.mutate(
-				{ file: value.file, name: value.title.trim() },
-				{
-					onSuccess: () => {
-						setOpen(false);
-						form.reset();
-					},
-				},
-			);
-		},
-	});
+	const updateFile = (i: number, file: File | null) => {
+		setFiles((prev) => prev.map((f, j) => (j === i ? file : f)));
+		if (file) setFilesError("");
+	};
+
+	const reset = () => {
+		setTitle("");
+		setFiles([null]);
+		setTitleError("");
+		setFilesError("");
+	};
+
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault();
+
+		let valid = true;
+		if (!title.trim()) {
+			setTitleError("Select a document type");
+			valid = false;
+		}
+		const validFiles = files.filter((f): f is File => f !== null);
+		if (validFiles.length === 0) {
+			setFilesError("Select at least one file");
+			valid = false;
+		}
+		if (!valid) return;
+
+		for (const file of validFiles) {
+			await upload.mutateAsync({ file, name: title });
+		}
+		setOpen(false);
+		reset();
+	};
 
 	return (
 		<Dialog
 			open={open}
 			onOpenChange={(next) => {
 				setOpen(next);
-				if (!next) form.reset();
+				if (!next) reset();
 			}}
 		>
 			<DialogTrigger asChild>
 				<Button size="sm">
 					<UploadIcon />
-					Upload Document
+					Upload
 				</Button>
 			</DialogTrigger>
 			<DialogContent className="sm:max-w-lg">
 				<DialogHeader>
 					<DialogTitle>Upload Document</DialogTitle>
 					<DialogDescription>
-						Add a verification document such as your citizenship or a degree
-						certificate.
+						Add a verification document. You can attach up to 4 files under one
+						document type.
 					</DialogDescription>
 				</DialogHeader>
 
 				<form
 					id="upload-document-form"
-					onSubmit={(e) => {
-						e.preventDefault();
-						e.stopPropagation();
-						form.handleSubmit();
-					}}
+					className="flex flex-col gap-4"
+					onSubmit={handleSubmit}
 				>
-					<FieldGroup>
-						<form.AppField name="title">
-							{(field) => (
-								<field.TextField
-									label="Title"
-									placeholder="e.g. Citizenship Certificate"
-								/>
-							)}
-						</form.AppField>
-
-						<form.AppField
-							name="file"
-							listeners={{
-								onChange: ({ value }) => {
-									if (value && !form.getFieldValue("title")) {
-										form.setFieldValue(
-											"title",
-											value.name.replace(/\.[^.]+$/, ""),
-										);
-									}
-								},
+					<Field data-invalid={!!titleError}>
+						<FieldLabel>Document Type</FieldLabel>
+						<Combobox
+							value={title}
+							onValueChange={(v) => {
+								setTitle(v ?? "");
+								if (v) setTitleError("");
 							}}
+							filter={(itemValue: string, query: string) =>
+								itemValue.toLowerCase().includes(query.toLowerCase())
+							}
 						>
-							{(field) => (
-								<field.FileField label="File" disabled={upload.isPending} />
-							)}
-						</form.AppField>
-					</FieldGroup>
+							<ComboboxInput
+								className="w-full"
+								placeholder="Select or type a document type…"
+								showClear={!!title}
+								disabled={upload.isPending}
+							/>
+							<ComboboxContent>
+								<ComboboxList>
+									{DOCUMENT_TYPES.map((t) => (
+										<ComboboxItem key={t.value} value={t.value}>
+											{t.label}
+										</ComboboxItem>
+									))}
+									<ComboboxEmpty>No matching type</ComboboxEmpty>
+								</ComboboxList>
+							</ComboboxContent>
+						</Combobox>
+						{titleError && <FieldError errors={[titleError]} />}
+					</Field>
+
+					<div className="flex flex-col gap-2">
+						<FieldLabel>
+							Files{" "}
+							<span className="text-muted-foreground font-normal">
+								({files.length}/4)
+							</span>
+						</FieldLabel>
+
+						{files.map((file, i) => (
+							<Dropzone
+								key={i}
+								file={file}
+								onSelect={(f) => updateFile(i, f)}
+								disabled={upload.isPending}
+							/>
+						))}
+
+						{filesError && <FieldError errors={[filesError]} />}
+
+						{files.length < 4 && (
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								className="self-start"
+								onClick={() => setFiles((prev) => [...prev, null])}
+								disabled={upload.isPending}
+							>
+								<PlusIcon />
+								Add file
+							</Button>
+						)}
+					</div>
 				</form>
 
 				<DialogFooter>
@@ -119,15 +180,14 @@ export function UploadDocumentDialog() {
 					>
 						Cancel
 					</Button>
-					<form.AppForm>
-						<form.SubmitButton
-							formId="upload-document-form"
-							isPending={upload.isPending}
-						>
-							<UploadIcon />
-							Upload
-						</form.SubmitButton>
-					</form.AppForm>
+					<Button
+						type="submit"
+						form="upload-document-form"
+						disabled={upload.isPending}
+					>
+						{upload.isPending ? <Spinner /> : <UploadIcon />}
+						Upload
+					</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

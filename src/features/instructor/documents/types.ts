@@ -1,11 +1,18 @@
+export interface IDocumentFile {
+	id: number;
+	groupId: number;
+	url: string;
+	cloudinaryPublicId: string | null;
+	downloadUrl: string;
+	createdAt: string;
+	updatedAt: string;
+}
+
 export interface IDocument {
 	id: number;
 	profileId: number;
 	name: string;
-	url: string;
-	type: string;
-	cloudinaryPublicId: string | null;
+	files: IDocumentFile[];
 	createdAt: string;
 	updatedAt: string;
-	downloadUrl: string;
 }

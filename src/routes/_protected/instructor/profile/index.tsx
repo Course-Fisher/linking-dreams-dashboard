@@ -3,19 +3,19 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FileTextIcon } from "lucide-react";
 import * as z from "zod";
 import { useAppForm } from "#/components/form";
-import { SecuritySection } from "#/components/shared/security-section";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import {
 	Card,
+	CardAction,
 	CardContent,
 	CardDescription,
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
+import { AttachmentGroup } from "#/components/ui/attachment";
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import { FieldGroup } from "#/components/ui/field";
-import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { DocumentItem } from "#/features/instructor/documents/components/document-item";
@@ -86,7 +86,7 @@ const basicInfoSchema = z.object({
 	profileImage: z.string(),
 });
 
-function BasicInfoTab() {
+function BasicInfoSection() {
 	const { data: profile, isLoading } = useQuery(getProfileOptions());
 	const updateProfile = useUpdateProfile();
 
@@ -112,77 +112,169 @@ function BasicInfoTab() {
 	}
 
 	return (
-		<form
-			onSubmit={(e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				form.handleSubmit();
-			}}
-		>
-			<FieldGroup>
-				<form.AppField name="phoneNumber">
-					{(field) => (
-						<field.TextField
-							label="Phone Number"
-							type="tel"
-							placeholder="98********"
-						/>
-					)}
-				</form.AppField>
+		<Tabs defaultValue="view">
+			<Card>
+				<CardHeader>
+					<CardTitle>Basic Information</CardTitle>
+					<CardDescription>
+						Your phone number and profile image.
+					</CardDescription>
+					<CardAction>
+						<TabsList>
+							<TabsTrigger value="view">View</TabsTrigger>
+							<TabsTrigger value="edit">Edit</TabsTrigger>
+						</TabsList>
+					</CardAction>
+				</CardHeader>
+				<CardContent>
+					<TabsContent value="view">
+						<dl className="flex flex-col gap-3 text-sm">
+							<div className="flex flex-col gap-1">
+								<dt className="text-muted-foreground">Phone Number</dt>
+								<dd className="font-medium">
+									{profile?.phoneNumber || (
+										<span className="text-muted-foreground">Not set</span>
+									)}
+								</dd>
+							</div>
+							{profile?.profileImage && (
+								<div className="flex flex-col gap-1">
+									<dt className="text-muted-foreground">Profile Image</dt>
+									<dd>
+										<Avatar className="size-16">
+											<AvatarImage
+												src={profile.profileImage}
+												alt="Profile"
+											/>
+											<AvatarFallback>-</AvatarFallback>
+										</Avatar>
+									</dd>
+								</div>
+							)}
+						</dl>
+					</TabsContent>
+					<TabsContent value="edit">
+						<form
+							onSubmit={(e) => {
+								e.preventDefault();
+								e.stopPropagation();
+								form.handleSubmit();
+							}}
+						>
+							<FieldGroup>
+								<form.AppField name="phoneNumber">
+									{(field) => (
+										<field.TextField
+											label="Phone Number"
+											type="tel"
+											placeholder="98********"
+										/>
+									)}
+								</form.AppField>
 
-				<form.AppField name="profileImage">
-					{(field) => (
-						<field.ImageField
-							label="Profile Image"
-							folder="instructor-profiles"
-						/>
-					)}
-				</form.AppField>
-			</FieldGroup>
+								<form.AppField name="profileImage">
+									{(field) => (
+										<field.ImageField
+											label="Profile Image"
+											folder="instructor-profiles"
+										/>
+									)}
+								</form.AppField>
+							</FieldGroup>
 
-			<div className="mt-6 flex gap-2">
-				<form.AppForm>
-					<form.SubmitButton isPending={updateProfile.isPending}>
-						Save Changes
-					</form.SubmitButton>
-				</form.AppForm>
-			</div>
-		</form>
+							<div className="mt-6 flex gap-2">
+								<form.AppForm>
+									<form.SubmitButton isPending={updateProfile.isPending}>
+										Save Changes
+									</form.SubmitButton>
+								</form.AppForm>
+							</div>
+						</form>
+					</TabsContent>
+				</CardContent>
+			</Card>
+		</Tabs>
 	);
 }
 
-function DocumentsTab() {
+function DocumentsSection() {
 	const { data: documents, isLoading } = useQuery(getDocumentsOptions());
 
 	return (
-		<div className="flex flex-col gap-4">
-			<div className="flex items-center justify-between gap-2">
-				<p className="text-sm text-muted-foreground">
-					Upload documents to verify your identity and qualifications.
-				</p>
-				<UploadDocumentDialog />
-			</div>
-
-			{isLoading ? (
-				<div className="flex min-h-[160px] items-center justify-center">
-					<Spinner className="size-8" />
-				</div>
-			) : !documents || documents.length === 0 ? (
-				<Empty>
-					<FileTextIcon className="size-8 text-muted-foreground" />
-					<EmptyTitle>No documents uploaded yet</EmptyTitle>
-					<EmptyDescription>
-						Use the Upload Document button to add your verification documents.
-					</EmptyDescription>
-				</Empty>
-			) : (
-				<ItemGroup>
-					{documents.map((document) => (
-						<DocumentItem key={document.id} document={document} />
-					))}
-				</ItemGroup>
-			)}
-		</div>
+		<Tabs defaultValue="view">
+			<Card>
+				<CardHeader>
+					<CardTitle>Documents</CardTitle>
+					<CardDescription>
+						Verification documents for your identity and qualifications.
+					</CardDescription>
+					<CardAction>
+						<TabsList>
+							<TabsTrigger value="view">View</TabsTrigger>
+							<TabsTrigger value="edit">Edit</TabsTrigger>
+						</TabsList>
+					</CardAction>
+				</CardHeader>
+				<CardContent>
+					{isLoading ? (
+						<div className="flex min-h-[160px] items-center justify-center">
+							<Spinner className="size-8" />
+						</div>
+					) : (
+						<>
+							<TabsContent value="view">
+								{!documents || documents.length === 0 ? (
+									<Empty>
+										<FileTextIcon className="size-8 text-muted-foreground" />
+										<EmptyTitle>No documents uploaded yet</EmptyTitle>
+										<EmptyDescription>
+											Switch to Edit mode to upload your verification documents.
+										</EmptyDescription>
+									</Empty>
+								) : (
+									<AttachmentGroup className="flex-col">
+										{documents.map((document) => (
+											<DocumentItem
+												key={document.id}
+												document={document}
+												editable={false}
+											/>
+										))}
+									</AttachmentGroup>
+								)}
+							</TabsContent>
+							<TabsContent value="edit">
+								<div className="flex flex-col gap-4">
+									<div className="flex justify-end">
+										<UploadDocumentDialog />
+									</div>
+									{!documents || documents.length === 0 ? (
+										<Empty>
+											<FileTextIcon className="size-8 text-muted-foreground" />
+											<EmptyTitle>No documents uploaded yet</EmptyTitle>
+											<EmptyDescription>
+												Use the Upload Document button to add your verification
+												documents.
+											</EmptyDescription>
+										</Empty>
+									) : (
+										<AttachmentGroup className="flex-col">
+											{documents.map((document) => (
+												<DocumentItem
+													key={document.id}
+													document={document}
+													editable
+												/>
+											))}
+										</AttachmentGroup>
+									)}
+								</div>
+							</TabsContent>
+						</>
+					)}
+				</CardContent>
+			</Card>
+		</Tabs>
 	);
 }
 
@@ -190,27 +282,8 @@ function InstructorProfilePage() {
 	return (
 		<div className="flex flex-col gap-4 py-4">
 			<ProfileHeader />
-
-			<Card>
-				<CardContent className="pt-6">
-					<Tabs defaultValue="basic-info">
-						<TabsList>
-							<TabsTrigger value="basic-info">Basic Information</TabsTrigger>
-							<TabsTrigger value="documents">Documents</TabsTrigger>
-							<TabsTrigger value="security">Security</TabsTrigger>
-						</TabsList>
-						<TabsContent value="basic-info" className="pt-4">
-							<BasicInfoTab />
-						</TabsContent>
-						<TabsContent value="documents" className="pt-4">
-							<DocumentsTab />
-						</TabsContent>
-						<TabsContent value="security" className="pt-4">
-							<SecuritySection />
-						</TabsContent>
-					</Tabs>
-				</CardContent>
-			</Card>
+			<BasicInfoSection />
+			<DocumentsSection />
 		</div>
 	);
 }
