@@ -1,8 +1,7 @@
 "use client";
 
-import { useForm } from "@tanstack/react-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as z from "zod";
+import { useAppForm } from "#/components/form";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -12,51 +11,42 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/components/ui/dialog";
-import {
-	Field,
-	FieldContent,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "#/components/ui/field";
+import { FieldGroup } from "#/components/ui/field";
 import { Spinner } from "#/components/ui/spinner";
-import { Textarea } from "#/components/ui/textarea";
-
-import { transactionsKeys } from "#/features/shared/transactions/constants";
-import { verifyTransaction } from "#/features/shared/transactions/services";
-import type { ITransaction } from "#/features/shared/transactions/types.ts";
+import type { ITransaction } from "#/features/shared/transactions/types";
 import { transactionStatusBadge } from "#/features/shared/transactions/utils/transaction";
-
-interface VerifyTransactionDialogProps {
-	transaction: ITransaction;
-	isOpen: boolean;
-	onOpenChange: (open: boolean) => void;
-	currentRole: "admin" | "instructor";
-}
 
 const verifySchema = z.object({
 	adminRemarks: z.string().max(500, "Remarks must be under 500 characters."),
 });
 
+const VERIFY_FORM_ID = "verify-transaction-form";
+
+interface VerifyTransactionDialogProps {
+	transaction: ITransaction;
+	isOpen: boolean;
+	onOpenChange: (open: boolean) => void;
+	/** Verify the transaction with the chosen outcome. */
+	onVerify: (input: {
+		status: "completed" | "failed";
+		adminRemarks?: string;
+	}) => void;
+	isPending?: boolean;
+	/** Label for the remarks field (e.g. "Admin Remarks"). */
+	remarksLabel?: string;
+}
+
 export function VerifyTransactionDialog({
 	transaction,
 	isOpen,
 	onOpenChange,
-	currentRole,
+	onVerify,
+	isPending,
+	remarksLabel = "Admin Remarks",
 }: VerifyTransactionDialogProps) {
-	const queryClient = useQueryClient();
 	const badge = transactionStatusBadge[transaction.status];
 
-	const verifyMutation = useMutation({
-		mutationFn: verifyTransaction,
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: transactionsKeys.all });
-			onOpenChange(false);
-			form.reset();
-		},
-	});
-
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			adminRemarks: "",
 		},
@@ -64,26 +54,19 @@ export function VerifyTransactionDialog({
 			onSubmit: verifySchema,
 		},
 		onSubmit: async ({ value }) => {
-			verifyMutation.mutate({
-				id: transaction.id,
+			onVerify({
 				status: "completed",
 				adminRemarks: value.adminRemarks || undefined,
-				role: currentRole,
 			});
 		},
 	});
 
 	const handleDecline = () => {
-		const remarks = form.state.values.adminRemarks || undefined;
-		verifyMutation.mutate({
-			id: transaction.id,
+		onVerify({
 			status: "failed",
-			adminRemarks: remarks,
-			role: currentRole,
+			adminRemarks: form.state.values.adminRemarks || undefined,
 		});
 	};
-
-	const isPending = verifyMutation.isPending;
 
 	return (
 		<Dialog
@@ -154,7 +137,7 @@ export function VerifyTransactionDialog({
 					{transaction.adminRemarks && (
 						<div>
 							<span className="text-sm text-muted-foreground">
-								Admin Remarks
+								{remarksLabel}
 							</span>
 							<p className="mt-1 text-sm p-2 rounded bg-muted">
 								{transaction.adminRemarks}
@@ -164,75 +147,46 @@ export function VerifyTransactionDialog({
 
 					{transaction.status === "pending" && (
 						<form
-							id="verify-transaction-form"
+							id={VERIFY_FORM_ID}
 							onSubmit={(e) => {
 								e.preventDefault();
+								e.stopPropagation();
 								form.handleSubmit();
 							}}
 						>
 							<FieldGroup>
-								<form.Field name="adminRemarks">
-									{(field) => {
-										const isInvalid =
-											field.state.meta.isTouched && !field.state.meta.isValid;
-										return (
-											<Field data-invalid={isInvalid}>
-												<FieldLabel htmlFor={field.name}>
-													Admin Remarks
-												</FieldLabel>
-												<FieldContent>
-													<Textarea
-														id={field.name}
-														name={field.name}
-														value={field.state.value}
-														onBlur={field.handleBlur}
-														onChange={(e) => field.handleChange(e.target.value)}
-														placeholder="Optional note about this decision..."
-														rows={3}
-														aria-invalid={isInvalid}
-													/>
-													<p className="text-xs text-muted-foreground">
-														{(field.state.value ?? "").length}/500 characters
-													</p>
-													{isInvalid && (
-														<FieldError errors={field.state.meta.errors} />
-													)}
-												</FieldContent>
-											</Field>
-										);
-									}}
-								</form.Field>
+								<form.AppField name="adminRemarks">
+									{(field) => (
+										<field.TextareaField
+											label={remarksLabel}
+											placeholder="Optional note about this decision..."
+											rows={3}
+											description={`${(field.state.value ?? "").length}/500 characters`}
+										/>
+									)}
+								</form.AppField>
 							</FieldGroup>
 						</form>
 					)}
 				</div>
 
 				{transaction.status === "pending" && (
-					<form.Subscribe
-						selector={(state) => [state.isSubmitting, state.canSubmit]}
-					>
-						{([isSubmitting, canSubmit]) => (
-							<div className="flex justify-end gap-2">
-								<Button
-									type="button"
-									variant="destructive"
-									onClick={handleDecline}
-									disabled={isPending || isSubmitting}
-								>
-									{(isPending || isSubmitting) && <Spinner className="mr-2" />}
-									Decline
-								</Button>
-								<Button
-									type="submit"
-									form="verify-transaction-form"
-									disabled={isPending || isSubmitting || !canSubmit}
-								>
-									{(isPending || isSubmitting) && <Spinner className="mr-2" />}
-									Approve
-								</Button>
-							</div>
-						)}
-					</form.Subscribe>
+					<form.AppForm>
+						<div className="flex justify-end gap-2">
+							<Button
+								type="button"
+								variant="destructive"
+								onClick={handleDecline}
+								disabled={isPending}
+							>
+								{isPending && <Spinner className="mr-2" />}
+								Decline
+							</Button>
+							<form.SubmitButton formId={VERIFY_FORM_ID} isPending={isPending}>
+								Approve
+							</form.SubmitButton>
+						</div>
+					</form.AppForm>
 				)}
 			</DialogContent>
 		</Dialog>

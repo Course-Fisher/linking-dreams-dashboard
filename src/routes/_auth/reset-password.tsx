@@ -1,4 +1,3 @@
-import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -7,6 +6,7 @@ import * as z from "zod";
 import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
 import { PasswordInput } from "#/components/auth/password-input";
+import { useAppForm } from "#/components/form";
 import { Button } from "#/components/ui/button";
 import {
 	Field,
@@ -14,7 +14,6 @@ import {
 	FieldGroup,
 	FieldLabel,
 } from "#/components/ui/field";
-import { Spinner } from "#/components/ui/spinner";
 import { authClient } from "#/lib/auth-client";
 
 const searchSchema = z.object({
@@ -41,7 +40,7 @@ function ResetPasswordPage() {
 	const { token } = Route.useSearch();
 	const [formError, setFormError] = useState<string | null>(null);
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			password: "",
 			confirmPassword: "",
@@ -98,11 +97,12 @@ function ResetPasswordPage() {
 				id="reset-password-form"
 				onSubmit={(e) => {
 					e.preventDefault();
+					e.stopPropagation();
 					form.handleSubmit();
 				}}
 			>
 				<FieldGroup>
-					<form.Field name="password">
+					<form.AppField name="password">
 						{(field) => {
 							const isInvalid =
 								field.state.meta.isTouched && !field.state.meta.isValid;
@@ -123,9 +123,9 @@ function ResetPasswordPage() {
 								</Field>
 							);
 						}}
-					</form.Field>
+					</form.AppField>
 
-					<form.Field name="confirmPassword">
+					<form.AppField name="confirmPassword">
 						{(field) => {
 							const isInvalid =
 								field.state.meta.isTouched && !field.state.meta.isValid;
@@ -146,23 +146,13 @@ function ResetPasswordPage() {
 								</Field>
 							);
 						}}
-					</form.Field>
+					</form.AppField>
 
-					<form.Subscribe
-						selector={(state) => [state.isSubmitting, state.canSubmit]}
-					>
-						{([isSubmitting, canSubmit]) => (
-							<Button
-								type="submit"
-								form="reset-password-form"
-								disabled={isSubmitting || !canSubmit}
-								className="w-full"
-							>
-								{isSubmitting && <Spinner />}
-								Update password
-							</Button>
-						)}
-					</form.Subscribe>
+					<form.AppForm>
+						<form.SubmitButton className="w-full">
+							Update password
+						</form.SubmitButton>
+					</form.AppForm>
 				</FieldGroup>
 			</form>
 		</>

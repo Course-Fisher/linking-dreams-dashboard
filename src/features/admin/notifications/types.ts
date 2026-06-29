@@ -6,9 +6,13 @@ export interface INotification {
 		| "review"
 		| "enrollment"
 		| "course_published"
+		| "course_unpublished"
+		| "course_completed"
 		| "transaction_initiated"
 		| "transaction_completed"
-		| "welcome";
+		| "welcome"
+		| "instructor_application"
+		| "instructor_approved";
 	relatedId: number | null;
 	message: string;
 	isRead: boolean;

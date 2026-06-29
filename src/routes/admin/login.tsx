@@ -1,11 +1,10 @@
-import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import * as z from "zod";
 import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { PasswordInput } from "#/components/auth/password-input";
-import { Button } from "#/components/ui/button";
+import { useAppForm } from "#/components/form";
 import {
 	Field,
 	FieldError,
@@ -13,7 +12,6 @@ import {
 	FieldLabel,
 } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
-import { Spinner } from "#/components/ui/spinner";
 import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
@@ -46,7 +44,7 @@ function RouteComponent() {
 		}
 	}, [organization, navigate]);
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			email: "",
 			password: "",
@@ -99,11 +97,12 @@ function RouteComponent() {
 						id="admin-login-form"
 						onSubmit={(e) => {
 							e.preventDefault();
+							e.stopPropagation();
 							form.handleSubmit();
 						}}
 					>
 						<FieldGroup>
-							<form.Field name="email">
+							<form.AppField name="email">
 								{(field) => {
 									const isInvalid =
 										field.state.meta.isTouched && !field.state.meta.isValid;
@@ -133,9 +132,9 @@ function RouteComponent() {
 										</Field>
 									);
 								}}
-							</form.Field>
+							</form.AppField>
 
-							<form.Field name="password">
+							<form.AppField name="password">
 								{(field) => {
 									const isInvalid =
 										field.state.meta.isTouched && !field.state.meta.isValid;
@@ -166,23 +165,13 @@ function RouteComponent() {
 										</Field>
 									);
 								}}
-							</form.Field>
+							</form.AppField>
 
-							<form.Subscribe
-								selector={(state) => [state.isSubmitting, state.canSubmit]}
-							>
-								{([isSubmitting, canSubmit]) => (
-									<Button
-										type="submit"
-										form="admin-login-form"
-										disabled={isSubmitting || !canSubmit}
-										className="w-full bg-emerald-500 text-neutral-950 hover:bg-emerald-400"
-									>
-										{isSubmitting && <Spinner />}
-										Sign in
-									</Button>
-								)}
-							</form.Subscribe>
+							<form.AppForm>
+								<form.SubmitButton className="w-full bg-emerald-500 text-neutral-950 hover:bg-emerald-400">
+									Sign in
+								</form.SubmitButton>
+							</form.AppForm>
 						</FieldGroup>
 					</form>
 				</div>

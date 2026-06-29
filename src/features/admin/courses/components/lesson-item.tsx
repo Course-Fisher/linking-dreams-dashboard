@@ -28,7 +28,10 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
-import { useDeleteLesson, useUpdateLesson } from "#/features/admin/lessons/mutations";
+import {
+	useDeleteLesson,
+	useUpdateLesson,
+} from "#/features/admin/lessons/mutations";
 import type { ILesson } from "#/features/admin/lessons/types";
 import { LessonForm } from "./lesson-form";
 

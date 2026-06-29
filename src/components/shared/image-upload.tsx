@@ -1,5 +1,11 @@
 import axios from "axios";
-import { ImageIcon, UploadCloudIcon, XIcon } from "lucide-react";
+import {
+	ImageIcon,
+	RefreshCwIcon,
+	TriangleAlertIcon,
+	UploadCloudIcon,
+	XIcon,
+} from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -13,6 +19,7 @@ import {
 	AttachmentTrigger,
 } from "#/components/ui/attachment";
 import { Spinner } from "#/components/ui/spinner";
+import { cn } from "#/lib/utils";
 
 interface ImageUploadProps {
 	value?: string;
@@ -21,6 +28,7 @@ interface ImageUploadProps {
 	folder?: string;
 	accept?: string;
 	label?: string;
+	maxSizeMb?: number;
 }
 
 export function ImageUpload({
@@ -30,9 +38,12 @@ export function ImageUpload({
 	folder = "linking-dreams",
 	accept = "image/*",
 	label = "Upload image",
+	maxSizeMb = 10,
 }: ImageUploadProps) {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [isUploading, setIsUploading] = useState(false);
+	const [isDragging, setIsDragging] = useState(false);
+	const [error, setError] = useState<string | null>(null);
 	const [progress, setProgress] = useState(0);
 
 	const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
@@ -41,10 +52,19 @@ export function ImageUpload({
 	const onUpload = useCallback(
 		async (file: File) => {
 			if (!cloudName || !uploadPreset || cloudName === "your_cloud_name") {
-				toast.error("Cloudinary is not configured. Please check your .env file.");
+				const msg = "Cloudinary is not configured. Please check your .env file.";
+				setError(msg);
+				toast.error(msg);
+				return;
+			}
+			if (file.size > maxSizeMb * 1024 * 1024) {
+				const msg = `File must be smaller than ${maxSizeMb}MB`;
+				setError(msg);
+				toast.error(msg);
 				return;
 			}
 			try {
+				setError(null);
 				setIsUploading(true);
 				setProgress(0);
 				const formData = new FormData();
@@ -62,65 +82,114 @@ export function ImageUpload({
 				);
 				onChange(response.data.secure_url);
 				toast.success("Upload successful");
-			} catch (error: unknown) {
+			} catch (err: unknown) {
 				const msg =
-					(error as { response?: { data?: { error?: { message?: string } } } })
+					(err as { response?: { data?: { error?: { message?: string } } } })
 						?.response?.data?.error?.message ?? "Failed to upload image";
+				setError(msg);
 				toast.error(msg);
 			} finally {
 				setIsUploading(false);
 				setProgress(0);
 			}
 		},
-		[cloudName, uploadPreset, folder, onChange],
+		[cloudName, uploadPreset, folder, onChange, maxSizeMb],
 	);
 
 	const isImage =
 		value &&
-		(value.match(/\.(jpeg|jpg|gif|png|webp)$/i) ||
+		(value.match(/\.(jpeg|jpg|gif|png|webp|avif)$/i) ||
 			value.includes("image/upload"));
 
-	const state = value ? "done" : isUploading ? "uploading" : "idle";
+	const state = error
+		? "error"
+		: isUploading
+			? "uploading"
+			: value
+				? "done"
+				: "idle";
+
+	const openPicker = () => inputRef.current?.click();
 
 	return (
-		<Attachment state={state} className="w-full">
+		<Attachment
+			state={state}
+			className={cn(
+				"w-full",
+				!value && !isUploading && isDragging && "border-primary bg-primary/5",
+			)}
+			onDragOver={(e) => {
+				e.preventDefault();
+				if (!value && !isUploading) setIsDragging(true);
+			}}
+			onDragLeave={() => setIsDragging(false)}
+			onDrop={(e) => {
+				e.preventDefault();
+				setIsDragging(false);
+				const file = e.dataTransfer.files?.[0];
+				if (file && !value && !isUploading) onUpload(file);
+			}}
+		>
 			<AttachmentMedia variant={isImage ? "image" : "icon"}>
 				{value && isImage ? (
 					<img src={value} alt="Upload preview" />
-				) : value ? (
-					<ImageIcon />
+				) : error ? (
+					<TriangleAlertIcon />
 				) : isUploading ? (
 					<Spinner className="size-4" />
+				) : value ? (
+					<ImageIcon />
 				) : (
 					<UploadCloudIcon />
 				)}
 			</AttachmentMedia>
 
 			<AttachmentContent>
-				{value ? (
-					<AttachmentTitle>Uploaded</AttachmentTitle>
+				{error ? (
+					<>
+						<AttachmentTitle>Upload failed</AttachmentTitle>
+						<AttachmentDescription>{error}</AttachmentDescription>
+					</>
 				) : isUploading ? (
 					<>
 						<AttachmentTitle>Uploading…</AttachmentTitle>
 						<AttachmentDescription>{progress}%</AttachmentDescription>
 					</>
+				) : value ? (
+					<>
+						<AttachmentTitle>Image ready</AttachmentTitle>
+						<AttachmentDescription>
+							Click actions to change
+						</AttachmentDescription>
+					</>
 				) : (
 					<>
 						<AttachmentTitle>{label}</AttachmentTitle>
-						<AttachmentDescription>Click to browse</AttachmentDescription>
+						<AttachmentDescription>
+							Drag & drop or click to browse
+						</AttachmentDescription>
 					</>
 				)}
 			</AttachmentContent>
 
-			{!value && !isUploading && (
-				<AttachmentTrigger onClick={() => inputRef.current?.click()} />
-			)}
+			{!value && !isUploading && <AttachmentTrigger onClick={openPicker} />}
 
-			{value && (
+			{(value || error) && !isUploading && (
 				<AttachmentActions>
-					<AttachmentAction onClick={onRemove} aria-label="Remove image">
-						<XIcon />
+					<AttachmentAction onClick={openPicker} aria-label="Replace image">
+						<RefreshCwIcon />
 					</AttachmentAction>
+					{value && (
+						<AttachmentAction
+							onClick={() => {
+								setError(null);
+								onRemove();
+							}}
+							aria-label="Remove image"
+						>
+							<XIcon />
+						</AttachmentAction>
+					)}
 				</AttachmentActions>
 			)}
 

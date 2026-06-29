@@ -1,20 +1,5 @@
-import { useForm } from "@tanstack/react-form";
-import { FormSelectField } from "#/components/shared/form-select-field";
-import { RichTextEditor } from "#/components/tiptap";
-import { Button } from "#/components/ui/button";
-import {
-	Field,
-	FieldContent,
-	FieldDescription,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-	FieldTitle,
-} from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
-import { SelectItem } from "#/components/ui/select";
-import { Spinner } from "#/components/ui/spinner";
-import { Switch } from "#/components/ui/switch";
+import { useAppForm } from "#/components/form";
+import { FieldGroup } from "#/components/ui/field";
 import {
 	type ICreateLessonPayload,
 	lessonSchema,
@@ -27,6 +12,8 @@ interface LessonFormProps {
 	isPending: boolean;
 }
 
+const FORM_ID = "lesson-form";
+
 export function LessonForm({
 	initialValues,
 	onSubmit,
@@ -34,29 +21,24 @@ export function LessonForm({
 }: LessonFormProps) {
 	const isEdit = !!initialValues;
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
-			title: initialValues?.title || "",
-			description: initialValues?.description || "",
-			type: initialValues?.type || "video",
-			content: initialValues?.content || "",
-			videoUrl: initialValues?.videoUrl || "",
-			isFreePreview: initialValues?.isFreePreview || false,
-			isPublished: initialValues?.isPublished || false,
+			title: initialValues?.title ?? "",
+			description: initialValues?.description ?? "",
+			type: initialValues?.type ?? "video",
+			content: initialValues?.content ?? "",
+			videoUrl: initialValues?.videoUrl ?? "",
+			isFreePreview: initialValues?.isFreePreview ?? false,
+			isPublished: initialValues?.isPublished ?? false,
 		},
-		validators: {
-			// biome-ignore lint/suspicious/noExplicitAny: TanStack Form type mismatch with Zod
-			onSubmit: lessonSchema as any,
-		},
-		onSubmit: async ({ value }) => {
-			onSubmit(value);
-		},
+		validators: { onSubmit: lessonSchema },
+		onSubmit: async ({ value }) => onSubmit(value),
 	});
 
 	return (
 		<div className="flex flex-col gap-6">
 			<form
-				id="lesson-form"
+				id={FORM_ID}
 				onSubmit={(e) => {
 					e.preventDefault();
 					e.stopPropagation();
@@ -64,182 +46,73 @@ export function LessonForm({
 				}}
 			>
 				<FieldGroup>
-					<form.Field name="title">
-						{(field) => {
-							const isInvalid =
-								field.state.meta.isTouched && !field.state.meta.isValid;
-							return (
-								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>Title</FieldLabel>
-									<Input
-										id={field.name}
-										name={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										aria-invalid={isInvalid}
-										placeholder="Title"
-									/>
-									{isInvalid && <FieldError errors={field.state.meta.errors} />}
-								</Field>
-							);
-						}}
-					</form.Field>
-
-					<form.Field name="type">
+					<form.AppField name="title">
 						{(field) => (
-							<FormSelectField
-								field={field}
+							<field.TextField label="Title" placeholder="Lesson title" />
+						)}
+					</form.AppField>
+
+					<form.AppField name="type">
+						{(field) => (
+							<field.SelectField
 								label="Lesson Type"
 								placeholder="Select type"
-							>
-								<SelectItem value="video">Video</SelectItem>
-								<SelectItem value="article">Article</SelectItem>
-							</FormSelectField>
+								options={[
+									{ label: "Video", value: "video" },
+									{ label: "Article", value: "article" },
+								]}
+							/>
 						)}
-					</form.Field>
+					</form.AppField>
 
 					<form.Subscribe selector={(state) => state.values.type}>
-						{(type) => (
-							<>
-								{type === "video" && (
-									<form.Field name="videoUrl">
-										{(field) => {
-											const isInvalid =
-												field.state.meta.isTouched && !field.state.meta.isValid;
-											return (
-												<Field data-invalid={isInvalid}>
-													<FieldLabel htmlFor={field.name}>
-														Video URL
-													</FieldLabel>
-													<Input
-														id={field.name}
-														name={field.name}
-														value={field.state.value}
-														onBlur={field.handleBlur}
-														onChange={(e) => field.handleChange(e.target.value)}
-														placeholder="https://..."
-														aria-invalid={isInvalid}
-													/>
-													{isInvalid && (
-														<FieldError errors={field.state.meta.errors} />
-													)}
-												</Field>
-											);
-										}}
-									</form.Field>
-								)}
-
-								{type === "article" && (
-									<form.Field name="content">
-										{(field) => {
-											const isInvalid =
-												field.state.meta.isTouched && !field.state.meta.isValid;
-											return (
-												<Field data-invalid={isInvalid}>
-													<FieldLabel htmlFor={field.name}>Content</FieldLabel>
-													<RichTextEditor
-														value={field.state.value}
-														onChange={field.handleChange}
-														onBlur={field.handleBlur}
-													/>
-													{isInvalid && (
-														<FieldError errors={field.state.meta.errors} />
-													)}
-												</Field>
-											);
-										}}
-									</form.Field>
-								)}
-							</>
-						)}
+						{(type) =>
+							type === "video" ? (
+								<form.AppField name="videoUrl">
+									{(field) => (
+										<field.TextField
+											label="Video URL"
+											placeholder="https://..."
+										/>
+									)}
+								</form.AppField>
+							) : (
+								<form.AppField name="content">
+									{(field) => <field.RichTextField label="Content" />}
+								</form.AppField>
+							)
+						}
 					</form.Subscribe>
 
-					<div className="flex flex-col gap-1">
-						<form.Field name="isFreePreview">
-							{(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
-								return (
-									<FieldLabel htmlFor={field.name}>
-										<Field orientation="horizontal" data-invalid={isInvalid}>
-											<FieldContent>
-												<FieldTitle>Free Preview</FieldTitle>
-												<FieldDescription>
-													Make this lesson available as a free preview
-												</FieldDescription>
-											</FieldContent>
-											<Switch
-												id={field.name}
-												name={field.name}
-												checked={field.state.value}
-												onCheckedChange={field.handleChange}
-												aria-invalid={isInvalid}
-											/>
-										</Field>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
-									</FieldLabel>
-								);
-							}}
-						</form.Field>
+					<FieldGroup className="gap-3">
+						<form.AppField name="isFreePreview">
+							{(field) => (
+								<field.SwitchField
+									title="Free Preview"
+									description="Make this lesson available as a free preview"
+								/>
+							)}
+						</form.AppField>
 
-						<form.Field name="isPublished">
-							{(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
-								return (
-									<FieldLabel htmlFor={field.name}>
-										<Field orientation="horizontal" data-invalid={isInvalid}>
-											<FieldContent>
-												<FieldTitle>Published</FieldTitle>
-												<FieldDescription>Draft or Published</FieldDescription>
-											</FieldContent>
-											<Switch
-												id={field.name}
-												name={field.name}
-												checked={field.state.value}
-												onCheckedChange={field.handleChange}
-												aria-invalid={isInvalid}
-											/>
-										</Field>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
-									</FieldLabel>
-								);
-							}}
-						</form.Field>
-					</div>
+						<form.AppField name="isPublished">
+							{(field) => (
+								<field.SwitchField
+									title="Published"
+									description="Draft or Published"
+								/>
+							)}
+						</form.AppField>
+					</FieldGroup>
 				</FieldGroup>
 			</form>
 
-			<form.Subscribe
-				selector={(state) => [state.isSubmitting, state.canSubmit]}
-			>
-				{([isSubmitting, canSubmit]) => (
-					<Field orientation="horizontal">
-						<Button
-							type="button"
-							variant="outline"
-							onClick={() => form.reset()}
-							disabled={isSubmitting || isPending}
-						>
-							Reset
-						</Button>
-
-						<Button
-							type="submit"
-							form="lesson-form"
-							disabled={isSubmitting || isPending || !canSubmit}
-						>
-							{(isSubmitting || isPending) && <Spinner />}
-							{isEdit ? "Save" : "Create"}
-						</Button>
-					</Field>
-				)}
-			</form.Subscribe>
+			<div className="flex justify-end gap-3">
+				<form.AppForm>
+					<form.SubmitButton formId={FORM_ID} isPending={isPending}>
+						{isEdit ? "Save" : "Create"}
+					</form.SubmitButton>
+				</form.AppForm>
+			</div>
 		</div>
 	);
 }

@@ -1,11 +1,8 @@
-import { useForm } from "@tanstack/react-form";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { LinkIcon } from "lucide-react";
 import { z } from "zod";
-import { FormSelectField } from "#/components/shared/form-select-field";
-import { ImageUpload } from "#/components/shared/image-upload";
-import { RichTextEditor } from "#/components/tiptap";
+import { useAppForm } from "#/components/form";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -15,26 +12,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import {
-	Field,
-	FieldContent,
-	FieldDescription,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-	FieldSeparator,
-	FieldTitle,
-} from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
-import {
-	InputGroup,
-	InputGroupAddon,
-	InputGroupInput,
-	InputGroupText,
-} from "#/components/ui/input-group";
-import { SelectItem } from "#/components/ui/select";
-import { Spinner } from "#/components/ui/spinner";
-import { Switch } from "#/components/ui/switch";
+import { FieldGroup, FieldSeparator } from "#/components/ui/field";
 import { getCategoriesOptions } from "#/features/instructor/categories/queries";
 import { coursesKeys } from "#/features/instructor/courses/constants";
 import {
@@ -43,17 +21,27 @@ import {
 } from "#/features/instructor/courses/mutations";
 import type { ICourse } from "#/features/instructor/courses/types";
 
-const formSchema = z.object({
+const schema = z.object({
 	title: z.string().min(1, "Title is required"),
 	description: z.string(),
-	categoryId: z.number().optional(),
+	categoryId: z.union([z.number(), z.undefined()]),
 	level: z.enum(["beginner", "intermediate", "advanced"]),
-	thumbnail: z.string().optional(),
-	promotionalVideo: z.string().optional(),
+	thumbnail: z.string(),
+	promotionalVideo: z.string(),
 	isFree: z.boolean(),
-	price: z.coerce.number().min(0),
-	discountedPrice: z.coerce.number().min(0),
+	price: z.number().min(0),
+	discountedPrice: z.number().min(0),
 });
+
+const FORM_ID = "course-form";
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+	return (
+		<p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+			{children}
+		</p>
+	);
+}
 
 interface CourseFormProps {
 	course?: ICourse;
@@ -88,28 +76,25 @@ export function CourseForm({ course, onSuccess }: CourseFormProps) {
 		? updateMutation.isPending
 		: createMutation.isPending;
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			title: course?.title ?? "",
 			description: course?.description ?? "",
-			categoryId: course?.categoryId ?? undefined,
-			level: (course?.level ?? "beginner") as string,
+			categoryId: course?.categoryId ?? course?.category?.id ?? undefined,
+			level: course?.level ?? "beginner",
 			thumbnail: course?.thumbnail ?? "",
 			promotionalVideo: course?.promotionalVideo ?? "",
 			isFree: course?.isFree ?? false,
 			price: course?.price ?? 0,
 			discountedPrice: course?.discountedPrice ?? 0,
 		},
-		validators: {
-			// biome-ignore lint/suspicious/noExplicitAny: TanStack Form type mismatch with Zod
-			onSubmit: formSchema as any,
-		},
+		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
 			const payload = {
 				title: value.title,
 				description: value.description,
 				categoryId: value.categoryId ?? null,
-				level: value.level as "beginner" | "intermediate" | "advanced",
+				level: value.level,
 				thumbnail: value.thumbnail || null,
 				promotionalVideo: value.promotionalVideo || null,
 				isFree: value.isFree,
@@ -136,6 +121,7 @@ export function CourseForm({ course, onSuccess }: CourseFormProps) {
 				</CardHeader>
 			)}
 			<form
+				id={FORM_ID}
 				onSubmit={(e) => {
 					e.preventDefault();
 					e.stopPropagation();
@@ -144,267 +130,103 @@ export function CourseForm({ course, onSuccess }: CourseFormProps) {
 			>
 				<CardContent>
 					<FieldGroup>
-						<p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-							Basic Information
-						</p>
+						<SectionLabel>Basic Information</SectionLabel>
 
-						<form.Field name="title">
-							{(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>Title</FieldLabel>
-										<Input
-											id={field.name}
-											name={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(e) => field.handleChange(e.target.value)}
-											aria-invalid={isInvalid}
-											placeholder={
-												isEdit
-													? "Course title"
-													: "e.g. Beginner's guide to React"
-											}
-											autoFocus={!isEdit}
-										/>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
-									</Field>
-								);
-							}}
-						</form.Field>
+						<form.AppField name="title">
+							{(field) => (
+								<field.TextField
+									label="Title"
+									placeholder={
+										isEdit ? "Course title" : "e.g. Beginner's guide to React"
+									}
+									autoFocus={!isEdit}
+								/>
+							)}
+						</form.AppField>
 
-						<form.Field name="description">
-							{(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>Description</FieldLabel>
-										<RichTextEditor
-											value={field.state.value ?? ""}
-											onChange={field.handleChange}
-											onBlur={field.handleBlur}
-										/>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
-									</Field>
-								);
-							}}
-						</form.Field>
+						<form.AppField name="description">
+							{(field) => <field.RichTextField label="Description" />}
+						</form.AppField>
 
-						<div className="grid grid-cols-2 gap-4">
-							<form.Field name="categoryId">
+						<div className="grid gap-4 sm:grid-cols-2">
+							<form.AppField name="categoryId">
 								{(field) => (
-									<FormSelectField
-										field={field}
+									<field.CategoryField
 										label="Category"
-										placeholder="Select a category"
-										onValueChange={(val) =>
-											field.handleChange(val ? Number(val) : undefined)
-										}
-									>
-										{(categories ?? []).map((category) => (
-											<SelectItem
-												key={category.id}
-												value={category.id.toString()}
-											>
-												{category.title}
-											</SelectItem>
-										))}
-									</FormSelectField>
+										categories={categories}
+									/>
 								)}
-							</form.Field>
+							</form.AppField>
 
-							<form.Field name="level">
+							<form.AppField name="level">
 								{(field) => (
-									<FormSelectField
-										field={field}
+									<field.SelectField
 										label="Level"
 										placeholder="Select a level"
-									>
-										<SelectItem value="beginner">Beginner</SelectItem>
-										<SelectItem value="intermediate">Intermediate</SelectItem>
-										<SelectItem value="advanced">Advanced</SelectItem>
-									</FormSelectField>
+										options={[
+											{ label: "Beginner", value: "beginner" },
+											{ label: "Intermediate", value: "intermediate" },
+											{ label: "Advanced", value: "advanced" },
+										]}
+									/>
 								)}
-							</form.Field>
+							</form.AppField>
 						</div>
 
 						<FieldSeparator />
+						<SectionLabel>Media</SectionLabel>
 
-						<p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-							Media
-						</p>
+						<form.AppField name="thumbnail">
+							{(field) => (
+								<field.ImageField
+									label="Course Thumbnail"
+									folder="courses"
+									uploadLabel="Upload thumbnail"
+								/>
+							)}
+						</form.AppField>
 
-						<form.Field name="thumbnail">
-							{(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>
-											Course Thumbnail
-										</FieldLabel>
-										<ImageUpload
-											value={field.state.value}
-											onChange={field.handleChange}
-											onRemove={() => field.handleChange("")}
-											folder="courses"
-										/>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
-									</Field>
-								);
-							}}
-						</form.Field>
-
-						<form.Field name="promotionalVideo">
-							{(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
-								return (
-									<Field data-invalid={isInvalid}>
-										<FieldLabel htmlFor={field.name}>
-											Promotional Video URL
-										</FieldLabel>
-										<InputGroup>
-											<InputGroupAddon>
-												<InputGroupText>
-													<LinkIcon />
-												</InputGroupText>
-											</InputGroupAddon>
-											<InputGroupInput
-												id={field.name}
-												name={field.name}
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(e) => field.handleChange(e.target.value)}
-												placeholder="https://"
-												aria-invalid={isInvalid}
-											/>
-										</InputGroup>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
-									</Field>
-								);
-							}}
-						</form.Field>
+						<form.AppField name="promotionalVideo">
+							{(field) => (
+								<field.TextField
+									label="Promotional Video URL"
+									placeholder="https://"
+									prefix={<LinkIcon />}
+								/>
+							)}
+						</form.AppField>
 
 						<FieldSeparator />
+						<SectionLabel>Pricing</SectionLabel>
 
-						<p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-							Pricing
-						</p>
+						<form.AppField name="isFree">
+							{(field) => (
+								<field.SwitchField
+									title="Free Course"
+									description="Students can enroll without payment"
+								/>
+							)}
+						</form.AppField>
 
-						<form.Field name="isFree">
-							{(field) => {
-								const isInvalid =
-									field.state.meta.isTouched && !field.state.meta.isValid;
-								return (
-									<FieldLabel htmlFor={field.name}>
-										<Field orientation="horizontal" data-invalid={isInvalid}>
-											<FieldContent>
-												<FieldTitle>Free Course</FieldTitle>
-												<FieldDescription>
-													Students can enroll without payment
-												</FieldDescription>
-											</FieldContent>
-											<Switch
-												id={field.name}
-												name={field.name}
-												checked={field.state.value}
-												onCheckedChange={field.handleChange}
-												aria-invalid={isInvalid}
-											/>
-										</Field>
-										{isInvalid && (
-											<FieldError errors={field.state.meta.errors} />
-										)}
-									</FieldLabel>
-								);
-							}}
-						</form.Field>
-
-						<form.Subscribe selector={(state) => [state.values.isFree]}>
-							{([isFree]) =>
+						<form.Subscribe selector={(state) => state.values.isFree}>
+							{(isFree) =>
 								!isFree && (
-									<div className="grid grid-cols-2 gap-4">
-										<form.Field name="price">
-											{(field) => {
-												const isInvalid =
-													field.state.meta.isTouched &&
-													!field.state.meta.isValid;
-												return (
-													<Field data-invalid={isInvalid}>
-														<FieldLabel htmlFor={field.name}>Price</FieldLabel>
-														<InputGroup>
-															<InputGroupAddon>
-																<InputGroupText>$</InputGroupText>
-															</InputGroupAddon>
-															<InputGroupInput
-																id={field.name}
-																name={field.name}
-																type="number"
-																value={field.state.value}
-																onBlur={field.handleBlur}
-																onChange={(e) =>
-																	field.handleChange(
-																		parseFloat(e.target.value) || 0,
-																	)
-																}
-																aria-invalid={isInvalid}
-															/>
-														</InputGroup>
-														{isInvalid && (
-															<FieldError errors={field.state.meta.errors} />
-														)}
-													</Field>
-												);
-											}}
-										</form.Field>
+									<div className="grid gap-4 sm:grid-cols-2">
+										<form.AppField name="price">
+											{(field) => (
+												<field.NumberField label="Price" min={0} prefix="$" />
+											)}
+										</form.AppField>
 
-										<form.Field name="discountedPrice">
-											{(field) => {
-												const isInvalid =
-													field.state.meta.isTouched &&
-													!field.state.meta.isValid;
-												return (
-													<Field data-invalid={isInvalid}>
-														<FieldLabel htmlFor={field.name}>
-															Discounted Price
-														</FieldLabel>
-														<InputGroup>
-															<InputGroupAddon>
-																<InputGroupText>$</InputGroupText>
-															</InputGroupAddon>
-															<InputGroupInput
-																id={field.name}
-																name={field.name}
-																type="number"
-																value={field.state.value}
-																onBlur={field.handleBlur}
-																onChange={(e) =>
-																	field.handleChange(
-																		parseFloat(e.target.value) || 0,
-																	)
-																}
-																aria-invalid={isInvalid}
-															/>
-														</InputGroup>
-														{isInvalid && (
-															<FieldError errors={field.state.meta.errors} />
-														)}
-													</Field>
-												);
-											}}
-										</form.Field>
+										<form.AppField name="discountedPrice">
+											{(field) => (
+												<field.NumberField
+													label="Discounted Price"
+													min={0}
+													prefix="$"
+												/>
+											)}
+										</form.AppField>
 									</div>
 								)
 							}
@@ -422,10 +244,11 @@ export function CourseForm({ course, onSuccess }: CourseFormProps) {
 							Cancel
 						</Button>
 					)}
-					<Button type="submit" disabled={isPending}>
-						{isPending && <Spinner />}
-						{isEdit ? "Save Changes" : "Create Course"}
-					</Button>
+					<form.AppForm>
+						<form.SubmitButton formId={FORM_ID} isPending={isPending}>
+							{isEdit ? "Save Changes" : "Create Course"}
+						</form.SubmitButton>
+					</form.AppForm>
 				</CardFooter>
 			</form>
 		</Card>
