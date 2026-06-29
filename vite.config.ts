@@ -9,7 +9,7 @@ import { defineConfig } from "vite";
 const config = defineConfig({
 	resolve: { tsconfigPaths: true },
 	plugins: [
-		tanstackStart({ server: { preset: "vercel" } }),
+		tanstackStart(),
 		devtools({
 			injectSource: { enabled: false },
 		}),
