@@ -15,7 +15,7 @@ import {
 
 interface DraggableListProps<T> {
 	items: T[];
-	renderItem: (item: T) => React.ReactNode;
+	renderItem: (item: T, index: number) => React.ReactNode;
 	getItemId: (item: T) => string;
 	onReorder: (orders: { id: number; order: number }[]) => void;
 	isPending?: boolean;
@@ -71,8 +71,8 @@ export function DraggableList<T>({
 					strategy={verticalListSortingStrategy}
 				>
 					<div className="flex flex-col gap-2">
-						{items.map((item) => (
-							<div key={getItemId(item)}>{renderItem(item)}</div>
+						{items.map((item, index) => (
+							<div key={getItemId(item)}>{renderItem(item, index)}</div>
 						))}
 					</div>
 				</SortableContext>

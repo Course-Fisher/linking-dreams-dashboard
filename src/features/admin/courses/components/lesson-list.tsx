@@ -3,9 +3,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { DraggableList } from "#/components/shared/draggable-list";
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
-import { lessonsKeys } from "#/features/admin/lessons/constants";
-import { useReorderLessons } from "#/features/admin/lessons/mutations";
-import type { ILesson } from "#/features/admin/lessons/types";
+import { lessonsKeys } from "#/features/admin/courses/constants";
+import { useReorderLessons } from "#/features/admin/courses/mutations";
+import type { ILesson } from "#/features/admin/courses/types";
 import { LessonItem } from "./lesson-item";
 
 interface LessonListProps {

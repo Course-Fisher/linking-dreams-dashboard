@@ -2,9 +2,9 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { DraggableList } from "#/components/shared/draggable-list";
-import { resourcesKeys } from "#/features/instructor/resources/constants";
-import { useReorderResources } from "#/features/instructor/resources/mutations";
-import type { IResource } from "#/features/instructor/resources/types";
+import { resourcesKeys } from "#/features/instructor/courses/constants";
+import { useReorderResources } from "#/features/instructor/courses/mutations";
+import type { IResource } from "#/features/instructor/courses/types";
 import { ResourceItem } from "./resource-item";
 
 interface ResourceListProps {

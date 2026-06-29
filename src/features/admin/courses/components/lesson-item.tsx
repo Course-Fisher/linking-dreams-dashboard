@@ -31,8 +31,8 @@ import {
 import {
 	useDeleteLesson,
 	useUpdateLesson,
-} from "#/features/admin/lessons/mutations";
-import type { ILesson } from "#/features/admin/lessons/types";
+} from "#/features/admin/courses/mutations";
+import type { ILesson } from "#/features/admin/courses/types";
 import { LessonForm } from "./lesson-form";
 
 interface LessonItemProps {

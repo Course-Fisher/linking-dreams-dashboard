@@ -18,8 +18,8 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { ScrollArea } from "#/components/ui/scroll-area";
-import { getCourseWishlistsOptions } from "#/features/admin/wishlists/queries";
-import type { IWishlist } from "#/features/admin/wishlists/types";
+import { getCourseWishlistsOptions } from "#/features/admin/courses/queries";
+import type { IWishlist } from "#/features/admin/courses/types";
 
 function CourseWishlistItem({ item }: { item: IWishlist }) {
 	return (

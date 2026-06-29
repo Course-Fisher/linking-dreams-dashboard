@@ -9,7 +9,6 @@ import {
 	BookIcon,
 	BriefcaseIcon,
 	CheckIcon,
-	ClockIcon,
 	DownloadIcon,
 	EyeIcon,
 	FileTextIcon,
@@ -28,6 +27,11 @@ import { toast } from "sonner";
 import { useAppForm } from "#/components/form";
 import { DocTitleInput } from "#/components/shared/doc-title-input";
 import { ImageUpload } from "#/components/shared/image-upload";
+import {
+	DocumentsEmptyArt,
+	OnboardingSidebarArt,
+	ReviewPendingArt,
+} from "#/components/shared/onboarding-illustrations";
 import { RichTextEditor } from "#/components/tiptap";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import {
@@ -54,7 +58,6 @@ import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
-	EmptyMedia,
 	EmptyTitle,
 } from "#/components/ui/empty";
 import {
@@ -67,14 +70,16 @@ import {
 import { Input } from "#/components/ui/input";
 import { Separator } from "#/components/ui/separator";
 import { Spinner } from "#/components/ui/spinner";
-import { instructorDocumentsKeys } from "#/features/instructor/documents/constants";
-import { getDocumentsOptions } from "#/features/instructor/documents/queries";
-import { deleteDocument } from "#/features/instructor/documents/services";
+import { instructorDocumentsKeys } from "#/features/instructor/onboarding/constants";
 import {
 	useCreateProfile,
 	useUpdateProfile,
 } from "#/features/instructor/onboarding/mutations";
-import { getProfileOptions } from "#/features/instructor/onboarding/queries";
+import {
+	getDocumentsOptions,
+	getProfileOptions,
+} from "#/features/instructor/onboarding/queries";
+import { deleteDocument } from "#/features/instructor/onboarding/services";
 import { useSignOut } from "#/hooks/use-sign-out";
 import { cn } from "#/lib/utils";
 import { instructorOnboardingFormSchema } from "../schema";
@@ -402,10 +407,8 @@ function AwaitingReviewState({
 				</Button>
 			</header>
 			<div className="flex flex-1 items-center justify-center p-8">
-				<div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
-					<div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/20">
-						<ClockIcon className="size-8 text-amber-600 dark:text-amber-400" />
-					</div>
+				<div className="flex w-full max-w-md flex-col items-center gap-6 text-center motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-500">
+					<ReviewPendingArt />
 					<div className="space-y-2">
 						<h1 className="text-2xl font-semibold tracking-tight">
 							Application submitted!
@@ -627,8 +630,16 @@ const InstructorOnboardingView = () => {
 
 	return (
 		<div className="flex min-h-dvh">
-			<aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-68 lg:w-76 flex-col justify-between bg-primary p-8 text-primary-foreground">
-				<div>
+			<aside className="relative hidden overflow-hidden md:sticky md:top-0 md:flex md:h-dvh md:w-68 lg:w-76 flex-col justify-between bg-primary p-8 text-primary-foreground">
+				<div
+					aria-hidden="true"
+					className="pointer-events-none absolute inset-0 overflow-hidden"
+				>
+					<div className="absolute -top-16 -right-20 size-56 rounded-full bg-primary-foreground/10 blur-2xl" />
+					<div className="absolute top-1/3 -left-16 size-48 rounded-full bg-primary-foreground/5 blur-2xl" />
+				</div>
+
+				<div className="relative z-10">
 					<div className="mb-10 flex items-center gap-2.5">
 						<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-foreground/15">
 							<BookIcon className="size-4" />
@@ -659,9 +670,9 @@ const InstructorOnboardingView = () => {
 									>
 										<div
 											className={cn(
-												"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-colors",
+												"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-all duration-300",
 												active
-													? "bg-primary-foreground text-primary"
+													? "bg-primary-foreground text-primary ring-4 ring-primary-foreground/15"
 													: done
 														? "bg-primary-foreground/25 text-primary-foreground"
 														: "border border-primary-foreground/25 text-primary-foreground",
@@ -694,7 +705,8 @@ const InstructorOnboardingView = () => {
 					</nav>
 				</div>
 
-				<div className="space-y-3">
+				<div className="relative z-10 space-y-3">
+					<OnboardingSidebarArt className="mb-1 opacity-90" />
 					<p className="text-xs text-primary-foreground/35 leading-relaxed">
 						Share your knowledge with thousands of learners across Nepal.
 					</p>
@@ -767,499 +779,513 @@ const InstructorOnboardingView = () => {
 							form.handleSubmit();
 						}}
 					>
-						{currentStep === 0 && (
-							<FieldGroup>
-								<form.AppField name="profileImage">
-									{(field) => {
-										const hasError = !!stepErrors.profileImage;
-										return (
-											<Field data-invalid={hasError}>
-												<FieldLabel>
-													Profile photo{" "}
-													<span className="text-destructive">*</span>
-												</FieldLabel>
-												<ImageUpload
-													value={field.state.value}
-													onChange={(v) => {
-														field.handleChange(v);
-														clearFieldError("profileImage");
-													}}
-													onRemove={() => {
-														field.handleChange("");
-														clearFieldError("profileImage");
-													}}
-													folder="instructor-profiles"
-												/>
-												{hasError && (
-													<FieldError
-														errors={[{ message: stepErrors.profileImage }]}
-													/>
-												)}
-											</Field>
-										);
-									}}
-								</form.AppField>
-
-								<form.AppField name="phoneNumber">
-									{(field) => {
-										const hasError = !!stepErrors.phoneNumber;
-										return (
-											<Field data-invalid={hasError}>
-												<FieldLabel htmlFor={field.name}>
-													Phone number{" "}
-													<span className="text-destructive">*</span>
-												</FieldLabel>
-												<div className="relative">
-													<PhoneIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
-													<Input
-														id={field.name}
-														name={field.name}
-														value={field.state.value}
-														onBlur={field.handleBlur}
-														onChange={(e) => {
-															const digits = e.target.value
-																.replace(/\D/g, "")
-																.slice(0, 10);
-															field.handleChange(digits);
-															clearFieldError("phoneNumber");
-														}}
-														type="tel"
-														inputMode="numeric"
-														autoComplete="tel"
-														maxLength={10}
-														aria-invalid={hasError}
-														placeholder="98XXXXXXXX"
-														className="pl-9"
-													/>
-												</div>
-												<FieldDescription>
-													10-digit Nepali mobile number
-												</FieldDescription>
-												{hasError && (
-													<FieldError
-														errors={[{ message: stepErrors.phoneNumber }]}
-													/>
-												)}
-											</Field>
-										);
-									}}
-								</form.AppField>
-							</FieldGroup>
-						)}
-
-						{currentStep === 1 && (
-							<FieldGroup>
-								<form.AppField name="bio">
-									{(field) => {
-										const hasError = !!stepErrors.bio;
-										const charCount = stripHtml(field.state.value).length;
-										return (
-											<Field data-invalid={hasError}>
-												<div className="flex items-center justify-between">
+						<div
+							key={currentStep}
+							className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-right-3 motion-safe:duration-300"
+						>
+							{currentStep === 0 && (
+								<FieldGroup>
+									<form.AppField name="profileImage">
+										{(field) => {
+											const hasError = !!stepErrors.profileImage;
+											return (
+												<Field data-invalid={hasError}>
 													<FieldLabel>
-														Bio <span className="text-destructive">*</span>
+														Profile photo{" "}
+														<span className="text-destructive">*</span>
 													</FieldLabel>
-													<span
-														className={cn(
-															"text-xs tabular-nums",
-															hasError
-																? "text-destructive"
-																: "text-muted-foreground",
-														)}
-													>
-														{charCount} chars
-													</span>
-												</div>
-												<RichTextEditor
-													value={field.state.value}
-													onChange={(v) => {
-														field.handleChange(v);
-														clearFieldError("bio");
-													}}
-													onBlur={field.handleBlur}
+													<ImageUpload
+														value={field.state.value}
+														onChange={(v) => {
+															field.handleChange(v);
+															clearFieldError("profileImage");
+														}}
+														onRemove={() => {
+															field.handleChange("");
+															clearFieldError("profileImage");
+														}}
+														folder="instructor-profiles"
+													/>
+													{hasError && (
+														<FieldError
+															errors={[{ message: stepErrors.profileImage }]}
+														/>
+													)}
+												</Field>
+											);
+										}}
+									</form.AppField>
+
+									<form.AppField name="phoneNumber">
+										{(field) => {
+											const hasError = !!stepErrors.phoneNumber;
+											return (
+												<Field data-invalid={hasError}>
+													<FieldLabel htmlFor={field.name}>
+														Phone number{" "}
+														<span className="text-destructive">*</span>
+													</FieldLabel>
+													<div className="relative">
+														<PhoneIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+														<Input
+															id={field.name}
+															name={field.name}
+															value={field.state.value}
+															onBlur={field.handleBlur}
+															onChange={(e) => {
+																const digits = e.target.value
+																	.replace(/\D/g, "")
+																	.slice(0, 10);
+																field.handleChange(digits);
+																clearFieldError("phoneNumber");
+															}}
+															type="tel"
+															inputMode="numeric"
+															autoComplete="tel"
+															maxLength={10}
+															aria-invalid={hasError}
+															placeholder="98XXXXXXXX"
+															className="pl-9"
+														/>
+													</div>
+													<FieldDescription>
+														10-digit Nepali mobile number
+													</FieldDescription>
+													{hasError && (
+														<FieldError
+															errors={[{ message: stepErrors.phoneNumber }]}
+														/>
+													)}
+												</Field>
+											);
+										}}
+									</form.AppField>
+								</FieldGroup>
+							)}
+
+							{currentStep === 1 && (
+								<FieldGroup>
+									<form.AppField name="bio">
+										{(field) => {
+											const hasError = !!stepErrors.bio;
+											const charCount = stripHtml(field.state.value).length;
+											return (
+												<Field data-invalid={hasError}>
+													<div className="flex items-center justify-between">
+														<FieldLabel>
+															Bio <span className="text-destructive">*</span>
+														</FieldLabel>
+														<span
+															className={cn(
+																"text-xs tabular-nums",
+																hasError
+																	? "text-destructive"
+																	: "text-muted-foreground",
+															)}
+														>
+															{charCount} chars
+														</span>
+													</div>
+													<RichTextEditor
+														value={field.state.value}
+														onChange={(v) => {
+															field.handleChange(v);
+															clearFieldError("bio");
+														}}
+														onBlur={field.handleBlur}
+													/>
+													<FieldDescription>
+														Minimum 10 characters. A strong bio builds student
+														trust.
+													</FieldDescription>
+													{hasError && (
+														<FieldError
+															errors={[{ message: stepErrors.bio }]}
+														/>
+													)}
+												</Field>
+											);
+										}}
+									</form.AppField>
+								</FieldGroup>
+							)}
+
+							{currentStep === 2 && (
+								<FieldGroup>
+									<div className="grid grid-cols-2 gap-4">
+										<form.AppField name="yearsOfExperience">
+											{(field) => (
+												<field.NumberField
+													label="Years of experience"
+													min={0}
 												/>
-												<FieldDescription>
-													Minimum 10 characters. A strong bio builds student
-													trust.
-												</FieldDescription>
-												{hasError && (
-													<FieldError errors={[{ message: stepErrors.bio }]} />
-												)}
-											</Field>
-										);
-									}}
-								</form.AppField>
-							</FieldGroup>
-						)}
+											)}
+										</form.AppField>
 
-						{currentStep === 2 && (
-							<FieldGroup>
-								<div className="grid grid-cols-2 gap-4">
-									<form.AppField name="yearsOfExperience">
-										{(field) => (
-											<field.NumberField label="Years of experience" min={0} />
-										)}
-									</form.AppField>
-
-									<form.AppField name="expertiseAreas">
-										{(field) => (
-											<field.TextField
-												label="Expertise areas"
-												placeholder="Web Dev, Design"
-												description="Comma-separated"
-											/>
-										)}
-									</form.AppField>
-								</div>
-
-								<div className="space-y-3">
-									<div className="flex items-center justify-between">
-										<FieldLabel>Credentials</FieldLabel>
-										{!showQualForm && (
-											<Button
-												type="button"
-												variant="outline"
-												size="sm"
-												onClick={() => setShowQualForm(true)}
-											>
-												<PlusIcon className="size-3.5" />
-												Add
-											</Button>
-										)}
+										<form.AppField name="expertiseAreas">
+											{(field) => (
+												<field.TextField
+													label="Expertise areas"
+													placeholder="Web Dev, Design"
+													description="Comma-separated"
+												/>
+											)}
+										</form.AppField>
 									</div>
 
-									{qualEntries.length > 0 && (
-										<div className="space-y-2">
-											{qualEntries.map((entry) => {
-												const def = CATEGORY_MAP[entry.category];
-												const Icon = def.icon;
-												return (
-													<div
-														key={entry.id}
-														className="flex items-start gap-3 rounded-lg border bg-muted/30 p-3"
-													>
-														<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10">
-															<Icon className="size-3.5 text-primary" />
-														</div>
-														<div className="flex-1 min-w-0">
-															<p className="text-sm font-medium leading-snug">
-																{qualLabel(entry)}
-															</p>
-															<p className="text-xs text-muted-foreground mt-0.5 capitalize">
-																{def.label}
-															</p>
-														</div>
-														<Button
-															type="button"
-															variant="ghost"
-															size="icon-xs"
-															onClick={() => removeQual(entry.id)}
-															aria-label="Remove credential"
-															className="shrink-0 text-muted-foreground hover:text-destructive"
-														>
-															<XIcon className="size-3.5" />
-														</Button>
-													</div>
-												);
-											})}
-										</div>
-									)}
-
-									{showQualForm && (
-										<div className="rounded-xl border bg-card p-4 space-y-3">
-											<div className="flex gap-1.5 flex-wrap">
-												{QUAL_CATEGORIES.map(({ value, label, icon: Icon }) => (
-													<button
-														key={value}
-														type="button"
-														onClick={() => {
-															setDraftCategory(value);
-															setDraftFields({});
-														}}
-														className={cn(
-															"inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-															draftCategory === value
-																? "bg-primary text-primary-foreground border-primary"
-																: "hover:bg-muted",
-														)}
-													>
-														<Icon className="size-3" />
-														{label}
-													</button>
-												))}
-											</div>
-
-											<div className="grid gap-3">
-												{currentCategoryDef.fields.map((f) => (
-													<Field key={f.key}>
-														<FieldLabel htmlFor={`qual-${f.key}`}>
-															{f.label}
-														</FieldLabel>
-														<Input
-															id={`qual-${f.key}`}
-															value={draftFields[f.key] ?? ""}
-															onChange={(e) =>
-																setDraftFields((prev) => ({
-																	...prev,
-																	[f.key]: e.target.value,
-																}))
-															}
-															placeholder={f.placeholder}
-														/>
-													</Field>
-												))}
-											</div>
-
-											<div className="flex gap-2 justify-end pt-1">
+									<div className="space-y-3">
+										<div className="flex items-center justify-between">
+											<FieldLabel>Credentials</FieldLabel>
+											{!showQualForm && (
 												<Button
 													type="button"
-													variant="ghost"
+													variant="outline"
 													size="sm"
-													onClick={() => {
-														setShowQualForm(false);
-														setDraftFields({});
-													}}
+													onClick={() => setShowQualForm(true)}
 												>
-													Cancel
+													<PlusIcon className="size-3.5" />
+													Add
 												</Button>
-												<Button type="button" size="sm" onClick={commitQual}>
-													Add entry
-												</Button>
-											</div>
-										</div>
-									)}
-
-									{qualEntries.length === 0 && !showQualForm && (
-										<p className="text-xs text-muted-foreground">
-											No credentials added yet. Optional.
-										</p>
-									)}
-								</div>
-							</FieldGroup>
-						)}
-
-						{currentStep === 3 && (
-							<FieldGroup>
-								<button
-									type="button"
-									onDragOver={(e) => e.preventDefault()}
-									onDrop={(e) => {
-										e.preventDefault();
-										addFiles(e.dataTransfer.files);
-									}}
-									onClick={() => fileInputRef.current?.click()}
-									className="flex w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-muted-foreground/20 p-10 text-center transition-colors hover:border-primary/40 hover:bg-muted/20"
-								>
-									<div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted">
-										<UploadIcon className="size-5 text-muted-foreground" />
-									</div>
-									<div>
-										<p className="text-sm font-medium">
-											Drag & drop files here
-										</p>
-										<p className="mt-0.5 text-xs text-muted-foreground">
-											PDF, DOC, DOCX, JPG, PNG
-										</p>
-									</div>
-									<input
-										ref={fileInputRef}
-										type="file"
-										multiple
-										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-										className="hidden"
-										onChange={(e) => {
-											addFiles(e.target.files);
-											e.target.value = "";
-										}}
-									/>
-								</button>
-
-								{hasDocuments ? (
-									<AttachmentGroup className="flex-col">
-										{documents?.map((doc) => (
-											<Attachment key={doc.id} state="done" className="w-full">
-												<AttachmentMedia>
-													<FileTextIcon />
-												</AttachmentMedia>
-												<AttachmentContent>
-													<AttachmentTitle>{doc.name}</AttachmentTitle>
-												</AttachmentContent>
-												<AttachmentActions>
-													<AttachmentAction
-														type="button"
-														onClick={() => deleteMutation.mutate(doc.id)}
-														disabled={deleteMutation.isPending}
-														aria-label="Delete"
-													>
-														<Trash2Icon className="text-destructive" />
-													</AttachmentAction>
-												</AttachmentActions>
-											</Attachment>
-										))}
-										{pendingFiles.map((pending) => (
-											<Attachment
-												key={pending.id}
-												state="idle"
-												className="w-full"
-											>
-												<AttachmentMedia>
-													<FileTextIcon />
-												</AttachmentMedia>
-												<AttachmentContent>
-													<DocTitleInput
-														value={pending.label}
-														onChange={(v) => relabelFile(pending.id, v)}
-														className="h-6 border-0 shadow-none text-sm font-medium"
-													/>
-													<AttachmentDescription>
-														{pending.file.name}
-													</AttachmentDescription>
-												</AttachmentContent>
-												<AttachmentActions>
-													<AttachmentAction
-														type="button"
-														onClick={() => removeFile(pending.id)}
-														aria-label="Remove"
-													>
-														<XIcon className="text-destructive" />
-													</AttachmentAction>
-												</AttachmentActions>
-											</Attachment>
-										))}
-									</AttachmentGroup>
-								) : (
-									<Empty className="border border-dashed rounded-xl py-8">
-										<EmptyHeader>
-											<EmptyMedia variant="icon">
-												<FileTextIcon />
-											</EmptyMedia>
-											<EmptyTitle>No documents added</EmptyTitle>
-											<EmptyDescription>
-												Documents help verify your credentials. Optional.
-											</EmptyDescription>
-										</EmptyHeader>
-									</Empty>
-								)}
-							</FieldGroup>
-						)}
-
-						{currentStep === 4 && (
-							<div className="space-y-5 rounded-xl border bg-card p-5">
-								<div className="flex items-center gap-4">
-									{fv.profileImage ? (
-										<img
-											src={fv.profileImage}
-											alt="Profile"
-											className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-border"
-										/>
-									) : (
-										<div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-muted">
-											<UserIcon className="size-6 text-muted-foreground" />
-										</div>
-									)}
-									<div>
-										<p className="font-medium text-sm">
-											{fv.phoneNumber || "-"}
-										</p>
-										<p className="text-xs text-muted-foreground mt-0.5">
-											{fv.profileImage
-												? "Profile photo uploaded"
-												: "No photo added"}
-										</p>
-									</div>
-								</div>
-
-								<Separator />
-
-								<div className="space-y-1.5">
-									<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-										Bio
-									</p>
-									{fv.bio ? (
-										<div
-											className="prose prose-sm dark:prose-invert max-w-none text-sm line-clamp-5"
-											dangerouslySetInnerHTML={{ __html: fv.bio }}
-										/>
-									) : (
-										<p className="text-sm text-muted-foreground">
-											No bio added
-										</p>
-									)}
-								</div>
-
-								<Separator />
-
-								<div className="space-y-2">
-									<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-										Credentials
-									</p>
-									{fv.yearsOfExperience > 0 && (
-										<p className="text-sm">
-											{fv.yearsOfExperience} year
-											{fv.yearsOfExperience !== 1 ? "s" : ""} of experience
-										</p>
-									)}
-									{fv.expertiseAreas && (
-										<p className="text-xs text-muted-foreground">
-											{fv.expertiseAreas}
-										</p>
-									)}
-									{qualEntries.length > 0 ? (
-										<div className="space-y-1.5 pt-1">
-											{qualEntries.map((entry) => {
-												const def = CATEGORY_MAP[entry.category];
-												const Icon = def.icon;
-												return (
-													<div
-														key={entry.id}
-														className="flex items-start gap-2 text-sm"
-													>
-														<Icon className="size-3.5 mt-0.5 shrink-0 text-muted-foreground" />
-														<span className="text-xs text-muted-foreground w-20 shrink-0 capitalize">
-															{def.label}
-														</span>
-														<span>{qualLabel(entry)}</span>
-													</div>
-												);
-											})}
-										</div>
-									) : !fv.yearsOfExperience && !fv.expertiseAreas ? (
-										<p className="text-sm text-muted-foreground">
-											No credentials added
-										</p>
-									) : null}
-								</div>
-
-								<Separator />
-
-								<div className="space-y-1.5">
-									<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-										Documents
-									</p>
-									{(documents?.length ?? 0) + pendingFiles.length === 0 ? (
-										<p className="text-sm text-muted-foreground">
-											No documents added
-										</p>
-									) : (
-										<p className="text-sm">
-											<span className="font-medium">
-												{(documents?.length ?? 0) + pendingFiles.length}
-											</span>{" "}
-											document
-											{(documents?.length ?? 0) + pendingFiles.length !== 1
-												? "s"
-												: ""}
-											{pendingFiles.length > 0 && (
-												<span className="text-muted-foreground">
-													{" "}
-													· {pendingFiles.length} pending upload
-												</span>
 											)}
-										</p>
+										</div>
+
+										{qualEntries.length > 0 && (
+											<div className="space-y-2">
+												{qualEntries.map((entry) => {
+													const def = CATEGORY_MAP[entry.category];
+													const Icon = def.icon;
+													return (
+														<div
+															key={entry.id}
+															className="flex items-start gap-3 rounded-lg border bg-muted/30 p-3"
+														>
+															<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10">
+																<Icon className="size-3.5 text-primary" />
+															</div>
+															<div className="flex-1 min-w-0">
+																<p className="text-sm font-medium leading-snug">
+																	{qualLabel(entry)}
+																</p>
+																<p className="text-xs text-muted-foreground mt-0.5 capitalize">
+																	{def.label}
+																</p>
+															</div>
+															<Button
+																type="button"
+																variant="ghost"
+																size="icon-xs"
+																onClick={() => removeQual(entry.id)}
+																aria-label="Remove credential"
+																className="shrink-0 text-muted-foreground hover:text-destructive"
+															>
+																<XIcon className="size-3.5" />
+															</Button>
+														</div>
+													);
+												})}
+											</div>
+										)}
+
+										{showQualForm && (
+											<div className="rounded-xl border bg-card p-4 space-y-3">
+												<div className="flex gap-1.5 flex-wrap">
+													{QUAL_CATEGORIES.map(
+														({ value, label, icon: Icon }) => (
+															<button
+																key={value}
+																type="button"
+																onClick={() => {
+																	setDraftCategory(value);
+																	setDraftFields({});
+																}}
+																className={cn(
+																	"inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+																	draftCategory === value
+																		? "bg-primary text-primary-foreground border-primary"
+																		: "hover:bg-muted",
+																)}
+															>
+																<Icon className="size-3" />
+																{label}
+															</button>
+														),
+													)}
+												</div>
+
+												<div className="grid gap-3">
+													{currentCategoryDef.fields.map((f) => (
+														<Field key={f.key}>
+															<FieldLabel htmlFor={`qual-${f.key}`}>
+																{f.label}
+															</FieldLabel>
+															<Input
+																id={`qual-${f.key}`}
+																value={draftFields[f.key] ?? ""}
+																onChange={(e) =>
+																	setDraftFields((prev) => ({
+																		...prev,
+																		[f.key]: e.target.value,
+																	}))
+																}
+																placeholder={f.placeholder}
+															/>
+														</Field>
+													))}
+												</div>
+
+												<div className="flex gap-2 justify-end pt-1">
+													<Button
+														type="button"
+														variant="ghost"
+														size="sm"
+														onClick={() => {
+															setShowQualForm(false);
+															setDraftFields({});
+														}}
+													>
+														Cancel
+													</Button>
+													<Button type="button" size="sm" onClick={commitQual}>
+														Add entry
+													</Button>
+												</div>
+											</div>
+										)}
+
+										{qualEntries.length === 0 && !showQualForm && (
+											<p className="text-xs text-muted-foreground">
+												No credentials added yet. Optional.
+											</p>
+										)}
+									</div>
+								</FieldGroup>
+							)}
+
+							{currentStep === 3 && (
+								<FieldGroup>
+									<button
+										type="button"
+										onDragOver={(e) => e.preventDefault()}
+										onDrop={(e) => {
+											e.preventDefault();
+											addFiles(e.dataTransfer.files);
+										}}
+										onClick={() => fileInputRef.current?.click()}
+										className="flex w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-muted-foreground/20 p-10 text-center transition-colors hover:border-primary/40 hover:bg-muted/20"
+									>
+										<div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted">
+											<UploadIcon className="size-5 text-muted-foreground" />
+										</div>
+										<div>
+											<p className="text-sm font-medium">
+												Drag & drop files here
+											</p>
+											<p className="mt-0.5 text-xs text-muted-foreground">
+												PDF, DOC, DOCX, JPG, PNG
+											</p>
+										</div>
+										<input
+											ref={fileInputRef}
+											type="file"
+											multiple
+											accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+											className="hidden"
+											onChange={(e) => {
+												addFiles(e.target.files);
+												e.target.value = "";
+											}}
+										/>
+									</button>
+
+									{hasDocuments ? (
+										<AttachmentGroup className="flex-col">
+											{documents?.map((doc) => (
+												<Attachment
+													key={doc.id}
+													state="done"
+													className="w-full"
+												>
+													<AttachmentMedia>
+														<FileTextIcon />
+													</AttachmentMedia>
+													<AttachmentContent>
+														<AttachmentTitle>{doc.name}</AttachmentTitle>
+													</AttachmentContent>
+													<AttachmentActions>
+														<AttachmentAction
+															type="button"
+															onClick={() => deleteMutation.mutate(doc.id)}
+															disabled={deleteMutation.isPending}
+															aria-label="Delete"
+														>
+															<Trash2Icon className="text-destructive" />
+														</AttachmentAction>
+													</AttachmentActions>
+												</Attachment>
+											))}
+											{pendingFiles.map((pending) => (
+												<Attachment
+													key={pending.id}
+													state="idle"
+													className="w-full"
+												>
+													<AttachmentMedia>
+														<FileTextIcon />
+													</AttachmentMedia>
+													<AttachmentContent>
+														<DocTitleInput
+															value={pending.label}
+															onChange={(v) => relabelFile(pending.id, v)}
+															className="h-6 border-0 shadow-none text-sm font-medium"
+														/>
+														<AttachmentDescription>
+															{pending.file.name}
+														</AttachmentDescription>
+													</AttachmentContent>
+													<AttachmentActions>
+														<AttachmentAction
+															type="button"
+															onClick={() => removeFile(pending.id)}
+															aria-label="Remove"
+														>
+															<XIcon className="text-destructive" />
+														</AttachmentAction>
+													</AttachmentActions>
+												</Attachment>
+											))}
+										</AttachmentGroup>
+									) : (
+										<Empty className="border border-dashed rounded-xl py-8">
+											<EmptyHeader>
+												<DocumentsEmptyArt className="mb-1" />
+												<EmptyTitle>No documents added</EmptyTitle>
+												<EmptyDescription>
+													Documents help verify your credentials. Optional.
+												</EmptyDescription>
+											</EmptyHeader>
+										</Empty>
 									)}
+								</FieldGroup>
+							)}
+
+							{currentStep === 4 && (
+								<div className="space-y-5 rounded-xl border bg-card p-5">
+									<div className="flex items-center gap-4">
+										{fv.profileImage ? (
+											<img
+												src={fv.profileImage}
+												alt="Profile"
+												className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-border"
+											/>
+										) : (
+											<div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-muted">
+												<UserIcon className="size-6 text-muted-foreground" />
+											</div>
+										)}
+										<div>
+											<p className="font-medium text-sm">
+												{fv.phoneNumber || "-"}
+											</p>
+											<p className="text-xs text-muted-foreground mt-0.5">
+												{fv.profileImage
+													? "Profile photo uploaded"
+													: "No photo added"}
+											</p>
+										</div>
+									</div>
+
+									<Separator />
+
+									<div className="space-y-1.5">
+										<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+											Bio
+										</p>
+										{fv.bio ? (
+											<div
+												className="prose prose-sm dark:prose-invert max-w-none text-sm line-clamp-5"
+												dangerouslySetInnerHTML={{ __html: fv.bio }}
+											/>
+										) : (
+											<p className="text-sm text-muted-foreground">
+												No bio added
+											</p>
+										)}
+									</div>
+
+									<Separator />
+
+									<div className="space-y-2">
+										<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+											Credentials
+										</p>
+										{fv.yearsOfExperience > 0 && (
+											<p className="text-sm">
+												{fv.yearsOfExperience} year
+												{fv.yearsOfExperience !== 1 ? "s" : ""} of experience
+											</p>
+										)}
+										{fv.expertiseAreas && (
+											<p className="text-xs text-muted-foreground">
+												{fv.expertiseAreas}
+											</p>
+										)}
+										{qualEntries.length > 0 ? (
+											<div className="space-y-1.5 pt-1">
+												{qualEntries.map((entry) => {
+													const def = CATEGORY_MAP[entry.category];
+													const Icon = def.icon;
+													return (
+														<div
+															key={entry.id}
+															className="flex items-start gap-2 text-sm"
+														>
+															<Icon className="size-3.5 mt-0.5 shrink-0 text-muted-foreground" />
+															<span className="text-xs text-muted-foreground w-20 shrink-0 capitalize">
+																{def.label}
+															</span>
+															<span>{qualLabel(entry)}</span>
+														</div>
+													);
+												})}
+											</div>
+										) : !fv.yearsOfExperience && !fv.expertiseAreas ? (
+											<p className="text-sm text-muted-foreground">
+												No credentials added
+											</p>
+										) : null}
+									</div>
+
+									<Separator />
+
+									<div className="space-y-1.5">
+										<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+											Documents
+										</p>
+										{(documents?.length ?? 0) + pendingFiles.length === 0 ? (
+											<p className="text-sm text-muted-foreground">
+												No documents added
+											</p>
+										) : (
+											<p className="text-sm">
+												<span className="font-medium">
+													{(documents?.length ?? 0) + pendingFiles.length}
+												</span>{" "}
+												document
+												{(documents?.length ?? 0) + pendingFiles.length !== 1
+													? "s"
+													: ""}
+												{pendingFiles.length > 0 && (
+													<span className="text-muted-foreground">
+														{" "}
+														· {pendingFiles.length} pending upload
+													</span>
+												)}
+											</p>
+										)}
+									</div>
 								</div>
-							</div>
-						)}
+							)}
+						</div>
 
 						<div className="mt-8 flex items-center justify-between">
 							<Button

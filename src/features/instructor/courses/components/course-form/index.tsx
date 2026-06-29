@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { LinkIcon } from "lucide-react";
+import { GraduationCapIcon, LinkIcon } from "lucide-react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { Button } from "#/components/ui/button";
@@ -13,12 +13,12 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { FieldGroup, FieldSeparator } from "#/components/ui/field";
-import { getCategoriesOptions } from "#/features/instructor/categories/queries";
 import { coursesKeys } from "#/features/instructor/courses/constants";
 import {
 	useCreateCourse,
 	useUpdateCourse,
 } from "#/features/instructor/courses/mutations";
+import { getCategoriesOptions } from "#/features/instructor/courses/queries";
 import type { ICourse } from "#/features/instructor/courses/types";
 
 const schema = z.object({
@@ -114,10 +114,18 @@ export function CourseForm({ course, onSuccess }: CourseFormProps) {
 		<Card className={isEdit ? undefined : "w-full"}>
 			{!isEdit && (
 				<CardHeader>
-					<CardTitle>Create Course</CardTitle>
-					<CardDescription>
-						Set up your course details before adding content.
-					</CardDescription>
+					<div className="flex items-center gap-3">
+						<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+							<GraduationCapIcon className="size-5" />
+						</div>
+						<div className="flex flex-col gap-0.5">
+							<CardTitle>Create a new course</CardTitle>
+							<CardDescription>
+								Start with the essentials, you can add curriculum, resources,
+								and more after this step.
+							</CardDescription>
+						</div>
+					</div>
 				</CardHeader>
 			)}
 			<form

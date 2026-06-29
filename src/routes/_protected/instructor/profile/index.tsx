@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FileTextIcon } from "lucide-react";
 import * as z from "zod";
 import { useAppForm } from "#/components/form";
+import { AttachmentGroup } from "#/components/ui/attachment";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import {
@@ -13,16 +14,17 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { AttachmentGroup } from "#/components/ui/attachment";
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import { FieldGroup } from "#/components/ui/field";
 import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import { DocumentItem } from "#/features/instructor/documents/components/document-item";
-import { UploadDocumentDialog } from "#/features/instructor/documents/components/upload-dialog";
-import { getDocumentsOptions } from "#/features/instructor/documents/queries";
+import { DocumentItem } from "#/features/instructor/onboarding/components/document-item";
+import { UploadDocumentDialog } from "#/features/instructor/onboarding/components/upload-dialog";
 import { useUpdateProfile } from "#/features/instructor/onboarding/mutations";
-import { getProfileOptions } from "#/features/instructor/onboarding/queries";
+import {
+	getDocumentsOptions,
+	getProfileOptions,
+} from "#/features/instructor/onboarding/queries";
 import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/_protected/instructor/profile/")({
@@ -142,10 +144,7 @@ function BasicInfoSection() {
 									<dt className="text-muted-foreground">Profile Image</dt>
 									<dd>
 										<Avatar className="size-16">
-											<AvatarImage
-												src={profile.profileImage}
-												alt="Profile"
-											/>
+											<AvatarImage src={profile.profileImage} alt="Profile" />
 											<AvatarFallback>-</AvatarFallback>
 										</Avatar>
 									</dd>

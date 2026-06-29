@@ -1,9 +1,16 @@
 import { queryOptions } from "@tanstack/react-query";
-import { onboardingKeys } from "./constants";
-import { fetchProfile } from "./services";
+import { instructorDocumentsKeys, onboardingKeys } from "./constants";
+import { fetchDocuments, fetchProfile } from "./services";
 
 export const getProfileOptions = () =>
 	queryOptions({
 		queryKey: onboardingKeys.profile(),
 		queryFn: fetchProfile,
 	});
+
+export const getDocumentsOptions = () => {
+	return queryOptions({
+		queryKey: instructorDocumentsKeys.list(),
+		queryFn: fetchDocuments,
+	});
+};

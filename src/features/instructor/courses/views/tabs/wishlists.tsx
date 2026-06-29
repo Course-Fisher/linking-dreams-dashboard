@@ -17,8 +17,8 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
-import { getCourseWishlistsOptions } from "#/features/instructor/wishlists/queries";
-import type { IWishlist } from "#/features/instructor/wishlists/types";
+import { getCourseWishlistsOptions } from "#/features/instructor/courses/queries";
+import type { IWishlist } from "#/features/instructor/courses/types";
 
 function CourseWishlistItem({ item }: { item: IWishlist }) {
 	return (

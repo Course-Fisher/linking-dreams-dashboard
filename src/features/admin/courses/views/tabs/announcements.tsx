@@ -25,14 +25,14 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { ScrollArea } from "#/components/ui/scroll-area";
-import { AnnouncementForm } from "#/features/admin/announcements/components/announcement-form";
+import { AnnouncementForm } from "#/features/admin/courses/components/announcement-form";
 import {
 	useCreateAnnouncement,
 	useDeleteAnnouncement,
 	useUpdateAnnouncement,
-} from "#/features/admin/announcements/mutations";
-import { getCourseAnnouncementsOptions } from "#/features/admin/announcements/queries";
-import type { IAnnouncement } from "#/features/admin/announcements/types";
+} from "#/features/admin/courses/mutations";
+import { getCourseAnnouncementsOptions } from "#/features/admin/courses/queries";
+import type { IAnnouncement } from "#/features/admin/courses/types";
 
 function CourseAnnouncementItem({
 	item,

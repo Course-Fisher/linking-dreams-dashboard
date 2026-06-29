@@ -4,9 +4,9 @@ import { useAppForm } from "#/components/form";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import { FieldGroup } from "#/components/ui/field";
 import { ScrollArea } from "#/components/ui/scroll-area";
-import { getCategoriesOptions } from "#/features/admin/categories/queries";
 import { coursesKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
+import { getCategoriesOptions } from "#/features/admin/courses/queries";
 import type { ICourse } from "#/features/admin/courses/types";
 
 const schema = z.object({

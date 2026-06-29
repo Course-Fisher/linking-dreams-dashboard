@@ -21,12 +21,12 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/components/ui/dialog";
-import { getLessonsOptions } from "#/features/admin/lessons/queries";
 import {
 	useDeleteSection,
 	useUpdateSection,
-} from "#/features/admin/sections/mutations";
-import type { ISection } from "#/features/admin/sections/types";
+} from "#/features/admin/courses/mutations";
+import { getLessonsOptions } from "#/features/admin/courses/queries";
+import type { ISection } from "#/features/admin/courses/types";
 import { LessonList } from "./lesson-list";
 import { SectionForm } from "./section-form";
 

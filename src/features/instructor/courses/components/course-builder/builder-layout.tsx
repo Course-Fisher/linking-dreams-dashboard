@@ -1,9 +1,34 @@
 "use client";
 
-import { BookOpenIcon, FileTextIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import {
+	AwardIcon,
+	BookOpenIcon,
+	ChevronLeftIcon,
+	CircleCheckIcon,
+	CircleIcon,
+	FileTextIcon,
+	FolderIcon,
+	HeartIcon,
+	ListChecksIcon,
+	type LucideIcon,
+	MegaphoneIcon,
+	MessagesSquareIcon,
+	StarIcon,
+	TrendingUpIcon,
+	UsersIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import {
+	Popover,
+	PopoverContent,
+	PopoverDescription,
+	PopoverHeader,
+	PopoverTitle,
+	PopoverTrigger,
+} from "#/components/ui/popover";
 import { Progress } from "#/components/ui/progress";
 import {
 	Select,
@@ -35,22 +60,24 @@ interface CourseBuilderLayoutProps {
 	courseId: string;
 }
 
+type NavItem = { key: string; label: string; icon: LucideIcon };
+
 const PRIMARY_NAV = [
 	{ key: "basics", label: "Basics", icon: FileTextIcon },
 	{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
-] as const;
+] as const satisfies readonly NavItem[];
 
 const SECONDARY_NAV = [
-	{ key: "resources", label: "Resources" },
-	{ key: "announcements", label: "Announcements" },
-	{ key: "enrollments", label: "Enrollments" },
-	{ key: "reviews", label: "Reviews" },
-	{ key: "wishlists", label: "Wishlists" },
-	{ key: "quizzes", label: "Quizzes" },
-	{ key: "qa", label: "Q&A" },
-	{ key: "progress", label: "Progress" },
-	{ key: "certificates", label: "Certificates" },
-] as const;
+	{ key: "resources", label: "Resources", icon: FolderIcon },
+	{ key: "announcements", label: "Announcements", icon: MegaphoneIcon },
+	{ key: "enrollments", label: "Enrollments", icon: UsersIcon },
+	{ key: "reviews", label: "Reviews", icon: StarIcon },
+	{ key: "wishlists", label: "Wishlists", icon: HeartIcon },
+	{ key: "quizzes", label: "Quizzes", icon: ListChecksIcon },
+	{ key: "qa", label: "Q&A", icon: MessagesSquareIcon },
+	{ key: "progress", label: "Progress", icon: TrendingUpIcon },
+	{ key: "certificates", label: "Certificates", icon: AwardIcon },
+] as const satisfies readonly NavItem[];
 
 const COMPLETION_CHECKS: {
 	label: string;
@@ -67,6 +94,34 @@ type NavKey =
 	| (typeof PRIMARY_NAV)[number]["key"]
 	| (typeof SECONDARY_NAV)[number]["key"];
 
+function NavButton({
+	item,
+	active,
+	onSelect,
+}: {
+	item: NavItem;
+	active: boolean;
+	onSelect: (key: string) => void;
+}) {
+	const Icon = item.icon;
+	return (
+		<button
+			type="button"
+			onClick={() => onSelect(item.key)}
+			aria-current={active ? "page" : undefined}
+			className={cn(
+				"flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+				active
+					? "bg-primary font-medium text-primary-foreground shadow-sm"
+					: "text-muted-foreground hover:bg-muted hover:text-foreground",
+			)}
+		>
+			<Icon className="size-4 shrink-0" />
+			<span className="truncate">{item.label}</span>
+		</button>
+	);
+}
+
 export function CourseBuilderLayout({
 	course,
 	courseId,
@@ -77,9 +132,9 @@ export function CourseBuilderLayout({
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
 		check(course),
 	).length;
-	const completionPercent = Math.round(
-		(completedCount / COMPLETION_CHECKS.length) * 100,
-	);
+	const totalChecks = COMPLETION_CHECKS.length;
+	const completionPercent = Math.round((completedCount / totalChecks) * 100);
+	const isComplete = completedCount === totalChecks;
 
 	function renderActiveNav() {
 		switch (activeNav) {
@@ -112,8 +167,16 @@ export function CourseBuilderLayout({
 
 	return (
 		<div className="flex flex-col gap-4">
+			<Link
+				to="/instructor/courses"
+				className="inline-flex w-fit items-center gap-1 rounded-sm text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+			>
+				<ChevronLeftIcon className="size-4" />
+				Back to courses
+			</Link>
+
 			<div className="flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-				<div className="flex min-w-0 flex-col gap-1">
+				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
 						<h1 className="truncate text-lg font-semibold">{course.title}</h1>
 						<Badge
@@ -123,13 +186,57 @@ export function CourseBuilderLayout({
 							{course.isPublished ? "Published" : "Draft"}
 						</Badge>
 					</div>
-					<div className="flex items-center gap-2">
-						<Progress value={completionPercent} className="w-40 max-w-[50vw]" />
-						<span className="whitespace-nowrap text-xs text-muted-foreground">
-							{completionPercent}% complete
-						</span>
-					</div>
+
+					<Popover>
+						<PopoverTrigger asChild>
+							<button
+								type="button"
+								className="group flex w-fit items-center gap-2 rounded-md py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+								aria-label={`Setup checklist: ${completedCount} of ${totalChecks} steps complete`}
+							>
+								<Progress
+									value={completionPercent}
+									className="w-40 max-w-[50vw]"
+								/>
+								<span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground transition-colors group-hover:text-foreground">
+									{completionPercent}% complete
+								</span>
+							</button>
+						</PopoverTrigger>
+						<PopoverContent align="start" className="w-64">
+							<PopoverHeader>
+								<PopoverTitle>Setup checklist</PopoverTitle>
+								<PopoverDescription>
+									{isComplete
+										? "All set, your course is ready to publish."
+										: `${completedCount} of ${totalChecks} steps complete`}
+								</PopoverDescription>
+							</PopoverHeader>
+							<ul className="mt-1 flex flex-col gap-1.5">
+								{COMPLETION_CHECKS.map(({ label, check }) => {
+									const done = check(course);
+									return (
+										<li key={label} className="flex items-center gap-2 text-sm">
+											{done ? (
+												<CircleCheckIcon className="size-4 shrink-0 text-primary" />
+											) : (
+												<CircleIcon className="size-4 shrink-0 text-muted-foreground/40" />
+											)}
+											<span
+												className={
+													done ? "text-foreground" : "text-muted-foreground"
+												}
+											>
+												{label}
+											</span>
+										</li>
+									);
+								})}
+							</ul>
+						</PopoverContent>
+					</Popover>
 				</div>
+
 				<Button
 					variant={course.isPublished ? "outline" : "default"}
 					disabled={updateMutation.isPending}
@@ -167,8 +274,9 @@ export function CourseBuilderLayout({
 							</SelectGroup>
 							<SelectGroup>
 								<SelectLabel>Manage</SelectLabel>
-								{SECONDARY_NAV.map(({ key, label }) => (
+								{SECONDARY_NAV.map(({ key, label, icon: Icon }) => (
 									<SelectItem key={key} value={key}>
+										<Icon />
 										{label}
 									</SelectItem>
 								))}
@@ -177,40 +285,34 @@ export function CourseBuilderLayout({
 					</Select>
 				</div>
 
-				<nav className="hidden w-56 shrink-0 flex-col gap-4 lg:flex">
+				<nav
+					aria-label="Course sections"
+					className="hidden w-56 shrink-0 lg:sticky lg:top-4 lg:block lg:self-start"
+				>
 					<div className="flex flex-col gap-1">
-						{PRIMARY_NAV.map(({ key, label, icon: Icon }) => (
-							<button
-								key={key}
-								type="button"
-								onClick={() => setActiveNav(key)}
-								className={cn(
-									"flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-									activeNav === key
-										? "bg-primary text-primary-foreground"
-										: "text-muted-foreground hover:bg-muted hover:text-foreground",
-								)}
-							>
-								<Icon className="size-4" />
-								{label}
-							</button>
+						<p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+							Course
+						</p>
+						{PRIMARY_NAV.map((item) => (
+							<NavButton
+								key={item.key}
+								item={item}
+								active={activeNav === item.key}
+								onSelect={(key) => setActiveNav(key as NavKey)}
+							/>
 						))}
 					</div>
-					<div className="flex flex-col gap-1 border-t pt-4">
-						{SECONDARY_NAV.map(({ key, label }) => (
-							<button
-								key={key}
-								type="button"
-								onClick={() => setActiveNav(key)}
-								className={cn(
-									"flex w-full items-center rounded-md px-3 py-2 text-sm transition-colors",
-									activeNav === key
-										? "bg-primary text-primary-foreground"
-										: "text-muted-foreground hover:bg-muted hover:text-foreground",
-								)}
-							>
-								{label}
-							</button>
+					<div className="mt-4 flex flex-col gap-1 border-t pt-4">
+						<p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+							Manage
+						</p>
+						{SECONDARY_NAV.map((item) => (
+							<NavButton
+								key={item.key}
+								item={item}
+								active={activeNav === item.key}
+								onSelect={(key) => setActiveNav(key as NavKey)}
+							/>
 						))}
 					</div>
 				</nav>

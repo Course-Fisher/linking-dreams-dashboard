@@ -11,7 +11,7 @@ import {
 } from "#/components/ui/card";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { SectionList } from "#/features/admin/courses/components/section-list";
-import { getSectionsOptions } from "#/features/admin/sections/queries";
+import { getSectionsOptions } from "#/features/admin/courses/queries";
 
 export function CourseSectionTab({ courseId }: { courseId: string }) {
 	const { data, isLoading } = useQuery(getSectionsOptions(courseId));

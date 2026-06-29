@@ -7,3 +7,9 @@ export const enrollmentsKeys = {
 	dashboard: (params?: Record<string, unknown>) =>
 		[...enrollmentsKeys.all, "dashboard", params] as const,
 };
+
+export const transactionsKeys = {
+	all: ["instructor", "transactions"] as const,
+	lists: (params?: Record<string, unknown>) =>
+		[...transactionsKeys.all, "list", params] as const,
+};

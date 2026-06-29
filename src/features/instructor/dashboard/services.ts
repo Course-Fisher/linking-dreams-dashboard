@@ -1,7 +1,9 @@
 import type { ICourse } from "#/features/instructor/courses/types";
-import type { IEnrollment } from "#/features/instructor/enrollments/types";
+import type {
+	IEnrollment,
+	ITransaction,
+} from "#/features/instructor/enrollments/types";
 import type { IStudent } from "#/features/instructor/students/types";
-import type { ITransaction } from "#/features/instructor/transactions/types";
 import type {
 	CursorSearchPaginationParams,
 	CursorStatusPaginationParams,

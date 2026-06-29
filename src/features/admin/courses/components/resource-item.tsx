@@ -24,8 +24,8 @@ import {
 import {
 	useDeleteResource,
 	useUpdateResource,
-} from "#/features/admin/resources/mutations";
-import type { IResource } from "#/features/admin/resources/types";
+} from "#/features/admin/courses/mutations";
+import type { IResource } from "#/features/admin/courses/types";
 import { ResourceForm } from "./resource-form";
 
 export function ResourceItem({ item }: { item: IResource }) {

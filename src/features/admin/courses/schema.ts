@@ -16,3 +16,44 @@ export const courseSchema = z.object({
 
 export type ICreateCoursePayload = z.infer<typeof courseSchema>;
 export type IUpdateCoursePayload = Partial<ICreateCoursePayload>;
+
+export const sectionSchema = z.object({
+	title: z.string().min(1, "Title is required"),
+	description: z.string(),
+	isPublished: z.boolean(),
+});
+
+export type ICreateSectionPayload = z.infer<typeof sectionSchema>;
+export type IUpdateSectionPayload = Partial<ICreateSectionPayload>;
+
+export const lessonSchema = z.object({
+	title: z.string().min(1, "Title is required"),
+	description: z.string(),
+	type: z.enum(["video", "article"]),
+	content: z.string(),
+	videoUrl: z.string(),
+	isFreePreview: z.boolean(),
+	isPublished: z.boolean(),
+});
+
+export type ICreateLessonPayload = z.infer<typeof lessonSchema>;
+export type IUpdateLessonPayload = Partial<ICreateLessonPayload>;
+
+export const resourceSchema = z.object({
+	title: z.string().min(1, "Title is required"),
+	url: z.string().min(1, "URL is required"),
+	description: z.string(),
+	isFree: z.boolean(),
+});
+
+export type ICreateResourcePayload = z.infer<typeof resourceSchema>;
+export type IUpdateResourcePayload = Partial<ICreateResourcePayload>;
+
+export const announcementSchema = z.object({
+	title: z.string().min(1, "Title is required"),
+	content: z.string().min(1, "Content is required"),
+	isPublished: z.boolean(),
+});
+
+export type ICreateAnnouncementPayload = z.infer<typeof announcementSchema>;
+export type IUpdateAnnouncementPayload = Partial<ICreateAnnouncementPayload>;

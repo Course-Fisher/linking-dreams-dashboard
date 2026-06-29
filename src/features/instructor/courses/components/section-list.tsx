@@ -3,9 +3,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { DraggableList } from "#/components/shared/draggable-list";
 import { Accordion } from "#/components/ui/accordion";
-import { sectionsKeys } from "#/features/instructor/sections/constants";
-import { useReorderSections } from "#/features/instructor/sections/mutations";
-import type { ISection } from "#/features/instructor/sections/types";
+import { sectionsKeys } from "#/features/instructor/courses/constants";
+import { useReorderSections } from "#/features/instructor/courses/mutations";
+import type { ISection } from "#/features/instructor/courses/types";
 import { SectionItem } from "./section-item";
 
 interface SectionListProps {
@@ -37,7 +37,7 @@ export function SectionList({ sections, courseId }: SectionListProps) {
 			<DraggableList
 				items={sections}
 				getItemId={(item) => item.id}
-				renderItem={(item) => <SectionItem item={item} />}
+				renderItem={(item, index) => <SectionItem item={item} index={index} />}
 				onReorder={handleReorder}
 				isPending={reorderMutation.isPending}
 			/>
