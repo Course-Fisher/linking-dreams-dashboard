@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
 	announcementsKeys,
-	categoriesKeys,
 	coursesKeys,
 	lessonsKeys,
 	resourcesKeys,
@@ -23,13 +22,11 @@ import type {
 } from "./schema";
 import {
 	createAnnouncement,
-	createCategory,
 	createCourse,
 	createLesson,
 	createResource,
 	createSection,
 	deleteAnnouncement,
-	deleteCategory,
 	deleteCourse,
 	deleteLesson,
 	deleteResource,
@@ -39,7 +36,6 @@ import {
 	reorderResources,
 	reorderSections,
 	updateAnnouncement,
-	updateCategory,
 	updateCourse,
 	updateLesson,
 	updateResource,
@@ -380,43 +376,6 @@ export function useDeleteAnnouncement(
 			queryClient.invalidateQueries({
 				queryKey: announcementsKeys.listsByCourse(courseId),
 			});
-			onSuccessCallback?.();
-		},
-	});
-}
-
-export function useCreateCategory(onSuccessCallback?: () => void) {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: (data: unknown) => createCategory(data),
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: categoriesKeys.lists() });
-			onSuccessCallback?.();
-		},
-	});
-}
-
-export function useUpdateCategory(onSuccessCallback?: () => void) {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: ({ id, data }: { id: string; data: unknown }) =>
-			updateCategory(id, data),
-		onSuccess: (data) => {
-			queryClient.invalidateQueries({ queryKey: categoriesKeys.lists() });
-			queryClient.invalidateQueries({
-				queryKey: categoriesKeys.detail(data.id.toString()),
-			});
-			onSuccessCallback?.();
-		},
-	});
-}
-
-export function useDeleteCategory(onSuccessCallback?: () => void) {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: (id: string) => deleteCategory(id),
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: categoriesKeys.lists() });
 			onSuccessCallback?.();
 		},
 	});

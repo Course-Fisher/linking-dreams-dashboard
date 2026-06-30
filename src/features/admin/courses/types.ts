@@ -77,16 +77,6 @@ export interface IAnnouncement {
 	updatedAt: string;
 }
 
-export interface ICategory {
-	id: number;
-	slug: string;
-	title: string;
-	description?: string;
-	thumbnail?: string;
-	createdAt: string;
-	updatedAt: string;
-}
-
 export interface IReview {
 	id: string;
 	rating: number;

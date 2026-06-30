@@ -14,7 +14,7 @@ function RouteComponent() {
 	const { courseId } = Route.useParams();
 
 	return (
-		<div className="py-4">
+		<div className="flex flex-col gap-4 py-4 lg:h-[calc(100svh-6rem)] lg:min-h-0">
 			<CourseEditPage courseId={courseId} />
 		</div>
 	);

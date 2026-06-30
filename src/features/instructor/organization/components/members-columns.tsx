@@ -25,6 +25,9 @@ import type { IMember } from "../types";
 
 const isManageable = (role: string) => role !== "instructor-owner";
 
+const roleLabel = (role: string) =>
+	role === "instructor-owner" ? "Admin" : role;
+
 function MemberRoleCell({ member }: { member: IMember }) {
 	const queryClient = useQueryClient();
 	const { data: roles } = useQuery(getRolesOptions());
@@ -38,7 +41,7 @@ function MemberRoleCell({ member }: { member: IMember }) {
 	if (!isManageable(member.role)) {
 		return (
 			<Badge variant="default" className="capitalize">
-				{member.role}
+				{roleLabel(member.role)}
 			</Badge>
 		);
 	}

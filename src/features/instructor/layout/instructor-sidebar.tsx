@@ -7,6 +7,7 @@ import {
 	LayoutDashboardIcon,
 	LibraryIcon,
 	SettingsIcon,
+	TagIcon,
 	UserCircleIcon,
 	UsersIcon,
 } from "lucide-react";
@@ -37,6 +38,13 @@ const data = {
 			url: "/instructor/courses",
 			icon: <LibraryIcon />,
 		},
+		{
+			title: "Categories",
+			url: "/instructor/categories",
+			icon: <TagIcon />,
+		},
+	],
+	people: [
 		{
 			title: "Enrollments",
 			url: "/instructor/enrollments",
@@ -88,6 +96,11 @@ const InstructorSidebar = ({
 				<NavSecondary
 					items={data.teaching}
 					title="Teaching"
+					disabled={!isOnboarded}
+				/>
+				<NavSecondary
+					items={data.people}
+					title="People"
 					disabled={!isOnboarded}
 				/>
 			</SidebarContent>

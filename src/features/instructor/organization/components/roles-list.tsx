@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
+import { EmptyState } from "#/components/shared/empty-state";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
@@ -37,6 +38,12 @@ export function RolesList() {
 					</Button>
 				</CardHeader>
 				<CardContent className="flex flex-col gap-3">
+					{roles && roles.length === 0 && (
+						<EmptyState
+							title="No roles yet"
+							description="Create a role to start inviting team members."
+						/>
+					)}
 					{(roles ?? []).map((role) => (
 						<div
 							key={role.id}

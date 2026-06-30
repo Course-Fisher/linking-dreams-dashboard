@@ -1,7 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -20,6 +19,7 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
+import { RejectInstructorDialog } from "#/features/admin/instructors/components/reject-dialog";
 import { useReviewProfile } from "#/features/admin/instructors/mutations";
 import { getAdminOnboardingProfilesOptions } from "#/features/admin/instructors/queries";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
@@ -65,14 +65,14 @@ function InstructorItem({ item }: { item: IAdminInstructorProfile }) {
 			</Item>
 
 			{isRejectDialogOpen && (
-				<DeleteDialog
+				<RejectInstructorDialog
 					isOpen={isRejectDialogOpen}
 					onOpenChange={setIsRejectDialogOpen}
 					isPending={reviewProfile.isPending}
-					onConfirm={() =>
+					onConfirm={(reason) =>
 						reviewProfile.mutate({
 							id: item.id,
-							payload: { action: "reject" },
+							payload: { action: "reject", reason },
 						})
 					}
 				/>

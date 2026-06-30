@@ -3,22 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { MessagesSquareIcon } from "lucide-react";
 import { useState } from "react";
-import { LoadingState } from "#/components/shared/loading-state";
+import { AsyncListContent } from "#/components/shared/async-list-content";
+import { QaEmptyArt } from "#/components/shared/course-illustrations";
+import { TabCard } from "#/components/shared/tab-card";
 import { Badge } from "#/components/ui/badge";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "#/components/ui/empty";
+import { CardContent } from "#/components/ui/card";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { getCourseQuestionsOptions } from "#/features/shared/qa/queries";
 import type { IQaQuestionListItem } from "#/features/shared/qa/types";
@@ -59,33 +48,24 @@ export function CourseQaTab({ courseId }: { courseId: string }) {
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 
 	return (
-		<Card className="min-h-0 flex-1">
-			<CardHeader>
-				<CardTitle>Questions &amp; Answers</CardTitle>
-				<CardDescription>
-					Answer learner questions and mark threads resolved
-				</CardDescription>
-			</CardHeader>
-			<CardContent className="min-h-0 flex-1 overflow-hidden p-0">
-				{isLoading ? (
-					<LoadingState />
-				) : !data || data.data.length === 0 ? (
-					<Empty>
-						<EmptyHeader>
-							<EmptyMedia variant="icon">
-								<MessagesSquareIcon />
-							</EmptyMedia>
-							<EmptyTitle>No questions yet</EmptyTitle>
-							<EmptyDescription>
-								Questions learners ask in this course will show up here.
-							</EmptyDescription>
-						</EmptyHeader>
-					</Empty>
-				) : (
+		<TabCard
+			icon={<MessagesSquareIcon className="size-5" />}
+			title="Questions & Answers"
+			description="Answer learner questions and mark threads resolved"
+		>
+			<CardContent className="flex min-h-0 flex-1 flex-col overflow-hidden p-0 pt-5">
+				<AsyncListContent
+					isLoading={isLoading}
+					isEmpty={!data || data.data.length === 0}
+					className="px-4"
+					emptyArt={<QaEmptyArt />}
+					emptyTitle="No questions yet"
+					emptyDescription="Questions learners ask in this course will show up here."
+				>
 					<div className="grid min-h-0 flex-1 grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
 						<ScrollArea className="min-h-0 border-r px-4">
 							<div className="flex flex-col gap-2 py-2">
-								{data.data.map((item) => (
+								{data?.data.map((item) => (
 									<QuestionRow
 										key={item.id}
 										item={item}
@@ -107,8 +87,8 @@ export function CourseQaTab({ courseId }: { courseId: string }) {
 							</div>
 						</ScrollArea>
 					</div>
-				)}
+				</AsyncListContent>
 			</CardContent>
-		</Card>
+		</TabCard>
 	);
 }

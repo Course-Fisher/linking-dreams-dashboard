@@ -16,6 +16,7 @@ interface CreateDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
+  modal?: boolean;
 }
 
 export function CreateDialog({
@@ -50,9 +51,10 @@ export function CreateDialogV2({
   isOpen,
   onOpenChange,
   children,
+  modal = true,
 }: CreateDialogProps) {
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={onOpenChange} modal={modal}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

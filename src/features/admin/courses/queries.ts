@@ -6,7 +6,6 @@ import type {
 } from "#/types";
 import {
 	announcementsKeys,
-	categoriesKeys,
 	coursesKeys,
 	lessonsKeys,
 	resourcesKeys,
@@ -16,8 +15,6 @@ import {
 } from "./constants";
 import {
 	fetchAdminDashboardCourses,
-	fetchCategories,
-	fetchCategory,
 	fetchCourse,
 	fetchCourseAnnouncements,
 	fetchCourseReviews,
@@ -91,19 +88,6 @@ export const getCourseAnnouncementsOptions = (
 	queryOptions({
 		queryKey: announcementsKeys.listsByCourse(courseId, params),
 		queryFn: () => fetchCourseAnnouncements(courseId, params),
-	});
-
-export const getCategoriesOptions = () =>
-	queryOptions({
-		queryKey: categoriesKeys.lists(),
-		queryFn: fetchCategories,
-		staleTime: 10 * 60 * 1000,
-	});
-
-export const getCategoryOptions = (id: string) =>
-	queryOptions({
-		queryKey: categoriesKeys.detail(id),
-		queryFn: () => fetchCategory(id),
 	});
 
 export const getCourseReviewsOptions = (

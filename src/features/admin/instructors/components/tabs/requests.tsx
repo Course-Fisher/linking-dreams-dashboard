@@ -20,6 +20,7 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
+import { RejectInstructorDialog } from "#/features/admin/instructors/components/reject-dialog";
 import { useReviewProfile } from "#/features/admin/instructors/mutations";
 import { getAdminOnboardingProfilesOptions } from "#/features/admin/instructors/queries";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
@@ -88,18 +89,14 @@ function InstructorItem({ item }: { item: IAdminInstructorProfile }) {
 			)}
 
 			{isRejectDialogOpen && (
-				<DeleteDialog
+				<RejectInstructorDialog
 					isOpen={isRejectDialogOpen}
 					onOpenChange={setIsRejectDialogOpen}
 					isPending={reviewProfile.isPending}
-					title="Reject this application?"
-					description="The instructor's onboarding application will be marked as rejected. They can re-apply later."
-					confirmLabel="Reject"
-					confirmVariant="destructive"
-					onConfirm={() =>
+					onConfirm={(reason) =>
 						reviewProfile.mutate({
 							id: item.id,
-							payload: { action: "reject" },
+							payload: { action: "reject", reason },
 						})
 					}
 				/>

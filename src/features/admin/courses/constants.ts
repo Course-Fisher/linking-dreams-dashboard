@@ -36,13 +36,6 @@ export const announcementsKeys = {
 	detail: (id: string) => [...announcementsKeys.all, "detail", id] as const,
 };
 
-export const categoriesKeys = {
-	all: ["admin", "categories"] as const,
-	lists: (params?: Record<string, unknown>) =>
-		[...categoriesKeys.all, "list", params] as const,
-	detail: (id: string) => [...categoriesKeys.all, "detail", id] as const,
-};
-
 export const reviewsKeys = {
 	all: ["admin", "reviews"] as const,
 	lists: (params?: Record<string, unknown>) =>

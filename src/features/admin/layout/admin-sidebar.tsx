@@ -8,6 +8,7 @@ import {
 	ImageIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
+	TagIcon,
 	UserCircleIcon,
 	UsersIcon,
 } from "lucide-react";
@@ -37,6 +38,11 @@ const data = {
 			title: "Courses",
 			url: "/admin/courses",
 			icon: <LibraryIcon />,
+		},
+		{
+			title: "Categories",
+			url: "/admin/categories",
+			icon: <TagIcon />,
 		},
 		{
 			title: "Enrollments",
