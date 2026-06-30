@@ -10,6 +10,8 @@ import {
 	BriefcaseIcon,
 	CheckIcon,
 	ClockIcon,
+	DownloadIcon,
+	EyeIcon,
 	FileTextIcon,
 	GlobeIcon,
 	LogOutIcon,
@@ -41,6 +43,14 @@ import {
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "#/components/ui/dialog";
+import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
@@ -68,6 +78,7 @@ import { getProfileOptions } from "#/features/instructor/onboarding/queries";
 import { useSignOut } from "#/hooks/use-sign-out";
 import { cn } from "#/lib/utils";
 import { instructorOnboardingFormSchema } from "../schema";
+import type { IInstructorProfile } from "../types";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
@@ -79,29 +90,7 @@ interface QualEntry {
 	fields: Record<string, string>;
 }
 
-interface SocialEntry {
-	id: string;
-	key: string;
-	value: string;
-}
-
 // ─── helpers ─────────────────────────────────────────────────────────────────
-
-function parseSocial(raw: string | null): SocialEntry[] {
-	try {
-		const obj = raw ? JSON.parse(raw) : {};
-		if (typeof obj !== "object" || Array.isArray(obj)) return [];
-		return Object.entries(obj as Record<string, string>).map(
-			([key, value]) => ({
-				id: crypto.randomUUID(),
-				key,
-				value,
-			}),
-		);
-	} catch {
-		return [];
-	}
-}
 
 function parseQuals(raw: string | null): QualEntry[] {
 	if (!raw) return [];
@@ -143,13 +132,13 @@ function qualLabel(entry: QualEntry): string {
 
 // ─── config ───────────────────────────────────────────────────────────────────
 
+// NOTE: Onboarding is temporarily limited to two steps (Profile + Bio).
+// The Credentials / Documents / Review step bodies remain implemented below but
+// are disabled by leaving them out of STEPS. Re-add the entries (and matching
+// STEP_HEADINGS) to bring those steps back.
 const STEPS = [
 	{ title: "Profile", description: "Photo & contact" },
 	{ title: "Bio", description: "About yourself" },
-	{ title: "Credentials", description: "Education & experience" },
-	{ title: "Social", description: "Links & portfolio" },
-	{ title: "Documents", description: "Verification" },
-	{ title: "Review", description: "Confirm & submit" },
 ];
 
 const STEP_HEADINGS = [
@@ -162,14 +151,11 @@ const STEP_HEADINGS = [
 		title: "Tell us about yourself",
 		description: "Write a compelling bio that showcases your teaching style.",
 	},
+	// Headings for the disabled steps (Credentials / Documents / Review) are kept
+	// for when those steps are re-enabled in STEPS.
 	{
 		title: "Your credentials",
 		description: "Add your education, experience, and certifications.",
-	},
-	{
-		title: "Social & portfolio links",
-		description:
-			"Add any links that apply — key can be anything (e.g. LinkedIn, YouTube).",
 	},
 	{
 		title: "Upload documents",
@@ -275,7 +261,156 @@ function BrandLogo() {
 	);
 }
 
-function AwaitingReviewState({ onSignOut }: { onSignOut: () => void }) {
+function SubmittedProfilePreview({ profile }: { profile: IInstructorProfile }) {
+	const quals = parseQuals(profile.qualifications);
+	const bioText = profile.bio ? stripHtml(profile.bio) : "";
+	const documents = profile.documents ?? [];
+
+	return (
+		<div className="space-y-5 text-left">
+			{/* Profile */}
+			<div className="flex items-center gap-4">
+				{profile.profileImage ? (
+					<img
+						src={profile.profileImage}
+						alt="Profile"
+						className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-border"
+					/>
+				) : (
+					<div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-muted">
+						<UserIcon className="size-6 text-muted-foreground" />
+					</div>
+				)}
+				<div>
+					<p className="font-medium text-sm">{profile.phoneNumber || "—"}</p>
+					<p className="text-xs text-muted-foreground mt-0.5">
+						{profile.profileImage ? "Profile photo uploaded" : "No photo added"}
+					</p>
+				</div>
+			</div>
+
+			<Separator />
+
+			{/* Bio */}
+			<div className="space-y-1.5">
+				<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+					Bio
+				</p>
+				{bioText ? (
+					<p className="text-sm leading-relaxed line-clamp-5">{bioText}</p>
+				) : (
+					<p className="text-sm text-muted-foreground">No bio added</p>
+				)}
+			</div>
+
+			{(profile.yearsOfExperience ||
+				profile.expertiseAreas ||
+				quals.length > 0) && (
+				<>
+					<Separator />
+
+					{/* Credentials */}
+					<div className="space-y-2">
+						<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+							Credentials
+						</p>
+						{!!profile.yearsOfExperience && profile.yearsOfExperience > 0 && (
+							<p className="text-sm">
+								{profile.yearsOfExperience} year
+								{profile.yearsOfExperience !== 1 ? "s" : ""} of experience
+							</p>
+						)}
+						{profile.expertiseAreas && (
+							<p className="text-xs text-muted-foreground">
+								{profile.expertiseAreas}
+							</p>
+						)}
+						{quals.length > 0 && (
+							<div className="space-y-1.5 pt-1">
+								{quals.map((entry) => {
+									const def = CATEGORY_MAP[entry.category];
+									const Icon = def.icon;
+									return (
+										<div
+											key={entry.id}
+											className="flex items-start gap-2 text-sm"
+										>
+											<Icon className="size-3.5 mt-0.5 shrink-0 text-muted-foreground" />
+											<span className="text-xs text-muted-foreground w-20 shrink-0 capitalize">
+												{def.label}
+											</span>
+											<span>{qualLabel(entry)}</span>
+										</div>
+									);
+								})}
+							</div>
+						)}
+					</div>
+				</>
+			)}
+
+			<Separator />
+
+			{/* Documents */}
+			<div className="space-y-2">
+				<div className="flex items-center justify-between">
+					<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+						Documents
+					</p>
+					{documents.length > 0 && (
+						<span className="text-[11px] text-muted-foreground tabular-nums">
+							{documents.length} file{documents.length !== 1 ? "s" : ""}
+						</span>
+					)}
+				</div>
+				{documents.length === 0 ? (
+					<div className="flex items-center gap-2 rounded-lg border border-dashed bg-muted/20 px-3 py-4 text-sm text-muted-foreground">
+						<FileTextIcon className="size-4 shrink-0" />
+						No documents added
+					</div>
+				) : (
+					<div className="grid gap-2 sm:grid-cols-2">
+						{documents.map((doc) => {
+							const ext = doc.name.includes(".")
+								? (doc.name.split(".").pop() ?? "").toUpperCase()
+								: doc.type?.split("/").pop()?.toUpperCase() || "FILE";
+							return (
+								<a
+									key={doc.id}
+									href={doc.downloadUrl || doc.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="group flex items-center gap-3 rounded-lg border bg-muted/20 p-2.5 transition-colors hover:border-primary/40 hover:bg-muted/40"
+								>
+									<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+										<FileTextIcon className="size-4" />
+									</div>
+									<div className="min-w-0 flex-1">
+										<p className="truncate text-sm font-medium leading-snug">
+											{doc.name}
+										</p>
+										<p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+											{ext}
+										</p>
+									</div>
+									<DownloadIcon className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+								</a>
+							);
+						})}
+					</div>
+				)}
+			</div>
+		</div>
+	);
+}
+
+function AwaitingReviewState({
+	profile,
+	onSignOut,
+}: {
+	profile: IInstructorProfile;
+	onSignOut: () => void;
+}) {
 	return (
 		<div className="flex min-h-dvh flex-col">
 			<header className="flex items-center justify-between border-b px-6 py-4">
@@ -302,6 +437,25 @@ function AwaitingReviewState({ onSignOut }: { onSignOut: () => void }) {
 					<Badge variant="secondary" className="px-4 py-1.5">
 						Pending Review
 					</Badge>
+
+					<Dialog>
+						<DialogTrigger asChild>
+							<Button variant="outline" size="sm">
+								<EyeIcon className="size-4" />
+								Preview submission
+							</Button>
+						</DialogTrigger>
+						<DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+							<DialogHeader>
+								<DialogTitle>Your submission</DialogTitle>
+								<DialogDescription>
+									This is the information currently under review.
+								</DialogDescription>
+							</DialogHeader>
+							<SubmittedProfilePreview profile={profile} />
+						</DialogContent>
+					</Dialog>
+
 					<div className="w-full rounded-xl border bg-muted/30 p-5 text-left text-sm">
 						<p className="mb-3 font-medium text-sm">What happens next?</p>
 						<ol className="space-y-2 text-muted-foreground list-decimal list-inside">
@@ -310,15 +464,6 @@ function AwaitingReviewState({ onSignOut }: { onSignOut: () => void }) {
 							<li>Once approved, you can start creating courses</li>
 						</ol>
 					</div>
-					<Button
-						variant="ghost"
-						size="sm"
-						onClick={onSignOut}
-						className="text-muted-foreground"
-					>
-						<LogOutIcon className="size-4" />
-						Sign out
-					</Button>
 				</div>
 			</div>
 		</div>
@@ -344,11 +489,6 @@ const InstructorOnboardingView = () => {
 	const [draftFields, setDraftFields] = useState<Record<string, string>>({});
 	const [showQualForm, setShowQualForm] = useState(false);
 
-	// social links state
-	const [socialEntries, setSocialEntries] = useState<SocialEntry[]>([]);
-	const [draftSocialKey, setDraftSocialKey] = useState("");
-	const [draftSocialValue, setDraftSocialValue] = useState("");
-
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const handleSignOut = useSignOut();
 	const isRejected = profile?.verificationStatus === "rejected";
@@ -363,11 +503,6 @@ const InstructorOnboardingView = () => {
 		if (profile?.qualifications)
 			setQualEntries(parseQuals(profile.qualifications));
 	}, [profile?.qualifications]);
-
-	useEffect(() => {
-		if (profile?.socialLinks)
-			setSocialEntries(parseSocial(profile.socialLinks));
-	}, [profile?.socialLinks]);
 
 	const deleteMutation = useMutation({
 		mutationFn: (id: number) => deleteDocument(id),
@@ -391,12 +526,6 @@ const InstructorOnboardingView = () => {
 		},
 		validators: { onSubmit: instructorOnboardingFormSchema },
 		onSubmit: async ({ value }) => {
-			const socialObj = Object.fromEntries(
-				socialEntries
-					.filter((e) => e.key.trim() && e.value.trim())
-					.map((e) => [e.key.trim(), e.value.trim()]),
-			);
-
 			// strip id before storing
 			const qualsToStore = qualEntries.map(({ id: _id, ...rest }) => rest);
 
@@ -404,10 +533,6 @@ const InstructorOnboardingView = () => {
 				...value,
 				qualifications:
 					qualsToStore.length > 0 ? JSON.stringify(qualsToStore) : undefined,
-				socialLinks:
-					Object.keys(socialObj).length > 0
-						? JSON.stringify(socialObj)
-						: undefined,
 			};
 
 			const files = pendingFiles.map((p) => ({ file: p.file, label: p.label }));
@@ -448,24 +573,6 @@ const InstructorOnboardingView = () => {
 
 	const removeQual = (id: string) =>
 		setQualEntries((prev) => prev.filter((e) => e.id !== id));
-
-	// ── social helpers ──
-	const commitSocial = () => {
-		if (!draftSocialKey.trim() || !draftSocialValue.trim()) return;
-		setSocialEntries((prev) => [
-			...prev,
-			{
-				id: crypto.randomUUID(),
-				key: draftSocialKey.trim(),
-				value: draftSocialValue.trim(),
-			},
-		]);
-		setDraftSocialKey("");
-		setDraftSocialValue("");
-	};
-
-	const removeSocial = (id: string) =>
-		setSocialEntries((prev) => prev.filter((e) => e.id !== id));
 
 	// ── document helpers ──
 	const addFiles = (files: FileList | null) => {
@@ -529,7 +636,7 @@ const InstructorOnboardingView = () => {
 	}
 
 	if (profile?.verificationStatus === "pending")
-		return <AwaitingReviewState onSignOut={handleSignOut} />;
+		return <AwaitingReviewState profile={profile} onSignOut={handleSignOut} />;
 	if (profile?.verificationStatus === "approved") return null;
 
 	const hasDocuments =
@@ -674,6 +781,12 @@ const InstructorOnboardingView = () => {
 						onSubmit={(e) => {
 							e.preventDefault();
 							e.stopPropagation();
+							// Only submit on the final step. On earlier steps (e.g. pressing
+							// Enter in an input) advance the wizard instead of submitting.
+							if (currentStep < STEPS.length - 1) {
+								handleNext();
+								return;
+							}
 							form.handleSubmit();
 						}}
 					>
@@ -947,83 +1060,8 @@ const InstructorOnboardingView = () => {
 							</FieldGroup>
 						)}
 
-						{/* ── Step 3: Social & Links ── */}
+						{/* ── Step 3: Documents ── */}
 						{currentStep === 3 && (
-							<FieldGroup>
-								{/* Existing entries */}
-								{socialEntries.length > 0 && (
-									<div className="space-y-2">
-										{socialEntries.map((entry) => (
-											<div
-												key={entry.id}
-												className="flex items-center gap-2 rounded-lg border bg-muted/30 p-2.5"
-											>
-												<GlobeIcon className="size-3.5 shrink-0 text-muted-foreground" />
-												<span className="text-xs font-medium w-24 shrink-0 truncate">
-													{entry.key}
-												</span>
-												<span className="text-xs text-muted-foreground flex-1 truncate">
-													{entry.value}
-												</span>
-												<Button
-													type="button"
-													variant="ghost"
-													size="icon-xs"
-													onClick={() => removeSocial(entry.id)}
-													className="shrink-0 text-muted-foreground hover:text-destructive"
-												>
-													<XIcon className="size-3.5" />
-												</Button>
-											</div>
-										))}
-									</div>
-								)}
-
-								{/* Add row */}
-								<div className="space-y-2">
-									<FieldLabel>Add link</FieldLabel>
-									<div className="flex gap-2">
-										<Input
-											value={draftSocialKey}
-											onChange={(e) => setDraftSocialKey(e.target.value)}
-											onKeyDown={(e) => {
-												if (e.key === "Enter") {
-													e.preventDefault();
-													commitSocial();
-												}
-											}}
-											placeholder="Platform (e.g. LinkedIn)"
-											className="w-36 shrink-0"
-										/>
-										<Input
-											value={draftSocialValue}
-											onChange={(e) => setDraftSocialValue(e.target.value)}
-											onKeyDown={(e) => {
-												if (e.key === "Enter") {
-													e.preventDefault();
-													commitSocial();
-												}
-											}}
-											placeholder="URL or handle"
-										/>
-										<Button
-											type="button"
-											variant="outline"
-											onClick={commitSocial}
-											className="shrink-0"
-										>
-											<PlusIcon className="size-4" />
-										</Button>
-									</div>
-									<FieldDescription>
-										Press Enter or + after each entry. All optional.
-									</FieldDescription>
-								</div>
-							</FieldGroup>
-						)}
-
-						{/* ── Step 4: Documents ── */}
-						{currentStep === 4 && (
 							<FieldGroup>
 								<button
 									type="button"
@@ -1128,8 +1166,8 @@ const InstructorOnboardingView = () => {
 							</FieldGroup>
 						)}
 
-						{/* ── Step 5: Review ── */}
-						{currentStep === 5 && (
+						{/* ── Step 4: Review ── */}
+						{currentStep === 4 && (
 							<div className="space-y-5 rounded-xl border bg-card p-5">
 								{/* Profile */}
 								<div className="flex items-center gap-4">
@@ -1218,35 +1256,6 @@ const InstructorOnboardingView = () => {
 											No credentials added
 										</p>
 									) : null}
-								</div>
-
-								<Separator />
-
-								{/* Social */}
-								<div className="space-y-2">
-									<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-										Social & Portfolio
-									</p>
-									{socialEntries.length > 0 ? (
-										<div className="space-y-1.5">
-											{socialEntries.map((e) => (
-												<div
-													key={e.id}
-													className="flex items-start gap-3 text-sm"
-												>
-													<GlobeIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-													<span className="w-20 shrink-0 text-xs font-medium text-muted-foreground">
-														{e.key}
-													</span>
-													<span className="min-w-0 break-all">{e.value}</span>
-												</div>
-											))}
-										</div>
-									) : (
-										<p className="text-sm text-muted-foreground">
-											No social links added
-										</p>
-									)}
 								</div>
 
 								<Separator />
