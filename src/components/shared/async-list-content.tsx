@@ -1,11 +1,17 @@
 import type { ReactNode } from "react";
+import {
+	ErrorArt,
+	LoadingArt,
+} from "#/components/shared/course-illustrations";
 import { EmptyState } from "#/components/shared/empty-state";
-import { LoadingArt } from "#/components/shared/course-illustrations";
+import { Button } from "#/components/ui/button";
 import { cn } from "#/lib/utils";
 
 interface AsyncListContentProps {
 	isLoading: boolean;
 	isEmpty: boolean;
+	isError?: boolean;
+	onRetry?: () => void;
 	className?: string;
 	emptyArt?: ReactNode;
 	emptyIcon?: ReactNode;
@@ -18,6 +24,8 @@ interface AsyncListContentProps {
 export function AsyncListContent({
 	isLoading,
 	isEmpty,
+	isError,
+	onRetry,
 	className,
 	emptyArt,
 	emptyIcon,
@@ -36,6 +44,27 @@ export function AsyncListContent({
 				art={<LoadingArt />}
 				title="Loading…"
 				description="Just a moment."
+			/>
+		);
+	}
+
+	if (isError) {
+		return (
+			<EmptyState
+				className={cn(
+					"py-10 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-500",
+					className,
+				)}
+				art={<ErrorArt />}
+				title="Something went wrong"
+				description="We couldn't load this. Please try again."
+				action={
+					onRetry && (
+						<Button variant="outline" onClick={onRetry}>
+							Try again
+						</Button>
+					)
+				}
 			/>
 		);
 	}

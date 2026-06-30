@@ -9,6 +9,12 @@ import {
 	SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
 
+const menuButtonClass =
+	"group/nav relative h-9 gap-2.5 rounded-lg px-2.5 text-sidebar-foreground/70 transition-colors duration-200 hover:text-sidebar-foreground data-[active=true]:bg-linear-to-r data-[active=true]:from-red-500/15 data-[active=true]:to-transparent data-[active=true]:text-sidebar-foreground data-[active=true]:shadow-[inset_0_1px_0_rgba(252,165,165,0.08)]";
+
+const iconClass =
+	"[&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:transition-transform [&>svg]:duration-200 group-hover/nav:[&>svg]:scale-110 group-hover/nav:[&>svg]:-rotate-3 group-data-[active=true]/nav:[&>svg]:scale-105 text-sidebar-foreground/50 group-hover/nav:text-red-400 group-data-[active=true]/nav:text-red-400 transition-colors duration-200 inline-flex";
+
 export function NavSecondary({
 	items,
 	title,
@@ -31,28 +37,44 @@ export function NavSecondary({
 
 	return (
 		<SidebarGroup>
-			<SidebarGroupLabel>{title}</SidebarGroupLabel>
+			<SidebarGroupLabel className="gap-1.5 font-semibold text-[10px] text-sidebar-foreground/45 uppercase tracking-[0.14em]">
+				<span
+					aria-hidden="true"
+					className="h-px w-3 shrink-0 bg-linear-to-r from-red-500/80 to-transparent"
+				/>
+				{title}
+			</SidebarGroupLabel>
 			<SidebarGroupContent>
 				<SidebarMenu>
-					{items.map((item) =>
-						disabled ? (
-							<SidebarMenuItem key={item.title}>
-								<SidebarMenuButton disabled>
-									{item.icon}
+					{items.map((item, index) => (
+						<SidebarMenuItem
+							key={item.title}
+							className="nav-item-enter"
+							style={{ animationDelay: `${index * 40}ms` }}
+						>
+							{disabled ? (
+								<SidebarMenuButton disabled className={menuButtonClass}>
+									<span className={iconClass}>{item.icon}</span>
 									<span>{item.title}</span>
 								</SidebarMenuButton>
-							</SidebarMenuItem>
-						) : (
-							<SidebarMenuItem key={item.title}>
-								<SidebarMenuButton asChild isActive={isActive(item.url)}>
+							) : (
+								<SidebarMenuButton
+									asChild
+									isActive={isActive(item.url)}
+									className={menuButtonClass}
+								>
 									<Link to={item.url}>
-										{item.icon}
+										<span
+											aria-hidden="true"
+											className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-linear-to-b from-red-300 via-red-500 to-red-900 opacity-0 shadow-[0_0_8px_rgba(239,68,68,0.8)] transition-opacity duration-300 group-data-[active=true]/nav:opacity-100"
+										/>
+										<span className={iconClass}>{item.icon}</span>
 										<span>{item.title}</span>
 									</Link>
 								</SidebarMenuButton>
-							</SidebarMenuItem>
-						),
-					)}
+							)}
+						</SidebarMenuItem>
+					))}
 				</SidebarMenu>
 			</SidebarGroupContent>
 		</SidebarGroup>

@@ -23,6 +23,11 @@ type EditRoute =
 	| "/instructor/courses/$courseId/edit"
 	| "/admin/courses/$courseId/edit";
 
+const DETAILS_ROUTE = {
+	"/instructor/courses/$courseId/edit": "/instructor/courses/$courseId",
+	"/admin/courses/$courseId/edit": "/admin/courses/$courseId",
+} as const;
+
 type DeleteMutation = Pick<
 	UseMutationResult<unknown, unknown, string, unknown>,
 	"mutate" | "isPending"
@@ -48,7 +53,7 @@ function CourseItem({
 			<ItemContent>
 				<ItemTitle>
 					<Link
-						to={editRoute}
+						to={DETAILS_ROUTE[editRoute]}
 						params={{ courseId: item.id }}
 						className="hover:underline"
 					>

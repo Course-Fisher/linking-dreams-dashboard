@@ -2,7 +2,6 @@
 
 import { Link } from "@tanstack/react-router";
 import {
-	BookIcon,
 	GraduationCapIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
@@ -20,6 +19,7 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
+import { BrandLogo } from "#/layout/brand-logo";
 import { NavSecondary } from "#/layout/nav-secondary";
 import { NavUser } from "#/layout/nav-user.tsx";
 import type { IUser } from "#/routes/__root";
@@ -73,15 +73,7 @@ const InstructorSidebar = ({
 					<SidebarMenuItem>
 						<SidebarMenuButton size="lg" asChild>
 							<Link to="/instructor">
-								<div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-									<BookIcon className="size-4" />
-								</div>
-								<div className="grid flex-1 text-left text-sm leading-tight">
-									<span className="truncate font-medium">Linking Dreams</span>
-									<span className="truncate text-xs">
-										Nepal Leading Education Platform
-									</span>
-								</div>
+								<BrandLogo />
 							</Link>
 						</SidebarMenuButton>
 					</SidebarMenuItem>
