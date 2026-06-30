@@ -1,5 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-
+import { EmptyState } from "#/components/shared/empty-state";
+import { StudentsEmptyArt } from "#/components/shared/empty-state-art";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -9,7 +10,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
 import { StudentItem } from "#/features/admin/students/components/item";
@@ -35,12 +35,11 @@ const InstructorStudentsView = () => {
 						<Spinner className="size-8" />
 					</div>
 				) : students.length === 0 ? (
-					<Empty>
-						<EmptyTitle>No students found</EmptyTitle>
-						<EmptyDescription>
-							Students will appear here once they enroll in your courses.
-						</EmptyDescription>
-					</Empty>
+					<EmptyState
+						art={<StudentsEmptyArt />}
+						title="No students found"
+						description="Students will appear here once they enroll in your courses."
+					/>
 				) : (
 					<ItemGroup>
 						{students.map((student) => (

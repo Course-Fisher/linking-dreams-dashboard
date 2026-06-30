@@ -1,0 +1,231 @@
+import { cn } from "#/lib/utils";
+
+type ArtProps = { className?: string };
+
+const baseClass = "h-auto w-40 text-primary";
+
+export function LoadingArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Loading</title>
+			<rect
+				x="30"
+				y="24"
+				width="140"
+				height="102"
+				rx="12"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<g
+				className="stroke-muted-foreground/30"
+				strokeWidth="3"
+				strokeLinecap="round"
+			>
+				<line
+					x1="50"
+					y1="52"
+					x2="130"
+					y2="52"
+					className="motion-safe:animate-pulse [animation-duration:1.6s]"
+				/>
+				<line
+					x1="50"
+					y1="72"
+					x2="150"
+					y2="72"
+					className="motion-safe:animate-pulse [animation-delay:0.2s] [animation-duration:1.6s]"
+				/>
+				<line
+					x1="50"
+					y1="92"
+					x2="110"
+					y2="92"
+					className="motion-safe:animate-pulse [animation-delay:0.4s] [animation-duration:1.6s]"
+				/>
+			</g>
+			<g className="origin-[150px_112px] motion-safe:animate-spin [animation-duration:1.2s]">
+				<circle
+					cx="150"
+					cy="112"
+					r="14"
+					className="stroke-muted-foreground/20"
+					strokeWidth="3"
+				/>
+				<path
+					d="M150 98a14 14 0 0114 14"
+					className="stroke-primary"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+			</g>
+		</svg>
+	);
+}
+
+export function ErrorArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Something went wrong</title>
+			<path
+				d="M30 36a12 12 0 0112-12h52l-8 40 16 12-10 50H42a12 12 0 01-12-12z"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+				strokeLinejoin="round"
+			/>
+			<path
+				d="M102 24h56a12 12 0 0112 12v78a12 12 0 01-12 12h-64l10-50-16-12z"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+				strokeLinejoin="round"
+			/>
+			<g
+				className="stroke-muted-foreground/30"
+				strokeWidth="3"
+				strokeLinecap="round"
+			>
+				<line x1="48" y1="52" x2="72" y2="52" />
+				<line x1="48" y1="72" x2="64" y2="72" />
+				<line x1="118" y1="52" x2="152" y2="52" />
+				<line x1="122" y1="72" x2="152" y2="72" />
+			</g>
+			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+				<circle cx="100" cy="106" r="18" className="fill-primary" />
+				<line
+					x1="100"
+					y1="97"
+					x2="100"
+					y2="109"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+				<circle cx="100" cy="115" r="1.8" className="fill-primary-foreground" />
+			</g>
+		</svg>
+	);
+}
+
+export function ProgressEmptyArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>No learner progress</title>
+			<circle
+				cx="80"
+				cy="66"
+				r="16"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<path
+				d="M56 110c0-14 11-22 24-22s24 8 24 22"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<g strokeLinecap="round">
+				<rect
+					x="112"
+					y="52"
+					width="56"
+					height="8"
+					rx="4"
+					className="fill-muted/30"
+				/>
+				<rect
+					x="112"
+					y="52"
+					width="34"
+					height="8"
+					rx="4"
+					className="fill-primary motion-safe:animate-pulse [animation-duration:2.2s]"
+				/>
+				<rect
+					x="112"
+					y="70"
+					width="56"
+					height="8"
+					rx="4"
+					className="fill-muted/30"
+				/>
+				<rect
+					x="112"
+					y="70"
+					width="20"
+					height="8"
+					rx="4"
+					className="fill-primary/60"
+				/>
+			</g>
+		</svg>
+	);
+}
+
+export function StudentsEmptyArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>No students</title>
+			<rect x="34" y="34" width="132" height="86" rx="12" className="fill-muted/40 stroke-muted-foreground/25" strokeWidth="2" />
+			<rect x="34" y="34" width="132" height="22" rx="12" className="fill-primary/10" />
+			<circle cx="70" cy="86" r="15" className="fill-card stroke-muted-foreground/30" strokeWidth="2" />
+			<circle cx="70" cy="82" r="6" className="fill-muted-foreground/40" />
+			<path d="M58 100c0-7 5-11 12-11s12 4 12 11" className="fill-muted-foreground/30" />
+			<g className="stroke-muted-foreground/35" strokeWidth="3" strokeLinecap="round">
+				<line x1="100" y1="78" x2="150" y2="78" />
+				<line x1="100" y1="92" x2="136" y2="92" />
+			</g>
+			<g className="motion-safe:animate-bounce [animation-duration:2.8s]">
+				<circle cx="150" cy="44" r="16" className="fill-primary" />
+				<circle cx="150" cy="40" r="5" className="fill-primary-foreground" />
+				<path d="M140 54c0-6 5-9 10-9s10 3 10 9" className="fill-primary-foreground/90" />
+			</g>
+		</svg>
+	);
+}
+
+export function GenericEmptyArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Nothing here yet</title>
+			<path
+				d="M40 66h32l8 16h40l8-16h32v44a10 10 0 01-10 10H50a10 10 0 01-10-10z"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+				strokeLinejoin="round"
+			/>
+			<path d="M40 66l14-32h92l14 32" className="stroke-muted-foreground/25" strokeWidth="2" fill="none" strokeLinejoin="round" />
+			<g className="fill-primary motion-safe:animate-pulse [animation-duration:2.4s]">
+				<path d="M100 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" />
+			</g>
+			<g className="fill-primary/40 motion-safe:animate-pulse [animation-delay:0.4s] [animation-duration:2.4s]">
+				<circle cx="66" cy="40" r="3" />
+				<circle cx="140" cy="46" r="2.5" />
+			</g>
+		</svg>
+	);
+}

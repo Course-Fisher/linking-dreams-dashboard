@@ -4,42 +4,6 @@ type ArtProps = { className?: string };
 
 const baseClass = "h-auto w-40 text-primary";
 
-export function LoadingArt({ className }: ArtProps) {
-	return (
-		<svg
-			viewBox="0 0 200 150"
-			fill="none"
-			aria-hidden="true"
-			className={cn(baseClass, className)}
-		>
-			<title>Loading</title>
-			<rect
-				x="30"
-				y="24"
-				width="140"
-				height="102"
-				rx="12"
-				className="fill-muted/40 stroke-muted-foreground/25"
-				strokeWidth="2"
-			/>
-			<g className="stroke-muted-foreground/30" strokeWidth="3" strokeLinecap="round">
-				<line x1="50" y1="52" x2="130" y2="52" className="motion-safe:animate-pulse [animation-duration:1.6s]" />
-				<line x1="50" y1="72" x2="150" y2="72" className="motion-safe:animate-pulse [animation-delay:0.2s] [animation-duration:1.6s]" />
-				<line x1="50" y1="92" x2="110" y2="92" className="motion-safe:animate-pulse [animation-delay:0.4s] [animation-duration:1.6s]" />
-			</g>
-			<g className="origin-[150px_112px] motion-safe:animate-spin [animation-duration:1.2s]">
-				<circle cx="150" cy="112" r="14" className="stroke-muted-foreground/20" strokeWidth="3" />
-				<path
-					d="M150 98a14 14 0 0114 14"
-					className="stroke-primary"
-					strokeWidth="3"
-					strokeLinecap="round"
-				/>
-			</g>
-		</svg>
-	);
-}
-
 export function CurriculumEmptyArt({ className }: ArtProps) {
 	return (
 		<svg
@@ -58,14 +22,50 @@ export function CurriculumEmptyArt({ className }: ArtProps) {
 				className="fill-muted/40 stroke-muted-foreground/25"
 				strokeWidth="2"
 			/>
-			<g className="stroke-muted-foreground/40" strokeWidth="2.5" strokeLinecap="round">
+			<g
+				className="stroke-muted-foreground/40"
+				strokeWidth="2.5"
+				strokeLinecap="round"
+			>
 				<line x1="44" y1="44" x2="56" y2="44" />
 				<line x1="44" y1="72" x2="56" y2="72" />
 			</g>
-			<rect x="40" y="36" width="120" height="16" rx="5" className="fill-card stroke-muted-foreground/25" strokeWidth="1.5" />
-			<rect x="40" y="64" width="120" height="16" rx="5" className="fill-card stroke-muted-foreground/25" strokeWidth="1.5" />
-			<line x1="70" y1="44" x2="140" y2="44" className="stroke-muted-foreground/30" strokeWidth="3" strokeLinecap="round" />
-			<line x1="70" y1="72" x2="128" y2="72" className="stroke-muted-foreground/30" strokeWidth="3" strokeLinecap="round" />
+			<rect
+				x="40"
+				y="36"
+				width="120"
+				height="16"
+				rx="5"
+				className="fill-card stroke-muted-foreground/25"
+				strokeWidth="1.5"
+			/>
+			<rect
+				x="40"
+				y="64"
+				width="120"
+				height="16"
+				rx="5"
+				className="fill-card stroke-muted-foreground/25"
+				strokeWidth="1.5"
+			/>
+			<line
+				x1="70"
+				y1="44"
+				x2="140"
+				y2="44"
+				className="stroke-muted-foreground/30"
+				strokeWidth="3"
+				strokeLinecap="round"
+			/>
+			<line
+				x1="70"
+				y1="72"
+				x2="128"
+				y2="72"
+				className="stroke-muted-foreground/30"
+				strokeWidth="3"
+				strokeLinecap="round"
+			/>
 			<rect
 				x="40"
 				y="92"
@@ -78,8 +78,26 @@ export function CurriculumEmptyArt({ className }: ArtProps) {
 			/>
 			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
 				<circle cx="152" cy="30" r="15" className="fill-primary" />
-				<line x1="152" y1="24" x2="152" y2="36" stroke="currentColor" className="text-primary-foreground" strokeWidth="2.5" strokeLinecap="round" />
-				<line x1="146" y1="30" x2="158" y2="30" stroke="currentColor" className="text-primary-foreground" strokeWidth="2.5" strokeLinecap="round" />
+				<line
+					x1="152"
+					y1="24"
+					x2="152"
+					y2="36"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="2.5"
+					strokeLinecap="round"
+				/>
+				<line
+					x1="146"
+					y1="30"
+					x2="158"
+					y2="30"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="2.5"
+					strokeLinecap="round"
+				/>
 			</g>
 		</svg>
 	);
@@ -103,10 +121,23 @@ export function LessonsEmptyArt({ className }: ArtProps) {
 				className="fill-muted/40 stroke-muted-foreground/25"
 				strokeWidth="2"
 			/>
-			<rect x="30" y="30" width="140" height="26" rx="12" className="fill-primary/10" />
+			<rect
+				x="30"
+				y="30"
+				width="140"
+				height="26"
+				rx="12"
+				className="fill-primary/10"
+			/>
 			<circle cx="46" cy="43" r="3" className="fill-primary/50" />
 			<circle cx="58" cy="43" r="3" className="fill-primary/30" />
-			<circle cx="100" cy="86" r="22" className="fill-card stroke-primary/40" strokeWidth="2" />
+			<circle
+				cx="100"
+				cy="86"
+				r="22"
+				className="fill-card stroke-primary/40"
+				strokeWidth="2"
+			/>
 			<path
 				d="M94 77l16 9-16 9z"
 				className="fill-primary motion-safe:animate-pulse [animation-duration:2s]"
@@ -130,15 +161,35 @@ export function AnnouncementsEmptyArt({ className }: ArtProps) {
 				strokeWidth="2"
 				strokeLinejoin="round"
 			/>
-			<line x1="130" y1="42" x2="130" y2="96" className="stroke-muted-foreground/25" strokeWidth="2" />
-			<g className="stroke-primary/40 motion-safe:animate-pulse [animation-duration:2.2s]" strokeWidth="3" strokeLinecap="round">
+			<line
+				x1="130"
+				y1="42"
+				x2="130"
+				y2="96"
+				className="stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<g
+				className="stroke-primary/40 motion-safe:animate-pulse [animation-duration:2.2s]"
+				strokeWidth="3"
+				strokeLinecap="round"
+			>
 				<path d="M148 58a20 20 0 010 22" />
 				<path d="M158 50a34 34 0 010 38" />
 			</g>
 			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
 				<circle cx="152" cy="34" r="14" className="fill-primary" />
 				<circle cx="152" cy="30" r="2.2" className="fill-primary-foreground" />
-				<line x1="152" y1="34" x2="152" y2="38" stroke="currentColor" className="text-primary-foreground" strokeWidth="2.5" strokeLinecap="round" />
+				<line
+					x1="152"
+					y1="34"
+					x2="152"
+					y2="38"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="2.5"
+					strokeLinecap="round"
+				/>
 			</g>
 		</svg>
 	);
@@ -153,19 +204,86 @@ export function QuizzesEmptyArt({ className }: ArtProps) {
 			className={cn(baseClass, className)}
 		>
 			<title>No quizzes</title>
-			<rect x="46" y="24" width="108" height="102" rx="10" className="fill-muted/40 stroke-muted-foreground/25" strokeWidth="2" />
-			<rect x="78" y="16" width="44" height="16" rx="6" className="fill-card stroke-muted-foreground/30" strokeWidth="2" />
+			<rect
+				x="46"
+				y="24"
+				width="108"
+				height="102"
+				rx="10"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<rect
+				x="78"
+				y="16"
+				width="44"
+				height="16"
+				rx="6"
+				className="fill-card stroke-muted-foreground/30"
+				strokeWidth="2"
+			/>
 			<g strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-				<rect x="62" y="52" width="14" height="14" rx="4" className="fill-card stroke-muted-foreground/30" />
-				<path d="M65.5 59l3 3 6-6.5" className="stroke-primary" strokeWidth="2.2" />
-				<line x1="86" y1="59" x2="138" y2="59" className="stroke-muted-foreground/30" strokeWidth="3" />
+				<rect
+					x="62"
+					y="52"
+					width="14"
+					height="14"
+					rx="4"
+					className="fill-card stroke-muted-foreground/30"
+				/>
+				<path
+					d="M65.5 59l3 3 6-6.5"
+					className="stroke-primary"
+					strokeWidth="2.2"
+				/>
+				<line
+					x1="86"
+					y1="59"
+					x2="138"
+					y2="59"
+					className="stroke-muted-foreground/30"
+					strokeWidth="3"
+				/>
 
-				<rect x="62" y="78" width="14" height="14" rx="4" className="fill-card stroke-muted-foreground/30" />
-				<path d="M65.5 85l3 3 6-6.5" className="stroke-primary" strokeWidth="2.2" />
-				<line x1="86" y1="85" x2="130" y2="85" className="stroke-muted-foreground/30" strokeWidth="3" />
+				<rect
+					x="62"
+					y="78"
+					width="14"
+					height="14"
+					rx="4"
+					className="fill-card stroke-muted-foreground/30"
+				/>
+				<path
+					d="M65.5 85l3 3 6-6.5"
+					className="stroke-primary"
+					strokeWidth="2.2"
+				/>
+				<line
+					x1="86"
+					y1="85"
+					x2="130"
+					y2="85"
+					className="stroke-muted-foreground/30"
+					strokeWidth="3"
+				/>
 
-				<rect x="62" y="104" width="14" height="14" rx="4" className="fill-card stroke-muted-foreground/20" strokeDasharray="3 3" />
-				<line x1="86" y1="111" x2="120" y2="111" className="stroke-muted-foreground/20" strokeWidth="3" />
+				<rect
+					x="62"
+					y="104"
+					width="14"
+					height="14"
+					rx="4"
+					className="fill-card stroke-muted-foreground/20"
+					strokeDasharray="3 3"
+				/>
+				<line
+					x1="86"
+					y1="111"
+					x2="120"
+					y2="111"
+					className="stroke-muted-foreground/20"
+					strokeWidth="3"
+				/>
 			</g>
 			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
 				<circle cx="150" cy="112" r="16" className="fill-primary" />
@@ -197,7 +315,11 @@ export function QaEmptyArt({ className }: ArtProps) {
 				strokeWidth="2"
 				strokeLinejoin="round"
 			/>
-			<g className="stroke-muted-foreground/40" strokeWidth="3" strokeLinecap="round">
+			<g
+				className="stroke-muted-foreground/40"
+				strokeWidth="3"
+				strokeLinecap="round"
+			>
 				<line x1="48" y1="46" x2="102" y2="46" />
 				<line x1="48" y1="62" x2="86" y2="62" />
 			</g>
@@ -225,14 +347,52 @@ export function EnrollmentsEmptyArt({ className }: ArtProps) {
 			className={cn(baseClass, className)}
 		>
 			<title>No enrollments</title>
-			<circle cx="72" cy="52" r="16" className="fill-muted/40 stroke-muted-foreground/25" strokeWidth="2" />
-			<path d="M48 96c0-14 11-22 24-22s24 8 24 22" className="fill-muted/40 stroke-muted-foreground/25" strokeWidth="2" />
-			<circle cx="112" cy="60" r="18" className="fill-card stroke-muted-foreground/30" strokeWidth="2" />
-			<path d="M84 108c0-16 12-26 28-26s28 10 28 26" className="fill-card stroke-muted-foreground/30" strokeWidth="2" />
+			<circle
+				cx="72"
+				cy="52"
+				r="16"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<path
+				d="M48 96c0-14 11-22 24-22s24 8 24 22"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<circle
+				cx="112"
+				cy="60"
+				r="18"
+				className="fill-card stroke-muted-foreground/30"
+				strokeWidth="2"
+			/>
+			<path
+				d="M84 108c0-16 12-26 28-26s28 10 28 26"
+				className="fill-card stroke-muted-foreground/30"
+				strokeWidth="2"
+			/>
 			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
 				<circle cx="150" cy="40" r="15" className="fill-primary" />
-				<line x1="150" y1="34" x2="150" y2="46" stroke="currentColor" className="text-primary-foreground" strokeWidth="2.5" strokeLinecap="round" />
-				<line x1="144" y1="40" x2="156" y2="40" stroke="currentColor" className="text-primary-foreground" strokeWidth="2.5" strokeLinecap="round" />
+				<line
+					x1="150"
+					y1="34"
+					x2="150"
+					y2="46"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="2.5"
+					strokeLinecap="round"
+				/>
+				<line
+					x1="144"
+					y1="40"
+					x2="156"
+					y2="40"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="2.5"
+					strokeLinecap="round"
+				/>
 			</g>
 		</svg>
 	);
@@ -247,14 +407,29 @@ export function ReviewsEmptyArt({ className }: ArtProps) {
 			className={cn(baseClass, className)}
 		>
 			<title>No reviews</title>
-			<rect x="34" y="30" width="132" height="90" rx="12" className="fill-muted/40 stroke-muted-foreground/25" strokeWidth="2" />
-			<g className="stroke-muted-foreground/40" strokeWidth="3" strokeLinecap="round">
+			<rect
+				x="34"
+				y="30"
+				width="132"
+				height="90"
+				rx="12"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<g
+				className="stroke-muted-foreground/40"
+				strokeWidth="3"
+				strokeLinecap="round"
+			>
 				<line x1="54" y1="50" x2="118" y2="50" />
 				<line x1="54" y1="64" x2="100" y2="64" />
 			</g>
 			<g className="fill-primary motion-safe:animate-pulse [animation-duration:2.2s]">
 				<path d="M60 92l3.2 6.6 7.3 1-5.3 5.2 1.3 7.2-6.5-3.4-6.5 3.4 1.3-7.2-5.3-5.2 7.3-1z" />
-				<path d="M85 88l3.6 7.4 8.2 1.2-6 5.8 1.4 8-7.2-3.8-7.2 3.8 1.4-8-6-5.8 8.2-1.2z" className="fill-primary" />
+				<path
+					d="M85 88l3.6 7.4 8.2 1.2-6 5.8 1.4 8-7.2-3.8-7.2 3.8 1.4-8-6-5.8 8.2-1.2z"
+					className="fill-primary"
+				/>
 				<path d="M110 92l3.2 6.6 7.3 1-5.3 5.2 1.3 7.2-6.5-3.4-6.5 3.4 1.3-7.2-5.3-5.2 7.3-1z" />
 			</g>
 		</svg>
@@ -286,27 +461,6 @@ export function WishlistsEmptyArt({ className }: ArtProps) {
 	);
 }
 
-export function ProgressEmptyArt({ className }: ArtProps) {
-	return (
-		<svg
-			viewBox="0 0 200 150"
-			fill="none"
-			aria-hidden="true"
-			className={cn(baseClass, className)}
-		>
-			<title>No learner progress</title>
-			<circle cx="80" cy="66" r="16" className="fill-muted/40 stroke-muted-foreground/25" strokeWidth="2" />
-			<path d="M56 110c0-14 11-22 24-22s24 8 24 22" className="fill-muted/40 stroke-muted-foreground/25" strokeWidth="2" />
-			<g strokeLinecap="round">
-				<rect x="112" y="52" width="56" height="8" rx="4" className="fill-muted/30" />
-				<rect x="112" y="52" width="34" height="8" rx="4" className="fill-primary motion-safe:animate-pulse [animation-duration:2.2s]" />
-				<rect x="112" y="70" width="56" height="8" rx="4" className="fill-muted/30" />
-				<rect x="112" y="70" width="20" height="8" rx="4" className="fill-primary/60" />
-			</g>
-		</svg>
-	);
-}
-
 export function CertificatesEmptyArt({ className }: ArtProps) {
 	return (
 		<svg
@@ -316,12 +470,30 @@ export function CertificatesEmptyArt({ className }: ArtProps) {
 			className={cn(baseClass, className)}
 		>
 			<title>No certificates</title>
-			<rect x="34" y="24" width="132" height="88" rx="10" className="fill-muted/40 stroke-muted-foreground/25" strokeWidth="2" />
-			<g className="stroke-muted-foreground/40" strokeWidth="3" strokeLinecap="round">
+			<rect
+				x="34"
+				y="24"
+				width="132"
+				height="88"
+				rx="10"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<g
+				className="stroke-muted-foreground/40"
+				strokeWidth="3"
+				strokeLinecap="round"
+			>
 				<line x1="54" y1="46" x2="118" y2="46" />
 				<line x1="54" y1="60" x2="100" y2="60" />
 			</g>
-			<circle cx="130" cy="80" r="16" className="fill-primary/10 stroke-primary/40" strokeWidth="2" />
+			<circle
+				cx="130"
+				cy="80"
+				r="16"
+				className="fill-primary/10 stroke-primary/40"
+				strokeWidth="2"
+			/>
 			<path
 				d="M124 80l4 4 8-8"
 				className="motion-safe:animate-pulse [animation-duration:2s]"
@@ -330,52 +502,12 @@ export function CertificatesEmptyArt({ className }: ArtProps) {
 				strokeLinecap="round"
 				strokeLinejoin="round"
 			/>
-			<path d="M120 96l4 16 6-5 6 5 4-16" className="fill-primary/15 stroke-primary/40" strokeWidth="2" strokeLinejoin="round" />
-		</svg>
-	);
-}
-
-export function ErrorArt({ className }: ArtProps) {
-	return (
-		<svg
-			viewBox="0 0 200 150"
-			fill="none"
-			aria-hidden="true"
-			className={cn(baseClass, className)}
-		>
-			<title>Something went wrong</title>
 			<path
-				d="M30 36a12 12 0 0112-12h52l-8 40 16 12-10 50H42a12 12 0 01-12-12z"
-				className="fill-muted/40 stroke-muted-foreground/25"
+				d="M120 96l4 16 6-5 6 5 4-16"
+				className="fill-primary/15 stroke-primary/40"
 				strokeWidth="2"
 				strokeLinejoin="round"
 			/>
-			<path
-				d="M102 24h56a12 12 0 0112 12v78a12 12 0 01-12 12h-64l10-50-16-12z"
-				className="fill-muted/40 stroke-muted-foreground/25"
-				strokeWidth="2"
-				strokeLinejoin="round"
-			/>
-			<g className="stroke-muted-foreground/30" strokeWidth="3" strokeLinecap="round">
-				<line x1="48" y1="52" x2="72" y2="52" />
-				<line x1="48" y1="72" x2="64" y2="72" />
-				<line x1="118" y1="52" x2="152" y2="52" />
-				<line x1="122" y1="72" x2="152" y2="72" />
-			</g>
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
-				<circle cx="100" cy="106" r="18" className="fill-primary" />
-				<line
-					x1="100"
-					y1="97"
-					x2="100"
-					y2="109"
-					stroke="currentColor"
-					className="text-primary-foreground"
-					strokeWidth="3"
-					strokeLinecap="round"
-				/>
-				<circle cx="100" cy="115" r="1.8" className="fill-primary-foreground" />
-			</g>
 		</svg>
 	);
 }
@@ -398,14 +530,31 @@ export function CourseNotFoundArt({ className }: ArtProps) {
 				className="fill-muted/40 stroke-muted-foreground/25"
 				strokeWidth="2"
 			/>
-			<rect x="28" y="26" width="128" height="30" rx="12" className="fill-muted/60" />
-			<g className="stroke-muted-foreground/30" strokeWidth="3" strokeLinecap="round">
+			<rect
+				x="28"
+				y="26"
+				width="128"
+				height="30"
+				rx="12"
+				className="fill-muted/60"
+			/>
+			<g
+				className="stroke-muted-foreground/30"
+				strokeWidth="3"
+				strokeLinecap="round"
+			>
 				<line x1="46" y1="76" x2="120" y2="76" />
 				<line x1="46" y1="94" x2="100" y2="94" />
 				<line x1="46" y1="112" x2="86" y2="112" strokeDasharray="4 6" />
 			</g>
 			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
-				<circle cx="138" cy="88" r="26" className="fill-card stroke-primary/40" strokeWidth="3" />
+				<circle
+					cx="138"
+					cy="88"
+					r="26"
+					className="fill-card stroke-primary/40"
+					strokeWidth="3"
+				/>
 				<line
 					x1="157"
 					y1="107"
@@ -446,8 +595,21 @@ export function DescriptionEmptyArt({ className }: ArtProps) {
 				className="fill-muted/40 stroke-muted-foreground/25"
 				strokeWidth="2"
 			/>
-			<line x1="62" y1="42" x2="120" y2="42" className="stroke-muted-foreground/40" strokeWidth="4" strokeLinecap="round" />
-			<g className="stroke-muted-foreground/25" strokeWidth="3" strokeLinecap="round" strokeDasharray="4 6">
+			<line
+				x1="62"
+				y1="42"
+				x2="120"
+				y2="42"
+				className="stroke-muted-foreground/40"
+				strokeWidth="4"
+				strokeLinecap="round"
+			/>
+			<g
+				className="stroke-muted-foreground/25"
+				strokeWidth="3"
+				strokeLinecap="round"
+				strokeDasharray="4 6"
+			>
 				<line x1="62" y1="66" x2="138" y2="66" />
 				<line x1="62" y1="84" x2="138" y2="84" />
 				<line x1="62" y1="102" x2="108" y2="102" />
@@ -479,8 +641,17 @@ export function ResourcesEmptyArt({ className }: ArtProps) {
 				className="fill-muted/40 stroke-muted-foreground/25"
 				strokeWidth="2"
 			/>
-			<path d="M106 26v24h24" className="stroke-muted-foreground/25" strokeWidth="2" fill="none" />
-			<g className="stroke-muted-foreground/30" strokeWidth="3" strokeLinecap="round">
+			<path
+				d="M106 26v24h24"
+				className="stroke-muted-foreground/25"
+				strokeWidth="2"
+				fill="none"
+			/>
+			<g
+				className="stroke-muted-foreground/30"
+				strokeWidth="3"
+				strokeLinecap="round"
+			>
 				<line x1="70" y1="70" x2="118" y2="70" />
 				<line x1="70" y1="84" x2="118" y2="84" />
 				<line x1="70" y1="98" x2="100" y2="98" />

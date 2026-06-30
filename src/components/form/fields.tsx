@@ -432,6 +432,8 @@ interface ImageFieldProps extends BaseFieldProps {
 	folder?: string;
 	accept?: string;
 	uploadLabel?: string;
+	previewAspect?: "video" | "square" | "wide" | "auto";
+	previewClassName?: string;
 }
 
 export function ImageField({
@@ -441,6 +443,8 @@ export function ImageField({
 	folder,
 	accept,
 	uploadLabel,
+	previewAspect,
+	previewClassName,
 }: ImageFieldProps) {
 	const field = useFieldContext<string>();
 	const isInvalid = useInvalid(field.state.meta);
@@ -455,6 +459,8 @@ export function ImageField({
 				folder={folder}
 				accept={accept}
 				label={uploadLabel}
+				previewAspect={previewAspect}
+				previewClassName={previewClassName}
 			/>
 			{description && <FieldDescription>{description}</FieldDescription>}
 			{isInvalid && <FieldError errors={field.state.meta.errors} />}

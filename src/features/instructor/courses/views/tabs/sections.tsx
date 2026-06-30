@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { LayersIcon, PlayIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { CurriculumEmptyArt } from "#/components/shared/course-illustrations";
+import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { TabCard } from "#/components/shared/tab-card";
 import { Button } from "#/components/ui/button";
 import { CardContent } from "#/components/ui/card";

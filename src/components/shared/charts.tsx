@@ -1,0 +1,265 @@
+import type { LucideIcon } from "lucide-react";
+import { useId } from "react";
+import {
+	Area,
+	AreaChart,
+	Bar,
+	BarChart,
+	CartesianGrid,
+	XAxis,
+} from "recharts";
+import { EmptyState } from "#/components/shared/empty-state";
+import { GenericEmptyArt, ProgressEmptyArt } from "#/components/shared/empty-state-art";
+import {
+	type StatTrend,
+	TrendBadge,
+} from "#/components/shared/stat-card";
+import {
+	Card,
+	CardAction,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "#/components/ui/card";
+import {
+	type ChartConfig,
+	ChartContainer,
+	ChartTooltip,
+	ChartTooltipContent,
+} from "#/components/ui/chart";
+import { usePrefersReducedMotion } from "#/hooks/use-prefers-reduced-motion";
+
+export interface ChartPoint {
+	label: string;
+	value: number;
+}
+
+interface BaseChartProps {
+	title: string;
+	description: string;
+	icon: LucideIcon;
+	data: ChartPoint[];
+	valueFormat?: (n: number) => string;
+	colorVar?: string;
+	delta?: StatTrend;
+}
+
+const defaultFormat = (n: number) => n.toLocaleString();
+
+function ChartFrame({
+	title,
+	description,
+	icon: Icon,
+	total,
+	delta,
+	valueFormat = defaultFormat,
+	children,
+	empty,
+}: {
+	title: string;
+	description: string;
+	icon: LucideIcon;
+	total: number;
+	delta?: StatTrend;
+	valueFormat?: (n: number) => string;
+	children: React.ReactNode;
+	empty?: boolean;
+}) {
+	return (
+		<Card>
+			<CardHeader>
+				<CardTitle className="flex items-center gap-2">
+					<Icon className="size-4 text-muted-foreground" />
+					{title}
+				</CardTitle>
+				<CardDescription>{description}</CardDescription>
+				{!empty && (
+					<CardAction className="text-right">
+						<div className="text-xl font-semibold tracking-tight tabular-nums">
+							{valueFormat(total)}
+						</div>
+						{delta && <TrendBadge trend={delta} className="mt-1" />}
+					</CardAction>
+				)}
+			</CardHeader>
+			<CardContent>{children}</CardContent>
+		</Card>
+	);
+}
+
+export function TrendAreaChart({
+	title,
+	description,
+	icon,
+	data,
+	valueFormat = defaultFormat,
+	colorVar = "--chart-1",
+	delta,
+}: BaseChartProps) {
+	const reduced = usePrefersReducedMotion();
+	const gradientId = useId();
+	const total = data.reduce((acc, d) => acc + d.value, 0);
+
+	const config = {
+		value: { label: title, color: `var(${colorVar})` },
+	} satisfies ChartConfig;
+
+	return (
+		<ChartFrame
+			title={title}
+			description={description}
+			icon={icon}
+			total={total}
+			delta={delta}
+			valueFormat={valueFormat}
+			empty={data.length === 0}
+		>
+			{data.length === 0 ? (
+				<EmptyState
+					className="py-8"
+					art={<ProgressEmptyArt className="w-32" />}
+					title="No data yet"
+					description="Data will appear here as activity comes in."
+				/>
+			) : (
+				<ChartContainer config={config} className="aspect-auto h-60 w-full">
+					<AreaChart
+						accessibilityLayer
+						data={data}
+						margin={{ left: 12, right: 12, top: 8 }}
+					>
+						<defs>
+							<linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+								<stop
+									offset="5%"
+									stopColor="var(--color-value)"
+									stopOpacity={0.35}
+								/>
+								<stop
+									offset="95%"
+									stopColor="var(--color-value)"
+									stopOpacity={0}
+								/>
+							</linearGradient>
+						</defs>
+						<CartesianGrid vertical={false} strokeDasharray="3 3" />
+						<XAxis
+							dataKey="label"
+							tickLine={false}
+							axisLine={false}
+							tickMargin={8}
+							minTickGap={32}
+						/>
+						<ChartTooltip
+							content={
+								<ChartTooltipContent
+									className="w-37.5"
+									formatter={(value) => valueFormat(Number(value))}
+								/>
+							}
+						/>
+						<Area
+							dataKey="value"
+							type="monotone"
+							stroke="var(--color-value)"
+							strokeWidth={2}
+							fill={`url(#${gradientId})`}
+							dot={false}
+							isAnimationActive={!reduced}
+							animationDuration={800}
+						/>
+					</AreaChart>
+				</ChartContainer>
+			)}
+		</ChartFrame>
+	);
+}
+
+export function CategoryBarChart({
+	title,
+	description,
+	icon,
+	data,
+	valueFormat = defaultFormat,
+	colorVar = "--chart-2",
+	delta,
+}: BaseChartProps) {
+	const reduced = usePrefersReducedMotion();
+	const gradientId = useId();
+	const total = data.reduce((acc, d) => acc + d.value, 0);
+
+	const config = {
+		value: { label: title, color: `var(${colorVar})` },
+	} satisfies ChartConfig;
+
+	return (
+		<ChartFrame
+			title={title}
+			description={description}
+			icon={icon}
+			total={total}
+			delta={delta}
+			valueFormat={valueFormat}
+			empty={data.length === 0}
+		>
+			{data.length === 0 ? (
+				<EmptyState
+					className="py-8"
+					art={<GenericEmptyArt className="w-32" />}
+					title="No data yet"
+					description="Breakdown will appear here once there's activity."
+				/>
+			) : (
+				<ChartContainer config={config} className="aspect-auto h-60 w-full">
+					<BarChart
+						accessibilityLayer
+						data={data}
+						margin={{ left: 12, right: 12, top: 8 }}
+					>
+						<defs>
+							<linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+								<stop
+									offset="0%"
+									stopColor="var(--color-value)"
+									stopOpacity={0.95}
+								/>
+								<stop
+									offset="100%"
+									stopColor="var(--color-value)"
+									stopOpacity={0.5}
+								/>
+							</linearGradient>
+						</defs>
+						<CartesianGrid vertical={false} strokeDasharray="3 3" />
+						<XAxis
+							dataKey="label"
+							tickLine={false}
+							axisLine={false}
+							tickMargin={8}
+							minTickGap={16}
+							angle={-20}
+							textAnchor="end"
+							height={60}
+						/>
+						<ChartTooltip
+							content={
+								<ChartTooltipContent
+									className="w-37.5"
+									formatter={(value) => valueFormat(Number(value))}
+								/>
+							}
+						/>
+						<Bar
+							dataKey="value"
+							fill={`url(#${gradientId})`}
+							radius={[6, 6, 0, 0]}
+							isAnimationActive={!reduced}
+							animationDuration={800}
+						/>
+					</BarChart>
+				</ChartContainer>
+			)}
+		</ChartFrame>
+	);
+}

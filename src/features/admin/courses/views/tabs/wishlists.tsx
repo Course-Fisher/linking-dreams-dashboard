@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { GripVerticalIcon, HeartIcon } from "lucide-react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { WishlistsEmptyArt } from "#/components/shared/course-illustrations";
+import { WishlistsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { TabCard } from "#/components/shared/tab-card";
 import { CardContent } from "#/components/ui/card";
 import {

@@ -2,7 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
-import { LoadingState } from "#/components/shared/loading-state";
+import { EmptyState } from "#/components/shared/empty-state";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -13,11 +13,31 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { ItemGroup } from "#/components/ui/item";
+import { Skeleton } from "#/components/ui/skeleton";
 import { Spinner } from "#/components/ui/spinner";
+import { BannerEmptyArt } from "#/features/admin/banners/components/banner-illustrations";
 import { getBannersOptions } from "#/features/admin/banners/queries";
 import { BannerForm } from "../components/form";
 import { BannerItem } from "../components/item";
+
+const GRID = "grid gap-4 sm:grid-cols-2 xl:grid-cols-3";
+
+const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5", "s6"];
+
+function BannerGridSkeleton() {
+	return (
+		<div className={GRID}>
+			{SKELETON_KEYS.map((k) => (
+				<div key={k} className="overflow-hidden rounded-xl border">
+					<Skeleton className="aspect-[16/6] w-full rounded-none" />
+					<div className="px-3 py-2.5">
+						<Skeleton className="h-4 w-2/3" />
+					</div>
+				</div>
+			))}
+		</div>
+	);
+}
 
 export function BannersList() {
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -44,17 +64,25 @@ export function BannersList() {
 					</CardHeader>
 					<CardContent>
 						{isLoading ? (
-							<LoadingState />
+							<BannerGridSkeleton />
 						) : banners.length === 0 ? (
-							<div className="text-center py-12 border rounded-lg border-dashed text-muted-foreground">
-								No banners found.
-							</div>
+							<EmptyState
+								className="py-12"
+								art={<BannerEmptyArt />}
+								title="No banners yet"
+								description="Create your first promotional banner to feature it on the home page."
+								action={
+									<Button onClick={() => setIsCreateOpen(true)}>
+										<PlusIcon /> Create Banner
+									</Button>
+								}
+							/>
 						) : (
-							<ItemGroup>
+							<div className={GRID}>
 								{banners.map((banner) => (
 									<BannerItem key={banner.id} item={banner} />
 								))}
-							</ItemGroup>
+							</div>
 						)}
 					</CardContent>
 

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ListChecksIcon, PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { QuizzesEmptyArt } from "#/components/shared/course-illustrations";
+import { QuizzesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { TabCard } from "#/components/shared/tab-card";
 import { Badge } from "#/components/ui/badge";

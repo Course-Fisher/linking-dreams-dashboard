@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { AuthBrandGraphic } from "#/components/auth/auth-brand-graphic";
 import { cn } from "#/lib/utils";
 
 const STATS = [
@@ -15,6 +16,8 @@ const GRAIN_BG =
 export function AuthBrandPanel() {
 	return (
 		<div className="relative hidden overflow-hidden border-[#4fb8b2] bg-[#0f2b30] text-[#f3faf5] lg:flex lg:w-[42%] lg:flex-col lg:justify-between lg:border-r-2 lg:p-12">
+			<AuthBrandGraphic className="absolute inset-y-0 right-0 h-full w-[92%] opacity-90" />
+
 			<div
 				className={cn(
 					GRAIN_BG,

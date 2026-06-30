@@ -70,6 +70,7 @@ export function BannerForm({ initialValues, onSuccess }: BannerFormProps) {
 								label="Banner Image"
 								folder="banners"
 								uploadLabel="Upload Banner"
+								previewAspect="wide"
 							/>
 						)}
 					</form.AppField>
