@@ -1,29 +1,16 @@
-import { useForm } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { ImageUpload } from "#/components/shared/image-upload";
-import { Button } from "#/components/ui/button";
-import {
-	Field,
-	FieldContent,
-	FieldDescription,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-	FieldTitle,
-} from "#/components/ui/field";
-import { Spinner } from "#/components/ui/spinner";
-import { Switch } from "#/components/ui/switch";
-import { Textarea } from "#/components/ui/textarea";
-import type {
-	IBanner,
-	ICreateBannerPayload,
-} from "#/features/admin/banners/types";
+import { useAppForm } from "#/components/form";
+import { FieldGroup } from "#/components/ui/field";
 import { bannersKeys } from "#/features/admin/banners/constants";
 import {
 	useCreateBanner,
 	useUpdateBanner,
 } from "#/features/admin/banners/mutations";
+import type {
+	IBanner,
+	ICreateBannerPayload,
+} from "#/features/admin/banners/types";
 
 const bannerSchema = z.object({
 	title: z.string().min(1, "Title is required"),
@@ -54,7 +41,7 @@ export function BannerForm({ initialValues, onSuccess }: BannerFormProps) {
 		},
 	});
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
 			imageUrl: initialValues?.imageUrl ?? "",
@@ -67,99 +54,53 @@ export function BannerForm({ initialValues, onSuccess }: BannerFormProps) {
 	});
 
 	return (
-		<form
-			id="banner-form"
-			onSubmit={(e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				form.handleSubmit();
-			}}
-			className="flex flex-col gap-6"
-		>
-			<FieldGroup>
-				<form.Field name="imageUrl">
-					{(field) => {
-						const isInvalid =
-							field.state.meta.isTouched && !field.state.meta.isValid;
-						return (
-							<Field data-invalid={isInvalid}>
-								<FieldLabel>Banner Image</FieldLabel>
-								<ImageUpload
-									value={field.state.value}
-									onChange={field.handleChange}
-									onRemove={() => field.handleChange("")}
-									folder="banners"
-									label="Upload Banner"
-								/>
-								{isInvalid && <FieldError errors={field.state.meta.errors} />}
-							</Field>
-						);
-					}}
-				</form.Field>
-
-				<form.Field name="title">
-					{(field) => {
-						const isInvalid =
-							field.state.meta.isTouched && !field.state.meta.isValid;
-						return (
-							<Field data-invalid={isInvalid}>
-								<FieldLabel htmlFor={field.name}>Title</FieldLabel>
-								<Textarea
-									id={field.name}
-									name={field.name}
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(e) => field.handleChange(e.target.value)}
-									placeholder="Banner title"
-									aria-invalid={isInvalid}
-								/>
-								{isInvalid && <FieldError errors={field.state.meta.errors} />}
-							</Field>
-						);
-					}}
-				</form.Field>
-
-				<form.Field name="isPublished">
-					{(field) => {
-						const isInvalid =
-							field.state.meta.isTouched && !field.state.meta.isValid;
-						return (
-							<FieldLabel htmlFor={field.name}>
-								<Field orientation="horizontal" data-invalid={isInvalid}>
-									<FieldContent>
-										<FieldTitle>Published</FieldTitle>
-										<FieldDescription>Draft or Published</FieldDescription>
-									</FieldContent>
-									<Switch
-										id={field.name}
-										name={field.name}
-										checked={field.state.value}
-										onCheckedChange={field.handleChange}
-										aria-invalid={isInvalid}
-									/>
-								</Field>
-								{isInvalid && <FieldError errors={field.state.meta.errors} />}
-							</FieldLabel>
-						);
-					}}
-				</form.Field>
-			</FieldGroup>
-
-			<form.Subscribe
-				selector={(state) => [state.isSubmitting, state.canSubmit]}
+		<div className="flex flex-col gap-6">
+			<form
+				id="banner-form"
+				onSubmit={(e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					form.handleSubmit();
+				}}
 			>
-				{([isSubmitting, canSubmit]) => (
-					<div className="flex justify-end gap-3">
-						<Button
-							type="submit"
-							disabled={isSubmitting || mutation.isPending || !canSubmit}
-						>
-							{(isSubmitting || mutation.isPending) && <Spinner />}
-							{isEdit ? "Save" : "Create"}
-						</Button>
-					</div>
-				)}
-			</form.Subscribe>
-		</form>
+				<FieldGroup>
+					<form.AppField name="imageUrl">
+						{(field) => (
+							<field.ImageField
+								label="Banner Image"
+								folder="banners"
+								uploadLabel="Upload Banner"
+							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="title">
+						{(field) => (
+							<field.TextField label="Title" placeholder="Banner title" />
+						)}
+					</form.AppField>
+
+					<form.AppField name="isPublished">
+						{(field) => (
+							<field.SwitchField
+								title="Published"
+								description="Draft or Published"
+							/>
+						)}
+					</form.AppField>
+				</FieldGroup>
+			</form>
+
+			<form.AppForm>
+				<div className="flex justify-end gap-3">
+					<form.SubmitButton
+						formId="banner-form"
+						isPending={mutation.isPending}
+					>
+						{isEdit ? "Save" : "Create"}
+					</form.SubmitButton>
+				</div>
+			</form.AppForm>
+		</div>
 	);
 }

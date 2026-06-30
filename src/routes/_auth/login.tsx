@@ -1,4 +1,3 @@
-import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -6,15 +5,13 @@ import * as z from "zod";
 import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
 import { PasswordInput } from "#/components/auth/password-input";
-import { Button } from "#/components/ui/button";
+import { useAppForm } from "#/components/form";
 import {
 	Field,
 	FieldError,
 	FieldGroup,
 	FieldLabel,
 } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
-import { Spinner } from "#/components/ui/spinner";
 import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
@@ -59,7 +56,7 @@ function RouteComponent() {
 		}
 	}, [organization, isOrgLoading, isOrgError, session, navigate]);
 
-	const form = useForm({
+	const form = useAppForm({
 		defaultValues: {
 			email: "",
 			password: "",
@@ -98,35 +95,22 @@ function RouteComponent() {
 				id="login-form"
 				onSubmit={(e) => {
 					e.preventDefault();
+					e.stopPropagation();
 					form.handleSubmit();
 				}}
 			>
 				<FieldGroup>
-					<form.Field name="email">
-						{(field) => {
-							const isInvalid =
-								field.state.meta.isTouched && !field.state.meta.isValid;
-							return (
-								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>Email</FieldLabel>
-									<Input
-										id={field.name}
-										name={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-										aria-invalid={isInvalid}
-										type="email"
-										placeholder="you@example.com"
-										autoComplete="email"
-									/>
-									{isInvalid && <FieldError errors={field.state.meta.errors} />}
-								</Field>
-							);
-						}}
-					</form.Field>
+					<form.AppField name="email">
+						{(field) => (
+							<field.TextField
+								label="Email"
+								type="email"
+								placeholder="you@example.com"
+							/>
+						)}
+					</form.AppField>
 
-					<form.Field name="password">
+					<form.AppField name="password">
 						{(field) => {
 							const isInvalid =
 								field.state.meta.isTouched && !field.state.meta.isValid;
@@ -155,23 +139,11 @@ function RouteComponent() {
 								</Field>
 							);
 						}}
-					</form.Field>
+					</form.AppField>
 
-					<form.Subscribe
-						selector={(state) => [state.isSubmitting, state.canSubmit]}
-					>
-						{([isSubmitting, canSubmit]) => (
-							<Button
-								type="submit"
-								form="login-form"
-								disabled={isSubmitting || !canSubmit}
-								className="w-full"
-							>
-								{isSubmitting && <Spinner />}
-								Sign in
-							</Button>
-						)}
-					</form.Subscribe>
+					<form.AppForm>
+						<form.SubmitButton className="w-full">Sign in</form.SubmitButton>
+					</form.AppForm>
 				</FieldGroup>
 			</form>
 

@@ -5,8 +5,8 @@ import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import { organizationKeys } from "../constants";
-import { useDeleteRole } from "../mutations";
-import { getRolesOptions } from "../queries";
+import { useCreateRole, useDeleteRole, useUpdateRole } from "../mutations";
+import { getCurrentOrganizationOptions, getRolesOptions } from "../queries";
 import type { IOrganizationRole } from "../types";
 import { RoleFormDialog } from "./role-form-dialog";
 
@@ -15,6 +15,8 @@ const SEED_ROLES = ["owner", "member"];
 export function RolesList() {
 	const queryClient = useQueryClient();
 	const { data: roles, isLoading } = useQuery(getRolesOptions());
+	const { data: organization } = useQuery(getCurrentOrganizationOptions());
+	const resources = organization?.resources ?? [];
 	const [editing, setEditing] = useState<IOrganizationRole | undefined>();
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 
@@ -23,6 +25,26 @@ export function RolesList() {
 		mutationFn: deleteRoleConfig.mutationFn,
 		onSuccess: () =>
 			queryClient.invalidateQueries({ queryKey: organizationKeys.roles() }),
+	});
+
+	const createConfig = useCreateRole();
+	const updateConfig = useUpdateRole();
+	const saveMutation = useMutation({
+		mutationFn: (input: {
+			id?: string;
+			value: { name: string; permission: Record<string, string[]> };
+		}) =>
+			input.id
+				? updateConfig.mutationFn({
+						roleId: input.id,
+						payload: { permission: input.value.permission },
+					})
+				: createConfig.mutationFn(input.value),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: organizationKeys.roles() });
+			setIsCreateOpen(false);
+			setEditing(undefined);
+		},
 	});
 
 	if (isLoading) return null;
@@ -72,13 +94,22 @@ export function RolesList() {
 			</Card>
 
 			{isCreateOpen && (
-				<RoleFormDialog isOpen={isCreateOpen} onOpenChange={setIsCreateOpen} />
+				<RoleFormDialog
+					isOpen={isCreateOpen}
+					onOpenChange={setIsCreateOpen}
+					resources={resources}
+					isPending={saveMutation.isPending}
+					onSubmit={(value) => saveMutation.mutate({ value })}
+				/>
 			)}
 			{editing && (
 				<RoleFormDialog
 					isOpen={!!editing}
 					onOpenChange={(open) => !open && setEditing(undefined)}
 					initialValues={editing}
+					resources={resources}
+					isPending={saveMutation.isPending}
+					onSubmit={(value) => saveMutation.mutate({ id: editing.id, value })}
 				/>
 			)}
 		</>

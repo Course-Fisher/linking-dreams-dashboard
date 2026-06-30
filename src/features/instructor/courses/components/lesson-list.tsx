@@ -45,9 +45,7 @@ export function LessonList({ lessons, sectionId }: LessonListProps) {
 		<DraggableList
 			items={lessons}
 			getItemId={(item) => item.id}
-			renderItem={(item) => (
-				<LessonItem item={item} sectionId={sectionId} />
-			)}
+			renderItem={(item) => <LessonItem item={item} sectionId={sectionId} />}
 			onReorder={handleReorder}
 			isPending={reorderMutation.isPending}
 		/>

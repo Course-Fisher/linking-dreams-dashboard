@@ -1,5 +1,5 @@
-import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "#/lib/api-client";
+import type { IPaginatedResponse } from "#/types";
 import type {
 	ICreateNotificationPayload,
 	IUpdateNotificationPayload,

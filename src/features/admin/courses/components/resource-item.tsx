@@ -21,7 +21,10 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
-import { useDeleteResource, useUpdateResource } from "#/features/admin/resources/mutations";
+import {
+	useDeleteResource,
+	useUpdateResource,
+} from "#/features/admin/resources/mutations";
 import type { IResource } from "#/features/admin/resources/types";
 import { ResourceForm } from "./resource-form";
 
