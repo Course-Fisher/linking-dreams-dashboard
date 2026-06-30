@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import * as z from "zod";
 import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
+import { PasskeySignInButton } from "#/components/auth/passkey-sign-in-button";
 import { PasswordInput } from "#/components/auth/password-input";
 import { useAppForm } from "#/components/form";
 import {
@@ -146,6 +147,10 @@ function RouteComponent() {
 					</form.AppForm>
 				</FieldGroup>
 			</form>
+
+			<div className="mt-4">
+				<PasskeySignInButton onError={setFormError} />
+			</div>
 
 			<p className="mt-6 text-center text-sm text-muted-foreground">
 				New here?{" "}

@@ -39,11 +39,7 @@ const statusBadge = (
 	}
 };
 
-function InstructorInfoTab({
-	profile,
-}: {
-	profile: IAdminInstructorProfile;
-}) {
+function InstructorInfoTab({ profile }: { profile: IAdminInstructorProfile }) {
 	const badge = statusBadge(profile.verificationStatus);
 
 	return (

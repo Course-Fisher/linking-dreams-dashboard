@@ -2,8 +2,8 @@
 
 import { Link } from "@tanstack/react-router";
 import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon } from "lucide-react";
-import { useState } from "react";
 import type React from "react";
+import { useState } from "react";
 import { ChangePasswordDialog } from "#/components/shared/change-password-dialog";
 import {
 	Avatar,

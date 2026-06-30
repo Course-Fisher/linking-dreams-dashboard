@@ -1,10 +1,10 @@
-import type { IStudent } from "./types";
 import type {
 	CursorSearchPaginationParams,
 	IPaginatedResponse,
 	SearchPaginationParams,
 } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
+import type { IStudent } from "./types";
 
 export const fetchAdminDashboardStudents = async (
 	params?: CursorSearchPaginationParams,

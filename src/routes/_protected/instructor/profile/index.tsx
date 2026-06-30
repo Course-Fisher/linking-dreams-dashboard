@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FileTextIcon } from "lucide-react";
 import * as z from "zod";
 import { useAppForm } from "#/components/form";
+import { SecuritySection } from "#/components/shared/security-section";
 import { AttachmentGroup } from "#/components/ui/attachment";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
@@ -283,6 +284,7 @@ function InstructorProfilePage() {
 			<ProfileHeader />
 			<BasicInfoSection />
 			<DocumentsSection />
+			<SecuritySection />
 		</div>
 	);
 }

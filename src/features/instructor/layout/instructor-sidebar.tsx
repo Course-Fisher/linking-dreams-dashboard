@@ -8,6 +8,7 @@ import {
 	LibraryIcon,
 	SettingsIcon,
 	UserCircleIcon,
+	UsersIcon,
 } from "lucide-react";
 import {
 	Sidebar,
@@ -40,6 +41,11 @@ const data = {
 			title: "Enrollments",
 			url: "/instructor/enrollments",
 			icon: <GraduationCapIcon />,
+		},
+		{
+			title: "Team",
+			url: "/instructor/team",
+			icon: <UsersIcon />,
 		},
 	],
 };

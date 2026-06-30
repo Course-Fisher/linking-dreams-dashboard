@@ -29,12 +29,13 @@ const TotalVisitorsChart = ({ data }: TotalVisitorsProps) => {
 		<Card>
 			<CardHeader>
 				<CardTitle>Revenue by Course</CardTitle>
-				<CardDescription>
-					Revenue breakdown across courses
-				</CardDescription>
+				<CardDescription>Revenue breakdown across courses</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<ChartContainer config={chartConfig} className="aspect-auto h-62.5 w-full">
+				<ChartContainer
+					config={chartConfig}
+					className="aspect-auto h-62.5 w-full"
+				>
 					<BarChart
 						accessibilityLayer
 						data={data.map((d) => ({ ...d, amount: Number(d.amount) }))}
@@ -55,9 +56,7 @@ const TotalVisitorsChart = ({ data }: TotalVisitorsProps) => {
 							content={
 								<ChartTooltipContent
 									className="w-37.5"
-									formatter={(value) =>
-										`$${Number(value).toLocaleString()}`
-									}
+									formatter={(value) => `$${Number(value).toLocaleString()}`}
 								/>
 							}
 						/>

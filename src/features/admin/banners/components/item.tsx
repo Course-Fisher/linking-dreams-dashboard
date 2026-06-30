@@ -11,9 +11,9 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
-import type { IBanner } from "#/features/admin/banners/types";
 import { bannersKeys } from "#/features/admin/banners/constants";
 import { useDeleteBanner } from "#/features/admin/banners/mutations";
+import type { IBanner } from "#/features/admin/banners/types";
 import { BannerForm } from "./form";
 
 interface BannerItemProps {

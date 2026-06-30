@@ -1,7 +1,9 @@
 import {
 	addMember,
+	cancelInvitation,
 	createRole,
 	deleteRole,
+	inviteMember,
 	removeMember,
 	updateMemberRole,
 	updateRole,
@@ -9,6 +11,16 @@ import {
 
 export const useAddMember = (onSuccess?: () => void) => ({
 	mutationFn: addMember,
+	onSuccess,
+});
+
+export const useInviteMember = (onSuccess?: () => void) => ({
+	mutationFn: inviteMember,
+	onSuccess,
+});
+
+export const useCancelInvitation = (onSuccess?: () => void) => ({
+	mutationFn: cancelInvitation,
 	onSuccess,
 });
 

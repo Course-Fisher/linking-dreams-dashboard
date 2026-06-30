@@ -1,7 +1,11 @@
 import { queryOptions } from "@tanstack/react-query";
-import { authClient } from "#/lib/auth-client";
 import { organizationKeys } from "./constants";
-import { fetchCurrentOrganization, fetchMembers, fetchRoles } from "./services";
+import {
+	fetchCurrentOrganization,
+	fetchInvitations,
+	fetchMembers,
+	fetchRoles,
+} from "./services";
 
 export const getCurrentOrganizationOptions = () =>
 	queryOptions({
@@ -22,15 +26,8 @@ export const getRolesOptions = () =>
 		queryFn: fetchRoles,
 	});
 
-export const getUsersOptions = () =>
+export const getInvitationsOptions = () =>
 	queryOptions({
-		queryKey: organizationKeys.users(),
-		queryFn: async () => {
-			const { data, error } = await authClient.admin.listUsers({
-				query: { limit: 100, sortBy: "name", sortDirection: "asc" },
-			});
-			if (error) throw error;
-			return data?.users ?? [];
-		},
-		staleTime: 5 * 60 * 1000,
+		queryKey: organizationKeys.invitations(),
+		queryFn: fetchInvitations,
 	});

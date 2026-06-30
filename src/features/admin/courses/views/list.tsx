@@ -11,9 +11,9 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { Spinner } from "#/components/ui/spinner";
-import { CourseList } from "#/features/shared/courses/components/course-list";
 import { useDeleteCourse } from "#/features/admin/courses/mutations";
 import { getCoursesOptions } from "#/features/admin/courses/queries";
+import { CourseList } from "#/features/shared/courses/components/course-list";
 
 export function CoursesView() {
 	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =

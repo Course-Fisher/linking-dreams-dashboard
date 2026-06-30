@@ -64,8 +64,14 @@ export function EnrollmentDetailDialog({
 							}
 						/>
 						<Row label="Price paid" value={formatMoney(enrollment.pricePaid)} />
-						<Row label="Enrolled" value={formatDateTime(enrollment.enrolledAt)} />
-						<Row label="Completed" value={formatDateTime(enrollment.completedAt)} />
+						<Row
+							label="Enrolled"
+							value={formatDateTime(enrollment.enrolledAt)}
+						/>
+						<Row
+							label="Completed"
+							value={formatDateTime(enrollment.completedAt)}
+						/>
 					</section>
 
 					<Separator />
@@ -92,8 +98,14 @@ export function EnrollmentDetailDialog({
 								{transaction.adminRemarks && (
 									<Row label="Admin remarks" value={transaction.adminRemarks} />
 								)}
-								<Row label="Reviewed" value={formatDateTime(transaction.reviewedAt)} />
-								<Row label="Created" value={formatDateTime(transaction.createdAt)} />
+								<Row
+									label="Reviewed"
+									value={formatDateTime(transaction.reviewedAt)}
+								/>
+								<Row
+									label="Created"
+									value={formatDateTime(transaction.createdAt)}
+								/>
 								{transaction.image && (
 									<a
 										href={transaction.image}

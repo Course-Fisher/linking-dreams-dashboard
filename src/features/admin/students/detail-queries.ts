@@ -1,5 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
-import { fetchAdminStudentDetail, fetchAdminStudentActivity } from "./detail-services";
+import {
+	fetchAdminStudentActivity,
+	fetchAdminStudentDetail,
+} from "./detail-services";
 
 export const getAdminStudentDetailOptions = (id: string) =>
 	queryOptions({

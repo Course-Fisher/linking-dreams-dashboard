@@ -3,12 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
-	ArrowLeftIcon,
-	ArrowRightIcon,
 	AwardIcon,
 	BookIcon,
 	BriefcaseIcon,
-	CheckIcon,
 	DownloadIcon,
 	EyeIcon,
 	FileTextIcon,
@@ -32,7 +29,7 @@ import {
 	OnboardingSidebarArt,
 	ReviewPendingArt,
 } from "#/components/shared/onboarding-illustrations";
-import { RichTextEditor } from "#/components/tiptap";
+import { RichTextContent } from "#/components/tiptap";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import {
 	Attachment,
@@ -129,20 +126,11 @@ function qualLabel(entry: QualEntry): string {
 	return f.description || "Other";
 }
 
-const STEPS = [
-	{ title: "Profile", description: "Photo & contact" },
-	{ title: "Bio", description: "About yourself" },
-];
-
 const STEP_HEADINGS = [
 	{
 		title: "Set up your profile",
 		description:
 			"A clear photo and phone number help students connect with you.",
-	},
-	{
-		title: "Tell us about yourself",
-		description: "Write a compelling bio that showcases your teaching style.",
 	},
 	{
 		title: "Your credentials",
@@ -459,7 +447,7 @@ const InstructorOnboardingView = () => {
 	const { data: profile, isLoading } = useQuery(getProfileOptions());
 	const queryClient = useQueryClient();
 	const { data: documents } = useQuery(getDocumentsOptions());
-	const [currentStep, setCurrentStep] = useState(0);
+	const currentStep: number = 0;
 	const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
 	const [pendingFiles, setPendingFiles] = useState<
 		{ id: string; file: File; label: string }[]
@@ -581,23 +569,17 @@ const InstructorOnboardingView = () => {
 			return next;
 		});
 
-	const handleNext = () => {
+	const validateAndSubmit = () => {
 		const values = form.state.values;
 		const errors: Record<string, string> = {};
 
-		if (currentStep === 0) {
-			if (!values.profileImage)
-				errors.profileImage = "Profile image is required";
-			if (!values.phoneNumber || values.phoneNumber.length !== 10)
-				errors.phoneNumber = "Phone number must be exactly 10 digits";
-		} else if (currentStep === 1) {
-			if (stripHtml(values.bio).length < 10)
-				errors.bio = "Bio must be at least 10 characters";
-		}
+		if (!values.profileImage) errors.profileImage = "Profile image is required";
+		if (!values.phoneNumber || values.phoneNumber.length !== 10)
+			errors.phoneNumber = "Phone number must be exactly 10 digits";
 
 		setStepErrors(errors);
 		if (Object.keys(errors).length === 0) {
-			setCurrentStep((prev) => Math.min(prev + 1, STEPS.length - 1));
+			form.handleSubmit();
 		} else {
 			requestAnimationFrame(() => {
 				formRef.current
@@ -605,11 +587,6 @@ const InstructorOnboardingView = () => {
 					?.focus();
 			});
 		}
-	};
-
-	const handleBack = () => {
-		setStepErrors({});
-		setCurrentStep((prev) => Math.max(prev - 1, 0));
 	};
 
 	if (isLoading) {
@@ -653,56 +630,8 @@ const InstructorOnboardingView = () => {
 					<p className="mt-1.5 text-sm text-primary-foreground/55">
 						{isRejected
 							? "Review the feedback and resubmit."
-							: "Complete each step to submit your application."}
+							: "Complete your profile to submit your application."}
 					</p>
-
-					<nav className="mt-8 flex flex-col">
-						{STEPS.map((step, i) => {
-							const done = i < currentStep;
-							const active = i === currentStep;
-							return (
-								<div key={i}>
-									<div
-										className={cn(
-											"flex items-center gap-3",
-											!active && !done && "opacity-35",
-										)}
-									>
-										<div
-											className={cn(
-												"flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-all duration-300",
-												active
-													? "bg-primary-foreground text-primary ring-4 ring-primary-foreground/15"
-													: done
-														? "bg-primary-foreground/25 text-primary-foreground"
-														: "border border-primary-foreground/25 text-primary-foreground",
-											)}
-										>
-											{done ? <CheckIcon className="size-3" /> : String(i + 1)}
-										</div>
-										<div>
-											<p className="text-sm font-medium leading-none">
-												{step.title}
-											</p>
-											<p className="mt-0.5 text-[11px] text-primary-foreground/50">
-												{step.description}
-											</p>
-										</div>
-									</div>
-									{i < STEPS.length - 1 && (
-										<div
-											className={cn(
-												"ml-3 my-2 h-4 w-px",
-												done
-													? "bg-primary-foreground/30"
-													: "bg-primary-foreground/12",
-											)}
-										/>
-									)}
-								</div>
-							);
-						})}
-					</nav>
 				</div>
 
 				<div className="relative z-10 space-y-3">
@@ -732,22 +661,6 @@ const InstructorOnboardingView = () => {
 						</Button>
 					</div>
 
-					<div className="mb-6 flex gap-1 md:hidden">
-						{STEPS.map((_, i) => (
-							<div
-								key={i}
-								className={cn(
-									"h-1 flex-1 rounded-full transition-all",
-									i < currentStep
-										? "bg-primary"
-										: i === currentStep
-											? "bg-primary/50"
-											: "bg-muted",
-								)}
-							/>
-						))}
-					</div>
-
 					{isRejected && profile?.rejectionReason && (
 						<Alert variant="destructive" className="mb-6">
 							<AlertTitle>Application rejected</AlertTitle>
@@ -756,9 +669,6 @@ const InstructorOnboardingView = () => {
 					)}
 
 					<div className="mb-8">
-						<p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-							Step {currentStep + 1} of {STEPS.length}
-						</p>
 						<h1 className="text-2xl font-semibold tracking-tight">
 							{STEP_HEADINGS[currentStep].title}
 						</h1>
@@ -772,11 +682,7 @@ const InstructorOnboardingView = () => {
 						onSubmit={(e) => {
 							e.preventDefault();
 							e.stopPropagation();
-							if (currentStep < STEPS.length - 1) {
-								handleNext();
-								return;
-							}
-							form.handleSubmit();
+							validateAndSubmit();
 						}}
 					>
 						<div
@@ -864,53 +770,6 @@ const InstructorOnboardingView = () => {
 							)}
 
 							{currentStep === 1 && (
-								<FieldGroup>
-									<form.AppField name="bio">
-										{(field) => {
-											const hasError = !!stepErrors.bio;
-											const charCount = stripHtml(field.state.value).length;
-											return (
-												<Field data-invalid={hasError}>
-													<div className="flex items-center justify-between">
-														<FieldLabel>
-															Bio <span className="text-destructive">*</span>
-														</FieldLabel>
-														<span
-															className={cn(
-																"text-xs tabular-nums",
-																hasError
-																	? "text-destructive"
-																	: "text-muted-foreground",
-															)}
-														>
-															{charCount} chars
-														</span>
-													</div>
-													<RichTextEditor
-														value={field.state.value}
-														onChange={(v) => {
-															field.handleChange(v);
-															clearFieldError("bio");
-														}}
-														onBlur={field.handleBlur}
-													/>
-													<FieldDescription>
-														Minimum 10 characters. A strong bio builds student
-														trust.
-													</FieldDescription>
-													{hasError && (
-														<FieldError
-															errors={[{ message: stepErrors.bio }]}
-														/>
-													)}
-												</Field>
-											);
-										}}
-									</form.AppField>
-								</FieldGroup>
-							)}
-
-							{currentStep === 2 && (
 								<FieldGroup>
 									<div className="grid grid-cols-2 gap-4">
 										<form.AppField name="yearsOfExperience">
@@ -1061,7 +920,7 @@ const InstructorOnboardingView = () => {
 								</FieldGroup>
 							)}
 
-							{currentStep === 3 && (
+							{currentStep === 2 && (
 								<FieldGroup>
 									<button
 										type="button"
@@ -1168,7 +1027,7 @@ const InstructorOnboardingView = () => {
 								</FieldGroup>
 							)}
 
-							{currentStep === 4 && (
+							{currentStep === 3 && (
 								<div className="space-y-5 rounded-xl border bg-card p-5">
 									<div className="flex items-center gap-4">
 										{fv.profileImage ? (
@@ -1201,10 +1060,7 @@ const InstructorOnboardingView = () => {
 											Bio
 										</p>
 										{fv.bio ? (
-											<div
-												className="prose prose-sm dark:prose-invert max-w-none text-sm line-clamp-5"
-												dangerouslySetInnerHTML={{ __html: fv.bio }}
-											/>
+											<RichTextContent html={fv.bio} className="line-clamp-5" />
 										) : (
 											<p className="text-sm text-muted-foreground">
 												No bio added
@@ -1287,28 +1143,11 @@ const InstructorOnboardingView = () => {
 							)}
 						</div>
 
-						<div className="mt-8 flex items-center justify-between">
-							<Button
-								type="button"
-								variant="ghost"
-								onClick={handleBack}
-								disabled={currentStep === 0}
-							>
-								<ArrowLeftIcon className="size-4" />
-								Back
+						<div className="mt-8 flex justify-end">
+							<Button type="submit" disabled={isPending}>
+								{isPending ? <Spinner /> : <SendIcon className="size-4" />}
+								{isRejected ? "Resubmit for Review" : "Submit for Review"}
 							</Button>
-
-							{currentStep < STEPS.length - 1 ? (
-								<Button type="button" onClick={handleNext}>
-									Continue
-									<ArrowRightIcon className="size-4" />
-								</Button>
-							) : (
-								<Button type="submit" disabled={isPending}>
-									{isPending ? <Spinner /> : <SendIcon className="size-4" />}
-									{isRejected ? "Resubmit for Review" : "Submit for Review"}
-								</Button>
-							)}
 						</div>
 					</form>
 				</div>

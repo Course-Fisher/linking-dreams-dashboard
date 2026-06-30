@@ -41,3 +41,16 @@ export type ICreateRolePayload = {
 	permission: Record<string, string[]>;
 };
 export type IUpdateRolePayload = { permission: Record<string, string[]> };
+
+export interface IInvitation {
+	id: string;
+	organizationId: string;
+	email: string;
+	role: string;
+	status: string;
+	expiresAt?: string;
+	createdAt: string;
+	inviterId: string;
+}
+
+export type IInviteMemberPayload = { email: string; role?: string };

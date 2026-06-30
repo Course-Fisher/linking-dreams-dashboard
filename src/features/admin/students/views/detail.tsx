@@ -26,9 +26,12 @@ import {
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import { Progress } from "#/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import { getAdminStudentDetailOptions, getAdminStudentActivityOptions } from "../detail-queries";
-import type { IStudentActivityItem, StudentActivityType } from "../types";
 import { cn } from "#/lib/utils";
+import {
+	getAdminStudentActivityOptions,
+	getAdminStudentDetailOptions,
+} from "../detail-queries";
+import type { IStudentActivityItem, StudentActivityType } from "../types";
 
 function formatWatchTime(totalSeconds: number) {
 	if (!totalSeconds) return "0m";
@@ -257,7 +260,9 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 											className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0"
 										>
 											<div className="flex items-center justify-between gap-2">
-												<span className="font-medium">{course.courseTitle}</span>
+												<span className="font-medium">
+													{course.courseTitle}
+												</span>
 												<Badge variant={statusVariant(course.status)}>
 													{course.status}
 												</Badge>
@@ -268,7 +273,8 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 													className="h-2 flex-1"
 												/>
 												<span className="w-28 shrink-0 text-right text-xs text-muted-foreground">
-													{course.lessonsCompleted}/{course.totalLessons} lessons ({course.progressPercent}%)
+													{course.lessonsCompleted}/{course.totalLessons}{" "}
+													lessons ({course.progressPercent}%)
 												</span>
 											</div>
 											<div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
@@ -296,7 +302,8 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 								<Empty>
 									<EmptyTitle>No recent activity</EmptyTitle>
 									<EmptyDescription>
-										Enrollments, lesson progress, reviews, and payments will appear here.
+										Enrollments, lesson progress, reviews, and payments will
+										appear here.
 									</EmptyDescription>
 								</Empty>
 							) : (
@@ -315,7 +322,9 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 												<div className="flex flex-1 flex-col">
 													<span className="text-sm">
 														{meta.label}{" "}
-														<span className="font-medium">{item.courseTitle}</span>
+														<span className="font-medium">
+															{item.courseTitle}
+														</span>
 													</span>
 													{secondary && (
 														<span className="text-xs text-muted-foreground">

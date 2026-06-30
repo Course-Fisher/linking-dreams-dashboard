@@ -18,7 +18,7 @@ import {
   TableRow,
 } from "#/components/ui/table";
 import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
+import { SearchInput } from "#/components/shared/search-input";
 import { useState } from "react";
 
 interface DataTableProps<TData, TValue> {
@@ -56,13 +56,10 @@ export function DataTable<TData, TValue>({
     <div>
       {searchKey && (
         <div className="flex items-center py-4">
-          <Input
+          <SearchInput
             placeholder={searchPlaceholder}
-            value={
-              (table.getColumn(searchKey)?.getFilterValue() as string) ?? ""
-            }
-            onChange={(event) =>
-              table.getColumn(searchKey)?.setFilterValue(event.target.value)
+            onSearch={(value) =>
+              table.getColumn(searchKey)?.setFilterValue(value)
             }
             className="max-w-sm"
           />

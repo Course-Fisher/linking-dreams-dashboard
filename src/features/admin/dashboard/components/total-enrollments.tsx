@@ -39,7 +39,10 @@ const TotalEnrollments = ({ data }: TotalEnrollmentsProps) => {
 				<div className="mb-4 text-3xl font-bold tracking-tight">
 					${total.toLocaleString()}
 				</div>
-				<ChartContainer config={chartConfig} className="aspect-auto h-62.5 w-full">
+				<ChartContainer
+					config={chartConfig}
+					className="aspect-auto h-62.5 w-full"
+				>
 					<LineChart
 						accessibilityLayer
 						data={data.map((d) => ({ ...d, amount: Number(d.amount) }))}
@@ -57,9 +60,7 @@ const TotalEnrollments = ({ data }: TotalEnrollmentsProps) => {
 							content={
 								<ChartTooltipContent
 									className="w-37.5"
-									formatter={(value) =>
-										`$${Number(value).toLocaleString()}`
-									}
+									formatter={(value) => `$${Number(value).toLocaleString()}`}
 								/>
 							}
 						/>
