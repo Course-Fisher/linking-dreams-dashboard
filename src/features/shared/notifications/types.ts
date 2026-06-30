@@ -9,7 +9,11 @@ export type NotificationType =
 	| "transaction_completed"
 	| "welcome"
 	| "instructor_application"
-	| "instructor_approved";
+	| "instructor_approved"
+	| "certificate_issued"
+	| "quiz_passed"
+	| "qa_question"
+	| "qa_answer";
 
 export interface INotification {
 	id: number;

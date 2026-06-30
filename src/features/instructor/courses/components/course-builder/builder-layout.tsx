@@ -24,6 +24,10 @@ import { CourseResourcesTab } from "#/features/instructor/courses/views/tabs/res
 import { CourseReviewsTab } from "#/features/instructor/courses/views/tabs/reviews";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
 import { CourseWishlistsTab } from "#/features/instructor/courses/views/tabs/wishlists";
+import { CourseCertificatesTab } from "#/features/shared/certificates/components/certificates-tab";
+import { CourseProgressTab } from "#/features/shared/progress/components/progress-tab";
+import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
+import { CourseQuizzesTab } from "#/features/shared/quizzes/components/quizzes-tab";
 import { cn } from "#/lib/utils";
 
 interface CourseBuilderLayoutProps {
@@ -42,6 +46,10 @@ const SECONDARY_NAV = [
 	{ key: "enrollments", label: "Enrollments" },
 	{ key: "reviews", label: "Reviews" },
 	{ key: "wishlists", label: "Wishlists" },
+	{ key: "quizzes", label: "Quizzes" },
+	{ key: "qa", label: "Q&A" },
+	{ key: "progress", label: "Progress" },
+	{ key: "certificates", label: "Certificates" },
 ] as const;
 
 const COMPLETION_CHECKS: {
@@ -89,6 +97,14 @@ export function CourseBuilderLayout({
 				return <CourseReviewsTab courseId={courseId} />;
 			case "wishlists":
 				return <CourseWishlistsTab courseId={courseId} />;
+			case "quizzes":
+				return <CourseQuizzesTab courseId={courseId} />;
+			case "qa":
+				return <CourseQaTab courseId={courseId} />;
+			case "progress":
+				return <CourseProgressTab courseId={courseId} />;
+			case "certificates":
+				return <CourseCertificatesTab courseId={courseId} />;
 			default:
 				return null;
 		}

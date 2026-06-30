@@ -23,6 +23,10 @@ import { CourseResourcesTab } from "#/features/admin/courses/views/tabs/resource
 import { CourseReviewsTab } from "#/features/admin/courses/views/tabs/reviews";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
 import { CourseWishlistsTab } from "#/features/admin/courses/views/tabs/wishlists";
+import { CourseCertificatesTab } from "#/features/shared/certificates/components/certificates-tab";
+import { CourseProgressTab } from "#/features/shared/progress/components/progress-tab";
+import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
+import { CourseQuizzesTab } from "#/features/shared/quizzes/components/quizzes-tab";
 
 interface CourseBuilderLayoutProps {
 	course: ICourse;
@@ -117,6 +121,18 @@ export function CourseBuilderLayout({
 					<TabsTrigger value="wishlists" className="lg:justify-start">
 						Wishlists
 					</TabsTrigger>
+					<TabsTrigger value="quizzes" className="lg:justify-start">
+						Quizzes
+					</TabsTrigger>
+					<TabsTrigger value="qa" className="lg:justify-start">
+						Q&amp;A
+					</TabsTrigger>
+					<TabsTrigger value="progress" className="lg:justify-start">
+						Progress
+					</TabsTrigger>
+					<TabsTrigger value="certificates" className="lg:justify-start">
+						Certificates
+					</TabsTrigger>
 				</TabsList>
 
 				<TabsContent
@@ -157,6 +173,21 @@ export function CourseBuilderLayout({
 				</TabsContent>
 				<TabsContent value="wishlists" className="min-h-0 flex-1 flex flex-col">
 					<CourseWishlistsTab courseId={courseId} />
+				</TabsContent>
+				<TabsContent value="quizzes" className="min-h-0 flex-1 flex flex-col">
+					<CourseQuizzesTab courseId={courseId} />
+				</TabsContent>
+				<TabsContent value="qa" className="min-h-0 flex-1 flex flex-col">
+					<CourseQaTab courseId={courseId} />
+				</TabsContent>
+				<TabsContent value="progress" className="min-h-0 flex-1 flex flex-col">
+					<CourseProgressTab courseId={courseId} />
+				</TabsContent>
+				<TabsContent
+					value="certificates"
+					className="min-h-0 flex-1 flex flex-col"
+				>
+					<CourseCertificatesTab courseId={courseId} />
 				</TabsContent>
 			</Tabs>
 		</div>
