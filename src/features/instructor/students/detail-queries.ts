@@ -1,5 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
-import { fetchInstructorStudentDetail, fetchInstructorStudentActivity } from "./detail-services";
+import {
+	fetchInstructorStudentActivity,
+	fetchInstructorStudentDetail,
+} from "./detail-services";
 
 export const getInstructorStudentDetailOptions = (id: string) =>
 	queryOptions({
@@ -12,6 +15,13 @@ export const getInstructorStudentActivityOptions = (
 	params?: { limit?: number },
 ) =>
 	queryOptions({
-		queryKey: ["instructor", "students", "detail", id, "activity", params] as const,
+		queryKey: [
+			"instructor",
+			"students",
+			"detail",
+			id,
+			"activity",
+			params,
+		] as const,
 		queryFn: () => fetchInstructorStudentActivity(id, params),
 	});

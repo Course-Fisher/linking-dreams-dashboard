@@ -147,7 +147,7 @@ export function UploadDocumentDialog() {
 
 						{files.map((file, i) => (
 							<Dropzone
-								key={i}
+								key={`${file?.name ?? i}`}
 								file={file}
 								onSelect={(f) => updateFile(i, f)}
 								disabled={upload.isPending}

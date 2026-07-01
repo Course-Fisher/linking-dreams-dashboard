@@ -322,7 +322,6 @@ export function SelectField({
 interface ComboboxFieldProps extends BaseFieldProps {
 	items: { label: string; value: string }[];
 	placeholder?: string;
-	searchPlaceholder?: string;
 	emptyText?: string;
 	isLoading?: boolean;
 }
@@ -333,7 +332,6 @@ export function ComboboxField({
 	className,
 	items,
 	placeholder,
-	searchPlaceholder,
 	emptyText,
 	isLoading,
 }: ComboboxFieldProps) {
@@ -348,7 +346,6 @@ export function ComboboxField({
 				value={field.state.value}
 				onSelect={(val) => field.handleChange(val)}
 				placeholder={placeholder}
-				searchPlaceholder={searchPlaceholder}
 				emptyText={emptyText}
 				isLoading={isLoading}
 			/>

@@ -1,7 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 import { authClient } from "#/lib/auth-client";
 import { organizationKeys } from "./constants";
-import { fetchCurrentOrganization, fetchMembers, fetchRoles } from "./services";
+import {
+	fetchCurrentOrganization,
+	fetchInvitations,
+	fetchMembers,
+	fetchRoles,
+} from "./services";
 
 export const getCurrentOrganizationOptions = () =>
 	queryOptions({
@@ -20,6 +25,12 @@ export const getRolesOptions = () =>
 	queryOptions({
 		queryKey: organizationKeys.roles(),
 		queryFn: fetchRoles,
+	});
+
+export const getInvitationsOptions = () =>
+	queryOptions({
+		queryKey: organizationKeys.invitations(),
+		queryFn: fetchInvitations,
 	});
 
 export const getUsersOptions = () =>

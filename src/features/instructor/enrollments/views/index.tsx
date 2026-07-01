@@ -107,9 +107,7 @@ export function EnrollmentsView() {
 														</span>
 													</div>
 												</TableCell>
-												<TableCell>
-													{enrollment.course?.title ?? "—"}
-												</TableCell>
+												<TableCell>{enrollment.course?.title ?? "—"}</TableCell>
 												<TableCell>
 													<Badge
 														variant={enrollmentStatusVariant(enrollment.status)}

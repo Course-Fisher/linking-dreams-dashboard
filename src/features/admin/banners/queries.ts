@@ -9,7 +9,8 @@ export const getBannersOptions = (filters?: {
 }) => {
 	return infiniteQueryOptions({
 		queryKey: bannersKeys.lists(filters),
-		queryFn: async ({ pageParam }) => fetchBanners(filters, pageParam as number),
+		queryFn: async ({ pageParam }) =>
+			fetchBanners(filters, pageParam as number),
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, allPages) =>
 			lastPage.hasMore ? allPages.length + 1 : undefined,

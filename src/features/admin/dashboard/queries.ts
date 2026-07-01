@@ -1,5 +1,9 @@
-import type { CursorSearchPaginationParams, CursorStatusPaginationParams, DateRangeParams } from "#/types";
 import { queryOptions } from "@tanstack/react-query";
+import type {
+	CursorSearchPaginationParams,
+	CursorStatusPaginationParams,
+	DateRangeParams,
+} from "#/types";
 import { adminDashboardKeys } from "./constants";
 import {
 	fetchAdminDashboardCourses,
@@ -28,7 +32,9 @@ export const getAdminDashboardRevenueOptions = (params?: DateRangeParams) => {
 	});
 };
 
-export const getAdminDashboardCoursesOptions = (params?: CursorSearchPaginationParams & { isPublished?: boolean }) => {
+export const getAdminDashboardCoursesOptions = (
+	params?: CursorSearchPaginationParams & { isPublished?: boolean },
+) => {
 	return queryOptions({
 		queryKey: adminDashboardKeys.courses(params),
 		queryFn: () => fetchAdminDashboardCourses(params),
@@ -36,7 +42,9 @@ export const getAdminDashboardCoursesOptions = (params?: CursorSearchPaginationP
 	});
 };
 
-export const getAdminDashboardStudentsOptions = (params?: CursorSearchPaginationParams) => {
+export const getAdminDashboardStudentsOptions = (
+	params?: CursorSearchPaginationParams,
+) => {
 	return queryOptions({
 		queryKey: adminDashboardKeys.students(params),
 		queryFn: () => fetchAdminDashboardStudents(params),
@@ -44,7 +52,9 @@ export const getAdminDashboardStudentsOptions = (params?: CursorSearchPagination
 	});
 };
 
-export const getAdminDashboardEnrollmentsOptions = (params?: CursorStatusPaginationParams) => {
+export const getAdminDashboardEnrollmentsOptions = (
+	params?: CursorStatusPaginationParams,
+) => {
 	return queryOptions({
 		queryKey: adminDashboardKeys.enrollments(params),
 		queryFn: () => fetchAdminDashboardEnrollments(params),
@@ -52,7 +62,9 @@ export const getAdminDashboardEnrollmentsOptions = (params?: CursorStatusPaginat
 	});
 };
 
-export const getAdminDashboardTransactionsOptions = (params?: CursorStatusPaginationParams) => {
+export const getAdminDashboardTransactionsOptions = (
+	params?: CursorStatusPaginationParams,
+) => {
 	return queryOptions({
 		queryKey: adminDashboardKeys.transactions(params),
 		queryFn: () => fetchAdminDashboardTransactions(params),

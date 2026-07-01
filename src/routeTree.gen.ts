@@ -20,6 +20,7 @@ import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
+import { Route as AuthAcceptInviteRouteImport } from './routes/_auth/accept-invite'
 import { Route as ProtectedInstructorIndexRouteImport } from './routes/_protected/instructor/index'
 import { Route as ProtectedAdminIndexRouteImport } from './routes/_protected/admin/index'
 import { Route as ProtectedInstructorStudentsRouteRouteImport } from './routes/_protected/instructor/students/route'
@@ -30,6 +31,7 @@ import { Route as ProtectedAdminProfileRouteRouteImport } from './routes/_protec
 import { Route as ProtectedAdminInstructorsRouteRouteImport } from './routes/_protected/admin/instructors/route'
 import { Route as ProtectedAdminEnrollmentsRouteRouteImport } from './routes/_protected/admin/enrollments/route'
 import { Route as ProtectedAdminCoursesRouteRouteImport } from './routes/_protected/admin/courses/route'
+import { Route as ProtectedInstructorTeamIndexRouteImport } from './routes/_protected/instructor/team/index'
 import { Route as ProtectedInstructorStudentsIndexRouteImport } from './routes/_protected/instructor/students/index'
 import { Route as ProtectedInstructorSettingsIndexRouteImport } from './routes/_protected/instructor/settings/index'
 import { Route as ProtectedInstructorProfileIndexRouteImport } from './routes/_protected/instructor/profile/index'
@@ -110,6 +112,11 @@ const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthAcceptInviteRoute = AuthAcceptInviteRouteImport.update({
+  id: '/accept-invite',
+  path: '/accept-invite',
+  getParentRoute: () => AuthRoute,
+} as any)
 const ProtectedInstructorIndexRoute =
   ProtectedInstructorIndexRouteImport.update({
     id: '/',
@@ -168,6 +175,12 @@ const ProtectedAdminCoursesRouteRoute =
     id: '/courses',
     path: '/courses',
     getParentRoute: () => ProtectedAdminRoute,
+  } as any)
+const ProtectedInstructorTeamIndexRoute =
+  ProtectedInstructorTeamIndexRouteImport.update({
+    id: '/team/',
+    path: '/team/',
+    getParentRoute: () => ProtectedInstructorRoute,
   } as any)
 const ProtectedInstructorStudentsIndexRoute =
   ProtectedInstructorStudentsIndexRouteImport.update({
@@ -327,6 +340,7 @@ const ProtectedAdminCoursesCourseIdEditRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/accept-invite': typeof AuthAcceptInviteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
@@ -363,6 +377,7 @@ export interface FileRoutesByFullPath {
   '/instructor/profile/': typeof ProtectedInstructorProfileIndexRoute
   '/instructor/settings/': typeof ProtectedInstructorSettingsIndexRoute
   '/instructor/students/': typeof ProtectedInstructorStudentsIndexRoute
+  '/instructor/team/': typeof ProtectedInstructorTeamIndexRoute
   '/admin/courses/$courseId/edit': typeof ProtectedAdminCoursesCourseIdEditRoute
   '/admin/instructors/$instructorId/edit': typeof ProtectedAdminInstructorsInstructorIdEditRoute
   '/instructor/courses/$courseId/edit': typeof ProtectedInstructorCoursesCourseIdEditRoute
@@ -374,6 +389,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/accept-invite': typeof AuthAcceptInviteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
@@ -395,6 +411,7 @@ export interface FileRoutesByTo {
   '/instructor/profile': typeof ProtectedInstructorProfileIndexRoute
   '/instructor/settings': typeof ProtectedInstructorSettingsIndexRoute
   '/instructor/students': typeof ProtectedInstructorStudentsIndexRoute
+  '/instructor/team': typeof ProtectedInstructorTeamIndexRoute
   '/admin/courses/$courseId/edit': typeof ProtectedAdminCoursesCourseIdEditRoute
   '/admin/instructors/$instructorId/edit': typeof ProtectedAdminInstructorsInstructorIdEditRoute
   '/instructor/courses/$courseId/edit': typeof ProtectedInstructorCoursesCourseIdEditRoute
@@ -409,6 +426,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteWithChildren
   '/_protected': typeof ProtectedRouteWithChildren
+  '/_auth/accept-invite': typeof AuthAcceptInviteRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/reset-password': typeof AuthResetPasswordRoute
@@ -445,6 +463,7 @@ export interface FileRoutesById {
   '/_protected/instructor/profile/': typeof ProtectedInstructorProfileIndexRoute
   '/_protected/instructor/settings/': typeof ProtectedInstructorSettingsIndexRoute
   '/_protected/instructor/students/': typeof ProtectedInstructorStudentsIndexRoute
+  '/_protected/instructor/team/': typeof ProtectedInstructorTeamIndexRoute
   '/_protected/admin/courses/$courseId/edit': typeof ProtectedAdminCoursesCourseIdEditRoute
   '/_protected/admin/instructors/$instructorId/edit': typeof ProtectedAdminInstructorsInstructorIdEditRoute
   '/_protected/instructor/courses/$courseId/edit': typeof ProtectedInstructorCoursesCourseIdEditRoute
@@ -458,6 +477,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/accept-invite'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
@@ -494,6 +514,7 @@ export interface FileRouteTypes {
     | '/instructor/profile/'
     | '/instructor/settings/'
     | '/instructor/students/'
+    | '/instructor/team/'
     | '/admin/courses/$courseId/edit'
     | '/admin/instructors/$instructorId/edit'
     | '/instructor/courses/$courseId/edit'
@@ -505,6 +526,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/accept-invite'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
@@ -526,6 +548,7 @@ export interface FileRouteTypes {
     | '/instructor/profile'
     | '/instructor/settings'
     | '/instructor/students'
+    | '/instructor/team'
     | '/admin/courses/$courseId/edit'
     | '/admin/instructors/$instructorId/edit'
     | '/instructor/courses/$courseId/edit'
@@ -539,6 +562,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_auth'
     | '/_protected'
+    | '/_auth/accept-invite'
     | '/_auth/forgot-password'
     | '/_auth/login'
     | '/_auth/reset-password'
@@ -575,6 +599,7 @@ export interface FileRouteTypes {
     | '/_protected/instructor/profile/'
     | '/_protected/instructor/settings/'
     | '/_protected/instructor/students/'
+    | '/_protected/instructor/team/'
     | '/_protected/admin/courses/$courseId/edit'
     | '/_protected/admin/instructors/$instructorId/edit'
     | '/_protected/instructor/courses/$courseId/edit'
@@ -671,6 +696,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthForgotPasswordRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/accept-invite': {
+      id: '/_auth/accept-invite'
+      path: '/accept-invite'
+      fullPath: '/accept-invite'
+      preLoaderRoute: typeof AuthAcceptInviteRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_protected/instructor/': {
       id: '/_protected/instructor/'
       path: '/'
@@ -740,6 +772,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/courses'
       preLoaderRoute: typeof ProtectedAdminCoursesRouteRouteImport
       parentRoute: typeof ProtectedAdminRoute
+    }
+    '/_protected/instructor/team/': {
+      id: '/_protected/instructor/team/'
+      path: '/team'
+      fullPath: '/instructor/team/'
+      preLoaderRoute: typeof ProtectedInstructorTeamIndexRouteImport
+      parentRoute: typeof ProtectedInstructorRoute
     }
     '/_protected/instructor/students/': {
       id: '/_protected/instructor/students/'
@@ -927,6 +966,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthRouteChildren {
+  AuthAcceptInviteRoute: typeof AuthAcceptInviteRoute
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
@@ -934,6 +974,7 @@ interface AuthRouteChildren {
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthAcceptInviteRoute: AuthAcceptInviteRoute,
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
@@ -1194,6 +1235,7 @@ interface ProtectedInstructorRouteChildren {
   ProtectedInstructorIndexRoute: typeof ProtectedInstructorIndexRoute
   ProtectedInstructorProfileIndexRoute: typeof ProtectedInstructorProfileIndexRoute
   ProtectedInstructorSettingsIndexRoute: typeof ProtectedInstructorSettingsIndexRoute
+  ProtectedInstructorTeamIndexRoute: typeof ProtectedInstructorTeamIndexRoute
 }
 
 const ProtectedInstructorRouteChildren: ProtectedInstructorRouteChildren = {
@@ -1206,6 +1248,7 @@ const ProtectedInstructorRouteChildren: ProtectedInstructorRouteChildren = {
   ProtectedInstructorIndexRoute: ProtectedInstructorIndexRoute,
   ProtectedInstructorProfileIndexRoute: ProtectedInstructorProfileIndexRoute,
   ProtectedInstructorSettingsIndexRoute: ProtectedInstructorSettingsIndexRoute,
+  ProtectedInstructorTeamIndexRoute: ProtectedInstructorTeamIndexRoute,
 }
 
 const ProtectedInstructorRouteWithChildren =

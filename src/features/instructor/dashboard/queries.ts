@@ -1,14 +1,14 @@
+import { queryOptions } from "@tanstack/react-query";
 import type {
 	CursorSearchPaginationParams,
 	CursorStatusPaginationParams,
 	DateRangeParams,
 } from "#/types";
-import { queryOptions } from "@tanstack/react-query";
 import { instructorDashboardKeys } from "./constants";
 import {
 	fetchInstructorDashboardCourses,
-	fetchInstructorDashboardEnrollmentTrend,
 	fetchInstructorDashboardEnrollments,
+	fetchInstructorDashboardEnrollmentTrend,
 	fetchInstructorDashboardOverview,
 	fetchInstructorDashboardRevenue,
 	fetchInstructorDashboardStudents,

@@ -68,7 +68,6 @@ export function AddMemberDialog({
 								placeholder={
 									isUsersLoading ? "Loading users…" : "Search by name or email"
 								}
-								searchPlaceholder="Search by name or email"
 								emptyText="No users found"
 								isLoading={isUsersLoading}
 							/>
@@ -81,7 +80,6 @@ export function AddMemberDialog({
 								label="Role"
 								items={roleOptions}
 								placeholder="Search a role"
-								searchPlaceholder="Search a role"
 								emptyText="No roles found"
 							/>
 						)}

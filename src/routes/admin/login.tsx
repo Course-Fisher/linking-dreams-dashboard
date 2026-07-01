@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import * as z from "zod";
 import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
+import { PasskeySignInButton } from "#/components/auth/passkey-sign-in-button";
 import { PasswordInput } from "#/components/auth/password-input";
 import { useAppForm } from "#/components/form";
 import {
@@ -174,6 +175,13 @@ function RouteComponent() {
 							</form.AppForm>
 						</FieldGroup>
 					</form>
+
+					<div className="mt-4">
+						<PasskeySignInButton
+							onError={setFormError}
+							className="border-white/10 bg-black/30 text-white hover:bg-white/10"
+						/>
+					</div>
 				</div>
 
 				<p className="mt-6 text-center text-xs text-white/35">

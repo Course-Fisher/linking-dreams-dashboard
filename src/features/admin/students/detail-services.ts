@@ -1,5 +1,5 @@
-import type { IStudentDetail, IStudentActivityResponse } from "./types";
 import { axiosInstance } from "#/lib/api-client";
+import type { IStudentActivityResponse, IStudentDetail } from "./types";
 
 export async function fetchAdminStudentDetail(id: string) {
 	const { data } = await axiosInstance.get<IStudentDetail>(

@@ -37,7 +37,10 @@ const EnrollmentTrendChart = ({ data }: EnrollmentTrendChartProps) => {
 				<div className="mb-4 text-3xl font-bold tracking-tight">
 					{total.toLocaleString()}
 				</div>
-				<ChartContainer config={chartConfig} className="aspect-auto h-62.5 w-full">
+				<ChartContainer
+					config={chartConfig}
+					className="aspect-auto h-62.5 w-full"
+				>
 					<LineChart
 						accessibilityLayer
 						data={data}
@@ -52,9 +55,7 @@ const EnrollmentTrendChart = ({ data }: EnrollmentTrendChartProps) => {
 							minTickGap={32}
 						/>
 						<ChartTooltip
-							content={
-								<ChartTooltipContent className="w-37.5" />
-							}
+							content={<ChartTooltipContent className="w-37.5" />}
 						/>
 						<Line
 							dataKey="count"
