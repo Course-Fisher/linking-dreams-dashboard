@@ -1,22 +1,17 @@
 "use client";
 
-import { Link } from "@tanstack/react-router";
 import {
-	AwardIcon,
 	BookOpenIcon,
-	ChevronLeftIcon,
 	CircleCheckIcon,
 	CircleIcon,
 	FileTextIcon,
 	FolderIcon,
-	HeartIcon,
+	ImageIcon,
 	ListChecksIcon,
 	type LucideIcon,
 	MegaphoneIcon,
 	MessagesSquareIcon,
-	StarIcon,
-	TrendingUpIcon,
-	UsersIcon,
+	TagIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
@@ -40,17 +35,16 @@ import {
 	SelectValue,
 } from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
-import { CourseForm } from "#/features/instructor/courses/components/course-form";
+import {
+	InfoTab,
+	MediaTab,
+	PricingTab,
+} from "#/features/instructor/courses/components/course-form/tab-forms";
 import { useUpdateCourse } from "#/features/instructor/courses/mutations";
 import type { ICourse } from "#/features/instructor/courses/types";
 import { CourseAnnouncementsTab } from "#/features/instructor/courses/views/tabs/announcements";
-import { CourseEnrollmentsTab } from "#/features/instructor/courses/views/tabs/enrollments";
 import { CourseResourcesTab } from "#/features/instructor/courses/views/tabs/resources";
-import { CourseReviewsTab } from "#/features/instructor/courses/views/tabs/reviews";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
-import { CourseWishlistsTab } from "#/features/instructor/courses/views/tabs/wishlists";
-import { CourseCertificatesTab } from "#/features/shared/certificates/components/certificates-tab";
-import { CourseProgressTab } from "#/features/shared/progress/components/progress-tab";
 import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
 import { CourseQuizzesTab } from "#/features/shared/quizzes/components/quizzes-tab";
 import { cn } from "#/lib/utils";
@@ -62,22 +56,29 @@ interface CourseBuilderLayoutProps {
 
 type NavItem = { key: string; label: string; icon: LucideIcon };
 
-const PRIMARY_NAV = [
-	{ key: "basics", label: "Basics", icon: FileTextIcon },
-	{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
-] as const satisfies readonly NavItem[];
-
-const SECONDARY_NAV = [
-	{ key: "resources", label: "Resources", icon: FolderIcon },
-	{ key: "announcements", label: "Announcements", icon: MegaphoneIcon },
-	{ key: "enrollments", label: "Enrollments", icon: UsersIcon },
-	{ key: "reviews", label: "Reviews", icon: StarIcon },
-	{ key: "wishlists", label: "Wishlists", icon: HeartIcon },
-	{ key: "quizzes", label: "Quizzes", icon: ListChecksIcon },
-	{ key: "qa", label: "Q&A", icon: MessagesSquareIcon },
-	{ key: "progress", label: "Progress", icon: TrendingUpIcon },
-	{ key: "certificates", label: "Certificates", icon: AwardIcon },
-] as const satisfies readonly NavItem[];
+const NAV_GROUPS = [
+	{
+		label: "Course Information",
+		items: [
+			{ key: "info", label: "Info", icon: FileTextIcon },
+			{ key: "media", label: "Media", icon: ImageIcon },
+			{ key: "pricing", label: "Pricing", icon: TagIcon },
+		],
+	},
+	{
+		label: "Course Structure",
+		items: [{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon }],
+	},
+	{
+		label: "Resource Management",
+		items: [
+			{ key: "announcements", label: "Announcements", icon: MegaphoneIcon },
+			{ key: "qa", label: "Q&A", icon: MessagesSquareIcon },
+			{ key: "quizzes", label: "Quizzes", icon: ListChecksIcon },
+			{ key: "resources", label: "Resources", icon: FolderIcon },
+		],
+	},
+] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
 
 const COMPLETION_CHECKS: {
 	label: string;
@@ -90,9 +91,7 @@ const COMPLETION_CHECKS: {
 	{ label: "Pricing", check: (c) => c.isFree || c.price > 0 },
 ];
 
-type NavKey =
-	| (typeof PRIMARY_NAV)[number]["key"]
-	| (typeof SECONDARY_NAV)[number]["key"];
+type NavKey = (typeof NAV_GROUPS)[number]["items"][number]["key"];
 
 function NavButton({
 	item,
@@ -126,7 +125,7 @@ export function CourseBuilderLayout({
 	course,
 	courseId,
 }: CourseBuilderLayoutProps) {
-	const [activeNav, setActiveNav] = useState<NavKey>("basics");
+	const [activeNav, setActiveNav] = useState<NavKey>("info");
 	const updateMutation = useUpdateCourse();
 
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
@@ -138,44 +137,30 @@ export function CourseBuilderLayout({
 
 	function renderActiveNav() {
 		switch (activeNav) {
-			case "basics":
-				return <CourseForm course={course} />;
+			case "info":
+				return <InfoTab course={course} />;
+			case "media":
+				return <MediaTab course={course} />;
+			case "pricing":
+				return <PricingTab course={course} />;
 			case "curriculum":
 				return <CourseSectionTab courseId={courseId} />;
 			case "resources":
 				return <CourseResourcesTab courseId={courseId} />;
 			case "announcements":
 				return <CourseAnnouncementsTab courseId={courseId} />;
-			case "enrollments":
-				return <CourseEnrollmentsTab courseId={courseId} />;
-			case "reviews":
-				return <CourseReviewsTab courseId={courseId} />;
-			case "wishlists":
-				return <CourseWishlistsTab courseId={courseId} />;
 			case "quizzes":
 				return <CourseQuizzesTab courseId={courseId} />;
 			case "qa":
 				return <CourseQaTab courseId={courseId} />;
-			case "progress":
-				return <CourseProgressTab courseId={courseId} />;
-			case "certificates":
-				return <CourseCertificatesTab courseId={courseId} />;
 			default:
 				return null;
 		}
 	}
 
 	return (
-		<div className="flex flex-col gap-4">
-			<Link
-				to="/instructor/courses"
-				className="inline-flex w-fit items-center gap-1 rounded-sm text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-			>
-				<ChevronLeftIcon className="size-4" />
-				Back to courses
-			</Link>
-
-			<div className="flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+		<div className="flex min-h-0 flex-col gap-4 lg:h-full">
+			<div className="flex shrink-0 flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
 						<h1 className="truncate text-lg font-semibold">{course.title}</h1>
@@ -253,7 +238,7 @@ export function CourseBuilderLayout({
 				</Button>
 			</div>
 
-			<div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
+			<div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-6">
 				<div className="lg:hidden">
 					<Select
 						value={activeNav}
@@ -263,61 +248,49 @@ export function CourseBuilderLayout({
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
-							<SelectGroup>
-								<SelectLabel>Course</SelectLabel>
-								{PRIMARY_NAV.map(({ key, label, icon: Icon }) => (
-									<SelectItem key={key} value={key}>
-										<Icon />
-										{label}
-									</SelectItem>
-								))}
-							</SelectGroup>
-							<SelectGroup>
-								<SelectLabel>Manage</SelectLabel>
-								{SECONDARY_NAV.map(({ key, label, icon: Icon }) => (
-									<SelectItem key={key} value={key}>
-										<Icon />
-										{label}
-									</SelectItem>
-								))}
-							</SelectGroup>
+							{NAV_GROUPS.map((group) => (
+								<SelectGroup key={group.label}>
+									<SelectLabel>{group.label}</SelectLabel>
+									{group.items.map(({ key, label, icon: Icon }) => (
+										<SelectItem key={key} value={key}>
+											<Icon />
+											{label}
+										</SelectItem>
+									))}
+								</SelectGroup>
+							))}
 						</SelectContent>
 					</Select>
 				</div>
 
 				<nav
 					aria-label="Course sections"
-					className="hidden w-56 shrink-0 lg:sticky lg:top-4 lg:block lg:self-start"
+					className="hidden w-56 shrink-0 lg:block lg:self-stretch lg:overflow-y-auto"
 				>
-					<div className="flex flex-col gap-1">
-						<p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
-							Course
-						</p>
-						{PRIMARY_NAV.map((item) => (
-							<NavButton
-								key={item.key}
-								item={item}
-								active={activeNav === item.key}
-								onSelect={(key) => setActiveNav(key as NavKey)}
-							/>
-						))}
-					</div>
-					<div className="mt-4 flex flex-col gap-1 border-t pt-4">
-						<p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
-							Manage
-						</p>
-						{SECONDARY_NAV.map((item) => (
-							<NavButton
-								key={item.key}
-								item={item}
-								active={activeNav === item.key}
-								onSelect={(key) => setActiveNav(key as NavKey)}
-							/>
-						))}
-					</div>
+					{NAV_GROUPS.map((group, i) => (
+						<div
+							key={group.label}
+							className={cn(
+								"flex flex-col gap-1",
+								i > 0 && "mt-4 border-t pt-4",
+							)}
+						>
+							<p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+								{group.label}
+							</p>
+							{group.items.map((item) => (
+								<NavButton
+									key={item.key}
+									item={item}
+									active={activeNav === item.key}
+									onSelect={(key) => setActiveNav(key as NavKey)}
+								/>
+							))}
+						</div>
+					))}
 				</nav>
 
-				<div className="min-w-0 flex-1">{renderActiveNav()}</div>
+				<div className="min-w-0 flex-1 lg:min-h-0">{renderActiveNav()}</div>
 			</div>
 		</div>
 	);

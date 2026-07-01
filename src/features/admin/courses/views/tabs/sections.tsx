@@ -1,15 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { LoadingState } from "#/components/shared/loading-state";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
-import { ScrollArea } from "#/components/ui/scroll-area";
+import { LayersIcon } from "lucide-react";
+import { AsyncListContent } from "#/components/shared/async-list-content";
+import { CurriculumEmptyArt } from "#/components/shared/course-illustrations";
+import { TabCard } from "#/components/shared/tab-card";
+import { CardContent } from "#/components/ui/card";
 import { SectionList } from "#/features/admin/courses/components/section-list";
 import { getSectionsOptions } from "#/features/admin/courses/queries";
 
@@ -18,20 +14,22 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 	const sections = data?.data ?? [];
 
 	return (
-		<Card className="min-h-0 flex-1">
-			<CardHeader>
-				<CardTitle>Course Sections</CardTitle>
-				<CardDescription>Manage sections</CardDescription>
-			</CardHeader>
-			<CardContent className="min-h-0 flex-1 flex flex-col overflow-hidden p-0">
-				<ScrollArea className="min-h-0 flex-1 px-4">
-					{isLoading ? (
-						<LoadingState />
-					) : (
-						<SectionList sections={sections} courseId={courseId} />
-					)}
-				</ScrollArea>
+		<TabCard
+			icon={<LayersIcon className="size-5" />}
+			title="Curriculum"
+			description="Sections and lectures for this course."
+		>
+			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
+				<AsyncListContent
+					isLoading={isLoading}
+					isEmpty={sections.length === 0}
+					emptyArt={<CurriculumEmptyArt />}
+					emptyTitle="No curriculum yet"
+					emptyDescription="This course's instructor hasn't added any sections yet."
+				>
+					<SectionList sections={sections} courseId={courseId} />
+				</AsyncListContent>
 			</CardContent>
-		</Card>
+		</TabCard>
 	);
 }

@@ -1,21 +1,51 @@
 "use client";
 
 import {
+	AwardIcon,
 	BookOpenIcon,
+	CircleCheckIcon,
+	CircleIcon,
 	FileTextIcon,
+	FolderIcon,
+	HeartIcon,
 	ImageIcon,
-	SettingsIcon,
+	ListChecksIcon,
+	type LucideIcon,
+	MegaphoneIcon,
+	MessagesSquareIcon,
+	StarIcon,
 	TagIcon,
+	TrendingUpIcon,
+	UsersIcon,
 } from "lucide-react";
+import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
+import {
+	Popover,
+	PopoverContent,
+	PopoverDescription,
+	PopoverHeader,
+	PopoverTitle,
+	PopoverTrigger,
+} from "#/components/ui/popover";
 import { Progress } from "#/components/ui/progress";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectLabel,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
+import { Spinner } from "#/components/ui/spinner";
 import {
 	BasicInfoTab,
 	MediaTab,
 	PricingTab,
-	SettingsTab,
 } from "#/features/admin/courses/components/course-form/tab-forms";
+import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 import { CourseAnnouncementsTab } from "#/features/admin/courses/views/tabs/announcements";
 import { CourseEnrollmentsTab } from "#/features/admin/courses/views/tabs/enrollments";
@@ -27,11 +57,48 @@ import { CourseCertificatesTab } from "#/features/shared/certificates/components
 import { CourseProgressTab } from "#/features/shared/progress/components/progress-tab";
 import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
 import { CourseQuizzesTab } from "#/features/shared/quizzes/components/quizzes-tab";
+import { cn } from "#/lib/utils";
 
 interface CourseBuilderLayoutProps {
 	course: ICourse;
 	courseId: string;
 }
+
+type NavItem = { key: string; label: string; icon: LucideIcon };
+
+const NAV_GROUPS = [
+	{
+		label: "Course Information",
+		items: [
+			{ key: "basics", label: "Basics", icon: FileTextIcon },
+			{ key: "media", label: "Media", icon: ImageIcon },
+			{ key: "pricing", label: "Pricing", icon: TagIcon },
+		],
+	},
+	{
+		label: "Course Structure",
+		items: [{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon }],
+	},
+	{
+		label: "Resource Management",
+		items: [
+			{ key: "announcements", label: "Announcements", icon: MegaphoneIcon },
+			{ key: "qa", label: "Q&A", icon: MessagesSquareIcon },
+			{ key: "quizzes", label: "Quizzes", icon: ListChecksIcon },
+			{ key: "resources", label: "Resources", icon: FolderIcon },
+		],
+	},
+	{
+		label: "Learner Insights",
+		items: [
+			{ key: "enrollments", label: "Enrollments", icon: UsersIcon },
+			{ key: "reviews", label: "Reviews", icon: StarIcon },
+			{ key: "wishlists", label: "Wishlists", icon: HeartIcon },
+			{ key: "progress", label: "Progress", icon: TrendingUpIcon },
+			{ key: "certificates", label: "Certificates", icon: AwardIcon },
+		],
+	},
+] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
 
 const COMPLETION_CHECKS: {
 	label: string;
@@ -44,21 +111,87 @@ const COMPLETION_CHECKS: {
 	{ label: "Pricing", check: (c) => c.isFree || c.price > 0 },
 ];
 
+type NavKey = (typeof NAV_GROUPS)[number]["items"][number]["key"];
+
+function NavButton({
+	item,
+	active,
+	onSelect,
+}: {
+	item: NavItem;
+	active: boolean;
+	onSelect: (key: string) => void;
+}) {
+	const Icon = item.icon;
+	return (
+		<button
+			type="button"
+			onClick={() => onSelect(item.key)}
+			aria-current={active ? "page" : undefined}
+			className={cn(
+				"flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+				active
+					? "bg-primary font-medium text-primary-foreground shadow-sm"
+					: "text-muted-foreground hover:bg-muted hover:text-foreground",
+			)}
+		>
+			<Icon className="size-4 shrink-0" />
+			<span className="truncate">{item.label}</span>
+		</button>
+	);
+}
+
 export function CourseBuilderLayout({
 	course,
 	courseId,
 }: CourseBuilderLayoutProps) {
+	const [activeNav, setActiveNav] = useState<NavKey>("basics");
+	const updateMutation = useUpdateCourse();
+
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
 		check(course),
 	).length;
-	const completionPercent = Math.round(
-		(completedCount / COMPLETION_CHECKS.length) * 100,
-	);
+	const totalChecks = COMPLETION_CHECKS.length;
+	const completionPercent = Math.round((completedCount / totalChecks) * 100);
+	const isComplete = completedCount === totalChecks;
+
+	function renderActiveNav() {
+		switch (activeNav) {
+			case "basics":
+				return <BasicInfoTab course={course} />;
+			case "media":
+				return <MediaTab course={course} />;
+			case "pricing":
+				return <PricingTab course={course} />;
+			case "curriculum":
+				return <CourseSectionTab courseId={courseId} />;
+			case "resources":
+				return <CourseResourcesTab courseId={courseId} />;
+			case "announcements":
+				return <CourseAnnouncementsTab courseId={courseId} />;
+			case "quizzes":
+				return <CourseQuizzesTab courseId={courseId} />;
+			case "qa":
+				return <CourseQaTab courseId={courseId} />;
+			case "enrollments":
+				return <CourseEnrollmentsTab courseId={courseId} />;
+			case "reviews":
+				return <CourseReviewsTab courseId={courseId} />;
+			case "wishlists":
+				return <CourseWishlistsTab courseId={courseId} />;
+			case "progress":
+				return <CourseProgressTab courseId={courseId} />;
+			case "certificates":
+				return <CourseCertificatesTab courseId={courseId} />;
+			default:
+				return null;
+		}
+	}
 
 	return (
-		<div className="flex flex-1 flex-col gap-4">
-			<div className="flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-				<div className="flex min-w-0 flex-col gap-1">
+		<div className="flex min-h-0 flex-col gap-4 lg:h-full">
+			<div className="flex shrink-0 flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
 						<h1 className="truncate text-lg font-semibold">{course.title}</h1>
 						<Badge
@@ -68,128 +201,127 @@ export function CourseBuilderLayout({
 							{course.isPublished ? "Published" : "Draft"}
 						</Badge>
 					</div>
-					<div className="flex items-center gap-2">
-						<Progress value={completionPercent} className="w-40 max-w-[50vw]" />
-						<span className="whitespace-nowrap text-xs text-muted-foreground">
-							{completionPercent}% complete
-						</span>
-					</div>
+
+					<Popover>
+						<PopoverTrigger asChild>
+							<button
+								type="button"
+								className="group flex w-fit items-center gap-2 rounded-md py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+								aria-label={`Setup checklist: ${completedCount} of ${totalChecks} steps complete`}
+							>
+								<Progress
+									value={completionPercent}
+									className="w-40 max-w-[50vw]"
+								/>
+								<span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground transition-colors group-hover:text-foreground">
+									{completionPercent}% complete
+								</span>
+							</button>
+						</PopoverTrigger>
+						<PopoverContent align="start" className="w-64">
+							<PopoverHeader>
+								<PopoverTitle>Setup checklist</PopoverTitle>
+								<PopoverDescription>
+									{isComplete
+										? "All set — this course is ready to publish."
+										: `${completedCount} of ${totalChecks} steps complete`}
+								</PopoverDescription>
+							</PopoverHeader>
+							<ul className="mt-1 flex flex-col gap-1.5">
+								{COMPLETION_CHECKS.map(({ label, check }) => {
+									const done = check(course);
+									return (
+										<li key={label} className="flex items-center gap-2 text-sm">
+											{done ? (
+												<CircleCheckIcon className="size-4 shrink-0 text-primary" />
+											) : (
+												<CircleIcon className="size-4 shrink-0 text-muted-foreground/40" />
+											)}
+											<span
+												className={
+													done ? "text-foreground" : "text-muted-foreground"
+												}
+											>
+												{label}
+											</span>
+										</li>
+									);
+								})}
+							</ul>
+						</PopoverContent>
+					</Popover>
 				</div>
+
+				<Button
+					variant={course.isPublished ? "outline" : "default"}
+					disabled={updateMutation.isPending}
+					onClick={() =>
+						updateMutation.mutate({
+							id: courseId,
+							data: { isPublished: !course.isPublished },
+						})
+					}
+					className="w-full shrink-0 sm:w-auto"
+				>
+					{updateMutation.isPending && <Spinner />}
+					{course.isPublished ? "Unpublish" : "Publish"}
+				</Button>
 			</div>
 
-			<Tabs
-				defaultValue="curriculum"
-				orientation="vertical"
-				className="min-h-0 flex-1 flex-col lg:flex-row"
-			>
-				<TabsList
-					variant="line"
-					className="w-full shrink-0 flex-row gap-1 overflow-x-auto lg:w-56 lg:flex-col lg:overflow-x-visible"
-				>
-					<TabsTrigger value="curriculum" className="lg:justify-start">
-						<BookOpenIcon data-icon="inline-start" />
-						Curriculum
-					</TabsTrigger>
-					<TabsTrigger value="basics" className="lg:justify-start">
-						<FileTextIcon data-icon="inline-start" />
-						Basics
-					</TabsTrigger>
-					<TabsTrigger value="media" className="lg:justify-start">
-						<ImageIcon data-icon="inline-start" />
-						Media
-					</TabsTrigger>
-					<TabsTrigger value="pricing" className="lg:justify-start">
-						<TagIcon data-icon="inline-start" />
-						Pricing
-					</TabsTrigger>
-					<TabsTrigger value="settings" className="lg:justify-start">
-						<SettingsIcon data-icon="inline-start" />
-						Settings
-					</TabsTrigger>
-					<TabsTrigger value="resources" className="lg:justify-start">
-						Resources
-					</TabsTrigger>
-					<TabsTrigger value="announcements" className="lg:justify-start">
-						Announcements
-					</TabsTrigger>
-					<TabsTrigger value="enrollments" className="lg:justify-start">
-						Enrollments
-					</TabsTrigger>
-					<TabsTrigger value="reviews" className="lg:justify-start">
-						Reviews
-					</TabsTrigger>
-					<TabsTrigger value="wishlists" className="lg:justify-start">
-						Wishlists
-					</TabsTrigger>
-					<TabsTrigger value="quizzes" className="lg:justify-start">
-						Quizzes
-					</TabsTrigger>
-					<TabsTrigger value="qa" className="lg:justify-start">
-						Q&amp;A
-					</TabsTrigger>
-					<TabsTrigger value="progress" className="lg:justify-start">
-						Progress
-					</TabsTrigger>
-					<TabsTrigger value="certificates" className="lg:justify-start">
-						Certificates
-					</TabsTrigger>
-				</TabsList>
+			<div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-6">
+				<div className="lg:hidden">
+					<Select
+						value={activeNav}
+						onValueChange={(value) => setActiveNav(value as NavKey)}
+					>
+						<SelectTrigger className="w-full">
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							{NAV_GROUPS.map((group) => (
+								<SelectGroup key={group.label}>
+									<SelectLabel>{group.label}</SelectLabel>
+									{group.items.map(({ key, label, icon: Icon }) => (
+										<SelectItem key={key} value={key}>
+											<Icon />
+											{label}
+										</SelectItem>
+									))}
+								</SelectGroup>
+							))}
+						</SelectContent>
+					</Select>
+				</div>
 
-				<TabsContent
-					value="curriculum"
-					className="min-h-0 flex-1 flex flex-col"
+				<nav
+					aria-label="Course sections"
+					className="hidden w-56 shrink-0 lg:block lg:self-stretch lg:overflow-y-auto"
 				>
-					<CourseSectionTab courseId={courseId} />
-				</TabsContent>
-				<TabsContent value="basics" className="min-h-0 flex-1 flex flex-col">
-					<BasicInfoTab course={course} />
-				</TabsContent>
-				<TabsContent value="media" className="min-h-0 flex-1 flex flex-col">
-					<MediaTab course={course} />
-				</TabsContent>
-				<TabsContent value="pricing" className="min-h-0 flex-1 flex flex-col">
-					<PricingTab course={course} />
-				</TabsContent>
-				<TabsContent value="settings" className="min-h-0 flex-1 flex flex-col">
-					<SettingsTab course={course} />
-				</TabsContent>
-				<TabsContent value="resources" className="min-h-0 flex-1 flex flex-col">
-					<CourseResourcesTab courseId={courseId} />
-				</TabsContent>
-				<TabsContent
-					value="announcements"
-					className="min-h-0 flex-1 flex flex-col"
-				>
-					<CourseAnnouncementsTab courseId={courseId} />
-				</TabsContent>
-				<TabsContent
-					value="enrollments"
-					className="min-h-0 flex-1 flex flex-col"
-				>
-					<CourseEnrollmentsTab courseId={courseId} />
-				</TabsContent>
-				<TabsContent value="reviews" className="min-h-0 flex-1 flex flex-col">
-					<CourseReviewsTab courseId={courseId} />
-				</TabsContent>
-				<TabsContent value="wishlists" className="min-h-0 flex-1 flex flex-col">
-					<CourseWishlistsTab courseId={courseId} />
-				</TabsContent>
-				<TabsContent value="quizzes" className="min-h-0 flex-1 flex flex-col">
-					<CourseQuizzesTab courseId={courseId} />
-				</TabsContent>
-				<TabsContent value="qa" className="min-h-0 flex-1 flex flex-col">
-					<CourseQaTab courseId={courseId} />
-				</TabsContent>
-				<TabsContent value="progress" className="min-h-0 flex-1 flex flex-col">
-					<CourseProgressTab courseId={courseId} />
-				</TabsContent>
-				<TabsContent
-					value="certificates"
-					className="min-h-0 flex-1 flex flex-col"
-				>
-					<CourseCertificatesTab courseId={courseId} />
-				</TabsContent>
-			</Tabs>
+					{NAV_GROUPS.map((group, i) => (
+						<div
+							key={group.label}
+							className={cn(
+								"flex flex-col gap-1",
+								i > 0 && "mt-4 border-t pt-4",
+							)}
+						>
+							<p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+								{group.label}
+							</p>
+							{group.items.map((item) => (
+								<NavButton
+									key={item.key}
+									item={item}
+									active={activeNav === item.key}
+									onSelect={(key) => setActiveNav(key as NavKey)}
+								/>
+							))}
+						</div>
+					))}
+				</nav>
+
+				<div className="min-w-0 flex-1 lg:min-h-0">{renderActiveNav()}</div>
+			</div>
 		</div>
 	);
 }

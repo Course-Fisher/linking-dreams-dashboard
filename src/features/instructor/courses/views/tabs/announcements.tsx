@@ -1,21 +1,16 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { EditIcon, GripVerticalIcon, TrashIcon } from "lucide-react";
+import { EditIcon, MegaphoneIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
+import { AsyncListContent } from "#/components/shared/async-list-content";
+import { AnnouncementsEmptyArt } from "#/components/shared/course-illustrations";
 import { CreateDialog } from "#/components/shared/dialog/create-dialog";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EditDialog } from "#/components/shared/dialog/edit-dialog";
-import { LoadingState } from "#/components/shared/loading-state";
+import { TabCard } from "#/components/shared/tab-card";
 import { Button } from "#/components/ui/button";
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
+import { CardContent } from "#/components/ui/card";
 import {
 	Item,
 	ItemActions,
@@ -54,7 +49,7 @@ function CourseAnnouncementItem({
 		<>
 			<Item variant={item.isPublished ? "primary" : "muted"}>
 				<ItemMedia variant="icon">
-					<GripVerticalIcon />
+					<MegaphoneIcon />
 				</ItemMedia>
 				<ItemContent>
 					<ItemTitle>{item.title}</ItemTitle>
@@ -114,31 +109,40 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 		setIsOpen(false),
 	);
 
+	const announcements = data?.data ?? [];
+
+	const createDialog = (
+		<CreateDialog
+			title="Create Announcement"
+			description="Create new announcement"
+			isOpen={isOpen}
+			onOpenChange={setIsOpen}
+		>
+			<AnnouncementForm
+				onSubmit={(values) => createMutation.mutate(values)}
+				isPending={createMutation.isPending}
+			/>
+		</CreateDialog>
+	);
+
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>Course Announcements</CardTitle>
-				<CardDescription>Manage announcements</CardDescription>
-				<CardAction>
-					<CreateDialog
-						title="Create Announcement"
-						description="Create new announcement"
-						isOpen={isOpen}
-						onOpenChange={setIsOpen}
-					>
-						<AnnouncementForm
-							onSubmit={(values) => createMutation.mutate(values)}
-							isPending={createMutation.isPending}
-						/>
-					</CreateDialog>
-				</CardAction>
-			</CardHeader>
-			<CardContent>
-				{isLoading ? (
-					<LoadingState />
-				) : (
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-						{data?.data.map((item) => (
+		<TabCard
+			icon={<MegaphoneIcon className="size-5" />}
+			title="Announcements"
+			description="Keep students updated on this course."
+			action={createDialog}
+		>
+			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
+				<AsyncListContent
+					isLoading={isLoading}
+					isEmpty={announcements.length === 0}
+					emptyArt={<AnnouncementsEmptyArt />}
+					emptyTitle="No announcements yet"
+					emptyDescription="Post an update to keep enrolled students in the loop."
+					emptyAction={createDialog}
+				>
+					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+						{announcements.map((item) => (
 							<CourseAnnouncementItem
 								key={item.id}
 								item={item}
@@ -146,8 +150,8 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 							/>
 						))}
 					</div>
-				)}
+				</AsyncListContent>
 			</CardContent>
-		</Card>
+		</TabCard>
 	);
 }

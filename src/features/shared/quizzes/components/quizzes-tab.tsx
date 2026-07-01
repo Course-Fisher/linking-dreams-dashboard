@@ -3,25 +3,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { ListChecksIcon, PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
+import { AsyncListContent } from "#/components/shared/async-list-content";
+import { QuizzesEmptyArt } from "#/components/shared/course-illustrations";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { LoadingState } from "#/components/shared/loading-state";
+import { TabCard } from "#/components/shared/tab-card";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "#/components/ui/empty";
+import { CardContent } from "#/components/ui/card";
 import {
 	Item,
 	ItemActions,
@@ -128,37 +116,33 @@ export function CourseQuizzesTab({ courseId }: { courseId: string }) {
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 	const [editingId, setEditingId] = useState<string | null>(null);
 
+	const createButton = (
+		<Button size="sm" onClick={() => setIsCreateOpen(true)}>
+			<PlusIcon />
+			New quiz
+		</Button>
+	);
+
 	return (
-		<Card className="min-h-0 flex-1">
-			<CardHeader>
-				<CardTitle>Quizzes</CardTitle>
-				<CardDescription>Author assessments for this course</CardDescription>
-				<CardAction>
-					<Button size="sm" onClick={() => setIsCreateOpen(true)}>
-						<PlusIcon />
-						New quiz
-					</Button>
-				</CardAction>
-			</CardHeader>
-			<CardContent className="min-h-0 flex-1 flex flex-col overflow-hidden p-0">
-				<ScrollArea className="min-h-0 flex-1 px-4">
-					{isLoading ? (
-						<LoadingState />
-					) : !data || data.length === 0 ? (
-						<Empty>
-							<EmptyHeader>
-								<EmptyMedia variant="icon">
-									<ListChecksIcon />
-								</EmptyMedia>
-								<EmptyTitle>No quizzes yet</EmptyTitle>
-								<EmptyDescription>
-									Create a quiz to test what learners have understood.
-								</EmptyDescription>
-							</EmptyHeader>
-						</Empty>
-					) : (
+		<TabCard
+			icon={<ListChecksIcon className="size-5" />}
+			title="Quizzes"
+			description="Author assessments for this course"
+			action={createButton}
+		>
+			<CardContent className="flex min-h-0 flex-1 flex-col overflow-hidden p-0 pt-5">
+				<AsyncListContent
+					isLoading={isLoading}
+					isEmpty={!data || data.length === 0}
+					className="px-4"
+					emptyArt={<QuizzesEmptyArt />}
+					emptyTitle="No quizzes yet"
+					emptyDescription="Create a quiz to test what learners have understood."
+					emptyAction={createButton}
+				>
+					<ScrollArea className="min-h-0 flex-1 px-4">
 						<div className="grid grid-cols-1 gap-2 pb-4">
-							{data.map((item) => (
+							{data?.map((item) => (
 								<QuizItem
 									key={item.id}
 									item={item}
@@ -166,8 +150,8 @@ export function CourseQuizzesTab({ courseId }: { courseId: string }) {
 								/>
 							))}
 						</div>
-					)}
-				</ScrollArea>
+					</ScrollArea>
+				</AsyncListContent>
 
 				{isCreateOpen && (
 					<QuizBuilderDialog
@@ -184,6 +168,6 @@ export function CourseQuizzesTab({ courseId }: { courseId: string }) {
 					/>
 				)}
 			</CardContent>
-		</Card>
+		</TabCard>
 	);
 }

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { CategoryCombobox } from "#/components/shared/category-combobox";
 import { Combobox } from "#/components/shared/combobox";
 import { Dropzone } from "#/components/shared/dropzone";
 import { ImageUpload } from "#/components/shared/image-upload";
@@ -356,7 +355,7 @@ export function ComboboxField({
 }
 
 /* ------------------------------------------------------------------ */
-/* Category combobox (number value, create-on-the-fly)                 */
+/* Category combobox (number value)                                    */
 /* ------------------------------------------------------------------ */
 
 interface CategoryFieldProps extends BaseFieldProps {
@@ -367,7 +366,7 @@ export function CategoryField({
 	label,
 	description,
 	className,
-	categories,
+	categories = [],
 }: CategoryFieldProps) {
 	const field = useFieldContext<number | undefined>();
 	const isInvalid = useInvalid(field.state.meta);
@@ -375,10 +374,12 @@ export function CategoryField({
 	return (
 		<Field data-invalid={isInvalid} className={className}>
 			{label && <FieldLabel>{label}</FieldLabel>}
-			<CategoryCombobox
-				value={field.state.value}
-				onChange={(id) => field.handleChange(id)}
-				categories={categories}
+			<Combobox
+				items={categories.map((c) => ({ label: c.title, value: String(c.id) }))}
+				value={field.state.value !== undefined ? String(field.state.value) : ""}
+				onSelect={(value) => field.handleChange(value ? Number(value) : undefined)}
+				placeholder="Select a category…"
+				emptyText="No categories found"
 			/>
 			{description && <FieldDescription>{description}</FieldDescription>}
 			{isInvalid && <FieldError errors={field.state.meta.errors} />}

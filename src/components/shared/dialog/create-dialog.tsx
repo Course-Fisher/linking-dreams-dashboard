@@ -16,6 +16,14 @@ interface CreateDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
+  /**
+   * Radix modal dialogs set `document.body.style.pointerEvents = "none"`
+   * while open, re-enabling it only on the dialog's own content node. A
+   * base-ui Combobox popup portals to a sibling node under `<body>`, so its
+   * clicks get silently swallowed. Pass `false` for dialogs containing a
+   * Combobox.
+   */
+  modal?: boolean;
 }
 
 export function CreateDialog({
@@ -50,9 +58,10 @@ export function CreateDialogV2({
   isOpen,
   onOpenChange,
   children,
+  modal = true,
 }: CreateDialogProps) {
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={onOpenChange} modal={modal}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

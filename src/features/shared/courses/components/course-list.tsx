@@ -4,9 +4,9 @@ import { SquarePenIcon, Trash2Icon } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { EmptyState } from "#/components/shared/empty-state";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import {
 	Item,
 	ItemActions,
@@ -120,11 +120,11 @@ export function CourseList({
 
 	if (courses.length === 0) {
 		return (
-			<Empty>
-				<EmptyTitle>No courses yet</EmptyTitle>
-				<EmptyDescription>{emptyDescription}</EmptyDescription>
-				{emptyAction}
-			</Empty>
+			<EmptyState
+				title="No courses yet"
+				description={emptyDescription}
+				action={emptyAction}
+			/>
 		);
 	}
 

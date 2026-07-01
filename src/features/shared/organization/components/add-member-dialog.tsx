@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
+import { EmptyState } from "#/components/shared/empty-state";
 import { FieldGroup } from "#/components/ui/field";
 
 const addMemberSchema = z.object({
@@ -49,54 +50,64 @@ export function AddMemberDialog({
 			description="Add an existing user to your team"
 			isOpen={isOpen}
 			onOpenChange={onOpenChange}
+			modal={false}
 		>
-			<form
-				id={ADD_MEMBER_FORM_ID}
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-				className="flex flex-col gap-6"
-			>
-				<FieldGroup>
-					<form.AppField name="email">
-						{(field) => (
-							<field.ComboboxField
-								label="User"
-								items={userOptions}
-								placeholder={
-									isUsersLoading ? "Loading users…" : "Search by name or email"
-								}
-								emptyText="No users found"
-								isLoading={isUsersLoading}
-							/>
-						)}
-					</form.AppField>
+			{roleOptions.length === 0 ? (
+				<EmptyState
+					title="No roles yet"
+					description="Create a role before adding a team member."
+				/>
+			) : (
+				<form
+					id={ADD_MEMBER_FORM_ID}
+					onSubmit={(e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						form.handleSubmit();
+					}}
+					className="flex flex-col gap-6"
+				>
+					<FieldGroup>
+						<form.AppField name="email">
+							{(field) => (
+								<field.ComboboxField
+									label="User"
+									items={userOptions}
+									placeholder={
+										isUsersLoading
+											? "Loading users…"
+											: "Search by name or email"
+									}
+									emptyText="No users found"
+									isLoading={isUsersLoading}
+								/>
+							)}
+						</form.AppField>
 
-					<form.AppField name="role">
-						{(field) => (
-							<field.ComboboxField
-								label="Role"
-								items={roleOptions}
-								placeholder="Search a role"
-								emptyText="No roles found"
-							/>
-						)}
-					</form.AppField>
-				</FieldGroup>
+						<form.AppField name="role">
+							{(field) => (
+								<field.ComboboxField
+									label="Role"
+									items={roleOptions}
+									placeholder="Search a role"
+									emptyText="No roles found"
+								/>
+							)}
+						</form.AppField>
+					</FieldGroup>
 
-				<form.AppForm>
-					<div className="flex justify-end gap-3">
-						<form.SubmitButton
-							formId={ADD_MEMBER_FORM_ID}
-							isPending={isPending}
-						>
-							Add member
-						</form.SubmitButton>
-					</div>
-				</form.AppForm>
-			</form>
+					<form.AppForm>
+						<div className="flex justify-end gap-3">
+							<form.SubmitButton
+								formId={ADD_MEMBER_FORM_ID}
+								isPending={isPending}
+							>
+								Add member
+							</form.SubmitButton>
+						</div>
+					</form.AppForm>
+				</form>
+			)}
 		</CreateDialogV2>
 	);
 }

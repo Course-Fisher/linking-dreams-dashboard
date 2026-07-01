@@ -14,7 +14,10 @@ function RouteComponent() {
 	const { courseId } = Route.useParams();
 
 	return (
-		<div className="py-4">
+		// 5rem = chrome above/around this page that isn't part of it: 4rem
+		// header + 1rem bottom padding from the instructor shell's content
+		// wrapper. Keep in sync if that shell changes.
+		<div className="flex flex-col gap-4 py-4 lg:h-[calc(100svh-6rem)] lg:min-h-0">
 			<CourseEditPage courseId={courseId} />
 		</div>
 	);

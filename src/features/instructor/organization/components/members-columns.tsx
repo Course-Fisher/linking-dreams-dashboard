@@ -28,6 +28,11 @@ import type { IMember } from "../types";
 // OrganizationService.assertNotRemovingLastFullAccessMember.
 const isManageable = (role: string) => role !== "instructor-owner";
 
+// The instructor-owner effectively administers their own instructor org —
+// show "Admin" rather than the raw backend role name.
+const roleLabel = (role: string) =>
+	role === "instructor-owner" ? "Admin" : role;
+
 function MemberRoleCell({ member }: { member: IMember }) {
 	const queryClient = useQueryClient();
 	const { data: roles } = useQuery(getRolesOptions());
@@ -41,7 +46,7 @@ function MemberRoleCell({ member }: { member: IMember }) {
 	if (!isManageable(member.role)) {
 		return (
 			<Badge variant="default" className="capitalize">
-				{member.role}
+				{roleLabel(member.role)}
 			</Badge>
 		);
 	}

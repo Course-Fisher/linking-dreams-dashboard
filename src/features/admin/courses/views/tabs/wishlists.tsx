@@ -1,15 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { GripVerticalIcon } from "lucide-react";
-import { LoadingState } from "#/components/shared/loading-state";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
+import { GripVerticalIcon, HeartIcon } from "lucide-react";
+import { AsyncListContent } from "#/components/shared/async-list-content";
+import { WishlistsEmptyArt } from "#/components/shared/course-illustrations";
+import { TabCard } from "#/components/shared/tab-card";
+import { CardContent } from "#/components/ui/card";
 import {
 	Item,
 	ItemContent,
@@ -17,7 +13,6 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
-import { ScrollArea } from "#/components/ui/scroll-area";
 import { getCourseWishlistsOptions } from "#/features/admin/courses/queries";
 import type { IWishlist } from "#/features/admin/courses/types";
 
@@ -38,25 +33,29 @@ function CourseWishlistItem({ item }: { item: IWishlist }) {
 export function CourseWishlistsTab({ courseId }: { courseId: string }) {
 	const { data, isLoading } = useQuery(getCourseWishlistsOptions(courseId));
 
+	const wishlists = data?.data ?? [];
+
 	return (
-		<Card className="min-h-0 flex-1">
-			<CardHeader>
-				<CardTitle>Course Wishlists</CardTitle>
-				<CardDescription>Manage wishlists</CardDescription>
-			</CardHeader>
-			<CardContent className="min-h-0 flex-1 flex flex-col overflow-hidden p-0">
-				<ScrollArea className="min-h-0 flex-1 px-4">
-					{isLoading ? (
-						<LoadingState />
-					) : (
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-							{data?.data.map((item) => (
-								<CourseWishlistItem key={item.id} item={item} />
-							))}
-						</div>
-					)}
-				</ScrollArea>
+		<TabCard
+			icon={<HeartIcon className="size-5" />}
+			title="Wishlists"
+			description="Students who wishlisted this course."
+		>
+			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
+				<AsyncListContent
+					isLoading={isLoading}
+					isEmpty={wishlists.length === 0}
+					emptyArt={<WishlistsEmptyArt />}
+					emptyTitle="No wishlists yet"
+					emptyDescription="Students who wishlist this course will show up here."
+				>
+					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+						{wishlists.map((item) => (
+							<CourseWishlistItem key={item.id} item={item} />
+						))}
+					</div>
+				</AsyncListContent>
 			</CardContent>
-		</Card>
+		</TabCard>
 	);
 }

@@ -84,6 +84,7 @@ export function UploadDocumentDialog() {
 				setOpen(next);
 				if (!next) reset();
 			}}
+			modal={false}
 		>
 			<DialogTrigger asChild>
 				<Button size="sm">

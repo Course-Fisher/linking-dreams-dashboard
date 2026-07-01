@@ -2,24 +2,14 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
-import { LoadingState } from "#/components/shared/loading-state";
+import { TrendingUpIcon } from "lucide-react";
+import { AsyncListContent } from "#/components/shared/async-list-content";
+import { ProgressEmptyArt } from "#/components/shared/course-illustrations";
+import { TabCard } from "#/components/shared/tab-card";
 import { Avatar, AvatarFallback } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyTitle,
-} from "#/components/ui/empty";
+import { CardContent } from "#/components/ui/card";
 import { Progress } from "#/components/ui/progress";
-import { ScrollArea } from "#/components/ui/scroll-area";
 import { getCourseProgressOverviewOptions } from "#/features/shared/progress/queries";
 import type { IStudentProgress } from "#/features/shared/progress/types";
 
@@ -78,37 +68,30 @@ export function CourseProgressTab({ courseId }: { courseId: string }) {
 	);
 
 	return (
-		<Card className="min-h-0 flex-1">
-			<CardHeader>
-				<CardTitle>Learner Progress</CardTitle>
-				<CardDescription>
-					{data
-						? `${data.totalStudents} learner(s) · ${data.totalLessons} published lesson(s)`
-						: "Per-student completion across the course"}
-				</CardDescription>
-			</CardHeader>
-			<CardContent className="min-h-0 flex-1 flex flex-col overflow-hidden p-0">
-				<ScrollArea className="min-h-0 flex-1 px-4">
-					{isLoading ? (
-						<LoadingState />
-					) : !data || data.students.length === 0 ? (
-						<Empty>
-							<EmptyHeader>
-								<EmptyTitle>No learners yet</EmptyTitle>
-								<EmptyDescription>
-									Progress appears here once students enroll and start learning.
-								</EmptyDescription>
-							</EmptyHeader>
-						</Empty>
-					) : (
-						<div className="grid grid-cols-1 gap-2 pb-4 md:grid-cols-2">
-							{data.students.map((item) => (
-								<StudentProgressRow key={item.enrollmentId} item={item} />
-							))}
-						</div>
-					)}
-				</ScrollArea>
+		<TabCard
+			icon={<TrendingUpIcon className="size-5" />}
+			title="Learner Progress"
+			description={
+				data
+					? `${data.totalStudents} learner(s) · ${data.totalLessons} published lesson(s)`
+					: "Per-student completion across the course"
+			}
+		>
+			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
+				<AsyncListContent
+					isLoading={isLoading}
+					isEmpty={!data || data.students.length === 0}
+					emptyArt={<ProgressEmptyArt />}
+					emptyTitle="No learners yet"
+					emptyDescription="Progress appears here once students enroll and start learning."
+				>
+					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+						{data?.students.map((item) => (
+							<StudentProgressRow key={item.enrollmentId} item={item} />
+						))}
+					</div>
+				</AsyncListContent>
 			</CardContent>
-		</Card>
+		</TabCard>
 	);
 }

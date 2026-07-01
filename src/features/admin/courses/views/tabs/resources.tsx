@@ -1,18 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { PaperclipIcon } from "lucide-react";
 import { useState } from "react";
+import { AsyncListContent } from "#/components/shared/async-list-content";
+import { ResourcesEmptyArt } from "#/components/shared/course-illustrations";
 import { CreateDialog } from "#/components/shared/dialog/create-dialog";
-import { LoadingState } from "#/components/shared/loading-state";
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
-import { ScrollArea } from "#/components/ui/scroll-area";
+import { TabCard } from "#/components/shared/tab-card";
+import { CardContent } from "#/components/ui/card";
 import { ResourceForm } from "#/features/admin/courses/components/resource-form";
 import { ResourceList } from "#/features/admin/courses/components/resource-list";
 import { useCreateResource } from "#/features/admin/courses/mutations";
@@ -25,34 +20,39 @@ export function CourseResourcesTab({ courseId }: { courseId: string }) {
 
 	const resources = data?.data ?? [];
 
+	const createDialog = (
+		<CreateDialog
+			title="Create Resource"
+			description="Add a new resource"
+			isOpen={isOpen}
+			onOpenChange={setIsOpen}
+		>
+			<ResourceForm
+				onSubmit={(values) => createMutation.mutate(values)}
+				isPending={createMutation.isPending}
+			/>
+		</CreateDialog>
+	);
+
 	return (
-		<Card className="min-h-0 flex-1">
-			<CardHeader>
-				<CardTitle>Course Resources</CardTitle>
-				<CardDescription>Manage course resources</CardDescription>
-				<CardAction>
-					<CreateDialog
-						title="Create Resource"
-						description="Add a new resource"
-						isOpen={isOpen}
-						onOpenChange={setIsOpen}
-					>
-						<ResourceForm
-							onSubmit={(values) => createMutation.mutate(values)}
-							isPending={createMutation.isPending}
-						/>
-					</CreateDialog>
-				</CardAction>
-			</CardHeader>
-			<CardContent className="min-h-0 flex-1 flex flex-col overflow-hidden p-0">
-				<ScrollArea className="min-h-0 flex-1 px-4">
-					{isLoading ? (
-						<LoadingState />
-					) : (
-						<ResourceList resources={resources} courseId={courseId} />
-					)}
-				</ScrollArea>
+		<TabCard
+			icon={<PaperclipIcon className="size-5" />}
+			title="Resources"
+			description="Manage course resources."
+			action={createDialog}
+		>
+			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
+				<AsyncListContent
+					isLoading={isLoading}
+					isEmpty={resources.length === 0}
+					emptyArt={<ResourcesEmptyArt />}
+					emptyTitle="No resources yet"
+					emptyDescription="Share slides, worksheets, or helpful links to support this course."
+					emptyAction={createDialog}
+				>
+					<ResourceList resources={resources} courseId={courseId} />
+				</AsyncListContent>
 			</CardContent>
-		</Card>
+		</TabCard>
 	);
 }

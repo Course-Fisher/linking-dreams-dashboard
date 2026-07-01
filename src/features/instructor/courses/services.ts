@@ -19,7 +19,6 @@ import type {
 } from "./schema";
 import type {
 	IAnnouncement,
-	ICategory,
 	ICourse,
 	ILesson,
 	IResource,
@@ -271,16 +270,6 @@ export async function deleteReview(courseId: string, id: string) {
 		`${reviewsPath(courseId)}/${id}`,
 	);
 	return res.data;
-}
-
-export async function fetchCategories(): Promise<ICategory[]> {
-	const { data } = await axiosInstance.get<ICategory[]>("/categories");
-	return data;
-}
-
-export async function fetchCategory(id: string): Promise<ICategory> {
-	const { data } = await axiosInstance.get<ICategory>(`/categories/${id}`);
-	return data;
 }
 
 const announcementsPath = (courseId: string) =>

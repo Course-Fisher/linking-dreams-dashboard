@@ -41,6 +41,7 @@ export function Combobox({
 			value={selected}
 			onValueChange={(item) => onSelect(item?.value ?? "")}
 			itemToStringLabel={(item) => item?.label ?? ""}
+			autoHighlight
 		>
 			<ComboboxInput
 				placeholder={placeholder}
