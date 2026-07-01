@@ -2,6 +2,8 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
+import { featureGlyphs } from "#/components/shared/empty-state-art";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -49,9 +51,11 @@ export function CouponsView() {
 					</CardHeader>
 					<CardContent>
 						{isLoading ? (
-							<div className="flex min-h-[200px] items-center justify-center">
-								<Spinner className="size-8" />
-							</div>
+							<LoadingState
+								className="min-h-[200px]"
+								glyph={featureGlyphs.coupon}
+								label="Loading coupons"
+							/>
 						) : coupons.length === 0 ? (
 							<div className="rounded-lg border border-dashed py-12 text-center text-muted-foreground">
 								No coupons yet.

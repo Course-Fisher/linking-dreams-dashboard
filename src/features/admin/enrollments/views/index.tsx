@@ -2,6 +2,8 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { featureGlyphs } from "#/components/shared/empty-state-art";
+import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -71,9 +73,11 @@ export function EnrollmentsView() {
 					</CardHeader>
 					<CardContent>
 						{isLoading ? (
-							<div className="flex min-h-[200px] items-center justify-center">
-								<Spinner className="size-8" />
-							</div>
+							<LoadingState
+								className="min-h-[200px]"
+								glyph={featureGlyphs.enrollment}
+								label="Loading enrollments"
+							/>
 						) : enrollments.length === 0 ? (
 							<div className="rounded-lg border border-dashed py-12 text-center text-muted-foreground">
 								No enrollments found.

@@ -1,7 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { DownloadIcon, FileTextIcon } from "lucide-react";
 
+import { EmptyState } from "#/components/shared/empty-state";
+import {
+	FeatureErrorArt,
+	featureGlyphs,
+	NotFoundArt,
+} from "#/components/shared/empty-state-art";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -12,7 +19,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { SplitNegotiationTab } from "#/features/admin/instructors/components/split-negotiation-tab";
 import { getAdminInstructorProfileOptions } from "#/features/admin/instructors/queries";
@@ -134,23 +140,57 @@ function InstructorDocumentsTab({
 
 function AdminInstructorDetailPage() {
 	const { instructorId } = Route.useParams();
-	const { data: profile, isLoading } = useQuery(
-		getAdminInstructorProfileOptions(Number(instructorId)),
-	);
+	const {
+		data: profile,
+		isLoading,
+		isError,
+		refetch,
+	} = useQuery(getAdminInstructorProfileOptions(Number(instructorId)));
 
 	if (isLoading) {
 		return (
-			<div className="flex items-center justify-center min-h-[400px]">
-				<Spinner className="size-8" />
-			</div>
+			<LoadingState
+				className="min-h-[400px]"
+				glyph={featureGlyphs.instructor}
+				label="Loading instructor"
+			/>
+		);
+	}
+
+	if (isError) {
+		return (
+			<EmptyState
+				className="min-h-96"
+				art={
+					<FeatureErrorArt
+						glyph={featureGlyphs.instructor}
+						label="Instructor error"
+					/>
+				}
+				title="Something went wrong"
+				description="We couldn't load this instructor. Please try again."
+				action={
+					<Button variant="outline" onClick={() => refetch()}>
+						Try again
+					</Button>
+				}
+			/>
 		);
 	}
 
 	if (!profile) {
 		return (
-			<div className="text-center py-8 text-muted-foreground">
-				Instructor not found
-			</div>
+			<EmptyState
+				className="min-h-96"
+				art={<NotFoundArt />}
+				title="Instructor not found"
+				description="This instructor may have been removed, or you don't have access to them."
+				action={
+					<Button asChild>
+						<Link to="/admin/instructors">Back to instructors</Link>
+					</Button>
+				}
+			/>
 		);
 	}
 

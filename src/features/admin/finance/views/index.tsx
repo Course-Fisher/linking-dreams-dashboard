@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { featureGlyphs } from "#/components/shared/empty-state-art";
+import { LoadingState } from "#/components/shared/loading-state";
 import { DataTable } from "#/components/shared/table/data-table";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import {
@@ -9,7 +11,6 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "#/components/ui/sheet";
-import { Spinner } from "#/components/ui/spinner";
 import { getFinanceColumns } from "#/features/admin/finance/components/balance-columns";
 import { SettlementHistoryTable } from "#/features/shared/finance/components/settlement-history-table";
 import { getInstructorBalancesOptions } from "#/features/shared/finance/queries";
@@ -31,9 +32,11 @@ export function AdminFinanceView() {
 					</CardHeader>
 					<CardContent>
 						{isLoading ? (
-							<div className="flex min-h-[200px] items-center justify-center">
-								<Spinner className="size-8" />
-							</div>
+							<LoadingState
+								className="min-h-[200px]"
+								glyph={featureGlyphs.finance}
+								label="Loading finance data"
+							/>
 						) : (
 							<DataTable
 								columns={columns}

@@ -1,13 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { featureGlyphs } from "#/components/shared/empty-state-art";
+import { LoadingState } from "#/components/shared/loading-state";
+import { NotFoundView } from "#/components/shared/not-found";
 import { Separator } from "#/components/ui/separator";
 import {
 	SidebarInset,
 	SidebarProvider,
 	SidebarTrigger,
 } from "#/components/ui/sidebar";
-import { Spinner } from "#/components/ui/spinner";
 import AdminSidebar from "#/features/admin/layout/admin-sidebar";
 import { getCurrentOrganizationOptions } from "#/features/admin/organization/queries";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
@@ -18,6 +20,7 @@ import type { IUser } from "../__root";
 
 export const Route = createFileRoute("/_protected/admin")({
 	component: RouteComponent,
+	notFoundComponent: () => <NotFoundView homeHref="/admin" />,
 	staticData: {
 		breadcrumb: "Dashboard",
 	},
@@ -73,9 +76,12 @@ function RouteComponent() {
 		organization?.kind !== "platform"
 	) {
 		return (
-			<div className="flex min-h-svh items-center justify-center">
-				<Spinner />
-			</div>
+			<LoadingState
+				className="min-h-svh"
+				glyph={featureGlyphs.session}
+				label="Verifying session"
+				text="Verifying your session…"
+			/>
 		);
 	}
 

@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Spinner } from "#/components/ui/spinner";
+import { featureGlyphs } from "#/components/shared/empty-state-art";
+import { LoadingState } from "#/components/shared/loading-state";
 import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
@@ -39,8 +40,11 @@ function RouteComponent() {
 	}, [isPending, isOrgLoading, session, organization, navigate]);
 
 	return (
-		<div className="flex min-h-svh items-center justify-center">
-			<Spinner />
-		</div>
+		<LoadingState
+			className="min-h-svh"
+			glyph={featureGlyphs.session}
+			label="Signing you in"
+			text="Signing you in…"
+		/>
 	);
 }

@@ -245,6 +245,22 @@
   50% { transform: translateY(46px); opacity: 1; }
 }
 
+@keyframes onboard-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes onboard-rise {
+  0% { transform: translateY(6px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-16px); opacity: 0; }
+}
+
+@keyframes onboard-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
 @keyframes spark-draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }

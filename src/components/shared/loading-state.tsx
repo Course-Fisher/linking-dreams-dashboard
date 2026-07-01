@@ -1,15 +1,33 @@
+import type { ReactNode } from "react";
+import { FeatureLoadingArt, LoadingArt } from "#/components/shared/empty-state-art";
 import { cn } from "#/lib/utils";
-import { Spinner } from "#/components/ui/spinner";
 
-export function LoadingState() {
+interface LoadingStateProps {
+  className?: string;
+  glyph?: ReactNode;
+  label?: string;
+  text?: string;
+}
+
+export function LoadingState({
+  className,
+  glyph,
+  label = "Loading",
+  text = "Loading...",
+}: LoadingStateProps) {
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-2 h-full w-full min-h-50",
+        "flex h-full min-h-50 w-full flex-col items-center justify-center gap-2",
+        className,
       )}
     >
-      <Spinner className="size-8 text-primary" />
-      <p className="text-sm text-muted-foreground animate-pulse">Loading...</p>
+      {glyph ? (
+        <FeatureLoadingArt glyph={glyph} label={label} className="w-28" />
+      ) : (
+        <LoadingArt className="w-28" />
+      )}
+      <p className="text-sm text-muted-foreground">{text}</p>
     </div>
   );
 }

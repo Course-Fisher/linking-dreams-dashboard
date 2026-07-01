@@ -7,6 +7,7 @@ import {
 	ImageIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
+	SettingsIcon,
 	TagIcon,
 	TicketPercentIcon,
 	UndoIcon,
@@ -95,6 +96,11 @@ const data = {
 			title: "Profile",
 			url: "/admin/profile",
 			icon: <UserCircleIcon />,
+		},
+		{
+			title: "Settings",
+			url: "/admin/settings",
+			icon: <SettingsIcon />,
 		},
 	],
 };

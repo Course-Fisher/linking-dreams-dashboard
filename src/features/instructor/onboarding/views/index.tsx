@@ -66,6 +66,7 @@ import {
 	ApplicationRejectedArt,
 	DocumentsEmptyArt,
 	OnboardingSidebarArt,
+	ProfileHeroArt,
 	ReviewPendingArt,
 } from "#/features/instructor/onboarding/components/onboarding-illustrations";
 import { SplitNegotiationCard } from "#/features/instructor/onboarding/components/split-negotiation-card";
@@ -678,6 +679,9 @@ const InstructorOnboardingView = () => {
 					)}
 
 					<div className="mb-8">
+						{!isRejected && (
+							<ProfileHeroArt className="mb-4 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-500" />
+						)}
 						<h1 className="text-2xl font-semibold tracking-tight">
 							{STEP_HEADINGS[currentStep].title}
 						</h1>
