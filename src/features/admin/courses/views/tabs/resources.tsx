@@ -15,8 +15,8 @@ import {
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { ResourceForm } from "#/features/admin/courses/components/resource-form";
 import { ResourceList } from "#/features/admin/courses/components/resource-list";
-import { useCreateResource } from "#/features/admin/resources/mutations";
-import { getResourcesOptions } from "#/features/admin/resources/queries";
+import { useCreateResource } from "#/features/admin/courses/mutations";
+import { getResourcesOptions } from "#/features/admin/courses/queries";
 
 export function CourseResourcesTab({ courseId }: { courseId: string }) {
 	const [isOpen, setIsOpen] = useState(false);

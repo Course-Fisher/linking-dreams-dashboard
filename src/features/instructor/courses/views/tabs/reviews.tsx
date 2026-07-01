@@ -24,9 +24,9 @@ import {
 import {
 	useDeleteReview,
 	useUpdateReview,
-} from "#/features/instructor/reviews/mutations";
-import { getCourseReviewsOptions } from "#/features/instructor/reviews/queries";
-import type { IReview } from "#/features/instructor/reviews/types";
+} from "#/features/instructor/courses/mutations";
+import { getCourseReviewsOptions } from "#/features/instructor/courses/queries";
+import type { IReview } from "#/features/instructor/courses/types";
 
 function CourseReviewItem({ item }: { item: IReview }) {
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -51,7 +51,10 @@ function CourseReviewItem({ item }: { item: IReview }) {
 						<Button
 							size="sm"
 							onClick={() =>
-								updateMutation.mutate({ id: item.id, data: { isPublished: true } })
+								updateMutation.mutate({
+									id: item.id,
+									data: { isPublished: true },
+								})
 							}
 						>
 							Publish

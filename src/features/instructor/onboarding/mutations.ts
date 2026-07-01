@@ -1,10 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { onboardingKeys } from "./constants";
+import { instructorDocumentsKeys, onboardingKeys } from "./constants";
 import {
 	createProfile,
+	deleteDocument,
 	type IProfileDocumentFile,
 	updateProfile,
+	uploadDocument,
 } from "./services";
 import type { ICreateProfilePayload, IUpdateProfilePayload } from "./types";
 
@@ -39,6 +41,30 @@ export function useUpdateProfile(options?: { onSuccess?: () => void }) {
 		onSuccess: () => {
 			toast.success("Profile saved");
 			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
+			options?.onSuccess?.();
+		},
+	});
+}
+
+export function useUploadDocument(options?: { onSuccess?: () => void }) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: uploadDocument,
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: instructorDocumentsKeys.all });
+			toast.success("Document uploaded");
+			options?.onSuccess?.();
+		},
+	});
+}
+
+export function useDeleteDocument(options?: { onSuccess?: () => void }) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (id: number) => deleteDocument(id),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: instructorDocumentsKeys.all });
+			toast.success("Document deleted");
 			options?.onSuccess?.();
 		},
 	});

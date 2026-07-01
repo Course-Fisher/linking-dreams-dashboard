@@ -10,7 +10,7 @@ import {
 	useComboboxAnchor,
 } from "#/components/ui/combobox";
 import { Spinner } from "#/components/ui/spinner";
-import { useCreateCategory } from "#/features/admin/categories/mutations";
+import { useCreateCategory } from "#/features/admin/courses/mutations";
 import { cn } from "#/lib/utils";
 
 interface Category {

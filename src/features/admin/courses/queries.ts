@@ -1,13 +1,31 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type {
+	CursorPaginationParams,
 	CursorSearchPaginationParams,
 	SearchPaginationParams,
 } from "#/types";
-import { coursesKeys } from "./constants";
+import {
+	announcementsKeys,
+	categoriesKeys,
+	coursesKeys,
+	lessonsKeys,
+	resourcesKeys,
+	reviewsKeys,
+	sectionsKeys,
+	wishlistsKeys,
+} from "./constants";
 import {
 	fetchAdminDashboardCourses,
+	fetchCategories,
+	fetchCategory,
 	fetchCourse,
+	fetchCourseAnnouncements,
+	fetchCourseReviews,
 	fetchCourses,
+	fetchCourseWishlists,
+	fetchLessons,
+	fetchResources,
+	fetchSections,
 } from "./services";
 
 export const getCoursesOptions = (
@@ -37,4 +55,76 @@ export const getAdminDashboardCoursesOptions = (
 		queryKey: coursesKeys.dashboard(params as Record<string, unknown>),
 		queryFn: () => fetchAdminDashboardCourses(params),
 		staleTime: 5 * 60 * 1000,
+	});
+
+export const getSectionsOptions = (
+	courseId: string,
+	params?: CursorSearchPaginationParams,
+) =>
+	queryOptions({
+		queryKey: sectionsKeys.lists(courseId, params),
+		queryFn: () => fetchSections(courseId, params),
+	});
+
+export const getLessonsOptions = (
+	sectionId: string,
+	params?: CursorSearchPaginationParams,
+) =>
+	queryOptions({
+		queryKey: lessonsKeys.lists(sectionId, params),
+		queryFn: () => fetchLessons(sectionId, params),
+	});
+
+export const getResourcesOptions = (
+	courseId: string,
+	params?: CursorPaginationParams,
+) =>
+	queryOptions({
+		queryKey: resourcesKeys.lists(courseId, params),
+		queryFn: () => fetchResources(courseId, params),
+	});
+
+export const getCourseAnnouncementsOptions = (
+	courseId: string,
+	params?: CursorPaginationParams,
+) =>
+	queryOptions({
+		queryKey: announcementsKeys.listsByCourse(courseId, params),
+		queryFn: () => fetchCourseAnnouncements(courseId, params),
+	});
+
+export const getCategoriesOptions = () =>
+	queryOptions({
+		queryKey: categoriesKeys.lists(),
+		queryFn: fetchCategories,
+		staleTime: 10 * 60 * 1000,
+	});
+
+export const getCategoryOptions = (id: string) =>
+	queryOptions({
+		queryKey: categoriesKeys.detail(id),
+		queryFn: () => fetchCategory(id),
+	});
+
+export const getCourseReviewsOptions = (
+	courseId: string,
+	params?: {
+		cursor?: string;
+		limit?: number;
+		rating?: number;
+		isPublished?: boolean;
+	},
+) =>
+	queryOptions({
+		queryKey: reviewsKeys.listsByCourse(courseId, params),
+		queryFn: () => fetchCourseReviews(courseId, params),
+	});
+
+export const getCourseWishlistsOptions = (
+	courseId: string,
+	params?: CursorPaginationParams,
+) =>
+	queryOptions({
+		queryKey: wishlistsKeys.listsByCourse(courseId, params),
+		queryFn: () => fetchCourseWishlists(courseId, params),
 	});

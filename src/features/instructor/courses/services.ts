@@ -1,11 +1,32 @@
 import { axiosInstance } from "#/lib/api-client";
 import type {
+	CursorPaginationParams,
 	CursorSearchPaginationParams,
 	IPaginatedResponse,
 	SearchPaginationParams,
 } from "#/types";
-import type { ICreateCoursePayload, IUpdateCoursePayload } from "./schema";
-import type { ICourse } from "./types";
+import type {
+	ICreateAnnouncementPayload,
+	ICreateCoursePayload,
+	ICreateLessonPayload,
+	ICreateResourcePayload,
+	ICreateSectionPayload,
+	IUpdateAnnouncementPayload,
+	IUpdateCoursePayload,
+	IUpdateLessonPayload,
+	IUpdateResourcePayload,
+	IUpdateSectionPayload,
+} from "./schema";
+import type {
+	IAnnouncement,
+	ICategory,
+	ICourse,
+	ILesson,
+	IResource,
+	IReview,
+	ISection,
+	IWishlist,
+} from "./types";
 
 export async function fetchCourses(
 	params?: SearchPaginationParams & { isPublished?: boolean; page?: number },
@@ -18,7 +39,9 @@ export async function fetchCourses(
 }
 
 export async function fetchCourse(id: string) {
-	const { data } = await axiosInstance.get<ICourse>(`/instructor/courses/${id}`);
+	const { data } = await axiosInstance.get<ICourse>(
+		`/instructor/courses/${id}`,
+	);
 	return data;
 }
 
@@ -50,4 +73,256 @@ export async function updateCourse(id: string, payload: IUpdateCoursePayload) {
 
 export async function deleteCourse(id: string) {
 	await axiosInstance.delete(`/instructor/courses/${id}`);
+}
+
+const sectionsPath = (courseId: string) =>
+	`/instructor/courses/${courseId}/sections`;
+
+export async function fetchSections(
+	courseId: string,
+	params?: CursorSearchPaginationParams,
+) {
+	const { data } = await axiosInstance.get<IPaginatedResponse<ISection>>(
+		sectionsPath(courseId),
+		{ params },
+	);
+	return data;
+}
+
+export async function createSection(
+	courseId: string,
+	data: ICreateSectionPayload,
+) {
+	const response = await axiosInstance.post<ISection>(
+		sectionsPath(courseId),
+		data,
+	);
+	return response.data;
+}
+
+export async function updateSection(
+	courseId: string,
+	id: string,
+	data: IUpdateSectionPayload,
+) {
+	const response = await axiosInstance.patch<ISection>(
+		`${sectionsPath(courseId)}/${id}`,
+		data,
+	);
+	return response.data;
+}
+
+export async function deleteSection(courseId: string, id: string) {
+	await axiosInstance.delete(`${sectionsPath(courseId)}/${id}`);
+}
+
+export async function reorderSections(
+	courseId: string,
+	orders: { id: number; order: number }[],
+) {
+	const response = await axiosInstance.patch<{ success: boolean }>(
+		`${sectionsPath(courseId)}/reorder`,
+		{ orders },
+	);
+	return response.data;
+}
+
+const lessonsPath = (sectionId: string) =>
+	`/instructor/sections/${sectionId}/lessons`;
+
+export async function fetchLessons(
+	sectionId: string,
+	params?: CursorSearchPaginationParams,
+) {
+	const { data } = await axiosInstance.get<IPaginatedResponse<ILesson>>(
+		lessonsPath(sectionId),
+		{ params },
+	);
+	return data;
+}
+
+export async function createLesson(
+	sectionId: string,
+	data: ICreateLessonPayload,
+) {
+	const response = await axiosInstance.post<ILesson>(
+		lessonsPath(sectionId),
+		data,
+	);
+	return response.data;
+}
+
+export async function updateLesson(
+	sectionId: string,
+	id: string,
+	data: IUpdateLessonPayload,
+) {
+	const response = await axiosInstance.patch<ILesson>(
+		`${lessonsPath(sectionId)}/${id}`,
+		data,
+	);
+	return response.data;
+}
+
+export async function deleteLesson(sectionId: string, id: string) {
+	await axiosInstance.delete(`${lessonsPath(sectionId)}/${id}`);
+}
+
+export async function reorderLessons(
+	sectionId: string,
+	orders: { id: number; order: number }[],
+) {
+	const response = await axiosInstance.patch<{ success: boolean }>(
+		`${lessonsPath(sectionId)}/reorder`,
+		{ orders },
+	);
+	return response.data;
+}
+
+export async function fetchResources(
+	courseId: string,
+	params?: CursorPaginationParams,
+) {
+	const { data } = await axiosInstance.get<IPaginatedResponse<IResource>>(
+		`/instructor/courses/${courseId}/resources`,
+		{ params },
+	);
+	return data;
+}
+
+export async function createResource(
+	courseId: string,
+	data: ICreateResourcePayload,
+) {
+	const response = await axiosInstance.post<IResource>(
+		`/instructor/courses/${courseId}/resources`,
+		data,
+	);
+	return response.data;
+}
+
+export async function updateResource(id: string, data: IUpdateResourcePayload) {
+	const response = await axiosInstance.patch<IResource>(
+		`/instructor/resources/${id}`,
+		data,
+	);
+	return response.data;
+}
+
+export async function deleteResource(id: string) {
+	await axiosInstance.delete(`/instructor/resources/${id}`);
+}
+
+export async function reorderResources(
+	courseId: string,
+	orders: { id: number; order: number }[],
+) {
+	const response = await axiosInstance.patch<{ success: boolean }>(
+		`/instructor/courses/${courseId}/resources/reorder`,
+		{ orders },
+	);
+	return response.data;
+}
+
+export const fetchCourseWishlists = async (
+	courseId: string,
+	params?: CursorPaginationParams,
+) => {
+	const { data } = await axiosInstance.get<IPaginatedResponse<IWishlist>>(
+		`/instructor/courses/${courseId}/wishlists`,
+		{ params },
+	);
+	return data;
+};
+
+const reviewsPath = (courseId: string) =>
+	`/instructor/courses/${courseId}/reviews`;
+
+export async function fetchCourseReviews(
+	courseId: string,
+	params?: {
+		cursor?: string;
+		limit?: number;
+		rating?: number;
+		isPublished?: boolean;
+	},
+) {
+	const { data } = await axiosInstance.get<IPaginatedResponse<IReview>>(
+		reviewsPath(courseId),
+		{ params },
+	);
+	return data;
+}
+
+export async function updateReview(
+	courseId: string,
+	id: string,
+	data: { isPublished: boolean },
+) {
+	const response = await axiosInstance.patch<{ message: string }>(
+		`${reviewsPath(courseId)}/${id}`,
+		data,
+	);
+	return response.data;
+}
+
+export async function deleteReview(courseId: string, id: string) {
+	const res = await axiosInstance.delete<{ message: string }>(
+		`${reviewsPath(courseId)}/${id}`,
+	);
+	return res.data;
+}
+
+export async function fetchCategories(): Promise<ICategory[]> {
+	const { data } = await axiosInstance.get<ICategory[]>("/categories");
+	return data;
+}
+
+export async function fetchCategory(id: string): Promise<ICategory> {
+	const { data } = await axiosInstance.get<ICategory>(`/categories/${id}`);
+	return data;
+}
+
+const announcementsPath = (courseId: string) =>
+	`/instructor/courses/${courseId}/announcements`;
+
+export async function fetchCourseAnnouncements(
+	courseId: string,
+	params?: CursorPaginationParams,
+): Promise<IPaginatedResponse<IAnnouncement>> {
+	const { data } = await axiosInstance.get<IPaginatedResponse<IAnnouncement>>(
+		announcementsPath(courseId),
+		{ params },
+	);
+	return data;
+}
+
+export async function createAnnouncement(
+	courseId: string,
+	payload: ICreateAnnouncementPayload,
+): Promise<IAnnouncement> {
+	const { data } = await axiosInstance.post<IAnnouncement>(
+		announcementsPath(courseId),
+		payload,
+	);
+	return data;
+}
+
+export async function updateAnnouncement(
+	courseId: string,
+	id: string,
+	payload: IUpdateAnnouncementPayload,
+): Promise<IAnnouncement> {
+	const { data } = await axiosInstance.patch<IAnnouncement>(
+		`${announcementsPath(courseId)}/${id}`,
+		payload,
+	);
+	return data;
+}
+
+export async function deleteAnnouncement(
+	courseId: string,
+	id: string,
+): Promise<void> {
+	await axiosInstance.delete(`${announcementsPath(courseId)}/${id}`);
 }

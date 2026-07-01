@@ -25,9 +25,9 @@ import { ScrollArea } from "#/components/ui/scroll-area";
 import {
 	useDeleteReview,
 	useUpdateReview,
-} from "#/features/admin/reviews/mutations";
-import { getCourseReviewsOptions } from "#/features/admin/reviews/queries";
-import type { IReview } from "#/features/admin/reviews/types";
+} from "#/features/admin/courses/mutations";
+import { getCourseReviewsOptions } from "#/features/admin/courses/queries";
+import type { IReview } from "#/features/admin/courses/types";
 
 function CourseReviewItem({ item }: { item: IReview }) {
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);

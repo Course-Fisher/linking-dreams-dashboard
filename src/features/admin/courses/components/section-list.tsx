@@ -3,9 +3,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { DraggableList } from "#/components/shared/draggable-list";
 import { Accordion } from "#/components/ui/accordion";
-import { sectionsKeys } from "#/features/admin/sections/constants";
-import { useReorderSections } from "#/features/admin/sections/mutations";
-import type { ISection } from "#/features/admin/sections/types";
+import { sectionsKeys } from "#/features/admin/courses/constants";
+import { useReorderSections } from "#/features/admin/courses/mutations";
+import type { ISection } from "#/features/admin/courses/types";
 import { SectionItem } from "./section-item";
 
 interface SectionListProps {

@@ -1,5 +1,4 @@
-import type { IStudent } from "./types";
-import type { IWishlist } from "#/features/instructor/wishlists/types";
+import type { IWishlist } from "#/features/instructor/courses/types";
 import type {
 	CursorSearchPaginationParams,
 	IPaginatedResponse,
@@ -7,6 +6,7 @@ import type {
 	SearchPaginationParams,
 } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
+import type { IStudent } from "./types";
 
 export const fetchInstructorDashboardStudents = async (
 	params?: CursorSearchPaginationParams,

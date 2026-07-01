@@ -1,0 +1,20 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"entry": [
+		"src/router.tsx",
+		"src/routes/**/*.{ts,tsx}",
+		"vite.config.ts"
+	],
+	"project": ["src/**/*.{ts,tsx}"],
+	"ignore": ["src/routeTree.gen.ts"],
+	"ignoreDependencies": [
+		"tailwindcss",
+		"shadcn",
+		"tw-animate-css",
+		"@fontsource-variable/public-sans",
+		"@tailwindcss/typography",
+		"@tanstack/router-plugin",
+		"@testing-library/dom",
+		"@testing-library/react"
+	]
+}

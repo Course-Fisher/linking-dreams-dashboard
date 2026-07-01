@@ -24,14 +24,14 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
-import { AnnouncementForm } from "#/features/instructor/announcements/components/announcement-form";
+import { AnnouncementForm } from "#/features/instructor/courses/components/announcement-form";
 import {
 	useCreateAnnouncement,
 	useDeleteAnnouncement,
 	useUpdateAnnouncement,
-} from "#/features/instructor/announcements/mutations";
-import { getCourseAnnouncementsOptions } from "#/features/instructor/announcements/queries";
-import type { IAnnouncement } from "#/features/instructor/announcements/types";
+} from "#/features/instructor/courses/mutations";
+import { getCourseAnnouncementsOptions } from "#/features/instructor/courses/queries";
+import type { IAnnouncement } from "#/features/instructor/courses/types";
 
 function CourseAnnouncementItem({
 	item,
@@ -109,9 +109,7 @@ function CourseAnnouncementItem({
 
 export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 	const [isOpen, setIsOpen] = useState(false);
-	const { data, isLoading } = useQuery(
-		getCourseAnnouncementsOptions(courseId),
-	);
+	const { data, isLoading } = useQuery(getCourseAnnouncementsOptions(courseId));
 	const createMutation = useCreateAnnouncement(courseId, () =>
 		setIsOpen(false),
 	);
