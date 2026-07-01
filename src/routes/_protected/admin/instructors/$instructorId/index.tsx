@@ -15,6 +15,7 @@ import {
 import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { getAdminInstructorProfileOptions } from "#/features/admin/instructors/queries";
+import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
 
 export const Route = createFileRoute(
 	"/_protected/admin/instructors/$instructorId/",
@@ -41,7 +42,7 @@ const statusBadge = (
 function InstructorInfoTab({
 	profile,
 }: {
-	profile: NonNullable<ReturnType<typeof useQuery>["data"]>;
+	profile: IAdminInstructorProfile;
 }) {
 	const badge = statusBadge(profile.verificationStatus);
 
@@ -96,7 +97,7 @@ function InstructorInfoTab({
 function InstructorDocumentsTab({
 	profile,
 }: {
-	profile: NonNullable<ReturnType<typeof useQuery>["data"]>;
+	profile: IAdminInstructorProfile;
 }) {
 	const docs = profile.documents || [];
 

@@ -134,7 +134,7 @@ export function UploadDocumentDialog() {
 								</ComboboxList>
 							</ComboboxContent>
 						</Combobox>
-						{titleError && <FieldError errors={[titleError]} />}
+						{titleError && <FieldError errors={[{ message: titleError }]} />}
 					</Field>
 
 					<div className="flex flex-col gap-2">
@@ -154,7 +154,7 @@ export function UploadDocumentDialog() {
 							/>
 						))}
 
-						{filesError && <FieldError errors={[filesError]} />}
+						{filesError && <FieldError errors={[{ message: filesError }]} />}
 
 						{files.length < 4 && (
 							<Button

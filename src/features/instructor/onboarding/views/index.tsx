@@ -371,13 +371,14 @@ function SubmittedProfilePreview({ profile }: { profile: IInstructorProfile }) {
 				) : (
 					<div className="grid gap-2 sm:grid-cols-2">
 						{documents.map((doc) => {
+							const file = doc.files?.[0];
 							const ext = doc.name.includes(".")
 								? (doc.name.split(".").pop() ?? "").toUpperCase()
-								: doc.type?.split("/").pop()?.toUpperCase() || "FILE";
+								: file?.url?.split(".").pop()?.toUpperCase() || "FILE";
 							return (
 								<a
 									key={doc.id}
-									href={doc.downloadUrl || doc.url}
+									href={file?.downloadUrl || file?.url}
 									target="_blank"
 									rel="noopener noreferrer"
 									className="group flex items-center gap-3 rounded-lg border bg-muted/20 p-2.5 transition-colors hover:border-primary/40 hover:bg-muted/40"
