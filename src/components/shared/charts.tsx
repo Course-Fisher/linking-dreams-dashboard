@@ -123,7 +123,12 @@ export function TrendAreaChart({
 					description="Data will appear here as activity comes in."
 				/>
 			) : (
-				<ChartContainer config={config} className="aspect-auto h-60 w-full">
+				<ChartContainer
+						config={config}
+						className="aspect-auto h-60 w-full"
+						role="img"
+						aria-label={`${title}: ${valueFormat(total)} total across ${data.length} points`}
+					>
 					<AreaChart
 						accessibilityLayer
 						data={data}
@@ -211,7 +216,12 @@ export function CategoryBarChart({
 					description="Breakdown will appear here once there's activity."
 				/>
 			) : (
-				<ChartContainer config={config} className="aspect-auto h-60 w-full">
+				<ChartContainer
+						config={config}
+						className="aspect-auto h-60 w-full"
+						role="img"
+						aria-label={`${title}: ${valueFormat(total)} total across ${data.length} points`}
+					>
 					<BarChart
 						accessibilityLayer
 						data={data}
@@ -241,6 +251,9 @@ export function CategoryBarChart({
 							angle={-20}
 							textAnchor="end"
 							height={60}
+							tickFormatter={(v: string) =>
+								v.length > 14 ? `${v.slice(0, 14)}…` : v
+							}
 						/>
 						<ChartTooltip
 							content={

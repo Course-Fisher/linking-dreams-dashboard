@@ -7,6 +7,7 @@ import {
 	LibraryIcon,
 	SettingsIcon,
 	TagIcon,
+	UndoIcon,
 	UserCircleIcon,
 	UsersIcon,
 } from "lucide-react";
@@ -49,6 +50,11 @@ const data = {
 			title: "Enrollments",
 			url: "/instructor/enrollments",
 			icon: <GraduationCapIcon />,
+		},
+		{
+			title: "Refunds",
+			url: "/instructor/refunds",
+			icon: <UndoIcon />,
 		},
 		{
 			title: "Team",

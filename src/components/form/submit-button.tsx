@@ -45,7 +45,7 @@ export function SubmitButton({
 						className={cn(className)}
 						disabled={busy || !canSubmit || (requireDirty && !isDirty)}
 					>
-						{busy && <Spinner />}
+						{busy && <Spinner data-icon="inline-start" />}
 						{children}
 					</Button>
 				);

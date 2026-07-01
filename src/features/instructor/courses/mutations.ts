@@ -50,6 +50,9 @@ export function useCreateCourse(onSuccessCallback?: (course: ICourse) => void) {
 		mutationFn: (data: ICreateCoursePayload) => createCourse(data),
 		onSuccess: (course) => {
 			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
+			queryClient.invalidateQueries({
+				queryKey: [...coursesKeys.all, "dashboard"],
+			});
 			onSuccessCallback?.(course);
 		},
 	});
@@ -81,6 +84,9 @@ export function useUpdateCourse(onSuccessCallback?: () => void) {
 		onSuccess: ({ message }, { id }) => {
 			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
 			queryClient.invalidateQueries({ queryKey: coursesKeys.detail(id) });
+			queryClient.invalidateQueries({
+				queryKey: [...coursesKeys.all, "dashboard"],
+			});
 			onSuccessCallback?.();
 			toast.success(message);
 		},
@@ -93,6 +99,9 @@ export function useDeleteCourse(onSuccessCallback?: () => void) {
 		mutationFn: (id: string) => deleteCourse(id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: coursesKeys.lists() });
+			queryClient.invalidateQueries({
+				queryKey: [...coursesKeys.all, "dashboard"],
+			});
 			onSuccessCallback?.();
 		},
 	});

@@ -75,7 +75,7 @@ export function PasskeysCard() {
 				</CardDescription>
 				<CardAction>
 					<Button size="sm" onClick={handleAdd} disabled={isAdding}>
-						<FingerprintIcon /> Add a passkey
+						<FingerprintIcon data-icon="inline-start" /> Add a passkey
 					</Button>
 				</CardAction>
 			</CardHeader>
@@ -117,7 +117,7 @@ export function PasskeysCard() {
 									disabled={deletingId === passkey.id}
 									onClick={() => handleDelete(passkey.id)}
 								>
-									<TrashIcon className="size-4" />
+									<TrashIcon />
 								</Button>
 							</div>
 						))}

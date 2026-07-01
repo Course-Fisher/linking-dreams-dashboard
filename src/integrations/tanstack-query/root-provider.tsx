@@ -14,6 +14,8 @@ export function getContext() {
 		defaultOptions: {
 			queries: {
 				retry: shouldRetry,
+				staleTime: 60 * 1000,
+				gcTime: 10 * 60 * 1000,
 			},
 		},
 	});

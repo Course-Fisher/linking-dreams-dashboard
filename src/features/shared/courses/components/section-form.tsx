@@ -26,6 +26,7 @@ export function SectionForm({
 			title: initialValues?.title ?? "",
 			description: initialValues?.description ?? "",
 			isPublished: initialValues?.isPublished ?? false,
+			price: initialValues?.price ?? null,
 		},
 		validators: { onSubmit: sectionSchema },
 		onSubmit: async ({ value }) => onSubmit(value),
@@ -53,6 +54,17 @@ export function SectionForm({
 							<field.TextareaField
 								label="Description"
 								placeholder="Section description"
+							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="price">
+						{(field) => (
+							<field.NumberField
+								label="Individual price"
+								description="Set to let students buy just this section. Leave blank to keep it whole-course only."
+								min={0}
+								prefix="$"
 							/>
 						)}
 					</form.AppField>

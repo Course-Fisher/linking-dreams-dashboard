@@ -210,6 +210,11 @@ export function CourseDetailsView<
 								{course.level}
 							</Badge>
 						)}
+						{course.type && (
+							<Badge variant="secondary" className="capitalize">
+								{course.type}
+							</Badge>
+						)}
 						{course.isFeatured && <Badge variant="secondary">Featured</Badge>}
 					</div>
 					<h1 className="truncate text-lg font-semibold">{course.title}</h1>

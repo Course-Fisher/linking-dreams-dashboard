@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { AnnouncementsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { CreateDialog } from "#/components/shared/dialog/create-dialog";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EditDialog } from "#/components/shared/dialog/edit-dialog";
@@ -32,6 +31,7 @@ import {
 } from "#/features/admin/courses/mutations";
 import { getCourseAnnouncementsOptions } from "#/features/admin/courses/queries";
 import type { IAnnouncement } from "#/features/admin/courses/types";
+import { AnnouncementsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 function CourseAnnouncementItem({
 	item,

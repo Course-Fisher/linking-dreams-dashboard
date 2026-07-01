@@ -14,6 +14,7 @@ export const courseSchema = z.object({
 	categoryId: z.number().nullable().optional(),
 	isFeatured: z.boolean().optional(),
 	level: z.enum(["beginner", "intermediate", "advanced"]).optional(),
+	type: z.enum(["online", "offline", "private"]).optional(),
 	promotionalVideo: z.string().nullable().optional(),
 });
 

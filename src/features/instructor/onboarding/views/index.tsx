@@ -24,12 +24,6 @@ import { toast } from "sonner";
 import { useAppForm } from "#/components/form";
 import { DocTitleInput } from "#/components/shared/doc-title-input";
 import { ImageUpload } from "#/components/shared/image-upload";
-import {
-	ApplicationRejectedArt,
-	DocumentsEmptyArt,
-	OnboardingSidebarArt,
-	ReviewPendingArt,
-} from "#/features/instructor/onboarding/components/onboarding-illustrations";
 import { RichTextContent } from "#/components/tiptap";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import {
@@ -68,6 +62,12 @@ import {
 import { Input } from "#/components/ui/input";
 import { Separator } from "#/components/ui/separator";
 import { Spinner } from "#/components/ui/spinner";
+import {
+	ApplicationRejectedArt,
+	DocumentsEmptyArt,
+	OnboardingSidebarArt,
+	ReviewPendingArt,
+} from "#/features/instructor/onboarding/components/onboarding-illustrations";
 import { instructorDocumentsKeys } from "#/features/instructor/onboarding/constants";
 import {
 	useCreateProfile,

@@ -16,7 +16,12 @@ import {
 import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
+const searchSchema = z.object({
+	redirect: z.string().optional(),
+});
+
 export const Route = createFileRoute("/_auth/login")({
+	validateSearch: (search) => searchSchema.parse(search),
 	component: RouteComponent,
 });
 
@@ -30,6 +35,7 @@ const formSchema = z.object({
 
 function RouteComponent() {
 	const navigate = useNavigate();
+	const { redirect } = Route.useSearch();
 	const { data: session } = authClient.useSession();
 	const [formError, setFormError] = useState<string | null>(null);
 
@@ -47,15 +53,15 @@ function RouteComponent() {
 		if (!session?.user || isOrgLoading) return;
 
 		if (organization?.kind === "platform") {
-			navigate({ to: "/admin", replace: true });
+			navigate({ to: redirect ?? "/admin", replace: true });
 		} else if (organization?.kind === "instructor") {
-			navigate({ to: "/instructor", replace: true });
+			navigate({ to: redirect ?? "/instructor", replace: true });
 		} else if (isOrgError || !organization) {
 			if (session.user.accountType === "instructor") {
-				navigate({ to: "/onboarding", replace: true });
+				navigate({ to: redirect ?? "/onboarding", replace: true });
 			}
 		}
-	}, [organization, isOrgLoading, isOrgError, session, navigate]);
+	}, [organization, isOrgLoading, isOrgError, session, navigate, redirect]);
 
 	const form = useAppForm({
 		defaultValues: {

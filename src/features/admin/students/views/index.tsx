@@ -1,6 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { EmptyState } from "#/components/shared/empty-state";
 import { StudentsEmptyArt } from "#/components/shared/empty-state-art";
+import { ErrorState } from "#/components/shared/error-state";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -16,8 +17,16 @@ import { getAdminStudentsOptions } from "#/features/admin/students/queries";
 import { StudentItem } from "../components/item";
 
 const AdminStudentsView = () => {
-	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
-		useInfiniteQuery(getAdminStudentsOptions());
+	const {
+		data,
+		isLoading,
+		isError,
+		error,
+		refetch,
+		isFetchingNextPage,
+		hasNextPage,
+		fetchNextPage,
+	} = useInfiniteQuery(getAdminStudentsOptions());
 
 	const students = data?.pages.flatMap((page) => page.data) ?? [];
 
@@ -34,6 +43,12 @@ const AdminStudentsView = () => {
 					<div className="flex min-h-[200px] items-center justify-center">
 						<Spinner className="size-8" />
 					</div>
+				) : isError ? (
+					<ErrorState
+						className="min-h-[200px]"
+						error={error as Error}
+						reset={() => refetch()}
+					/>
 				) : students.length === 0 ? (
 					<EmptyState
 						art={<StudentsEmptyArt />}

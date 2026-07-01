@@ -45,7 +45,7 @@ export function AuthBrandPanel() {
 				<span className="-mt-10 block text-xs font-semibold tracking-[0.24em] text-[#f3faf5]/55 uppercase">
 					Instructor access
 				</span>
-				<h1
+				<p
 					className={cn(
 						DISPLAY_FONT,
 						"mt-4 text-[2.6rem] leading-[1.08] font-medium tracking-[-0.01em]",
@@ -56,7 +56,7 @@ export function AuthBrandPanel() {
 					love. Get paid
 					<br />
 					for it.
-				</h1>
+				</p>
 				<p
 					className={cn(
 						DISPLAY_FONT,
@@ -127,14 +127,14 @@ export function AuthFormHeader({
 			<span className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
 				{kicker}
 			</span>
-			<h2
+			<h1
 				className={cn(
 					DISPLAY_FONT,
 					"mt-2 text-[1.85rem] leading-tight font-medium text-foreground",
 				)}
 			>
 				{title}
-			</h2>
+			</h1>
 			<p className="mt-2 text-sm text-muted-foreground">{description}</p>
 		</div>
 	);

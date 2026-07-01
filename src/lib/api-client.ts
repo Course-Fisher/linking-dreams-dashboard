@@ -14,6 +14,7 @@ const api = axios.create({
 api.interceptors.response.use(
 	(response) => response,
 	(error: import("axios").AxiosError<{ message: string }>) => {
+		if (axios.isCancel(error)) return Promise.reject(error);
 		const message = error.response?.data?.message || "Something went wrong";
 		toast.error(message);
 		return Promise.reject(error);

@@ -8,6 +8,7 @@ export interface ICourse {
 	price: number;
 	discountedPrice: number;
 	level?: "beginner" | "intermediate" | "advanced";
+	type?: "online" | "offline" | "private";
 	isPublished: boolean;
 	isFree: boolean;
 	isFeatured?: boolean;

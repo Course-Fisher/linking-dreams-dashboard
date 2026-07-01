@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { ListChecksIcon, PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { QuizzesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { TabCard } from "#/components/shared/tab-card";
 import { Badge } from "#/components/ui/badge";
@@ -20,6 +19,7 @@ import {
 } from "#/components/ui/item";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { Spinner } from "#/components/ui/spinner";
+import { QuizzesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { useDeleteQuiz } from "#/features/shared/quizzes/mutations";
 import {
 	getCourseQuizzesOptions,

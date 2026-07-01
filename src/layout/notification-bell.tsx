@@ -38,7 +38,7 @@ function NotificationItem({ notification }: { notification: INotification }) {
 		<div className="flex flex-col gap-1 px-3 py-2.5 border-b last:border-b-0">
 			<div className="flex items-center justify-between">
 				<Badge className={info.className}>{info.label}</Badge>
-				<span className="text-[10px] text-muted-foreground">
+				<span className="text-xs text-muted-foreground">
 					{formatDistanceToNow(new Date(notification.createdAt), {
 						addSuffix: true,
 					})}
@@ -113,10 +113,7 @@ export function NotificationBell({
 				<Button variant="ghost" size="icon" className="relative">
 					<BellIcon className="size-5" />
 					{unreadCount > 0 && (
-						<Badge
-							variant="destructive"
-							className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full p-0 text-[10px]"
-						>
+						<Badge className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-destructive p-0 px-1 text-[11px] font-semibold text-white">
 							{unreadCount > 99 ? "99+" : unreadCount}
 						</Badge>
 					)}

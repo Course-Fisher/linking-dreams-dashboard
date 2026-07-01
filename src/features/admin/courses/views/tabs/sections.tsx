@@ -3,11 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { LayersIcon } from "lucide-react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { TabCard } from "#/components/shared/tab-card";
 import { CardContent } from "#/components/ui/card";
 import { SectionList } from "#/features/admin/courses/components/section-list";
 import { getSectionsOptions } from "#/features/admin/courses/queries";
+import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 export function CourseSectionTab({ courseId }: { courseId: string }) {
 	const { data, isLoading } = useQuery(getSectionsOptions(courseId));

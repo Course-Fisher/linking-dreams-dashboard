@@ -9,7 +9,7 @@ export const getNotificationsOptions = (params?: {
 	isRead?: boolean;
 }) => {
 	return queryOptions({
-		queryKey: notificationsKeys.lists(params),
+		queryKey: notificationsKeys.list(params),
 		queryFn: () => getNotifications(params),
 	});
 };

@@ -185,7 +185,7 @@ export function ImageUpload({
 				if (file && !isUploading) onUpload(file);
 			}}
 			className={cn(
-				"flex flex-col items-center justify-center gap-2 border-2 border-dashed p-6 text-center transition-colors",
+				"flex flex-col items-center justify-center gap-2 border-2 border-dashed p-6 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				frame,
 				error
 					? "border-destructive/40 bg-destructive/5"
@@ -214,7 +214,7 @@ export function ImageUpload({
 			</span>
 
 			{error ? (
-				<div className="flex flex-col gap-0.5">
+				<div className="flex flex-col gap-0.5" role="alert">
 					<span className="text-sm font-medium text-destructive">
 						Upload failed
 					</span>

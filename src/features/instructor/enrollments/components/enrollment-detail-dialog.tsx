@@ -80,7 +80,24 @@ export function EnrollmentDetailDialog({
 						<h3 className="text-sm font-semibold">Transaction</h3>
 						{transaction ? (
 							<>
-								<Row label="Amount" value={formatMoney(transaction.amount)} />
+								{transaction.originalAmount &&
+									transaction.originalAmount !== transaction.amount && (
+										<Row
+											label="Original amount"
+											value={formatMoney(transaction.originalAmount)}
+										/>
+									)}
+								{transaction.discountAmount &&
+									Number(transaction.discountAmount) > 0 && (
+										<Row
+											label="Discount"
+											value={`-${formatMoney(transaction.discountAmount)}`}
+										/>
+									)}
+								<Row
+									label="Amount paid"
+									value={formatMoney(transaction.amount)}
+								/>
 								<Row
 									label="Status"
 									value={

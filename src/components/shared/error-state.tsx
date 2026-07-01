@@ -41,8 +41,8 @@ export function ErrorState({
           <CardDescription>{error?.message || description}</CardDescription>
         </CardHeader>
         <CardContent className="text-center text-sm text-muted-foreground">
-          {error && (
-            <div className="mt-2 p-2 bg-muted rounded-md overflow-auto max-h-32 text-xs font-mono">
+          {error && import.meta.env.DEV && (
+            <div className="mt-2 p-2 bg-muted rounded-md overflow-auto max-h-32 text-xs font-mono text-left">
               {error.stack || error.toString()}
             </div>
           )}

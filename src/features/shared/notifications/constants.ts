@@ -2,8 +2,9 @@ import type { NotificationType } from "./types";
 
 export const notificationsKeys = {
 	all: ["notifications"] as const,
-	lists: (params?: Record<string, unknown>) =>
-		[...notificationsKeys.all, "list", params] as const,
+	lists: () => [...notificationsKeys.all, "list"] as const,
+	list: (params?: Record<string, unknown>) =>
+		[...notificationsKeys.lists(), params] as const,
 	unreadCount: () => [...notificationsKeys.all, "unread"] as const,
 	detail: (id: string) => [...notificationsKeys.all, "detail", id] as const,
 };

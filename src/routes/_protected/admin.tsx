@@ -43,16 +43,21 @@ function RouteComponent() {
 		}
 
 		if (!session.session.activeOrganizationId) {
-			authClient.organization.list().then((res) => {
-				const platformOrg = res.data?.[0];
-				if (platformOrg) {
-					authClient.organization.setActive({
-						organizationId: platformOrg.id,
-					});
-				} else {
+			authClient.organization
+				.list()
+				.then((res) => {
+					const platformOrg = res.data?.[0];
+					if (platformOrg) {
+						authClient.organization.setActive({
+							organizationId: platformOrg.id,
+						});
+					} else {
+						navigate({ to: "/admin/login", replace: true });
+					}
+				})
+				.catch(() => {
 					navigate({ to: "/admin/login", replace: true });
-				}
-			});
+				});
 			return;
 		}
 

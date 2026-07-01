@@ -2,6 +2,7 @@
 
 import {
 	BookOpenIcon,
+	CalendarClockIcon,
 	CircleCheckIcon,
 	CircleIcon,
 	FileTextIcon,
@@ -45,6 +46,7 @@ import type { ICourse } from "#/features/instructor/courses/types";
 import { CourseAnnouncementsTab } from "#/features/instructor/courses/views/tabs/announcements";
 import { CourseResourcesTab } from "#/features/instructor/courses/views/tabs/resources";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
+import { CourseAttendanceTab } from "#/features/shared/attendance/components/attendance-tab";
 import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
 import { CourseQuizzesTab } from "#/features/shared/quizzes/components/quizzes-tab";
 import { cn } from "#/lib/utils";
@@ -67,7 +69,10 @@ const NAV_GROUPS = [
 	},
 	{
 		label: "Course Structure",
-		items: [{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon }],
+		items: [
+			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
+			{ key: "attendance", label: "Attendance", icon: CalendarClockIcon },
+		],
 	},
 	{
 		label: "Resource Management",
@@ -145,6 +150,8 @@ export function CourseBuilderLayout({
 				return <PricingTab course={course} />;
 			case "curriculum":
 				return <CourseSectionTab courseId={courseId} />;
+			case "attendance":
+				return <CourseAttendanceTab courseId={courseId} />;
 			case "resources":
 				return <CourseResourcesTab courseId={courseId} />;
 			case "announcements":

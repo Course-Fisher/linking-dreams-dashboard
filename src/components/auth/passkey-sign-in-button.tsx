@@ -33,7 +33,7 @@ export function PasskeySignInButton({
 			onClick={handleClick}
 			disabled={isPending}
 		>
-			<FingerprintIcon /> Sign in with a passkey
+			<FingerprintIcon data-icon="inline-start" /> Sign in with a passkey
 		</Button>
 	);
 }
