@@ -41,11 +41,7 @@ export function DeleteDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            className={
-              confirmVariant === "destructive"
-                ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                : undefined
-            }
+            variant={confirmVariant}
             onClick={(e) => {
               e.preventDefault();
               onConfirm();

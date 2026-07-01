@@ -4,11 +4,10 @@ import { Link } from "@tanstack/react-router";
 import {
 	BookIcon,
 	GraduationCapIcon,
-	GroupIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
+	SettingsIcon,
 	UserCircleIcon,
-	UsersIcon,
 } from "lucide-react";
 import {
 	Sidebar,
@@ -41,23 +40,6 @@ const data = {
 			title: "Enrollments",
 			url: "/instructor/enrollments",
 			icon: <GraduationCapIcon />,
-		},
-		{
-			title: "Students",
-			url: "/instructor/students",
-			icon: <GroupIcon />,
-		},
-	],
-	account: [
-		{
-			title: "Profile",
-			url: "/instructor/profile",
-			icon: <UserCircleIcon />,
-		},
-		{
-			title: "Team",
-			url: "/instructor/team",
-			icon: <UsersIcon />,
 		},
 	],
 };
@@ -102,14 +84,24 @@ const InstructorSidebar = ({
 					title="Teaching"
 					disabled={!isOnboarded}
 				/>
-				<NavSecondary
-					items={data.account}
-					title="Account"
-					disabled={!isOnboarded}
-				/>
 			</SidebarContent>
 			<SidebarFooter>
-				<NavUser user={user} />
+				<NavUser
+					user={user}
+					showChangePassword={false}
+					links={[
+						{
+							title: "Profile",
+							url: "/instructor/profile",
+							icon: <UserCircleIcon />,
+						},
+						{
+							title: "Settings",
+							url: "/instructor/settings",
+							icon: <SettingsIcon />,
+						},
+					]}
+				/>
 			</SidebarFooter>
 		</Sidebar>
 	);

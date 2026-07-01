@@ -1,7 +1,9 @@
 "use client";
 
+import { Link } from "@tanstack/react-router";
 import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon } from "lucide-react";
 import { useState } from "react";
+import type React from "react";
 import { ChangePasswordDialog } from "#/components/shared/change-password-dialog";
 import {
 	Avatar,
@@ -26,16 +28,27 @@ import {
 import { useSignOut } from "#/hooks/use-sign-out";
 import type { IUser } from "#/routes/__root";
 
+type NavLink = {
+	title: string;
+	url: string;
+	icon: React.ReactNode;
+};
+
 export function NavUser({
 	user,
 	loginPath = "/login",
+	links,
+	showChangePassword = true,
 }: {
 	user: IUser;
 	loginPath?: "/login" | "/admin/login";
+	links?: NavLink[];
+	showChangePassword?: boolean;
 }) {
 	const { isMobile } = useSidebar();
 	const [isPasswordOpen, setIsPasswordOpen] = useState(false);
 	const handleSignOut = useSignOut(loginPath);
+
 	return (
 		<SidebarMenu>
 			<SidebarMenuItem>
@@ -75,18 +88,37 @@ export function NavUser({
 							</div>
 						</DropdownMenuLabel>
 						<DropdownMenuSeparator />
-						<DropdownMenuGroup>
-							<DropdownMenuItem
-								onSelect={(e) => {
-									e.preventDefault();
-									setIsPasswordOpen(true);
-								}}
-							>
-								<KeyRoundIcon />
-								Change password
-							</DropdownMenuItem>
-						</DropdownMenuGroup>
-						<DropdownMenuSeparator />
+						{links && links.length > 0 && (
+							<>
+								<DropdownMenuGroup>
+									{links.map((link) => (
+										<DropdownMenuItem key={link.url} asChild>
+											<Link to={link.url}>
+												{link.icon}
+												{link.title}
+											</Link>
+										</DropdownMenuItem>
+									))}
+								</DropdownMenuGroup>
+								<DropdownMenuSeparator />
+							</>
+						)}
+						{showChangePassword && (
+							<>
+								<DropdownMenuGroup>
+									<DropdownMenuItem
+										onSelect={(e) => {
+											e.preventDefault();
+											setIsPasswordOpen(true);
+										}}
+									>
+										<KeyRoundIcon />
+										Change password
+									</DropdownMenuItem>
+								</DropdownMenuGroup>
+								<DropdownMenuSeparator />
+							</>
+						)}
 						<DropdownMenuItem variant="destructive" onClick={handleSignOut}>
 							<LogOutIcon />
 							Log out
@@ -95,10 +127,12 @@ export function NavUser({
 				</DropdownMenu>
 			</SidebarMenuItem>
 
-			<ChangePasswordDialog
-				open={isPasswordOpen}
-				onOpenChange={setIsPasswordOpen}
-			/>
+			{showChangePassword && (
+				<ChangePasswordDialog
+					open={isPasswordOpen}
+					onOpenChange={setIsPasswordOpen}
+				/>
+			)}
 		</SidebarMenu>
 	);
 }
