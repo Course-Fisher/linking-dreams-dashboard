@@ -3,6 +3,7 @@
 import {
 	BookOpenIcon,
 	CalendarClockIcon,
+	ChevronRightIcon,
 	CircleCheckIcon,
 	CircleIcon,
 	FileTextIcon,
@@ -14,6 +15,7 @@ import {
 	MessagesSquareIcon,
 	TagIcon,
 } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -85,27 +87,58 @@ const NAV_GROUPS = [
 	},
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
 
+type NavKey = (typeof NAV_GROUPS)[number]["items"][number]["key"];
+
 const COMPLETION_CHECKS: {
 	label: string;
+	navKey: NavKey;
 	check: (course: ICourse) => boolean;
 }[] = [
-	{ label: "Title", check: (c) => c.title.length > 0 },
-	{ label: "Description", check: (c) => !!c.description },
-	{ label: "Category", check: (c) => c.categoryId !== undefined },
-	{ label: "Thumbnail", check: (c) => !!c.thumbnail },
-	{ label: "Pricing", check: (c) => c.isFree || c.price > 0 },
+	{ label: "Title", navKey: "info", check: (c) => c.title.length > 0 },
+	{ label: "Description", navKey: "info", check: (c) => !!c.description },
+	{
+		label: "Category",
+		navKey: "info",
+		check: (c) => c.categoryId !== undefined,
+	},
+	{ label: "Thumbnail", navKey: "media", check: (c) => !!c.thumbnail },
+	{
+		label: "Pricing",
+		navKey: "pricing",
+		check: (c) => c.isFree || c.price > 0,
+	},
+	{
+		label: "Curriculum",
+		navKey: "curriculum",
+		check: (c) => (c.sectionsCount ?? 0) > 0,
+	},
 ];
 
-type NavKey = (typeof NAV_GROUPS)[number]["items"][number]["key"];
+const SETUP_TRACK: NavKey[] = ["info", "media", "pricing", "curriculum"];
+
+const NAV_LABELS = new Map<string, string>();
+for (const group of NAV_GROUPS) {
+	for (const item of group.items) NAV_LABELS.set(item.key, item.label);
+}
+
+function navCompletion(key: NavKey, course: ICourse): boolean | undefined {
+	const steps = COMPLETION_CHECKS.filter((s) => s.navKey === key);
+	if (steps.length === 0) return undefined;
+	return steps.every((s) => s.check(course));
+}
 
 function NavButton({
 	item,
 	active,
 	onSelect,
+	reduce,
+	completion,
 }: {
 	item: NavItem;
 	active: boolean;
 	onSelect: (key: string) => void;
+	reduce: boolean;
+	completion: boolean | undefined;
 }) {
 	const Icon = item.icon;
 	return (
@@ -114,14 +147,42 @@ function NavButton({
 			onClick={() => onSelect(item.key)}
 			aria-current={active ? "page" : undefined}
 			className={cn(
-				"flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+				"relative flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
 				active
-					? "bg-primary font-medium text-primary-foreground shadow-sm"
+					? "font-medium text-primary-foreground"
 					: "text-muted-foreground hover:bg-muted hover:text-foreground",
 			)}
 		>
-			<Icon className="size-4 shrink-0" />
-			<span className="truncate">{item.label}</span>
+			{active && (
+				<motion.span
+					layoutId="builder-nav-active"
+					className="absolute inset-0 rounded-md bg-primary shadow-sm"
+					transition={
+						reduce
+							? { duration: 0 }
+							: { type: "spring", stiffness: 500, damping: 38 }
+					}
+				/>
+			)}
+			<Icon className="relative z-10 size-4 shrink-0" />
+			<span className="relative z-10 truncate">{item.label}</span>
+			{completion === true && (
+				<CircleCheckIcon
+					className={cn(
+						"relative z-10 ml-auto size-3.5 shrink-0",
+						active ? "text-primary-foreground/90" : "text-primary",
+					)}
+				/>
+			)}
+			{completion === false && (
+				<span
+					className={cn(
+						"relative z-10 ml-auto size-2 shrink-0 rounded-full",
+						active ? "bg-primary-foreground/70" : "bg-amber-500/80",
+					)}
+					aria-hidden
+				/>
+			)}
 		</button>
 	);
 }
@@ -131,6 +192,8 @@ export function CourseBuilderLayout({
 	courseId,
 }: CourseBuilderLayoutProps) {
 	const [activeNav, setActiveNav] = useState<NavKey>("info");
+	const [checklistOpen, setChecklistOpen] = useState(false);
+	const reduce = useReducedMotion() ?? false;
 	const updateMutation = useUpdateCourse();
 
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
@@ -139,6 +202,16 @@ export function CourseBuilderLayout({
 	const totalChecks = COMPLETION_CHECKS.length;
 	const completionPercent = Math.round((completedCount / totalChecks) * 100);
 	const isComplete = completedCount === totalChecks;
+
+	const nextKey = SETUP_TRACK.find((k) => navCompletion(k, course) === false);
+	const nextStep = nextKey
+		? { key: nextKey, label: NAV_LABELS.get(nextKey) ?? "" }
+		: undefined;
+
+	function goToStep(key: NavKey) {
+		setActiveNav(key);
+		setChecklistOpen(false);
+	}
 
 	function renderActiveNav() {
 		switch (activeNav) {
@@ -179,7 +252,7 @@ export function CourseBuilderLayout({
 						</Badge>
 					</div>
 
-					<Popover>
+					<Popover open={checklistOpen} onOpenChange={setChecklistOpen}>
 						<PopoverTrigger asChild>
 							<button
 								type="button"
@@ -190,8 +263,36 @@ export function CourseBuilderLayout({
 									value={completionPercent}
 									className="w-40 max-w-[50vw]"
 								/>
-								<span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground transition-colors group-hover:text-foreground">
-									{completionPercent}% complete
+								<span
+									className={cn(
+										"flex items-center gap-1 whitespace-nowrap text-xs tabular-nums transition-colors",
+										isComplete
+											? "font-medium text-primary"
+											: "text-muted-foreground group-hover:text-foreground",
+									)}
+								>
+									<AnimatePresence>
+										{isComplete && (
+											<motion.span
+												initial={
+													reduce ? false : { scale: 0, rotate: -30, opacity: 0 }
+												}
+												animate={{ scale: 1, rotate: 0, opacity: 1 }}
+												exit={{ scale: 0, opacity: 0 }}
+												transition={{
+													type: "spring",
+													stiffness: 500,
+													damping: 24,
+												}}
+												className="flex"
+											>
+												<CircleCheckIcon className="size-3.5" />
+											</motion.span>
+										)}
+									</AnimatePresence>
+									{isComplete
+										? "Ready to publish"
+										: `${completionPercent}% complete`}
 								</span>
 							</button>
 						</PopoverTrigger>
@@ -204,45 +305,74 @@ export function CourseBuilderLayout({
 										: `${completedCount} of ${totalChecks} steps complete`}
 								</PopoverDescription>
 							</PopoverHeader>
-							<ul className="mt-1 flex flex-col gap-1.5">
-								{COMPLETION_CHECKS.map(({ label, check }) => {
+							<ul className="mt-1 flex flex-col gap-0.5">
+								{COMPLETION_CHECKS.map(({ label, navKey, check }) => {
 									const done = check(course);
 									return (
-										<li key={label} className="flex items-center gap-2 text-sm">
-											{done ? (
-												<CircleCheckIcon className="size-4 shrink-0 text-primary" />
-											) : (
-												<CircleIcon className="size-4 shrink-0 text-muted-foreground/40" />
-											)}
-											<span
-												className={
-													done ? "text-foreground" : "text-muted-foreground"
-												}
+										<li key={label}>
+											<button
+												type="button"
+												onClick={() => goToStep(navKey)}
+												className="group/row flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-sm outline-none transition-colors hover:bg-muted focus-visible:bg-muted"
 											>
-												{label}
-											</span>
+												{done ? (
+													<CircleCheckIcon className="size-4 shrink-0 text-primary" />
+												) : (
+													<CircleIcon className="size-4 shrink-0 text-muted-foreground/40" />
+												)}
+												<span
+													className={
+														done ? "text-foreground" : "text-muted-foreground"
+													}
+												>
+													{label}
+												</span>
+												<ChevronRightIcon className="ml-auto size-3.5 shrink-0 text-muted-foreground/50 opacity-0 transition-opacity group-hover/row:opacity-100" />
+											</button>
 										</li>
 									);
 								})}
 							</ul>
+							{!isComplete && nextStep && (
+								<Button
+									size="sm"
+									className="mt-3 w-full"
+									onClick={() => goToStep(nextStep.key)}
+								>
+									Continue setup: {nextStep.label}
+									<ChevronRightIcon className="size-4" />
+								</Button>
+							)}
 						</PopoverContent>
 					</Popover>
 				</div>
 
-				<Button
-					variant={course.isPublished ? "outline" : "default"}
-					disabled={updateMutation.isPending}
-					onClick={() =>
-						updateMutation.mutate({
-							id: courseId,
-							data: { isPublished: !course.isPublished },
-						})
-					}
-					className="w-full shrink-0 sm:w-auto"
-				>
-					{updateMutation.isPending && <Spinner />}
-					{course.isPublished ? "Unpublish" : "Publish"}
-				</Button>
+				<div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+					{nextStep && !course.isPublished && (
+						<Button
+							variant="outline"
+							onClick={() => setActiveNav(nextStep.key)}
+							className="w-full sm:w-auto"
+						>
+							Next: {nextStep.label}
+							<ChevronRightIcon className="size-4" />
+						</Button>
+					)}
+					<Button
+						variant={course.isPublished ? "outline" : "default"}
+						disabled={updateMutation.isPending}
+						onClick={() =>
+							updateMutation.mutate({
+								id: courseId,
+								data: { isPublished: !course.isPublished },
+							})
+						}
+						className="w-full sm:w-auto"
+					>
+						{updateMutation.isPending && <Spinner />}
+						{course.isPublished ? "Unpublish" : "Publish"}
+					</Button>
+				</div>
 			</div>
 
 			<div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-6">
@@ -291,13 +421,28 @@ export function CourseBuilderLayout({
 									item={item}
 									active={activeNav === item.key}
 									onSelect={(key) => setActiveNav(key as NavKey)}
+									reduce={reduce}
+									completion={navCompletion(item.key as NavKey, course)}
 								/>
 							))}
 						</div>
 					))}
 				</nav>
 
-				<div className="min-w-0 flex-1 lg:min-h-0">{renderActiveNav()}</div>
+				<div className="min-w-0 flex-1 lg:min-h-0">
+					<AnimatePresence mode="wait" initial={false}>
+						<motion.div
+							key={activeNav}
+							className="h-full"
+							initial={reduce ? false : { opacity: 0, y: 8 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+							transition={{ duration: reduce ? 0 : 0.18, ease: "easeOut" }}
+						>
+							{renderActiveNav()}
+						</motion.div>
+					</AnimatePresence>
+				</div>
 			</div>
 		</div>
 	);
