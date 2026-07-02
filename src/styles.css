@@ -254,6 +254,25 @@
   50% { transform: translateY(46px); opacity: 1; }
 }
 
+/* Slow orbit for onboarding illustration rings */
+@keyframes onboard-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Rising + fading particles (confetti / sparkle drift) */
+@keyframes onboard-rise {
+  0% { transform: translateY(6px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-16px); opacity: 0; }
+}
+
+/* Small pivot wobble, e.g. a pencil about to write */
+@keyframes onboard-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
 /* Sparkline stroke draw-on for KPI tiles (path uses pathLength=1) */
 @keyframes spark-draw {
   from { stroke-dashoffset: 1; }
