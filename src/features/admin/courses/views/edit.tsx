@@ -16,7 +16,6 @@ export function CourseEditPage({ courseId }: { courseId: string }) {
 				className="min-h-96"
 				art={<LoadingArt />}
 				title="Loading course…"
-				description="Just a moment."
 			/>
 		);
 	}
@@ -27,7 +26,6 @@ export function CourseEditPage({ courseId }: { courseId: string }) {
 				className="min-h-96"
 				art={<CourseNotFoundArt />}
 				title="Course not found"
-				description="This course may have been removed, or you don't have access to it."
 				action={
 					<Button asChild>
 						<Link to="/admin/courses">Back to courses</Link>

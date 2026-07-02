@@ -61,10 +61,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 		<div className="flex min-h-svh items-center justify-center p-4">
 			<EmptyState
 				art={<ErrorArt />}
-				title="Something went wrong"
-				description={
+				title={
 					error?.message ||
-					"We couldn't reach the server. Please check your connection and try again."
+					"Something went wrong. Please check your connection and try again."
 				}
 				action={
 					<Button

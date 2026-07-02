@@ -142,7 +142,6 @@ export function CourseDetailsView<
 				className="min-h-96 motion-safe:animate-pulse [animation-duration:1.8s]"
 				art={<CoursesEmptyArt />}
 				title="Loading course…"
-				description="Just a moment."
 			/>
 		);
 	}
@@ -152,8 +151,7 @@ export function CourseDetailsView<
 			<EmptyState
 				className="min-h-96"
 				art={<CourseNotFoundArt />}
-				title="Something went wrong"
-				description="We couldn't load this course. Please try again."
+				title="Something went wrong. Please try again."
 				action={
 					<Button variant="outline" onClick={() => courseQuery.refetch()}>
 						Try again
@@ -169,7 +167,6 @@ export function CourseDetailsView<
 				className="min-h-96"
 				art={<CourseNotFoundArt />}
 				title="Course not found"
-				description="This course may have been removed, or you don't have access to it."
 				action={
 					<Button asChild>
 						<Link to={listRoute}>Back to courses</Link>
@@ -263,7 +260,6 @@ export function CourseDetailsView<
 							className="py-10"
 							art={<DescriptionEmptyArt />}
 							title="No description yet"
-							description="Add one from the course editor to tell learners what this course covers."
 						/>
 					)}
 				</CardContent>
@@ -283,7 +279,6 @@ export function CourseDetailsView<
 							isEmpty={sections.length === 0}
 							emptyArt={<CurriculumEmptyArt />}
 							emptyTitle="No curriculum yet"
-							emptyDescription="Sections added in the course editor will show up here."
 						>
 							<ItemGroup>
 								{sections.map((section, index) => (
@@ -331,7 +326,6 @@ export function CourseDetailsView<
 							isEmpty={reviews.length === 0}
 							emptyArt={<ReviewsEmptyArt />}
 							emptyTitle="No reviews yet"
-							emptyDescription="Reviews left by students will show up here."
 						>
 							<ItemGroup>
 								{reviews.slice(0, 6).map((review) => (

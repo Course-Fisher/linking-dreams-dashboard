@@ -47,7 +47,6 @@ export function CourseWishlistsTab({ courseId }: { courseId: string }) {
 					isEmpty={wishlists.length === 0}
 					emptyArt={<WishlistsEmptyArt />}
 					emptyTitle="No wishlists yet"
-					emptyDescription="Students who wishlist this course will show up here."
 				>
 					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
 						{wishlists.map((item) => (

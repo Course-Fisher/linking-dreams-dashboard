@@ -32,7 +32,9 @@ export function NavSecondary({
 
 	const isActive = (url: string) => {
 		const pathname = location.pathname;
-		return pathname === url || pathname.startsWith(`${url}/`);
+		if (pathname === url) return true;
+		if (url === "/admin" || url === "/instructor") return false;
+		return pathname.startsWith(`${url}/`);
 	};
 
 	return (

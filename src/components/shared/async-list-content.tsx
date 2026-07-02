@@ -13,7 +13,6 @@ interface AsyncListContentProps {
 	emptyArt?: ReactNode;
 	emptyIcon?: ReactNode;
 	emptyTitle: string;
-	emptyDescription: string;
 	emptyAction?: ReactNode;
 	children: ReactNode;
 }
@@ -27,7 +26,6 @@ export function AsyncListContent({
 	emptyArt,
 	emptyIcon,
 	emptyTitle,
-	emptyDescription,
 	emptyAction,
 	children,
 }: AsyncListContentProps) {
@@ -40,7 +38,6 @@ export function AsyncListContent({
 				)}
 				art={<LoadingArt />}
 				title="Loading…"
-				description="Just a moment."
 			/>
 		);
 	}
@@ -53,8 +50,7 @@ export function AsyncListContent({
 					className,
 				)}
 				art={<ErrorArt />}
-				title="Something went wrong"
-				description="We couldn't load this. Please try again."
+				title="Something went wrong. Please try again."
 				action={
 					onRetry && (
 						<Button variant="outline" onClick={onRetry}>
@@ -76,7 +72,6 @@ export function AsyncListContent({
 				art={emptyArt}
 				icon={emptyIcon}
 				title={emptyTitle}
-				description={emptyDescription}
 				action={emptyAction}
 			/>
 		);

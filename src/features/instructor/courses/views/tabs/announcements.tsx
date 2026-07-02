@@ -138,7 +138,6 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 					isEmpty={announcements.length === 0}
 					emptyArt={<AnnouncementsEmptyArt />}
 					emptyTitle="No announcements yet"
-					emptyDescription="Post an update to keep enrolled students in the loop."
 					emptyAction={createDialog}
 				>
 					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">

@@ -40,8 +40,7 @@ export function RolesList() {
 			) : !roles || roles.length === 0 ? (
 				<EmptyState
 					art={<RolesEmptyArt />}
-					title="No roles yet"
-					description="Create a role to start inviting team members."
+					title="No roles yet, create one to start inviting team members."
 				/>
 			) : (
 				<div className="flex flex-col gap-3">

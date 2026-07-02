@@ -60,7 +60,6 @@ export function CourseQaTab({ courseId }: { courseId: string }) {
 					className="px-4"
 					emptyArt={<QaEmptyArt />}
 					emptyTitle="No questions yet"
-					emptyDescription="Questions learners ask in this course will show up here."
 				>
 					<div className="grid min-h-0 flex-1 grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
 						<ScrollArea className="min-h-0 border-r px-4">

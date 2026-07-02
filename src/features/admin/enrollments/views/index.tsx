@@ -70,8 +70,7 @@ export function EnrollmentsView() {
 				empty={
 					<EmptyState
 						art={<EnrollmentsEmptyArt />}
-						title="No enrollments found"
-						description="Student enrollments will show up here once they join a course."
+						title="No enrollments found, they'll show up here once students join a course."
 					/>
 				}
 				footer={

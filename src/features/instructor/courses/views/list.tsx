@@ -38,8 +38,7 @@ export function CoursesView() {
 			empty={
 				<EmptyState
 					art={<CoursesEmptyArt />}
-					title="No courses yet"
-					description="Create your first course to get started."
+					title="No courses yet, create your first one to get started."
 				/>
 			}
 			footer={

@@ -133,8 +133,7 @@ function InstructorDashboard() {
 				<div className="flex min-h-[420px] items-center justify-center py-4">
 					<EmptyState
 						art={<ReviewPendingArt />}
-						title="Application under review"
-						description="Your instructor application is being reviewed by the admin team. You'll be notified as soon as it's approved."
+						title="Application under review, you'll be notified once it's approved."
 					/>
 				</div>
 			);
@@ -144,8 +143,7 @@ function InstructorDashboard() {
 				<div className="flex min-h-[420px] items-center justify-center py-4">
 					<EmptyState
 						art={<ApplicationRejectedArt />}
-						title="Application not approved"
-						description="Your instructor application wasn't approved. Review the feedback and resubmit your onboarding, or contact support."
+						title="Application not approved, review the feedback and resubmit."
 						action={
 							<Button asChild>
 								<Link to="/onboarding">Go to onboarding</Link>
@@ -157,7 +155,11 @@ function InstructorDashboard() {
 		}
 	}
 
-	if (error) return <ErrorState error={error as Error} />;
+	if (error) {
+		return (
+			<ErrorState text="We couldn't load your dashboard. Please try again." />
+		);
+	}
 
 	const o = overview ?? EMPTY_OVERVIEW;
 	const firstName = session?.user.name?.split(" ")[0];
@@ -227,8 +229,7 @@ function InstructorDashboard() {
 							<EmptyState
 								className="py-12"
 								art={<AnalyticsEmptyArt />}
-								title="No analytics yet"
-								description="Once students start enrolling and purchasing your courses, revenue and enrollment trends will appear here."
+								title="No analytics yet, trends appear once students start enrolling."
 							/>
 						</div>
 					)}

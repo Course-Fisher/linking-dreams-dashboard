@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { featureGlyphs } from "#/components/shared/empty-state-art";
+import {
+	FeatureLoadingArt,
+	featureGlyphs,
+} from "#/components/shared/empty-state-art";
 import { LoadingState } from "#/components/shared/loading-state";
 import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
@@ -40,11 +43,16 @@ function RouteComponent() {
 	}, [isPending, isOrgLoading, session, organization, navigate]);
 
 	return (
-		<LoadingState
-			className="min-h-svh"
-			glyph={featureGlyphs.session}
-			label="Signing you in"
-			text="Signing you in…"
-		/>
+		<div className="flex min-h-svh flex-col">
+			<LoadingState
+				art={
+					<FeatureLoadingArt
+						glyph={featureGlyphs.session}
+						label="Signing you in"
+					/>
+				}
+				text="Signing you in…"
+			/>
+		</div>
 	);
 }

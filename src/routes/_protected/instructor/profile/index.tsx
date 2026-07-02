@@ -213,8 +213,7 @@ function DocumentsSection() {
 					{!documents || documents.length === 0 ? (
 						<EmptyState
 							art={<DocumentsEmptyArt />}
-							title="No documents uploaded yet"
-							description="Switch to Edit mode to upload your verification documents."
+							title="No documents uploaded, switch to Edit mode to upload some."
 						/>
 					) : (
 						<AttachmentGroup className="flex-col">
@@ -236,8 +235,7 @@ function DocumentsSection() {
 						{!documents || documents.length === 0 ? (
 							<EmptyState
 								art={<DocumentsEmptyArt />}
-								title="No documents uploaded yet"
-								description="Use the Upload Document button to add your verification documents."
+								title="No documents uploaded, use the button above to add some."
 							/>
 						) : (
 							<AttachmentGroup className="flex-col">

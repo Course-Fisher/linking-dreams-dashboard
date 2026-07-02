@@ -19,6 +19,7 @@ import {
 } from "#/components/ui/table";
 import { Button } from "#/components/ui/button";
 import { SearchInput } from "#/components/shared/search-input";
+import type { ReactNode } from "react";
 import { useState } from "react";
 
 interface DataTableProps<TData, TValue> {
@@ -26,6 +27,7 @@ interface DataTableProps<TData, TValue> {
   data: TData[];
   searchKey?: string;
   searchPlaceholder?: string;
+  actions?: ReactNode;
 }
 
 export function DataTable<TData, TValue>({
@@ -33,6 +35,7 @@ export function DataTable<TData, TValue>({
   data,
   searchKey,
   searchPlaceholder = "Search...",
+  actions,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -54,15 +57,18 @@ export function DataTable<TData, TValue>({
 
   return (
     <div>
-      {searchKey && (
-        <div className="flex items-center py-4">
-          <SearchInput
-            placeholder={searchPlaceholder}
-            onSearch={(value) =>
-              table.getColumn(searchKey)?.setFilterValue(value)
-            }
-            className="max-w-sm"
-          />
+      {(searchKey || actions) && (
+        <div className="flex items-center justify-between gap-2 py-4">
+          {searchKey && (
+            <SearchInput
+              placeholder={searchPlaceholder}
+              onSearch={(value) =>
+                table.getColumn(searchKey)?.setFilterValue(value)
+              }
+              className="max-w-sm"
+            />
+          )}
+          {actions && <div className="flex items-center gap-2">{actions}</div>}
         </div>
       )}
       <div className="overflow-x-auto rounded-md border">

@@ -47,7 +47,6 @@ export function CourseResourcesTab({ courseId }: { courseId: string }) {
 					isEmpty={resources.length === 0}
 					emptyArt={<ResourcesEmptyArt />}
 					emptyTitle="No resources yet"
-					emptyDescription="Share slides, worksheets, or helpful links to support your lessons."
 					emptyAction={createDialog}
 				>
 					<ResourceList resources={resources} courseId={courseId} />

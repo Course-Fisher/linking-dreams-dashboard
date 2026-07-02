@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
-import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import {
@@ -107,45 +106,36 @@ const InstructorPendingRequestsTab = () => {
 
 	const profiles = data?.pages.flatMap((page) => page.data) ?? [];
 
+	if (isLoading) {
+		return (
+			<LoadingState art={<InstructorsEmptyArt />} text="Loading instructors…" />
+		);
+	}
+
+	if (profiles.length === 0) {
+		return (
+			<EmptyState art={<InstructorsEmptyArt />} title="No pending requests" />
+		);
+	}
+
 	return (
-		<ListCard
-			title="Pending Requests"
-			isLoading={isLoading}
-			isEmpty={profiles.length === 0}
-			loading={
-				<LoadingState
-					art={<InstructorsEmptyArt />}
-					text="Loading instructors…"
-				/>
-			}
-			empty={
-				<EmptyState
-					art={<InstructorsEmptyArt />}
-					title="No pending requests"
-					description="Pending instructor requests will appear here."
-				/>
-			}
-			footer={
-				hasNextPage && (
-					<div className="flex w-full justify-center">
-						<Button
-							variant="outline"
-							onClick={() => fetchNextPage()}
-							disabled={isFetchingNextPage}
-						>
-							{isFetchingNextPage ? <Spinner className="mr-2" /> : null}
-							Load More
-						</Button>
-					</div>
-				)
-			}
-		>
-			<div className="flex flex-col gap-2">
-				{profiles.map((profile) => (
-					<InstructorItem key={profile.id} item={profile} />
-				))}
-			</div>
-		</ListCard>
+		<div className="flex flex-col gap-2">
+			{profiles.map((profile) => (
+				<InstructorItem key={profile.id} item={profile} />
+			))}
+			{hasNextPage && (
+				<div className="flex w-full justify-center pt-2">
+					<Button
+						variant="outline"
+						onClick={() => fetchNextPage()}
+						disabled={isFetchingNextPage}
+					>
+						{isFetchingNextPage ? <Spinner className="mr-2" /> : null}
+						Load More
+					</Button>
+				</div>
+			)}
+		</div>
 	);
 };
 

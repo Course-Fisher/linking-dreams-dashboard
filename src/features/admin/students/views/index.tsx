@@ -15,7 +15,6 @@ const AdminStudentsView = () => {
 		data,
 		isLoading,
 		isError,
-		error,
 		refetch,
 		isFetchingNextPage,
 		hasNextPage,
@@ -36,8 +35,7 @@ const AdminStudentsView = () => {
 			empty={
 				<EmptyState
 					art={<StudentsEmptyArt />}
-					title="No students found"
-					description="Students will appear here once they register on the platform."
+					title="No students found, they'll appear here once they register."
 				/>
 			}
 			footer={
@@ -56,7 +54,10 @@ const AdminStudentsView = () => {
 			}
 		>
 			{isError ? (
-				<ErrorState error={error as Error} reset={() => refetch()} />
+				<ErrorState
+					text="We couldn't load students. Please try again."
+					reset={() => refetch()}
+				/>
 			) : (
 				<ItemGroup>
 					{students.map((student) => (

@@ -5,14 +5,12 @@ import { Button } from "#/components/ui/button";
 
 interface NotFoundViewProps {
 	title?: string;
-	description?: string;
 	homeHref?: "/" | "/admin" | "/instructor";
 	homeLabel?: string;
 }
 
 export function NotFoundView({
-	title = "Page not found",
-	description = "The page you're looking for doesn't exist or may have been moved.",
+	title = "Page not found, it doesn't exist or may have been moved.",
 	homeHref = "/",
 	homeLabel = "Go home",
 }: NotFoundViewProps) {
@@ -21,7 +19,6 @@ export function NotFoundView({
 			<EmptyState
 				art={<NotFoundArt />}
 				title={title}
-				description={description}
 				action={
 					<div className="flex gap-2">
 						<Button variant="outline" onClick={() => window.history.back()}>

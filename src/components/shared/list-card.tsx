@@ -8,7 +8,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { ScrollArea } from "#/components/ui/scroll-area";
 import { cn } from "#/lib/utils";
 
 interface ListCardProps {
@@ -61,7 +60,7 @@ export function ListCard({
 				</CardHeader>
 				<CardContent
 					className={cn(
-						"flex flex-col overflow-hidden p-0",
+						"flex flex-col p-0",
 						fill && "min-h-0 flex-1",
 						contentClassName,
 					)}
@@ -71,9 +70,9 @@ export function ListCard({
 							{isLoading ? loading : empty}
 						</div>
 					) : fill ? (
-						<ScrollArea className="min-h-0 flex-1">
-							<div className="px-4">{children}</div>
-						</ScrollArea>
+						<div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4">
+							{children}
+						</div>
 					) : (
 						<div className="px-4 py-4">{children}</div>
 					)}
