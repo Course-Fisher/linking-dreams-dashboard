@@ -43,16 +43,23 @@ function RouteComponent() {
 		}
 
 		if (!session.session.activeOrganizationId) {
-			authClient.organization.list().then((res) => {
-				const platformOrg = res.data?.[0];
-				if (platformOrg) {
-					authClient.organization.setActive({
-						organizationId: platformOrg.id,
-					});
-				} else {
+			authClient.organization
+				.list()
+				.then((res) => {
+					const platformOrg = res.data?.[0];
+					if (platformOrg) {
+						authClient.organization.setActive({
+							organizationId: platformOrg.id,
+						});
+					} else {
+						navigate({ to: "/admin/login", replace: true });
+					}
+				})
+				.catch(() => {
+					// Session likely expired or the request failed — send the user
+					// back to login rather than leaving them stuck on the spinner.
 					navigate({ to: "/admin/login", replace: true });
-				}
-			});
+				});
 			return;
 		}
 

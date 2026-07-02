@@ -70,9 +70,8 @@ export function TrendBadge({
 		<span
 			className={cn(
 				"inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums",
-				dir === "up" &&
-					"bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-				dir === "down" && "bg-red-500/10 text-red-600 dark:text-red-400",
+				dir === "up" && "bg-success/10 text-success",
+				dir === "down" && "bg-destructive/10 text-destructive",
 				dir === "flat" && "bg-muted text-muted-foreground",
 				className,
 			)}
@@ -177,7 +176,7 @@ export function StatCard({
 				</span>
 			</div>
 
-			<span className="relative z-10 text-3xl font-semibold tracking-tight tabular-nums">
+			<span className="relative z-10 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
 				{format ? format(shown) : shown.toLocaleString()}
 			</span>
 

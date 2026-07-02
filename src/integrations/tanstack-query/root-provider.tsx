@@ -17,6 +17,11 @@ export function getContext() {
 		defaultOptions: {
 			queries: {
 				retry: shouldRetry,
+				// Baseline freshness so lists don't refetch on every mount /
+				// window focus. Per-query factories override this for more or
+				// less volatile data (e.g. static reference data uses longer).
+				staleTime: 60 * 1000,
+				gcTime: 10 * 60 * 1000,
 			},
 		},
 	});
