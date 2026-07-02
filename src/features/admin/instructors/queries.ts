@@ -4,6 +4,7 @@ import { adminOnboardingKeys } from "./constants";
 import {
 	fetchAdminInstructorProfile,
 	fetchAdminOnboardingProfiles,
+	fetchSplitOffers,
 } from "./services";
 
 export const getAdminInstructorProfileOptions = (id: number) => {
@@ -23,5 +24,12 @@ export const getAdminOnboardingProfilesOptions = (
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, allPages) =>
 			lastPage.hasMore ? allPages.length + 1 : undefined,
+	});
+};
+
+export const getSplitOffersOptions = (profileId: number) => {
+	return queryOptions({
+		queryKey: adminOnboardingKeys.splitOffers(profileId),
+		queryFn: () => fetchSplitOffers(profileId),
 	});
 };

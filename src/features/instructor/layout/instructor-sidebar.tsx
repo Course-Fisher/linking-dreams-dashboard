@@ -10,6 +10,7 @@ import {
 	UndoIcon,
 	UserCircleIcon,
 	UsersIcon,
+	WalletIcon,
 } from "lucide-react";
 import {
 	Sidebar,
@@ -60,6 +61,11 @@ const data = {
 			title: "Team",
 			url: "/instructor/team",
 			icon: <UsersIcon />,
+		},
+		{
+			title: "Finance",
+			url: "/instructor/finance",
+			icon: <WalletIcon />,
 		},
 	],
 };

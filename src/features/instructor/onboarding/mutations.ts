@@ -5,6 +5,8 @@ import {
 	createProfile,
 	deleteDocument,
 	type IProfileDocumentFile,
+	proposeSplitOffer,
+	respondSplitOffer,
 	updateProfile,
 	uploadDocument,
 } from "./services";
@@ -65,6 +67,29 @@ export function useDeleteDocument(options?: { onSuccess?: () => void }) {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: instructorDocumentsKeys.all });
 			toast.success("Document deleted");
+			options?.onSuccess?.();
+		},
+	});
+}
+
+export function useProposeSplitOffer(options?: { onSuccess?: () => void }) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: proposeSplitOffer,
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: onboardingKeys.splitOffers() });
+			options?.onSuccess?.();
+		},
+	});
+}
+
+export function useRespondSplitOffer(options?: { onSuccess?: () => void }) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: respondSplitOffer,
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: onboardingKeys.splitOffers() });
+			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
 			options?.onSuccess?.();
 		},
 	});

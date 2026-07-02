@@ -3,6 +3,9 @@ import type {
 	ICreateProfilePayload,
 	IDocument,
 	IInstructorProfile,
+	IProposeSplitPayload,
+	IRespondSplitPayload,
+	ISplitOffer,
 	IUpdateProfilePayload,
 } from "./types";
 
@@ -93,6 +96,35 @@ export const uploadDocument = async ({
 export const deleteDocument = async (id: number) => {
 	const { data } = await axiosInstance.delete(
 		`/instructor/onboarding/profile/documents/${id}`,
+	);
+	return data;
+};
+
+export const fetchSplitOffers = async () => {
+	const { data } = await axiosInstance.get<ISplitOffer[]>(
+		"/instructor/onboarding/split-offers",
+	);
+	return data;
+};
+
+export const proposeSplitOffer = async (payload: IProposeSplitPayload) => {
+	const { data } = await axiosInstance.post<ISplitOffer>(
+		"/instructor/onboarding/split-offers",
+		payload,
+	);
+	return data;
+};
+
+export const respondSplitOffer = async ({
+	offerId,
+	payload,
+}: {
+	offerId: number;
+	payload: IRespondSplitPayload;
+}) => {
+	const { data } = await axiosInstance.patch<ISplitOffer>(
+		`/instructor/onboarding/split-offers/${offerId}`,
+		payload,
 	);
 	return data;
 };

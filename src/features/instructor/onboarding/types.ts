@@ -47,3 +47,22 @@ export interface ICreateProfilePayload {
 }
 
 export type IUpdateProfilePayload = Partial<ICreateProfilePayload>;
+
+export interface ISplitOffer {
+	id: number;
+	profileId: number;
+	proposedBy: "admin" | "instructor";
+	percentage: string;
+	status: "pending" | "accepted" | "countered" | "rejected";
+	respondedById: string | null;
+	respondedAt: string | null;
+	createdAt: string;
+}
+
+export interface IProposeSplitPayload {
+	percentage: number;
+}
+
+export interface IRespondSplitPayload {
+	action: "accept" | "reject";
+}
