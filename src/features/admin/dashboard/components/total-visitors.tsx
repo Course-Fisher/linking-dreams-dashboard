@@ -1,75 +1,19 @@
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
-import {
-	type ChartConfig,
-	ChartContainer,
-	ChartTooltip,
-	ChartTooltipContent,
-} from "#/components/ui/chart";
+import { ChartColumnIcon } from "lucide-react";
+import { CategoryBarChart } from "#/components/shared/charts";
 
 interface TotalVisitorsProps {
 	data: { courseId: number; courseTitle: string; amount: string }[];
 }
 
-const chartConfig = {
-	amount: {
-		label: "Revenue",
-		color: "var(--chart-2)",
-	},
-} satisfies ChartConfig;
-
-const TotalVisitorsChart = ({ data }: TotalVisitorsProps) => {
-	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>Revenue by Course</CardTitle>
-				<CardDescription>Revenue breakdown across courses</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<ChartContainer
-					config={chartConfig}
-					className="aspect-auto h-62.5 w-full"
-				>
-					<BarChart
-						accessibilityLayer
-						data={data.map((d) => ({ ...d, amount: Number(d.amount) }))}
-						margin={{ left: 12, right: 12 }}
-					>
-						<CartesianGrid vertical={false} />
-						<XAxis
-							dataKey="courseTitle"
-							tickLine={false}
-							axisLine={false}
-							tickMargin={8}
-							minTickGap={32}
-							angle={-20}
-							textAnchor="end"
-							height={60}
-						/>
-						<ChartTooltip
-							content={
-								<ChartTooltipContent
-									className="w-37.5"
-									formatter={(value) => `$${Number(value).toLocaleString()}`}
-								/>
-							}
-						/>
-						<Bar
-							dataKey="amount"
-							fill="var(--color-chart-2)"
-							radius={[4, 4, 0, 0]}
-						/>
-					</BarChart>
-				</ChartContainer>
-			</CardContent>
-		</Card>
-	);
-};
+const TotalVisitorsChart = ({ data }: TotalVisitorsProps) => (
+	<CategoryBarChart
+		title="Revenue by Course"
+		description="Revenue breakdown across courses"
+		icon={ChartColumnIcon}
+		colorVar="--chart-2"
+		valueFormat={(n) => `$${n.toLocaleString()}`}
+		data={data.map((d) => ({ label: d.courseTitle, value: Number(d.amount) }))}
+	/>
+);
 
 export default TotalVisitorsChart;

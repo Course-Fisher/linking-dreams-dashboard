@@ -14,6 +14,7 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { ItemGroup } from "#/components/ui/item";
+import { CategoriesEmptyArt } from "#/features/shared/categories/components/category-illustrations";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { CategoryForm } from "../components/form";
 import { CategoryItem } from "../components/item";
@@ -49,6 +50,7 @@ export function CategoriesList({ readOnly }: CategoriesListProps = {}) {
 							<LoadingState />
 						) : !categories || categories.length === 0 ? (
 							<EmptyState
+								art={<CategoriesEmptyArt />}
 								title="No categories yet"
 								description="Create your first category to start organizing courses."
 								action={

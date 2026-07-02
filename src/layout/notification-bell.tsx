@@ -10,6 +10,7 @@ import {
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
 import { Spinner } from "#/components/ui/spinner";
+import { NotificationsEmptyArt } from "#/features/shared/notifications/components/notification-illustrations";
 import {
 	NOTIFICATION_TYPE_FALLBACK,
 	NOTIFICATION_TYPE_META,
@@ -142,8 +143,12 @@ export function NotificationBell({
 						<Spinner className="size-5" />
 					</div>
 				) : notifications.length === 0 ? (
-					<div className="py-8 text-center text-sm text-muted-foreground">
-						No notifications yet
+					<div className="flex flex-col items-center gap-1 py-6 text-center">
+						<NotificationsEmptyArt className="w-28" />
+						<p className="text-sm font-medium">You're all caught up</p>
+						<p className="text-xs text-muted-foreground">
+							No notifications yet
+						</p>
 					</div>
 				) : (
 					<div className="max-h-80 overflow-y-auto" onScroll={handleScroll}>

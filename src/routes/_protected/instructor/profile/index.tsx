@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { FileTextIcon } from "lucide-react";
 import * as z from "zod";
 import { useAppForm } from "#/components/form";
+import { EmptyState } from "#/components/shared/empty-state";
 import { SecuritySection } from "#/components/shared/security-section";
 import { AttachmentGroup } from "#/components/ui/attachment";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
@@ -15,11 +15,11 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import { FieldGroup } from "#/components/ui/field";
 import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { DocumentItem } from "#/features/instructor/onboarding/components/document-item";
+import { DocumentsEmptyArt } from "#/features/instructor/onboarding/components/onboarding-illustrations";
 import { UploadDocumentDialog } from "#/features/instructor/onboarding/components/upload-dialog";
 import { useUpdateProfile } from "#/features/instructor/onboarding/mutations";
 import {
@@ -177,6 +177,8 @@ function BasicInfoSection() {
 										<field.ImageField
 											label="Profile Image"
 											folder="instructor-profiles"
+											previewAspect="square"
+											previewClassName="max-w-48"
 										/>
 									)}
 								</form.AppField>
@@ -224,13 +226,11 @@ function DocumentsSection() {
 						<>
 							<TabsContent value="view">
 								{!documents || documents.length === 0 ? (
-									<Empty>
-										<FileTextIcon className="size-8 text-muted-foreground" />
-										<EmptyTitle>No documents uploaded yet</EmptyTitle>
-										<EmptyDescription>
-											Switch to Edit mode to upload your verification documents.
-										</EmptyDescription>
-									</Empty>
+									<EmptyState
+										art={<DocumentsEmptyArt />}
+										title="No documents uploaded yet"
+										description="Switch to Edit mode to upload your verification documents."
+									/>
 								) : (
 									<AttachmentGroup className="flex-col">
 										{documents.map((document) => (
@@ -249,14 +249,11 @@ function DocumentsSection() {
 										<UploadDocumentDialog />
 									</div>
 									{!documents || documents.length === 0 ? (
-										<Empty>
-											<FileTextIcon className="size-8 text-muted-foreground" />
-											<EmptyTitle>No documents uploaded yet</EmptyTitle>
-											<EmptyDescription>
-												Use the Upload Document button to add your verification
-												documents.
-											</EmptyDescription>
-										</Empty>
+										<EmptyState
+											art={<DocumentsEmptyArt />}
+											title="No documents uploaded yet"
+											description="Use the Upload Document button to add your verification documents."
+										/>
 									) : (
 										<AttachmentGroup className="flex-col">
 											{documents.map((document) => (

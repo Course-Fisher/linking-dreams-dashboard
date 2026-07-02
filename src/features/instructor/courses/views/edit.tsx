@@ -1,13 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-	CourseNotFoundArt,
-	LoadingArt,
-} from "#/components/shared/course-illustrations";
 import { EmptyState } from "#/components/shared/empty-state";
+import { LoadingArt } from "#/components/shared/empty-state-art";
 import { Button } from "#/components/ui/button";
 import { CourseBuilderLayout } from "#/features/instructor/courses/components/course-builder/builder-layout";
 import { getCourseOptions } from "#/features/instructor/courses/queries";
+import { CourseNotFoundArt } from "#/features/shared/courses/components/course-illustrations";
 
 export function CourseEditPage({ courseId }: { courseId: string }) {
 	const { data: course, isLoading } = useQuery(getCourseOptions(courseId));

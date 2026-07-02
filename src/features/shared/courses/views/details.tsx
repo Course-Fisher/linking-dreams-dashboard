@@ -14,15 +14,8 @@ import {
 	UsersIcon,
 } from "lucide-react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import {
-	CourseNotFoundArt,
-	CurriculumEmptyArt,
-	DescriptionEmptyArt,
-	ErrorArt,
-	LoadingArt,
-	ReviewsEmptyArt,
-} from "#/components/shared/course-illustrations";
 import { EmptyState } from "#/components/shared/empty-state";
+import { ErrorArt, LoadingArt } from "#/components/shared/empty-state-art";
 import { TabCard } from "#/components/shared/tab-card";
 import { RichTextContent } from "#/components/tiptap/content";
 import { Badge } from "#/components/ui/badge";
@@ -37,6 +30,12 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
+import {
+	CourseNotFoundArt,
+	CurriculumEmptyArt,
+	DescriptionEmptyArt,
+	ReviewsEmptyArt,
+} from "#/features/shared/courses/components/course-illustrations";
 import type {
 	ICourse,
 	IReview,

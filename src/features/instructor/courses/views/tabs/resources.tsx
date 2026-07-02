@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PaperclipIcon } from "lucide-react";
 import { useState } from "react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { ResourcesEmptyArt } from "#/components/shared/course-illustrations";
+import { ResourcesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { CreateDialog } from "#/components/shared/dialog/create-dialog";
 import { TabCard } from "#/components/shared/tab-card";
 import { CardContent } from "#/components/ui/card";

@@ -25,10 +25,11 @@ import { useAppForm } from "#/components/form";
 import { DocTitleInput } from "#/components/shared/doc-title-input";
 import { ImageUpload } from "#/components/shared/image-upload";
 import {
+	ApplicationRejectedArt,
 	DocumentsEmptyArt,
 	OnboardingSidebarArt,
 	ReviewPendingArt,
-} from "#/components/shared/onboarding-illustrations";
+} from "#/features/instructor/onboarding/components/onboarding-illustrations";
 import { RichTextContent } from "#/components/tiptap";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import {
@@ -697,11 +698,16 @@ const InstructorOnboardingView = () => {
 						</Button>
 					</div>
 
-					{isRejected && profile?.rejectionReason && (
-						<Alert variant="destructive" className="mb-6">
-							<AlertTitle>Application rejected</AlertTitle>
-							<AlertDescription>{profile.rejectionReason}</AlertDescription>
-						</Alert>
+					{isRejected && (
+						<div className="mb-6 flex flex-col items-center gap-3 text-center motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
+							<ApplicationRejectedArt className="w-40" />
+							{profile?.rejectionReason && (
+								<Alert variant="destructive" className="text-left">
+									<AlertTitle>Application needs changes</AlertTitle>
+									<AlertDescription>{profile.rejectionReason}</AlertDescription>
+								</Alert>
+							)}
+						</div>
 					)}
 
 					<div className="mb-8">
@@ -748,6 +754,8 @@ const InstructorOnboardingView = () => {
 															clearFieldError("profileImage");
 														}}
 														folder="instructor-profiles"
+														previewAspect="square"
+														previewClassName="max-w-48"
 													/>
 													{hasError && (
 														<FieldError

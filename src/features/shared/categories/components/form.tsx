@@ -85,6 +85,8 @@ export function CategoryForm({ initialValues, onSuccess }: CategoryFormProps) {
 								label="Thumbnail"
 								folder="categories"
 								uploadLabel="Upload thumbnail"
+								previewAspect="square"
+								previewClassName="max-w-52"
 							/>
 						)}
 					</form.AppField>

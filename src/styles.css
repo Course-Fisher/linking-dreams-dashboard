@@ -228,3 +228,28 @@
   50% { transform: translate(4px, 3px); }
   75% { transform: translate(6px, -3px); }
 }
+
+/* Upload / document illustration motion */
+@keyframes upload-arrow {
+  0% { transform: translateY(4px); opacity: 0.4; }
+  50% { transform: translateY(-4px); opacity: 1; }
+  100% { transform: translateY(4px); opacity: 0.4; }
+}
+
+/* Indeterminate progress sweep for uploading attachments */
+@keyframes upload-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(320%); }
+}
+
+/* Scanning line for document verification art */
+@keyframes doc-scan {
+  0%, 100% { transform: translateY(0); opacity: 0.35; }
+  50% { transform: translateY(46px); opacity: 1; }
+}
+
+/* Sparkline stroke draw-on for KPI tiles (path uses pathLength=1) */
+@keyframes spark-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

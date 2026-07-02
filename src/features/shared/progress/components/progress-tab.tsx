@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { TrendingUpIcon } from "lucide-react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { ProgressEmptyArt } from "#/components/shared/course-illustrations";
+import { ProgressEmptyArt } from "#/components/shared/empty-state-art";
 import { TabCard } from "#/components/shared/tab-card";
 import { Avatar, AvatarFallback } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";

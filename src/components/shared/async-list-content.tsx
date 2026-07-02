@@ -1,8 +1,5 @@
 import type { ReactNode } from "react";
-import {
-	ErrorArt,
-	LoadingArt,
-} from "#/components/shared/course-illustrations";
+import { ErrorArt, LoadingArt } from "#/components/shared/empty-state-art";
 import { EmptyState } from "#/components/shared/empty-state";
 import { Button } from "#/components/ui/button";
 import { cn } from "#/lib/utils";

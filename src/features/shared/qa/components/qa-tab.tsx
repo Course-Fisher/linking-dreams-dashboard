@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { MessagesSquareIcon } from "lucide-react";
 import { useState } from "react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { QaEmptyArt } from "#/components/shared/course-illustrations";
+import { QaEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { TabCard } from "#/components/shared/tab-card";
 import { Badge } from "#/components/ui/badge";
 import { CardContent } from "#/components/ui/card";

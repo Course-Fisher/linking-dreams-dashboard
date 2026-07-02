@@ -1,0 +1,192 @@
+import { cn } from "#/lib/utils";
+
+/**
+ * Editorial ambient graphic for the auth brand panel. Unlike the app's
+ * theme-token line-art (which adapts to light/dark), this piece is painted in
+ * the panel's fixed palette — deep teal `#0f2b30`, accent `#4fb8b2`, light
+ * `#f3faf5` — so it belongs to the marketing surface, not the dashboard.
+ *
+ * It is purely decorative (`aria-hidden`) and anchored bottom-right so it sits
+ * behind the headline/quote without competing with them. Motion is gentle and
+ * only runs under `motion-safe`.
+ *
+ * Composition: a glowing "knowledge core" (open book) on slow orbit rings,
+ * floating course tiles, a rising earnings arc with a coin, and a scatter of
+ * constellation sparks — the visual promise of "teach → grow → get paid".
+ */
+
+const ACCENT = "#4fb8b2";
+const LIGHT = "#f3faf5";
+
+export function AuthBrandGraphic({ className }: { className?: string }) {
+	return (
+		<svg
+			viewBox="0 0 420 520"
+			fill="none"
+			aria-hidden="true"
+			preserveAspectRatio="xMidYMid slice"
+			className={cn("pointer-events-none select-none", className)}
+		>
+			<title>Linking Dreams</title>
+
+			<defs>
+				<radialGradient id="auth-core-glow" cx="50%" cy="50%" r="50%">
+					<stop offset="0%" stopColor={ACCENT} stopOpacity="0.55" />
+					<stop offset="55%" stopColor={ACCENT} stopOpacity="0.12" />
+					<stop offset="100%" stopColor={ACCENT} stopOpacity="0" />
+				</radialGradient>
+				<linearGradient id="auth-arc" x1="0" y1="1" x2="1" y2="0">
+					<stop offset="0%" stopColor={ACCENT} stopOpacity="0.15" />
+					<stop offset="100%" stopColor={ACCENT} stopOpacity="0.9" />
+				</linearGradient>
+			</defs>
+
+			{/* ambient glow */}
+			<circle cx="248" cy="230" r="190" fill="url(#auth-core-glow)" />
+
+			{/* orbit rings */}
+			<g
+				className="origin-[248px_230px] motion-safe:animate-[logo-orbit_60s_linear_infinite]"
+				stroke={ACCENT}
+				fill="none"
+			>
+				<ellipse
+					cx="248"
+					cy="230"
+					rx="168"
+					ry="150"
+					strokeOpacity="0.16"
+					strokeWidth="1.5"
+					strokeDasharray="2 10"
+				/>
+				<ellipse
+					cx="248"
+					cy="230"
+					rx="120"
+					ry="108"
+					strokeOpacity="0.22"
+					strokeWidth="1.5"
+				/>
+			</g>
+
+			{/* counter-rotating inner ring with orbiting nodes */}
+			<g className="origin-[248px_230px] motion-safe:animate-[logo-orbit_44s_linear_infinite_reverse]">
+				<ellipse
+					cx="248"
+					cy="230"
+					rx="78"
+					ry="70"
+					stroke={ACCENT}
+					strokeOpacity="0.3"
+					strokeWidth="1.5"
+					fill="none"
+				/>
+				<circle cx="326" cy="230" r="4" fill={ACCENT} />
+				<circle cx="170" cy="230" r="3" fill={LIGHT} fillOpacity="0.7" />
+				<circle cx="248" cy="160" r="2.5" fill={ACCENT} fillOpacity="0.8" />
+			</g>
+
+			{/* floating course tiles */}
+			<g className="motion-safe:animate-[onboard-float_7s_ease-in-out_infinite]">
+				<g transform="rotate(-9 108 150)">
+					<rect
+						x="72"
+						y="120"
+						width="72"
+						height="58"
+						rx="10"
+						fill={LIGHT}
+						fillOpacity="0.06"
+						stroke={ACCENT}
+						strokeOpacity="0.4"
+						strokeWidth="1.5"
+					/>
+					<rect x="84" y="132" width="26" height="26" rx="6" fill={ACCENT} fillOpacity="0.55" />
+					<path d="M89 145l4 4 8-9" stroke={LIGHT} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+					<line x1="84" y1="166" x2="132" y2="166" stroke={LIGHT} strokeOpacity="0.35" strokeWidth="2.5" strokeLinecap="round" />
+				</g>
+			</g>
+
+			<g className="motion-safe:animate-[onboard-float_8s_ease-in-out_infinite] [animation-delay:0.8s]">
+				<g transform="rotate(8 330 320)">
+					<rect
+						x="294"
+						y="292"
+						width="78"
+						height="60"
+						rx="10"
+						fill={LIGHT}
+						fillOpacity="0.06"
+						stroke={ACCENT}
+						strokeOpacity="0.4"
+						strokeWidth="1.5"
+					/>
+					<circle cx="314" cy="314" r="10" fill={ACCENT} fillOpacity="0.5" />
+					<g stroke={LIGHT} strokeOpacity="0.35" strokeWidth="2.5" strokeLinecap="round">
+						<line x1="332" y1="309" x2="360" y2="309" />
+						<line x1="332" y1="319" x2="352" y2="319" />
+					</g>
+					<line x1="306" y1="338" x2="360" y2="338" stroke={ACCENT} strokeOpacity="0.5" strokeWidth="2.5" strokeLinecap="round" />
+				</g>
+			</g>
+
+			{/* knowledge core — open book */}
+			<g className="motion-safe:animate-[onboard-float_6s_ease-in-out_infinite]">
+				<path
+					d="M248 196c-14-10-34-12-52-8v72c18-4 38-2 52 8 14-10 34-12 52-8v-72c-18-4-38-2-52 8z"
+					fill="#0f2b30"
+					stroke={ACCENT}
+					strokeWidth="2"
+					strokeLinejoin="round"
+				/>
+				<path d="M248 196v72" stroke={ACCENT} strokeWidth="2" strokeOpacity="0.8" />
+				<g stroke={ACCENT} strokeOpacity="0.5" strokeWidth="2" strokeLinecap="round">
+					<line x1="208" y1="210" x2="236" y2="206" />
+					<line x1="208" y1="224" x2="236" y2="220" />
+					<line x1="260" y1="206" x2="288" y2="210" />
+					<line x1="260" y1="220" x2="288" y2="224" />
+				</g>
+				{/* rising spark from the book */}
+				<path
+					d="M248 190l3.5 8 8 3.5-8 3.5-3.5 8-3.5-8-8-3.5 8-3.5z"
+					fill={ACCENT}
+					className="motion-safe:animate-[logo-breathe_3s_ease-in-out_infinite]"
+				/>
+			</g>
+
+			{/* rising earnings arc + coin */}
+			<path
+				d="M80 430C150 430 176 360 236 350s96 6 148-40"
+				stroke="url(#auth-arc)"
+				strokeWidth="2.5"
+				strokeLinecap="round"
+				fill="none"
+			/>
+			<g className="motion-safe:animate-[onboard-float_5s_ease-in-out_infinite]">
+				<circle cx="332" cy="312" r="15" fill={ACCENT} />
+				<circle cx="332" cy="312" r="15" fill="none" stroke={LIGHT} strokeOpacity="0.4" strokeWidth="1.5" strokeDasharray="3 4" />
+				<path
+					d="M332 303v18M326 308h8a4 4 0 010 8h-5a4 4 0 000 8h8"
+					stroke="#0f2b30"
+					strokeWidth="2"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					fill="none"
+				/>
+			</g>
+
+			{/* constellation sparks */}
+			<g fill={ACCENT} className="motion-safe:animate-[logo-breathe_4s_ease-in-out_infinite]">
+				<circle cx="96" cy="80" r="2.5" />
+				<circle cx="360" cy="150" r="2" fillOpacity="0.7" />
+				<circle cx="150" cy="360" r="2" fillOpacity="0.6" />
+				<circle cx="300" cy="440" r="2.5" fillOpacity="0.5" />
+			</g>
+			<g fill={LIGHT} fillOpacity="0.5">
+				<circle cx="130" cy="300" r="1.5" />
+				<circle cx="360" cy="380" r="1.5" />
+				<circle cx="200" cy="110" r="1.5" />
+			</g>
+		</svg>
+	);
+}
