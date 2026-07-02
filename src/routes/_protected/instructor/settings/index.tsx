@@ -1,11 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
+import { ListCard } from "#/components/shared/list-card";
 
 export const Route = createFileRoute("/_protected/instructor/settings/")({
 	component: InstructorSettingsPage,
@@ -16,14 +10,10 @@ export const Route = createFileRoute("/_protected/instructor/settings/")({
 
 function InstructorSettingsPage() {
 	return (
-		<div className="flex flex-col gap-4 py-4">
-			<Card>
-				<CardHeader>
-					<CardTitle>Settings</CardTitle>
-					<CardDescription>Manage your account settings.</CardDescription>
-				</CardHeader>
-				<CardContent />
-			</Card>
-		</div>
+		<ListCard title="Settings" description="Manage your account settings.">
+			<p className="py-4 text-sm text-muted-foreground">
+				Nothing to configure here yet.
+			</p>
+		</ListCard>
 	);
 }

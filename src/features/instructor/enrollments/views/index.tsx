@@ -2,20 +2,12 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { featureGlyphs } from "#/components/shared/empty-state-art";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
 import { Spinner } from "#/components/ui/spinner";
 import {
 	Table,
@@ -25,6 +17,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "#/components/ui/table";
+import { EnrollmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { EnrollmentDetailDialog } from "../components/enrollment-detail-dialog";
 import { getEnrollmentsInfiniteOptions } from "../queries";
 import type { IEnrollment } from "../types";
@@ -55,114 +48,107 @@ export function EnrollmentsView() {
 
 	return (
 		<>
-			<div className="py-4">
-				<Card>
-					<CardHeader>
-						<CardTitle>Enrollments</CardTitle>
-						<CardDescription>
-							Student enrollments and their payment details
-						</CardDescription>
-						<CardAction>
-							<SelectFilter
-								value={statusFilter}
-								onValueChange={setStatusFilter}
-								placeholder="Filter by status"
-								items={STATUS_ITEMS}
-							/>
-						</CardAction>
-					</CardHeader>
-					<CardContent>
-						{isLoading ? (
-							<LoadingState
-								className="min-h-[200px]"
-								glyph={featureGlyphs.enrollment}
-								label="Loading enrollments"
-							/>
-						) : enrollments.length === 0 ? (
-							<div className="rounded-lg border border-dashed py-12 text-center text-muted-foreground">
-								No enrollments found.
-							</div>
-						) : (
-							<div className="overflow-x-auto rounded-md border">
-								<Table>
-									<TableHeader>
-										<TableRow>
-											<TableHead>Student</TableHead>
-											<TableHead>Course</TableHead>
-											<TableHead>Status</TableHead>
-											<TableHead>Payment</TableHead>
-											<TableHead className="text-right">Price</TableHead>
-										</TableRow>
-									</TableHeader>
-									<TableBody>
-										{enrollments.map((enrollment) => (
-											<TableRow
-												key={enrollment.id}
-												className="cursor-pointer"
-												onClick={() => setSelected(enrollment)}
-											>
-												<TableCell>
-													<div className="flex flex-col">
-														<span className="font-medium">
-															{enrollment.student.name}
-														</span>
-														<span className="text-xs text-muted-foreground">
-															{enrollment.student.email}
-														</span>
-													</div>
-												</TableCell>
-												<TableCell>{enrollment.course?.title ?? "-"}</TableCell>
-												<TableCell>
-													<Badge
-														variant={enrollmentStatusVariant(enrollment.status)}
-														className="capitalize"
-													>
-														{enrollment.status}
-													</Badge>
-												</TableCell>
-												<TableCell>
-													{enrollment.transaction ? (
-														<Badge
-															variant={transactionStatusVariant(
-																enrollment.transaction.status,
-															)}
-															className="capitalize"
-														>
-															{enrollment.transaction.status}
-														</Badge>
-													) : (
-														<span className="text-xs text-muted-foreground">
-															-
-														</span>
-													)}
-												</TableCell>
-												<TableCell className="text-right">
-													{formatMoney(enrollment.pricePaid)}
-												</TableCell>
-											</TableRow>
-										))}
-									</TableBody>
-								</Table>
-							</div>
-						)}
-					</CardContent>
-
-					{hasNextPage && (
-						<CardFooter>
-							<div className="flex w-full justify-center">
-								<Button
-									variant="outline"
-									onClick={() => fetchNextPage()}
-									disabled={isFetchingNextPage}
+			<ListCard
+				title="Enrollments"
+				description="Student enrollments and their payment details"
+				action={
+					<SelectFilter
+						value={statusFilter}
+						onValueChange={setStatusFilter}
+						placeholder="Filter by status"
+						items={STATUS_ITEMS}
+					/>
+				}
+				isLoading={isLoading}
+				isEmpty={enrollments.length === 0}
+				loading={
+					<LoadingState
+						art={<EnrollmentsEmptyArt />}
+						text="Loading enrollments…"
+					/>
+				}
+				empty={
+					<EmptyState
+						art={<EnrollmentsEmptyArt />}
+						title="No enrollments found"
+						description="Enrollments in your courses will show up here."
+					/>
+				}
+				footer={
+					hasNextPage && (
+						<div className="flex w-full justify-center">
+							<Button
+								variant="outline"
+								onClick={() => fetchNextPage()}
+								disabled={isFetchingNextPage}
+							>
+								{isFetchingNextPage ? <Spinner /> : null}
+								Load More
+							</Button>
+						</div>
+					)
+				}
+			>
+				<div className="overflow-x-auto rounded-md border">
+					<Table>
+						<TableHeader>
+							<TableRow>
+								<TableHead>Student</TableHead>
+								<TableHead>Course</TableHead>
+								<TableHead>Status</TableHead>
+								<TableHead>Payment</TableHead>
+								<TableHead className="text-right">Price</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							{enrollments.map((enrollment) => (
+								<TableRow
+									key={enrollment.id}
+									className="cursor-pointer"
+									onClick={() => setSelected(enrollment)}
 								>
-									{isFetchingNextPage ? <Spinner /> : null}
-									Load More
-								</Button>
-							</div>
-						</CardFooter>
-					)}
-				</Card>
-			</div>
+									<TableCell>
+										<div className="flex flex-col">
+											<span className="font-medium">
+												{enrollment.student.name}
+											</span>
+											<span className="text-xs text-muted-foreground">
+												{enrollment.student.email}
+											</span>
+										</div>
+									</TableCell>
+									<TableCell>{enrollment.course?.title ?? "-"}</TableCell>
+									<TableCell>
+										<Badge
+											variant={enrollmentStatusVariant(enrollment.status)}
+											className="capitalize"
+										>
+											{enrollment.status}
+										</Badge>
+									</TableCell>
+									<TableCell>
+										{enrollment.transaction ? (
+											<Badge
+												variant={transactionStatusVariant(
+													enrollment.transaction.status,
+												)}
+												className="capitalize"
+											>
+												{enrollment.transaction.status}
+											</Badge>
+										) : (
+											<span className="text-xs text-muted-foreground">-</span>
+										)}
+									</TableCell>
+									<TableCell className="text-right">
+										{formatMoney(enrollment.pricePaid)}
+									</TableCell>
+								</TableRow>
+							))}
+						</TableBody>
+					</Table>
+				</div>
+			</ListCard>
 
 			{selected && (
 				<EnrollmentDetailDialog

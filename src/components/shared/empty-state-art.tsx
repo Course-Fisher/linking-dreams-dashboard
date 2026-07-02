@@ -334,63 +334,6 @@ export function FeatureErrorArt({ glyph, label, className }: FeatureArtProps) {
 }
 
 export const featureGlyphs = {
-	course: (
-		<g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-			<path d="M0 -7v14c-2.2-1.4-5-2-8-2v-14c3 0 5.8.6 8 2z" fill="currentColor" fillOpacity="0.12" />
-			<path d="M0 -7v14c2.2-1.4 5-2 8-2v-14c-3 0-5.8.6-8 2z" fill="currentColor" fillOpacity="0.12" />
-			<line x1="-6" y1="-3.5" x2="-2.5" y2="-3.2" strokeLinecap="round" />
-			<line x1="-6" y1="0.5" x2="-2.5" y2="0.8" strokeLinecap="round" />
-			<line x1="2.5" y1="-3.2" x2="6" y2="-3.5" strokeLinecap="round" />
-			<line x1="2.5" y1="0.8" x2="6" y2="0.5" strokeLinecap="round" />
-		</g>
-	),
-	student: (
-		<g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-			<rect x="-9" y="-8" width="18" height="16" rx="2" fill="currentColor" fillOpacity="0.1" />
-			<circle cx="0" cy="-2.5" r="3" />
-			<path d="M-5 6c0-3.3 2.2-5 5-5s5 1.7 5 5" strokeLinecap="round" />
-		</g>
-	),
-	coupon: (
-		<g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-			<rect x="-10" y="-6.5" width="20" height="13" rx="2.5" fill="currentColor" fillOpacity="0.1" />
-			<line x1="0" y1="-6.5" x2="0" y2="6.5" strokeDasharray="1.6 2" strokeLinecap="round" />
-			<circle cx="-4.5" cy="-2" r="1.3" fill="currentColor" stroke="none" />
-			<circle cx="4.5" cy="2" r="1.3" fill="currentColor" stroke="none" />
-			<line x1="-5.5" y1="3" x2="5.5" y2="-3" strokeLinecap="round" />
-		</g>
-	),
-	finance: (
-		<g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-			<rect x="-10" y="-6" width="20" height="13" rx="2.5" fill="currentColor" fillOpacity="0.1" />
-			<path d="M-10 -6h13a3 3 0 013 3v0" />
-			<circle cx="5.5" cy="0.5" r="1.8" fill="currentColor" stroke="none" />
-		</g>
-	),
-	enrollment: (
-		<g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-			<circle cx="-4" cy="-3.5" r="3.6" fill="currentColor" fillOpacity="0.1" />
-			<path d="M-9 6c0-3.3 2.2-5.2 5-5.2s5 1.9 5 5.2" strokeLinecap="round" />
-			<circle cx="5.5" cy="-2" r="3" fill="currentColor" fillOpacity="0.1" />
-			<path d="M1.5 6c0-2.8 1.8-4.4 4-4.4s4 1.6 4 4.4" strokeLinecap="round" />
-		</g>
-	),
-	refund: (
-		<g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-			<circle cx="0" cy="0" r="6" fill="currentColor" fillOpacity="0.1" />
-			<path d="M-1.6 -3v6M1.6 -2c0-1-1-1.6-2.2-1.6s-2.4.7-2.4 1.8c0 2.4 4.6 1 4.6 3.3 0 1.1-1.2 1.8-2.4 1.8S-2 4.6-2 3.5" />
-			<path d="M9 -6a9 9 0 010 12" strokeDasharray="1.8 2.4" />
-			<path d="M9.5 -9l1 3.6-3.6-.6z" fill="currentColor" stroke="none" />
-		</g>
-	),
-	instructor: (
-		<g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-			<rect x="-4" y="-8" width="8" height="4" rx="1.2" />
-			<rect x="-9" y="-4" width="18" height="12" rx="2" fill="currentColor" fillOpacity="0.1" />
-			<line x1="-9" y1="1" x2="9" y2="1" />
-			<line x1="-1.4" y1="1" x2="1.4" y2="1" strokeWidth="2.4" />
-		</g>
-	),
 	session: (
 		<g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
 			<path
@@ -402,6 +345,68 @@ export const featureGlyphs = {
 		</g>
 	),
 } as const;
+
+export function DashboardLoadingArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Loading dashboard</title>
+			<g
+				className="stroke-muted-foreground/25"
+				strokeWidth="2"
+				strokeLinecap="round"
+			>
+				<line x1="40" y1="26" x2="40" y2="120" />
+				<line x1="40" y1="120" x2="168" y2="120" />
+			</g>
+			<g strokeLinecap="round">
+				<rect
+					x="56"
+					y="88"
+					width="20"
+					height="32"
+					rx="4"
+					className="fill-primary/20 motion-safe:animate-pulse [animation-duration:1.6s]"
+				/>
+				<rect
+					x="88"
+					y="66"
+					width="20"
+					height="54"
+					rx="4"
+					className="fill-primary/35 motion-safe:animate-pulse [animation-delay:0.2s] [animation-duration:1.6s]"
+				/>
+				<rect
+					x="120"
+					y="44"
+					width="20"
+					height="76"
+					rx="4"
+					className="fill-primary/50 motion-safe:animate-pulse [animation-delay:0.4s] [animation-duration:1.6s]"
+				/>
+			</g>
+			<g className="origin-[150px_34px] motion-safe:animate-spin [animation-duration:1.4s]">
+				<circle
+					cx="150"
+					cy="34"
+					r="14"
+					className="stroke-muted-foreground/20"
+					strokeWidth="3"
+				/>
+				<path
+					d="M150 20a14 14 0 0114 14"
+					className="stroke-primary"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+			</g>
+		</svg>
+	);
+}
 
 export function GenericEmptyArt({ className }: ArtProps) {
 	return (

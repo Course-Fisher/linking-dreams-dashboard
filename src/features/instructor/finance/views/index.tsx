@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { DollarSign, HandCoins, Wallet } from "lucide-react";
+import { ListCard } from "#/components/shared/list-card";
 import { StatCard, StatCardSkeleton } from "#/components/shared/stat-card";
-import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import { SettlementHistoryTable } from "#/features/shared/finance/components/settlement-history-table";
 import { getInstructorOverviewOptions } from "#/features/shared/finance/queries";
 
@@ -11,7 +11,7 @@ export function InstructorFinanceView() {
 	);
 
 	return (
-		<div className="py-4 flex flex-col gap-6">
+		<div className="flex h-full min-h-0 flex-1 flex-col gap-6 py-4">
 			<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 				{isLoading ? (
 					<>
@@ -46,14 +46,9 @@ export function InstructorFinanceView() {
 				)}
 			</div>
 
-			<Card>
-				<CardHeader>
-					<CardTitle>Settlement History</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<SettlementHistoryTable viewerRole="instructor" />
-				</CardContent>
-			</Card>
+			<ListCard title="Settlement History" className="flex-1 py-0">
+				<SettlementHistoryTable viewerRole="instructor" />
+			</ListCard>
 		</div>
 	);
 }

@@ -12,7 +12,7 @@ import {
 	TrendingUp,
 	Wallet,
 } from "lucide-react";
-import { featureGlyphs } from "#/components/shared/empty-state-art";
+import { StudentsEmptyArt } from "#/components/shared/empty-state-art";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
@@ -116,9 +116,7 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 	const activityQuery = useQuery(getAdminStudentActivityOptions(studentId));
 
 	if (detailQuery.isLoading)
-		return (
-			<LoadingState glyph={featureGlyphs.student} label="Loading student" />
-		);
+		return <LoadingState art={<StudentsEmptyArt />} text="Loading student…" />;
 	if (detailQuery.isError || !detailQuery.data)
 		return <ErrorState error={detailQuery.error as Error} />;
 
@@ -301,7 +299,10 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 
 						<TabsContent value="activity" className="pt-4">
 							{activityQuery.isLoading ? (
-								<LoadingState />
+								<LoadingState
+									art={<StudentsEmptyArt />}
+									text="Loading activity…"
+								/>
 							) : activity.length === 0 ? (
 								<Empty>
 									<EmptyTitle>No recent activity</EmptyTitle>

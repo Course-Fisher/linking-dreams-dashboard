@@ -3,24 +3,20 @@ import { createFileRoute } from "@tanstack/react-router";
 import * as z from "zod";
 import { useAppForm } from "#/components/form";
 import { EmptyState } from "#/components/shared/empty-state";
-import { featureGlyphs } from "#/components/shared/empty-state-art";
+import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SecuritySection } from "#/components/shared/security-section";
 import { AttachmentGroup } from "#/components/ui/attachment";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
 import { FieldGroup } from "#/components/ui/field";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { DocumentItem } from "#/features/instructor/onboarding/components/document-item";
-import { DocumentsEmptyArt } from "#/features/instructor/onboarding/components/onboarding-illustrations";
+import {
+	DocumentsEmptyArt,
+	ProfileHeroArt,
+} from "#/features/instructor/onboarding/components/onboarding-illustrations";
 import { UploadDocumentDialog } from "#/features/instructor/onboarding/components/upload-dialog";
 import { useUpdateProfile } from "#/features/instructor/onboarding/mutations";
 import {
@@ -56,8 +52,13 @@ function ProfileHeader() {
 	const badge = status ? VERIFICATION_BADGE[status] : undefined;
 
 	return (
-		<Card>
-			<CardHeader className="flex flex-row items-center gap-4">
+		<ListCard
+			fill={false}
+			title="Profile"
+			description={email}
+			action={badge && <Badge variant={badge.variant}>{badge.label}</Badge>}
+		>
+			<div className="flex items-center gap-4">
 				<Avatar className="size-16">
 					<AvatarImage src={image} alt={name} />
 					<AvatarFallback className="text-xl font-semibold uppercase">
@@ -65,19 +66,15 @@ function ProfileHeader() {
 					</AvatarFallback>
 				</Avatar>
 				<div className="flex flex-col gap-1">
-					<div className="flex items-center gap-2">
-						<CardTitle className="text-xl">{name}</CardTitle>
-						{badge && <Badge variant={badge.variant}>{badge.label}</Badge>}
-					</div>
-					<CardDescription>{email}</CardDescription>
+					<span className="text-xl font-heading font-medium">{name}</span>
 					{status === "rejected" && profile?.rejectionReason && (
-						<p className="mt-1 text-sm text-destructive">
+						<p className="text-sm text-destructive">
 							Reason: {profile.rejectionReason}
 						</p>
 					)}
 				</div>
-			</CardHeader>
-		</Card>
+			</div>
+		</ListCard>
 	);
 }
 
@@ -107,98 +104,87 @@ function BasicInfoSection() {
 		},
 	});
 
-	if (isLoading) {
-		return (
-			<LoadingState
-				className="min-h-[200px]"
-				glyph={featureGlyphs.student}
-				label="Loading profile"
-				text="Loading your profile…"
-			/>
-		);
-	}
-
 	return (
 		<Tabs defaultValue="view">
-			<Card>
-				<CardHeader>
-					<CardTitle>Basic Information</CardTitle>
-					<CardDescription>
-						Your phone number and profile image.
-					</CardDescription>
-					<CardAction>
-						<TabsList>
-							<TabsTrigger value="view">View</TabsTrigger>
-							<TabsTrigger value="edit">Edit</TabsTrigger>
-						</TabsList>
-					</CardAction>
-				</CardHeader>
-				<CardContent>
-					<TabsContent value="view">
-						<dl className="flex flex-col gap-3 text-sm">
+			<ListCard
+				fill={false}
+				title="Basic Information"
+				description="Your phone number and profile image."
+				action={
+					<TabsList>
+						<TabsTrigger value="view">View</TabsTrigger>
+						<TabsTrigger value="edit">Edit</TabsTrigger>
+					</TabsList>
+				}
+				isLoading={isLoading}
+				loading={
+					<LoadingState art={<ProfileHeroArt />} text="Loading your profile…" />
+				}
+			>
+				<TabsContent value="view">
+					<dl className="flex flex-col gap-3 text-sm">
+						<div className="flex flex-col gap-1">
+							<dt className="text-muted-foreground">Phone Number</dt>
+							<dd className="font-medium">
+								{profile?.phoneNumber || (
+									<span className="text-muted-foreground">Not set</span>
+								)}
+							</dd>
+						</div>
+						{profile?.profileImage && (
 							<div className="flex flex-col gap-1">
-								<dt className="text-muted-foreground">Phone Number</dt>
-								<dd className="font-medium">
-									{profile?.phoneNumber || (
-										<span className="text-muted-foreground">Not set</span>
-									)}
+								<dt className="text-muted-foreground">Profile Image</dt>
+								<dd>
+									<Avatar className="size-16">
+										<AvatarImage src={profile.profileImage} alt="Profile" />
+										<AvatarFallback>-</AvatarFallback>
+									</Avatar>
 								</dd>
 							</div>
-							{profile?.profileImage && (
-								<div className="flex flex-col gap-1">
-									<dt className="text-muted-foreground">Profile Image</dt>
-									<dd>
-										<Avatar className="size-16">
-											<AvatarImage src={profile.profileImage} alt="Profile" />
-											<AvatarFallback>-</AvatarFallback>
-										</Avatar>
-									</dd>
-								</div>
-							)}
-						</dl>
-					</TabsContent>
-					<TabsContent value="edit">
-						<form
-							onSubmit={(e) => {
-								e.preventDefault();
-								e.stopPropagation();
-								form.handleSubmit();
-							}}
-						>
-							<FieldGroup>
-								<form.AppField name="phoneNumber">
-									{(field) => (
-										<field.TextField
-											label="Phone Number"
-											type="tel"
-											placeholder="98********"
-										/>
-									)}
-								</form.AppField>
+						)}
+					</dl>
+				</TabsContent>
+				<TabsContent value="edit">
+					<form
+						onSubmit={(e) => {
+							e.preventDefault();
+							e.stopPropagation();
+							form.handleSubmit();
+						}}
+					>
+						<FieldGroup>
+							<form.AppField name="phoneNumber">
+								{(field) => (
+									<field.TextField
+										label="Phone Number"
+										type="tel"
+										placeholder="98********"
+									/>
+								)}
+							</form.AppField>
 
-								<form.AppField name="profileImage">
-									{(field) => (
-										<field.ImageField
-											label="Profile Image"
-											folder="instructor-profiles"
-											previewAspect="square"
-											previewClassName="max-w-48"
-										/>
-									)}
-								</form.AppField>
-							</FieldGroup>
+							<form.AppField name="profileImage">
+								{(field) => (
+									<field.ImageField
+										label="Profile Image"
+										folder="instructor-profiles"
+										previewAspect="square"
+										previewClassName="max-w-48"
+									/>
+								)}
+							</form.AppField>
+						</FieldGroup>
 
-							<div className="mt-6 flex gap-2">
-								<form.AppForm>
-									<form.SubmitButton isPending={updateProfile.isPending}>
-										Save Changes
-									</form.SubmitButton>
-								</form.AppForm>
-							</div>
-						</form>
-					</TabsContent>
-				</CardContent>
-			</Card>
+						<div className="mt-6 flex gap-2">
+							<form.AppForm>
+								<form.SubmitButton isPending={updateProfile.isPending}>
+									Save Changes
+								</form.SubmitButton>
+							</form.AppForm>
+						</div>
+					</form>
+				</TabsContent>
+			</ListCard>
 		</Tabs>
 	);
 }
@@ -208,87 +194,80 @@ function DocumentsSection() {
 
 	return (
 		<Tabs defaultValue="view">
-			<Card>
-				<CardHeader>
-					<CardTitle>Documents</CardTitle>
-					<CardDescription>
-						Verification documents for your identity and qualifications.
-					</CardDescription>
-					<CardAction>
-						<TabsList>
-							<TabsTrigger value="view">View</TabsTrigger>
-							<TabsTrigger value="edit">Edit</TabsTrigger>
-						</TabsList>
-					</CardAction>
-				</CardHeader>
-				<CardContent>
-					{isLoading ? (
-						<LoadingState
-							className="min-h-[160px]"
-							glyph={featureGlyphs.student}
-							label="Loading documents"
-							text="Loading documents…"
+			<ListCard
+				fill={false}
+				title="Documents"
+				description="Verification documents for your identity and qualifications."
+				action={
+					<TabsList>
+						<TabsTrigger value="view">View</TabsTrigger>
+						<TabsTrigger value="edit">Edit</TabsTrigger>
+					</TabsList>
+				}
+				isLoading={isLoading}
+				loading={
+					<LoadingState art={<DocumentsEmptyArt />} text="Loading documents…" />
+				}
+			>
+				<TabsContent value="view">
+					{!documents || documents.length === 0 ? (
+						<EmptyState
+							art={<DocumentsEmptyArt />}
+							title="No documents uploaded yet"
+							description="Switch to Edit mode to upload your verification documents."
 						/>
 					) : (
-						<>
-							<TabsContent value="view">
-								{!documents || documents.length === 0 ? (
-									<EmptyState
-										art={<DocumentsEmptyArt />}
-										title="No documents uploaded yet"
-										description="Switch to Edit mode to upload your verification documents."
-									/>
-								) : (
-									<AttachmentGroup className="flex-col">
-										{documents.map((document) => (
-											<DocumentItem
-												key={document.id}
-												document={document}
-												editable={false}
-											/>
-										))}
-									</AttachmentGroup>
-								)}
-							</TabsContent>
-							<TabsContent value="edit">
-								<div className="flex flex-col gap-4">
-									<div className="flex justify-end">
-										<UploadDocumentDialog />
-									</div>
-									{!documents || documents.length === 0 ? (
-										<EmptyState
-											art={<DocumentsEmptyArt />}
-											title="No documents uploaded yet"
-											description="Use the Upload Document button to add your verification documents."
-										/>
-									) : (
-										<AttachmentGroup className="flex-col">
-											{documents.map((document) => (
-												<DocumentItem
-													key={document.id}
-													document={document}
-													editable
-												/>
-											))}
-										</AttachmentGroup>
-									)}
-								</div>
-							</TabsContent>
-						</>
+						<AttachmentGroup className="flex-col">
+							{documents.map((document) => (
+								<DocumentItem
+									key={document.id}
+									document={document}
+									editable={false}
+								/>
+							))}
+						</AttachmentGroup>
 					)}
-				</CardContent>
-			</Card>
+				</TabsContent>
+				<TabsContent value="edit">
+					<div className="flex flex-col gap-4">
+						<div className="flex justify-end">
+							<UploadDocumentDialog />
+						</div>
+						{!documents || documents.length === 0 ? (
+							<EmptyState
+								art={<DocumentsEmptyArt />}
+								title="No documents uploaded yet"
+								description="Use the Upload Document button to add your verification documents."
+							/>
+						) : (
+							<AttachmentGroup className="flex-col">
+								{documents.map((document) => (
+									<DocumentItem
+										key={document.id}
+										document={document}
+										editable
+									/>
+								))}
+							</AttachmentGroup>
+						)}
+					</div>
+				</TabsContent>
+			</ListCard>
 		</Tabs>
 	);
 }
 
 function InstructorProfilePage() {
 	return (
-		<div className="flex flex-col gap-4 py-4">
-			<ProfileHeader />
-			<BasicInfoSection />
-			<DocumentsSection />
-			<SecuritySection />
+		<div className="flex h-full min-h-0 flex-1 flex-col py-4">
+			<ScrollArea className="h-full">
+				<div className="flex flex-col gap-4 pr-4">
+					<ProfileHeader />
+					<BasicInfoSection />
+					<DocumentsSection />
+					<SecuritySection />
+				</div>
+			</ScrollArea>
 		</div>
 	);
 }

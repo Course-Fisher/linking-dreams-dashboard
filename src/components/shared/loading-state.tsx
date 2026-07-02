@@ -4,6 +4,7 @@ import { cn } from "#/lib/utils";
 
 interface LoadingStateProps {
   className?: string;
+  art?: ReactNode;
   glyph?: ReactNode;
   label?: string;
   text?: string;
@@ -11,6 +12,7 @@ interface LoadingStateProps {
 
 export function LoadingState({
   className,
+  art,
   glyph,
   label = "Loading",
   text = "Loading...",
@@ -22,7 +24,11 @@ export function LoadingState({
         className,
       )}
     >
-      {glyph ? (
+      {art ? (
+        <div className="motion-safe:animate-pulse [animation-duration:1.8s]">
+          {art}
+        </div>
+      ) : glyph ? (
         <FeatureLoadingArt glyph={glyph} label={label} className="w-28" />
       ) : (
         <LoadingArt className="w-28" />

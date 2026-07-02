@@ -14,7 +14,13 @@ const ACCENT = "#4fb8b2";
 const LIGHT = "#f3faf5";
 const CENTER = "248px 230px";
 
-export function AuthBrandGraphic({ className }: { className?: string }) {
+export function AuthBrandGraphic({
+	className,
+	variant = "signup",
+}: {
+	className?: string;
+	variant?: "signup" | "login";
+}) {
 	const reduce = useReducedMotion();
 	const far = usePointerParallax(6);
 	const mid = usePointerParallax(14);
@@ -127,8 +133,17 @@ export function AuthBrandGraphic({ className }: { className?: string }) {
 								strokeOpacity="0.4"
 								strokeWidth="1.5"
 							/>
-							<rect x="84" y="132" width="26" height="26" rx="6" fill={ACCENT} fillOpacity="0.55" />
-							<path d="M89 145l4 4 8-9" stroke={LIGHT} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+							{variant === "login" ? (
+								<>
+									<circle cx="97" cy="145" r="13" fill={ACCENT} fillOpacity="0.55" />
+									<path d="M92 138l11 7-11 7z" fill={LIGHT} />
+								</>
+							) : (
+								<>
+									<rect x="84" y="132" width="26" height="26" rx="6" fill={ACCENT} fillOpacity="0.55" />
+									<path d="M89 145l4 4 8-9" stroke={LIGHT} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+								</>
+							)}
 							<line x1="84" y1="166" x2="132" y2="166" stroke={LIGHT} strokeOpacity="0.35" strokeWidth="2.5" strokeLinecap="round" />
 						</g>
 					</Floaty>
@@ -149,40 +164,81 @@ export function AuthBrandGraphic({ className }: { className?: string }) {
 								strokeOpacity="0.4"
 								strokeWidth="1.5"
 							/>
-							<circle cx="314" cy="314" r="10" fill={ACCENT} fillOpacity="0.5" />
-							<g stroke={LIGHT} strokeOpacity="0.35" strokeWidth="2.5" strokeLinecap="round">
-								<line x1="332" y1="309" x2="360" y2="309" />
-								<line x1="332" y1="319" x2="352" y2="319" />
-							</g>
-							<line x1="306" y1="338" x2="360" y2="338" stroke={ACCENT} strokeOpacity="0.5" strokeWidth="2.5" strokeLinecap="round" />
+							{variant === "login" ? (
+								<>
+									<circle cx="316" cy="314" r="9" fill={ACCENT} fillOpacity="0.6" />
+									<circle cx="330" cy="314" r="9" fill={LIGHT} fillOpacity="0.25" stroke={ACCENT} strokeOpacity="0.5" strokeWidth="1.5" />
+									<circle cx="352" cy="309" r="3" fill={ACCENT} />
+									<line x1="306" y1="338" x2="360" y2="338" stroke={ACCENT} strokeOpacity="0.5" strokeWidth="2.5" strokeLinecap="round" />
+								</>
+							) : (
+								<>
+									<circle cx="314" cy="314" r="10" fill={ACCENT} fillOpacity="0.5" />
+									<g stroke={LIGHT} strokeOpacity="0.35" strokeWidth="2.5" strokeLinecap="round">
+										<line x1="332" y1="309" x2="360" y2="309" />
+										<line x1="332" y1="319" x2="352" y2="319" />
+									</g>
+									<line x1="306" y1="338" x2="360" y2="338" stroke={ACCENT} strokeOpacity="0.5" strokeWidth="2.5" strokeLinecap="round" />
+								</>
+							)}
 						</g>
 					</Floaty>
 				</motion.g>
 
-				<motion.g variants={popIn}>
-					<Floaty amount={6} duration={6}>
-						<DrawPath
-							d="M248 196c-14-10-34-12-52-8v72c18-4 38-2 52 8 14-10 34-12 52-8v-72c-18-4-38-2-52 8z"
-							fill="#0f2b30"
-							stroke={ACCENT}
-							strokeWidth="2"
-							strokeLinejoin="round"
-						/>
-						<path d="M248 196v72" stroke={ACCENT} strokeWidth="2" strokeOpacity="0.8" />
-						<g stroke={ACCENT} strokeOpacity="0.5" strokeWidth="2" strokeLinecap="round">
-							<line x1="208" y1="210" x2="236" y2="206" />
-							<line x1="208" y1="224" x2="236" y2="220" />
-							<line x1="260" y1="206" x2="288" y2="210" />
-							<line x1="260" y1="220" x2="288" y2="224" />
-						</g>
-						<Breathe duration={3} min={0.55}>
-							<path
-								d="M248 190l3.5 8 8 3.5-8 3.5-3.5 8-3.5-8-8-3.5 8-3.5z"
-								fill={ACCENT}
+				{variant === "login" ? (
+					<motion.g variants={popIn}>
+						<Floaty amount={6} duration={6}>
+							<DrawPath
+								d="M220 224a28 28 0 0156 0v14h6a6 6 0 016 6v34a6 6 0 01-6 6h-68a6 6 0 01-6-6v-34a6 6 0 016-6h6z"
+								fill="#0f2b30"
+								stroke={ACCENT}
+								strokeWidth="2"
+								strokeLinejoin="round"
 							/>
-						</Breathe>
-					</Floaty>
-				</motion.g>
+							<path
+								d="M226 224a22 22 0 0144 0v14"
+								stroke={ACCENT}
+								strokeWidth="2"
+								strokeOpacity="0.8"
+								fill="none"
+								strokeLinecap="round"
+							/>
+							<circle cx="248" cy="258" r="6" fill={ACCENT} />
+							<path d="M248 264v8" stroke={ACCENT} strokeWidth="2" strokeLinecap="round" />
+							<Breathe duration={3} min={0.55}>
+								<path
+									d="M248 196l3.5 8 8 3.5-8 3.5-3.5 8-3.5-8-8-3.5 8-3.5z"
+									fill={ACCENT}
+								/>
+							</Breathe>
+						</Floaty>
+					</motion.g>
+				) : (
+					<motion.g variants={popIn}>
+						<Floaty amount={6} duration={6}>
+							<DrawPath
+								d="M248 196c-14-10-34-12-52-8v72c18-4 38-2 52 8 14-10 34-12 52-8v-72c-18-4-38-2-52 8z"
+								fill="#0f2b30"
+								stroke={ACCENT}
+								strokeWidth="2"
+								strokeLinejoin="round"
+							/>
+							<path d="M248 196v72" stroke={ACCENT} strokeWidth="2" strokeOpacity="0.8" />
+							<g stroke={ACCENT} strokeOpacity="0.5" strokeWidth="2" strokeLinecap="round">
+								<line x1="208" y1="210" x2="236" y2="206" />
+								<line x1="208" y1="224" x2="236" y2="220" />
+								<line x1="260" y1="206" x2="288" y2="210" />
+								<line x1="260" y1="220" x2="288" y2="224" />
+							</g>
+							<Breathe duration={3} min={0.55}>
+								<path
+									d="M248 190l3.5 8 8 3.5-8 3.5-3.5 8-3.5-8-8-3.5 8-3.5z"
+									fill={ACCENT}
+								/>
+							</Breathe>
+						</Floaty>
+					</motion.g>
+				)}
 			</motion.g>
 
 			<motion.g style={near}>
@@ -197,14 +253,25 @@ export function AuthBrandGraphic({ className }: { className?: string }) {
 					<Floaty amount={8} duration={5}>
 						<circle cx="332" cy="312" r="15" fill={ACCENT} />
 						<circle cx="332" cy="312" r="15" fill="none" stroke={LIGHT} strokeOpacity="0.4" strokeWidth="1.5" strokeDasharray="3 4" />
-						<path
-							d="M332 303v18M326 308h8a4 4 0 010 8h-5a4 4 0 000 8h8"
-							stroke="#0f2b30"
-							strokeWidth="2"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-							fill="none"
-						/>
+						{variant === "login" ? (
+							<path
+								d="M332 304v9l6 4"
+								stroke="#0f2b30"
+								strokeWidth="2"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								fill="none"
+							/>
+						) : (
+							<path
+								d="M332 303v18M326 308h8a4 4 0 010 8h-5a4 4 0 000 8h8"
+								stroke="#0f2b30"
+								strokeWidth="2"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								fill="none"
+							/>
+						)}
 					</Floaty>
 				</motion.g>
 

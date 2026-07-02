@@ -3,11 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { DownloadIcon, FileTextIcon } from "lucide-react";
 
 import { EmptyState } from "#/components/shared/empty-state";
-import {
-	FeatureErrorArt,
-	featureGlyphs,
-	NotFoundArt,
-} from "#/components/shared/empty-state-art";
+import { ErrorArt, NotFoundArt } from "#/components/shared/empty-state-art";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
@@ -20,6 +16,7 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
+import { InstructorsEmptyArt } from "#/features/admin/instructors/components/instructor-illustrations";
 import { SplitNegotiationTab } from "#/features/admin/instructors/components/split-negotiation-tab";
 import { getAdminInstructorProfileOptions } from "#/features/admin/instructors/queries";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
@@ -151,8 +148,8 @@ function AdminInstructorDetailPage() {
 		return (
 			<LoadingState
 				className="min-h-[400px]"
-				glyph={featureGlyphs.instructor}
-				label="Loading instructor"
+				art={<InstructorsEmptyArt />}
+				text="Loading instructor…"
 			/>
 		);
 	}
@@ -161,12 +158,7 @@ function AdminInstructorDetailPage() {
 		return (
 			<EmptyState
 				className="min-h-96"
-				art={
-					<FeatureErrorArt
-						glyph={featureGlyphs.instructor}
-						label="Instructor error"
-					/>
-				}
+				art={<ErrorArt />}
 				title="Something went wrong"
 				description="We couldn't load this instructor. Please try again."
 				action={

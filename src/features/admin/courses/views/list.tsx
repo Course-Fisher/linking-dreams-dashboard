@@ -1,18 +1,14 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
 import { Spinner } from "#/components/ui/spinner";
 import { useDeleteCourse } from "#/features/admin/courses/mutations";
 import { getCoursesOptions } from "#/features/admin/courses/queries";
+import { CoursesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { CourseList } from "#/features/shared/courses/components/course-list";
 
 export function CoursesView() {
@@ -22,22 +18,23 @@ export function CoursesView() {
 	const courses = data?.pages.flatMap((page) => page.data) ?? [];
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>Course Management</CardTitle>
-				<CardDescription>Manage all courses</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<CourseList
-					courses={courses}
-					isLoading={isLoading}
-					editRoute="/admin/courses/$courseId/edit"
-					deleteMutation={deleteMutation}
-					emptyDescription="Courses will appear here once instructors create them."
+		<ListCard
+			title="Course Management"
+			description="Manage all courses"
+			isLoading={isLoading}
+			isEmpty={courses.length === 0}
+			loading={
+				<LoadingState art={<CoursesEmptyArt />} text="Loading courses…" />
+			}
+			empty={
+				<EmptyState
+					art={<CoursesEmptyArt />}
+					title="No courses yet"
+					description="Courses will appear here once instructors create them."
 				/>
-			</CardContent>
-			{hasNextPage && (
-				<CardFooter>
+			}
+			footer={
+				hasNextPage && (
 					<div className="flex w-full justify-center">
 						<Button
 							variant="outline"
@@ -54,8 +51,14 @@ export function CoursesView() {
 							)}
 						</Button>
 					</div>
-				</CardFooter>
-			)}
-		</Card>
+				)
+			}
+		>
+			<CourseList
+				courses={courses}
+				editRoute="/admin/courses/$courseId/edit"
+				deleteMutation={deleteMutation}
+			/>
+		</ListCard>
 	);
 }
