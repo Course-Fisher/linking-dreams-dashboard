@@ -1,5 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { Spinner } from "#/components/ui/spinner";
+import { Link } from "@tanstack/react-router";
+import {
+	CourseNotFoundArt,
+	LoadingArt,
+} from "#/components/shared/course-illustrations";
+import { EmptyState } from "#/components/shared/empty-state";
+import { Button } from "#/components/ui/button";
 import { CourseBuilderLayout } from "#/features/admin/courses/components/course-builder/builder-layout";
 import { getCourseOptions } from "#/features/admin/courses/queries";
 
@@ -8,17 +14,28 @@ export function CourseEditPage({ courseId }: { courseId: string }) {
 
 	if (isLoading) {
 		return (
-			<div className="flex items-center justify-center min-h-96">
-				<Spinner className="size-8" />
-			</div>
+			<EmptyState
+				className="min-h-96"
+				art={<LoadingArt />}
+				title="Loading course…"
+				description="Just a moment."
+			/>
 		);
 	}
 
 	if (!course) {
 		return (
-			<div className="text-center py-8 text-muted-foreground">
-				Course not found
-			</div>
+			<EmptyState
+				className="min-h-96"
+				art={<CourseNotFoundArt />}
+				title="Course not found"
+				description="This course may have been removed, or you don't have access to it."
+				action={
+					<Button asChild>
+						<Link to="/admin/courses">Back to courses</Link>
+					</Button>
+				}
+			/>
 		);
 	}
 

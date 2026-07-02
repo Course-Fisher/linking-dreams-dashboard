@@ -23,6 +23,12 @@ type EditRoute =
 	| "/instructor/courses/$courseId/edit"
 	| "/admin/courses/$courseId/edit";
 
+// Title links to the read-only details page; the edit button goes to the editor.
+const DETAILS_ROUTE = {
+	"/instructor/courses/$courseId/edit": "/instructor/courses/$courseId",
+	"/admin/courses/$courseId/edit": "/admin/courses/$courseId",
+} as const;
+
 // ponytail: unknown generics avoid coupling to each feature's specific return shape
 type DeleteMutation = Pick<
 	UseMutationResult<unknown, unknown, string, unknown>,
@@ -49,7 +55,7 @@ function CourseItem({
 			<ItemContent>
 				<ItemTitle>
 					<Link
-						to={editRoute}
+						to={DETAILS_ROUTE[editRoute]}
 						params={{ courseId: item.id }}
 						className="hover:underline"
 					>

@@ -361,6 +361,142 @@ export function CertificatesEmptyArt({ className }: ArtProps) {
 	);
 }
 
+export function ErrorArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Something went wrong</title>
+			{/* broken card */}
+			<path
+				d="M30 36a12 12 0 0112-12h52l-8 40 16 12-10 50H42a12 12 0 01-12-12z"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+				strokeLinejoin="round"
+			/>
+			<path
+				d="M102 24h56a12 12 0 0112 12v78a12 12 0 01-12 12h-64l10-50-16-12z"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+				strokeLinejoin="round"
+			/>
+			<g className="stroke-muted-foreground/30" strokeWidth="3" strokeLinecap="round">
+				<line x1="48" y1="52" x2="72" y2="52" />
+				<line x1="48" y1="72" x2="64" y2="72" />
+				<line x1="118" y1="52" x2="152" y2="52" />
+				<line x1="122" y1="72" x2="152" y2="72" />
+			</g>
+			{/* warning badge */}
+			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+				<circle cx="100" cy="106" r="18" className="fill-primary" />
+				<line
+					x1="100"
+					y1="97"
+					x2="100"
+					y2="109"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+				<circle cx="100" cy="115" r="1.8" className="fill-primary-foreground" />
+			</g>
+		</svg>
+	);
+}
+
+export function CourseNotFoundArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Course not found</title>
+			{/* course card */}
+			<rect
+				x="28"
+				y="26"
+				width="128"
+				height="98"
+				rx="12"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<rect x="28" y="26" width="128" height="30" rx="12" className="fill-muted/60" />
+			<g className="stroke-muted-foreground/30" strokeWidth="3" strokeLinecap="round">
+				<line x1="46" y1="76" x2="120" y2="76" />
+				<line x1="46" y1="94" x2="100" y2="94" />
+				<line x1="46" y1="112" x2="86" y2="112" strokeDasharray="4 6" />
+			</g>
+			{/* magnifier with question mark */}
+			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+				<circle cx="138" cy="88" r="26" className="fill-card stroke-primary/40" strokeWidth="3" />
+				<line
+					x1="157"
+					y1="107"
+					x2="172"
+					y2="122"
+					className="stroke-primary/40"
+					strokeWidth="5"
+					strokeLinecap="round"
+				/>
+				<path
+					d="M131 81a7 7 0 1112 5c-2.4 2-5 3.4-5 7"
+					className="stroke-primary"
+					strokeWidth="3"
+					strokeLinecap="round"
+					fill="none"
+				/>
+				<circle cx="138" cy="100" r="2" className="fill-primary" />
+			</g>
+		</svg>
+	);
+}
+
+export function DescriptionEmptyArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>No description</title>
+			{/* page */}
+			<rect
+				x="46"
+				y="20"
+				width="108"
+				height="110"
+				rx="10"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<line x1="62" y1="42" x2="120" y2="42" className="stroke-muted-foreground/40" strokeWidth="4" strokeLinecap="round" />
+			<g className="stroke-muted-foreground/25" strokeWidth="3" strokeLinecap="round" strokeDasharray="4 6">
+				<line x1="62" y1="66" x2="138" y2="66" />
+				<line x1="62" y1="84" x2="138" y2="84" />
+				<line x1="62" y1="102" x2="108" y2="102" />
+			</g>
+			{/* pencil */}
+			<g className="motion-safe:animate-pulse [animation-duration:2.2s]">
+				<path
+					d="M118 108l28-28 10 10-28 28-13 3z"
+					className="fill-primary/15 stroke-primary/50"
+					strokeWidth="2"
+					strokeLinejoin="round"
+				/>
+				<path d="M142 84l10 10" className="stroke-primary/50" strokeWidth="2" />
+			</g>
+		</svg>
+	);
+}
+
 export function ResourcesEmptyArt({ className }: ArtProps) {
 	return (
 		<svg

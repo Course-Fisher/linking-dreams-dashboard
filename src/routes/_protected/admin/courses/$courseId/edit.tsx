@@ -6,7 +6,7 @@ export const Route = createFileRoute(
 )({
 	component: RouteComponent,
 	staticData: {
-		breadcrumb: (match) => [`Edit: ${match.params.courseId}`],
+		breadcrumb: () => ["Edit"],
 	},
 });
 

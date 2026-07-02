@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { BookXIcon } from "lucide-react";
-import { LoadingArt } from "#/components/shared/course-illustrations";
+import {
+	CourseNotFoundArt,
+	LoadingArt,
+} from "#/components/shared/course-illustrations";
 import { EmptyState } from "#/components/shared/empty-state";
 import { Button } from "#/components/ui/button";
 import { CourseBuilderLayout } from "#/features/instructor/courses/components/course-builder/builder-layout";
@@ -25,7 +27,7 @@ export function CourseEditPage({ courseId }: { courseId: string }) {
 		return (
 			<EmptyState
 				className="min-h-96"
-				icon={<BookXIcon />}
+				art={<CourseNotFoundArt />}
 				title="Course not found"
 				description="This course may have been removed, or you don't have access to it."
 				action={
