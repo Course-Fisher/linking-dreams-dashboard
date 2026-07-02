@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { PaperclipIcon } from "lucide-react";
 import { useState } from "react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { ResourcesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { CreateDialog } from "#/components/shared/dialog/create-dialog";
 import { TabCard } from "#/components/shared/tab-card";
 import { CardContent } from "#/components/ui/card";
@@ -12,6 +11,7 @@ import { ResourceForm } from "#/features/instructor/courses/components/resource-
 import { ResourceList } from "#/features/instructor/courses/components/resource-list";
 import { useCreateResource } from "#/features/instructor/courses/mutations";
 import { getResourcesOptions } from "#/features/instructor/courses/queries";
+import { ResourcesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 export function CourseResourcesTab({ courseId }: { courseId: string }) {
 	const [isOpen, setIsOpen] = useState(false);

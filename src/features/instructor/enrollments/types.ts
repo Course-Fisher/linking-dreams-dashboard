@@ -3,6 +3,9 @@ export type IEnrollmentTransaction = {
 	studentId: string;
 	courseId: number;
 	amount: string;
+	originalAmount?: string | null;
+	discountAmount?: string;
+	couponId?: number | null;
 	status: "pending" | "completed" | "failed" | "refunded";
 	image: string | null;
 	cloudinaryPublicId: string | null;

@@ -6,6 +6,7 @@ export interface ISection {
 	order: number;
 	isPublished: boolean;
 	isFree: boolean;
+	price?: number | null;
 	courseId: string;
 	createdAt: string;
 	updatedAt: string;

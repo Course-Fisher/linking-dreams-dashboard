@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { LayersIcon, PlayIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { TabCard } from "#/components/shared/tab-card";
 import { Button } from "#/components/ui/button";
 import { CardContent } from "#/components/ui/card";
@@ -20,6 +19,7 @@ import { SectionForm } from "#/features/instructor/courses/components/section-fo
 import { SectionList } from "#/features/instructor/courses/components/section-list";
 import { useCreateSection } from "#/features/instructor/courses/mutations";
 import { getSectionsOptions } from "#/features/instructor/courses/queries";
+import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 export function CourseSectionTab({ courseId }: { courseId: string }) {
 	const [isOpen, setIsOpen] = useState(false);

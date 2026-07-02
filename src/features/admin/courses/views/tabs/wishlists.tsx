@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { GripVerticalIcon, HeartIcon } from "lucide-react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { WishlistsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { TabCard } from "#/components/shared/tab-card";
 import { CardContent } from "#/components/ui/card";
 import {
@@ -15,6 +14,7 @@ import {
 } from "#/components/ui/item";
 import { getCourseWishlistsOptions } from "#/features/admin/courses/queries";
 import type { IWishlist } from "#/features/admin/courses/types";
+import { WishlistsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 function CourseWishlistItem({ item }: { item: IWishlist }) {
 	return (

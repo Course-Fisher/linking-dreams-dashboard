@@ -5,7 +5,6 @@ import { formatDate } from "date-fns";
 import { AwardIcon, CopyIcon } from "lucide-react";
 import { toast } from "sonner";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { CertificatesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { TabCard } from "#/components/shared/tab-card";
 import { Button } from "#/components/ui/button";
 import { CardContent } from "#/components/ui/card";
@@ -19,6 +18,7 @@ import {
 } from "#/components/ui/item";
 import { getCourseCertificatesOptions } from "#/features/shared/certificates/queries";
 import type { ICertificate } from "#/features/shared/certificates/types";
+import { CertificatesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 function copyVerifyLink(uid: string) {
 	const url = `${window.location.origin}/verify/${uid}`;

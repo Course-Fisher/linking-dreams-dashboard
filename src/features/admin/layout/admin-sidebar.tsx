@@ -8,6 +8,8 @@ import {
 	LayoutDashboardIcon,
 	LibraryIcon,
 	TagIcon,
+	TicketPercentIcon,
+	UndoIcon,
 	UserCircleIcon,
 	UsersIcon,
 } from "lucide-react";
@@ -48,6 +50,16 @@ const data = {
 			title: "Enrollments",
 			url: "/admin/enrollments",
 			icon: <GraduationCapIcon />,
+		},
+		{
+			title: "Coupons",
+			url: "/admin/coupons",
+			icon: <TicketPercentIcon />,
+		},
+		{
+			title: "Refunds",
+			url: "/admin/refunds",
+			icon: <UndoIcon />,
 		},
 	],
 	people: [

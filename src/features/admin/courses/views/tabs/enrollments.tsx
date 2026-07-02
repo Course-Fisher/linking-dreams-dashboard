@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { formatDate } from "date-fns";
 import { GripVerticalIcon, UsersIcon } from "lucide-react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { EnrollmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { TabCard } from "#/components/shared/tab-card";
 import { CardContent } from "#/components/ui/card";
 import {
@@ -16,6 +15,7 @@ import {
 } from "#/components/ui/item";
 import { getCourseEnrollmentsOptions } from "#/features/admin/enrollments/queries";
 import type { IEnrollment } from "#/features/admin/enrollments/types";
+import { EnrollmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 function CourseEnrollmentItem({ item }: { item: IEnrollment }) {
 	return (

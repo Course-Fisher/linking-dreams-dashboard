@@ -3,6 +3,7 @@
 import {
 	AwardIcon,
 	BookOpenIcon,
+	CalendarClockIcon,
 	CircleCheckIcon,
 	CircleIcon,
 	FileTextIcon,
@@ -53,6 +54,7 @@ import { CourseResourcesTab } from "#/features/admin/courses/views/tabs/resource
 import { CourseReviewsTab } from "#/features/admin/courses/views/tabs/reviews";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
 import { CourseWishlistsTab } from "#/features/admin/courses/views/tabs/wishlists";
+import { CourseAttendanceTab } from "#/features/shared/attendance/components/attendance-tab";
 import { CourseCertificatesTab } from "#/features/shared/certificates/components/certificates-tab";
 import { CourseProgressTab } from "#/features/shared/progress/components/progress-tab";
 import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
@@ -77,7 +79,10 @@ const NAV_GROUPS = [
 	},
 	{
 		label: "Course Structure",
-		items: [{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon }],
+		items: [
+			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
+			{ key: "attendance", label: "Attendance", icon: CalendarClockIcon },
+		],
 	},
 	{
 		label: "Resource Management",
@@ -165,6 +170,8 @@ export function CourseBuilderLayout({
 				return <PricingTab course={course} />;
 			case "curriculum":
 				return <CourseSectionTab courseId={courseId} />;
+			case "attendance":
+				return <CourseAttendanceTab courseId={courseId} />;
 			case "resources":
 				return <CourseResourcesTab courseId={courseId} />;
 			case "announcements":

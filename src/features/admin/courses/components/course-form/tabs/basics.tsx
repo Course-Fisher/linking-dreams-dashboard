@@ -15,6 +15,7 @@ const schema = z.object({
 	description: z.string(),
 	categoryId: z.union([z.number(), z.undefined()]),
 	level: z.enum(["beginner", "intermediate", "advanced"]),
+	type: z.enum(["online", "offline", "private"]),
 });
 
 const FORM_ID = "course-basics-form";
@@ -32,6 +33,7 @@ export function BasicInfoTab({ course }: { course: ICourse }) {
 			description: course.description ?? "",
 			categoryId: course.categoryId ?? course.category?.id ?? undefined,
 			level: course.level ?? "beginner",
+			type: course.type ?? "online",
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -91,6 +93,20 @@ export function BasicInfoTab({ course }: { course: ICourse }) {
 											{ label: "Beginner", value: "beginner" },
 											{ label: "Intermediate", value: "intermediate" },
 											{ label: "Advanced", value: "advanced" },
+										]}
+									/>
+								)}
+							</form.AppField>
+
+							<form.AppField name="type">
+								{(field) => (
+									<field.SelectField
+										label="Course type"
+										placeholder="Select a type"
+										options={[
+											{ label: "Online", value: "online" },
+											{ label: "Offline", value: "offline" },
+											{ label: "Private", value: "private" },
 										]}
 									/>
 								)}

@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { GripVerticalIcon, StarIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
-import { ReviewsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { TabCard } from "#/components/shared/tab-card";
 import { Button } from "#/components/ui/button";
@@ -23,6 +22,7 @@ import {
 } from "#/features/admin/courses/mutations";
 import { getCourseReviewsOptions } from "#/features/admin/courses/queries";
 import type { IReview } from "#/features/admin/courses/types";
+import { ReviewsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 function CourseReviewItem({ item }: { item: IReview }) {
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
