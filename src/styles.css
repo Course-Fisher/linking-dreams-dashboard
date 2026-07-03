@@ -191,6 +191,20 @@
   }
 }
 
+/* Radix ScrollArea wraps its children in an unstyled `display:table` div
+ * (to size the viewport to content) with no class/data-attribute of its own,
+ * only reachable via this parent selector. That table display breaks
+ * flex/percentage-height centering for anything nested inside it — e.g. a
+ * `LoadingState`/`EmptyState` rendered inside a ScrollArea. Override it back
+ * to a flex column that's at least the viewport's full height, so nested
+ * centering works while content taller than the viewport still overflows
+ * and scrolls normally. */
+[data-radix-scroll-area-viewport] > div {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100% !important;
+}
+
 /* Sidebar brand + nav motion */
 @keyframes nav-item-in {
   from { opacity: 0; transform: translateX(-10px); }

@@ -8,6 +8,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import { cn } from "#/lib/utils";
 
 interface ListCardProps {
@@ -37,17 +38,16 @@ interface ListCardProps {
 /**
  * Standard card shell reused by every admin/instructor page: a Card with a
  * title/description/action header and its body scrolling inside CardContent
- * rather than the whole page. In `fill` mode (the default) it also stretches
- * to occupy the full height/width of its route instead of shrinking to
- * content and leaving blank page below it.
+ * (via shadcn `ScrollArea`) rather than the whole page. In `fill` mode (the
+ * default) it also stretches to occupy the full height/width of its route
+ * instead of shrinking to content and leaving blank page below it.
  *
- * Deliberately a plain `overflow-y-auto` div, not shadcn's `ScrollArea`:
- * Radix wraps ScrollArea's children in an internal `display:table` div,
- * which breaks flex/percentage-height centering for anything nested inside
- * it — including a tab's own `LoadingState`/`EmptyState` rendered as
- * `children` (e.g. the Team/Instructors pages, which nest per-tab async
- * state inside one ListCard). A native scrollbar that doesn't break
- * centering beats a themed one that does.
+ * `isLoading`/`isEmpty` render outside `ScrollArea`, and the `children`
+ * wrapper inside it is itself a flex column with `flex-1` — see the global
+ * `[data-radix-scroll-area-viewport] > div` override in styles.css, which
+ * turns Radix's internal `display:table` wrapper back into a flex column so
+ * nested full-height centering (e.g. a tab's own `LoadingState`/`EmptyState`
+ * rendered as `children`, like Team/Instructors) works correctly.
  */
 export function ListCard({
 	title,
@@ -94,9 +94,11 @@ export function ListCard({
 							{isLoading ? loading : empty}
 						</div>
 					) : fill ? (
-						<div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4">
-							{children}
-						</div>
+						<ScrollArea className="min-h-0 flex-1">
+							<div className="flex min-h-full flex-1 flex-col px-4">
+								{children}
+							</div>
+						</ScrollArea>
 					) : (
 						<div className="px-4 py-4">{children}</div>
 					)}
