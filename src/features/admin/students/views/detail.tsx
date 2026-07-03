@@ -118,7 +118,9 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 	if (detailQuery.isLoading)
 		return <LoadingState art={<StudentsEmptyArt />} text="Loading student…" />;
 	if (detailQuery.isError || !detailQuery.data)
-		return <ErrorState error={detailQuery.error as Error} />;
+		return (
+			<ErrorState text="We couldn't load this student. Please try again." />
+		);
 
 	const { student, analytics, courses } = detailQuery.data;
 

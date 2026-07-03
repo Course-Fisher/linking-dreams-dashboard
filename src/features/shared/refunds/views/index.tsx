@@ -74,8 +74,7 @@ export function RefundsView({
 				empty={
 					<EmptyState
 						art={<RefundEmptyArt />}
-						title="No refund requests"
-						description="Refund requests from students will show up here."
+						title="No refund requests — they'll show up here once students submit one."
 					/>
 				}
 				footer={

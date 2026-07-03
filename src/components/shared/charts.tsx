@@ -127,8 +127,7 @@ export function TrendAreaChart({
 				<EmptyState
 					className="py-8"
 					art={<ProgressEmptyArt className="w-32" />}
-					title="No data yet"
-					description="Data will appear here as activity comes in."
+					title="No data yet — it'll appear here as activity comes in."
 				/>
 			) : (
 				<ChartContainer
@@ -225,8 +224,7 @@ export function CategoryBarChart({
 				<EmptyState
 					className="py-8"
 					art={<GenericEmptyArt className="w-32" />}
-					title="No data yet"
-					description="Breakdown will appear here once there's activity."
+					title="No data yet — breakdown will appear once there's activity."
 				/>
 			) : (
 				<ChartContainer

@@ -53,10 +53,7 @@ export function AddMemberDialog({
 			modal={false}
 		>
 			{roleOptions.length === 0 ? (
-				<EmptyState
-					title="No roles yet"
-					description="Create a role before adding a team member."
-				/>
+				<EmptyState title="No roles yet — create one before adding a member." />
 			) : (
 				<form
 					id={ADD_MEMBER_FORM_ID}

@@ -35,8 +35,7 @@ export function SettlementHistoryTable({
 		return (
 			<EmptyState
 				art={<FinanceEmptyArt />}
-				title="No settlements yet"
-				description="Released settlements will show up here."
+				title="No settlements yet — released ones will show up here."
 			/>
 		);
 	}

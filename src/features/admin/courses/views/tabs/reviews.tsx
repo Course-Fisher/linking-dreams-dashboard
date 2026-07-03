@@ -95,7 +95,6 @@ export function CourseReviewsTab({ courseId }: { courseId: string }) {
 					isEmpty={reviews.length === 0}
 					emptyArt={<ReviewsEmptyArt />}
 					emptyTitle="No reviews yet"
-					emptyDescription="Reviews left by students will show up here."
 				>
 					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
 						{reviews.map((item) => (

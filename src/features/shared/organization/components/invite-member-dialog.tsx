@@ -48,10 +48,7 @@ export function InviteMemberDialog({
 			modal={false}
 		>
 			{roleOptions.length === 0 ? (
-				<EmptyState
-					title="No roles yet"
-					description="Create a role before inviting a team member."
-				/>
+				<EmptyState title="No roles yet — create one before inviting a member." />
 			) : (
 				<form
 					id={INVITE_MEMBER_FORM_ID}

@@ -146,11 +146,7 @@ function AdminInstructorDetailPage() {
 
 	if (isLoading) {
 		return (
-			<LoadingState
-				className="min-h-[400px]"
-				art={<InstructorsEmptyArt />}
-				text="Loading instructor…"
-			/>
+			<LoadingState art={<InstructorsEmptyArt />} text="Loading instructor…" />
 		);
 	}
 
@@ -159,8 +155,7 @@ function AdminInstructorDetailPage() {
 			<EmptyState
 				className="min-h-96"
 				art={<ErrorArt />}
-				title="Something went wrong"
-				description="We couldn't load this instructor. Please try again."
+				title="We couldn't load this instructor. Please try again."
 				action={
 					<Button variant="outline" onClick={() => refetch()}>
 						Try again
@@ -176,7 +171,6 @@ function AdminInstructorDetailPage() {
 				className="min-h-96"
 				art={<NotFoundArt />}
 				title="Instructor not found"
-				description="This instructor may have been removed, or you don't have access to them."
 				action={
 					<Button asChild>
 						<Link to="/admin/instructors">Back to instructors</Link>

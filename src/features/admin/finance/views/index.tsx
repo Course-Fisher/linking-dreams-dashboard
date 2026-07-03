@@ -39,8 +39,7 @@ export function AdminFinanceView() {
 				empty={
 					<EmptyState
 						art={<FinanceEmptyArt />}
-						title="No finance data yet"
-						description="Instructor balances and settlements will appear here once courses start selling."
+						title="No finance data yet — it'll appear once courses start selling."
 					/>
 				}
 			>

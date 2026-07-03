@@ -25,8 +25,7 @@ function RouteComponent() {
 			<div className="flex min-h-[420px] items-center justify-center py-4">
 				<EmptyState
 					art={<ReviewPendingArt />}
-					title="Not available yet"
-					description="Finance becomes available once your onboarding is fully approved."
+					title="Not available yet — it unlocks once your onboarding is approved."
 				/>
 			</div>
 		);

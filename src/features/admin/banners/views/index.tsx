@@ -40,8 +40,7 @@ export function BannersList() {
 				empty={
 					<EmptyState
 						art={<BannerEmptyArt />}
-						title="No banners yet"
-						description="Create your first promotional banner to feature it on the home page."
+						title="No banners yet — create one to feature it on the home page."
 					/>
 				}
 				footer={

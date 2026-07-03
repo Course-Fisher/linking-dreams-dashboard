@@ -45,8 +45,7 @@ export function CouponsView() {
 				empty={
 					<EmptyState
 						art={<CouponEmptyArt />}
-						title="No coupons yet"
-						description="Create your first discount code to run a promotion."
+						title="No coupons yet — create one to run a promotion."
 					/>
 				}
 				footer={

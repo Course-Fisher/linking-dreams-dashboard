@@ -99,7 +99,11 @@ function AdminDashboard() {
 	} = useQuery(getAdminDashboardOverviewOptions());
 	const { data: revenue } = useQuery(getAdminDashboardRevenueOptions());
 
-	if (error) return <ErrorState error={error as Error} />;
+	if (error) {
+		return (
+			<ErrorState text="We couldn't load your dashboard. Please try again." />
+		);
+	}
 
 	const o = overview ?? EMPTY_OVERVIEW;
 	const firstName = session?.user.name?.split(" ")[0];

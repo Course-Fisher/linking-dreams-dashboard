@@ -63,7 +63,6 @@ export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 					isEmpty={sessions.length === 0}
 					emptyIcon={<CalendarClockIcon className="size-8" />}
 					emptyTitle="No sessions scheduled"
-					emptyDescription="Schedule a live session to start tracking attendance."
 					emptyAction={addSessionDialog}
 				>
 					<div className="flex flex-col gap-2">

@@ -25,7 +25,6 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 					isEmpty={sections.length === 0}
 					emptyArt={<CurriculumEmptyArt />}
 					emptyTitle="No curriculum yet"
-					emptyDescription="This course's instructor hasn't added any sections yet."
 				>
 					<SectionList sections={sections} courseId={courseId} />
 				</AsyncListContent>

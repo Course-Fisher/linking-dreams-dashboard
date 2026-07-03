@@ -83,7 +83,6 @@ export function CourseProgressTab({ courseId }: { courseId: string }) {
 					isEmpty={!data || data.students.length === 0}
 					emptyArt={<ProgressEmptyArt />}
 					emptyTitle="No learners yet"
-					emptyDescription="Progress appears here once students enroll and start learning."
 				>
 					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
 						{data?.students.map((item) => (

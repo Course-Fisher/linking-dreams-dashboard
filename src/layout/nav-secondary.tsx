@@ -32,7 +32,13 @@ export function NavSecondary({
 
 	const isActive = (url: string) => {
 		const pathname = location.pathname;
-		return pathname === url || pathname.startsWith(`${url}/`);
+		if (pathname === url) return true;
+		// The root dashboard link ("/admin", "/instructor") is a prefix of every
+		// other route in that role — only match it exactly, or it'd stay "active"
+		// on every page. Other items still prefix-match their nested sub-routes
+		// (e.g. "Courses" stays active on a course's edit page).
+		if (url === "/admin" || url === "/instructor") return false;
+		return pathname.startsWith(`${url}/`);
 	};
 
 	return (

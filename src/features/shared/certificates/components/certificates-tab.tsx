@@ -71,7 +71,6 @@ export function CourseCertificatesTab({ courseId }: { courseId: string }) {
 					isEmpty={!data || data.length === 0}
 					emptyArt={<CertificatesEmptyArt />}
 					emptyTitle="No certificates yet"
-					emptyDescription="A certificate is issued automatically when a learner completes every published lesson."
 				>
 					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
 						{data?.map((item) => (

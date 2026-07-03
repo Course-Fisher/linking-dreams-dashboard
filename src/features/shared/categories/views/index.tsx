@@ -46,8 +46,7 @@ export function CategoriesList({ readOnly }: CategoriesListProps = {}) {
 				empty={
 					<EmptyState
 						art={<CategoriesEmptyArt />}
-						title="No categories yet"
-						description="Create your first category to start organizing courses."
+						title="No categories yet — create one to start organizing courses."
 					/>
 				}
 			>

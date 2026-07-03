@@ -137,7 +137,6 @@ export function CourseQuizzesTab({ courseId }: { courseId: string }) {
 					className="px-4"
 					emptyArt={<QuizzesEmptyArt />}
 					emptyTitle="No quizzes yet"
-					emptyDescription="Create a quiz to test what learners have understood."
 					emptyAction={createButton}
 				>
 					<ScrollArea className="min-h-0 flex-1 px-4">

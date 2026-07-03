@@ -53,7 +53,6 @@ export function CourseEnrollmentsTab({ courseId }: { courseId: string }) {
 					isEmpty={enrollments.length === 0}
 					emptyArt={<EnrollmentsEmptyArt />}
 					emptyTitle="No enrollments yet"
-					emptyDescription="Students who enroll in this course will show up here."
 				>
 					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
 						{enrollments.map((item) => (

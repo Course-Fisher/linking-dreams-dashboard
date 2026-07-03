@@ -5,7 +5,10 @@ import {
 	useNavigate,
 } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { featureGlyphs } from "#/components/shared/empty-state-art";
+import {
+	FeatureLoadingArt,
+	featureGlyphs,
+} from "#/components/shared/empty-state-art";
 import { LoadingState } from "#/components/shared/loading-state";
 import { authClient } from "#/lib/auth-client";
 
@@ -31,12 +34,17 @@ function RouteComponent() {
 
 	if (isPending || !session?.user) {
 		return (
-			<LoadingState
-				className="min-h-svh"
-				glyph={featureGlyphs.session}
-				label="Verifying session"
-				text="Verifying your session…"
-			/>
+			<div className="flex min-h-svh flex-col">
+				<LoadingState
+					art={
+						<FeatureLoadingArt
+							glyph={featureGlyphs.session}
+							label="Verifying session"
+						/>
+					}
+					text="Verifying your session…"
+				/>
+			</div>
 		);
 	}
 

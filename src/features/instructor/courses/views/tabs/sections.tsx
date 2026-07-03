@@ -88,7 +88,6 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 					isEmpty={sections.length === 0}
 					emptyArt={<CurriculumEmptyArt />}
 					emptyTitle="Build your curriculum"
-					emptyDescription="Start by adding a section — think of it as a chapter. You'll add lectures inside it next."
 					emptyAction={addSectionDialog}
 				>
 					<SectionList sections={sections} courseId={courseId} />
