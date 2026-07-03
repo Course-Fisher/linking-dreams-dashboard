@@ -1,12 +1,8 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { SquarePenIcon, Trash2Icon } from "lucide-react";
-import type React from "react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { EmptyState } from "#/components/shared/empty-state";
-import { featureGlyphs } from "#/components/shared/empty-state-art";
-import { LoadingState } from "#/components/shared/loading-state";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -100,42 +96,18 @@ function CourseItem({
 
 type CourseListProps = {
 	courses: ICourse[];
-	isLoading: boolean;
 	editRoute: EditRoute;
 	deleteMutation: DeleteMutation;
-	emptyDescription?: string;
-	emptyAction?: React.ReactNode;
 };
 
+/** Renders the course items + delete dialog. Caller handles loading/empty
+ * (see admin/instructor `CoursesView`), so this assumes `courses` is non-empty. */
 export function CourseList({
 	courses,
-	isLoading,
 	editRoute,
 	deleteMutation,
-	emptyDescription = "No courses found.",
-	emptyAction,
 }: CourseListProps) {
 	const [deletingId, setDeletingId] = useState<string | null>(null);
-
-	if (isLoading) {
-		return (
-			<LoadingState
-				className="min-h-[200px]"
-				glyph={featureGlyphs.course}
-				label="Loading courses"
-			/>
-		);
-	}
-
-	if (courses.length === 0) {
-		return (
-			<EmptyState
-				title="No courses yet"
-				description={emptyDescription}
-				action={emptyAction}
-			/>
-		);
-	}
 
 	return (
 		<>

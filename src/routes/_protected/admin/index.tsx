@@ -8,8 +8,10 @@ import {
 	type LucideIcon,
 	Users,
 } from "lucide-react";
-import { DashboardSkeleton } from "#/components/shared/dashboard-skeleton";
+import { DashboardLoadingArt } from "#/components/shared/empty-state-art";
 import { ErrorState } from "#/components/shared/error-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { momTrend, StatCard } from "#/components/shared/stat-card";
 import TotalEnrollmentsChart from "#/features/admin/dashboard/components/total-enrollments";
 import TotalVisitorsChart from "#/features/admin/dashboard/components/total-visitors";
@@ -97,55 +99,60 @@ function AdminDashboard() {
 	} = useQuery(getAdminDashboardOverviewOptions());
 	const { data: revenue } = useQuery(getAdminDashboardRevenueOptions());
 
-	if (isLoading) return <DashboardSkeleton cards={5} charts={2} />;
 	if (error) return <ErrorState error={error as Error} />;
 
 	const o = overview ?? EMPTY_OVERVIEW;
 	const firstName = session?.user.name?.split(" ")[0];
 
 	return (
-		<div className="flex flex-col gap-6 py-4">
-			<div className="flex flex-col gap-1">
+		<ListCard
+			title="Platform overview"
+			description="Key metrics and performance across the platform."
+			isLoading={isLoading}
+			loading={
+				<LoadingState
+					art={<DashboardLoadingArt />}
+					text="Loading your dashboard…"
+				/>
+			}
+		>
+			<div className="flex flex-col gap-6">
 				<p className="text-sm text-muted-foreground">
 					{greeting()}
 					{firstName ? `, ${firstName}` : ""}
 				</p>
-				<h1 className="text-2xl font-semibold tracking-tight">
-					Platform overview
-				</h1>
-				<p className="text-sm text-muted-foreground">
-					Key metrics and performance across the platform.
-				</p>
-			</div>
 
-			<div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
-				{STAT_CARDS.map((stat, i) => (
-					<StatCard
-						key={stat.title}
-						label={stat.title}
-						value={Number(o[stat.key] ?? 0)}
-						icon={stat.icon}
-						format={stat.format}
-						hint={stat.hint(o)}
-						trend={stat.revenueTrend ? momTrend(revenue?.byMonth) : undefined}
-						series={
-							stat.revenueTrend
-								? revenue?.byMonth?.map((m) => Number(m.amount))
-								: undefined
-						}
-						className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:[animation-fill-mode:both]"
-						style={{ animationDelay: `${i * 50}ms` }}
-					/>
-				))}
-			</div>
+				<div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
+					{STAT_CARDS.map((stat, i) => (
+						<StatCard
+							key={stat.title}
+							label={stat.title}
+							value={Number(o[stat.key] ?? 0)}
+							icon={stat.icon}
+							format={stat.format}
+							hint={stat.hint(o)}
+							trend={stat.revenueTrend ? momTrend(revenue?.byMonth) : undefined}
+							series={
+								stat.revenueTrend
+									? revenue?.byMonth?.map((m) => Number(m.amount))
+									: undefined
+							}
+							className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:[animation-fill-mode:both]"
+							style={{ animationDelay: `${i * 50}ms` }}
+						/>
+					))}
+				</div>
 
-			<div className="flex flex-col gap-4">
-				<h2 className="text-sm font-medium text-muted-foreground">Analytics</h2>
-				<div className="grid gap-4 md:grid-cols-2">
-					<TotalEnrollmentsChart data={revenue?.byMonth ?? []} />
-					<TotalVisitorsChart data={revenue?.byCourse ?? []} />
+				<div className="flex flex-col gap-4">
+					<h2 className="text-sm font-medium text-muted-foreground">
+						Analytics
+					</h2>
+					<div className="grid gap-4 md:grid-cols-2">
+						<TotalEnrollmentsChart data={revenue?.byMonth ?? []} />
+						<TotalVisitorsChart data={revenue?.byCourse ?? []} />
+					</div>
 				</div>
 			</div>
-		</div>
+		</ListCard>
 	);
 }

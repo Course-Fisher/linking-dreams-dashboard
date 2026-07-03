@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { featureGlyphs } from "#/components/shared/empty-state-art";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { DataTable } from "#/components/shared/table/data-table";
-import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import {
 	Sheet,
 	SheetContent,
@@ -12,6 +12,7 @@ import {
 	SheetTitle,
 } from "#/components/ui/sheet";
 import { getFinanceColumns } from "#/features/admin/finance/components/balance-columns";
+import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-illustrations";
 import { SettlementHistoryTable } from "#/features/shared/finance/components/settlement-history-table";
 import { getInstructorBalancesOptions } from "#/features/shared/finance/queries";
 import type { IInstructorBalance } from "#/features/shared/finance/types";
@@ -25,29 +26,31 @@ export function AdminFinanceView() {
 
 	return (
 		<>
-			<div className="py-4">
-				<Card>
-					<CardHeader>
-						<CardTitle>Finance</CardTitle>
-					</CardHeader>
-					<CardContent>
-						{isLoading ? (
-							<LoadingState
-								className="min-h-[200px]"
-								glyph={featureGlyphs.finance}
-								label="Loading finance data"
-							/>
-						) : (
-							<DataTable
-								columns={columns}
-								data={balances}
-								searchKey="name"
-								searchPlaceholder="Search instructors..."
-							/>
-						)}
-					</CardContent>
-				</Card>
-			</div>
+			<ListCard
+				title="Finance"
+				isLoading={isLoading}
+				isEmpty={balances.length === 0}
+				loading={
+					<LoadingState
+						art={<FinanceEmptyArt />}
+						text="Loading finance data…"
+					/>
+				}
+				empty={
+					<EmptyState
+						art={<FinanceEmptyArt />}
+						title="No finance data yet"
+						description="Instructor balances and settlements will appear here once courses start selling."
+					/>
+				}
+			>
+				<DataTable
+					columns={columns}
+					data={balances}
+					searchKey="name"
+					searchPlaceholder="Search instructors..."
+				/>
+			</ListCard>
 
 			<Sheet
 				open={!!selected}

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Spinner } from "#/components/ui/spinner";
+import { EmptyState } from "#/components/shared/empty-state";
+import { LoadingState } from "#/components/shared/loading-state";
 import {
 	Table,
 	TableBody,
@@ -8,6 +9,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "#/components/ui/table";
+import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-illustrations";
 import { getSettlementsOptions } from "#/features/shared/finance/queries";
 import { formatDateTime, formatMoney } from "#/features/shared/finance/utils";
 
@@ -25,17 +27,17 @@ export function SettlementHistoryTable({
 
 	if (isLoading) {
 		return (
-			<div className="flex min-h-[120px] items-center justify-center">
-				<Spinner className="size-6" />
-			</div>
+			<LoadingState art={<FinanceEmptyArt />} text="Loading settlements…" />
 		);
 	}
 
 	if (settlements.length === 0) {
 		return (
-			<div className="rounded-lg border border-dashed py-12 text-center text-muted-foreground">
-				No settlements released yet.
-			</div>
+			<EmptyState
+				art={<FinanceEmptyArt />}
+				title="No settlements yet"
+				description="Released settlements will show up here."
+			/>
 		);
 	}
 

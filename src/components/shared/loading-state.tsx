@@ -4,7 +4,12 @@ import { cn } from "#/lib/utils";
 
 interface LoadingStateProps {
   className?: string;
-  /** Feature-specific glyph (see `featureGlyphs`); falls back to the generic loading art when omitted. */
+  /** Full feature-specific illustration — reuse that feature's own empty-state
+   * art component (e.g. `<CategoriesEmptyArt />`) so loading reads as "that
+   * feature," not a generic spinner. This is the default for feature pages. */
+  art?: ReactNode;
+  /** Small ring+icon glyph (see `featureGlyphs`) — reserved for layout-level
+   * states (session verification), not feature pages. */
   glyph?: ReactNode;
   label?: string;
   text?: string;
@@ -12,6 +17,7 @@ interface LoadingStateProps {
 
 export function LoadingState({
   className,
+  art,
   glyph,
   label = "Loading",
   text = "Loading...",
@@ -23,7 +29,11 @@ export function LoadingState({
         className,
       )}
     >
-      {glyph ? (
+      {art ? (
+        <div className="motion-safe:animate-pulse [animation-duration:1.8s]">
+          {art}
+        </div>
+      ) : glyph ? (
         <FeatureLoadingArt glyph={glyph} label={label} className="w-28" />
       ) : (
         <LoadingArt className="w-28" />

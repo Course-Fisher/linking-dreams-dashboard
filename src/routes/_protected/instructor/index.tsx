@@ -8,12 +8,14 @@ import {
 	type LucideIcon,
 	Users,
 } from "lucide-react";
-import { DashboardSkeleton } from "#/components/shared/dashboard-skeleton";
 import { EmptyState } from "#/components/shared/empty-state";
-import { ProgressEmptyArt } from "#/components/shared/empty-state-art";
+import { DashboardLoadingArt } from "#/components/shared/empty-state-art";
 import { ErrorState } from "#/components/shared/error-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { momTrend, StatCard } from "#/components/shared/stat-card";
 import { Button } from "#/components/ui/button";
+import { AnalyticsEmptyArt } from "#/features/instructor/dashboard/components/dashboard-illustrations";
 import EnrollmentTrendChart from "#/features/instructor/dashboard/components/enrollment-trend-chart";
 import RevenueByCourseChart from "#/features/instructor/dashboard/components/revenue-by-course-chart";
 import RevenueTrendChart from "#/features/instructor/dashboard/components/revenue-trend-chart";
@@ -153,10 +155,8 @@ function InstructorDashboard() {
 				</div>
 			);
 		}
-		return <DashboardSkeleton cards={5} charts={3} />;
 	}
 
-	if (isLoading) return <DashboardSkeleton cards={5} charts={3} />;
 	if (error) return <ErrorState error={error as Error} />;
 
 	const o = overview ?? EMPTY_OVERVIEW;
@@ -168,66 +168,72 @@ function InstructorDashboard() {
 	const hasAnalytics = hasRevenueTrend || hasRevenueByCourse || hasEnrollTrend;
 
 	return (
-		<div className="flex flex-col gap-6 py-4">
-			<div className="flex flex-col gap-1">
+		<ListCard
+			title="Your teaching at a glance"
+			description="Courses, students, and earnings in one place."
+			isLoading={!canViewDashboard || isLoading}
+			loading={
+				<LoadingState
+					art={<DashboardLoadingArt />}
+					text="Loading your dashboard…"
+				/>
+			}
+		>
+			<div className="flex flex-col gap-6">
 				<p className="text-sm text-muted-foreground">
 					{greeting()}
 					{firstName ? `, ${firstName}` : ""}
 				</p>
-				<h1 className="text-2xl font-semibold tracking-tight">
-					Your teaching at a glance
-				</h1>
-				<p className="text-sm text-muted-foreground">
-					Courses, students, and earnings in one place.
-				</p>
-			</div>
 
-			<div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
-				{STAT_CARDS.map((stat, i) => (
-					<StatCard
-						key={stat.title}
-						label={stat.title}
-						value={Number(o[stat.key] ?? 0)}
-						icon={stat.icon}
-						format={stat.format}
-						hint={stat.hint(o)}
-						trend={stat.revenueTrend ? momTrend(revenue?.byMonth) : undefined}
-						series={
-							stat.revenueTrend
-								? revenue?.byMonth?.map((m) => Number(m.amount))
-								: undefined
-						}
-						className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:[animation-fill-mode:both]"
-						style={{ animationDelay: `${i * 50}ms` }}
-					/>
-				))}
-			</div>
-
-			<div className="flex flex-col gap-4">
-				<h2 className="text-sm font-medium text-muted-foreground">Analytics</h2>
-				{hasAnalytics ? (
-					<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-						{hasRevenueTrend && (
-							<RevenueTrendChart data={revenue?.byMonth ?? []} />
-						)}
-						{hasRevenueByCourse && (
-							<RevenueByCourseChart data={revenue?.byCourse ?? []} />
-						)}
-						{hasEnrollTrend && (
-							<EnrollmentTrendChart data={enrollmentTrend ?? []} />
-						)}
-					</div>
-				) : (
-					<div className="rounded-xl border bg-card">
-						<EmptyState
-							className="py-12"
-							art={<ProgressEmptyArt />}
-							title="No analytics yet"
-							description="Once students start enrolling and purchasing your courses, revenue and enrollment trends will appear here."
+				<div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-5">
+					{STAT_CARDS.map((stat, i) => (
+						<StatCard
+							key={stat.title}
+							label={stat.title}
+							value={Number(o[stat.key] ?? 0)}
+							icon={stat.icon}
+							format={stat.format}
+							hint={stat.hint(o)}
+							trend={stat.revenueTrend ? momTrend(revenue?.byMonth) : undefined}
+							series={
+								stat.revenueTrend
+									? revenue?.byMonth?.map((m) => Number(m.amount))
+									: undefined
+							}
+							className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:[animation-fill-mode:both]"
+							style={{ animationDelay: `${i * 50}ms` }}
 						/>
-					</div>
-				)}
+					))}
+				</div>
+
+				<div className="flex flex-col gap-4">
+					<h2 className="text-sm font-medium text-muted-foreground">
+						Analytics
+					</h2>
+					{hasAnalytics ? (
+						<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+							{hasRevenueTrend && (
+								<RevenueTrendChart data={revenue?.byMonth ?? []} />
+							)}
+							{hasRevenueByCourse && (
+								<RevenueByCourseChart data={revenue?.byCourse ?? []} />
+							)}
+							{hasEnrollTrend && (
+								<EnrollmentTrendChart data={enrollmentTrend ?? []} />
+							)}
+						</div>
+					) : (
+						<div className="rounded-xl border bg-card">
+							<EmptyState
+								className="py-12"
+								art={<AnalyticsEmptyArt />}
+								title="No analytics yet"
+								description="Once students start enrolling and purchasing your courses, revenue and enrollment trends will appear here."
+							/>
+						</div>
+					)}
+				</div>
 			</div>
-		</div>
+		</ListCard>
 	);
 }

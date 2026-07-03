@@ -114,6 +114,84 @@ export function CurriculumEmptyArt({ className }: ArtProps) {
 	);
 }
 
+/** Top-level course list — a stack of course cards, distinct from the
+ * curriculum-builder art above (`CurriculumEmptyArt`). */
+export function CoursesEmptyArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>No courses</title>
+			{/* back card */}
+			<rect
+				x="46"
+				y="18"
+				width="108"
+				height="76"
+				rx="10"
+				className="fill-muted/30 stroke-muted-foreground/20"
+				strokeWidth="2"
+			/>
+			{/* front card */}
+			<g className="motion-safe:animate-[onboard-float_4s_ease-in-out_infinite]">
+				<rect
+					x="32"
+					y="34"
+					width="108"
+					height="76"
+					rx="10"
+					className="fill-card stroke-muted-foreground/25"
+					strokeWidth="2"
+				/>
+				<rect
+					x="32"
+					y="34"
+					width="108"
+					height="24"
+					rx="10"
+					className="fill-primary/10"
+				/>
+				<g
+					className="stroke-muted-foreground/35"
+					strokeWidth="3"
+					strokeLinecap="round"
+				>
+					<line x1="48" y1="76" x2="106" y2="76" />
+					<line x1="48" y1="92" x2="88" y2="92" />
+				</g>
+				<circle cx="48" cy="46" r="4" className="fill-primary/60" />
+			</g>
+			{/* add badge */}
+			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+				<circle cx="156" cy="112" r="16" className="fill-primary" />
+				<line
+					x1="156"
+					y1="105"
+					x2="156"
+					y2="119"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="2.5"
+					strokeLinecap="round"
+				/>
+				<line
+					x1="149"
+					y1="112"
+					x2="163"
+					y2="112"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="2.5"
+					strokeLinecap="round"
+				/>
+			</g>
+		</svg>
+	);
+}
+
 export function LessonsEmptyArt({ className }: ArtProps) {
 	return (
 		<svg

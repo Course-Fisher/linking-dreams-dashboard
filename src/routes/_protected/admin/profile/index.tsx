@@ -1,14 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ListCard } from "#/components/shared/list-card";
 import { SecuritySection } from "#/components/shared/security-section";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { authClient } from "#/lib/auth-client";
 
@@ -37,47 +31,44 @@ function AdminProfilePage() {
 	const role = user?.role ?? "admin";
 
 	return (
-		<div className="flex flex-col gap-4 py-4">
-			<Card>
-				<CardHeader className="flex flex-row items-center gap-4">
-					<Avatar className="size-16">
-						<AvatarImage src={user?.image ?? undefined} alt={name} />
-						<AvatarFallback className="text-xl font-semibold uppercase">
-							{name.charAt(0)}
-						</AvatarFallback>
-					</Avatar>
-					<div className="flex flex-col gap-1">
-						<div className="flex items-center gap-2">
-							<CardTitle className="text-xl">{name}</CardTitle>
-							<Badge variant="secondary" className="capitalize">
-								{role}
-							</Badge>
-						</div>
-						<CardDescription>{email}</CardDescription>
-					</div>
-				</CardHeader>
-			</Card>
+		<ListCard
+			title="Profile"
+			description="Your account details and security settings."
+			action={
+				<Badge variant="secondary" className="capitalize">
+					{role}
+				</Badge>
+			}
+		>
+			<div className="flex items-center gap-4 border-b pb-4">
+				<Avatar className="size-16">
+					<AvatarImage src={user?.image ?? undefined} alt={name} />
+					<AvatarFallback className="text-xl font-semibold uppercase">
+						{name.charAt(0)}
+					</AvatarFallback>
+				</Avatar>
+				<div className="flex flex-col gap-1">
+					<span className="text-xl font-heading font-medium">{name}</span>
+					<span className="text-sm text-muted-foreground">{email}</span>
+				</div>
+			</div>
 
-			<Card>
-				<CardContent className="pt-6">
-					<Tabs defaultValue="account">
-						<TabsList>
-							<TabsTrigger value="account">Account</TabsTrigger>
-							<TabsTrigger value="security">Security</TabsTrigger>
-						</TabsList>
-						<TabsContent value="account" className="pt-4">
-							<div className="grid gap-4 sm:grid-cols-2">
-								<ReadOnlyField label="Name" value={name} />
-								<ReadOnlyField label="Email" value={email} />
-								<ReadOnlyField label="Role" value={role} />
-							</div>
-						</TabsContent>
-						<TabsContent value="security" className="pt-4">
-							<SecuritySection />
-						</TabsContent>
-					</Tabs>
-				</CardContent>
-			</Card>
-		</div>
+			<Tabs defaultValue="account" className="pt-4">
+				<TabsList>
+					<TabsTrigger value="account">Account</TabsTrigger>
+					<TabsTrigger value="security">Security</TabsTrigger>
+				</TabsList>
+				<TabsContent value="account" className="pt-4">
+					<div className="grid gap-4 sm:grid-cols-2">
+						<ReadOnlyField label="Name" value={name} />
+						<ReadOnlyField label="Email" value={email} />
+						<ReadOnlyField label="Role" value={role} />
+					</div>
+				</TabsContent>
+				<TabsContent value="security" className="pt-4">
+					<SecuritySection />
+				</TabsContent>
+			</Tabs>
+		</ListCard>
 	);
 }

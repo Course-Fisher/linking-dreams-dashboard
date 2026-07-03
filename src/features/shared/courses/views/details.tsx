@@ -15,11 +15,6 @@ import {
 } from "lucide-react";
 import { AsyncListContent } from "#/components/shared/async-list-content";
 import { EmptyState } from "#/components/shared/empty-state";
-import {
-	FeatureErrorArt,
-	FeatureLoadingArt,
-	featureGlyphs,
-} from "#/components/shared/empty-state-art";
 import { TabCard } from "#/components/shared/tab-card";
 import { RichTextContent } from "#/components/tiptap/content";
 import { Badge } from "#/components/ui/badge";
@@ -36,6 +31,7 @@ import {
 } from "#/components/ui/item";
 import {
 	CourseNotFoundArt,
+	CoursesEmptyArt,
 	CurriculumEmptyArt,
 	DescriptionEmptyArt,
 	ReviewsEmptyArt,
@@ -150,13 +146,8 @@ export function CourseDetailsView<
 	if (courseQuery.isLoading) {
 		return (
 			<EmptyState
-				className="min-h-96"
-				art={
-					<FeatureLoadingArt
-						glyph={featureGlyphs.course}
-						label="Loading course"
-					/>
-				}
+				className="min-h-96 motion-safe:animate-pulse [animation-duration:1.8s]"
+				art={<CoursesEmptyArt />}
 				title="Loading course…"
 				description="Just a moment."
 			/>
@@ -167,9 +158,7 @@ export function CourseDetailsView<
 		return (
 			<EmptyState
 				className="min-h-96"
-				art={
-					<FeatureErrorArt glyph={featureGlyphs.course} label="Course error" />
-				}
+				art={<CourseNotFoundArt />}
 				title="Something went wrong"
 				description="We couldn't load this course. Please try again."
 				action={

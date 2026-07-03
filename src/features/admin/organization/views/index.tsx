@@ -1,7 +1,7 @@
 import { MailPlusIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
+import { ListCard } from "#/components/shared/list-card";
 import { Button } from "#/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { AddMemberDialog } from "../components/add-member-dialog";
 import { InviteMemberDialog } from "../components/invite-member-dialog";
@@ -14,40 +14,39 @@ export function TeamView() {
 	const [isInviteOpen, setIsInviteOpen] = useState(false);
 
 	return (
-		<div className="py-4">
-			<Tabs defaultValue="members">
-				<TabsList>
-					<TabsTrigger value="members">Members</TabsTrigger>
-					<TabsTrigger value="roles">Roles</TabsTrigger>
-				</TabsList>
+		<>
+			<Tabs defaultValue="members" className="h-full min-h-0 flex-1 py-4">
+				<ListCard
+					title="Team"
+					description="Manage members and roles for your organization."
+					action={
+						<TabsList>
+							<TabsTrigger value="members">Members</TabsTrigger>
+							<TabsTrigger value="roles">Roles</TabsTrigger>
+						</TabsList>
+					}
+				>
+					<TabsContent value="members" className="flex flex-col gap-4">
+						<div className="flex justify-end gap-2">
+							<Button
+								size="sm"
+								variant="outline"
+								onClick={() => setIsInviteOpen(true)}
+							>
+								<MailPlusIcon /> Invite by email
+							</Button>
+							<Button size="sm" onClick={() => setIsAddMemberOpen(true)}>
+								<PlusIcon /> Add existing user
+							</Button>
+						</div>
+						<MembersTable />
+						<PendingInvitationsSection />
+					</TabsContent>
 
-				<TabsContent value="members">
-					<Card>
-						<CardHeader className="flex items-center justify-between">
-							<CardTitle>Team members</CardTitle>
-							<div className="flex gap-2">
-								<Button
-									size="sm"
-									variant="outline"
-									onClick={() => setIsInviteOpen(true)}
-								>
-									<MailPlusIcon /> Invite by email
-								</Button>
-								<Button size="sm" onClick={() => setIsAddMemberOpen(true)}>
-									<PlusIcon /> Add existing user
-								</Button>
-							</div>
-						</CardHeader>
-						<CardContent className="flex flex-col gap-4">
-							<MembersTable />
-							<PendingInvitationsSection />
-						</CardContent>
-					</Card>
-				</TabsContent>
-
-				<TabsContent value="roles">
-					<RolesList />
-				</TabsContent>
+					<TabsContent value="roles" className="flex flex-col gap-4">
+						<RolesList />
+					</TabsContent>
+				</ListCard>
 			</Tabs>
 
 			{isAddMemberOpen && (
@@ -62,6 +61,6 @@ export function TeamView() {
 					onOpenChange={setIsInviteOpen}
 				/>
 			)}
-		</div>
+		</>
 	);
 }

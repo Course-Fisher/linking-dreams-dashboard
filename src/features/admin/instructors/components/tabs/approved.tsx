@@ -1,15 +1,10 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
-import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import {
 	Item,
 	ItemActions,
@@ -19,6 +14,7 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
+import { InstructorsEmptyArt } from "#/features/admin/instructors/components/instructor-illustrations";
 import { RejectInstructorDialog } from "#/features/admin/instructors/components/reject-dialog";
 import { useReviewProfile } from "#/features/admin/instructors/mutations";
 import { getAdminOnboardingProfilesOptions } from "#/features/admin/instructors/queries";
@@ -88,33 +84,25 @@ const InstructorApprovedRequestsTab = () => {
 	const profiles = data?.pages.flatMap((page) => page.data) ?? [];
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>Approved</CardTitle>
-			</CardHeader>
-			<CardContent>
-				{isLoading ? (
-					<div className="flex min-h-[200px] items-center justify-center">
-						<Spinner className="size-8" />
-					</div>
-				) : profiles.length === 0 ? (
-					<Empty>
-						<EmptyTitle>No approved instructors</EmptyTitle>
-						<EmptyDescription>
-							Approved instructors will appear here.
-						</EmptyDescription>
-					</Empty>
-				) : (
-					<div className="flex flex-col gap-2">
-						{profiles.map((profile) => (
-							<InstructorItem key={profile.id} item={profile} />
-						))}
-					</div>
-				)}
-			</CardContent>
-
-			{hasNextPage && (
-				<CardFooter>
+		<ListCard
+			title="Approved"
+			isLoading={isLoading}
+			isEmpty={profiles.length === 0}
+			loading={
+				<LoadingState
+					art={<InstructorsEmptyArt />}
+					text="Loading instructors…"
+				/>
+			}
+			empty={
+				<EmptyState
+					art={<InstructorsEmptyArt />}
+					title="No approved instructors"
+					description="Approved instructors will appear here."
+				/>
+			}
+			footer={
+				hasNextPage && (
 					<div className="flex w-full justify-center">
 						<Button
 							variant="outline"
@@ -125,9 +113,15 @@ const InstructorApprovedRequestsTab = () => {
 							Load More
 						</Button>
 					</div>
-				</CardFooter>
-			)}
-		</Card>
+				)
+			}
+		>
+			<div className="flex flex-col gap-2">
+				{profiles.map((profile) => (
+					<InstructorItem key={profile.id} item={profile} />
+				))}
+			</div>
+		</ListCard>
 	);
 };
 
