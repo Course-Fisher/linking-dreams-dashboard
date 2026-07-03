@@ -1,13 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { featureGlyphs } from "#/components/shared/empty-state-art";
+import { LoadingState } from "#/components/shared/loading-state";
+import { NotFoundView } from "#/components/shared/not-found";
 import { Separator } from "#/components/ui/separator";
 import {
 	SidebarInset,
 	SidebarProvider,
 	SidebarTrigger,
 } from "#/components/ui/sidebar";
-import { Spinner } from "#/components/ui/spinner";
 import InstructorSidebar from "#/features/instructor/layout/instructor-sidebar";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
 import { getCurrentOrganizationOptions } from "#/features/instructor/organization/queries";
@@ -19,6 +21,7 @@ import type { IUser } from "../__root";
 
 export const Route = createFileRoute("/_protected/instructor")({
 	component: RouteComponent,
+	notFoundComponent: () => <NotFoundView homeHref="/instructor" />,
 	staticData: {
 		breadcrumb: "Dashboard",
 	},
@@ -74,17 +77,23 @@ function RouteComponent() {
 
 	if (isPending || isOrgLoading || isProfileLoading || !session?.user) {
 		return (
-			<div className="flex min-h-svh items-center justify-center">
-				<Spinner />
-			</div>
+			<LoadingState
+				className="min-h-svh"
+				glyph={featureGlyphs.session}
+				label="Verifying session"
+				text="Verifying your session…"
+			/>
 		);
 	}
 
 	if (!isOnboarded) {
 		return (
-			<div className="flex min-h-svh items-center justify-center">
-				<Spinner />
-			</div>
+			<LoadingState
+				className="min-h-svh"
+				glyph={featureGlyphs.session}
+				label="Verifying session"
+				text="Verifying your session…"
+			/>
 		);
 	}
 

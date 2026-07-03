@@ -3,6 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import * as z from "zod";
 import { useAppForm } from "#/components/form";
 import { EmptyState } from "#/components/shared/empty-state";
+import { featureGlyphs } from "#/components/shared/empty-state-art";
+import { LoadingState } from "#/components/shared/loading-state";
 import { SecuritySection } from "#/components/shared/security-section";
 import { AttachmentGroup } from "#/components/ui/attachment";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
@@ -16,7 +18,6 @@ import {
 	CardTitle,
 } from "#/components/ui/card";
 import { FieldGroup } from "#/components/ui/field";
-import { Spinner } from "#/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { DocumentItem } from "#/features/instructor/onboarding/components/document-item";
 import { DocumentsEmptyArt } from "#/features/instructor/onboarding/components/onboarding-illustrations";
@@ -108,9 +109,12 @@ function BasicInfoSection() {
 
 	if (isLoading) {
 		return (
-			<div className="flex min-h-[200px] items-center justify-center">
-				<Spinner className="size-8" />
-			</div>
+			<LoadingState
+				className="min-h-[200px]"
+				glyph={featureGlyphs.student}
+				label="Loading profile"
+				text="Loading your profile…"
+			/>
 		);
 	}
 
@@ -219,9 +223,12 @@ function DocumentsSection() {
 				</CardHeader>
 				<CardContent>
 					{isLoading ? (
-						<div className="flex min-h-[160px] items-center justify-center">
-							<Spinner className="size-8" />
-						</div>
+						<LoadingState
+							className="min-h-[160px]"
+							glyph={featureGlyphs.student}
+							label="Loading documents"
+							text="Loading documents…"
+						/>
 					) : (
 						<>
 							<TabsContent value="view">

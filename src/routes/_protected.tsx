@@ -5,7 +5,8 @@ import {
 	useNavigate,
 } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Spinner } from "#/components/ui/spinner";
+import { featureGlyphs } from "#/components/shared/empty-state-art";
+import { LoadingState } from "#/components/shared/loading-state";
 import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/_protected")({
@@ -30,9 +31,12 @@ function RouteComponent() {
 
 	if (isPending || !session?.user) {
 		return (
-			<div className="flex min-h-svh items-center justify-center">
-				<Spinner />
-			</div>
+			<LoadingState
+				className="min-h-svh"
+				glyph={featureGlyphs.session}
+				label="Verifying session"
+				text="Verifying your session…"
+			/>
 		);
 	}
 

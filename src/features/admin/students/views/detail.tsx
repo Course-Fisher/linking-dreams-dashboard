@@ -12,6 +12,7 @@ import {
 	TrendingUp,
 	Wallet,
 } from "lucide-react";
+import { featureGlyphs } from "#/components/shared/empty-state-art";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
@@ -114,7 +115,10 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 	const detailQuery = useQuery(getAdminStudentDetailOptions(studentId));
 	const activityQuery = useQuery(getAdminStudentActivityOptions(studentId));
 
-	if (detailQuery.isLoading) return <LoadingState />;
+	if (detailQuery.isLoading)
+		return (
+			<LoadingState glyph={featureGlyphs.student} label="Loading student" />
+		);
 	if (detailQuery.isError || !detailQuery.data)
 		return <ErrorState error={detailQuery.error as Error} />;
 

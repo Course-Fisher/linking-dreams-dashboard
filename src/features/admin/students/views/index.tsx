@@ -1,7 +1,11 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { EmptyState } from "#/components/shared/empty-state";
-import { StudentsEmptyArt } from "#/components/shared/empty-state-art";
+import {
+	featureGlyphs,
+	StudentsEmptyArt,
+} from "#/components/shared/empty-state-art";
 import { ErrorState } from "#/components/shared/error-state";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -40,9 +44,11 @@ const AdminStudentsView = () => {
 			</CardHeader>
 			<CardContent>
 				{isLoading ? (
-					<div className="flex min-h-[200px] items-center justify-center">
-						<Spinner className="size-8" />
-					</div>
+					<LoadingState
+						className="min-h-[200px]"
+						glyph={featureGlyphs.student}
+						label="Loading students"
+					/>
 				) : isError ? (
 					<ErrorState
 						className="min-h-[200px]"

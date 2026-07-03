@@ -6,6 +6,10 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ErrorArt } from "#/components/shared/empty-state-art";
+import { NotFoundView } from "#/components/shared/not-found";
+import { Button } from "#/components/ui/button";
 import { Toaster } from "#/components/ui/sonner";
 import { TooltipProvider } from "#/components/ui/tooltip";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
@@ -48,35 +52,33 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 		],
 	}),
 	shellComponent: RootDocument,
-	notFoundComponent: () => {
-		return (
-			<div>
-				<h1>404 - Page Not Found</h1>
-				<p>Oops! The page you are looking for doesn't exist.</p>
-			</div>
-		);
-	},
-	errorComponent: ({ reset }) => {
-		return (
-			<div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
-				<h1 className="text-xl font-semibold">Something went wrong</h1>
-				<p className="text-muted-foreground">
-					We couldn't reach the server. Please check your connection and try
-					again.
-				</p>
-				<button
-					type="button"
-					onClick={() => {
-						reset();
-						window.location.reload();
-					}}
-					className="rounded-md border px-4 py-2 text-sm hover:bg-muted"
-				>
-					Retry
-				</button>
-			</div>
-		);
-	},
+	notFoundComponent: () => (
+		<div className="flex min-h-svh items-center justify-center">
+			<NotFoundView />
+		</div>
+	),
+	errorComponent: ({ error, reset }) => (
+		<div className="flex min-h-svh items-center justify-center p-4">
+			<EmptyState
+				art={<ErrorArt />}
+				title="Something went wrong"
+				description={
+					error?.message ||
+					"We couldn't reach the server. Please check your connection and try again."
+				}
+				action={
+					<Button
+						onClick={() => {
+							reset();
+							window.location.reload();
+						}}
+					>
+						Retry
+					</Button>
+				}
+			/>
+		</div>
+	),
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
