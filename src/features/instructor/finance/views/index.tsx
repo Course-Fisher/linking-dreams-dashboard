@@ -11,8 +11,11 @@ export function InstructorFinanceView() {
 	);
 
 	return (
-		<div className="flex h-full min-h-0 flex-1 flex-col gap-6 py-4">
-			<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+		<ListCard
+			title="Finance"
+			description="Your earnings and settlement history"
+		>
+			<div className="grid grid-cols-1 gap-4 py-4 sm:grid-cols-3">
 				{isLoading ? (
 					<>
 						<StatCardSkeleton />
@@ -46,10 +49,9 @@ export function InstructorFinanceView() {
 				)}
 			</div>
 
-			<ListCard title="Settlement History" className="flex-1 py-0">
-				<SettlementHistoryTable viewerRole="instructor" />
-			</ListCard>
-		</div>
+			<h2 className="mb-3 font-medium text-sm">Settlement History</h2>
+			<SettlementHistoryTable viewerRole="instructor" />
+		</ListCard>
 	);
 }
 

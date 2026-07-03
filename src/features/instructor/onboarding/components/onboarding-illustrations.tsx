@@ -242,7 +242,7 @@ export function OnboardingSidebarArt({ className }: ArtProps) {
 			<title>Teaching journey</title>
 			<path
 				d="M12 122C56 122 58 66 104 66S150 108 210 96"
-				className="stroke-current opacity-20 motion-safe:animate-[onboard-spin_0s]"
+				className="stroke-current opacity-20"
 				strokeWidth="2"
 				strokeDasharray="2 8"
 				strokeLinecap="round"
