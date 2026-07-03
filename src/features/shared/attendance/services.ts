@@ -76,3 +76,35 @@ export async function getMyAttendance(courseId: string) {
 	);
 	return data;
 }
+
+export interface IAttendanceSummary {
+	total: number;
+	present: number;
+	late: number;
+	absent: number;
+	percentage: number;
+}
+
+export interface ICourseAttendanceSummaryEntry extends IAttendanceSummary {
+	studentId: string;
+	name: string;
+	email: string;
+}
+
+export async function getCourseAttendanceSummary(courseId: string) {
+	const { data } = await axiosInstance.get<ICourseAttendanceSummaryEntry[]>(
+		`/instructor/courses/${courseId}/attendance-summary`,
+	);
+	return data;
+}
+
+export async function getStudentAttendanceSummary(
+	studentId: string,
+	courseId: string,
+) {
+	const { data } = await axiosInstance.get<IAttendanceSummary>(
+		`/instructor/students/${studentId}/attendance-summary`,
+		{ params: { courseId } },
+	);
+	return data;
+}

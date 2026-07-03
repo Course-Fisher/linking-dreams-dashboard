@@ -43,11 +43,25 @@ export const lessonSchema = z.object({
 export type ICreateLessonPayload = z.infer<typeof lessonSchema>;
 export type IUpdateLessonPayload = Partial<ICreateLessonPayload>;
 
+export const RESOURCE_TYPES = [
+	"text",
+	"image",
+	"video",
+	"pdf",
+	"link",
+	"assignment",
+] as const;
+
 export const resourceSchema = z.object({
 	title: z.string().min(1, "Title is required"),
-	url: z.string().min(1, "URL is required"),
+	type: z.enum(RESOURCE_TYPES),
+	url: z.string().optional(),
 	description: z.string(),
 	isFree: z.boolean(),
+	metadata: z.record(z.string(), z.unknown()).optional(),
+	files: z.array(z.object({ url: z.string() })).optional(),
+	sectionId: z.string().optional(),
+	studentId: z.string().optional(),
 });
 
 export type ICreateResourcePayload = z.infer<typeof resourceSchema>;
@@ -57,6 +71,7 @@ export const announcementSchema = z.object({
 	title: z.string().min(1, "Title is required"),
 	content: z.string().min(1, "Content is required"),
 	isPublished: z.boolean(),
+	studentIds: z.array(z.string()).optional(),
 });
 
 export type ICreateAnnouncementPayload = z.infer<typeof announcementSchema>;

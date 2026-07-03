@@ -55,12 +55,31 @@ export interface ILesson {
 	updatedAt: string;
 }
 
+export type ResourceType =
+	| "text"
+	| "image"
+	| "video"
+	| "pdf"
+	| "link"
+	| "assignment";
+
+export interface IResourceFile {
+	id: string;
+	url: string;
+	cloudinaryPublicId: string | null;
+}
+
 export interface IResource {
 	id: string;
 	courseId: string;
+	sectionId?: string;
+	studentId?: string;
+	type: ResourceType;
 	title: string;
-	url: string;
+	url?: string;
 	description?: string;
+	metadata?: Record<string, unknown>;
+	files: IResourceFile[];
 	order: number;
 	isFree: boolean;
 	createdAt: string;

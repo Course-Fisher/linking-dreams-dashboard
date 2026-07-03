@@ -27,7 +27,10 @@ import {
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import { Progress } from "#/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
+import { getStudentAttendanceSummaryOptions } from "#/features/shared/attendance/queries";
 import { cn } from "#/lib/utils";
+import { StudentPerformanceTab } from "../components/student-performance-tab";
+import { StudentResourcesTab } from "../components/student-resources-tab";
 import {
 	getInstructorStudentActivityOptions,
 	getInstructorStudentDetailOptions,
@@ -94,6 +97,24 @@ const ACTIVITY_META: Record<
 		bg: "bg-green-50 dark:bg-green-950",
 	},
 };
+
+function CourseAttendanceBadge({
+	studentId,
+	courseId,
+}: {
+	studentId: string;
+	courseId: string;
+}) {
+	const { data } = useQuery(
+		getStudentAttendanceSummaryOptions(studentId, courseId),
+	);
+	if (!data || data.total === 0) return null;
+	return (
+		<Badge variant="outline" className="font-normal">
+			{data.percentage}% attendance
+		</Badge>
+	);
+}
 
 function activitySecondary(item: IStudentActivityItem) {
 	switch (item.type) {
@@ -249,6 +270,8 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 								Courses ({courses.length})
 							</TabsTrigger>
 							<TabsTrigger value="activity">Activity</TabsTrigger>
+							<TabsTrigger value="resources">Resources</TabsTrigger>
+							<TabsTrigger value="performance">Performance</TabsTrigger>
 						</TabsList>
 
 						<TabsContent value="courses" className="pt-4">
@@ -267,8 +290,11 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 											className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0"
 										>
 											<div className="flex items-center justify-between gap-2">
-												<span className="font-medium">
+												<span className="flex items-center gap-2 font-medium">
 													{course.courseTitle}
+													<Badge variant="outline" className="font-normal">
+														#{course.crn}
+													</Badge>
 												</span>
 												<Badge variant={statusVariant(course.status)}>
 													{course.status}
@@ -296,6 +322,10 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 													</>
 												)}
 											</div>
+											<CourseAttendanceBadge
+												studentId={studentId}
+												courseId={course.courseId.toString()}
+											/>
 										</div>
 									))}
 								</div>
@@ -352,6 +382,14 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 									})}
 								</div>
 							)}
+						</TabsContent>
+
+						<TabsContent value="resources" className="pt-4">
+							<StudentResourcesTab studentId={studentId} courses={courses} />
+						</TabsContent>
+
+						<TabsContent value="performance" className="pt-4">
+							<StudentPerformanceTab studentId={studentId} courses={courses} />
 						</TabsContent>
 					</Tabs>
 				</CardContent>

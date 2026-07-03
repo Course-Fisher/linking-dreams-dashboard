@@ -15,9 +15,11 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "#/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { useCreateSession } from "#/features/shared/attendance/mutations";
 import { getCourseSessionsOptions } from "#/features/shared/attendance/queries";
 import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { AttendanceSummaryTable } from "./attendance-summary-table";
 import { SessionForm } from "./session-form";
 import { SessionItem } from "./session-item";
 
@@ -70,11 +72,26 @@ export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 				/>
 			}
 		>
-			<div className="flex flex-col gap-2">
-				{sessions.map((session) => (
-					<SessionItem key={session.id} item={session} courseId={courseId} />
-				))}
-			</div>
+			<Tabs defaultValue="sessions">
+				<TabsList>
+					<TabsTrigger value="sessions">Sessions</TabsTrigger>
+					<TabsTrigger value="summary">Summary</TabsTrigger>
+				</TabsList>
+				<TabsContent value="sessions" className="pt-4">
+					<div className="flex flex-col gap-2">
+						{sessions.map((session) => (
+							<SessionItem
+								key={session.id}
+								item={session}
+								courseId={courseId}
+							/>
+						))}
+					</div>
+				</TabsContent>
+				<TabsContent value="summary" className="pt-4">
+					<AttendanceSummaryTable courseId={courseId} />
+				</TabsContent>
+			</Tabs>
 		</ListCard>
 	);
 }

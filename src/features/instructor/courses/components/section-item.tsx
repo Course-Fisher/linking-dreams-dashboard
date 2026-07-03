@@ -31,6 +31,7 @@ import { cn } from "#/lib/utils";
 import { AddLectureInline } from "./add-lecture-inline";
 import { LessonList } from "./lesson-list";
 import { SectionForm } from "./section-form";
+import { SectionResources } from "./section-resources";
 
 export function SectionItem({
 	item,
@@ -161,6 +162,13 @@ export function SectionItem({
 							<LessonList lessons={lessons} sectionId={item.id} />
 						)}
 						<AddLectureInline sectionId={item.id} />
+
+						<div className="mt-2 flex flex-col gap-2 border-t pt-3">
+							<span className="text-xs font-medium text-muted-foreground">
+								Section content
+							</span>
+							<SectionResources sectionId={item.id} courseId={item.courseId} />
+						</div>
 					</AccordionContent>
 				</AccordionItem>
 			</div>

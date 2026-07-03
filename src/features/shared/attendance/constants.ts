@@ -5,4 +5,8 @@ export const attendanceKeys = {
 	roster: (sessionId: string) =>
 		[...attendanceKeys.all, "roster", sessionId] as const,
 	mine: (courseId: string) => [...attendanceKeys.all, "me", courseId] as const,
+	courseSummary: (courseId: string) =>
+		[...attendanceKeys.all, "course-summary", courseId] as const,
+	studentSummary: (studentId: string, courseId: string) =>
+		[...attendanceKeys.all, "student-summary", studentId, courseId] as const,
 };

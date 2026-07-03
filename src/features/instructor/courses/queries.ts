@@ -17,12 +17,15 @@ import {
 	fetchCourse,
 	fetchCourseAnnouncements,
 	fetchCourseReviews,
+	fetchCourseStudents,
 	fetchCourses,
 	fetchCourseWishlists,
 	fetchInstructorDashboardCourses,
 	fetchLessons,
 	fetchResources,
+	fetchSectionResources,
 	fetchSections,
+	fetchStudentResources,
 } from "./services";
 
 export const getCoursesOptions = (
@@ -79,6 +82,32 @@ export const getResourcesOptions = (
 	queryOptions({
 		queryKey: resourcesKeys.lists(courseId, params),
 		queryFn: () => fetchResources(courseId, params),
+	});
+
+export const getSectionResourcesOptions = (
+	sectionId: string,
+	params?: CursorPaginationParams,
+) =>
+	queryOptions({
+		queryKey: resourcesKeys.sectionLists(sectionId, params),
+		queryFn: () => fetchSectionResources(sectionId, params),
+	});
+
+export const getStudentResourcesOptions = (
+	studentId: string,
+	courseId: string,
+	params?: CursorPaginationParams,
+) =>
+	queryOptions({
+		queryKey: resourcesKeys.studentLists(studentId, { courseId, ...params }),
+		queryFn: () => fetchStudentResources(studentId, courseId, params),
+	});
+
+export const getCourseStudentsOptions = (courseId: string) =>
+	queryOptions({
+		queryKey: [...coursesKeys.all, "students", courseId] as const,
+		queryFn: () => fetchCourseStudents(courseId),
+		enabled: courseId.length > 0,
 	});
 
 export const getCourseWishlistsOptions = (

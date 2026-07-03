@@ -3,11 +3,16 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
+	ClipboardListIcon,
 	ExternalLinkIcon,
+	FileTextIcon,
 	GripVerticalIcon,
+	ImageIcon,
 	LinkIcon,
+	PaperclipIcon,
 	PencilIcon,
 	Trash2Icon,
+	VideoIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
@@ -18,7 +23,10 @@ import {
 	useDeleteResource,
 	useUpdateResource,
 } from "#/features/instructor/courses/mutations";
-import type { IResource } from "#/features/instructor/courses/types";
+import type {
+	IResource,
+	ResourceType,
+} from "#/features/instructor/courses/types";
 import { cn } from "#/lib/utils";
 import { ResourceForm } from "./resource-form";
 
@@ -28,6 +36,24 @@ function hostname(url: string) {
 	} catch {
 		return url;
 	}
+}
+
+const ICON_BY_TYPE: Record<ResourceType, typeof LinkIcon> = {
+	link: LinkIcon,
+	text: FileTextIcon,
+	image: ImageIcon,
+	video: VideoIcon,
+	pdf: PaperclipIcon,
+	assignment: ClipboardListIcon,
+};
+
+function subtitle(item: IResource) {
+	if (item.description) return item.description;
+	if (item.type === "link" && item.url) return hostname(item.url);
+	if (item.files.length > 0) {
+		return `${item.files.length} file${item.files.length === 1 ? "" : "s"}`;
+	}
+	return null;
 }
 
 export function ResourceItem({ item }: { item: IResource }) {
@@ -51,6 +77,9 @@ export function ResourceItem({ item }: { item: IResource }) {
 		transition,
 		...(isDragging ? { opacity: 0.6 } : {}),
 	};
+
+	const Icon = ICON_BY_TYPE[item.type] ?? LinkIcon;
+	const openHref = item.type === "link" ? item.url : item.files[0]?.url;
 
 	return (
 		<>
@@ -77,14 +106,16 @@ export function ResourceItem({ item }: { item: IResource }) {
 					</button>
 
 					<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-						<LinkIcon className="size-4" />
+						<Icon className="size-4" />
 					</span>
 
 					<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 						<span className="truncate text-sm font-medium">{item.title}</span>
-						<span className="truncate text-xs text-muted-foreground">
-							{item.description || hostname(item.url)}
-						</span>
+						{subtitle(item) && (
+							<span className="truncate text-xs text-muted-foreground">
+								{subtitle(item)}
+							</span>
+						)}
 					</div>
 
 					{item.isFree && (
@@ -97,16 +128,18 @@ export function ResourceItem({ item }: { item: IResource }) {
 					)}
 
 					<div className="flex shrink-0 items-center gap-0.5">
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							aria-label="Open resource in new tab"
-							asChild
-						>
-							<a href={item.url} target="_blank" rel="noopener noreferrer">
-								<ExternalLinkIcon />
-							</a>
-						</Button>
+						{openHref && (
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label="Open resource in new tab"
+								asChild
+							>
+								<a href={openHref} target="_blank" rel="noopener noreferrer">
+									<ExternalLinkIcon />
+								</a>
+							</Button>
+						)}
 						<Button
 							variant="ghost"
 							size="icon-sm"

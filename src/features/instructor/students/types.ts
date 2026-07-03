@@ -36,6 +36,7 @@ export interface IStudentCourseProgress {
 	enrolledAt: string;
 	completedAt: string | null;
 	pricePaid: string | null;
+	crn: number;
 	lessonsCompleted: number;
 	totalLessons: number;
 	progressPercent: number;
