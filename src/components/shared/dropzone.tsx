@@ -1,5 +1,5 @@
 import { FileIcon, UploadCloudIcon, XIcon } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
 	Attachment,
@@ -37,18 +37,15 @@ export function Dropzone({
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [isDragging, setIsDragging] = useState(false);
 
-	const handleFiles = useCallback(
-		(files: FileList | null) => {
-			const selected = files?.[0];
-			if (!selected) return;
-			if (selected.size > maxSizeMb * 1024 * 1024) {
-				toast.error(`File must be smaller than ${maxSizeMb}MB`);
-				return;
-			}
-			onSelect(selected);
-		},
-		[maxSizeMb, onSelect],
-	);
+	function handleFiles(files: FileList | null) {
+		const selected = files?.[0];
+		if (!selected) return;
+		if (selected.size > maxSizeMb * 1024 * 1024) {
+			toast.error(`File must be smaller than ${maxSizeMb}MB`);
+			return;
+		}
+		onSelect(selected);
+	}
 
 	return (
 		<Attachment

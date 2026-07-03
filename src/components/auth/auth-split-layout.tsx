@@ -37,6 +37,20 @@ const BRAND_COPY = {
 		quote: "Logging back in takes ten seconds, my students never notice I was gone.",
 		quoteBy: "Instructor, UI/UX Design Track",
 	},
+	onboarding: {
+		overline: "Instructor onboarding",
+		headline: (
+			<>
+				Your classroom
+				<br />
+				is almost
+				<br />
+				ready.
+			</>
+		),
+		quote: "Submitting my profile took two minutes, I was teaching my first cohort that month.",
+		quoteBy: "Instructor, Data Science Fundamentals",
+	},
 } as const;
 
 type BrandVariant = keyof typeof BRAND_COPY;
@@ -50,13 +64,15 @@ export function AuthBrandPanel() {
 	const pathname = useRouterState({ select: (s) => s.location.pathname });
 	const variant: BrandVariant = pathname.startsWith("/login")
 		? "login"
-		: "signup";
+		: pathname.startsWith("/onboarding")
+			? "onboarding"
+			: "signup";
 	const copy = BRAND_COPY[variant];
 
 	return (
 		<div className="relative hidden overflow-hidden border-[#4fb8b2] bg-[#0f2b30] text-[#f3faf5] lg:flex lg:w-[42%] lg:flex-col lg:justify-between lg:border-r-2 lg:p-12">
 			<AuthBrandGraphic
-				variant={variant}
+				variant={variant === "login" ? "login" : "signup"}
 				className="absolute inset-y-0 right-0 h-full w-[92%] opacity-90"
 			/>
 
@@ -127,7 +143,13 @@ export function AuthBrandPanel() {
 	);
 }
 
-export function AuthFormPanel({ children }: { children: React.ReactNode }) {
+export function AuthFormPanel({
+	children,
+	contentClassName,
+}: {
+	children: React.ReactNode;
+	contentClassName?: string;
+}) {
 	return (
 		<div className="relative flex min-h-svh flex-1 flex-col overflow-hidden bg-background text-foreground">
 			<div
@@ -145,7 +167,7 @@ export function AuthFormPanel({ children }: { children: React.ReactNode }) {
 				</span>
 			</div>
 			<div className="relative flex flex-1 items-center justify-center px-6 py-10">
-				<div className="w-full max-w-sm">{children}</div>
+				<div className={cn("w-full max-w-sm", contentClassName)}>{children}</div>
 			</div>
 		</div>
 	);
