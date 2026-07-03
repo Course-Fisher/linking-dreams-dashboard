@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { AuthBrandGraphic } from "#/components/auth/auth-brand-graphic";
 import { cn } from "#/lib/utils";
 
@@ -7,6 +7,41 @@ const STATS = [
 	{ value: "12k+", label: "Students enrolled" },
 	{ value: "2.4Cr+", label: "Paid to educators" },
 ];
+
+// Distinct copy + graphic emphasis per auth page so signup/login don't feel
+// like the same screen with a different form pasted in.
+const BRAND_COPY = {
+	signup: {
+		overline: "Instructor access",
+		headline: (
+			<>
+				Teach what you
+				<br />
+				love. Get paid
+				<br />
+				for it.
+			</>
+		),
+		quote: "The platform paid for itself within my first cohort.",
+		quoteBy: "Instructor, Web Development Bootcamp",
+	},
+	login: {
+		overline: "Welcome back",
+		headline: (
+			<>
+				Pick up right
+				<br />
+				where you
+				<br />
+				left off.
+			</>
+		),
+		quote: "Logging back in takes ten seconds — my students never notice I was gone.",
+		quoteBy: "Instructor, UI/UX Design Track",
+	},
+} as const;
+
+type BrandVariant = keyof typeof BRAND_COPY;
 
 // Editorial display font for headlines only — kept off the global
 // font stack via an arbitrary Tailwind property instead of a
@@ -17,10 +52,19 @@ const GRAIN_BG =
 	"bg-[url('data:image/svg+xml,%3Csvg_xmlns=%27http://www.w3.org/2000/svg%27_width=%27160%27_height=%27160%27%3E%3Cfilter_id=%27n%27%3E%3CfeTurbulence_type=%27fractalNoise%27_baseFrequency=%270.85%27_numOctaves=%272%27_stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect_width=%27100%25%27_height=%27100%25%27_filter=%27url(%23n)%27_opacity=%270.5%27/%3E%3C/svg%3E')]";
 
 export function AuthBrandPanel() {
+	const pathname = useRouterState({ select: (s) => s.location.pathname });
+	const variant: BrandVariant = pathname.startsWith("/login")
+		? "login"
+		: "signup";
+	const copy = BRAND_COPY[variant];
+
 	return (
 		<div className="relative hidden overflow-hidden border-[#4fb8b2] bg-[#0f2b30] text-[#f3faf5] lg:flex lg:w-[42%] lg:flex-col lg:justify-between lg:border-r-2 lg:p-12">
 			{/* ambient editorial graphic */}
-			<AuthBrandGraphic className="absolute inset-y-0 right-0 h-full w-[92%] opacity-90" />
+			<AuthBrandGraphic
+				variant={variant}
+				className="absolute inset-y-0 right-0 h-full w-[92%] opacity-90"
+			/>
 
 			<div
 				className={cn(
@@ -47,7 +91,7 @@ export function AuthBrandPanel() {
 					&ldquo;
 				</span>
 				<span className="-mt-10 block text-xs font-semibold tracking-[0.24em] text-[#f3faf5]/55 uppercase">
-					Instructor access
+					{copy.overline}
 				</span>
 				<p
 					className={cn(
@@ -55,11 +99,7 @@ export function AuthBrandPanel() {
 						"mt-4 text-[2.6rem] leading-[1.08] font-medium tracking-[-0.01em]",
 					)}
 				>
-					Teach what you
-					<br />
-					love. Get paid
-					<br />
-					for it.
+					{copy.headline}
 				</p>
 				<p
 					className={cn(
@@ -67,10 +107,10 @@ export function AuthBrandPanel() {
 						"mt-6 text-base leading-relaxed text-[#f3faf5]/70 italic",
 					)}
 				>
-					&ldquo;The platform paid for itself within my first cohort.&rdquo;
+					&ldquo;{copy.quote}&rdquo;
 				</p>
 				<p className="mt-2 text-xs tracking-wide text-[#f3faf5]/45">
-					— Instructor, Web Development Bootcamp
+					— {copy.quoteBy}
 				</p>
 			</div>
 
@@ -95,13 +135,25 @@ export function AuthBrandPanel() {
 
 export function AuthFormPanel({ children }: { children: React.ReactNode }) {
 	return (
-		<div className="flex min-h-svh flex-1 flex-col bg-background">
-			<div className="flex items-center gap-2 p-6 lg:hidden">
+		<div className="relative flex min-h-svh flex-1 flex-col overflow-hidden bg-background text-foreground">
+			{/* teal glows echoing the brand panel — stronger in dark mode so
+			 * the panel doesn't read as flat near-black, subtler in light
+			 * mode so it stays a clean white form surface. */}
+			<div
+				className="pointer-events-none absolute -top-40 -right-40 h-96 w-96 rounded-full bg-[#4fb8b2]/[0.08] blur-3xl dark:bg-[#4fb8b2]/20"
+				aria-hidden
+			/>
+			<div
+				className="pointer-events-none absolute -bottom-48 -left-24 h-72 w-72 rounded-full bg-[#4fb8b2]/[0.05] blur-3xl dark:bg-[#4fb8b2]/[0.12]"
+				aria-hidden
+			/>
+
+			<div className="relative flex items-center gap-2 p-6 lg:hidden">
 				<span className="text-sm font-semibold tracking-[0.04em]">
 					Linking Dreams
 				</span>
 			</div>
-			<div className="flex flex-1 items-center justify-center px-6 py-10">
+			<div className="relative flex flex-1 items-center justify-center px-6 py-10">
 				<div className="w-full max-w-sm">{children}</div>
 			</div>
 		</div>
