@@ -3,7 +3,7 @@ import { cn } from "#/lib/utils";
 
 /**
  * Generic, domain-agnostic line-art for loading / error / empty states that are
- * consumed by shared infrastructure (AsyncListContent, charts) or reused across
+ * consumed by shared infrastructure (ListCard, charts) or reused across
  * roles — i.e. art that has no single feature owner. Feature-specific art lives
  * with its feature (see `course-illustrations`, `onboarding-illustrations`,
  * `category-illustrations`, `banner-illustrations`, `notification-illustrations`).

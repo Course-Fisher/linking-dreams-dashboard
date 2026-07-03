@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ListCard } from "#/components/shared/list-card";
-import { SecuritySection } from "#/components/shared/security-section";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/_protected/admin/profile/")({
@@ -33,7 +31,7 @@ function AdminProfilePage() {
 	return (
 		<ListCard
 			title="Profile"
-			description="Your account details and security settings."
+			description="Your account details."
 			action={
 				<Badge variant="secondary" className="capitalize">
 					{role}
@@ -53,22 +51,11 @@ function AdminProfilePage() {
 				</div>
 			</div>
 
-			<Tabs defaultValue="account" className="pt-4">
-				<TabsList>
-					<TabsTrigger value="account">Account</TabsTrigger>
-					<TabsTrigger value="security">Security</TabsTrigger>
-				</TabsList>
-				<TabsContent value="account" className="pt-4">
-					<div className="grid gap-4 sm:grid-cols-2">
-						<ReadOnlyField label="Name" value={name} />
-						<ReadOnlyField label="Email" value={email} />
-						<ReadOnlyField label="Role" value={role} />
-					</div>
-				</TabsContent>
-				<TabsContent value="security" className="pt-4">
-					<SecuritySection />
-				</TabsContent>
-			</Tabs>
+			<div className="grid gap-4 pt-4 sm:grid-cols-2">
+				<ReadOnlyField label="Name" value={name} />
+				<ReadOnlyField label="Email" value={email} />
+				<ReadOnlyField label="Role" value={role} />
+			</div>
 		</ListCard>
 	);
 }

@@ -3,9 +3,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { formatDate } from "date-fns";
 import { GripVerticalIcon, UsersIcon } from "lucide-react";
-import { AsyncListContent } from "#/components/shared/async-list-content";
-import { TabCard } from "#/components/shared/tab-card";
-import { CardContent } from "#/components/ui/card";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import {
 	Item,
 	ItemContent,
@@ -42,25 +42,27 @@ export function CourseEnrollmentsTab({ courseId }: { courseId: string }) {
 	const enrollments = data?.data ?? [];
 
 	return (
-		<TabCard
+		<ListCard
 			icon={<UsersIcon className="size-5" />}
 			title="Enrollments"
 			description="Students enrolled in this course."
+			isLoading={isLoading}
+			isEmpty={enrollments.length === 0}
+			loading={
+				<LoadingState
+					art={<EnrollmentsEmptyArt />}
+					text="Loading enrollments…"
+				/>
+			}
+			empty={
+				<EmptyState art={<EnrollmentsEmptyArt />} title="No enrollments yet" />
+			}
 		>
-			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
-				<AsyncListContent
-					isLoading={isLoading}
-					isEmpty={enrollments.length === 0}
-					emptyArt={<EnrollmentsEmptyArt />}
-					emptyTitle="No enrollments yet"
-				>
-					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-						{enrollments.map((item) => (
-							<CourseEnrollmentItem key={item.id} item={item} />
-						))}
-					</div>
-				</AsyncListContent>
-			</CardContent>
-		</TabCard>
+			<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+				{enrollments.map((item) => (
+					<CourseEnrollmentItem key={item.id} item={item} />
+				))}
+			</div>
+		</ListCard>
 	);
 }

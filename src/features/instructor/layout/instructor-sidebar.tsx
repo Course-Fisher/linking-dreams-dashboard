@@ -111,7 +111,6 @@ const InstructorSidebar = ({
 			<SidebarFooter>
 				<NavUser
 					user={user}
-					showChangePassword={false}
 					links={[
 						{
 							title: "Profile",

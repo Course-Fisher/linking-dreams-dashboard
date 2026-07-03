@@ -3,12 +3,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { ListChecksIcon, PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
-import { AsyncListContent } from "#/components/shared/async-list-content";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { TabCard } from "#/components/shared/tab-card";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { CardContent } from "#/components/ui/card";
 import {
 	Item,
 	ItemActions,
@@ -17,7 +17,6 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
-import { ScrollArea } from "#/components/ui/scroll-area";
 import { Spinner } from "#/components/ui/spinner";
 import { QuizzesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { useDeleteQuiz } from "#/features/shared/quizzes/mutations";
@@ -124,49 +123,50 @@ export function CourseQuizzesTab({ courseId }: { courseId: string }) {
 	);
 
 	return (
-		<TabCard
-			icon={<ListChecksIcon className="size-5" />}
-			title="Quizzes"
-			description="Author assessments for this course"
-			action={createButton}
-		>
-			<CardContent className="flex min-h-0 flex-1 flex-col overflow-hidden p-0 pt-5">
-				<AsyncListContent
-					isLoading={isLoading}
-					isEmpty={!data || data.length === 0}
-					className="px-4"
-					emptyArt={<QuizzesEmptyArt />}
-					emptyTitle="No quizzes yet"
-					emptyAction={createButton}
-				>
-					<ScrollArea className="min-h-0 flex-1 px-4">
-						<div className="grid grid-cols-1 gap-2 pb-4">
-							{data?.map((item) => (
-								<QuizItem
-									key={item.id}
-									item={item}
-									onEdit={() => setEditingId(String(item.id))}
-								/>
-							))}
-						</div>
-					</ScrollArea>
-				</AsyncListContent>
+		<>
+			<ListCard
+				icon={<ListChecksIcon className="size-5" />}
+				title="Quizzes"
+				description="Author assessments for this course"
+				action={createButton}
+				isLoading={isLoading}
+				isEmpty={!data || data.length === 0}
+				loading={
+					<LoadingState art={<QuizzesEmptyArt />} text="Loading quizzes…" />
+				}
+				empty={
+					<EmptyState
+						art={<QuizzesEmptyArt />}
+						title="No quizzes yet"
+						action={createButton}
+					/>
+				}
+			>
+				<div className="grid grid-cols-1 gap-2">
+					{data?.map((item) => (
+						<QuizItem
+							key={item.id}
+							item={item}
+							onEdit={() => setEditingId(String(item.id))}
+						/>
+					))}
+				</div>
+			</ListCard>
 
-				{isCreateOpen && (
-					<QuizBuilderDialog
-						courseId={courseId}
-						isOpen={isCreateOpen}
-						onOpenChange={setIsCreateOpen}
-					/>
-				)}
-				{editingId && (
-					<EditQuizDialog
-						courseId={courseId}
-						quizId={editingId}
-						onClose={() => setEditingId(null)}
-					/>
-				)}
-			</CardContent>
-		</TabCard>
+			{isCreateOpen && (
+				<QuizBuilderDialog
+					courseId={courseId}
+					isOpen={isCreateOpen}
+					onOpenChange={setIsCreateOpen}
+				/>
+			)}
+			{editingId && (
+				<EditQuizDialog
+					courseId={courseId}
+					quizId={editingId}
+					onClose={() => setEditingId(null)}
+				/>
+			)}
+		</>
 	);
 }

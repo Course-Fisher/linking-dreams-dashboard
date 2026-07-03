@@ -2,9 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { GripVerticalIcon, HeartIcon } from "lucide-react";
-import { AsyncListContent } from "#/components/shared/async-list-content";
-import { TabCard } from "#/components/shared/tab-card";
-import { CardContent } from "#/components/ui/card";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import {
 	Item,
 	ItemContent,
@@ -36,25 +36,24 @@ export function CourseWishlistsTab({ courseId }: { courseId: string }) {
 	const wishlists = data?.data ?? [];
 
 	return (
-		<TabCard
+		<ListCard
 			icon={<HeartIcon className="size-5" />}
 			title="Wishlists"
 			description="Students who wishlisted this course."
+			isLoading={isLoading}
+			isEmpty={wishlists.length === 0}
+			loading={
+				<LoadingState art={<WishlistsEmptyArt />} text="Loading wishlists…" />
+			}
+			empty={
+				<EmptyState art={<WishlistsEmptyArt />} title="No wishlists yet" />
+			}
 		>
-			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
-				<AsyncListContent
-					isLoading={isLoading}
-					isEmpty={wishlists.length === 0}
-					emptyArt={<WishlistsEmptyArt />}
-					emptyTitle="No wishlists yet"
-				>
-					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-						{wishlists.map((item) => (
-							<CourseWishlistItem key={item.id} item={item} />
-						))}
-					</div>
-				</AsyncListContent>
-			</CardContent>
-		</TabCard>
+			<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+				{wishlists.map((item) => (
+					<CourseWishlistItem key={item.id} item={item} />
+				))}
+			</div>
+		</ListCard>
 	);
 }

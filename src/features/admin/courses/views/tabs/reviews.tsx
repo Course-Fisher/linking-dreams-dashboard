@@ -3,11 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { GripVerticalIcon, StarIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
-import { AsyncListContent } from "#/components/shared/async-list-content";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { TabCard } from "#/components/shared/tab-card";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import { CardContent } from "#/components/ui/card";
 import {
 	Item,
 	ItemActions,
@@ -84,25 +84,22 @@ export function CourseReviewsTab({ courseId }: { courseId: string }) {
 	const reviews = data?.data ?? [];
 
 	return (
-		<TabCard
+		<ListCard
 			icon={<StarIcon className="size-5" />}
 			title="Reviews"
 			description="Student feedback for this course."
+			isLoading={isLoading}
+			isEmpty={reviews.length === 0}
+			loading={
+				<LoadingState art={<ReviewsEmptyArt />} text="Loading reviews…" />
+			}
+			empty={<EmptyState art={<ReviewsEmptyArt />} title="No reviews yet" />}
 		>
-			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
-				<AsyncListContent
-					isLoading={isLoading}
-					isEmpty={reviews.length === 0}
-					emptyArt={<ReviewsEmptyArt />}
-					emptyTitle="No reviews yet"
-				>
-					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-						{reviews.map((item) => (
-							<CourseReviewItem key={item.id} item={item} />
-						))}
-					</div>
-				</AsyncListContent>
-			</CardContent>
-		</TabCard>
+			<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+				{reviews.map((item) => (
+					<CourseReviewItem key={item.id} item={item} />
+				))}
+			</div>
+		</ListCard>
 	);
 }

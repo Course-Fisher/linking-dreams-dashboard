@@ -2,8 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ImageIcon, LinkIcon } from "lucide-react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
-import { TabCard } from "#/components/shared/tab-card";
-import { CardContent, CardFooter } from "#/components/ui/card";
+import { ListCard } from "#/components/shared/list-card";
 import { FieldGroup } from "#/components/ui/field";
 import { coursesKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
@@ -34,45 +33,12 @@ export function MediaTab({ course }: { course: ICourse }) {
 	});
 
 	return (
-		<TabCard
+		<ListCard
 			icon={<ImageIcon className="size-5" />}
 			title="Media"
 			description="Thumbnail and promotional video."
-		>
-			<form
-				className="flex min-h-0 flex-1 flex-col"
-				id={FORM_ID}
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
-				<CardContent className="min-h-0 flex-1 overflow-y-auto pt-5">
-					<FieldGroup>
-						<form.AppField name="thumbnail">
-							{(field) => (
-								<field.ImageField
-									label="Course Thumbnail"
-									folder="courses"
-									uploadLabel="Upload thumbnail"
-								/>
-							)}
-						</form.AppField>
-
-						<form.AppField name="promotionalVideo">
-							{(field) => (
-								<field.TextField
-									label="Promotional Video URL"
-									placeholder="https://"
-									prefix={<LinkIcon />}
-								/>
-							)}
-						</form.AppField>
-					</FieldGroup>
-				</CardContent>
-
-				<CardFooter className="shrink-0 justify-end">
+			footer={
+				<div className="flex w-full justify-end">
 					<form.AppForm>
 						<form.SubmitButton
 							formId={FORM_ID}
@@ -81,8 +47,39 @@ export function MediaTab({ course }: { course: ICourse }) {
 							Save
 						</form.SubmitButton>
 					</form.AppForm>
-				</CardFooter>
+				</div>
+			}
+		>
+			<form
+				id={FORM_ID}
+				onSubmit={(e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					form.handleSubmit();
+				}}
+			>
+				<FieldGroup>
+					<form.AppField name="thumbnail">
+						{(field) => (
+							<field.ImageField
+								label="Course Thumbnail"
+								folder="courses"
+								uploadLabel="Upload thumbnail"
+							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="promotionalVideo">
+						{(field) => (
+							<field.TextField
+								label="Promotional Video URL"
+								placeholder="https://"
+								prefix={<LinkIcon />}
+							/>
+						)}
+					</form.AppField>
+				</FieldGroup>
 			</form>
-		</TabCard>
+		</ListCard>
 	);
 }

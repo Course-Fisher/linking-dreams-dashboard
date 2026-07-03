@@ -3,10 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { MessagesSquareIcon } from "lucide-react";
 import { useState } from "react";
-import { AsyncListContent } from "#/components/shared/async-list-content";
-import { TabCard } from "#/components/shared/tab-card";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Badge } from "#/components/ui/badge";
-import { CardContent } from "#/components/ui/card";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { QaEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { getCourseQuestionsOptions } from "#/features/shared/qa/queries";
@@ -48,46 +48,41 @@ export function CourseQaTab({ courseId }: { courseId: string }) {
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 
 	return (
-		<TabCard
+		<ListCard
 			icon={<MessagesSquareIcon className="size-5" />}
 			title="Questions & Answers"
 			description="Answer learner questions and mark threads resolved"
+			contentClassName="p-0"
+			isLoading={isLoading}
+			isEmpty={!data || data.data.length === 0}
+			loading={<LoadingState art={<QaEmptyArt />} text="Loading questions…" />}
+			empty={<EmptyState art={<QaEmptyArt />} title="No questions yet" />}
 		>
-			<CardContent className="flex min-h-0 flex-1 flex-col overflow-hidden p-0 pt-5">
-				<AsyncListContent
-					isLoading={isLoading}
-					isEmpty={!data || data.data.length === 0}
-					className="px-4"
-					emptyArt={<QaEmptyArt />}
-					emptyTitle="No questions yet"
-				>
-					<div className="grid min-h-0 flex-1 grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
-						<ScrollArea className="min-h-0 border-r px-4">
-							<div className="flex flex-col gap-2 py-2">
-								{data?.data.map((item) => (
-									<QuestionRow
-										key={item.id}
-										item={item}
-										isActive={selectedId === String(item.id)}
-										onSelect={() => setSelectedId(String(item.id))}
-									/>
-								))}
-							</div>
-						</ScrollArea>
-						<ScrollArea className="min-h-0 px-4">
-							<div className="py-2">
-								{selectedId ? (
-									<QuestionThread courseId={courseId} questionId={selectedId} />
-								) : (
-									<div className="flex h-full items-center justify-center py-12 text-center text-sm text-muted-foreground">
-										Select a question to view the thread
-									</div>
-								)}
-							</div>
-						</ScrollArea>
+			<div className="grid min-h-full grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
+				<ScrollArea className="min-h-0 border-r px-4">
+					<div className="flex flex-col gap-2 py-2">
+						{data?.data.map((item) => (
+							<QuestionRow
+								key={item.id}
+								item={item}
+								isActive={selectedId === String(item.id)}
+								onSelect={() => setSelectedId(String(item.id))}
+							/>
+						))}
 					</div>
-				</AsyncListContent>
-			</CardContent>
-		</TabCard>
+				</ScrollArea>
+				<ScrollArea className="min-h-0 px-4">
+					<div className="py-2">
+						{selectedId ? (
+							<QuestionThread courseId={courseId} questionId={selectedId} />
+						) : (
+							<div className="flex h-full items-center justify-center py-12 text-center text-sm text-muted-foreground">
+								Select a question to view the thread
+							</div>
+						)}
+					</div>
+				</ScrollArea>
+			</div>
+		</ListCard>
 	);
 }

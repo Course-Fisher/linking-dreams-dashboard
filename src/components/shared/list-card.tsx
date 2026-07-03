@@ -12,14 +12,21 @@ import { ScrollArea } from "#/components/ui/scroll-area";
 import { cn } from "#/lib/utils";
 
 interface ListCardProps {
+	/** Icon badge shown to the left of the title, e.g. in a course-detail tab. */
+	icon?: ReactNode;
 	title: ReactNode;
 	description?: ReactNode;
+	/** Extra row under the title/description, e.g. item counts. */
+	meta?: ReactNode;
 	/** Rendered in the header's CardAction slot (e.g. a "+ Create" button). */
 	action?: ReactNode;
 	isLoading?: boolean;
+	isError?: boolean;
 	isEmpty?: boolean;
 	/** Shown while `isLoading`. Pass a `LoadingState` with a feature glyph. */
 	loading?: ReactNode;
+	/** Shown when `isError`. Pass an `ErrorState`, typically with `reset`. */
+	error?: ReactNode;
 	/** Shown when `isEmpty`. Pass an `EmptyState` with feature art — skip its
 	 * `action` prop when this card already has a header `action`, so there's
 	 * no duplicate create button. */
@@ -50,12 +57,16 @@ interface ListCardProps {
  * rendered as `children`, like Team/Instructors) works correctly.
  */
 export function ListCard({
+	icon,
 	title,
 	description,
+	meta,
 	action,
 	isLoading,
+	isError,
 	isEmpty,
 	loading,
+	error,
 	empty,
 	footer,
 	className,
@@ -78,9 +89,15 @@ export function ListCard({
 				)}
 			>
 				<CardHeader>
+					{icon && (
+						<div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
+							{icon}
+						</div>
+					)}
 					<CardTitle>{title}</CardTitle>
 					{description && <CardDescription>{description}</CardDescription>}
 					{action && <CardAction>{action}</CardAction>}
+					{meta}
 				</CardHeader>
 				<CardContent
 					className={cn(
@@ -89,9 +106,9 @@ export function ListCard({
 						contentClassName,
 					)}
 				>
-					{isLoading || isEmpty ? (
+					{isLoading || isError || isEmpty ? (
 						<div className={cn("flex flex-1 flex-col px-4", !fill && "py-4")}>
-							{isLoading ? loading : empty}
+							{isLoading ? loading : isError ? error : empty}
 						</div>
 					) : fill ? (
 						<ScrollArea className="min-h-0 flex-1">

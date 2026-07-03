@@ -1,10 +1,8 @@
 "use client";
 
 import { Link } from "@tanstack/react-router";
-import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon } from "lucide-react";
+import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react";
 import type React from "react";
-import { useState } from "react";
-import { ChangePasswordDialog } from "#/components/shared/change-password-dialog";
 import {
 	Avatar,
 	AvatarFallback,
@@ -38,15 +36,12 @@ export function NavUser({
 	user,
 	loginPath = "/login",
 	links,
-	showChangePassword = true,
 }: {
 	user: IUser;
 	loginPath?: "/login" | "/admin/login";
 	links?: NavLink[];
-	showChangePassword?: boolean;
 }) {
 	const { isMobile } = useSidebar();
-	const [isPasswordOpen, setIsPasswordOpen] = useState(false);
 	const handleSignOut = useSignOut(loginPath);
 
 	return (
@@ -103,22 +98,6 @@ export function NavUser({
 								<DropdownMenuSeparator />
 							</>
 						)}
-						{showChangePassword && (
-							<>
-								<DropdownMenuGroup>
-									<DropdownMenuItem
-										onSelect={(e) => {
-											e.preventDefault();
-											setIsPasswordOpen(true);
-										}}
-									>
-										<KeyRoundIcon />
-										Change password
-									</DropdownMenuItem>
-								</DropdownMenuGroup>
-								<DropdownMenuSeparator />
-							</>
-						)}
 						<DropdownMenuItem variant="destructive" onClick={handleSignOut}>
 							<LogOutIcon />
 							Log out
@@ -126,13 +105,6 @@ export function NavUser({
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</SidebarMenuItem>
-
-			{showChangePassword && (
-				<ChangePasswordDialog
-					open={isPasswordOpen}
-					onOpenChange={setIsPasswordOpen}
-				/>
-			)}
 		</SidebarMenu>
 	);
 }
