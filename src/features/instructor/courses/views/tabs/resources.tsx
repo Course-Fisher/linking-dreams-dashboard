@@ -3,10 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { PaperclipIcon } from "lucide-react";
 import { useState } from "react";
-import { AsyncListContent } from "#/components/shared/async-list-content";
 import { CreateDialog } from "#/components/shared/dialog/create-dialog";
-import { TabCard } from "#/components/shared/tab-card";
-import { CardContent } from "#/components/ui/card";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { ResourceForm } from "#/features/instructor/courses/components/resource-form";
 import { ResourceList } from "#/features/instructor/courses/components/resource-list";
 import { useCreateResource } from "#/features/instructor/courses/mutations";
@@ -35,23 +35,25 @@ export function CourseResourcesTab({ courseId }: { courseId: string }) {
 	);
 
 	return (
-		<TabCard
+		<ListCard
 			icon={<PaperclipIcon className="size-5" />}
 			title="Resources"
 			description="Supplementary files and links. Drag to reorder."
 			action={createDialog}
+			isLoading={isLoading}
+			isEmpty={resources.length === 0}
+			loading={
+				<LoadingState art={<ResourcesEmptyArt />} text="Loading resources…" />
+			}
+			empty={
+				<EmptyState
+					art={<ResourcesEmptyArt />}
+					title="No resources yet"
+					action={createDialog}
+				/>
+			}
 		>
-			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
-				<AsyncListContent
-					isLoading={isLoading}
-					isEmpty={resources.length === 0}
-					emptyArt={<ResourcesEmptyArt />}
-					emptyTitle="No resources yet"
-					emptyAction={createDialog}
-				>
-					<ResourceList resources={resources} courseId={courseId} />
-				</AsyncListContent>
-			</CardContent>
-		</TabCard>
+			<ResourceList resources={resources} courseId={courseId} />
+		</ListCard>
 	);
 }

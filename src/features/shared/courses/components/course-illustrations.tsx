@@ -4,6 +4,71 @@ type ArtProps = { className?: string };
 
 const baseClass = "h-auto w-40 text-primary";
 
+export function SessionsEmptyArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>No sessions</title>
+			<rect
+				x="34"
+				y="30"
+				width="132"
+				height="94"
+				rx="12"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<rect
+				x="34"
+				y="30"
+				width="132"
+				height="26"
+				rx="12"
+				className="fill-primary/10"
+			/>
+			<g
+				className="stroke-muted-foreground/35"
+				strokeWidth="2"
+				strokeLinecap="round"
+			>
+				<line x1="60" y1="24" x2="60" y2="40" />
+				<line x1="140" y1="24" x2="140" y2="40" />
+			</g>
+			<g className="stroke-muted-foreground/30" strokeWidth="2">
+				{[0, 1, 2].map((row) =>
+					[0, 1, 2, 3].map((col) => (
+						<rect
+							key={`${row}-${col}`}
+							x={54 + col * 26}
+							y={70 + row * 16}
+							width="14"
+							height="9"
+							rx="2"
+							className="fill-card"
+						/>
+					)),
+				)}
+			</g>
+			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+				<circle cx="150" cy="106" r="18" className="fill-primary" />
+				<path
+					d="M150 97v9l6 5"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="2.4"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					fill="none"
+				/>
+			</g>
+		</svg>
+	);
+}
+
 export function CurriculumEmptyArt({ className }: ArtProps) {
 	return (
 		<svg

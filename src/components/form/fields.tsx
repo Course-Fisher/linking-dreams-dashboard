@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
 import { Combobox } from "#/components/shared/combobox";
 import { Dropzone } from "#/components/shared/dropzone";
 import { ImageUpload } from "#/components/shared/image-upload";
@@ -461,6 +462,40 @@ export function ImageField({
 				label={uploadLabel}
 				previewAspect={previewAspect}
 				previewClassName={previewClassName}
+			/>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+interface AttachmentImageFieldProps extends BaseFieldProps {
+	folder?: string;
+	accept?: string;
+	uploadLabel?: string;
+}
+
+export function AttachmentImageField({
+	label,
+	description,
+	className,
+	folder,
+	accept,
+	uploadLabel,
+}: AttachmentImageFieldProps) {
+	const field = useFieldContext<string>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel>{label}</FieldLabel>}
+			<AttachmentImageUpload
+				value={field.state.value}
+				onChange={(url) => field.handleChange(url)}
+				onRemove={() => field.handleChange("")}
+				folder={folder}
+				accept={accept}
+				label={uploadLabel}
 			/>
 			{description && <FieldDescription>{description}</FieldDescription>}
 			{isInvalid && <FieldError errors={field.state.meta.errors} />}

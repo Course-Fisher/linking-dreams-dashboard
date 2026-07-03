@@ -13,13 +13,13 @@ import {
 	StarIcon,
 	UsersIcon,
 } from "lucide-react";
-import { AsyncListContent } from "#/components/shared/async-list-content";
 import { EmptyState } from "#/components/shared/empty-state";
-import { TabCard } from "#/components/shared/tab-card";
+import { ErrorState } from "#/components/shared/error-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { RichTextContent } from "#/components/tiptap/content";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { CardContent } from "#/components/ui/card";
 import {
 	Item,
 	ItemActions,
@@ -247,104 +247,116 @@ export function CourseDetailsView<
 				<StatTile icon={StarIcon} label="Average rating" value={avgRating} />
 			</div>
 
-			<TabCard
+			<ListCard
+				fill={false}
 				icon={<FileTextIcon className="size-5" />}
 				title="About this course"
 				description="What learners see on the course page."
 			>
-				<CardContent className="pt-5">
-					{course.description ? (
-						<RichTextContent html={course.description} />
-					) : (
-						<EmptyState
-							className="py-10"
-							art={<DescriptionEmptyArt />}
-							title="No description yet"
-						/>
-					)}
-				</CardContent>
-			</TabCard>
+				{course.description ? (
+					<RichTextContent html={course.description} />
+				) : (
+					<EmptyState
+						art={<DescriptionEmptyArt />}
+						title="No description yet"
+					/>
+				)}
+			</ListCard>
 
 			<div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-				<TabCard
+				<ListCard
+					fill={false}
 					icon={<LayersIcon className="size-5" />}
 					title="Curriculum"
 					description="Sections and lectures in this course."
+					isLoading={sectionsQuery.isLoading}
+					isError={sectionsQuery.isError}
+					isEmpty={sections.length === 0}
+					loading={
+						<LoadingState
+							art={<CurriculumEmptyArt />}
+							text="Loading curriculum…"
+						/>
+					}
+					error={
+						<ErrorState
+							text="We couldn't load the curriculum. Please try again."
+							reset={() => sectionsQuery.refetch()}
+						/>
+					}
+					empty={
+						<EmptyState
+							art={<CurriculumEmptyArt />}
+							title="No curriculum yet"
+						/>
+					}
 				>
-					<CardContent className="pt-5">
-						<AsyncListContent
-							isLoading={sectionsQuery.isLoading}
-							isError={sectionsQuery.isError}
-							onRetry={() => sectionsQuery.refetch()}
-							isEmpty={sections.length === 0}
-							emptyArt={<CurriculumEmptyArt />}
-							emptyTitle="No curriculum yet"
-						>
-							<ItemGroup>
-								{sections.map((section, index) => (
-									<Item
-										key={section.id}
-										variant={section.isPublished ? "primary" : "muted"}
+					<ItemGroup>
+						{sections.map((section, index) => (
+							<Item
+								key={section.id}
+								variant={section.isPublished ? "primary" : "muted"}
+							>
+								<ItemMedia variant="icon">
+									<span className="text-sm font-medium tabular-nums">
+										{index + 1}
+									</span>
+								</ItemMedia>
+								<ItemContent>
+									<ItemTitle>{section.title}</ItemTitle>
+									<ItemDescription>
+										{section.lessonsCount ?? 0}{" "}
+										{section.lessonsCount === 1 ? "lecture" : "lectures"}
+									</ItemDescription>
+								</ItemContent>
+								<ItemActions>
+									{section.isFree && <Badge variant="outline">Free</Badge>}
+									<Badge
+										variant={section.isPublished ? "default" : "secondary"}
 									>
-										<ItemMedia variant="icon">
-											<span className="text-sm font-medium tabular-nums">
-												{index + 1}
-											</span>
-										</ItemMedia>
-										<ItemContent>
-											<ItemTitle>{section.title}</ItemTitle>
-											<ItemDescription>
-												{section.lessonsCount ?? 0}{" "}
-												{section.lessonsCount === 1 ? "lecture" : "lectures"}
-											</ItemDescription>
-										</ItemContent>
-										<ItemActions>
-											{section.isFree && <Badge variant="outline">Free</Badge>}
-											<Badge
-												variant={section.isPublished ? "default" : "secondary"}
-											>
-												{section.isPublished ? "Published" : "Draft"}
-											</Badge>
-										</ItemActions>
-									</Item>
-								))}
-							</ItemGroup>
-						</AsyncListContent>
-					</CardContent>
-				</TabCard>
+										{section.isPublished ? "Published" : "Draft"}
+									</Badge>
+								</ItemActions>
+							</Item>
+						))}
+					</ItemGroup>
+				</ListCard>
 
-				<TabCard
+				<ListCard
+					fill={false}
 					icon={<StarIcon className="size-5" />}
 					title="Recent reviews"
 					description="Latest student feedback."
+					isLoading={reviewsQuery.isLoading}
+					isError={reviewsQuery.isError}
+					isEmpty={reviews.length === 0}
+					loading={
+						<LoadingState art={<ReviewsEmptyArt />} text="Loading reviews…" />
+					}
+					error={
+						<ErrorState
+							text="We couldn't load reviews. Please try again."
+							reset={() => reviewsQuery.refetch()}
+						/>
+					}
+					empty={
+						<EmptyState art={<ReviewsEmptyArt />} title="No reviews yet" />
+					}
 				>
-					<CardContent className="pt-5">
-						<AsyncListContent
-							isLoading={reviewsQuery.isLoading}
-							isError={reviewsQuery.isError}
-							onRetry={() => reviewsQuery.refetch()}
-							isEmpty={reviews.length === 0}
-							emptyArt={<ReviewsEmptyArt />}
-							emptyTitle="No reviews yet"
-						>
-							<ItemGroup>
-								{reviews.slice(0, 6).map((review) => (
-									<Item key={review.id}>
-										<ItemContent>
-											<div className="flex items-center gap-2">
-												<ItemTitle>
-													{review.student?.name ?? "Student"}
-												</ItemTitle>
-												<StarRating rating={review.rating} />
-											</div>
-											<ItemDescription>{review.comment}</ItemDescription>
-										</ItemContent>
-									</Item>
-								))}
-							</ItemGroup>
-						</AsyncListContent>
-					</CardContent>
-				</TabCard>
+					<ItemGroup>
+						{reviews.slice(0, 6).map((review) => (
+							<Item key={review.id}>
+								<ItemContent>
+									<div className="flex items-center gap-2">
+										<ItemTitle>{review.student?.name ?? "Student"}</ItemTitle>
+										<StarRating rating={review.rating} />
+									</div>
+									<ItemDescription>{review.comment}</ItemDescription>
+								</ItemContent>
+							</Item>
+						))}
+					</ItemGroup>
+				</ListCard>
 			</div>
 		</div>
 	);

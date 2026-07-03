@@ -3,10 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClockIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { AsyncListContent } from "#/components/shared/async-list-content";
-import { TabCard } from "#/components/shared/tab-card";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import { CardContent } from "#/components/ui/card";
 import {
 	Dialog,
 	DialogContent,
@@ -17,6 +17,7 @@ import {
 } from "#/components/ui/dialog";
 import { useCreateSession } from "#/features/shared/attendance/mutations";
 import { getCourseSessionsOptions } from "#/features/shared/attendance/queries";
+import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { SessionForm } from "./session-form";
 import { SessionItem } from "./session-item";
 
@@ -51,31 +52,29 @@ export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 	);
 
 	return (
-		<TabCard
+		<ListCard
 			icon={<CalendarClockIcon className="size-5" />}
 			title="Attendance"
 			description="Schedule live sessions and mark student attendance."
 			action={addSessionDialog}
+			isLoading={isLoading}
+			isEmpty={sessions.length === 0}
+			loading={
+				<LoadingState art={<SessionsEmptyArt />} text="Loading sessions…" />
+			}
+			empty={
+				<EmptyState
+					art={<SessionsEmptyArt />}
+					title="No sessions scheduled"
+					action={addSessionDialog}
+				/>
+			}
 		>
-			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
-				<AsyncListContent
-					isLoading={isLoading}
-					isEmpty={sessions.length === 0}
-					emptyIcon={<CalendarClockIcon className="size-8" />}
-					emptyTitle="No sessions scheduled"
-					emptyAction={addSessionDialog}
-				>
-					<div className="flex flex-col gap-2">
-						{sessions.map((session) => (
-							<SessionItem
-								key={session.id}
-								item={session}
-								courseId={courseId}
-							/>
-						))}
-					</div>
-				</AsyncListContent>
-			</CardContent>
-		</TabCard>
+			<div className="flex flex-col gap-2">
+				{sessions.map((session) => (
+					<SessionItem key={session.id} item={session} courseId={courseId} />
+				))}
+			</div>
+		</ListCard>
 	);
 }

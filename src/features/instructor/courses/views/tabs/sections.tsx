@@ -3,10 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { LayersIcon, PlayIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { AsyncListContent } from "#/components/shared/async-list-content";
-import { TabCard } from "#/components/shared/tab-card";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import { CardContent } from "#/components/ui/card";
 import {
 	Dialog,
 	DialogContent,
@@ -75,24 +75,26 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 	);
 
 	return (
-		<TabCard
+		<ListCard
 			icon={<LayersIcon className="size-5" />}
 			title="Curriculum"
 			description="Structure your course into sections and lectures. Drag to reorder."
 			action={addSectionDialog}
 			meta={meta}
+			isLoading={isLoading}
+			isEmpty={sections.length === 0}
+			loading={
+				<LoadingState art={<CurriculumEmptyArt />} text="Loading curriculum…" />
+			}
+			empty={
+				<EmptyState
+					art={<CurriculumEmptyArt />}
+					title="Build your curriculum"
+					action={addSectionDialog}
+				/>
+			}
 		>
-			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
-				<AsyncListContent
-					isLoading={isLoading}
-					isEmpty={sections.length === 0}
-					emptyArt={<CurriculumEmptyArt />}
-					emptyTitle="Build your curriculum"
-					emptyAction={addSectionDialog}
-				>
-					<SectionList sections={sections} courseId={courseId} />
-				</AsyncListContent>
-			</CardContent>
-		</TabCard>
+			<SectionList sections={sections} courseId={courseId} />
+		</ListCard>
 	);
 }

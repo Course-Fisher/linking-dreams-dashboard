@@ -2,6 +2,7 @@ import { createFormHook } from "@tanstack/react-form";
 
 import { fieldContext, formContext } from "./contexts";
 import {
+	AttachmentImageField,
 	CategoryField,
 	CheckboxField,
 	ComboboxField,
@@ -30,6 +31,7 @@ export const { useAppForm, withForm } = createFormHook({
 		SwitchField,
 		CheckboxField,
 		ImageField,
+		AttachmentImageField,
 		FileField,
 	},
 	formComponents: {

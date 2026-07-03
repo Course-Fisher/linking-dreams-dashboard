@@ -136,21 +136,19 @@ export function SettingsForm({ settings }: { settings: IAppSettings }) {
 							<div className="grid gap-4 sm:grid-cols-2">
 								<form.AppField name="logoUrl">
 									{(field) => (
-										<field.ImageField
+										<field.AttachmentImageField
 											label="Logo"
 											folder="settings"
-											previewAspect="wide"
-											previewClassName="max-w-52"
+											uploadLabel="Upload logo"
 										/>
 									)}
 								</form.AppField>
 								<form.AppField name="faviconUrl">
 									{(field) => (
-										<field.ImageField
+										<field.AttachmentImageField
 											label="Favicon"
 											folder="settings"
-											previewAspect="square"
-											previewClassName="max-w-24"
+											uploadLabel="Upload favicon"
 										/>
 									)}
 								</form.AppField>
@@ -300,7 +298,7 @@ export function SettingsForm({ settings }: { settings: IAppSettings }) {
 						isPending={mutation.isPending}
 						requireDirty
 					>
-						Save changes
+						Save
 					</form.SubmitButton>
 				</div>
 			</form.AppForm>

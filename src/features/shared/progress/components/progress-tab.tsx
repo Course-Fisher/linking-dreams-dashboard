@@ -3,12 +3,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { TrendingUpIcon } from "lucide-react";
-import { AsyncListContent } from "#/components/shared/async-list-content";
+import { EmptyState } from "#/components/shared/empty-state";
 import { ProgressEmptyArt } from "#/components/shared/empty-state-art";
-import { TabCard } from "#/components/shared/tab-card";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Avatar, AvatarFallback } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
-import { CardContent } from "#/components/ui/card";
 import { Progress } from "#/components/ui/progress";
 import { getCourseProgressOverviewOptions } from "#/features/shared/progress/queries";
 import type { IStudentProgress } from "#/features/shared/progress/types";
@@ -68,7 +68,7 @@ export function CourseProgressTab({ courseId }: { courseId: string }) {
 	);
 
 	return (
-		<TabCard
+		<ListCard
 			icon={<TrendingUpIcon className="size-5" />}
 			title="Learner Progress"
 			description={
@@ -76,21 +76,18 @@ export function CourseProgressTab({ courseId }: { courseId: string }) {
 					? `${data.totalStudents} learner(s) · ${data.totalLessons} published lesson(s)`
 					: "Per-student completion across the course"
 			}
+			isLoading={isLoading}
+			isEmpty={!data || data.students.length === 0}
+			loading={
+				<LoadingState art={<ProgressEmptyArt />} text="Loading progress…" />
+			}
+			empty={<EmptyState art={<ProgressEmptyArt />} title="No learners yet" />}
 		>
-			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
-				<AsyncListContent
-					isLoading={isLoading}
-					isEmpty={!data || data.students.length === 0}
-					emptyArt={<ProgressEmptyArt />}
-					emptyTitle="No learners yet"
-				>
-					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-						{data?.students.map((item) => (
-							<StudentProgressRow key={item.enrollmentId} item={item} />
-						))}
-					</div>
-				</AsyncListContent>
-			</CardContent>
-		</TabCard>
+			<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+				{data?.students.map((item) => (
+					<StudentProgressRow key={item.enrollmentId} item={item} />
+				))}
+			</div>
+		</ListCard>
 	);
 }

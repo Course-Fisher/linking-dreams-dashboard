@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { formatDate } from "date-fns";
 import { AwardIcon, CopyIcon } from "lucide-react";
 import { toast } from "sonner";
-import { AsyncListContent } from "#/components/shared/async-list-content";
-import { TabCard } from "#/components/shared/tab-card";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import { CardContent } from "#/components/ui/card";
 import {
 	Item,
 	ItemActions,
@@ -60,25 +60,30 @@ export function CourseCertificatesTab({ courseId }: { courseId: string }) {
 	const { data, isLoading } = useQuery(getCourseCertificatesOptions(courseId));
 
 	return (
-		<TabCard
+		<ListCard
 			icon={<AwardIcon className="size-5" />}
 			title="Certificates"
 			description="Certificates issued to learners who completed this course."
+			isLoading={isLoading}
+			isEmpty={!data || data.length === 0}
+			loading={
+				<LoadingState
+					art={<CertificatesEmptyArt />}
+					text="Loading certificates…"
+				/>
+			}
+			empty={
+				<EmptyState
+					art={<CertificatesEmptyArt />}
+					title="No certificates yet"
+				/>
+			}
 		>
-			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
-				<AsyncListContent
-					isLoading={isLoading}
-					isEmpty={!data || data.length === 0}
-					emptyArt={<CertificatesEmptyArt />}
-					emptyTitle="No certificates yet"
-				>
-					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-						{data?.map((item) => (
-							<CertificateItem key={item.id} item={item} />
-						))}
-					</div>
-				</AsyncListContent>
-			</CardContent>
-		</TabCard>
+			<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+				{data?.map((item) => (
+					<CertificateItem key={item.id} item={item} />
+				))}
+			</div>
+		</ListCard>
 	);
 }

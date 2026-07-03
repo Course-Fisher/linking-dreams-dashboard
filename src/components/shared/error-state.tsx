@@ -14,7 +14,7 @@ export function ErrorState({
 	reset,
 }: ErrorStateProps) {
 	return (
-		<div className="flex h-full min-h-50 w-full flex-col items-center justify-center gap-2">
+		<div className="flex min-h-50 w-full flex-1 flex-col items-center justify-center gap-2">
 			{art ?? <ErrorArt className="w-28" />}
 			<p className="text-sm text-muted-foreground">{text}</p>
 			{reset && (

@@ -8,15 +8,20 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import { cn } from "#/lib/utils";
 
 interface ListCardProps {
+	icon?: ReactNode;
 	title: ReactNode;
 	description?: ReactNode;
+	meta?: ReactNode;
 	action?: ReactNode;
 	isLoading?: boolean;
+	isError?: boolean;
 	isEmpty?: boolean;
 	loading?: ReactNode;
+	error?: ReactNode;
 	empty?: ReactNode;
 	footer?: ReactNode;
 	className?: string;
@@ -26,12 +31,16 @@ interface ListCardProps {
 }
 
 export function ListCard({
+	icon,
 	title,
 	description,
+	meta,
 	action,
 	isLoading,
+	isError,
 	isEmpty,
 	loading,
+	error,
 	empty,
 	footer,
 	className,
@@ -54,9 +63,15 @@ export function ListCard({
 				)}
 			>
 				<CardHeader>
+					{icon && (
+						<div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
+							{icon}
+						</div>
+					)}
 					<CardTitle>{title}</CardTitle>
 					{description && <CardDescription>{description}</CardDescription>}
 					{action && <CardAction>{action}</CardAction>}
+					{meta}
 				</CardHeader>
 				<CardContent
 					className={cn(
@@ -65,14 +80,16 @@ export function ListCard({
 						contentClassName,
 					)}
 				>
-					{isLoading || isEmpty ? (
+					{isLoading || isError || isEmpty ? (
 						<div className={cn("flex flex-1 flex-col px-4", !fill && "py-4")}>
-							{isLoading ? loading : empty}
+							{isLoading ? loading : isError ? error : empty}
 						</div>
 					) : fill ? (
-						<div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4">
-							{children}
-						</div>
+						<ScrollArea className="min-h-0 flex-1">
+							<div className="flex min-h-full flex-1 flex-col px-4">
+								{children}
+							</div>
+						</ScrollArea>
 					) : (
 						<div className="px-4 py-4">{children}</div>
 					)}

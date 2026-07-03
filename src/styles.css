@@ -187,6 +187,12 @@
   }
 }
 
+[data-radix-scroll-area-viewport] > div {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100% !important;
+}
+
 @keyframes nav-item-in {
   from { opacity: 0; transform: translateX(-10px); }
   to { opacity: 1; transform: translateX(0); }

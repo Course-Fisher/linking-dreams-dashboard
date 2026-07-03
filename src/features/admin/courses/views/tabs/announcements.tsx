@@ -8,13 +8,13 @@ import {
 	TrashIcon,
 } from "lucide-react";
 import { useState } from "react";
-import { AsyncListContent } from "#/components/shared/async-list-content";
 import { CreateDialog } from "#/components/shared/dialog/create-dialog";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EditDialog } from "#/components/shared/dialog/edit-dialog";
-import { TabCard } from "#/components/shared/tab-card";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import { CardContent } from "#/components/ui/card";
 import {
 	Item,
 	ItemActions,
@@ -131,31 +131,36 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 	);
 
 	return (
-		<TabCard
+		<ListCard
 			icon={<MegaphoneIcon className="size-5" />}
 			title="Announcements"
 			description="Manage course announcements."
 			action={createDialog}
+			isLoading={isLoading}
+			isEmpty={announcements.length === 0}
+			loading={
+				<LoadingState
+					art={<AnnouncementsEmptyArt />}
+					text="Loading announcements…"
+				/>
+			}
+			empty={
+				<EmptyState
+					art={<AnnouncementsEmptyArt />}
+					title="No announcements yet"
+					action={createDialog}
+				/>
+			}
 		>
-			<CardContent className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
-				<AsyncListContent
-					isLoading={isLoading}
-					isEmpty={announcements.length === 0}
-					emptyArt={<AnnouncementsEmptyArt />}
-					emptyTitle="No announcements yet"
-					emptyAction={createDialog}
-				>
-					<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-						{announcements.map((item) => (
-							<CourseAnnouncementItem
-								key={item.id}
-								item={item}
-								courseId={courseId}
-							/>
-						))}
-					</div>
-				</AsyncListContent>
-			</CardContent>
-		</TabCard>
+			<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+				{announcements.map((item) => (
+					<CourseAnnouncementItem
+						key={item.id}
+						item={item}
+						courseId={courseId}
+					/>
+				))}
+			</div>
+		</ListCard>
 	);
 }
