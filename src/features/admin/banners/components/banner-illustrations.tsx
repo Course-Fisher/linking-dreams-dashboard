@@ -40,7 +40,7 @@ export function BannerEmptyArt({ className }: ArtProps) {
 					strokeLinejoin="round"
 				/>
 			</g>
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="150" cy="40" r="14" className="fill-primary" />
 				<line
 					x1="150"

@@ -165,11 +165,9 @@ function BasicInfoSection() {
 
 							<form.AppField name="profileImage">
 								{(field) => (
-									<field.ImageField
+									<field.AttachmentImageField
 										label="Profile Image"
 										folder="instructor-profiles"
-										previewAspect="square"
-										previewClassName="max-w-48"
 									/>
 								)}
 							</form.AppField>

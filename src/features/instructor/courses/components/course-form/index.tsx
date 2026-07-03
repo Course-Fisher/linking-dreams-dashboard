@@ -137,8 +137,8 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 	const Art = current.art;
 
 	return (
-		<div className="flex min-h-[540px] flex-1 flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
-			<div className="flex flex-col gap-3 border-b bg-muted/30 px-5 py-4 sm:px-8">
+		<div className="-mx-4 flex min-h-[540px] flex-1 flex-col overflow-hidden">
+			<div className="flex flex-col gap-3 border-y bg-muted/30 px-5 py-4 sm:px-8">
 				<div className="flex items-center justify-between">
 					<span className="text-xs font-semibold uppercase tracking-widest text-primary">
 						New course

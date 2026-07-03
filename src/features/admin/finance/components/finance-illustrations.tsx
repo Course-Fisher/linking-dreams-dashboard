@@ -37,7 +37,7 @@ export function FinanceEmptyArt({ className }: ArtProps) {
 				/>
 				<circle cx="140" cy="90" r="6" className="fill-primary/50" />
 			</g>
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="60" cy="34" r="15" className="fill-primary" />
 				<path
 					d="M60 25v18M65 30c0-2.5-2.5-4-5.5-4s-6 1.7-6 4.5c0 6 11.5 2.5 11.5 8.3 0 2.8-3 4.5-6 4.5s-5.5-1.5-5.5-4"

@@ -44,7 +44,7 @@ export function CouponEmptyArt({ className }: ArtProps) {
 					<line x1="50" y1="82" x2="72" y2="82" />
 				</g>
 			</g>
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="140" cy="34" r="16" className="fill-primary" />
 				<circle cx="134" cy="29" r="2.4" className="fill-primary-foreground" />
 				<circle cx="146" cy="39" r="2.4" className="fill-primary-foreground" />
