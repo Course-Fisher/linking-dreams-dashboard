@@ -3,7 +3,6 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
-import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
@@ -14,7 +13,7 @@ import { BannerItem } from "../components/item";
 
 const GRID = "grid gap-4 sm:grid-cols-2 xl:grid-cols-3";
 
-export function BannersList() {
+export function BannersTab() {
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 
 	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
@@ -23,28 +22,31 @@ export function BannersList() {
 	const banners = data?.pages.flatMap((page) => page.data) ?? [];
 
 	return (
-		<>
-			<ListCard
-				title="Banners"
-				description="Manage home page promotional banners"
-				action={
-					<Button onClick={() => setIsCreateOpen(true)}>
-						<PlusIcon /> Create
-					</Button>
-				}
-				isLoading={isLoading}
-				isEmpty={banners.length === 0}
-				loading={
-					<LoadingState art={<BannerEmptyArt />} text="Loading banners…" />
-				}
-				empty={
-					<EmptyState
-						art={<BannerEmptyArt />}
-						title="No banners yet, create one to feature it on the home page."
-					/>
-				}
-				footer={
-					hasNextPage && (
+		<div className="flex flex-col gap-4">
+			<div className="flex items-center justify-between gap-2">
+				<p className="text-sm text-muted-foreground">
+					Manage home page promotional banners
+				</p>
+				<Button onClick={() => setIsCreateOpen(true)}>
+					<PlusIcon /> Create
+				</Button>
+			</div>
+
+			{isLoading ? (
+				<LoadingState art={<BannerEmptyArt />} text="Loading banners…" />
+			) : banners.length === 0 ? (
+				<EmptyState
+					art={<BannerEmptyArt />}
+					title="No banners yet, create one to feature it on the home page."
+				/>
+			) : (
+				<>
+					<div className={GRID}>
+						{banners.map((banner) => (
+							<BannerItem key={banner.id} item={banner} />
+						))}
+					</div>
+					{hasNextPage && (
 						<div className="flex w-full justify-center">
 							<Button
 								variant="outline"
@@ -55,15 +57,9 @@ export function BannersList() {
 								Load More
 							</Button>
 						</div>
-					)
-				}
-			>
-				<div className={GRID}>
-					{banners.map((banner) => (
-						<BannerItem key={banner.id} item={banner} />
-					))}
-				</div>
-			</ListCard>
+					)}
+				</>
+			)}
 
 			{isCreateOpen && (
 				<CreateDialogV2
@@ -75,6 +71,6 @@ export function BannersList() {
 					<BannerForm onSuccess={() => setIsCreateOpen(false)} />
 				</CreateDialogV2>
 			)}
-		</>
+		</div>
 	);
 }

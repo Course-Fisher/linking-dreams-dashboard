@@ -28,7 +28,11 @@ import type {
 } from "./types";
 
 export async function fetchCourses(
-	params?: SearchPaginationParams & { isPublished?: boolean; page?: number },
+	params?: SearchPaginationParams & {
+		isPublished?: boolean;
+		page?: number;
+		categoryId?: number;
+	},
 ) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
 		"/admin/courses",

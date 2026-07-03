@@ -1,11 +1,7 @@
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
-import {
-	FieldGroup,
-	FieldLegend,
-	FieldSeparator,
-	FieldSet,
-} from "#/components/ui/field";
+import { FieldGroup, FieldLegend, FieldSet } from "#/components/ui/field";
+import { TabsContent } from "#/components/ui/tabs";
 import { useUpdateSettings } from "#/features/admin/settings/mutations";
 import type { IAppSettings } from "#/features/admin/settings/types";
 
@@ -75,233 +71,235 @@ export function SettingsForm({ settings }: { settings: IAppSettings }) {
 		},
 	});
 
+	const saveRow = (
+		<form.AppForm>
+			<div className="flex justify-end pt-6">
+				<form.SubmitButton
+					formId={FORM_ID}
+					isPending={mutation.isPending}
+					requireDirty
+				>
+					Save
+				</form.SubmitButton>
+			</div>
+		</form.AppForm>
+	);
+
 	return (
-		<div className="flex flex-col gap-6">
-			<form
-				id={FORM_ID}
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
-				<div className="flex flex-col gap-8">
-					<FieldSet>
-						<FieldLegend>General</FieldLegend>
-						<FieldGroup>
-							<form.AppField name="siteName">
+		<form
+			id={FORM_ID}
+			onSubmit={(e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				form.handleSubmit();
+			}}
+		>
+			<TabsContent value="general" className="pt-4">
+				<FieldSet>
+					<FieldLegend>General</FieldLegend>
+					<FieldGroup>
+						<form.AppField name="siteName">
+							{(field) => (
+								<field.TextField
+									label="Site name"
+									placeholder="Linking Dreams"
+								/>
+							)}
+						</form.AppField>
+						<form.AppField name="siteDescription">
+							{(field) => (
+								<field.TextareaField
+									label="Site description"
+									placeholder="A short tagline shown across the platform"
+									rows={3}
+								/>
+							)}
+						</form.AppField>
+						<div className="grid gap-4 sm:grid-cols-2">
+							<form.AppField name="supportEmail">
 								{(field) => (
 									<field.TextField
-										label="Site name"
-										placeholder="Linking Dreams"
+										label="Support email"
+										type="email"
+										placeholder="support@example.com"
 									/>
 								)}
 							</form.AppField>
-							<form.AppField name="siteDescription">
-								{(field) => (
-									<field.TextareaField
-										label="Site description"
-										placeholder="A short tagline shown across the platform"
-										rows={3}
-									/>
-								)}
-							</form.AppField>
-							<div className="grid gap-4 sm:grid-cols-2">
-								<form.AppField name="supportEmail">
-									{(field) => (
-										<field.TextField
-											label="Support email"
-											type="email"
-											placeholder="support@example.com"
-										/>
-									)}
-								</form.AppField>
-								<form.AppField name="contactPhone">
-									{(field) => (
-										<field.TextField
-											label="Contact phone"
-											placeholder="+977 98XXXXXXXX"
-										/>
-									)}
-								</form.AppField>
-							</div>
-						</FieldGroup>
-					</FieldSet>
-
-					<FieldSeparator />
-
-					<FieldSet>
-						<FieldLegend>Branding</FieldLegend>
-						<FieldGroup>
-							<div className="grid gap-4 sm:grid-cols-2">
-								<form.AppField name="logoUrl">
-									{(field) => (
-										<field.AttachmentImageField
-											label="Logo"
-											folder="settings"
-											uploadLabel="Upload logo"
-										/>
-									)}
-								</form.AppField>
-								<form.AppField name="faviconUrl">
-									{(field) => (
-										<field.AttachmentImageField
-											label="Favicon"
-											folder="settings"
-											uploadLabel="Upload favicon"
-										/>
-									)}
-								</form.AppField>
-							</div>
-						</FieldGroup>
-					</FieldSet>
-
-					<FieldSeparator />
-
-					<FieldSet>
-						<FieldLegend>Social links</FieldLegend>
-						<FieldGroup>
-							<div className="grid gap-4 sm:grid-cols-2">
-								<form.AppField name="socialLinks.facebook">
-									{(field) => (
-										<field.TextField
-											label="Facebook"
-											type="url"
-											placeholder="https://facebook.com/…"
-										/>
-									)}
-								</form.AppField>
-								<form.AppField name="socialLinks.twitter">
-									{(field) => (
-										<field.TextField
-											label="Twitter / X"
-											type="url"
-											placeholder="https://x.com/…"
-										/>
-									)}
-								</form.AppField>
-								<form.AppField name="socialLinks.instagram">
-									{(field) => (
-										<field.TextField
-											label="Instagram"
-											type="url"
-											placeholder="https://instagram.com/…"
-										/>
-									)}
-								</form.AppField>
-								<form.AppField name="socialLinks.linkedin">
-									{(field) => (
-										<field.TextField
-											label="LinkedIn"
-											type="url"
-											placeholder="https://linkedin.com/…"
-										/>
-									)}
-								</form.AppField>
-								<form.AppField name="socialLinks.youtube">
-									{(field) => (
-										<field.TextField
-											label="YouTube"
-											type="url"
-											placeholder="https://youtube.com/…"
-										/>
-									)}
-								</form.AppField>
-							</div>
-						</FieldGroup>
-					</FieldSet>
-
-					<FieldSeparator />
-
-					<FieldSet>
-						<FieldLegend>SEO</FieldLegend>
-						<FieldGroup>
-							<form.AppField name="seoTitle">
+							<form.AppField name="contactPhone">
 								{(field) => (
 									<field.TextField
-										label="SEO title"
-										placeholder="Linking Dreams, Learn without limits"
+										label="Contact phone"
+										placeholder="+977 98XXXXXXXX"
 									/>
 								)}
 							</form.AppField>
-							<form.AppField name="seoDescription">
+						</div>
+					</FieldGroup>
+				</FieldSet>
+				{saveRow}
+			</TabsContent>
+
+			<TabsContent value="branding" className="pt-4">
+				<FieldSet>
+					<FieldLegend>Branding</FieldLegend>
+					<FieldGroup>
+						<div className="grid gap-4 sm:grid-cols-2">
+							<form.AppField name="logoUrl">
 								{(field) => (
-									<field.TextareaField
-										label="SEO description"
-										placeholder="Shown in search engine results"
-										rows={3}
+									<field.AttachmentImageField
+										label="Logo"
+										folder="settings"
+										uploadLabel="Upload logo"
 									/>
 								)}
 							</form.AppField>
-						</FieldGroup>
-					</FieldSet>
-
-					<FieldSeparator />
-
-					<FieldSet>
-						<FieldLegend>Legal</FieldLegend>
-						<FieldGroup>
-							<div className="grid gap-4 sm:grid-cols-2">
-								<form.AppField name="termsUrl">
-									{(field) => (
-										<field.TextField
-											label="Terms of service URL"
-											type="url"
-											placeholder="https://…"
-										/>
-									)}
-								</form.AppField>
-								<form.AppField name="privacyUrl">
-									{(field) => (
-										<field.TextField
-											label="Privacy policy URL"
-											type="url"
-											placeholder="https://…"
-										/>
-									)}
-								</form.AppField>
-							</div>
-						</FieldGroup>
-					</FieldSet>
-
-					<FieldSeparator />
-
-					<FieldSet>
-						<FieldLegend>Maintenance</FieldLegend>
-						<FieldGroup>
-							<form.AppField name="maintenanceMode">
+							<form.AppField name="faviconUrl">
 								{(field) => (
-									<field.SwitchField
-										title="Maintenance mode"
-										description="Take the platform offline for visitors while you make changes"
+									<field.AttachmentImageField
+										label="Favicon"
+										folder="settings"
+										uploadLabel="Upload favicon"
 									/>
 								)}
 							</form.AppField>
-							<form.AppField name="maintenanceMessage">
-								{(field) => (
-									<field.TextareaField
-										label="Maintenance message"
-										placeholder="We'll be back shortly."
-										rows={2}
-									/>
-								)}
-							</form.AppField>
-						</FieldGroup>
-					</FieldSet>
-				</div>
-			</form>
+						</div>
+					</FieldGroup>
+				</FieldSet>
+				{saveRow}
+			</TabsContent>
 
-			<form.AppForm>
-				<div className="flex justify-end">
-					<form.SubmitButton
-						formId={FORM_ID}
-						isPending={mutation.isPending}
-						requireDirty
-					>
-						Save
-					</form.SubmitButton>
-				</div>
-			</form.AppForm>
-		</div>
+			<TabsContent value="social" className="pt-4">
+				<FieldSet>
+					<FieldLegend>Social links</FieldLegend>
+					<FieldGroup>
+						<div className="grid gap-4 sm:grid-cols-2">
+							<form.AppField name="socialLinks.facebook">
+								{(field) => (
+									<field.TextField
+										label="Facebook"
+										type="url"
+										placeholder="https://facebook.com/…"
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="socialLinks.twitter">
+								{(field) => (
+									<field.TextField
+										label="Twitter / X"
+										type="url"
+										placeholder="https://x.com/…"
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="socialLinks.instagram">
+								{(field) => (
+									<field.TextField
+										label="Instagram"
+										type="url"
+										placeholder="https://instagram.com/…"
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="socialLinks.linkedin">
+								{(field) => (
+									<field.TextField
+										label="LinkedIn"
+										type="url"
+										placeholder="https://linkedin.com/…"
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="socialLinks.youtube">
+								{(field) => (
+									<field.TextField
+										label="YouTube"
+										type="url"
+										placeholder="https://youtube.com/…"
+									/>
+								)}
+							</form.AppField>
+						</div>
+					</FieldGroup>
+				</FieldSet>
+				{saveRow}
+			</TabsContent>
+
+			<TabsContent value="seo" className="flex flex-col gap-8 pt-4">
+				<FieldSet>
+					<FieldLegend>SEO</FieldLegend>
+					<FieldGroup>
+						<form.AppField name="seoTitle">
+							{(field) => (
+								<field.TextField
+									label="SEO title"
+									placeholder="Linking Dreams, Learn without limits"
+								/>
+							)}
+						</form.AppField>
+						<form.AppField name="seoDescription">
+							{(field) => (
+								<field.TextareaField
+									label="SEO description"
+									placeholder="Shown in search engine results"
+									rows={3}
+								/>
+							)}
+						</form.AppField>
+					</FieldGroup>
+				</FieldSet>
+				<FieldSet>
+					<FieldLegend>Legal</FieldLegend>
+					<FieldGroup>
+						<div className="grid gap-4 sm:grid-cols-2">
+							<form.AppField name="termsUrl">
+								{(field) => (
+									<field.TextField
+										label="Terms of service URL"
+										type="url"
+										placeholder="https://…"
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="privacyUrl">
+								{(field) => (
+									<field.TextField
+										label="Privacy policy URL"
+										type="url"
+										placeholder="https://…"
+									/>
+								)}
+							</form.AppField>
+						</div>
+					</FieldGroup>
+				</FieldSet>
+				{saveRow}
+			</TabsContent>
+
+			<TabsContent value="maintenance" className="pt-4">
+				<FieldSet>
+					<FieldLegend>Maintenance</FieldLegend>
+					<FieldGroup>
+						<form.AppField name="maintenanceMode">
+							{(field) => (
+								<field.SwitchField
+									title="Maintenance mode"
+									description="Take the platform offline for visitors while you make changes"
+								/>
+							)}
+						</form.AppField>
+						<form.AppField name="maintenanceMessage">
+							{(field) => (
+								<field.TextareaField
+									label="Maintenance message"
+									placeholder="We'll be back shortly."
+									rows={2}
+								/>
+							)}
+						</form.AppField>
+					</FieldGroup>
+				</FieldSet>
+				{saveRow}
+			</TabsContent>
+		</form>
 	);
 }

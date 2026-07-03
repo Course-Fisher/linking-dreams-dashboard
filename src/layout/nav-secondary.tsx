@@ -34,7 +34,12 @@ export function NavSecondary({
 		const pathname = location.pathname;
 		if (pathname === url) return true;
 		if (url === "/admin" || url === "/instructor") return false;
-		return pathname.startsWith(`${url}/`);
+		if (!pathname.startsWith(`${url}/`)) return false;
+		return !items.some(
+			(item) =>
+				item.url.length > url.length &&
+				(pathname === item.url || pathname.startsWith(`${item.url}/`)),
+		);
 	};
 
 	return (
@@ -55,7 +60,11 @@ export function NavSecondary({
 							style={{ animationDelay: `${index * 40}ms` }}
 						>
 							{disabled ? (
-								<SidebarMenuButton disabled className={menuButtonClass}>
+								<SidebarMenuButton
+									disabled
+									tooltip={item.title}
+									className={menuButtonClass}
+								>
 									<span className={iconClass}>{item.icon}</span>
 									<span>{item.title}</span>
 								</SidebarMenuButton>
@@ -63,6 +72,7 @@ export function NavSecondary({
 								<SidebarMenuButton
 									asChild
 									isActive={isActive(item.url)}
+									tooltip={item.title}
 									className={menuButtonClass}
 								>
 									<Link to={item.url}>

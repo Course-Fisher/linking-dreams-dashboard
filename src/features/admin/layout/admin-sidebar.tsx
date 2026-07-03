@@ -4,10 +4,10 @@ import { Link } from "@tanstack/react-router";
 import {
 	GraduationCapIcon,
 	GroupIcon,
-	ImageIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
 	SettingsIcon,
+	ShieldIcon,
 	TagIcon,
 	TicketPercentIcon,
 	UndoIcon,
@@ -37,7 +37,7 @@ const data = {
 			icon: <LayoutDashboardIcon />,
 		},
 	],
-	platform: [
+	learning: [
 		{
 			title: "Courses",
 			url: "/admin/courses",
@@ -48,10 +48,12 @@ const data = {
 			url: "/admin/categories",
 			icon: <TagIcon />,
 		},
+	],
+	finance: [
 		{
-			title: "Enrollments",
-			url: "/admin/enrollments",
-			icon: <GraduationCapIcon />,
+			title: "Finance",
+			url: "/admin/finance",
+			icon: <WalletIcon />,
 		},
 		{
 			title: "Coupons",
@@ -63,35 +65,37 @@ const data = {
 			url: "/admin/refunds",
 			icon: <UndoIcon />,
 		},
-		{
-			title: "Finance",
-			url: "/admin/finance",
-			icon: <WalletIcon />,
-		},
 	],
 	people: [
-		{
-			title: "Instructors",
-			url: "/admin/instructors",
-			icon: <GraduationCapIcon />,
-		},
 		{
 			title: "Students",
 			url: "/admin/students",
 			icon: <GroupIcon />,
 		},
-	],
-	settings: [
 		{
-			title: "Banners",
-			url: "/admin/banners",
-			icon: <ImageIcon />,
+			title: "Enrollments",
+			url: "/admin/enrollments",
+			icon: <GraduationCapIcon />,
 		},
 		{
-			title: "Team",
-			url: "/admin/team",
+			title: "Teachers",
+			url: "/admin/instructors",
+			icon: <GraduationCapIcon />,
+		},
+	],
+	administration: [
+		{
+			title: "Users",
+			url: "/admin/users",
 			icon: <UsersIcon />,
 		},
+		{
+			title: "Roles",
+			url: "/admin/roles",
+			icon: <ShieldIcon />,
+		},
+	],
+	userLinks: [
 		{
 			title: "Profile",
 			url: "/admin/profile",
@@ -110,7 +114,7 @@ const AdminSidebar = ({
 	...props
 }: React.ComponentProps<typeof Sidebar> & { user: IUser }) => {
 	return (
-		<Sidebar variant="inset" {...props}>
+		<Sidebar variant="inset" collapsible="icon" {...props}>
 			<SidebarHeader>
 				<SidebarMenu>
 					<SidebarMenuItem>
@@ -124,12 +128,13 @@ const AdminSidebar = ({
 			</SidebarHeader>
 			<SidebarContent>
 				<NavSecondary items={data.overview} title="Overview" />
-				<NavSecondary items={data.platform} title="Platform" />
+				<NavSecondary items={data.learning} title="Learning" />
+				<NavSecondary items={data.finance} title="Finance" />
 				<NavSecondary items={data.people} title="People" />
-				<NavSecondary items={data.settings} title="Settings" />
+				<NavSecondary items={data.administration} title="Administration" />
 			</SidebarContent>
 			<SidebarFooter>
-				<NavUser user={user} loginPath="/admin/login" />
+				<NavUser user={user} loginPath="/admin/login" links={data.userLinks} />
 			</SidebarFooter>
 		</Sidebar>
 	);

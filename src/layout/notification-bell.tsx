@@ -111,7 +111,7 @@ export function NotificationBell({
 		<DropdownMenu open={open} onOpenChange={handleOpenChange}>
 			<DropdownMenuTrigger asChild>
 				<Button variant="ghost" size="icon" className="relative">
-					<BellIcon className="size-5" />
+					<BellIcon />
 					{unreadCount > 0 && (
 						<Badge className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-destructive p-0 px-1 text-[11px] font-semibold text-white">
 							{unreadCount > 99 ? "99+" : unreadCount}
@@ -128,7 +128,7 @@ export function NotificationBell({
 				</div>
 				{isLoading ? (
 					<div className="flex items-center justify-center py-8">
-						<Spinner className="size-5" />
+						<Spinner />
 					</div>
 				) : notifications.length === 0 ? (
 					<div className="flex flex-col items-center gap-1 py-6 text-center">

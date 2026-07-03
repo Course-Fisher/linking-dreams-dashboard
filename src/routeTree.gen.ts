@@ -40,9 +40,10 @@ import { Route as ProtectedInstructorFinanceIndexRouteImport } from './routes/_p
 import { Route as ProtectedInstructorEnrollmentsIndexRouteImport } from './routes/_protected/instructor/enrollments/index'
 import { Route as ProtectedInstructorCoursesIndexRouteImport } from './routes/_protected/instructor/courses/index'
 import { Route as ProtectedInstructorCategoriesIndexRouteImport } from './routes/_protected/instructor/categories/index'
-import { Route as ProtectedAdminTeamIndexRouteImport } from './routes/_protected/admin/team/index'
+import { Route as ProtectedAdminUsersIndexRouteImport } from './routes/_protected/admin/users/index'
 import { Route as ProtectedAdminStudentsIndexRouteImport } from './routes/_protected/admin/students/index'
 import { Route as ProtectedAdminSettingsIndexRouteImport } from './routes/_protected/admin/settings/index'
+import { Route as ProtectedAdminRolesIndexRouteImport } from './routes/_protected/admin/roles/index'
 import { Route as ProtectedAdminRefundsIndexRouteImport } from './routes/_protected/admin/refunds/index'
 import { Route as ProtectedAdminProfileIndexRouteImport } from './routes/_protected/admin/profile/index'
 import { Route as ProtectedAdminInstructorsIndexRouteImport } from './routes/_protected/admin/instructors/index'
@@ -51,7 +52,6 @@ import { Route as ProtectedAdminEnrollmentsIndexRouteImport } from './routes/_pr
 import { Route as ProtectedAdminCoursesIndexRouteImport } from './routes/_protected/admin/courses/index'
 import { Route as ProtectedAdminCouponsIndexRouteImport } from './routes/_protected/admin/coupons/index'
 import { Route as ProtectedAdminCategoriesIndexRouteImport } from './routes/_protected/admin/categories/index'
-import { Route as ProtectedAdminBannersIndexRouteImport } from './routes/_protected/admin/banners/index'
 import { Route as ProtectedInstructorCoursesCreateRouteImport } from './routes/_protected/instructor/courses/create'
 import { Route as ProtectedInstructorCategoriesCreateRouteImport } from './routes/_protected/instructor/categories/create'
 import { Route as ProtectedAdminCategoriesCreateRouteImport } from './routes/_protected/admin/categories/create'
@@ -241,11 +241,12 @@ const ProtectedInstructorCategoriesIndexRoute =
     path: '/categories/',
     getParentRoute: () => ProtectedInstructorRoute,
   } as any)
-const ProtectedAdminTeamIndexRoute = ProtectedAdminTeamIndexRouteImport.update({
-  id: '/team/',
-  path: '/team/',
-  getParentRoute: () => ProtectedAdminRoute,
-} as any)
+const ProtectedAdminUsersIndexRoute =
+  ProtectedAdminUsersIndexRouteImport.update({
+    id: '/users/',
+    path: '/users/',
+    getParentRoute: () => ProtectedAdminRoute,
+  } as any)
 const ProtectedAdminStudentsIndexRoute =
   ProtectedAdminStudentsIndexRouteImport.update({
     id: '/',
@@ -256,6 +257,12 @@ const ProtectedAdminSettingsIndexRoute =
   ProtectedAdminSettingsIndexRouteImport.update({
     id: '/settings/',
     path: '/settings/',
+    getParentRoute: () => ProtectedAdminRoute,
+  } as any)
+const ProtectedAdminRolesIndexRoute =
+  ProtectedAdminRolesIndexRouteImport.update({
+    id: '/roles/',
+    path: '/roles/',
     getParentRoute: () => ProtectedAdminRoute,
   } as any)
 const ProtectedAdminRefundsIndexRoute =
@@ -304,12 +311,6 @@ const ProtectedAdminCategoriesIndexRoute =
   ProtectedAdminCategoriesIndexRouteImport.update({
     id: '/categories/',
     path: '/categories/',
-    getParentRoute: () => ProtectedAdminRoute,
-  } as any)
-const ProtectedAdminBannersIndexRoute =
-  ProtectedAdminBannersIndexRouteImport.update({
-    id: '/banners/',
-    path: '/banners/',
     getParentRoute: () => ProtectedAdminRoute,
   } as any)
 const ProtectedInstructorCoursesCreateRoute =
@@ -444,7 +445,6 @@ export interface FileRoutesByFullPath {
   '/admin/categories/create': typeof ProtectedAdminCategoriesCreateRoute
   '/instructor/categories/create': typeof ProtectedInstructorCategoriesCreateRoute
   '/instructor/courses/create': typeof ProtectedInstructorCoursesCreateRoute
-  '/admin/banners/': typeof ProtectedAdminBannersIndexRoute
   '/admin/categories/': typeof ProtectedAdminCategoriesIndexRoute
   '/admin/coupons/': typeof ProtectedAdminCouponsIndexRoute
   '/admin/courses/': typeof ProtectedAdminCoursesIndexRoute
@@ -453,9 +453,10 @@ export interface FileRoutesByFullPath {
   '/admin/instructors/': typeof ProtectedAdminInstructorsIndexRoute
   '/admin/profile/': typeof ProtectedAdminProfileIndexRoute
   '/admin/refunds/': typeof ProtectedAdminRefundsIndexRoute
+  '/admin/roles/': typeof ProtectedAdminRolesIndexRoute
   '/admin/settings/': typeof ProtectedAdminSettingsIndexRoute
   '/admin/students/': typeof ProtectedAdminStudentsIndexRoute
-  '/admin/team/': typeof ProtectedAdminTeamIndexRoute
+  '/admin/users/': typeof ProtectedAdminUsersIndexRoute
   '/instructor/categories/': typeof ProtectedInstructorCategoriesIndexRoute
   '/instructor/courses/': typeof ProtectedInstructorCoursesIndexRoute
   '/instructor/enrollments/': typeof ProtectedInstructorEnrollmentsIndexRoute
@@ -489,7 +490,6 @@ export interface FileRoutesByTo {
   '/admin/categories/create': typeof ProtectedAdminCategoriesCreateRoute
   '/instructor/categories/create': typeof ProtectedInstructorCategoriesCreateRoute
   '/instructor/courses/create': typeof ProtectedInstructorCoursesCreateRoute
-  '/admin/banners': typeof ProtectedAdminBannersIndexRoute
   '/admin/categories': typeof ProtectedAdminCategoriesIndexRoute
   '/admin/coupons': typeof ProtectedAdminCouponsIndexRoute
   '/admin/courses': typeof ProtectedAdminCoursesIndexRoute
@@ -498,9 +498,10 @@ export interface FileRoutesByTo {
   '/admin/instructors': typeof ProtectedAdminInstructorsIndexRoute
   '/admin/profile': typeof ProtectedAdminProfileIndexRoute
   '/admin/refunds': typeof ProtectedAdminRefundsIndexRoute
+  '/admin/roles': typeof ProtectedAdminRolesIndexRoute
   '/admin/settings': typeof ProtectedAdminSettingsIndexRoute
   '/admin/students': typeof ProtectedAdminStudentsIndexRoute
-  '/admin/team': typeof ProtectedAdminTeamIndexRoute
+  '/admin/users': typeof ProtectedAdminUsersIndexRoute
   '/instructor/categories': typeof ProtectedInstructorCategoriesIndexRoute
   '/instructor/courses': typeof ProtectedInstructorCoursesIndexRoute
   '/instructor/enrollments': typeof ProtectedInstructorEnrollmentsIndexRoute
@@ -552,7 +553,6 @@ export interface FileRoutesById {
   '/_protected/admin/categories/create': typeof ProtectedAdminCategoriesCreateRoute
   '/_protected/instructor/categories/create': typeof ProtectedInstructorCategoriesCreateRoute
   '/_protected/instructor/courses/create': typeof ProtectedInstructorCoursesCreateRoute
-  '/_protected/admin/banners/': typeof ProtectedAdminBannersIndexRoute
   '/_protected/admin/categories/': typeof ProtectedAdminCategoriesIndexRoute
   '/_protected/admin/coupons/': typeof ProtectedAdminCouponsIndexRoute
   '/_protected/admin/courses/': typeof ProtectedAdminCoursesIndexRoute
@@ -561,9 +561,10 @@ export interface FileRoutesById {
   '/_protected/admin/instructors/': typeof ProtectedAdminInstructorsIndexRoute
   '/_protected/admin/profile/': typeof ProtectedAdminProfileIndexRoute
   '/_protected/admin/refunds/': typeof ProtectedAdminRefundsIndexRoute
+  '/_protected/admin/roles/': typeof ProtectedAdminRolesIndexRoute
   '/_protected/admin/settings/': typeof ProtectedAdminSettingsIndexRoute
   '/_protected/admin/students/': typeof ProtectedAdminStudentsIndexRoute
-  '/_protected/admin/team/': typeof ProtectedAdminTeamIndexRoute
+  '/_protected/admin/users/': typeof ProtectedAdminUsersIndexRoute
   '/_protected/instructor/categories/': typeof ProtectedInstructorCategoriesIndexRoute
   '/_protected/instructor/courses/': typeof ProtectedInstructorCoursesIndexRoute
   '/_protected/instructor/enrollments/': typeof ProtectedInstructorEnrollmentsIndexRoute
@@ -614,7 +615,6 @@ export interface FileRouteTypes {
     | '/admin/categories/create'
     | '/instructor/categories/create'
     | '/instructor/courses/create'
-    | '/admin/banners/'
     | '/admin/categories/'
     | '/admin/coupons/'
     | '/admin/courses/'
@@ -623,9 +623,10 @@ export interface FileRouteTypes {
     | '/admin/instructors/'
     | '/admin/profile/'
     | '/admin/refunds/'
+    | '/admin/roles/'
     | '/admin/settings/'
     | '/admin/students/'
-    | '/admin/team/'
+    | '/admin/users/'
     | '/instructor/categories/'
     | '/instructor/courses/'
     | '/instructor/enrollments/'
@@ -659,7 +660,6 @@ export interface FileRouteTypes {
     | '/admin/categories/create'
     | '/instructor/categories/create'
     | '/instructor/courses/create'
-    | '/admin/banners'
     | '/admin/categories'
     | '/admin/coupons'
     | '/admin/courses'
@@ -668,9 +668,10 @@ export interface FileRouteTypes {
     | '/admin/instructors'
     | '/admin/profile'
     | '/admin/refunds'
+    | '/admin/roles'
     | '/admin/settings'
     | '/admin/students'
-    | '/admin/team'
+    | '/admin/users'
     | '/instructor/categories'
     | '/instructor/courses'
     | '/instructor/enrollments'
@@ -721,7 +722,6 @@ export interface FileRouteTypes {
     | '/_protected/admin/categories/create'
     | '/_protected/instructor/categories/create'
     | '/_protected/instructor/courses/create'
-    | '/_protected/admin/banners/'
     | '/_protected/admin/categories/'
     | '/_protected/admin/coupons/'
     | '/_protected/admin/courses/'
@@ -730,9 +730,10 @@ export interface FileRouteTypes {
     | '/_protected/admin/instructors/'
     | '/_protected/admin/profile/'
     | '/_protected/admin/refunds/'
+    | '/_protected/admin/roles/'
     | '/_protected/admin/settings/'
     | '/_protected/admin/students/'
-    | '/_protected/admin/team/'
+    | '/_protected/admin/users/'
     | '/_protected/instructor/categories/'
     | '/_protected/instructor/courses/'
     | '/_protected/instructor/enrollments/'
@@ -979,11 +980,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedInstructorCategoriesIndexRouteImport
       parentRoute: typeof ProtectedInstructorRoute
     }
-    '/_protected/admin/team/': {
-      id: '/_protected/admin/team/'
-      path: '/team'
-      fullPath: '/admin/team/'
-      preLoaderRoute: typeof ProtectedAdminTeamIndexRouteImport
+    '/_protected/admin/users/': {
+      id: '/_protected/admin/users/'
+      path: '/users'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof ProtectedAdminUsersIndexRouteImport
       parentRoute: typeof ProtectedAdminRoute
     }
     '/_protected/admin/students/': {
@@ -998,6 +999,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/admin/settings/'
       preLoaderRoute: typeof ProtectedAdminSettingsIndexRouteImport
+      parentRoute: typeof ProtectedAdminRoute
+    }
+    '/_protected/admin/roles/': {
+      id: '/_protected/admin/roles/'
+      path: '/roles'
+      fullPath: '/admin/roles/'
+      preLoaderRoute: typeof ProtectedAdminRolesIndexRouteImport
       parentRoute: typeof ProtectedAdminRoute
     }
     '/_protected/admin/refunds/': {
@@ -1054,13 +1062,6 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/admin/categories/'
       preLoaderRoute: typeof ProtectedAdminCategoriesIndexRouteImport
-      parentRoute: typeof ProtectedAdminRoute
-    }
-    '/_protected/admin/banners/': {
-      id: '/_protected/admin/banners/'
-      path: '/banners'
-      fullPath: '/admin/banners/'
-      preLoaderRoute: typeof ProtectedAdminBannersIndexRouteImport
       parentRoute: typeof ProtectedAdminRoute
     }
     '/_protected/instructor/courses/create': {
@@ -1341,13 +1342,13 @@ interface ProtectedAdminRouteChildren {
   ProtectedAdminStudentsRouteRoute: typeof ProtectedAdminStudentsRouteRouteWithChildren
   ProtectedAdminIndexRoute: typeof ProtectedAdminIndexRoute
   ProtectedAdminCategoriesCreateRoute: typeof ProtectedAdminCategoriesCreateRoute
-  ProtectedAdminBannersIndexRoute: typeof ProtectedAdminBannersIndexRoute
   ProtectedAdminCategoriesIndexRoute: typeof ProtectedAdminCategoriesIndexRoute
   ProtectedAdminCouponsIndexRoute: typeof ProtectedAdminCouponsIndexRoute
   ProtectedAdminFinanceIndexRoute: typeof ProtectedAdminFinanceIndexRoute
   ProtectedAdminRefundsIndexRoute: typeof ProtectedAdminRefundsIndexRoute
+  ProtectedAdminRolesIndexRoute: typeof ProtectedAdminRolesIndexRoute
   ProtectedAdminSettingsIndexRoute: typeof ProtectedAdminSettingsIndexRoute
-  ProtectedAdminTeamIndexRoute: typeof ProtectedAdminTeamIndexRoute
+  ProtectedAdminUsersIndexRoute: typeof ProtectedAdminUsersIndexRoute
   ProtectedAdminCategoriesCategoryIdEditRoute: typeof ProtectedAdminCategoriesCategoryIdEditRoute
 }
 
@@ -1362,13 +1363,13 @@ const ProtectedAdminRouteChildren: ProtectedAdminRouteChildren = {
     ProtectedAdminStudentsRouteRouteWithChildren,
   ProtectedAdminIndexRoute: ProtectedAdminIndexRoute,
   ProtectedAdminCategoriesCreateRoute: ProtectedAdminCategoriesCreateRoute,
-  ProtectedAdminBannersIndexRoute: ProtectedAdminBannersIndexRoute,
   ProtectedAdminCategoriesIndexRoute: ProtectedAdminCategoriesIndexRoute,
   ProtectedAdminCouponsIndexRoute: ProtectedAdminCouponsIndexRoute,
   ProtectedAdminFinanceIndexRoute: ProtectedAdminFinanceIndexRoute,
   ProtectedAdminRefundsIndexRoute: ProtectedAdminRefundsIndexRoute,
+  ProtectedAdminRolesIndexRoute: ProtectedAdminRolesIndexRoute,
   ProtectedAdminSettingsIndexRoute: ProtectedAdminSettingsIndexRoute,
-  ProtectedAdminTeamIndexRoute: ProtectedAdminTeamIndexRoute,
+  ProtectedAdminUsersIndexRoute: ProtectedAdminUsersIndexRoute,
   ProtectedAdminCategoriesCategoryIdEditRoute:
     ProtectedAdminCategoriesCategoryIdEditRoute,
 }

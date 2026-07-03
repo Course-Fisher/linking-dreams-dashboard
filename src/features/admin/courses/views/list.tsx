@@ -1,63 +1,125 @@
-"use client";
-
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { Button } from "#/components/ui/button";
-import { Spinner } from "#/components/ui/spinner";
+import { SearchInput } from "#/components/shared/search-input";
+import { DataTable } from "#/components/shared/table/data-table";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
+import { getCourseColumns } from "#/features/admin/courses/components/course-columns";
 import { useDeleteCourse } from "#/features/admin/courses/mutations";
-import { getCoursesOptions } from "#/features/admin/courses/queries";
+import { getCoursesPageOptions } from "#/features/admin/courses/queries";
+import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { CoursesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
-import { CourseList } from "#/features/shared/courses/components/course-list";
 
 export function CoursesView() {
-	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
-		useInfiniteQuery(getCoursesOptions());
-	const deleteMutation = useDeleteCourse();
-	const courses = data?.pages.flatMap((page) => page.data) ?? [];
+	const [search, setSearch] = useState("");
+	const [status, setStatus] = useState("all");
+	const [categoryId, setCategoryId] = useState("all");
+	const [page, setPage] = useState(1);
+	const [deletingId, setDeletingId] = useState<string | null>(null);
+
+	const { data, isLoading } = useQuery(
+		getCoursesPageOptions({
+			page,
+			search: search || undefined,
+			isPublished: status === "all" ? undefined : status === "published",
+			categoryId: categoryId === "all" ? undefined : Number(categoryId),
+		}),
+	);
+	const { data: categories } = useQuery(getCategoriesOptions());
+	const deleteMutation = useDeleteCourse(() => setDeletingId(null));
+
+	const courses = data?.data ?? [];
+	const hasFilters = !!search || status !== "all" || categoryId !== "all";
+	const columns = getCourseColumns(setDeletingId);
+
+	const applyFilter = (set: (value: string) => void) => (value: string) => {
+		set(value);
+		setPage(1);
+	};
 
 	return (
-		<ListCard
-			title="Course Management"
-			description="Manage all courses"
-			isLoading={isLoading}
-			isEmpty={courses.length === 0}
-			loading={
-				<LoadingState art={<CoursesEmptyArt />} text="Loading courses…" />
-			}
-			empty={
-				<EmptyState
-					art={<CoursesEmptyArt />}
-					title="No courses yet, they'll appear here once instructors create them."
+		<>
+			<ListCard
+				title="Course Management"
+				description="Manage all courses"
+				isLoading={isLoading}
+				isEmpty={!hasFilters && courses.length === 0}
+				loading={
+					<LoadingState art={<CoursesEmptyArt />} text="Loading courses…" />
+				}
+				empty={
+					<EmptyState
+						art={<CoursesEmptyArt />}
+						title="No courses yet, they'll appear here once instructors create them."
+					/>
+				}
+			>
+				<DataTable
+					columns={columns}
+					data={courses}
+					toolbar={
+						<>
+							<SearchInput
+								placeholder="Search courses..."
+								onSearch={applyFilter(setSearch)}
+								className="w-full sm:max-w-sm"
+							/>
+							<Select value={status} onValueChange={applyFilter(setStatus)}>
+								<SelectTrigger className="w-full sm:w-36">
+									<SelectValue placeholder="Status" />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value="all">All statuses</SelectItem>
+									<SelectItem value="published">Published</SelectItem>
+									<SelectItem value="draft">Draft</SelectItem>
+								</SelectContent>
+							</Select>
+							<Select
+								value={categoryId}
+								onValueChange={applyFilter(setCategoryId)}
+							>
+								<SelectTrigger className="w-full sm:w-44">
+									<SelectValue placeholder="Category" />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value="all">All categories</SelectItem>
+									{categories?.map((category) => (
+										<SelectItem key={category.id} value={String(category.id)}>
+											{category.title}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						</>
+					}
+					serverPagination={{
+						canPrev: page > 1,
+						canNext: !!data?.hasMore,
+						onPrev: () => setPage((p) => p - 1),
+						onNext: () => setPage((p) => p + 1),
+					}}
 				/>
-			}
-			footer={
-				hasNextPage && (
-					<div className="flex w-full justify-center">
-						<Button
-							variant="outline"
-							onClick={() => fetchNextPage()}
-							disabled={isFetchingNextPage}
-						>
-							{isFetchingNextPage ? (
-								<>
-									<Spinner />
-									Loading...
-								</>
-							) : (
-								"Load More"
-							)}
-						</Button>
-					</div>
-				)
-			}
-		>
-			<CourseList
-				courses={courses}
-				editRoute="/admin/courses/$courseId/edit"
-				deleteMutation={deleteMutation}
+			</ListCard>
+
+			<DeleteDialog
+				isOpen={!!deletingId}
+				onOpenChange={(open) => {
+					if (!open) setDeletingId(null);
+				}}
+				isPending={deleteMutation.isPending}
+				onConfirm={() => {
+					if (deletingId) deleteMutation.mutate(deletingId);
+				}}
 			/>
-		</ListCard>
+		</>
 	);
 }
