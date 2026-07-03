@@ -35,7 +35,11 @@ const formSchema = z.object({
 
 function RouteComponent() {
 	const navigate = useNavigate();
-	const { redirect } = Route.useSearch();
+	const { redirect: rawRedirect } = Route.useSearch();
+	const redirect =
+		rawRedirect?.startsWith("/login") || rawRedirect?.startsWith("/admin/login")
+			? undefined
+			: rawRedirect;
 	const { data: session } = authClient.useSession();
 	const [formError, setFormError] = useState<string | null>(null);
 

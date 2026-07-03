@@ -56,14 +56,6 @@ export const balanceColumns: ColumnDef<IInstructorBalance>[] = [
 		),
 	},
 	{
-		id: "splitPercentage",
-		header: "Split",
-		cell: ({ row }) =>
-			row.original.splitPercentage != null
-				? `${row.original.splitPercentage}%`
-				: "-",
-	},
-	{
 		id: "totalEarned",
 		header: "Earned",
 		cell: ({ row }) => formatMoney(row.original.totalEarned),

@@ -24,9 +24,11 @@ function RouteComponent() {
 	useEffect(() => {
 		if (!isPending && !session?.user) {
 			const isAdminRoute = location.pathname.startsWith("/admin");
+			const isLoginRoute =
+				location.pathname === "/login" || location.pathname === "/admin/login";
 			navigate({
 				to: isAdminRoute ? "/admin/login" : "/login",
-				search: { redirect: location.href },
+				search: isLoginRoute ? {} : { redirect: location.href },
 				replace: true,
 			});
 		}

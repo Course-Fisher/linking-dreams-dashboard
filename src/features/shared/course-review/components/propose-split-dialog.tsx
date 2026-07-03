@@ -3,27 +3,23 @@ import { useAppForm } from "#/components/form";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FieldGroup } from "#/components/ui/field";
 
-const offerSchema = z.object({
-	percentage: z.number().min(0).max(100),
-});
+const offerSchema = z.object({ percentage: z.number().min(0).max(100) });
 
-interface CounterOfferDialogProps {
-	isOpen: boolean;
-	onOpenChange: (open: boolean) => void;
-	isPending: boolean;
-	title: string;
-	description: string;
-	onConfirm: (percentage: number) => void;
-}
-
-export function CounterOfferDialog({
+export function ProposeSplitDialog({
 	isOpen,
 	onOpenChange,
 	isPending,
 	title,
 	description,
 	onConfirm,
-}: CounterOfferDialogProps) {
+}: {
+	isOpen: boolean;
+	onOpenChange: (open: boolean) => void;
+	isPending: boolean;
+	title: string;
+	description: string;
+	onConfirm: (percentage: number) => void;
+}) {
 	const form = useAppForm({
 		defaultValues: { percentage: 0 },
 		validators: { onSubmit: offerSchema },

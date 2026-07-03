@@ -2,7 +2,6 @@ export interface IInstructorBalance {
 	instructorId: string;
 	name: string;
 	email: string;
-	splitPercentage: string | null;
 	totalEarned: string;
 	totalSettled: string;
 	balanceDue: string;

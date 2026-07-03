@@ -22,6 +22,7 @@ import { CoursesEmptyArt } from "#/features/shared/courses/components/course-ill
 export function CoursesView() {
 	const [search, setSearch] = useState("");
 	const [status, setStatus] = useState("all");
+	const [reviewStatus, setReviewStatus] = useState("all");
 	const [categoryId, setCategoryId] = useState("all");
 	const [page, setPage] = useState(1);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -31,6 +32,10 @@ export function CoursesView() {
 			page,
 			search: search || undefined,
 			isPublished: status === "all" ? undefined : status === "published",
+			status:
+				reviewStatus === "all"
+					? undefined
+					: (reviewStatus as "draft" | "pending" | "reviewed"),
 			categoryId: categoryId === "all" ? undefined : Number(categoryId),
 		}),
 	);
@@ -38,7 +43,11 @@ export function CoursesView() {
 	const deleteMutation = useDeleteCourse(() => setDeletingId(null));
 
 	const courses = data?.data ?? [];
-	const hasFilters = !!search || status !== "all" || categoryId !== "all";
+	const hasFilters =
+		!!search ||
+		status !== "all" ||
+		reviewStatus !== "all" ||
+		categoryId !== "all";
 	const columns = getCourseColumns(setDeletingId);
 
 	const applyFilter = (set: (value: string) => void) => (value: string) => {
@@ -81,6 +90,20 @@ export function CoursesView() {
 									<SelectItem value="all">All statuses</SelectItem>
 									<SelectItem value="published">Published</SelectItem>
 									<SelectItem value="draft">Draft</SelectItem>
+								</SelectContent>
+							</Select>
+							<Select
+								value={reviewStatus}
+								onValueChange={applyFilter(setReviewStatus)}
+							>
+								<SelectTrigger className="w-full sm:w-40">
+									<SelectValue placeholder="Review status" />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value="all">All review statuses</SelectItem>
+									<SelectItem value="draft">Draft</SelectItem>
+									<SelectItem value="pending">Pending review</SelectItem>
+									<SelectItem value="reviewed">Reviewed</SelectItem>
 								</SelectContent>
 							</Select>
 							<Select

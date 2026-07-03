@@ -29,6 +29,8 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
+import { ReviewThread } from "#/features/shared/course-review/components/review-thread";
+import type { ReviewRole } from "#/features/shared/course-review/services";
 import {
 	CourseNotFoundArt,
 	CoursesEmptyArt,
@@ -70,6 +72,7 @@ interface CourseDetailsViewProps<
 	>;
 	editRoute: EditRoute;
 	listRoute: ListRoute;
+	viewerRole: ReviewRole;
 }
 
 function StatTile({
@@ -127,6 +130,7 @@ export function CourseDetailsView<
 	reviewsOptions,
 	editRoute,
 	listRoute,
+	viewerRole,
 }: CourseDetailsViewProps<CourseKey, SectionsKey, ReviewsKey>) {
 	const courseQuery = useQuery(courseOptions);
 	const sectionsQuery = useQuery(sectionsOptions);
@@ -200,7 +204,13 @@ export function CourseDetailsView<
 				<div className="flex min-w-0 flex-1 flex-col gap-2">
 					<div className="flex flex-wrap items-center gap-1.5">
 						<Badge variant={course.isPublished ? "default" : "outline"}>
-							{course.isPublished ? "Published" : "Draft"}
+							{course.isPublished
+								? "Published"
+								: course.status === "pending"
+									? "Pending review"
+									: course.status === "reviewed"
+										? "Reviewed"
+										: "Draft"}
 						</Badge>
 						{course.level && (
 							<Badge variant="secondary" className="capitalize">
@@ -261,6 +271,20 @@ export function CourseDetailsView<
 						title="No description yet"
 					/>
 				)}
+			</ListCard>
+
+			<ListCard
+				fill={false}
+				title="Admin review"
+				description="Feedback and revenue-split negotiation for this course."
+			>
+				<ReviewThread
+					role={viewerRole}
+					courseId={courseId}
+					status={course.status}
+					splitPercentage={course.splitPercentage}
+					isPublished={course.isPublished}
+				/>
 			</ListCard>
 
 			<div className="grid grid-cols-1 gap-4 xl:grid-cols-2">

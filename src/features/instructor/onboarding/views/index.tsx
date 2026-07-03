@@ -44,6 +44,7 @@ const InstructorOnboardingView = () => {
 	const navigate = useNavigate();
 	const { data: profile, isLoading } = useQuery(getProfileOptions());
 	const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+	const [isEditingSubmission, setIsEditingSubmission] = useState(false);
 	const formRef = useRef<HTMLFormElement>(null);
 	const handleSignOut = useSignOut();
 	const isRejected = profile?.verificationStatus === "rejected";
@@ -55,7 +56,9 @@ const InstructorOnboardingView = () => {
 	}, [profile, navigate]);
 
 	const createMutation = useCreateProfile();
-	const updateMutation = useUpdateProfile();
+	const updateMutation = useUpdateProfile({
+		onSuccess: () => setIsEditingSubmission(false),
+	});
 	const isPending = createMutation.isPending || updateMutation.isPending;
 
 	const form = useAppForm({
@@ -111,8 +114,14 @@ const InstructorOnboardingView = () => {
 		);
 	}
 
-	if (profile?.verificationStatus === "pending")
-		return <AwaitingReviewState profile={profile} onSignOut={handleSignOut} />;
+	if (profile?.verificationStatus === "pending" && !isEditingSubmission)
+		return (
+			<AwaitingReviewState
+				profile={profile}
+				onSignOut={handleSignOut}
+				onEdit={() => setIsEditingSubmission(true)}
+			/>
+		);
 	if (profile?.verificationStatus === "approved") return null;
 
 	return (
@@ -140,7 +149,11 @@ const InstructorOnboardingView = () => {
 
 				<AuthFormHeader
 					kicker={
-						isRejected ? "Update your application" : "Become an instructor"
+						isEditingSubmission
+							? "Update your submission"
+							: isRejected
+								? "Update your application"
+								: "Become an instructor"
 					}
 					title={STEP_TITLE}
 					description={STEP_DESCRIPTION}
@@ -234,14 +247,28 @@ const InstructorOnboardingView = () => {
 						</FieldGroup>
 					</div>
 
-					<div className="mt-8 flex justify-end">
+					<div className="mt-8 flex flex-col-reverse justify-end gap-2 sm:flex-row">
+						{isEditingSubmission && (
+							<Button
+								type="button"
+								variant="ghost"
+								disabled={isPending}
+								onClick={() => setIsEditingSubmission(false)}
+							>
+								Cancel
+							</Button>
+						)}
 						<Button
 							type="submit"
 							disabled={isPending}
 							className="w-full sm:w-auto"
 						>
 							{isPending ? <Spinner /> : <SendIcon className="size-4" />}
-							{isRejected ? "Resubmit for Review" : "Submit for Review"}
+							{isEditingSubmission
+								? "Save Changes"
+								: isRejected
+									? "Resubmit for Review"
+									: "Submit for Review"}
 						</Button>
 					</div>
 				</form>
