@@ -292,3 +292,13 @@
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
+
+/* Warning-badge bounce for error/empty illustrations. A pixel-based
+ * replacement for Tailwind's `animate-bounce` (which translates by a
+ * *percentage*, resolved against the whole SVG viewport rather than the
+ * small badge group) — that overflowed the illustration's viewBox and
+ * clipped/showed scroll overflow inside ListCard. */
+@keyframes badge-bounce {
+  0%, 100% { transform: translateY(-6px); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
+  50% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+}

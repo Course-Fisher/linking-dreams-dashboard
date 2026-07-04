@@ -64,7 +64,7 @@ export function InstructorsEmptyArt({ className }: ArtProps) {
 					<line x1="104" y1="102" x2="128" y2="102" />
 				</g>
 			</g>
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="152" cy="36" r="14" className="fill-primary" />
 				<path
 					d="M146 36.5l4 4 8-8.5"

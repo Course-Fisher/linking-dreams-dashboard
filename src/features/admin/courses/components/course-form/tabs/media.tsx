@@ -61,7 +61,7 @@ export function MediaTab({ course }: { course: ICourse }) {
 				<FieldGroup>
 					<form.AppField name="thumbnail">
 						{(field) => (
-							<field.ImageField
+							<field.AttachmentImageField
 								label="Course Thumbnail"
 								folder="courses"
 								uploadLabel="Upload thumbnail"

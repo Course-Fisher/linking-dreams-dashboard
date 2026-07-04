@@ -53,7 +53,7 @@ export function AnalyticsEmptyArt({ className }: ArtProps) {
 					strokeWidth="2"
 				/>
 			</g>
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="150" cy="34" r="14" className="fill-primary" />
 				<path
 					d="M144 38l4-10 4 6 4-4"

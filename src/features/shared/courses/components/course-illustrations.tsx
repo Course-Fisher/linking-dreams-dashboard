@@ -61,7 +61,7 @@ export function SessionsEmptyArt({ className }: ArtProps) {
 					)),
 				)}
 			</g>
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="150" cy="106" r="18" className="fill-primary" />
 				<path
 					d="M150 97v9l6 5"
@@ -153,7 +153,7 @@ export function CurriculumEmptyArt({ className }: ArtProps) {
 				strokeDasharray="5 5"
 			/>
 			{/* floating add badge */}
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="152" cy="30" r="15" className="fill-primary" />
 				<line
 					x1="152"
@@ -231,7 +231,7 @@ export function CoursesEmptyArt({ className }: ArtProps) {
 				<circle cx="48" cy="46" r="4" className="fill-primary/60" />
 			</g>
 			{/* add badge */}
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="156" cy="112" r="16" className="fill-primary" />
 				<line
 					x1="156"
@@ -336,7 +336,7 @@ export function AnnouncementsEmptyArt({ className }: ArtProps) {
 				<path d="M158 50a34 34 0 010 38" />
 			</g>
 			{/* notification badge */}
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="152" cy="34" r="14" className="fill-primary" />
 				<circle cx="152" cy="30" r="2.2" className="fill-primary-foreground" />
 				<line
@@ -447,7 +447,7 @@ export function QuizzesEmptyArt({ className }: ArtProps) {
 				/>
 			</g>
 			{/* score badge */}
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="150" cy="112" r="16" className="fill-primary" />
 				<path
 					d="M143 112.5l4.5 4.5 9-10"
@@ -538,7 +538,7 @@ export function EnrollmentsEmptyArt({ className }: ArtProps) {
 				strokeWidth="2"
 			/>
 			{/* add badge */}
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="150" cy="40" r="15" className="fill-primary" />
 				<line
 					x1="150"
@@ -718,7 +718,7 @@ export function CourseNotFoundArt({ className }: ArtProps) {
 				<line x1="46" y1="112" x2="86" y2="112" strokeDasharray="4 6" />
 			</g>
 			{/* magnifier with question mark */}
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle
 					cx="138"
 					cy="88"

@@ -115,7 +115,7 @@ export function ErrorArt({ className }: ArtProps) {
 				<line x1="122" y1="72" x2="152" y2="72" />
 			</g>
 			{/* warning badge */}
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="100" cy="106" r="18" className="fill-primary" />
 				<line
 					x1="100"
@@ -215,7 +215,7 @@ export function StudentsEmptyArt({ className }: ArtProps) {
 				<line x1="100" y1="92" x2="136" y2="92" />
 			</g>
 			{/* second learner peeking */}
-			<g className="motion-safe:animate-bounce [animation-duration:2.8s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.8s]">
 				<circle cx="150" cy="44" r="16" className="fill-primary" />
 				<circle cx="150" cy="40" r="5" className="fill-primary-foreground" />
 				<path d="M140 54c0-6 5-9 10-9s10 3 10 9" className="fill-primary-foreground/90" />
@@ -350,7 +350,7 @@ export function FeatureErrorArt({ glyph, label, className }: FeatureArtProps) {
 				<line x1="118" y1="52" x2="152" y2="52" />
 				<line x1="122" y1="72" x2="152" y2="72" />
 			</g>
-			<g className="motion-safe:animate-bounce [animation-duration:2.6s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
 				<circle cx="100" cy="106" r="18" className="fill-primary" />
 				<g
 					className="text-primary-foreground"

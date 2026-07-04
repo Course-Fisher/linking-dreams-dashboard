@@ -121,7 +121,7 @@ export function ProfileHeroArt({ className }: ArtProps) {
 			</g>
 
 			{/* phone bubble, echoing the phone-number field */}
-			<g className="motion-safe:animate-bounce [animation-duration:3s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:3s]">
 				<rect
 					x="152"
 					y="96"
@@ -224,7 +224,7 @@ export function ReviewPendingArt({ className }: ArtProps) {
 			</g>
 
 			{/* floating clock badge */}
-			<g className="motion-safe:animate-bounce [animation-duration:2.8s]">
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.8s]">
 				<circle cx="70" cy="40" r="16" className="fill-amber-500" />
 				<circle
 					cx="70"

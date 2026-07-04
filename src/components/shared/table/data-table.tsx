@@ -59,17 +59,19 @@ export function DataTable<TData, TValue>({
   return (
     <div>
       {(searchKey || actions) && (
-        <div className="flex items-center justify-between gap-2 py-4">
+        <div className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
           {searchKey && (
             <SearchInput
               placeholder={searchPlaceholder}
               onSearch={(value) =>
                 table.getColumn(searchKey)?.setFilterValue(value)
               }
-              className="max-w-sm"
+              className="w-full sm:max-w-sm"
             />
           )}
-          {actions && <div className="flex items-center gap-2">{actions}</div>}
+          {actions && (
+            <div className="flex flex-wrap items-center gap-2">{actions}</div>
+          )}
         </div>
       )}
       <div className="overflow-x-auto rounded-md border">

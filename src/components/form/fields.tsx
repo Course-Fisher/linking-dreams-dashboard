@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
 import { Combobox } from "#/components/shared/combobox";
 import { Dropzone } from "#/components/shared/dropzone";
-import { ImageUpload } from "#/components/shared/image-upload";
 import { RichTextEditor } from "#/components/tiptap";
 import { Checkbox } from "#/components/ui/checkbox";
 import {
@@ -470,54 +469,12 @@ export function CheckboxField({
 /* Image upload (Cloudinary)                                           */
 /* ------------------------------------------------------------------ */
 
-interface ImageFieldProps extends BaseFieldProps {
-	folder?: string;
-	accept?: string;
-	uploadLabel?: string;
-	previewAspect?: "video" | "square" | "wide" | "auto";
-	previewClassName?: string;
-}
-
-export function ImageField({
-	label,
-	description,
-	className,
-	folder,
-	accept,
-	uploadLabel,
-	previewAspect,
-	previewClassName,
-}: ImageFieldProps) {
-	const field = useFieldContext<string>();
-	const isInvalid = useInvalid(field.state.meta);
-
-	return (
-		<Field data-invalid={isInvalid} className={className}>
-			{label && <FieldLabel>{label}</FieldLabel>}
-			<ImageUpload
-				value={field.state.value}
-				onChange={(url) => field.handleChange(url)}
-				onRemove={() => field.handleChange("")}
-				folder={folder}
-				accept={accept}
-				label={uploadLabel}
-				previewAspect={previewAspect}
-				previewClassName={previewClassName}
-			/>
-			{description && <FieldDescription>{description}</FieldDescription>}
-			{isInvalid && <FieldError errors={field.state.meta.errors} />}
-		</Field>
-	);
-}
-
 interface AttachmentImageFieldProps extends BaseFieldProps {
 	folder?: string;
 	accept?: string;
 	uploadLabel?: string;
 }
 
-/** Same as `ImageField` but rendered as a shadcn `Attachment` row instead of a
- * large dropzone frame — for compact single-image pickers (e.g. Settings). */
 export function AttachmentImageField({
 	label,
 	description,

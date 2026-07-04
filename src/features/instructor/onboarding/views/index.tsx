@@ -22,8 +22,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAppForm } from "#/components/form";
+import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
 import { DocTitleInput } from "#/components/shared/doc-title-input";
-import { ImageUpload } from "#/components/shared/image-upload";
 import { RichTextContent } from "#/components/tiptap";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import {
@@ -35,6 +35,7 @@ import {
 	AttachmentGroup,
 	AttachmentMedia,
 	AttachmentTitle,
+	AttachmentTrigger,
 } from "#/components/ui/attachment";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -750,7 +751,7 @@ const InstructorOnboardingView = () => {
 														Profile photo{" "}
 														<span className="text-destructive">*</span>
 													</FieldLabel>
-													<ImageUpload
+													<AttachmentImageUpload
 														value={field.state.value}
 														onChange={(v) => {
 															field.handleChange(v);
@@ -761,8 +762,7 @@ const InstructorOnboardingView = () => {
 															clearFieldError("profileImage");
 														}}
 														folder="instructor-profiles"
-														previewAspect="square"
-														previewClassName="max-w-48"
+														className="max-w-48"
 													/>
 													{hasError && (
 														<FieldError
@@ -826,7 +826,7 @@ const InstructorOnboardingView = () => {
 							{/* ── Step 1: Credentials ── */}
 							{currentStep === 1 && (
 								<FieldGroup>
-									<div className="grid grid-cols-2 gap-4">
+									<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 										<form.AppField name="yearsOfExperience">
 											{(field) => (
 												<field.NumberField
@@ -981,27 +981,27 @@ const InstructorOnboardingView = () => {
 							{/* ── Step 2: Documents ── */}
 							{currentStep === 2 && (
 								<FieldGroup>
-									<button
-										type="button"
+									<Attachment
+										state="idle"
+										className="w-full"
 										onDragOver={(e) => e.preventDefault()}
 										onDrop={(e) => {
 											e.preventDefault();
 											addFiles(e.dataTransfer.files);
 										}}
-										onClick={() => fileInputRef.current?.click()}
-										className="flex w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-muted-foreground/20 p-10 text-center transition-colors hover:border-primary/40 hover:bg-muted/20"
 									>
-										<div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted">
-											<UploadIcon className="size-5 text-muted-foreground" />
-										</div>
-										<div>
-											<p className="text-sm font-medium">
-												Drag & drop files here
-											</p>
-											<p className="mt-0.5 text-xs text-muted-foreground">
+										<AttachmentTrigger
+											onClick={() => fileInputRef.current?.click()}
+										/>
+										<AttachmentMedia>
+											<UploadIcon />
+										</AttachmentMedia>
+										<AttachmentContent>
+											<AttachmentTitle>Drag & drop files here</AttachmentTitle>
+											<AttachmentDescription>
 												PDF, DOC, DOCX, JPG, PNG
-											</p>
-										</div>
+											</AttachmentDescription>
+										</AttachmentContent>
 										<input
 											ref={fileInputRef}
 											type="file"
@@ -1013,7 +1013,7 @@ const InstructorOnboardingView = () => {
 												e.target.value = "";
 											}}
 										/>
-									</button>
+									</Attachment>
 
 									{hasDocuments ? (
 										<AttachmentGroup className="flex-col">

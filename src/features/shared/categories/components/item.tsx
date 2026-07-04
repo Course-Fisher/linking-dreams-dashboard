@@ -1,7 +1,7 @@
+import { Link } from "@tanstack/react-router";
 import { EditIcon, TagIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { EditDialog } from "#/components/shared/dialog/edit-dialog";
 import { RichTextContent } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
 import {
@@ -13,16 +13,15 @@ import {
 } from "#/components/ui/item";
 import { useDeleteCategory } from "#/features/shared/categories/mutations";
 import type { ICategory } from "#/features/shared/categories/types";
-import { CategoryForm } from "./form";
 
 interface CategoryItemProps {
 	item: ICategory;
-	/** Hides edit/delete actions — for roles that can only create categories. */
-	readOnly?: boolean;
+	/** Where the "Edit" action navigates to — omit to hide edit/delete actions
+	 * entirely (instructors can only list/create categories). */
+	editTo?: string;
 }
 
-export function CategoryItem({ item, readOnly }: CategoryItemProps) {
-	const [isEditOpen, setIsEditOpen] = useState(false);
+export function CategoryItem({ item, editTo }: CategoryItemProps) {
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
 	const deleteMutation = useDeleteCategory(() => setIsDeleteOpen(false));
@@ -50,14 +49,12 @@ export function CategoryItem({ item, readOnly }: CategoryItemProps) {
 						/>
 					)}
 				</ItemContent>
-				{!readOnly && (
+				{editTo && (
 					<ItemActions>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							onClick={() => setIsEditOpen(true)}
-						>
-							<EditIcon className="h-4 w-4" />
+						<Button variant="ghost" size="icon-sm" asChild>
+							<Link to={editTo}>
+								<EditIcon className="h-4 w-4" />
+							</Link>
 						</Button>
 						<Button
 							variant="ghost"
@@ -70,20 +67,6 @@ export function CategoryItem({ item, readOnly }: CategoryItemProps) {
 					</ItemActions>
 				)}
 			</Item>
-
-			{isEditOpen && (
-				<EditDialog
-					title="Edit Category"
-					description="Update category details"
-					isOpen={isEditOpen}
-					onOpenChange={setIsEditOpen}
-				>
-					<CategoryForm
-						initialValues={item}
-						onSuccess={() => setIsEditOpen(false)}
-					/>
-				</EditDialog>
-			)}
 
 			{isDeleteOpen && (
 				<DeleteDialog

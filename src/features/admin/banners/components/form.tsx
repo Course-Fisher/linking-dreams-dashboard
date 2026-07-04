@@ -66,11 +66,10 @@ export function BannerForm({ initialValues, onSuccess }: BannerFormProps) {
 				<FieldGroup>
 					<form.AppField name="imageUrl">
 						{(field) => (
-							<field.ImageField
+							<field.AttachmentImageField
 								label="Banner Image"
 								folder="banners"
 								uploadLabel="Upload Banner"
-								previewAspect="wide"
 							/>
 						)}
 					</form.AppField>

@@ -81,12 +81,10 @@ export function CategoryForm({ initialValues, onSuccess }: CategoryFormProps) {
 
 					<form.AppField name="thumbnail">
 						{(field) => (
-							<field.ImageField
+							<field.AttachmentImageField
 								label="Thumbnail"
 								folder="categories"
 								uploadLabel="Upload thumbnail"
-								previewAspect="square"
-								previewClassName="max-w-52"
 							/>
 						)}
 					</form.AppField>
