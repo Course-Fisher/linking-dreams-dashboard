@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { Button } from "#/components/ui/button";
@@ -115,18 +115,18 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 		},
 	});
 
-	const goNext = useCallback(() => {
+	const goNext = () => {
 		if (!current.canAdvance(form.state.values)) return;
 		if (isLast) {
 			form.handleSubmit();
 			return;
 		}
 		setStep((s) => ({ index: s.index + 1, direction: 1 }));
-	}, [current, form, isLast]);
+	};
 
-	const goPrev = useCallback(() => {
+	const goPrev = () => {
 		setStep((s) => ({ index: Math.max(0, s.index - 1), direction: -1 }));
-	}, []);
+	};
 
 	// Enter advances on single-line steps (native form submit); the rich-text
 	// description step keeps Enter for new lines.

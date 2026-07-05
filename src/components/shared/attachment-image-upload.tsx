@@ -1,6 +1,6 @@
 import axios from "axios";
 import { ImageIcon, RefreshCwIcon, TriangleAlertIcon, XIcon } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
 	Attachment,
@@ -45,52 +45,49 @@ export function AttachmentImageUpload({
 	const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 	const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
-	const onUpload = useCallback(
-		async (file: File) => {
-			if (!cloudName || !uploadPreset || cloudName === "your_cloud_name") {
-				const msg = "Cloudinary is not configured. Please check your .env file.";
-				setError(msg);
-				toast.error(msg);
-				return;
-			}
-			if (file.size > maxSizeMb * 1024 * 1024) {
-				const msg = `File must be smaller than ${maxSizeMb}MB`;
-				setError(msg);
-				toast.error(msg);
-				return;
-			}
-			try {
-				setError(null);
-				setIsUploading(true);
-				setProgress(0);
-				const formData = new FormData();
-				formData.append("file", file);
-				formData.append("upload_preset", uploadPreset);
-				formData.append("folder", folder);
-				const response = await axios.post(
-					`https://api.cloudinary.com/v1_1/${cloudName}/upload`,
-					formData,
-					{
-						onUploadProgress: (e) => {
-							setProgress(Math.round((e.loaded * 100) / (e.total || 1)));
-						},
+	async function onUpload(file: File) {
+		if (!cloudName || !uploadPreset || cloudName === "your_cloud_name") {
+			const msg = "Cloudinary is not configured. Please check your .env file.";
+			setError(msg);
+			toast.error(msg);
+			return;
+		}
+		if (file.size > maxSizeMb * 1024 * 1024) {
+			const msg = `File must be smaller than ${maxSizeMb}MB`;
+			setError(msg);
+			toast.error(msg);
+			return;
+		}
+		try {
+			setError(null);
+			setIsUploading(true);
+			setProgress(0);
+			const formData = new FormData();
+			formData.append("file", file);
+			formData.append("upload_preset", uploadPreset);
+			formData.append("folder", folder);
+			const response = await axios.post(
+				`https://api.cloudinary.com/v1_1/${cloudName}/upload`,
+				formData,
+				{
+					onUploadProgress: (e) => {
+						setProgress(Math.round((e.loaded * 100) / (e.total || 1)));
 					},
-				);
-				onChange(response.data.secure_url);
-				toast.success("Upload successful");
-			} catch (err: unknown) {
-				const msg =
-					(err as { response?: { data?: { error?: { message?: string } } } })
-						?.response?.data?.error?.message ?? "Failed to upload image";
-				setError(msg);
-				toast.error(msg);
-			} finally {
-				setIsUploading(false);
-				setProgress(0);
-			}
-		},
-		[cloudName, uploadPreset, folder, onChange, maxSizeMb],
-	);
+				},
+			);
+			onChange(response.data.secure_url);
+			toast.success("Upload successful");
+		} catch (err: unknown) {
+			const msg =
+				(err as { response?: { data?: { error?: { message?: string } } } })
+					?.response?.data?.error?.message ?? "Failed to upload image";
+			setError(msg);
+			toast.error(msg);
+		} finally {
+			setIsUploading(false);
+			setProgress(0);
+		}
+	}
 
 	const openPicker = () => inputRef.current?.click();
 	const state = error ? "error" : isUploading ? "uploading" : value ? "done" : "idle";
