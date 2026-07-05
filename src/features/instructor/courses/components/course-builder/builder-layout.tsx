@@ -14,6 +14,7 @@ import {
 	type LucideIcon,
 	MegaphoneIcon,
 	MessagesSquareIcon,
+	SlidersHorizontalIcon,
 	TagIcon,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -42,6 +43,7 @@ import { Spinner } from "#/components/ui/spinner";
 import {
 	InfoTab,
 	MediaTab,
+	MetadataTab,
 	PricingTab,
 } from "#/features/instructor/courses/components/course-form/tab-forms";
 import { useUpdateCourse } from "#/features/instructor/courses/mutations";
@@ -67,6 +69,7 @@ const NAV_GROUPS = [
 		label: "Course Information",
 		items: [
 			{ key: "info", label: "Info", icon: FileTextIcon },
+			{ key: "metadata", label: "Metadata", icon: SlidersHorizontalIcon },
 			{ key: "media", label: "Media", icon: ImageIcon },
 			{ key: "pricing", label: "Pricing", icon: TagIcon },
 		],
@@ -105,7 +108,7 @@ const COMPLETION_CHECKS: {
 	{ label: "Description", navKey: "info", check: (c) => !!c.description },
 	{
 		label: "Category",
-		navKey: "info",
+		navKey: "metadata",
 		check: (c) => c.categoryId !== undefined,
 	},
 	{ label: "Thumbnail", navKey: "media", check: (c) => !!c.thumbnail },
@@ -121,7 +124,13 @@ const COMPLETION_CHECKS: {
 	},
 ];
 
-const SETUP_TRACK: NavKey[] = ["info", "media", "pricing", "curriculum"];
+const SETUP_TRACK: NavKey[] = [
+	"info",
+	"metadata",
+	"media",
+	"pricing",
+	"curriculum",
+];
 
 const NAV_LABELS = new Map<string, string>();
 for (const group of NAV_GROUPS) {
@@ -224,6 +233,8 @@ export function CourseBuilderLayout({
 		switch (activeNav) {
 			case "info":
 				return <InfoTab course={course} />;
+			case "metadata":
+				return <MetadataTab course={course} />;
 			case "media":
 				return <MediaTab course={course} />;
 			case "pricing":

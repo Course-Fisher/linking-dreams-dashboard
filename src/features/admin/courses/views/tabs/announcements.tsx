@@ -165,7 +165,6 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 				<EmptyState
 					art={<AnnouncementsEmptyArt />}
 					title="No announcements yet"
-					action={createDialog}
 				/>
 			}
 		>

@@ -14,6 +14,7 @@ import {
 	type LucideIcon,
 	MegaphoneIcon,
 	MessagesSquareIcon,
+	SlidersHorizontalIcon,
 	StarIcon,
 	TagIcon,
 	TrendingUpIcon,
@@ -44,6 +45,7 @@ import { Spinner } from "#/components/ui/spinner";
 import {
 	BasicInfoTab,
 	MediaTab,
+	MetadataTab,
 	PricingTab,
 } from "#/features/admin/courses/components/course-form/tab-forms";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
@@ -73,6 +75,7 @@ const NAV_GROUPS = [
 		label: "Course Information",
 		items: [
 			{ key: "basics", label: "Basics", icon: FileTextIcon },
+			{ key: "metadata", label: "Metadata", icon: SlidersHorizontalIcon },
 			{ key: "media", label: "Media", icon: ImageIcon },
 			{ key: "pricing", label: "Pricing", icon: TagIcon },
 		],
@@ -164,6 +167,8 @@ export function CourseBuilderLayout({
 		switch (activeNav) {
 			case "basics":
 				return <BasicInfoTab course={course} />;
+			case "metadata":
+				return <MetadataTab course={course} />;
 			case "media":
 				return <MediaTab course={course} />;
 			case "pricing":
