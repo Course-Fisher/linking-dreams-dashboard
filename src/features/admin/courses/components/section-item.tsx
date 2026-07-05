@@ -7,6 +7,7 @@ import {
 	EyeIcon,
 	EyeOffIcon,
 	GripVerticalIcon,
+	LayersIcon,
 	MoreVerticalIcon,
 	PencilIcon,
 	Trash2Icon,
@@ -35,6 +36,14 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
+import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemMedia,
+	ItemTitle,
+} from "#/components/ui/item";
 import {
 	useDeleteSection,
 	useUpdateSection,
@@ -90,68 +99,82 @@ export function SectionItem({ item }: { item: ISection }) {
 							<GripVerticalIcon className="size-4" />
 						</button>
 						<AccordionTrigger className="min-w-0 flex-1 py-3 hover:no-underline">
-							<div className="flex min-w-0 flex-col gap-1 text-left">
-								<div className="flex flex-wrap items-center gap-2">
-									<span className="font-medium">{item.title}</span>
-									{item.lessonsCount !== undefined && (
-										<Badge variant="outline">
-											{item.lessonsCount}{" "}
-											{item.lessonsCount === 1 ? "lesson" : "lessons"}
-										</Badge>
+							<Item
+								variant="default"
+								className="w-full gap-3 border-none bg-transparent p-0"
+							>
+								<ItemMedia
+									variant="icon"
+									className="size-7 rounded-md bg-muted text-muted-foreground"
+								>
+									<LayersIcon />
+								</ItemMedia>
+								<ItemContent>
+									<ItemTitle>
+										<span className="truncate">{item.title}</span>
+										{item.lessonsCount !== undefined && (
+											<Badge variant="outline" className="shrink-0">
+												{item.lessonsCount}{" "}
+												{item.lessonsCount === 1 ? "lesson" : "lessons"}
+											</Badge>
+										)}
+										{!item.isPublished && (
+											<Badge variant="secondary" className="shrink-0">
+												Draft
+											</Badge>
+										)}
+									</ItemTitle>
+									{item.description && (
+										<ItemDescription>{item.description}</ItemDescription>
 									)}
-									{!item.isPublished && (
-										<Badge variant="secondary">Draft</Badge>
-									)}
-								</div>
-								{item.description && (
-									<p className="text-xs text-muted-foreground">
-										{item.description}
-									</p>
-								)}
-							</div>
+								</ItemContent>
+							</Item>
 						</AccordionTrigger>
 
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									aria-label="Section actions"
-									className="shrink-0"
-								>
-									<MoreVerticalIcon />
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end" className="w-52">
-								<DropdownMenuGroup>
-									<DropdownMenuItem
-										disabled={
-											(item.lessonsCount ?? 0) === 0 || updateMutation.isPending
-										}
-										onClick={() =>
-											updateMutation.mutate({
-												id: item.id,
-												data: { isPublished: !item.isPublished },
-											})
-										}
+						<ItemActions>
+							<DropdownMenu>
+								<DropdownMenuTrigger asChild>
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label="Section actions"
+										className="shrink-0"
 									>
-										{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
-										{item.isPublished ? "Unpublish" : "Publish"}
-									</DropdownMenuItem>
-									<DropdownMenuItem onClick={() => setIsEditOpen(true)}>
-										<PencilIcon />
-										Edit
-									</DropdownMenuItem>
-									<DropdownMenuItem
-										variant="destructive"
-										onClick={() => setIsDeleteOpen(true)}
-									>
-										<Trash2Icon />
-										Delete
-									</DropdownMenuItem>
-								</DropdownMenuGroup>
-							</DropdownMenuContent>
-						</DropdownMenu>
+										<MoreVerticalIcon />
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="end" className="w-52">
+									<DropdownMenuGroup>
+										<DropdownMenuItem
+											disabled={
+												(item.lessonsCount ?? 0) === 0 ||
+												updateMutation.isPending
+											}
+											onClick={() =>
+												updateMutation.mutate({
+													id: item.id,
+													data: { isPublished: !item.isPublished },
+												})
+											}
+										>
+											{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
+											{item.isPublished ? "Unpublish" : "Publish"}
+										</DropdownMenuItem>
+										<DropdownMenuItem onClick={() => setIsEditOpen(true)}>
+											<PencilIcon />
+											Edit
+										</DropdownMenuItem>
+										<DropdownMenuItem
+											variant="destructive"
+											onClick={() => setIsDeleteOpen(true)}
+										>
+											<Trash2Icon />
+											Delete
+										</DropdownMenuItem>
+									</DropdownMenuGroup>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						</ItemActions>
 					</div>
 					<AccordionContent className="flex flex-col gap-3 pb-4">
 						{lessonsLoading ? (
