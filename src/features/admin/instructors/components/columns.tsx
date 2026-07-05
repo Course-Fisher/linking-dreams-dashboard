@@ -1,11 +1,15 @@
 import type { ColumnDef } from "@tanstack/react-table";
+import { formatDate } from "date-fns";
+import { CheckCircleIcon, XCircleIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { InstructorDetailsDialog } from "#/features/admin/instructors/components/details-dialog";
 import { RejectInstructorDialog } from "#/features/admin/instructors/components/reject-dialog";
 import { useReviewProfile } from "#/features/admin/instructors/mutations";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
+import { cn } from "#/lib/utils";
 
 export type TeacherStatus = "pending" | "approved" | "rejected";
 
@@ -28,9 +32,10 @@ function ActionsCell({
 
 	return (
 		<>
-			<div className="flex justify-end gap-2">
+			<div className="flex gap-2">
 				{status !== "approved" && (
 					<Button size="sm" onClick={() => setIsApproveOpen(true)}>
+						<CheckCircleIcon />
 						Approve
 					</Button>
 				)}
@@ -40,6 +45,7 @@ function ActionsCell({
 						variant="destructive"
 						onClick={() => setIsRejectOpen(true)}
 					>
+						<XCircleIcon />
 						Reject
 					</Button>
 				)}
@@ -80,54 +86,74 @@ function ActionsCell({
 	);
 }
 
+const statusBadgeClasses = {
+	pending:
+		"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+	approved: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+	rejected: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+};
+
 const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 	{
 		id: "name",
-		header: "Name",
+		header: "NAME",
 		cell: ({ row }) => (
 			<InstructorDetailsDialog
 				profile={row.original}
 				trigger={
-					<button
-						type="button"
-						className="flex items-center gap-2 font-medium hover:underline"
-					>
+					<button type="button" className="flex items-center gap-2 font-medium">
 						<img
 							src={row.original.profileImage}
 							alt={row.original.user.name}
 							className="size-8 rounded-full object-cover"
 						/>
-						{row.original.user.name}
+						<div className="flex flex-col items-start">
+							<p className="hover:underline">{row.original.user.name}</p>
+							<p className="text-sm text-muted-foreground">
+								{row.original.user.email}
+							</p>
+						</div>
 					</button>
 				}
 			/>
 		),
 	},
 	{
-		id: "email",
-		header: "Email",
-		cell: ({ row }) => row.original.user.email,
-	},
-	{
 		accessorKey: "phoneNumber",
-		header: "Phone",
+		header: "PHONE",
 		cell: ({ row }) => row.original.phoneNumber ?? "—",
 	},
 	{
-		accessorKey: "yearsOfExperience",
-		header: "Experience",
+		accessorKey: "verificationStatus",
+		header: "STATUS",
+		cell: ({ row }) => (
+			<Badge
+				className={cn(
+					"uppercase",
+					statusBadgeClasses[row.original.verificationStatus],
+				)}
+			>
+				{row.original.verificationStatus}
+			</Badge>
+		),
+	},
+	{
+		accessorKey: "createdAt",
+		header: "JOINED",
 		cell: ({ row }) =>
-			row.original.yearsOfExperience != null
-				? `${row.original.yearsOfExperience} yrs`
-				: "—",
+			formatDate(row.original?.createdAt ?? "", "yyyy-MM-dd (HH:mm)"),
 	},
 	{
 		accessorKey: "verifiedAt",
-		header: "Approved",
-		cell: ({ row }) =>
-			row.original.verifiedAt
-				? new Date(row.original.verifiedAt).toLocaleDateString()
-				: "—",
+		header: "APPROVED",
+		cell: ({ row }) => {
+			const date = row.original?.verifiedAt;
+			if (!date) {
+				return <span>—</span>;
+			}
+
+			return formatDate(date, "yyyy-MM-dd (HH:mm)");
+		},
 	},
 ];
 

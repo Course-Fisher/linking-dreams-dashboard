@@ -8,7 +8,6 @@ import { adminOnboardingKeys } from "./constants";
 import {
 	fetchAdminInstructorProfile,
 	fetchAdminOnboardingProfiles,
-	fetchSplitOffers,
 } from "./services";
 
 export const getAdminInstructorProfileOptions = (id: number) => {
@@ -39,12 +38,5 @@ export const getAdminOnboardingProfilesPageOptions = (
 		queryKey: adminOnboardingKeys.profiles({ ...params, page }),
 		queryFn: () => fetchAdminOnboardingProfiles(params, page),
 		placeholderData: keepPreviousData,
-	});
-};
-
-export const getSplitOffersOptions = (profileId: number) => {
-	return queryOptions({
-		queryKey: adminOnboardingKeys.splitOffers(profileId),
-		queryFn: () => fetchSplitOffers(profileId),
 	});
 };

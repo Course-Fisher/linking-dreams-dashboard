@@ -17,7 +17,6 @@ import {
 } from "#/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { InstructorsEmptyArt } from "#/features/admin/instructors/components/instructor-illustrations";
-import { SplitNegotiationTab } from "#/features/admin/instructors/components/split-negotiation-tab";
 import { getAdminInstructorProfileOptions } from "#/features/admin/instructors/queries";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
 
@@ -194,16 +193,12 @@ function AdminInstructorDetailPage() {
 						<TabsList>
 							<TabsTrigger value="info">Instructor Information</TabsTrigger>
 							<TabsTrigger value="documents">Documents</TabsTrigger>
-							<TabsTrigger value="split">Revenue Split</TabsTrigger>
 						</TabsList>
 						<TabsContent value="info" className="pt-4">
 							<InstructorInfoTab profile={profile} />
 						</TabsContent>
 						<TabsContent value="documents" className="pt-4">
 							<InstructorDocumentsTab profile={profile} />
-						</TabsContent>
-						<TabsContent value="split" className="pt-4">
-							<SplitNegotiationTab profileId={profile.id} />
 						</TabsContent>
 					</Tabs>
 				</CardContent>

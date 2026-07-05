@@ -14,7 +14,6 @@ import {
 	DialogTrigger,
 } from "#/components/ui/dialog";
 import { ReviewPendingArt } from "#/features/instructor/onboarding/components/onboarding-illustrations";
-import { SplitNegotiationCard } from "#/features/instructor/onboarding/components/split-negotiation-card";
 import type { IInstructorProfile } from "#/features/instructor/onboarding/types";
 import { SubmittedProfilePreview } from "./submitted-profile-preview";
 
@@ -83,12 +82,13 @@ export function AwaitingReviewState({
 						<p className="mb-3 font-medium text-sm">What happens next?</p>
 						<ol className="space-y-2 text-muted-foreground list-decimal list-inside">
 							<li>Our team reviews your profile and documents</li>
-							<li>You negotiate a revenue split with the admin</li>
-							<li>Once both are approved, you can start creating courses</li>
+							<li>Once approved, you can start creating courses</li>
+							<li>
+								Each course is reviewed and its revenue split agreed with the
+								admin before it publishes
+							</li>
 						</ol>
 					</div>
-
-					<SplitNegotiationCard />
 				</div>
 			</AuthFormPanel>
 		</div>

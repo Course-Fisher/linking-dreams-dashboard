@@ -69,7 +69,11 @@ function CourseItem({
 			</ItemContent>
 			<ItemActions>
 				<Badge variant={item.isPublished ? "default" : "secondary"}>
-					{item.isPublished ? "Published" : "Draft"}
+					{item.isPublished
+						? "Published"
+						: item.status === "pending"
+							? "Pending review"
+							: "Draft"}
 				</Badge>
 				<Button
 					variant="ghost"

@@ -14,6 +14,7 @@ export function CourseDetailsPage({ courseId }: { courseId: string }) {
 			reviewsOptions={getCourseReviewsOptions(courseId)}
 			editRoute="/admin/courses/$courseId/edit"
 			listRoute="/admin/courses"
+			viewerRole="admin"
 		/>
 	);
 }

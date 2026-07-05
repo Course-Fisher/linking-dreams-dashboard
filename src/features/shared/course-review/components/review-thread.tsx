@@ -1,0 +1,268 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
+import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
+import { Spinner } from "#/components/ui/spinner";
+import { Textarea } from "#/components/ui/textarea";
+import {
+	usePostFeedback,
+	useProposeSplitOffer,
+	usePublishCourse,
+	useRespondSplitOffer,
+	useSubmitForReview,
+} from "#/features/shared/course-review/mutations";
+import { getReviewThreadOptions } from "#/features/shared/course-review/queries";
+import type { ReviewRole } from "#/features/shared/course-review/services";
+import type { IReviewEvent } from "#/features/shared/course-review/types";
+import { ProposeSplitDialog } from "./propose-split-dialog";
+
+const offerStatusBadge = (
+	status: NonNullable<IReviewEvent["status"]>,
+): {
+	label: string;
+	variant: React.ComponentProps<typeof Badge>["variant"];
+} => {
+	switch (status) {
+		case "accepted":
+			return { label: "Accepted", variant: "default" };
+		case "rejected":
+			return { label: "Rejected", variant: "destructive" };
+		case "countered":
+			return { label: "Countered", variant: "secondary" };
+		default:
+			return { label: "Pending", variant: "secondary" };
+	}
+};
+
+function EventItem({ event, role }: { event: IReviewEvent; role: ReviewRole }) {
+	const authorLabel =
+		event.authorRole === role
+			? "You"
+			: (event.author?.name ??
+				(event.authorRole === "admin" ? "Admin" : "Instructor"));
+
+	return (
+		<div className="flex flex-col gap-1 rounded-lg border p-3 text-sm">
+			<div className="flex items-center justify-between gap-2">
+				<span className="font-medium">{authorLabel}</span>
+				<span className="text-xs text-muted-foreground">
+					{new Date(event.createdAt).toLocaleString()}
+				</span>
+			</div>
+			{event.percentage !== null ? (
+				<div className="flex items-center gap-2">
+					<span>
+						Proposed <span className="font-medium">{event.percentage}%</span>{" "}
+						revenue split
+					</span>
+					{event.status && (
+						<Badge variant={offerStatusBadge(event.status).variant}>
+							{offerStatusBadge(event.status).label}
+						</Badge>
+					)}
+				</div>
+			) : (
+				<p className="text-muted-foreground">{event.message}</p>
+			)}
+		</div>
+	);
+}
+
+export function ReviewThread({
+	role,
+	courseId,
+	status,
+	splitPercentage,
+	isPublished,
+}: {
+	role: ReviewRole;
+	courseId: string;
+	status: "draft" | "pending" | "reviewed";
+	splitPercentage: string | null;
+	isPublished: boolean;
+}) {
+	const { data: events, isLoading } = useQuery(
+		getReviewThreadOptions(role, courseId),
+	);
+	const [feedback, setFeedback] = useState("");
+	const [isProposeOpen, setIsProposeOpen] = useState(false);
+	const [isAcceptOpen, setIsAcceptOpen] = useState(false);
+	const [isRejectOpen, setIsRejectOpen] = useState(false);
+
+	const submitForReview = useSubmitForReview(courseId);
+	const publishCourse = usePublishCourse(courseId);
+	const postFeedback = usePostFeedback(role, courseId);
+	const proposeOffer = useProposeSplitOffer(role, courseId, {
+		onSuccess: () => setIsProposeOpen(false),
+	});
+	const respondOffer = useRespondSplitOffer(role, courseId, {
+		onSuccess: () => {
+			setIsAcceptOpen(false);
+			setIsRejectOpen(false);
+		},
+	});
+
+	if (isLoading) {
+		return (
+			<div className="flex min-h-[160px] items-center justify-center">
+				<Spinner className="size-8" />
+			</div>
+		);
+	}
+
+	const thread = events ?? [];
+	const latestOffer = thread.find((e) => e.percentage !== null) ?? null;
+	const canRespond =
+		latestOffer?.status === "pending" && latestOffer.authorRole !== role;
+
+	return (
+		<div className="flex flex-col gap-4">
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<div className="flex items-center gap-2">
+					<Badge variant={status === "reviewed" ? "default" : "secondary"}>
+						{status === "draft"
+							? "Draft"
+							: status === "pending"
+								? "Pending review"
+								: "Reviewed"}
+					</Badge>
+					{splitPercentage !== null && (
+						<Badge variant="outline">{splitPercentage}% split agreed</Badge>
+					)}
+				</div>
+
+				{role === "instructor" && status === "draft" && (
+					<Button
+						size="sm"
+						onClick={() => submitForReview.mutate()}
+						disabled={submitForReview.isPending}
+					>
+						{submitForReview.isPending && <Spinner />} Submit for review
+					</Button>
+				)}
+
+				{role === "admin" && !isPublished && (
+					<Button
+						size="sm"
+						onClick={() => publishCourse.mutate()}
+						disabled={publishCourse.isPending || splitPercentage === null}
+						title={
+							splitPercentage === null
+								? "Agree on a revenue split before publishing"
+								: undefined
+						}
+					>
+						{publishCourse.isPending && <Spinner />} Publish course
+					</Button>
+				)}
+			</div>
+
+			{thread.length === 0 ? (
+				<Empty>
+					<EmptyTitle>No review activity yet</EmptyTitle>
+					<EmptyDescription>
+						Feedback and revenue-split negotiation will appear here.
+					</EmptyDescription>
+				</Empty>
+			) : (
+				<div className="flex flex-col gap-2">
+					{thread.map((event) => (
+						<EventItem key={event.id} event={event} role={role} />
+					))}
+				</div>
+			)}
+
+			<div className="flex flex-col gap-2 sm:flex-row">
+				<Textarea
+					placeholder="Leave feedback…"
+					value={feedback}
+					onChange={(e) => setFeedback(e.target.value)}
+					className="sm:flex-1"
+				/>
+				<Button
+					variant="outline"
+					disabled={!feedback.trim() || postFeedback.isPending}
+					onClick={() =>
+						postFeedback.mutate(
+							{ message: feedback.trim() },
+							{ onSuccess: () => setFeedback("") },
+						)
+					}
+				>
+					{postFeedback.isPending && <Spinner />} Send feedback
+				</Button>
+			</div>
+
+			<div className="flex gap-2">
+				{canRespond && (
+					<>
+						<Button size="sm" onClick={() => setIsAcceptOpen(true)}>
+							Accept split
+						</Button>
+						<Button
+							size="sm"
+							variant="destructive"
+							onClick={() => setIsRejectOpen(true)}
+						>
+							Reject split
+						</Button>
+					</>
+				)}
+				<Button
+					size="sm"
+					variant="outline"
+					onClick={() => setIsProposeOpen(true)}
+				>
+					{latestOffer ? "Counter offer" : "Propose split"}
+				</Button>
+			</div>
+
+			<ProposeSplitDialog
+				isOpen={isProposeOpen}
+				onOpenChange={setIsProposeOpen}
+				isPending={proposeOffer.isPending}
+				title={latestOffer ? "Counter offer" : "Propose a revenue split"}
+				description="This is the percentage of every enrollment on this course the instructor keeps."
+				onConfirm={(percentage) => proposeOffer.mutate({ percentage })}
+			/>
+
+			{isAcceptOpen && latestOffer && (
+				<DeleteDialog
+					isOpen={isAcceptOpen}
+					onOpenChange={setIsAcceptOpen}
+					isPending={respondOffer.isPending}
+					title="Accept this split?"
+					description={`${latestOffer.percentage}% will be set as this course's revenue split.`}
+					confirmLabel="Accept"
+					confirmVariant="default"
+					onConfirm={() =>
+						respondOffer.mutate({
+							offerId: latestOffer.id,
+							payload: { action: "accept" },
+						})
+					}
+				/>
+			)}
+
+			{isRejectOpen && latestOffer && (
+				<DeleteDialog
+					isOpen={isRejectOpen}
+					onOpenChange={setIsRejectOpen}
+					isPending={respondOffer.isPending}
+					title="Reject this offer?"
+					description="You can counter with a different percentage instead."
+					confirmLabel="Reject"
+					confirmVariant="destructive"
+					onConfirm={() =>
+						respondOffer.mutate({
+							offerId: latestOffer.id,
+							payload: { action: "reject" },
+						})
+					}
+				/>
+			)}
+		</div>
+	);
+}

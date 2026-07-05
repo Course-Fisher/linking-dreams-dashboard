@@ -30,6 +30,7 @@ import type {
 export async function fetchCourses(
 	params?: SearchPaginationParams & {
 		isPublished?: boolean;
+		status?: "draft" | "pending" | "reviewed";
 		page?: number;
 		categoryId?: number;
 	},

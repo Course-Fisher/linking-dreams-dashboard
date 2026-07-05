@@ -12,7 +12,6 @@ import {
 	DialogTrigger,
 } from "#/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import { SplitNegotiationTab } from "#/features/admin/instructors/components/split-negotiation-tab";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
 
 const statusBadge = (
@@ -170,16 +169,12 @@ export function InstructorDetailsDialog({
 					<TabsList>
 						<TabsTrigger value="info">Information</TabsTrigger>
 						<TabsTrigger value="documents">Documents</TabsTrigger>
-						<TabsTrigger value="split">Revenue Split</TabsTrigger>
 					</TabsList>
 					<TabsContent value="info" className="pt-4">
 						<InstructorInfo profile={profile} />
 					</TabsContent>
 					<TabsContent value="documents" className="pt-4">
 						<InstructorDocuments profile={profile} />
-					</TabsContent>
-					<TabsContent value="split" className="pt-4">
-						<SplitNegotiationTab profileId={profile.id} />
 					</TabsContent>
 				</Tabs>
 			</DialogContent>

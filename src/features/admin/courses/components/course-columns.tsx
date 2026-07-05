@@ -48,9 +48,14 @@ export function getCourseColumns(
 			id: "status",
 			header: "Status",
 			cell: ({ row }) => (
-				<Badge variant={row.original.isPublished ? "default" : "secondary"}>
-					{row.original.isPublished ? "Published" : "Draft"}
-				</Badge>
+				<div className="flex flex-wrap gap-1">
+					<Badge variant={row.original.isPublished ? "default" : "secondary"}>
+						{row.original.isPublished ? "Published" : "Draft"}
+					</Badge>
+					{!row.original.isPublished && row.original.status === "pending" && (
+						<Badge variant="outline">Pending review</Badge>
+					)}
+				</div>
 			),
 		},
 		{

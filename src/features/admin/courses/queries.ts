@@ -46,6 +46,7 @@ export const getCoursesOptions = (
 export const getCoursesPageOptions = (
 	params?: SearchPaginationParams & {
 		isPublished?: boolean;
+		status?: "draft" | "pending" | "reviewed";
 		page?: number;
 		categoryId?: number;
 	},
