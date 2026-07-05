@@ -26,6 +26,8 @@ import {
 	createLesson,
 	createResource,
 	createSection,
+	createSectionResource,
+	createStudentResource,
 	deleteAnnouncement,
 	deleteCourse,
 	deleteLesson,
@@ -270,6 +272,41 @@ export function useCreateResource(
 	});
 }
 
+export function useCreateSectionResource(
+	sectionId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (data: ICreateResourcePayload) =>
+			createSectionResource(sectionId, data),
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: resourcesKeys.sectionLists(sectionId),
+			});
+			onSuccessCallback?.();
+		},
+	});
+}
+
+export function useCreateStudentResource(
+	studentId: string,
+	courseId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (data: ICreateResourcePayload) =>
+			createStudentResource(studentId, courseId, data),
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: resourcesKeys.studentLists(studentId),
+			});
+			onSuccessCallback?.();
+		},
+	});
+}
+
 export function useUpdateResource(onSuccessCallback?: () => void) {
 	const queryClient = useQueryClient();
 	return useMutation({
@@ -327,6 +364,43 @@ export function useReorderResources(
 		onSettled: () => {
 			queryClient.invalidateQueries({
 				queryKey: resourcesKeys.lists(courseId),
+			});
+		},
+	});
+}
+
+export function useReorderSectionResources(
+	sectionId: string,
+	courseId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (orders: { id: number; order: number }[]) =>
+			reorderResources(courseId, orders),
+		onMutate: async () => {
+			await queryClient.cancelQueries({
+				queryKey: resourcesKeys.sectionLists(sectionId),
+			});
+			const previousData = queryClient.getQueryData(
+				resourcesKeys.sectionLists(sectionId),
+			);
+			return { previousData };
+		},
+		onError: (_err, _orders, context) => {
+			if (context?.previousData) {
+				queryClient.setQueryData(
+					resourcesKeys.sectionLists(sectionId),
+					context.previousData,
+				);
+			}
+		},
+		onSuccess: () => {
+			onSuccessCallback?.();
+		},
+		onSettled: () => {
+			queryClient.invalidateQueries({
+				queryKey: resourcesKeys.sectionLists(sectionId),
 			});
 		},
 	});

@@ -84,8 +84,8 @@ export function SessionForm({
 					<form.AppField name="meetingUrl">
 						{(field) => (
 							<field.TextField
-								label="Meeting link"
-								placeholder="https://meet.example.com/..."
+								label="Meeting link (Google Meet, Zoom, etc.)"
+								placeholder="https://meet.google.com/..."
 								type="url"
 							/>
 						)}

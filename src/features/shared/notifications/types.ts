@@ -13,7 +13,8 @@ export type NotificationType =
 	| "certificate_issued"
 	| "quiz_passed"
 	| "qa_question"
-	| "qa_answer";
+	| "qa_answer"
+	| "student_checked_in";
 
 export interface INotification {
 	id: number;

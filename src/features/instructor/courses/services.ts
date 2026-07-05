@@ -223,6 +223,58 @@ export async function reorderResources(
 	return response.data;
 }
 
+const sectionResourcesPath = (sectionId: string) =>
+	`/instructor/sections/${sectionId}/resources`;
+
+export async function fetchSectionResources(
+	sectionId: string,
+	params?: CursorPaginationParams,
+) {
+	const { data } = await axiosInstance.get<IPaginatedResponse<IResource>>(
+		sectionResourcesPath(sectionId),
+		{ params },
+	);
+	return data;
+}
+
+export async function createSectionResource(
+	sectionId: string,
+	data: ICreateResourcePayload,
+) {
+	const response = await axiosInstance.post<IResource>(
+		sectionResourcesPath(sectionId),
+		data,
+	);
+	return response.data;
+}
+
+const studentResourcesPath = (studentId: string, courseId: string) =>
+	`/instructor/students/${studentId}/resources?courseId=${courseId}`;
+
+export async function fetchStudentResources(
+	studentId: string,
+	courseId: string,
+	params?: CursorPaginationParams,
+) {
+	const { data } = await axiosInstance.get<IPaginatedResponse<IResource>>(
+		studentResourcesPath(studentId, courseId),
+		{ params },
+	);
+	return data;
+}
+
+export async function createStudentResource(
+	studentId: string,
+	courseId: string,
+	data: ICreateResourcePayload,
+) {
+	const response = await axiosInstance.post<IResource>(
+		studentResourcesPath(studentId, courseId),
+		data,
+	);
+	return response.data;
+}
+
 export const fetchCourseWishlists = async (
 	courseId: string,
 	params?: CursorPaginationParams,
@@ -274,6 +326,18 @@ export async function deleteReview(courseId: string, id: string) {
 
 const announcementsPath = (courseId: string) =>
 	`/instructor/courses/${courseId}/announcements`;
+
+export async function fetchCourseStudents(
+	courseId: string,
+	params?: CursorPaginationParams,
+) {
+	const { data } = await axiosInstance.get<
+		IPaginatedResponse<{ id: string; name: string; email: string }>
+	>(`/instructor/courses/${courseId}/students`, {
+		params: { limit: 100, ...params },
+	});
+	return data;
+}
 
 export async function fetchCourseAnnouncements(
 	courseId: string,

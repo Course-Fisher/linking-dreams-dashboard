@@ -95,6 +95,11 @@ export const NOTIFICATION_TYPE_META: Record<
 		className:
 			"bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-200",
 	},
+	student_checked_in: {
+		label: "Student Checked In",
+		className:
+			"bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-900 dark:text-fuchsia-200",
+	},
 };
 
 /** Ordered list of every notification type, used to build the type filter. */

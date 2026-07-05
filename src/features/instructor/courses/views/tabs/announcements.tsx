@@ -119,6 +119,7 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 			onOpenChange={setIsOpen}
 		>
 			<AnnouncementForm
+				courseId={courseId}
 				onSubmit={(values) => createMutation.mutate(values)}
 				isPending={createMutation.isPending}
 			/>
