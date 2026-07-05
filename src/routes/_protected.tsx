@@ -24,9 +24,15 @@ function RouteComponent() {
 	useEffect(() => {
 		if (!isPending && !session?.user) {
 			const isAdminRoute = location.pathname.startsWith("/admin");
+			// Never capture a login URL as the redirect target: this effect can
+			// re-fire mid-transition (e.g. right after sign-out) with the login
+			// page already in `location`, which would nest redirect params
+			// infinitely (/login?redirect=%2Flogin%3Fredirect%3D…).
+			const isLoginRoute =
+				location.pathname === "/login" || location.pathname === "/admin/login";
 			navigate({
 				to: isAdminRoute ? "/admin/login" : "/login",
-				search: { redirect: location.href },
+				search: isLoginRoute ? {} : { redirect: location.href },
 				replace: true,
 			});
 		}
