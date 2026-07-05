@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { ModeToggle } from "#/components/mode-toggle";
 import {
 	FeatureLoadingArt,
 	featureGlyphs,
@@ -109,6 +110,7 @@ function RouteComponent() {
 						<HeaderBreadCrumb />
 					</div>
 					<div className="flex items-center gap-2">
+						<ModeToggle />
 						<NotificationBell userRole="admin" />
 					</div>
 				</header>

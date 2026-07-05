@@ -1,4 +1,8 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import {
+	infiniteQueryOptions,
+	keepPreviousData,
+	queryOptions,
+} from "@tanstack/react-query";
 import type {
 	CursorPaginationParams,
 	CursorSearchPaginationParams,
@@ -35,6 +39,21 @@ export const getCoursesOptions = (
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, allPages) =>
 			lastPage.hasMore ? allPages.length + 1 : undefined,
+		staleTime: 5 * 60 * 1000,
+	});
+
+/** Page-based variant of `getCoursesOptions` for the courses data table. */
+export const getCoursesPageOptions = (
+	params?: SearchPaginationParams & {
+		isPublished?: boolean;
+		page?: number;
+		categoryId?: number;
+	},
+) =>
+	queryOptions({
+		queryKey: coursesKeys.lists(params as Record<string, unknown>),
+		queryFn: () => fetchCourses(params),
+		placeholderData: keepPreviousData,
 		staleTime: 5 * 60 * 1000,
 	});
 

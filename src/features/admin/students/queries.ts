@@ -1,4 +1,8 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import {
+	infiniteQueryOptions,
+	keepPreviousData,
+	queryOptions,
+} from "@tanstack/react-query";
 import type {
 	CursorSearchPaginationParams,
 	SearchPaginationParams,
@@ -27,6 +31,17 @@ export const getAdminStudentsOptions = (params?: SearchPaginationParams) => {
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, allPages) =>
 			lastPage.hasMore ? allPages.length + 1 : undefined,
+	});
+};
+
+export const getAdminStudentsPageOptions = (
+	params: SearchPaginationParams | undefined,
+	page: number,
+) => {
+	return queryOptions({
+		queryKey: adminStudentsKeys.lists({ ...params, page }),
+		queryFn: () => fetchAdminStudents(params, page),
+		placeholderData: keepPreviousData,
 	});
 };
 

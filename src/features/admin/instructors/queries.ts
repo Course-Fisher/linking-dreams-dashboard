@@ -1,4 +1,8 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import {
+	infiniteQueryOptions,
+	keepPreviousData,
+	queryOptions,
+} from "@tanstack/react-query";
 import type { StatusPaginationParams } from "#/types";
 import { adminOnboardingKeys } from "./constants";
 import {
@@ -24,6 +28,17 @@ export const getAdminOnboardingProfilesOptions = (
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, allPages) =>
 			lastPage.hasMore ? allPages.length + 1 : undefined,
+	});
+};
+
+export const getAdminOnboardingProfilesPageOptions = (
+	params: StatusPaginationParams | undefined,
+	page: number,
+) => {
+	return queryOptions({
+		queryKey: adminOnboardingKeys.profiles({ ...params, page }),
+		queryFn: () => fetchAdminOnboardingProfiles(params, page),
+		placeholderData: keepPreviousData,
 	});
 };
 

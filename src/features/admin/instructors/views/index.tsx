@@ -1,34 +1,95 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import InstructorApprovedRequestsTab from "../components/tabs/approved";
-import InstructorRejectedRequestsTab from "../components/tabs/rejected";
-import InstructorPendingRequestsTab from "../components/tabs/requests";
+import { LoadingState } from "#/components/shared/loading-state";
+import { SearchInput } from "#/components/shared/search-input";
+import { ServerDataTable } from "#/components/shared/table/server-data-table";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
+import { getTeacherColumns, type TeacherStatus } from "../components/columns";
+import { InstructorsEmptyArt } from "../components/instructor-illustrations";
+import { getAdminOnboardingProfilesPageOptions } from "../queries";
+
+const EMPTY_TITLES: Record<TeacherStatus, string> = {
+	approved: "No approved teachers yet",
+	pending: "No pending applications",
+	rejected: "No rejected applications",
+};
 
 const AdminInstructorsView = () => {
+	const [status, setStatus] = useState<TeacherStatus>("approved");
+	const [search, setSearch] = useState("");
+	const [page, setPage] = useState(1);
+
+	const { data, isLoading, isFetching } = useQuery(
+		getAdminOnboardingProfilesPageOptions(
+			{ status, ...(search ? { search } : {}) },
+			page,
+		),
+	);
+
+	const teachers = data?.data ?? [];
+	const columns = getTeacherColumns(status);
+
 	return (
-		<Tabs defaultValue="approved" className="h-full min-h-0 flex-1 py-4">
-			<ListCard
-				title="Instructors"
-				description="Review and manage instructor applications."
-				action={
-					<TabsList variant="line">
-						<TabsTrigger value="approved">Approved</TabsTrigger>
-						<TabsTrigger value="pipeline">Pipeline</TabsTrigger>
-						<TabsTrigger value="rejected">Rejected</TabsTrigger>
-					</TabsList>
-				}
-			>
-				<TabsContent value="approved" className="flex flex-col gap-4">
-					<InstructorApprovedRequestsTab />
-				</TabsContent>
-				<TabsContent value="pipeline" className="flex flex-col gap-4">
-					<InstructorPendingRequestsTab />
-				</TabsContent>
-				<TabsContent value="rejected" className="flex flex-col gap-4">
-					<InstructorRejectedRequestsTab />
-				</TabsContent>
-			</ListCard>
-		</Tabs>
+		<ListCard
+			title="Teachers"
+			description="Approved teachers and onboarding applications, filtered by status."
+			action={
+				<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+					<SearchInput
+						placeholder="Search teachers..."
+						onSearch={(value) => {
+							setSearch(value);
+							setPage(1);
+						}}
+						className="w-full sm:w-64"
+					/>
+					<Select
+						value={status}
+						onValueChange={(value) => {
+							setStatus(value as TeacherStatus);
+							setPage(1);
+						}}
+					>
+						<SelectTrigger className="w-full sm:w-36">
+							<SelectValue placeholder="Status" />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value="approved">Approved</SelectItem>
+							<SelectItem value="pending">Pending</SelectItem>
+							<SelectItem value="rejected">Rejected</SelectItem>
+						</SelectContent>
+					</Select>
+				</div>
+			}
+			isLoading={isLoading}
+			isEmpty={!search && teachers.length === 0}
+			loading={
+				<LoadingState art={<InstructorsEmptyArt />} text="Loading teachers…" />
+			}
+			empty={
+				<EmptyState
+					art={<InstructorsEmptyArt />}
+					title={EMPTY_TITLES[status]}
+				/>
+			}
+		>
+			<ServerDataTable
+				columns={columns}
+				data={teachers}
+				page={page}
+				hasMore={data?.hasMore ?? false}
+				onPageChange={setPage}
+				isFetching={isFetching}
+			/>
+		</ListCard>
 	);
 };
 

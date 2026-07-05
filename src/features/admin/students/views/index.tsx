@@ -1,34 +1,41 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { StudentsEmptyArt } from "#/components/shared/empty-state-art";
 import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { Button } from "#/components/ui/button";
-import { ItemGroup } from "#/components/ui/item";
-import { Spinner } from "#/components/ui/spinner";
-import { getAdminStudentsOptions } from "#/features/admin/students/queries";
-import { StudentItem } from "../components/item";
+import { SearchInput } from "#/components/shared/search-input";
+import { ServerDataTable } from "#/components/shared/table/server-data-table";
+import { studentColumns } from "../components/columns";
+import { getAdminStudentsPageOptions } from "../queries";
 
 const AdminStudentsView = () => {
-	const {
-		data,
-		isLoading,
-		isError,
-		refetch,
-		isFetchingNextPage,
-		hasNextPage,
-		fetchNextPage,
-	} = useInfiniteQuery(getAdminStudentsOptions());
+	const [search, setSearch] = useState("");
+	const [page, setPage] = useState(1);
 
-	const students = data?.pages.flatMap((page) => page.data) ?? [];
+	const { data, isLoading, isError, refetch, isFetching } = useQuery(
+		getAdminStudentsPageOptions(search ? { search } : undefined, page),
+	);
+
+	const students = data?.data ?? [];
 
 	return (
 		<ListCard
 			title="Student Directory"
 			description="View and manage students registered on the platform."
+			action={
+				<SearchInput
+					placeholder="Search students..."
+					onSearch={(value) => {
+						setSearch(value);
+						setPage(1);
+					}}
+					className="w-full sm:w-64"
+				/>
+			}
 			isLoading={isLoading}
-			isEmpty={!isError && students.length === 0}
+			isEmpty={!isError && !search && students.length === 0}
 			loading={
 				<LoadingState art={<StudentsEmptyArt />} text="Loading students…" />
 			}
@@ -38,20 +45,6 @@ const AdminStudentsView = () => {
 					title="No students found — they'll appear here once they register."
 				/>
 			}
-			footer={
-				hasNextPage && (
-					<div className="flex w-full justify-center">
-						<Button
-							variant="outline"
-							onClick={() => fetchNextPage()}
-							disabled={isFetchingNextPage}
-						>
-							{isFetchingNextPage ? <Spinner className="mr-2" /> : null}
-							Load More
-						</Button>
-					</div>
-				)
-			}
 		>
 			{isError ? (
 				<ErrorState
@@ -59,11 +52,14 @@ const AdminStudentsView = () => {
 					reset={() => refetch()}
 				/>
 			) : (
-				<ItemGroup>
-					{students.map((student) => (
-						<StudentItem key={student.id} student={student} />
-					))}
-				</ItemGroup>
+				<ServerDataTable
+					columns={studentColumns}
+					data={students}
+					page={page}
+					hasMore={data?.hasMore ?? false}
+					onPageChange={setPage}
+					isFetching={isFetching}
+				/>
 			)}
 		</ListCard>
 	);

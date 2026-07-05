@@ -27,8 +27,20 @@ interface DataTableProps<TData, TValue> {
   data: TData[];
   searchKey?: string;
   searchPlaceholder?: string;
+  /** Custom filter controls (e.g. server-driven search/selects) rendered where
+   * the built-in search input goes. Use instead of `searchKey` when filtering
+   * happens on the server. */
+  toolbar?: ReactNode;
   /** Rendered alongside the search input, e.g. header action buttons. */
   actions?: ReactNode;
+  /** When the data is server-paginated, drives the Previous/Next buttons
+   * instead of the client-side pagination model. */
+  serverPagination?: {
+    canPrev: boolean;
+    canNext: boolean;
+    onPrev: () => void;
+    onNext: () => void;
+  };
 }
 
 export function DataTable<TData, TValue>({
@@ -36,7 +48,9 @@ export function DataTable<TData, TValue>({
   data,
   searchKey,
   searchPlaceholder = "Search...",
+  toolbar,
   actions,
+  serverPagination,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -58,16 +72,21 @@ export function DataTable<TData, TValue>({
 
   return (
     <div>
-      {(searchKey || actions) && (
+      {(searchKey || toolbar || actions) && (
         <div className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
-          {searchKey && (
-            <SearchInput
-              placeholder={searchPlaceholder}
-              onSearch={(value) =>
-                table.getColumn(searchKey)?.setFilterValue(value)
-              }
-              className="w-full sm:max-w-sm"
-            />
+          {(searchKey || toolbar) && (
+            <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+              {searchKey && (
+                <SearchInput
+                  placeholder={searchPlaceholder}
+                  onSearch={(value) =>
+                    table.getColumn(searchKey)?.setFilterValue(value)
+                  }
+                  className="w-full sm:max-w-sm"
+                />
+              )}
+              {toolbar}
+            </div>
           )}
           {actions && (
             <div className="flex flex-wrap items-center gap-2">{actions}</div>
@@ -128,16 +147,28 @@ export function DataTable<TData, TValue>({
         <Button
           variant="outline"
           size="sm"
-          onClick={() => table.previousPage()}
-          disabled={!table.getCanPreviousPage()}
+          onClick={() =>
+            serverPagination ? serverPagination.onPrev() : table.previousPage()
+          }
+          disabled={
+            serverPagination
+              ? !serverPagination.canPrev
+              : !table.getCanPreviousPage()
+          }
         >
           Previous
         </Button>
         <Button
           variant="outline"
           size="sm"
-          onClick={() => table.nextPage()}
-          disabled={!table.getCanNextPage()}
+          onClick={() =>
+            serverPagination ? serverPagination.onNext() : table.nextPage()
+          }
+          disabled={
+            serverPagination
+              ? !serverPagination.canNext
+              : !table.getCanNextPage()
+          }
         >
           Next
         </Button>

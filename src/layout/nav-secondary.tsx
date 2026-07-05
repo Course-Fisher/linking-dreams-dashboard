@@ -38,7 +38,14 @@ export function NavSecondary({
 		// on every page. Other items still prefix-match their nested sub-routes
 		// (e.g. "Courses" stays active on a course's edit page).
 		if (url === "/admin" || url === "/instructor") return false;
-		return pathname.startsWith(`${url}/`);
+		if (!pathname.startsWith(`${url}/`)) return false;
+		// When another item in this group matches the path more specifically
+		// (e.g. "Teacher Applications" under "Teachers"), only that item wins.
+		return !items.some(
+			(item) =>
+				item.url.length > url.length &&
+				(pathname === item.url || pathname.startsWith(`${item.url}/`)),
+		);
 	};
 
 	return (
@@ -59,7 +66,11 @@ export function NavSecondary({
 							style={{ animationDelay: `${index * 40}ms` }}
 						>
 							{disabled ? (
-								<SidebarMenuButton disabled className={menuButtonClass}>
+								<SidebarMenuButton
+									disabled
+									tooltip={item.title}
+									className={menuButtonClass}
+								>
 									<span className={iconClass}>{item.icon}</span>
 									<span>{item.title}</span>
 								</SidebarMenuButton>
@@ -67,6 +78,7 @@ export function NavSecondary({
 								<SidebarMenuButton
 									asChild
 									isActive={isActive(item.url)}
+									tooltip={item.title}
 									className={menuButtonClass}
 								>
 									<Link to={item.url}>
