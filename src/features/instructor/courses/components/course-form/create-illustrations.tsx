@@ -422,3 +422,140 @@ export function DescribeArt({ className }: ArtProps) {
 		</ArtSvg>
 	);
 }
+
+/**
+ * Step — "Add media." A photo card with a mountain/sun scene and an upload
+ * arrow floating up into it, plus a small play button for the promo video.
+ */
+export function MediaArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Add course media" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6.5}>
+					<rect
+						x="46"
+						y="38"
+						width="148"
+						height="104"
+						rx="12"
+						className="fill-card stroke-primary/40"
+						strokeWidth="2.5"
+					/>
+					<Breathe duration={5} min={0.75}>
+						<circle cx="82" cy="66" r="9" className="fill-primary/30" />
+					</Breathe>
+					<path
+						d="M54 122l34-30 26 20 20-16 32 26v10a6 6 0 01-6 6H60a6 6 0 01-6-6z"
+						className="fill-primary/15"
+					/>
+				</Floaty>
+			</motion.g>
+
+			{/* upload arrow rising into the card */}
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={3.4}>
+					<DrawPath
+						d="M120 176v-30M108 158l12-14 12 14"
+						className="stroke-primary"
+						strokeWidth="3.5"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						fill="none"
+					/>
+				</Floaty>
+			</motion.g>
+
+			{/* promo-video play chip */}
+			<motion.g variants={popIn}>
+				<Floaty amount={4} duration={5.5} delay={0.5}>
+					<Breathe duration={2.6} min={0.6}>
+						<circle
+							cx="176"
+							cy="120"
+							r="15"
+							className="fill-primary stroke-card"
+							strokeWidth="3"
+						/>
+						<path d="M171 113l11 7-11 7z" className="fill-primary-foreground" />
+					</Breathe>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={40} y={30} r={5} duration={3} />
+			<Spark x={202} y={54} r={4.5} duration={2.8} delay={0.6} />
+		</ArtSvg>
+	);
+}
+
+/**
+ * Step — "Set your price." A price tag swinging gently, with a coin stack
+ * and sparkle accents.
+ */
+export function PricingArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Set course pricing" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<g transform="rotate(-8 120 96)">
+						<path
+							d="M76 54h58l38 38-58 58-38-38a12 12 0 010-17z"
+							className="fill-card stroke-primary/45"
+							strokeWidth="2.5"
+						/>
+						<circle
+							cx="96"
+							cy="74"
+							r="9"
+							className="fill-primary/20 stroke-primary/50"
+							strokeWidth="2"
+						/>
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<Breathe duration={3.2} min={0.55}>
+				<text
+					x="120"
+					y="112"
+					textAnchor="middle"
+					className="fill-primary text-[26px] font-bold"
+				>
+					$
+				</text>
+			</Breathe>
+
+			{/* coin stack */}
+			<motion.g variants={popIn}>
+				<Floaty amount={4} duration={5} delay={0.3}>
+					<ellipse
+						cx="70"
+						cy="150"
+						rx="20"
+						ry="7"
+						className="fill-primary/15 stroke-primary/40"
+						strokeWidth="2"
+					/>
+					<ellipse
+						cx="70"
+						cy="141"
+						rx="20"
+						ry="7"
+						className="fill-primary/20 stroke-primary/40"
+						strokeWidth="2"
+					/>
+					<ellipse
+						cx="70"
+						cy="132"
+						rx="20"
+						ry="7"
+						className="fill-primary/25 stroke-primary/45"
+						strokeWidth="2"
+					/>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={188} y={140} r={5.5} duration={3.4} />
+			<Spark x={168} y={40} r={4.5} duration={2.6} delay={0.4} />
+		</ArtSvg>
+	);
+}

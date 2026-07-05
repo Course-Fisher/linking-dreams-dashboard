@@ -12,6 +12,8 @@ import { useCreateCourse } from "#/features/instructor/courses/mutations";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import {
 	DescribeArt,
+	MediaArt,
+	PricingArt,
 	TeachTopicArt,
 	WorkingTitleArt,
 } from "./create-illustrations";
@@ -20,10 +22,17 @@ const schema = z.object({
 	title: z.string().min(1, "Title is required"),
 	description: z.string(),
 	categoryId: z.union([z.number(), z.undefined()]),
+	level: z.enum(["beginner", "intermediate", "advanced"]),
+	type: z.enum(["online", "offline", "private"]),
+	thumbnail: z.string(),
+	promotionalVideo: z.string(),
+	isFree: z.boolean(),
+	price: z.number().min(0),
+	discountedPrice: z.number().min(0),
 });
 
 type FormValues = z.infer<typeof schema>;
-type StepKey = "category" | "title" | "description";
+type StepKey = "category" | "title" | "description" | "media" | "pricing";
 
 interface StepDef {
 	key: StepKey;
@@ -43,7 +52,7 @@ const STEPS: StepDef[] = [
 		description:
 			"Pick the area your course belongs to so the right learners can find it. You can change this later.",
 		art: TeachTopicArt,
-		canAdvance: () => true,
+		canAdvance: (v) => v.categoryId !== undefined,
 	},
 	{
 		key: "title",
@@ -59,9 +68,27 @@ const STEPS: StepDef[] = [
 		eyebrow: "Description",
 		title: "Describe what learners get",
 		description:
-			"Outline the outcomes and who it's for. This is optional now — the builder lets you flesh it out with media, curriculum and pricing.",
+			"Outline the outcomes and who it's for. This is optional now — the builder lets you flesh it out further later.",
 		art: DescribeArt,
 		canAdvance: () => true,
+	},
+	{
+		key: "media",
+		eyebrow: "Media",
+		title: "Add a thumbnail and trailer",
+		description:
+			"A strong thumbnail and short promo video help learners decide to enroll. You can add or change these later.",
+		art: MediaArt,
+		canAdvance: () => true,
+	},
+	{
+		key: "pricing",
+		eyebrow: "Pricing",
+		title: "Set your price",
+		description:
+			"Offer this course for free, or set a price and an optional discounted price.",
+		art: PricingArt,
+		canAdvance: (v) => v.isFree || v.price >= 0,
 	},
 ];
 
@@ -97,6 +124,13 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 			title: "",
 			description: "",
 			categoryId: undefined as number | undefined,
+			level: "beginner" as "beginner" | "intermediate" | "advanced",
+			type: "online" as "online" | "offline" | "private",
+			thumbnail: "",
+			promotionalVideo: "",
+			isFree: false,
+			price: 0,
+			discountedPrice: 0,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -104,12 +138,13 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 				title: value.title,
 				description: value.description,
 				categoryId: value.categoryId ?? null,
-				level: "beginner",
-				thumbnail: null,
-				promotionalVideo: null,
-				isFree: false,
-				price: 0,
-				discountedPrice: 0,
+				level: value.level,
+				type: value.type,
+				thumbnail: value.thumbnail || null,
+				promotionalVideo: value.promotionalVideo || null,
+				isFree: value.isFree,
+				price: value.isFree ? 0 : value.price,
+				discountedPrice: value.isFree ? 0 : value.discountedPrice,
 				isPublished: false,
 			});
 		},
@@ -223,16 +258,46 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 								{current.description}
 							</p>
 
-							<div className="mt-6">
+							<div className="mt-6 flex flex-col gap-4">
 								{current.key === "category" && (
-									<form.AppField name="categoryId">
-										{(field) => (
-											<field.CategoryField
-												label="Category"
-												categories={categories}
-											/>
-										)}
-									</form.AppField>
+									<>
+										<form.AppField name="categoryId">
+											{(field) => (
+												<field.CategoryField
+													label="Category"
+													categories={categories}
+												/>
+											)}
+										</form.AppField>
+										<div className="grid gap-4 sm:grid-cols-2">
+											<form.AppField name="level">
+												{(field) => (
+													<field.SelectField
+														label="Level"
+														placeholder="Select a level"
+														options={[
+															{ label: "Beginner", value: "beginner" },
+															{ label: "Intermediate", value: "intermediate" },
+															{ label: "Advanced", value: "advanced" },
+														]}
+													/>
+												)}
+											</form.AppField>
+											<form.AppField name="type">
+												{(field) => (
+													<field.SelectField
+														label="Course type"
+														placeholder="Select a type"
+														options={[
+															{ label: "Online", value: "online" },
+															{ label: "Offline", value: "offline" },
+															{ label: "Private", value: "private" },
+														]}
+													/>
+												)}
+											</form.AppField>
+										</div>
+									</>
 								)}
 								{current.key === "title" && (
 									<form.AppField name="title">
@@ -251,6 +316,65 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 											<field.RichTextField label="Course description" />
 										)}
 									</form.AppField>
+								)}
+								{current.key === "media" && (
+									<>
+										<form.AppField name="thumbnail">
+											{(field) => (
+												<field.AttachmentImageField
+													label="Course thumbnail"
+													folder="courses"
+													uploadLabel="Upload thumbnail"
+												/>
+											)}
+										</form.AppField>
+										<form.AppField name="promotionalVideo">
+											{(field) => (
+												<field.TextField
+													label="Promotional video URL"
+													placeholder="https://"
+												/>
+											)}
+										</form.AppField>
+									</>
+								)}
+								{current.key === "pricing" && (
+									<>
+										<form.AppField name="isFree">
+											{(field) => (
+												<field.SwitchField
+													title="Free course"
+													description="Students can enroll without payment"
+												/>
+											)}
+										</form.AppField>
+										<form.Subscribe selector={(s) => s.values.isFree}>
+											{(isFree) =>
+												!isFree && (
+													<div className="grid gap-4 sm:grid-cols-2">
+														<form.AppField name="price">
+															{(field) => (
+																<field.NumberField
+																	label="Price"
+																	min={0}
+																	prefix="$"
+																/>
+															)}
+														</form.AppField>
+														<form.AppField name="discountedPrice">
+															{(field) => (
+																<field.NumberField
+																	label="Discounted price"
+																	min={0}
+																	prefix="$"
+																/>
+															)}
+														</form.AppField>
+													</div>
+												)
+											}
+										</form.Subscribe>
+									</>
 								)}
 							</div>
 						</motion.div>
