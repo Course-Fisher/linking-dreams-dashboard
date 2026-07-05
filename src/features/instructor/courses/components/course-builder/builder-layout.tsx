@@ -109,7 +109,7 @@ const COMPLETION_CHECKS: {
 	{
 		label: "Category",
 		navKey: "metadata",
-		check: (c) => c.categoryId !== undefined,
+		check: (c) => c.categoryId != null || c.category != null,
 	},
 	{ label: "Thumbnail", navKey: "media", check: (c) => !!c.thumbnail },
 	{

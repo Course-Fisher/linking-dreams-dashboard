@@ -114,7 +114,10 @@ const COMPLETION_CHECKS: {
 }[] = [
 	{ label: "Title", check: (c) => c.title.length > 0 },
 	{ label: "Description", check: (c) => !!c.description },
-	{ label: "Category", check: (c) => c.categoryId !== undefined },
+	{
+		label: "Category",
+		check: (c) => c.categoryId != null || c.category != null,
+	},
 	{ label: "Thumbnail", check: (c) => !!c.thumbnail },
 	{ label: "Pricing", check: (c) => c.isFree || c.price > 0 },
 ];

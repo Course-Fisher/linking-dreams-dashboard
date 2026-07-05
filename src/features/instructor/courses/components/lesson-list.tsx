@@ -1,11 +1,12 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { VideoIcon } from "lucide-react";
 import { DraggableList } from "#/components/shared/draggable-list";
+import { EmptyState } from "#/components/shared/empty-state";
 import { lessonsKeys } from "#/features/instructor/courses/constants";
 import { useReorderLessons } from "#/features/instructor/courses/mutations";
 import type { ILesson } from "#/features/instructor/courses/types";
+import { LessonsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { LessonItem } from "./lesson-item";
 
 interface LessonListProps {
@@ -34,12 +35,10 @@ export function LessonList({ lessons, sectionId }: LessonListProps) {
 
 	if (lessons.length === 0) {
 		return (
-			<div className="flex items-center gap-3 rounded-lg border border-dashed bg-muted/30 px-3 py-4 text-sm text-muted-foreground">
-				<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-					<VideoIcon className="size-4" />
-				</span>
-				<span>No lectures yet, add your first one below.</span>
-			</div>
+			<EmptyState
+				art={<LessonsEmptyArt />}
+				title="No lectures yet, add your first one below."
+			/>
 		);
 	}
 

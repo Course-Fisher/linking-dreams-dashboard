@@ -3,7 +3,14 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useQuery } from "@tanstack/react-query";
-import { EditIcon, GripVerticalIcon, TrashIcon } from "lucide-react";
+import {
+	EyeIcon,
+	EyeOffIcon,
+	GripVerticalIcon,
+	MoreVerticalIcon,
+	PencilIcon,
+	Trash2Icon,
+} from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { LoadingState } from "#/components/shared/loading-state";
@@ -22,11 +29,19 @@ import {
 	DialogTitle,
 } from "#/components/ui/dialog";
 import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "#/components/ui/dropdown-menu";
+import {
 	useDeleteSection,
 	useUpdateSection,
 } from "#/features/admin/courses/mutations";
 import { getLessonsOptions } from "#/features/admin/courses/queries";
 import type { ISection } from "#/features/admin/courses/types";
+import { LessonsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { LessonList } from "./lesson-list";
 import { SectionForm } from "./section-form";
 
@@ -65,7 +80,7 @@ export function SectionItem({ item }: { item: ISection }) {
 		<>
 			<div ref={setNodeRef} style={style}>
 				<AccordionItem value={item.id} className="rounded-md border px-3">
-					<div className="flex items-center gap-2">
+					<div className="flex w-full items-center justify-between gap-2">
 						<button
 							type="button"
 							{...attributes}
@@ -95,26 +110,55 @@ export function SectionItem({ item }: { item: ISection }) {
 								)}
 							</div>
 						</AccordionTrigger>
-						<div className="flex items-center gap-1">
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								onClick={() => setIsEditOpen(true)}
-							>
-								<EditIcon />
-							</Button>
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								onClick={() => setIsDeleteOpen(true)}
-							>
-								<TrashIcon />
-							</Button>
-						</div>
+
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label="Section actions"
+									className="shrink-0"
+								>
+									<MoreVerticalIcon />
+								</Button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="end" className="w-52">
+								<DropdownMenuGroup>
+									<DropdownMenuItem
+										disabled={
+											(item.lessonsCount ?? 0) === 0 || updateMutation.isPending
+										}
+										onClick={() =>
+											updateMutation.mutate({
+												id: item.id,
+												data: { isPublished: !item.isPublished },
+											})
+										}
+									>
+										{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
+										{item.isPublished ? "Unpublish" : "Publish"}
+									</DropdownMenuItem>
+									<DropdownMenuItem onClick={() => setIsEditOpen(true)}>
+										<PencilIcon />
+										Edit
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										variant="destructive"
+										onClick={() => setIsDeleteOpen(true)}
+									>
+										<Trash2Icon />
+										Delete
+									</DropdownMenuItem>
+								</DropdownMenuGroup>
+							</DropdownMenuContent>
+						</DropdownMenu>
 					</div>
 					<AccordionContent className="flex flex-col gap-3 pb-4">
 						{lessonsLoading ? (
-							<LoadingState />
+							<LoadingState
+								art={<LessonsEmptyArt />}
+								text="Loading lectures…"
+							/>
 						) : (
 							<LessonList lessons={lessons} sectionId={item.id} />
 						)}

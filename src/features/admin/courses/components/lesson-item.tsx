@@ -4,6 +4,8 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
 	EditIcon,
+	EyeIcon,
+	EyeOffIcon,
 	FileTextIcon,
 	GripVerticalIcon,
 	PlayCircleIcon,
@@ -56,6 +58,7 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 
 	const updateMutation = useUpdateLesson(sectionId);
 	const deleteMutation = useDeleteLesson(sectionId);
+	const hasContent = item.type === "video" ? !!item.videoUrl : !!item.content;
 
 	const {
 		attributes,
@@ -96,6 +99,22 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 							})()}
 							{TYPE_LABELS[item.type]}
 						</Badge>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							aria-label={
+								item.isPublished ? "Unpublish lesson" : "Publish lesson"
+							}
+							disabled={!hasContent || updateMutation.isPending}
+							onClick={() =>
+								updateMutation.mutate({
+									id: item.id,
+									data: { isPublished: !item.isPublished },
+								})
+							}
+						>
+							{item.isPublished ? <EyeIcon /> : <EyeOffIcon />}
+						</Button>
 						<Button
 							variant="ghost"
 							size="icon-sm"

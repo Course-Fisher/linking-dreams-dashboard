@@ -36,6 +36,7 @@ interface ResourceFormProps {
 	onSubmit: (values: ICreateResourcePayload) => void;
 	isPending: boolean;
 	onCancel?: () => void;
+	defaultType?: ResourceType;
 }
 
 const TYPE_OPTIONS: { label: string; value: ResourceType }[] = [
@@ -97,6 +98,7 @@ export function ResourceForm({
 	onSubmit,
 	isPending,
 	onCancel,
+	defaultType = "link",
 }: ResourceFormProps) {
 	const isEdit = !!initialValues;
 	const metadata = initialValues?.metadata ?? {};
@@ -108,7 +110,7 @@ export function ResourceForm({
 	const form = useAppForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
-			type: initialValues?.type ?? "link",
+			type: initialValues?.type ?? defaultType,
 			url: initialValues?.url ?? "",
 			description: initialValues?.description ?? "",
 			isFree: initialValues?.isFree ?? false,
