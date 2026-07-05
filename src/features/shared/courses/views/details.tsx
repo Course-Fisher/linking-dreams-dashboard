@@ -8,6 +8,7 @@ import {
 	FileTextIcon,
 	LayersIcon,
 	type LucideIcon,
+	MessagesSquareIcon,
 	PlayIcon,
 	SquarePenIcon,
 	StarIcon,
@@ -29,6 +30,7 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { ReviewThread } from "#/features/shared/course-review/components/review-thread";
 import type { ReviewRole } from "#/features/shared/course-review/services";
 import {
@@ -191,26 +193,38 @@ export function CourseDetailsView<
 					reviews.length
 				).toFixed(1)
 			: "-";
-	const price = course.isFree ? "Free" : `$${course.price.toLocaleString()}`;
+	const price = course.isFree
+		? "Free"
+		: `$${Number(course.price).toLocaleString()}`;
+	const statusLabel = course.isPublished
+		? "Published"
+		: course.status === "pending"
+			? "Pending review"
+			: course.status === "reviewed"
+				? "Reviewed"
+				: "Draft";
+	const metaLine = [
+		course.category?.title,
+		price,
+		`Updated ${new Date(course.updatedAt).toLocaleDateString()}`,
+	]
+		.filter(Boolean)
+		.join("  ·  ");
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
+			<div className="relative overflow-hidden rounded-xl border bg-muted">
 				<img
 					src={course.thumbnail || "/logo192.png"}
 					alt={course.title}
-					className="aspect-video w-full shrink-0 rounded-md border object-cover sm:w-44"
+					className="h-52 w-full object-cover sm:h-72 lg:h-80"
 				/>
-				<div className="flex min-w-0 flex-1 flex-col gap-2">
+				<div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10" />
+
+				<div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 sm:p-4">
 					<div className="flex flex-wrap items-center gap-1.5">
-						<Badge variant={course.isPublished ? "default" : "outline"}>
-							{course.isPublished
-								? "Published"
-								: course.status === "pending"
-									? "Pending review"
-									: course.status === "reviewed"
-										? "Reviewed"
-										: "Draft"}
+						<Badge variant={course.isPublished ? "default" : "secondary"}>
+							{statusLabel}
 						</Badge>
 						{course.level && (
 							<Badge variant="secondary" className="capitalize">
@@ -224,18 +238,20 @@ export function CourseDetailsView<
 						)}
 						{course.isFeatured && <Badge variant="secondary">Featured</Badge>}
 					</div>
-					<h1 className="truncate text-lg font-semibold">{course.title}</h1>
-					<p className="truncate text-sm text-muted-foreground">
-						{course.category?.title && `${course.category.title} · `}
-						{price} · Updated {new Date(course.updatedAt).toLocaleDateString()}
-					</p>
+					<Button asChild size="sm" className="shrink-0">
+						<Link to={editRoute} params={{ courseId }}>
+							<SquarePenIcon />
+							Edit course
+						</Link>
+					</Button>
 				</div>
-				<Button asChild className="w-full shrink-0 sm:w-auto">
-					<Link to={editRoute} params={{ courseId }}>
-						<SquarePenIcon />
-						Edit course
-					</Link>
-				</Button>
+
+				<div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-4 sm:p-6">
+					<h1 className="text-xl font-semibold text-white drop-shadow-sm sm:text-2xl">
+						{course.title}
+					</h1>
+					<p className="text-sm text-white/85 drop-shadow-sm">{metaLine}</p>
+				</div>
 			</div>
 
 			<div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -257,131 +273,162 @@ export function CourseDetailsView<
 				<StatTile icon={StarIcon} label="Average rating" value={avgRating} />
 			</div>
 
-			<ListCard
-				fill={false}
-				icon={<FileTextIcon className="size-5" />}
-				title="About this course"
-				description="What learners see on the course page."
-			>
-				{course.description ? (
-					<RichTextContent html={course.description} />
-				) : (
-					<EmptyState
-						art={<DescriptionEmptyArt />}
-						title="No description yet"
-					/>
-				)}
-			</ListCard>
-
-			<ListCard
-				fill={false}
-				title="Admin review"
-				description="Feedback and revenue-split negotiation for this course."
-			>
-				<ReviewThread
-					role={viewerRole}
-					courseId={courseId}
-					status={course.status}
-					splitPercentage={course.splitPercentage}
-					isPublished={course.isPublished}
-				/>
-			</ListCard>
-
-			<div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-				<ListCard
-					fill={false}
-					icon={<LayersIcon className="size-5" />}
-					title="Curriculum"
-					description="Sections and lectures in this course."
-					isLoading={sectionsQuery.isLoading}
-					isError={sectionsQuery.isError}
-					isEmpty={sections.length === 0}
-					loading={
-						<LoadingState
-							art={<CurriculumEmptyArt />}
-							text="Loading curriculum…"
-						/>
-					}
-					error={
-						<ErrorState
-							text="We couldn't load the curriculum. Please try again."
-							reset={() => sectionsQuery.refetch()}
-						/>
-					}
-					empty={
-						<EmptyState
-							art={<CurriculumEmptyArt />}
-							title="No curriculum yet"
-						/>
-					}
+			<Tabs defaultValue="overview">
+				<TabsList
+					variant="line"
+					className="w-full justify-start overflow-x-auto"
 				>
-					<ItemGroup>
-						{sections.map((section, index) => (
-							<Item
-								key={section.id}
-								variant={section.isPublished ? "primary" : "muted"}
-							>
-								<ItemMedia variant="icon">
-									<span className="text-sm font-medium tabular-nums">
-										{index + 1}
-									</span>
-								</ItemMedia>
-								<ItemContent>
-									<ItemTitle>{section.title}</ItemTitle>
-									<ItemDescription>
-										{section.lessonsCount ?? 0}{" "}
-										{section.lessonsCount === 1 ? "lecture" : "lectures"}
-									</ItemDescription>
-								</ItemContent>
-								<ItemActions>
-									{section.isFree && <Badge variant="outline">Free</Badge>}
-									<Badge
-										variant={section.isPublished ? "default" : "secondary"}
-									>
-										{section.isPublished ? "Published" : "Draft"}
-									</Badge>
-								</ItemActions>
-							</Item>
-						))}
-					</ItemGroup>
-				</ListCard>
+					<TabsTrigger value="overview">
+						<FileTextIcon />
+						Overview
+					</TabsTrigger>
+					<TabsTrigger value="curriculum">
+						<LayersIcon />
+						Curriculum
+					</TabsTrigger>
+					<TabsTrigger value="reviews">
+						<StarIcon />
+						Reviews
+					</TabsTrigger>
+					<TabsTrigger value="review">
+						<MessagesSquareIcon />
+						Review
+					</TabsTrigger>
+				</TabsList>
 
-				<ListCard
-					fill={false}
-					icon={<StarIcon className="size-5" />}
-					title="Recent reviews"
-					description="Latest student feedback."
-					isLoading={reviewsQuery.isLoading}
-					isError={reviewsQuery.isError}
-					isEmpty={reviews.length === 0}
-					loading={
-						<LoadingState art={<ReviewsEmptyArt />} text="Loading reviews…" />
-					}
-					error={
-						<ErrorState
-							text="We couldn't load reviews. Please try again."
-							reset={() => reviewsQuery.refetch()}
+				<TabsContent value="overview">
+					<ListCard
+						fill={false}
+						icon={<FileTextIcon className="size-5" />}
+						title="About this course"
+						description="What learners see on the course page."
+					>
+						{course.description ? (
+							<RichTextContent html={course.description} />
+						) : (
+							<EmptyState
+								art={<DescriptionEmptyArt />}
+								title="No description yet"
+							/>
+						)}
+					</ListCard>
+				</TabsContent>
+
+				<TabsContent value="curriculum">
+					<ListCard
+						fill={false}
+						icon={<LayersIcon className="size-5" />}
+						title="Curriculum"
+						description="Sections and lectures in this course."
+						isLoading={sectionsQuery.isLoading}
+						isError={sectionsQuery.isError}
+						isEmpty={sections.length === 0}
+						loading={
+							<LoadingState
+								art={<CurriculumEmptyArt />}
+								text="Loading curriculum…"
+							/>
+						}
+						error={
+							<ErrorState
+								text="We couldn't load the curriculum. Please try again."
+								reset={() => sectionsQuery.refetch()}
+							/>
+						}
+						empty={
+							<EmptyState
+								art={<CurriculumEmptyArt />}
+								title="No curriculum yet"
+							/>
+						}
+					>
+						<ItemGroup>
+							{sections.map((section, index) => (
+								<Item
+									key={section.id}
+									variant={section.isPublished ? "primary" : "muted"}
+								>
+									<ItemMedia variant="icon">
+										<span className="text-sm font-medium tabular-nums">
+											{index + 1}
+										</span>
+									</ItemMedia>
+									<ItemContent>
+										<ItemTitle>{section.title}</ItemTitle>
+										<ItemDescription>
+											{section.lessonsCount ?? 0}{" "}
+											{section.lessonsCount === 1 ? "lecture" : "lectures"}
+										</ItemDescription>
+									</ItemContent>
+									<ItemActions>
+										{section.isFree && <Badge variant="outline">Free</Badge>}
+										<Badge
+											variant={section.isPublished ? "default" : "secondary"}
+										>
+											{section.isPublished ? "Published" : "Draft"}
+										</Badge>
+									</ItemActions>
+								</Item>
+							))}
+						</ItemGroup>
+					</ListCard>
+				</TabsContent>
+
+				<TabsContent value="reviews">
+					<ListCard
+						fill={false}
+						icon={<StarIcon className="size-5" />}
+						title="Recent reviews"
+						description="Latest student feedback."
+						isLoading={reviewsQuery.isLoading}
+						isError={reviewsQuery.isError}
+						isEmpty={reviews.length === 0}
+						loading={
+							<LoadingState art={<ReviewsEmptyArt />} text="Loading reviews…" />
+						}
+						error={
+							<ErrorState
+								text="We couldn't load reviews. Please try again."
+								reset={() => reviewsQuery.refetch()}
+							/>
+						}
+						empty={
+							<EmptyState art={<ReviewsEmptyArt />} title="No reviews yet" />
+						}
+					>
+						<ItemGroup>
+							{reviews.slice(0, 6).map((review) => (
+								<Item key={review.id}>
+									<ItemContent>
+										<div className="flex items-center gap-2">
+											<ItemTitle>{review.student?.name ?? "Student"}</ItemTitle>
+											<StarRating rating={review.rating} />
+										</div>
+										<ItemDescription>{review.comment}</ItemDescription>
+									</ItemContent>
+								</Item>
+							))}
+						</ItemGroup>
+					</ListCard>
+				</TabsContent>
+
+				<TabsContent value="review">
+					<ListCard
+						fill={false}
+						icon={<MessagesSquareIcon className="size-5" />}
+						title="Review"
+						description="Feedback and revenue-split negotiation for this course."
+					>
+						<ReviewThread
+							role={viewerRole}
+							courseId={courseId}
+							status={course.status}
+							splitPercentage={course.splitPercentage}
+							isPublished={course.isPublished}
 						/>
-					}
-					empty={
-						<EmptyState art={<ReviewsEmptyArt />} title="No reviews yet" />
-					}
-				>
-					<ItemGroup>
-						{reviews.slice(0, 6).map((review) => (
-							<Item key={review.id}>
-								<ItemContent>
-									<div className="flex items-center gap-2">
-										<ItemTitle>{review.student?.name ?? "Student"}</ItemTitle>
-										<StarRating rating={review.rating} />
-									</div>
-									<ItemDescription>{review.comment}</ItemDescription>
-								</ItemContent>
-							</Item>
-						))}
-					</ItemGroup>
-				</ListCard>
-			</div>
+					</ListCard>
+				</TabsContent>
+			</Tabs>
 		</div>
 	);
 }

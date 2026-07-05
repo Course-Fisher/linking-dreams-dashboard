@@ -10,9 +10,15 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { EditDialog } from "#/components/shared/dialog/edit-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from "#/components/ui/dialog";
 import {
 	Item,
 	ItemActions,
@@ -86,22 +92,22 @@ export function ResourceItem({ item }: { item: IResource }) {
 				</Item>
 			</div>
 
-			{isEditOpen && (
-				<EditDialog
-					title="Edit Resource"
-					description="Update the resource details"
-					isOpen={isEditOpen}
-					onOpenChange={setIsEditOpen}
-				>
+			<Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+				<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
+					<DialogHeader className="sr-only">
+						<DialogTitle>Edit Resource</DialogTitle>
+						<DialogDescription>Update the resource details</DialogDescription>
+					</DialogHeader>
 					<ResourceForm
 						initialValues={item}
 						onSubmit={(values) =>
 							updateMutation.mutate({ id: item.id, data: values })
 						}
 						isPending={updateMutation.isPending}
+						onCancel={() => setIsEditOpen(false)}
 					/>
-				</EditDialog>
-			)}
+				</DialogContent>
+			</Dialog>
 
 			{isDeleteOpen && (
 				<DeleteDialog

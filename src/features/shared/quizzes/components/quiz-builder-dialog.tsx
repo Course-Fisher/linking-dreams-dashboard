@@ -9,17 +9,22 @@ import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
-	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 } from "#/components/ui/dialog";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
-import { ScrollArea } from "#/components/ui/scroll-area";
-import { Separator } from "#/components/ui/separator";
-import { Spinner } from "#/components/ui/spinner";
 import { Switch } from "#/components/ui/switch";
 import { Textarea } from "#/components/ui/textarea";
+import {
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
+import {
+	QuestionArt,
+	QuizArt,
+	VisibilityArt,
+} from "#/features/shared/courses/components/stepper/illustrations";
 import {
 	useCreateQuiz,
 	useUpdateQuiz,
@@ -130,187 +135,218 @@ export function QuizBuilderDialog({
 		else createMutation.mutate(parsed.data);
 	};
 
-	return (
-		<Dialog open={isOpen} onOpenChange={onOpenChange}>
-			<DialogContent className="flex max-h-[90vh] flex-col gap-0 p-0 sm:max-w-3xl">
-				<DialogHeader className="border-b p-4">
-					<DialogTitle>{quiz ? "Edit quiz" : "Create quiz"}</DialogTitle>
-					<DialogDescription>
-						Build the quiz, mark the correct option(s), and set a passing score.
-					</DialogDescription>
-				</DialogHeader>
+	const totalPoints = draft.questions.reduce((sum, q) => sum + q.points, 0);
 
-				<ScrollArea className="min-h-0 flex-1">
-					<div className="flex flex-col gap-4 p-4">
-						<div className="grid gap-2">
-							<Label htmlFor="quiz-title">Title</Label>
-							<Input
-								id="quiz-title"
-								value={draft.title}
-								placeholder="e.g. Module 1 knowledge check"
-								onChange={(e) => patch({ title: e.target.value })}
-							/>
-						</div>
+	const steps: StepDef<QuizDraft>[] = [
+		{
+			key: "details",
+			eyebrow: "Details",
+			title: "Name this quiz",
+			description:
+				"Give the quiz a clear title and set the score learners need to pass. A short description helps them know what it covers.",
+			art: QuizArt,
+			canAdvance: (v) => v.title.trim().length > 0,
+			render: () => (
+				<>
+					<div className="grid gap-2">
+						<Label htmlFor="quiz-title">Title</Label>
+						<Input
+							id="quiz-title"
+							value={draft.title}
+							placeholder="e.g. Module 1 knowledge check"
+							onChange={(e) => patch({ title: e.target.value })}
+						/>
+					</div>
 
-						<div className="grid gap-2">
-							<Label htmlFor="quiz-description">Description</Label>
-							<Textarea
-								id="quiz-description"
-								value={draft.description}
-								placeholder="Optional instructions for learners"
-								onChange={(e) => patch({ description: e.target.value })}
-							/>
-						</div>
+					<div className="grid gap-2">
+						<Label htmlFor="quiz-description">Description</Label>
+						<Textarea
+							id="quiz-description"
+							value={draft.description}
+							placeholder="Optional instructions for learners"
+							onChange={(e) => patch({ description: e.target.value })}
+						/>
+					</div>
 
-						<div className="flex flex-wrap items-center gap-6">
+					<div className="grid gap-2">
+						<Label htmlFor="quiz-passing">Passing score (%)</Label>
+						<Input
+							id="quiz-passing"
+							type="number"
+							min={0}
+							max={100}
+							className="w-28"
+							value={draft.passingScore}
+							onChange={(e) => patch({ passingScore: Number(e.target.value) })}
+						/>
+					</div>
+				</>
+			),
+		},
+		{
+			key: "questions",
+			eyebrow: "Questions",
+			title: "Write the questions",
+			description:
+				"Add each question, mark the correct option(s), and set how many points it's worth.",
+			art: QuestionArt,
+			canAdvance: (v) => v.questions.some((q) => q.prompt.trim().length > 0),
+			multiline: true,
+			render: () => (
+				<div className="flex max-h-[46vh] flex-col gap-4 overflow-y-auto pr-1">
+					{draft.questions.map((question, qi) => (
+						// biome-ignore lint/suspicious/noArrayIndexKey: drafts have no stable id
+						<div key={qi} className="rounded-lg border p-3">
+							<div className="mb-2 flex items-center justify-between gap-2">
+								<span className="text-sm font-medium">Question {qi + 1}</span>
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									disabled={draft.questions.length === 1}
+									onClick={() =>
+										patch({
+											questions: draft.questions.filter((_, i) => i !== qi),
+										})
+									}
+								>
+									<Trash2Icon />
+								</Button>
+							</div>
+
 							<div className="grid gap-2">
-								<Label htmlFor="quiz-passing">Passing score (%)</Label>
-								<Input
-									id="quiz-passing"
-									type="number"
-									min={0}
-									max={100}
-									className="w-28"
-									value={draft.passingScore}
+								<Textarea
+									value={question.prompt}
+									placeholder="Question prompt"
 									onChange={(e) =>
-										patch({ passingScore: Number(e.target.value) })
+										patchQuestion(qi, { prompt: e.target.value })
 									}
 								/>
 							</div>
-							<div className="flex items-center gap-2 pt-6">
-								<Switch
-									id="quiz-published"
-									checked={draft.isPublished}
-									onCheckedChange={(v) => patch({ isPublished: v })}
+
+							<div className="mt-3 flex items-center gap-2">
+								<Label className="text-xs text-muted-foreground">Points</Label>
+								<Input
+									type="number"
+									min={1}
+									className="h-8 w-20"
+									value={question.points}
+									onChange={(e) =>
+										patchQuestion(qi, {
+											points: Math.max(1, Number(e.target.value)),
+										})
+									}
 								/>
-								<Label htmlFor="quiz-published">Published</Label>
 							</div>
-						</div>
 
-						<Separator />
-
-						<div className="flex flex-col gap-4">
-							{draft.questions.map((question, qi) => (
-								// biome-ignore lint/suspicious/noArrayIndexKey: drafts have no stable id
-								<div key={qi} className="rounded-lg border p-3">
-									<div className="mb-2 flex items-center justify-between gap-2">
-										<span className="text-sm font-medium">
-											Question {qi + 1}
-										</span>
+							<div className="mt-3 flex flex-col gap-2">
+								{question.options.map((option, oi) => (
+									// biome-ignore lint/suspicious/noArrayIndexKey: drafts have no stable id
+									<div key={oi} className="flex items-center gap-2">
+										<Checkbox
+											checked={option.isCorrect}
+											onCheckedChange={(v) =>
+												patchOption(qi, oi, { isCorrect: v === true })
+											}
+										/>
+										<Input
+											value={option.text}
+											placeholder={`Option ${oi + 1}`}
+											onChange={(e) =>
+												patchOption(qi, oi, { text: e.target.value })
+											}
+										/>
 										<Button
 											variant="ghost"
 											size="icon-sm"
-											disabled={draft.questions.length === 1}
+											disabled={question.options.length <= 2}
 											onClick={() =>
-												patch({
-													questions: draft.questions.filter((_, i) => i !== qi),
+												patchQuestion(qi, {
+													options: question.options.filter((_, j) => j !== oi),
 												})
 											}
 										>
 											<Trash2Icon />
 										</Button>
 									</div>
-
-									<div className="grid gap-2">
-										<Textarea
-											value={question.prompt}
-											placeholder="Question prompt"
-											onChange={(e) =>
-												patchQuestion(qi, { prompt: e.target.value })
-											}
-										/>
-									</div>
-
-									<div className="mt-3 flex items-center gap-2">
-										<Label className="text-xs text-muted-foreground">
-											Points
-										</Label>
-										<Input
-											type="number"
-											min={1}
-											className="h-8 w-20"
-											value={question.points}
-											onChange={(e) =>
-												patchQuestion(qi, {
-													points: Math.max(1, Number(e.target.value)),
-												})
-											}
-										/>
-									</div>
-
-									<div className="mt-3 flex flex-col gap-2">
-										{question.options.map((option, oi) => (
-											// biome-ignore lint/suspicious/noArrayIndexKey: drafts have no stable id
-											<div key={oi} className="flex items-center gap-2">
-												<Checkbox
-													checked={option.isCorrect}
-													onCheckedChange={(v) =>
-														patchOption(qi, oi, { isCorrect: v === true })
-													}
-												/>
-												<Input
-													value={option.text}
-													placeholder={`Option ${oi + 1}`}
-													onChange={(e) =>
-														patchOption(qi, oi, { text: e.target.value })
-													}
-												/>
-												<Button
-													variant="ghost"
-													size="icon-sm"
-													disabled={question.options.length <= 2}
-													onClick={() =>
-														patchQuestion(qi, {
-															options: question.options.filter(
-																(_, j) => j !== oi,
-															),
-														})
-													}
-												>
-													<Trash2Icon />
-												</Button>
-											</div>
-										))}
-										<Button
-											variant="outline"
-											size="sm"
-											className="self-start"
-											onClick={() =>
-												patchQuestion(qi, {
-													options: [...question.options, emptyOption()],
-												})
-											}
-										>
-											<PlusIcon />
-											Add option
-										</Button>
-									</div>
-								</div>
-							))}
-
-							<Button
-								variant="outline"
-								className="self-start"
-								onClick={() =>
-									patch({ questions: [...draft.questions, emptyQuestion()] })
-								}
-							>
-								<PlusIcon />
-								Add question
-							</Button>
+								))}
+								<Button
+									variant="outline"
+									size="sm"
+									className="self-start"
+									onClick={() =>
+										patchQuestion(qi, {
+											options: [...question.options, emptyOption()],
+										})
+									}
+								>
+									<PlusIcon />
+									Add option
+								</Button>
+							</div>
 						</div>
-					</div>
-				</ScrollArea>
+					))}
 
-				<DialogFooter className="border-t p-4">
-					<Button variant="outline" onClick={close} disabled={isPending}>
-						Cancel
+					<Button
+						variant="outline"
+						className="self-start"
+						onClick={() =>
+							patch({ questions: [...draft.questions, emptyQuestion()] })
+						}
+					>
+						<PlusIcon />
+						Add question
 					</Button>
-					<Button onClick={handleSubmit} disabled={isPending}>
-						{isPending && <Spinner className="size-4" />}
-						{quiz ? "Save changes" : "Create quiz"}
-					</Button>
-				</DialogFooter>
+				</div>
+			),
+		},
+		{
+			key: "review",
+			eyebrow: "Review",
+			title: "Ready to publish?",
+			description:
+				"Review the quiz at a glance. Published quizzes are visible to enrolled students, keep it a draft while you're still editing.",
+			art: VisibilityArt,
+			canAdvance: () => true,
+			render: () => (
+				<>
+					<p className="text-sm text-muted-foreground">
+						{draft.questions.length} question
+						{draft.questions.length === 1 ? "" : "s"} · {totalPoints} total
+						points · passing score {draft.passingScore}%
+					</p>
+					<div className="flex items-center gap-2">
+						<Switch
+							id="quiz-published"
+							checked={draft.isPublished}
+							onCheckedChange={(v) => patch({ isPublished: v })}
+						/>
+						<Label htmlFor="quiz-published">Published</Label>
+					</div>
+				</>
+			),
+		},
+	];
+
+	return (
+		<Dialog open={isOpen} onOpenChange={onOpenChange}>
+			<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl max-h-[90vh]">
+				<DialogHeader className="sr-only">
+					<DialogTitle>{quiz ? "Edit quiz" : "Create quiz"}</DialogTitle>
+					<DialogDescription>
+						Build the quiz, mark the correct option(s), and set a passing score.
+					</DialogDescription>
+				</DialogHeader>
+
+				<FormStepper<QuizDraft>
+					steps={steps}
+					values={draft}
+					eyebrow={quiz ? "Edit quiz" : "New quiz"}
+					submitLabel={quiz ? "Save changes" : "Create quiz"}
+					pendingLabel={quiz ? "Saving…" : "Creating…"}
+					isPending={isPending}
+					onComplete={handleSubmit}
+					onCancel={close}
+				/>
 			</DialogContent>
 		</Dialog>
 	);

@@ -2,26 +2,43 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAppForm } from "#/components/form";
 import { Checkbox } from "#/components/ui/checkbox";
-import { FieldGroup, FieldLabel } from "#/components/ui/field";
+import { FieldLabel } from "#/components/ui/field";
 import { getCourseStudentsOptions } from "#/features/instructor/courses/queries";
 import {
 	announcementSchema,
 	type ICreateAnnouncementPayload,
 } from "#/features/instructor/courses/schema";
 import type { IAnnouncement } from "#/features/instructor/courses/types";
+import {
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
+import {
+	AudienceArt,
+	MegaphoneArt,
+	VisibilityArt,
+} from "#/features/shared/courses/components/stepper/illustrations";
 
 interface AnnouncementFormProps {
 	initialValues?: IAnnouncement;
 	onSubmit: (values: ICreateAnnouncementPayload) => void;
 	isPending: boolean;
 	courseId?: string;
+	onCancel?: () => void;
 }
+
+type AnnouncementValues = {
+	title: string;
+	content: string;
+	isPublished: boolean;
+};
 
 export function AnnouncementForm({
 	initialValues,
 	onSubmit,
 	isPending,
 	courseId,
+	onCancel,
 }: AnnouncementFormProps) {
 	const isEdit = !!initialValues;
 	const [studentIds, setStudentIds] = useState<string[]>([]);
@@ -53,17 +70,18 @@ export function AnnouncementForm({
 		);
 	}
 
-	return (
-		<div className="flex flex-col gap-6">
-			<form
-				id="announcement-form"
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
-				<FieldGroup>
+	const steps: StepDef<AnnouncementValues>[] = [
+		{
+			key: "message",
+			eyebrow: "Message",
+			title: "What do you want to say?",
+			description:
+				"Give your announcement a clear title and write the message your students will see.",
+			art: MegaphoneArt,
+			canAdvance: (v) => v.title.trim().length > 0,
+			multiline: true,
+			render: () => (
+				<>
 					<form.AppField name="title">
 						{(field) => (
 							<field.TextField
@@ -73,7 +91,6 @@ export function AnnouncementForm({
 							/>
 						)}
 					</form.AppField>
-
 					<form.AppField name="content">
 						{(field) => (
 							<field.TextareaField
@@ -83,51 +100,82 @@ export function AnnouncementForm({
 							/>
 						)}
 					</form.AppField>
+				</>
+			),
+		},
+	];
 
-					<form.AppField name="isPublished">
-						{(field) => (
-							<field.SwitchField
-								title="Published"
-								description="Draft or Published"
-							/>
-						)}
-					</form.AppField>
-
-					{courseId && students.length > 0 && (
-						<div className="flex flex-col gap-2">
-							<FieldLabel>
-								Target students (optional, leave empty for all enrolled)
-							</FieldLabel>
-							<div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded-md border p-2">
-								{students.map((student) => (
-									<label
-										key={student.id}
-										htmlFor={`student-${student.id}`}
-										className="flex items-center gap-2 text-sm"
-									>
-										<Checkbox
-											id={`student-${student.id}`}
-											checked={studentIds.includes(student.id)}
-											onCheckedChange={(checked) =>
-												toggleStudent(student.id, checked === true)
-											}
-										/>
-										{student.name}
-									</label>
-								))}
-							</div>
-						</div>
-					)}
-				</FieldGroup>
-			</form>
-
-			<form.AppForm>
-				<div className="flex justify-end gap-3">
-					<form.SubmitButton formId="announcement-form" isPending={isPending}>
-						{isEdit ? "Save" : "Create"}
-					</form.SubmitButton>
+	if (courseId) {
+		steps.push({
+			key: "audience",
+			eyebrow: "Audience",
+			title: "Who should see this?",
+			description:
+				"Target specific students, or leave everyone unselected to reach all enrolled students.",
+			art: AudienceArt,
+			canAdvance: () => true,
+			render: () => (
+				<div className="flex flex-col gap-2">
+					<FieldLabel>
+						Target students (optional, leave empty for all enrolled)
+					</FieldLabel>
+					<div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded-md border p-2">
+						{students.map((student) => (
+							<label
+								key={student.id}
+								htmlFor={`student-${student.id}`}
+								className="flex items-center gap-2 text-sm"
+							>
+								<Checkbox
+									id={`student-${student.id}`}
+									checked={studentIds.includes(student.id)}
+									onCheckedChange={(checked) =>
+										toggleStudent(student.id, checked === true)
+									}
+								/>
+								{student.name}
+							</label>
+						))}
+					</div>
 				</div>
-			</form.AppForm>
-		</div>
+			),
+		});
+	}
+
+	steps.push({
+		key: "publish",
+		eyebrow: "Visibility",
+		title: "Ready to publish?",
+		description:
+			"Published announcements are visible to students. Keep it a draft to finish later.",
+		art: VisibilityArt,
+		canAdvance: () => true,
+		render: () => (
+			<form.AppField name="isPublished">
+				{(field) => (
+					<field.SwitchField
+						title="Published"
+						description="Draft or Published"
+					/>
+				)}
+			</form.AppField>
+		),
+	});
+
+	return (
+		<form.Subscribe selector={(s) => s.values}>
+			{(values) => (
+				<FormStepper<AnnouncementValues>
+					steps={steps}
+					values={values}
+					eyebrow={isEdit ? "Edit announcement" : "New announcement"}
+					submitLabel={isEdit ? "Save changes" : "Create announcement"}
+					pendingLabel={isEdit ? "Saving…" : "Creating…"}
+					isPending={isPending}
+					onComplete={() => form.handleSubmit()}
+					onCancel={() => onCancel?.()}
+				/>
+			)}
+		</form.Subscribe>
 	);
 }

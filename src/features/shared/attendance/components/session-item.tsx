@@ -98,8 +98,8 @@ export function SessionItem({
 			</Item>
 
 			<Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-				<DialogContent>
-					<DialogHeader>
+				<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
+					<DialogHeader className="sr-only">
 						<DialogTitle>Edit Session</DialogTitle>
 						<DialogDescription>
 							Update the class session details.
@@ -111,6 +111,7 @@ export function SessionItem({
 							updateMutation.mutate({ id: String(item.id), payload: values })
 						}
 						isPending={updateMutation.isPending}
+						onCancel={() => setIsEditOpen(false)}
 					/>
 				</DialogContent>
 			</Dialog>

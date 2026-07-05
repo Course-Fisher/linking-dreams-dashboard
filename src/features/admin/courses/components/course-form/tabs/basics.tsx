@@ -74,13 +74,7 @@ export function BasicInfoTab({ course }: { course: ICourse }) {
 					</form.AppField>
 
 					<form.AppField name="description">
-						{(field) => (
-							<field.TextareaField
-								label="Description"
-								placeholder="Course description"
-								rows={5}
-							/>
-						)}
+						{(field) => <field.RichTextField label="Description" />}
 					</form.AppField>
 
 					<div className="grid gap-4 sm:grid-cols-2">

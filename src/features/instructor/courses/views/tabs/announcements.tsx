@@ -1,15 +1,21 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { EditIcon, MegaphoneIcon, TrashIcon } from "lucide-react";
+import { EditIcon, MegaphoneIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
-import { CreateDialog } from "#/components/shared/dialog/create-dialog";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { EditDialog } from "#/components/shared/dialog/edit-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "#/components/ui/dialog";
 import {
 	Item,
 	ItemActions,
@@ -73,22 +79,24 @@ function CourseAnnouncementItem({
 				</ItemActions>
 			</Item>
 
-			{isEditOpen && (
-				<EditDialog
-					title="Edit"
-					description="Update the content of the announcement"
-					isOpen={isEditOpen}
-					onOpenChange={setIsEditOpen}
-				>
+			<Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+				<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
+					<DialogHeader className="sr-only">
+						<DialogTitle>Edit Announcement</DialogTitle>
+						<DialogDescription>
+							Update the content of the announcement
+						</DialogDescription>
+					</DialogHeader>
 					<AnnouncementForm
 						initialValues={item}
 						onSubmit={(values) =>
 							updateMutation.mutate({ id: item.id, data: values })
 						}
 						isPending={updateMutation.isPending}
+						onCancel={() => setIsEditOpen(false)}
 					/>
-				</EditDialog>
-			)}
+				</DialogContent>
+			</Dialog>
 
 			{isDeleteOpen && (
 				<DeleteDialog
@@ -112,18 +120,26 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 	const announcements = data?.data ?? [];
 
 	const createDialog = (
-		<CreateDialog
-			title="Create Announcement"
-			description="Create new announcement"
-			isOpen={isOpen}
-			onOpenChange={setIsOpen}
-		>
-			<AnnouncementForm
-				courseId={courseId}
-				onSubmit={(values) => createMutation.mutate(values)}
-				isPending={createMutation.isPending}
-			/>
-		</CreateDialog>
+		<Dialog open={isOpen} onOpenChange={setIsOpen}>
+			<DialogTrigger asChild>
+				<Button>
+					<PlusIcon />
+					Create
+				</Button>
+			</DialogTrigger>
+			<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
+				<DialogHeader className="sr-only">
+					<DialogTitle>Create Announcement</DialogTitle>
+					<DialogDescription>Create new announcement</DialogDescription>
+				</DialogHeader>
+				<AnnouncementForm
+					courseId={courseId}
+					onSubmit={(values) => createMutation.mutate(values)}
+					isPending={createMutation.isPending}
+					onCancel={() => setIsOpen(false)}
+				/>
+			</DialogContent>
+		</Dialog>
 	);
 
 	return (

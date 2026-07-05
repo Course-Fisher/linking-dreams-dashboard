@@ -54,17 +54,18 @@ export function SectionResources({
 						Add content
 					</button>
 				</DrawerTrigger>
-				<DrawerContent>
-					<DrawerHeader>
+				<DrawerContent className="lg:max-w-4xl lg:mx-auto">
+					<DrawerHeader className="sr-only">
 						<DrawerTitle>Add Content</DrawerTitle>
 						<DrawerDescription>
 							Text, image, video, PDF, link, or assignment for this section
 						</DrawerDescription>
 					</DrawerHeader>
-					<div className="overflow-y-auto px-4 pb-4">
+					<div className="overflow-y-auto p-4">
 						<ResourceForm
 							onSubmit={(values) => createMutation.mutate(values)}
 							isPending={createMutation.isPending}
+							onCancel={() => setIsOpen(false)}
 						/>
 					</div>
 				</DrawerContent>

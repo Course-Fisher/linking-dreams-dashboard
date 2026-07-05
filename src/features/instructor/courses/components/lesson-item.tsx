@@ -171,8 +171,8 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 			</div>
 
 			<Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-				<DialogContent>
-					<DialogHeader>
+				<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
+					<DialogHeader className="sr-only">
 						<DialogTitle>Edit Lesson</DialogTitle>
 						<DialogDescription>Update the lesson content</DialogDescription>
 					</DialogHeader>
@@ -185,6 +185,7 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 							)
 						}
 						isPending={updateMutation.isPending}
+						onCancel={() => setIsEditOpen(false)}
 					/>
 				</DialogContent>
 			</Dialog>

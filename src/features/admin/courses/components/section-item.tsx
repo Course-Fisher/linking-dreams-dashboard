@@ -123,8 +123,8 @@ export function SectionItem({ item }: { item: ISection }) {
 			</div>
 
 			<Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-				<DialogContent>
-					<DialogHeader>
+				<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
+					<DialogHeader className="sr-only">
 						<DialogTitle>Edit Section</DialogTitle>
 						<DialogDescription>
 							Update the content of the section
@@ -136,6 +136,7 @@ export function SectionItem({ item }: { item: ISection }) {
 							updateMutation.mutate({ id: item.id, data: values })
 						}
 						isPending={updateMutation.isPending}
+						onCancel={() => setIsEditOpen(false)}
 					/>
 				</DialogContent>
 			</Dialog>

@@ -1,12 +1,20 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PaperclipIcon } from "lucide-react";
+import { PaperclipIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { CreateDialog } from "#/components/shared/dialog/create-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
+import { Button } from "#/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "#/components/ui/dialog";
 import { ResourceForm } from "#/features/admin/courses/components/resource-form";
 import { ResourceList } from "#/features/admin/courses/components/resource-list";
 import { useCreateResource } from "#/features/admin/courses/mutations";
@@ -21,17 +29,25 @@ export function CourseResourcesTab({ courseId }: { courseId: string }) {
 	const resources = data?.data ?? [];
 
 	const createDialog = (
-		<CreateDialog
-			title="Create Resource"
-			description="Add a new resource"
-			isOpen={isOpen}
-			onOpenChange={setIsOpen}
-		>
-			<ResourceForm
-				onSubmit={(values) => createMutation.mutate(values)}
-				isPending={createMutation.isPending}
-			/>
-		</CreateDialog>
+		<Dialog open={isOpen} onOpenChange={setIsOpen}>
+			<DialogTrigger asChild>
+				<Button>
+					<PlusIcon />
+					Create
+				</Button>
+			</DialogTrigger>
+			<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
+				<DialogHeader className="sr-only">
+					<DialogTitle>Create Resource</DialogTitle>
+					<DialogDescription>Add a new resource</DialogDescription>
+				</DialogHeader>
+				<ResourceForm
+					onSubmit={(values) => createMutation.mutate(values)}
+					isPending={createMutation.isPending}
+					onCancel={() => setIsOpen(false)}
+				/>
+			</DialogContent>
+		</Dialog>
 	);
 
 	return (
