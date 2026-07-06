@@ -12,6 +12,7 @@ import {
 	TrendingUp,
 	Wallet,
 } from "lucide-react";
+import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { StudentsEmptyArt } from "#/components/shared/empty-state-art";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
@@ -132,7 +133,7 @@ function activitySecondary(item: IStudentActivityItem) {
 	}
 }
 
-export function StudentDetailView({ studentId }: { studentId: string }) {
+function StudentDetailView({ studentId }: { studentId: string }) {
 	const detailQuery = useQuery(getInstructorStudentDetailOptions(studentId));
 	const activityQuery = useQuery(
 		getInstructorStudentActivityOptions(studentId),
@@ -395,5 +396,30 @@ export function StudentDetailView({ studentId }: { studentId: string }) {
 				</CardContent>
 			</Card>
 		</div>
+	);
+}
+
+interface StudentPreviewDialogProps {
+	studentId: string;
+	title: string;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}
+
+export function StudentPreviewDialog({
+	studentId,
+	title,
+	open,
+	onOpenChange,
+}: StudentPreviewDialogProps) {
+	return (
+		<ViewDialog
+			title={title}
+			open={open}
+			onOpenChange={onOpenChange}
+			hideHeader
+		>
+			<StudentDetailView studentId={studentId} />
+		</ViewDialog>
 	);
 }

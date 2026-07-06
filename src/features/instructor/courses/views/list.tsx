@@ -10,6 +10,7 @@ import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import { useDeleteCourse } from "#/features/instructor/courses/mutations";
 import { getCoursesOptions } from "#/features/instructor/courses/queries";
+import { CoursePreviewDialog } from "#/features/instructor/courses/views/details";
 import { CoursesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { CourseList } from "#/features/shared/courses/components/course-list";
 
@@ -66,6 +67,14 @@ export function CoursesView() {
 				courses={courses}
 				editRoute="/instructor/courses/$courseId/edit"
 				deleteMutation={deleteMutation}
+				renderPreview={(course, open, onOpenChange) => (
+					<CoursePreviewDialog
+						courseId={course.id}
+						title={course.title}
+						open={open}
+						onOpenChange={onOpenChange}
+					/>
+				)}
 			/>
 		</ListCard>
 	);

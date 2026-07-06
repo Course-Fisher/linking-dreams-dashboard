@@ -1,16 +1,9 @@
 import { DownloadIcon, FileTextIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "#/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
 
@@ -155,29 +148,28 @@ export function InstructorDetailsDialog({
 	profile: IAdminInstructorProfile;
 	trigger: ReactNode;
 }) {
+	const [open, setOpen] = useState(false);
+
 	return (
-		<Dialog>
-			<DialogTrigger asChild>{trigger}</DialogTrigger>
-			<DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-				<DialogHeader>
-					<DialogTitle>Instructor Details</DialogTitle>
-					<DialogDescription>
-						View instructor information and documents
-					</DialogDescription>
-				</DialogHeader>
-				<Tabs defaultValue="info">
-					<TabsList>
-						<TabsTrigger value="info">Information</TabsTrigger>
-						<TabsTrigger value="documents">Documents</TabsTrigger>
-					</TabsList>
-					<TabsContent value="info" className="pt-4">
-						<InstructorInfo profile={profile} />
-					</TabsContent>
-					<TabsContent value="documents" className="pt-4">
-						<InstructorDocuments profile={profile} />
-					</TabsContent>
-				</Tabs>
-			</DialogContent>
-		</Dialog>
+		<ViewDialog
+			title="Instructor Details"
+			description="View instructor information and documents"
+			open={open}
+			onOpenChange={setOpen}
+			trigger={trigger}
+		>
+			<Tabs defaultValue="info">
+				<TabsList>
+					<TabsTrigger value="info">Information</TabsTrigger>
+					<TabsTrigger value="documents">Documents</TabsTrigger>
+				</TabsList>
+				<TabsContent value="info" className="pt-4">
+					<InstructorInfo profile={profile} />
+				</TabsContent>
+				<TabsContent value="documents" className="pt-4">
+					<InstructorDocuments profile={profile} />
+				</TabsContent>
+			</Tabs>
+		</ViewDialog>
 	);
 }

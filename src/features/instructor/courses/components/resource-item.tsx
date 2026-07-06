@@ -27,6 +27,7 @@ import type {
 	IResource,
 	ResourceType,
 } from "#/features/instructor/courses/types";
+import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
 import { cn } from "#/lib/utils";
 import { ResourceForm } from "./resource-form";
 
@@ -59,6 +60,7 @@ function subtitle(item: IResource) {
 export function ResourceItem({ item }: { item: IResource }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
 	const updateMutation = useUpdateResource(() => setIsEditOpen(false));
 	const deleteMutation = useDeleteResource(() => setIsDeleteOpen(false));
@@ -110,7 +112,13 @@ export function ResourceItem({ item }: { item: IResource }) {
 					</span>
 
 					<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-						<span className="truncate text-sm font-medium">{item.title}</span>
+						<button
+							type="button"
+							className="truncate text-left text-sm font-medium hover:underline"
+							onClick={() => setIsPreviewOpen(true)}
+						>
+							{item.title}
+						</button>
 						{subtitle(item) && (
 							<span className="truncate text-xs text-muted-foreground">
 								{subtitle(item)}
@@ -185,6 +193,12 @@ export function ResourceItem({ item }: { item: IResource }) {
 					onConfirm={() => deleteMutation.mutate(item.id)}
 				/>
 			)}
+
+			<ResourcePreviewDialog
+				item={item}
+				open={isPreviewOpen}
+				onOpenChange={setIsPreviewOpen}
+			/>
 		</>
 	);
 }

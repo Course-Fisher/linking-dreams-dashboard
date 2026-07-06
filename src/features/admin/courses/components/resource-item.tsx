@@ -26,11 +26,13 @@ import {
 	useUpdateResource,
 } from "#/features/admin/courses/mutations";
 import type { IResource } from "#/features/admin/courses/types";
+import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
 import { ResourceForm } from "./resource-form";
 
 export function ResourceItem({ item }: { item: IResource }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
 	const updateMutation = useUpdateResource(() => setIsEditOpen(false));
 	const deleteMutation = useDeleteResource(() => setIsDeleteOpen(false));
@@ -58,7 +60,15 @@ export function ResourceItem({ item }: { item: IResource }) {
 						<GripVerticalIcon className="cursor-grab active:cursor-grabbing" />
 					</ItemMedia>
 					<ItemContent>
-						<ItemTitle>{item.title}</ItemTitle>
+						<ItemTitle>
+							<button
+								type="button"
+								className="text-left hover:underline"
+								onClick={() => setIsPreviewOpen(true)}
+							>
+								{item.title}
+							</button>
+						</ItemTitle>
 						<ItemDescription>{item.description || item.url}</ItemDescription>
 					</ItemContent>
 					<ItemActions>
@@ -110,6 +120,12 @@ export function ResourceItem({ item }: { item: IResource }) {
 					onConfirm={() => deleteMutation.mutate(item.id)}
 				/>
 			)}
+
+			<ResourcePreviewDialog
+				item={item}
+				open={isPreviewOpen}
+				onOpenChange={setIsPreviewOpen}
+			/>
 		</>
 	);
 }

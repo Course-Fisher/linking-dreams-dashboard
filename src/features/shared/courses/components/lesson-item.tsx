@@ -13,8 +13,11 @@ import {
 	PlayIcon,
 	Trash2Icon,
 } from "lucide-react";
+import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { ViewDialog } from "#/components/shared/dialog/view-dialog";
+import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -75,6 +78,7 @@ export function LessonItem({
 	onDelete,
 	isDeletePending,
 }: LessonItemProps) {
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const hasContent = item.type === "video" ? !!item.videoUrl : !!item.content;
 
 	const {
@@ -106,7 +110,13 @@ export function LessonItem({
 					<ItemContent>
 						<ItemTitle>
 							<TypeIcon className="size-3.5 shrink-0 text-muted-foreground" />
-							<span className="truncate">{item.title}</span>
+							<button
+								type="button"
+								className="truncate text-left hover:underline"
+								onClick={() => setIsPreviewOpen(true)}
+							>
+								{item.title}
+							</button>
 						</ItemTitle>
 						<ItemDescription>
 							{meta.label}
@@ -190,6 +200,41 @@ export function LessonItem({
 					onConfirm={onDelete}
 				/>
 			)}
+
+			<ViewDialog
+				title={item.title}
+				open={isPreviewOpen}
+				onOpenChange={setIsPreviewOpen}
+			>
+				<div className="flex flex-col gap-4">
+					<div className="flex flex-wrap gap-1.5">
+						<Badge variant="outline" className="capitalize">
+							{item.type}
+						</Badge>
+						<Badge variant={item.isPublished ? "default" : "secondary"}>
+							{item.isPublished ? "Published" : "Draft"}
+						</Badge>
+						{item.isFreePreview && (
+							<Badge variant="outline">Free preview</Badge>
+						)}
+						{duration && <Badge variant="outline">{duration}</Badge>}
+					</div>
+
+					{item.type === "video" && item.videoUrl ? (
+						<video
+							src={item.videoUrl}
+							controls
+							className="aspect-video w-full rounded-md bg-black"
+						>
+							<track kind="captions" />
+						</video>
+					) : item.content ? (
+						<RichTextContent html={item.content} className="text-sm" />
+					) : (
+						<p className="text-sm text-muted-foreground">No content yet.</p>
+					)}
+				</div>
+			</ViewDialog>
 		</>
 	);
 }

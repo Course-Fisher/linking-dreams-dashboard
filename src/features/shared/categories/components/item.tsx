@@ -13,6 +13,7 @@ import {
 } from "#/components/ui/item";
 import { useDeleteCategory } from "#/features/shared/categories/mutations";
 import type { ICategory } from "#/features/shared/categories/types";
+import { CategoryPreviewDialog } from "./preview-dialog";
 
 interface CategoryItemProps {
 	item: ICategory;
@@ -21,6 +22,7 @@ interface CategoryItemProps {
 
 export function CategoryItem({ item, editTo }: CategoryItemProps) {
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
 	const deleteMutation = useDeleteCategory(() => setIsDeleteOpen(false));
 
@@ -39,7 +41,15 @@ export function CategoryItem({ item, editTo }: CategoryItemProps) {
 					)}
 				</ItemMedia>
 				<ItemContent>
-					<ItemTitle>{item.title}</ItemTitle>
+					<ItemTitle>
+						<button
+							type="button"
+							className="text-left hover:underline"
+							onClick={() => setIsPreviewOpen(true)}
+						>
+							{item.title}
+						</button>
+					</ItemTitle>
 					{item.description && (
 						<RichTextContent
 							html={item.description}
@@ -76,6 +86,12 @@ export function CategoryItem({ item, editTo }: CategoryItemProps) {
 					onConfirm={() => deleteMutation.mutate(String(item.id))}
 				/>
 			)}
+
+			<CategoryPreviewDialog
+				item={item}
+				open={isPreviewOpen}
+				onOpenChange={setIsPreviewOpen}
+			/>
 		</>
 	);
 }

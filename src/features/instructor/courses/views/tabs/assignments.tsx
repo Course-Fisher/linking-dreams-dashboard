@@ -15,16 +15,24 @@ import { useCreateResource } from "#/features/instructor/courses/mutations";
 import { getResourcesOptions } from "#/features/instructor/courses/queries";
 import type { IResource } from "#/features/instructor/courses/types";
 import { AssignmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
 
 function AssignmentRow({ resource }: { resource: IResource }) {
 	const [isOpen, setIsOpen] = useState(false);
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const dueAt = resource.metadata?.dueAt as string | undefined;
 
 	return (
 		<>
 			<div className="flex items-center gap-3 rounded-lg border bg-card px-3 py-2.5">
 				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-					<span className="truncate text-sm font-medium">{resource.title}</span>
+					<button
+						type="button"
+						className="truncate text-left text-sm font-medium hover:underline"
+						onClick={() => setIsPreviewOpen(true)}
+					>
+						{resource.title}
+					</button>
 					{dueAt && (
 						<span className="text-xs text-muted-foreground">
 							Due {new Date(dueAt).toLocaleString()}
@@ -49,6 +57,12 @@ function AssignmentRow({ resource }: { resource: IResource }) {
 					onOpenChange={setIsOpen}
 				/>
 			)}
+
+			<ResourcePreviewDialog
+				item={resource}
+				open={isPreviewOpen}
+				onOpenChange={setIsPreviewOpen}
+			/>
 		</>
 	);
 }
