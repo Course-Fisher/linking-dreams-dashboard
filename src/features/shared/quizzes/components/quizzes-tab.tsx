@@ -1,7 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ListChecksIcon, PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
+import {
+	EyeIcon,
+	EyeOffIcon,
+	ListChecksIcon,
+	PencilIcon,
+	PlusIcon,
+	TrashIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
@@ -19,7 +26,10 @@ import {
 } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
 import { QuizzesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
-import { useDeleteQuiz } from "#/features/shared/quizzes/mutations";
+import {
+	useDeleteQuiz,
+	useUpdateQuiz,
+} from "#/features/shared/quizzes/mutations";
 import {
 	getCourseQuizzesOptions,
 	getQuizOptions,
@@ -67,6 +77,7 @@ function QuizItem({
 	const deleteMutation = useDeleteQuiz(String(item.courseId), () =>
 		setIsDeleteOpen(false),
 	);
+	const updateMutation = useUpdateQuiz(String(item.courseId), String(item.id));
 
 	return (
 		<>
@@ -84,6 +95,17 @@ function QuizItem({
 					<Badge variant={item.isPublished ? "default" : "outline"}>
 						{item.isPublished ? "Published" : "Draft"}
 					</Badge>
+					<Button
+						variant="outline"
+						size="icon-sm"
+						aria-label={item.isPublished ? "Unpublish" : "Publish"}
+						disabled={updateMutation.isPending}
+						onClick={() =>
+							updateMutation.mutate({ isPublished: !item.isPublished })
+						}
+					>
+						{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
+					</Button>
 					<Button variant="outline" size="icon-sm" onClick={onEdit}>
 						<PencilIcon />
 					</Button>

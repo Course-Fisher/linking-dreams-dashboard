@@ -141,10 +141,8 @@ export function ResourceForm({
 			key: "details",
 			eyebrow: "Details",
 			title: "What are you adding?",
-			description:
-				"Give the resource a title, pick its type, and describe it for students.",
+			description: "Give the resource a title and pick its type.",
 			art: ResourceArt,
-			multiline: true,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
 				<>
@@ -167,16 +165,22 @@ export function ResourceForm({
 							/>
 						)}
 					</form.AppField>
-
-					<form.AppField name="description">
-						{(field) => (
-							<field.TextareaField
-								label="Description"
-								placeholder="Optional description"
-							/>
-						)}
-					</form.AppField>
 				</>
+			),
+		},
+		{
+			key: "description",
+			eyebrow: "Description",
+			title: "Describe it for students",
+			description: "Optional, shown alongside the resource.",
+			art: LessonContentArt,
+			canAdvance: () => true,
+			multiline: true,
+			fullWidth: true,
+			render: () => (
+				<form.AppField name="description">
+					{(field) => <field.RichTextField />}
+				</form.AppField>
 			),
 		},
 		{
@@ -204,10 +208,9 @@ export function ResourceForm({
 							return (
 								<form.AppField name="body">
 									{(field) => (
-										<field.TextareaField
+										<field.RichTextField
 											label="Content"
-											placeholder="Write the text content shown to students"
-											rows={6}
+											description="Write the text content shown to students"
 										/>
 									)}
 								</form.AppField>
@@ -217,9 +220,7 @@ export function ResourceForm({
 							return (
 								<>
 									<form.AppField name="dueAt">
-										{(field) => (
-											<field.TextField type="datetime-local" label="Due date" />
-										)}
+										{(field) => <field.DateTimeField label="Due date" />}
 									</form.AppField>
 									<form.AppField name="maxScore">
 										{(field) => (

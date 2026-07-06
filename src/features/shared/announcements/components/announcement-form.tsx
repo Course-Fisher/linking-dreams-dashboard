@@ -15,8 +15,8 @@ import {
 } from "#/features/shared/courses/components/stepper/form-stepper";
 import {
 	AudienceArt,
+	LessonContentArt,
 	MegaphoneArt,
-	VisibilityArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 
 interface AnnouncementFormProps {
@@ -72,35 +72,42 @@ export function AnnouncementForm({
 
 	const steps: StepDef<AnnouncementValues>[] = [
 		{
-			key: "message",
+			key: "title",
 			eyebrow: "Message",
 			title: "What do you want to say?",
-			description:
-				"Give your announcement a clear title and write the message your students will see.",
+			description: "Give your announcement a clear, short title.",
 			art: MegaphoneArt,
 			canAdvance: (v) => v.title.trim().length > 0,
-			multiline: true,
 			render: () => (
-				<>
-					<form.AppField name="title">
-						{(field) => (
-							<field.TextField
-								label="Title"
-								placeholder="Announcement title"
-								autoFocus
-							/>
-						)}
-					</form.AppField>
-					<form.AppField name="content">
-						{(field) => (
-							<field.TextareaField
-								label="Content"
-								placeholder="Write your message here..."
-								rows={6}
-							/>
-						)}
-					</form.AppField>
-				</>
+				<form.AppField name="title">
+					{(field) => (
+						<field.TextField
+							label="Title"
+							placeholder="Announcement title"
+							autoFocus
+						/>
+					)}
+				</form.AppField>
+			),
+		},
+		{
+			key: "content",
+			eyebrow: "Content",
+			title: "Write the message",
+			description: "This is the content your students will see.",
+			art: LessonContentArt,
+			canAdvance: (v) => v.content.trim().length > 0,
+			multiline: true,
+			fullWidth: true,
+			render: () => (
+				<form.AppField name="content">
+					{(field) => (
+						<field.RichTextField
+							label="Content"
+							description="Write your message here…"
+						/>
+					)}
+				</form.AppField>
 			),
 		},
 	];
@@ -141,26 +148,6 @@ export function AnnouncementForm({
 			),
 		});
 	}
-
-	steps.push({
-		key: "publish",
-		eyebrow: "Visibility",
-		title: "Ready to publish?",
-		description:
-			"Published announcements are visible to students. Keep it a draft to finish later.",
-		art: VisibilityArt,
-		canAdvance: () => true,
-		render: () => (
-			<form.AppField name="isPublished">
-				{(field) => (
-					<field.SwitchField
-						title="Published"
-						description="Draft or Published"
-					/>
-				)}
-			</form.AppField>
-		),
-	});
 
 	return (
 		<form.Subscribe selector={(s) => s.values}>
