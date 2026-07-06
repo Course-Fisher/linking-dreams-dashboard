@@ -10,8 +10,8 @@ import {
 } from "#/components/ui/dropdown-menu";
 import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
-import { NotificationItem } from "#/features/shared/notifications/components/notification-item";
 import { NotificationsEmptyArt } from "#/features/shared/notifications/components/notification-illustrations";
+import { NotificationItem } from "#/features/shared/notifications/components/notification-item";
 import { useMarkAllNotificationsRead } from "#/features/shared/notifications/mutations";
 import {
 	getNotificationsOptions,

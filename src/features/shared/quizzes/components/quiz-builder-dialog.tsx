@@ -3,16 +3,10 @@
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { RichTextEditor } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from "#/components/ui/dialog";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
@@ -326,26 +320,23 @@ export function QuizBuilderDialog({
 	];
 
 	return (
-		<Dialog open={isOpen} onOpenChange={onOpenChange}>
-			<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl max-h-[90vh]">
-				<DialogHeader className="sr-only">
-					<DialogTitle>{quiz ? "Edit quiz" : "Create quiz"}</DialogTitle>
-					<DialogDescription>
-						Build the quiz, mark the correct option(s), and set a passing score.
-					</DialogDescription>
-				</DialogHeader>
-
-				<FormStepper<QuizDraft>
-					steps={steps}
-					values={draft}
-					eyebrow={quiz ? "Edit quiz" : "New quiz"}
-					submitLabel={quiz ? "Save changes" : "Create quiz"}
-					pendingLabel={quiz ? "Saving…" : "Creating…"}
-					isPending={isPending}
-					onComplete={handleSubmit}
-					onCancel={close}
-				/>
-			</DialogContent>
-		</Dialog>
+		<FormDialog
+			title={quiz ? "Edit quiz" : "Create quiz"}
+			description="Build the quiz, mark the correct option(s), and set a passing score."
+			open={isOpen}
+			onOpenChange={onOpenChange}
+			contentClassName="max-h-[90vh]"
+		>
+			<FormStepper<QuizDraft>
+				steps={steps}
+				values={draft}
+				eyebrow={quiz ? "Edit quiz" : "New quiz"}
+				submitLabel={quiz ? "Save changes" : "Create quiz"}
+				pendingLabel={quiz ? "Saving…" : "Creating…"}
+				isPending={isPending}
+				onComplete={handleSubmit}
+				onCancel={close}
+			/>
+		</FormDialog>
 	);
 }

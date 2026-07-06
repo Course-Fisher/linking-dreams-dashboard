@@ -3,18 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { PaperclipIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "#/components/ui/dialog";
 import { ResourceForm } from "#/features/admin/courses/components/resource-form";
 import { ResourceList } from "#/features/admin/courses/components/resource-list";
 import { useCreateResource } from "#/features/admin/courses/mutations";
@@ -29,25 +22,24 @@ export function CourseResourcesTab({ courseId }: { courseId: string }) {
 	const resources = data?.data ?? [];
 
 	const createDialog = (
-		<Dialog open={isOpen} onOpenChange={setIsOpen}>
-			<DialogTrigger asChild>
+		<FormDialog
+			title="Create Resource"
+			description="Add a new resource"
+			open={isOpen}
+			onOpenChange={setIsOpen}
+			trigger={
 				<Button>
 					<PlusIcon />
 					Create
 				</Button>
-			</DialogTrigger>
-			<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
-				<DialogHeader className="sr-only">
-					<DialogTitle>Create Resource</DialogTitle>
-					<DialogDescription>Add a new resource</DialogDescription>
-				</DialogHeader>
-				<ResourceForm
-					onSubmit={(values) => createMutation.mutate(values)}
-					isPending={createMutation.isPending}
-					onCancel={() => setIsOpen(false)}
-				/>
-			</DialogContent>
-		</Dialog>
+			}
+		>
+			<ResourceForm
+				onSubmit={(values) => createMutation.mutate(values)}
+				isPending={createMutation.isPending}
+				onCancel={() => setIsOpen(false)}
+			/>
+		</FormDialog>
 	);
 
 	return (

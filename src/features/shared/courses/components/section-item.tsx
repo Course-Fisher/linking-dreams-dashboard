@@ -5,6 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { EyeIcon, EyeOffIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import type { ReactNode } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import {
 	AccordionContent,
 	AccordionItem,
@@ -12,13 +13,6 @@ import {
 } from "#/components/ui/accordion";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from "#/components/ui/dialog";
 import {
 	Item,
 	ItemActions,
@@ -186,22 +180,19 @@ export function SectionItem({
 				</AccordionItem>
 			</div>
 
-			<Dialog open={isEditOpen} onOpenChange={onEditOpenChange}>
-				<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
-					<DialogHeader className="sr-only">
-						<DialogTitle>Edit Section</DialogTitle>
-						<DialogDescription>
-							Update the content of the section
-						</DialogDescription>
-					</DialogHeader>
-					<SectionForm
-						initialValues={item}
-						onSubmit={onEditSubmit}
-						isPending={isEditPending}
-						onCancel={() => onEditOpenChange(false)}
-					/>
-				</DialogContent>
-			</Dialog>
+			<FormDialog
+				title="Edit Section"
+				description="Update the content of the section"
+				open={isEditOpen}
+				onOpenChange={onEditOpenChange}
+			>
+				<SectionForm
+					initialValues={item}
+					onSubmit={onEditSubmit}
+					isPending={isEditPending}
+					onCancel={() => onEditOpenChange(false)}
+				/>
+			</FormDialog>
 
 			{isDeleteOpen && (
 				<DeleteDialog

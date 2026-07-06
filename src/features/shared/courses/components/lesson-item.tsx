@@ -14,15 +14,9 @@ import {
 	Trash2Icon,
 } from "lucide-react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from "#/components/ui/dialog";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -174,20 +168,19 @@ export function LessonItem({
 				</Item>
 			</div>
 
-			<Dialog open={isEditOpen} onOpenChange={onEditOpenChange}>
-				<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
-					<DialogHeader className="sr-only">
-						<DialogTitle>Edit Lesson</DialogTitle>
-						<DialogDescription>Update the lesson content</DialogDescription>
-					</DialogHeader>
-					<LessonForm
-						initialValues={item}
-						onSubmit={onEditSubmit}
-						isPending={isEditPending}
-						onCancel={() => onEditOpenChange(false)}
-					/>
-				</DialogContent>
-			</Dialog>
+			<FormDialog
+				title="Edit Lesson"
+				description="Update the lesson content"
+				open={isEditOpen}
+				onOpenChange={onEditOpenChange}
+			>
+				<LessonForm
+					initialValues={item}
+					onSubmit={onEditSubmit}
+					isPending={isEditPending}
+					onCancel={() => onEditOpenChange(false)}
+				/>
+			</FormDialog>
 
 			{isDeleteOpen && (
 				<DeleteDialog

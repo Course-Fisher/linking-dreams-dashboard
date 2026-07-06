@@ -4,15 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { PaperclipIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Button } from "#/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "#/components/ui/dialog";
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import {
 	Select,
@@ -65,24 +58,21 @@ function StudentResourceRow({ item }: { item: IResource }) {
 				<Trash2Icon />
 			</Button>
 
-			<Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-				<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
-					<DialogHeader className="sr-only">
-						<DialogTitle>Edit Resource</DialogTitle>
-						<DialogDescription>
-							Update this student's resource
-						</DialogDescription>
-					</DialogHeader>
-					<ResourceForm
-						initialValues={item}
-						onSubmit={(values) =>
-							updateMutation.mutate({ id: item.id, data: values })
-						}
-						isPending={updateMutation.isPending}
-						onCancel={() => setIsEditOpen(false)}
-					/>
-				</DialogContent>
-			</Dialog>
+			<FormDialog
+				title="Edit Resource"
+				description="Update this student's resource"
+				open={isEditOpen}
+				onOpenChange={setIsEditOpen}
+			>
+				<ResourceForm
+					initialValues={item}
+					onSubmit={(values) =>
+						updateMutation.mutate({ id: item.id, data: values })
+					}
+					isPending={updateMutation.isPending}
+					onCancel={() => setIsEditOpen(false)}
+				/>
+			</FormDialog>
 
 			{isDeleteOpen && (
 				<DeleteDialog
@@ -145,27 +135,24 @@ export function StudentResourcesTab({
 					</SelectContent>
 				</Select>
 
-				<Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-					<DialogTrigger asChild>
+				<FormDialog
+					title="Add Resource"
+					description="Personalized material for this student only"
+					open={isCreateOpen}
+					onOpenChange={setIsCreateOpen}
+					trigger={
 						<Button>
 							<PlusIcon />
 							Create
 						</Button>
-					</DialogTrigger>
-					<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
-						<DialogHeader className="sr-only">
-							<DialogTitle>Add Resource</DialogTitle>
-							<DialogDescription>
-								Personalized material for this student only
-							</DialogDescription>
-						</DialogHeader>
-						<ResourceForm
-							onSubmit={(values) => createMutation.mutate(values)}
-							isPending={createMutation.isPending}
-							onCancel={() => setIsCreateOpen(false)}
-						/>
-					</DialogContent>
-				</Dialog>
+					}
+				>
+					<ResourceForm
+						onSubmit={(values) => createMutation.mutate(values)}
+						isPending={createMutation.isPending}
+						onCancel={() => setIsCreateOpen(false)}
+					/>
+				</FormDialog>
 			</div>
 
 			{isLoading ? (
