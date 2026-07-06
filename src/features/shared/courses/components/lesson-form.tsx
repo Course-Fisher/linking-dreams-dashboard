@@ -80,30 +80,37 @@ export function LessonForm({
 		{
 			key: "content",
 			eyebrow: "Content",
-			title: "Add the lesson content",
-			description:
-				"Link a video and/or write article content, both are optional and can be filled in independently.",
+			title: "Write the lesson content",
+			description: "Optional, the article body or supporting notes.",
 			art: LessonContentArt,
 			canAdvance: () => true,
 			multiline: true,
 			fullWidth: true,
 			render: () => (
-				<>
-					<form.AppField name="videoUrl">
-						{(field) => (
-							<field.TextField
-								label="Video URL"
-								description="Optional"
-								placeholder="https://..."
-							/>
-						)}
-					</form.AppField>
-					<form.AppField name="content">
-						{(field) => (
-							<field.RichTextField label="Content" description="Optional" />
-						)}
-					</form.AppField>
-				</>
+				<form.AppField name="content">
+					{(field) => (
+						<field.RichTextField label="Content" description="Optional" />
+					)}
+				</form.AppField>
+			),
+		},
+		{
+			key: "video",
+			eyebrow: "Video",
+			title: "Add a video link",
+			description: "Optional, paste a hosted video URL for this lesson.",
+			art: LessonContentArt,
+			canAdvance: () => true,
+			render: () => (
+				<form.AppField name="videoUrl">
+					{(field) => (
+						<field.TextField
+							label="Video URL"
+							description="Optional"
+							placeholder="https://..."
+						/>
+					)}
+				</form.AppField>
 			),
 		},
 		{

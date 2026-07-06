@@ -37,7 +37,7 @@ export function SectionList({ sections, courseId }: SectionListProps) {
 			<DraggableList
 				items={sections}
 				getItemId={(item) => item.id}
-				renderItem={(item) => <SectionItem item={item} />}
+				renderItem={(item, index) => <SectionItem item={item} index={index} />}
 				onReorder={handleReorder}
 				isPending={reorderMutation.isPending}
 			/>

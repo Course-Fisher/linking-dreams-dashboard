@@ -6,6 +6,7 @@ export interface IEnrollment {
 	id: string;
 	status: string;
 	pricePaid: string;
+	crn?: number;
 	student: {
 		id: string;
 		name: string;
