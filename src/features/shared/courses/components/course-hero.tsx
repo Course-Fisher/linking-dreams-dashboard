@@ -33,6 +33,13 @@ export function CourseHero({
 
 	return (
 		<div className="relative overflow-hidden rounded-xl border bg-[#1c1d1f] text-white">
+			<div
+				className="pointer-events-none absolute inset-0 opacity-60"
+				style={{
+					background:
+						"radial-gradient(60% 100% at 100% 0%, rgba(124,58,237,0.25), transparent)",
+				}}
+			/>
 			<div className="relative flex flex-col gap-4 p-6 sm:p-8 lg:max-w-3xl">
 				<div className="flex flex-wrap items-center gap-1.5">
 					<Badge variant={course.isPublished ? "default" : "secondary"}>
@@ -63,9 +70,12 @@ export function CourseHero({
 				)}
 
 				{course.teacher?.name && (
-					<p className="text-sm text-white/70">
+					<div className="flex items-center gap-2 text-sm text-white/70">
+						<div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-semibold text-white">
+							{course.teacher.name.charAt(0).toUpperCase()}
+						</div>
 						Created by <span className="text-white">{course.teacher.name}</span>
-					</p>
+					</div>
 				)}
 
 				<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">

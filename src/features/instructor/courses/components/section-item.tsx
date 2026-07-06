@@ -8,7 +8,6 @@ import {
 	EyeOffIcon,
 	FilePlusIcon,
 	GripVerticalIcon,
-	MoreVerticalIcon,
 	PencilIcon,
 	PlusIcon,
 	Trash2Icon,
@@ -30,14 +29,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/components/ui/dialog";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuGroup,
-	DropdownMenuItem,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from "#/components/ui/dropdown-menu";
 import {
 	Item,
 	ItemActions,
@@ -170,10 +161,7 @@ export function SectionItem({
 						<ItemActions>
 							<Button
 								variant="ghost"
-								size="icon-sm"
-								aria-label={
-									item.isPublished ? "Unpublish section" : "Publish section"
-								}
+								size="sm"
 								className="shrink-0"
 								disabled={
 									(item.lessonsCount ?? 0) === 0 || updateMutation.isPending
@@ -186,47 +174,28 @@ export function SectionItem({
 								}
 							>
 								{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
+								<span className="hidden sm:inline">
+									{item.isPublished ? "Unpublish" : "Publish"}
+								</span>
 							</Button>
-							<DropdownMenu>
-								<DropdownMenuTrigger asChild>
-									<Button
-										variant="ghost"
-										size="icon-sm"
-										aria-label="Section actions"
-										className="shrink-0"
-									>
-										<MoreVerticalIcon />
-									</Button>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end" className="w-52">
-									<DropdownMenuGroup>
-										<DropdownMenuItem onClick={() => setIsEditOpen(true)}>
-											<PencilIcon />
-											Edit
-										</DropdownMenuItem>
-										<DropdownMenuItem
-											variant="destructive"
-											onClick={() => setIsDeleteOpen(true)}
-										>
-											<Trash2Icon />
-											Delete
-										</DropdownMenuItem>
-									</DropdownMenuGroup>
-									<DropdownMenuSeparator />
-									<DropdownMenuGroup>
-										<DropdownMenuItem onClick={() => setIsAddLectureOpen(true)}>
-											<PlusIcon />
-											Add lecture
-										</DropdownMenuItem>
-										<DropdownMenuItem
-											onClick={() => setIsAddResourceOpen(true)}
-										>
-											<FilePlusIcon />
-											Add resource
-										</DropdownMenuItem>
-									</DropdownMenuGroup>
-								</DropdownMenuContent>
-							</DropdownMenu>
+							<Button
+								variant="ghost"
+								size="sm"
+								className="shrink-0"
+								onClick={() => setIsEditOpen(true)}
+							>
+								<PencilIcon />
+								<span className="hidden sm:inline">Edit</span>
+							</Button>
+							<Button
+								variant="ghost"
+								size="sm"
+								className="shrink-0 text-destructive hover:text-destructive"
+								onClick={() => setIsDeleteOpen(true)}
+							>
+								<Trash2Icon />
+								<span className="hidden sm:inline">Delete</span>
+							</Button>
 						</ItemActions>
 					</div>
 
@@ -241,6 +210,36 @@ export function SectionItem({
 						)}
 
 						<SectionResources sectionId={item.id} courseId={item.courseId} />
+
+						<Item variant="muted" className="border-dashed">
+							<ItemMedia variant="icon">
+								<PlusIcon />
+							</ItemMedia>
+							<ItemContent>
+								<ItemTitle>Add content</ItemTitle>
+								<ItemDescription>
+									Add a lecture or a resource to this section
+								</ItemDescription>
+							</ItemContent>
+							<ItemActions>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => setIsAddLectureOpen(true)}
+								>
+									<PlusIcon />
+									Add lecture
+								</Button>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => setIsAddResourceOpen(true)}
+								>
+									<FilePlusIcon />
+									Add resource
+								</Button>
+							</ItemActions>
+						</Item>
 					</AccordionContent>
 				</AccordionItem>
 			</div>

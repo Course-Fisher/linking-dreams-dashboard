@@ -123,10 +123,7 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 						)}
 						<Button
 							variant="ghost"
-							size="icon-sm"
-							aria-label={
-								item.isPublished ? "Unpublish lesson" : "Publish lesson"
-							}
+							size="sm"
 							className="shrink-0"
 							disabled={!hasContent || updateMutation.isPending}
 							onClick={() =>
@@ -137,6 +134,7 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 							}
 						>
 							{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
+							{item.isPublished ? "Unpublish" : "Publish"}
 						</Button>
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>

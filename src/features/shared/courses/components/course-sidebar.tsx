@@ -8,6 +8,13 @@ import {
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "#/components/ui/dialog";
 import { Separator } from "#/components/ui/separator";
 import type { ICourse } from "#/features/shared/courses/types";
 
@@ -34,21 +41,53 @@ export function CourseSidebar({
 		!course.isFree &&
 		course.discountedPrice != null &&
 		Number(course.discountedPrice) < Number(course.price);
+	const previewVideo = course.promotionalVideo || course.videoUrl;
+
+	const preview = (
+		<div className="relative aspect-video w-full bg-muted">
+			<img
+				src={course.thumbnail || "/logo192.png"}
+				alt={course.title}
+				className="size-full object-cover"
+			/>
+			<div className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/30">
+				<div className="flex size-12 items-center justify-center rounded-full bg-white/90 shadow-sm transition-transform group-hover:scale-105">
+					<PlayIcon className="size-5 fill-black text-black" />
+				</div>
+			</div>
+		</div>
+	);
 
 	return (
 		<Card className="overflow-hidden py-0 lg:sticky lg:top-4">
-			<div className="relative aspect-video w-full bg-muted">
-				<img
-					src={course.thumbnail || "/logo192.png"}
-					alt={course.title}
-					className="size-full object-cover"
-				/>
-				<div className="absolute inset-0 flex items-center justify-center bg-black/20">
-					<div className="flex size-12 items-center justify-center rounded-full bg-white/90">
-						<PlayIcon className="size-5 fill-black text-black" />
-					</div>
-				</div>
-			</div>
+			{previewVideo ? (
+				<Dialog>
+					<DialogTrigger asChild>
+						<button
+							type="button"
+							className="group block w-full cursor-pointer"
+							aria-label="Play promotional video"
+						>
+							{preview}
+						</button>
+					</DialogTrigger>
+					<DialogContent className="sm:max-w-2xl">
+						<DialogHeader>
+							<DialogTitle>{course.title}</DialogTitle>
+						</DialogHeader>
+						<video
+							src={previewVideo}
+							controls
+							autoPlay
+							className="aspect-video w-full rounded-md bg-black"
+						>
+							<track kind="captions" />
+						</video>
+					</DialogContent>
+				</Dialog>
+			) : (
+				preview
+			)}
 
 			<CardContent className="flex flex-col gap-4 pb-4">
 				<div className="flex items-baseline gap-2">

@@ -8,7 +8,6 @@ import {
 	EyeOffIcon,
 	GripVerticalIcon,
 	LayersIcon,
-	MoreVerticalIcon,
 	PencilIcon,
 	Trash2Icon,
 } from "lucide-react";
@@ -29,13 +28,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/components/ui/dialog";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuGroup,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "#/components/ui/dropdown-menu";
 import {
 	Item,
 	ItemActions,
@@ -134,10 +126,7 @@ export function SectionItem({ item }: { item: ISection }) {
 						<ItemActions>
 							<Button
 								variant="ghost"
-								size="icon-sm"
-								aria-label={
-									item.isPublished ? "Unpublish section" : "Publish section"
-								}
+								size="sm"
 								className="shrink-0"
 								disabled={
 									(item.lessonsCount ?? 0) === 0 || updateMutation.isPending
@@ -150,34 +139,28 @@ export function SectionItem({ item }: { item: ISection }) {
 								}
 							>
 								{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
+								<span className="hidden sm:inline">
+									{item.isPublished ? "Unpublish" : "Publish"}
+								</span>
 							</Button>
-							<DropdownMenu>
-								<DropdownMenuTrigger asChild>
-									<Button
-										variant="ghost"
-										size="icon-sm"
-										aria-label="Section actions"
-										className="shrink-0"
-									>
-										<MoreVerticalIcon />
-									</Button>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end" className="w-52">
-									<DropdownMenuGroup>
-										<DropdownMenuItem onClick={() => setIsEditOpen(true)}>
-											<PencilIcon />
-											Edit
-										</DropdownMenuItem>
-										<DropdownMenuItem
-											variant="destructive"
-											onClick={() => setIsDeleteOpen(true)}
-										>
-											<Trash2Icon />
-											Delete
-										</DropdownMenuItem>
-									</DropdownMenuGroup>
-								</DropdownMenuContent>
-							</DropdownMenu>
+							<Button
+								variant="ghost"
+								size="sm"
+								className="shrink-0"
+								onClick={() => setIsEditOpen(true)}
+							>
+								<PencilIcon />
+								<span className="hidden sm:inline">Edit</span>
+							</Button>
+							<Button
+								variant="ghost"
+								size="sm"
+								className="shrink-0 text-destructive hover:text-destructive"
+								onClick={() => setIsDeleteOpen(true)}
+							>
+								<Trash2Icon />
+								<span className="hidden sm:inline">Delete</span>
+							</Button>
 						</ItemActions>
 					</div>
 					<AccordionContent className="flex flex-col gap-3 pb-4">
