@@ -121,6 +121,23 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 								Free preview
 							</Badge>
 						)}
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							aria-label={
+								item.isPublished ? "Unpublish lesson" : "Publish lesson"
+							}
+							className="shrink-0"
+							disabled={!hasContent || updateMutation.isPending}
+							onClick={() =>
+								updateMutation.mutate({
+									id: item.id,
+									data: { isPublished: !item.isPublished },
+								})
+							}
+						>
+							{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
+						</Button>
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
 								<Button
@@ -134,18 +151,6 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end" className="w-52">
 								<DropdownMenuGroup>
-									<DropdownMenuItem
-										disabled={!hasContent || updateMutation.isPending}
-										onClick={() =>
-											updateMutation.mutate({
-												id: item.id,
-												data: { isPublished: !item.isPublished },
-											})
-										}
-									>
-										{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
-										{item.isPublished ? "Unpublish" : "Publish"}
-									</DropdownMenuItem>
 									<DropdownMenuItem onClick={() => setIsEditOpen(true)}>
 										<PencilIcon />
 										Edit

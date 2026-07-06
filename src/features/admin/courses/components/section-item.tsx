@@ -132,6 +132,25 @@ export function SectionItem({ item }: { item: ISection }) {
 						</AccordionTrigger>
 
 						<ItemActions>
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label={
+									item.isPublished ? "Unpublish section" : "Publish section"
+								}
+								className="shrink-0"
+								disabled={
+									(item.lessonsCount ?? 0) === 0 || updateMutation.isPending
+								}
+								onClick={() =>
+									updateMutation.mutate({
+										id: item.id,
+										data: { isPublished: !item.isPublished },
+									})
+								}
+							>
+								{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
+							</Button>
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
 									<Button
@@ -145,21 +164,6 @@ export function SectionItem({ item }: { item: ISection }) {
 								</DropdownMenuTrigger>
 								<DropdownMenuContent align="end" className="w-52">
 									<DropdownMenuGroup>
-										<DropdownMenuItem
-											disabled={
-												(item.lessonsCount ?? 0) === 0 ||
-												updateMutation.isPending
-											}
-											onClick={() =>
-												updateMutation.mutate({
-													id: item.id,
-													data: { isPublished: !item.isPublished },
-												})
-											}
-										>
-											{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
-											{item.isPublished ? "Unpublish" : "Publish"}
-										</DropdownMenuItem>
 										<DropdownMenuItem onClick={() => setIsEditOpen(true)}>
 											<PencilIcon />
 											Edit

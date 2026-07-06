@@ -110,31 +110,21 @@ export function LessonForm({
 		},
 		{
 			key: "visibility",
-			eyebrow: "Visibility",
-			title: "Access & publishing",
+			eyebrow: "Access",
+			title: "Free preview access",
 			description:
-				"Offer this lesson as a free preview to attract learners, and publish it when it's ready.",
+				"Offer this lesson as a free preview to attract learners, even before they enroll.",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
-				<>
-					<form.AppField name="isFreePreview">
-						{(field) => (
-							<field.SwitchField
-								title="Free preview"
-								description="Make this lesson available as a free preview"
-							/>
-						)}
-					</form.AppField>
-					<form.AppField name="isPublished">
-						{(field) => (
-							<field.SwitchField
-								title="Published"
-								description="Draft or Published"
-							/>
-						)}
-					</form.AppField>
-				</>
+				<form.AppField name="isFreePreview">
+					{(field) => (
+						<field.SwitchField
+							title="Free preview"
+							description="Make this lesson available as a free preview"
+						/>
+					)}
+				</form.AppField>
 			),
 		},
 	];
