@@ -13,7 +13,7 @@ export const Route = createFileRoute(
 function RouteComponent() {
 	const { courseId } = Route.useParams();
 	return (
-		<div className="flex flex-col gap-4 py-4 lg:h-[calc(100svh-10rem)] lg:min-h-0">
+		<div className="flex flex-col gap-4 py-4">
 			<CourseEditPage courseId={courseId} />
 		</div>
 	);

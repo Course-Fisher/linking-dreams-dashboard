@@ -15,17 +15,18 @@ const menuButtonClass =
 const iconClass =
 	"[&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:transition-transform [&>svg]:duration-200 group-hover/nav:[&>svg]:scale-110 group-hover/nav:[&>svg]:-rotate-3 group-data-[active=true]/nav:[&>svg]:scale-105 text-sidebar-foreground/50 group-hover/nav:text-red-400 group-data-[active=true]/nav:text-red-400 transition-colors duration-200 inline-flex";
 
+type NavItem = {
+	title: string;
+	icon: React.ReactNode;
+} & ({ url: string; onClick?: never } | { url?: never; onClick: () => void });
+
 export function NavSecondary({
 	items,
 	title,
 	disabled,
 }: {
 	title: string;
-	items: {
-		title: string;
-		url: string;
-		icon: React.ReactNode;
-	}[];
+	items: NavItem[];
 	disabled?: boolean;
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
 	const location = useLocation();
@@ -64,6 +65,15 @@ export function NavSecondary({
 									disabled
 									tooltip={item.title}
 									className={menuButtonClass}
+								>
+									<span className={iconClass}>{item.icon}</span>
+									<span>{item.title}</span>
+								</SidebarMenuButton>
+							) : item.onClick ? (
+								<SidebarMenuButton
+									tooltip={item.title}
+									className={menuButtonClass}
+									onClick={item.onClick}
 								>
 									<span className={iconClass}>{item.icon}</span>
 									<span>{item.title}</span>
