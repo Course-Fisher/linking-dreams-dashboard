@@ -4,11 +4,12 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useQuery } from "@tanstack/react-query";
 import {
-	EditIcon,
 	EyeIcon,
 	EyeOffIcon,
 	GripVerticalIcon,
-	TrashIcon,
+	MoreVerticalIcon,
+	PencilIcon,
+	Trash2Icon,
 } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
@@ -27,6 +28,13 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/components/ui/dialog";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "#/components/ui/dropdown-menu";
 import {
 	useDeleteSection,
 	useUpdateSection,
@@ -102,40 +110,48 @@ export function SectionItem({ item }: { item: ISection }) {
 								)}
 							</div>
 						</AccordionTrigger>
-						<div className="flex shrink-0 items-center gap-1">
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								aria-label={
-									item.isPublished ? "Unpublish section" : "Publish section"
-								}
-								disabled={
-									(item.lessonsCount ?? 0) === 0 || updateMutation.isPending
-								}
-								onClick={() =>
-									updateMutation.mutate({
-										id: item.id,
-										data: { isPublished: !item.isPublished },
-									})
-								}
-							>
-								{item.isPublished ? <EyeIcon /> : <EyeOffIcon />}
-							</Button>
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								onClick={() => setIsEditOpen(true)}
-							>
-								<EditIcon />
-							</Button>
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								onClick={() => setIsDeleteOpen(true)}
-							>
-								<TrashIcon />
-							</Button>
-						</div>
+
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label="Section actions"
+									className="shrink-0"
+								>
+									<MoreVerticalIcon />
+								</Button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="end" className="w-52">
+								<DropdownMenuGroup>
+									<DropdownMenuItem
+										disabled={
+											(item.lessonsCount ?? 0) === 0 || updateMutation.isPending
+										}
+										onClick={() =>
+											updateMutation.mutate({
+												id: item.id,
+												data: { isPublished: !item.isPublished },
+											})
+										}
+									>
+										{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
+										{item.isPublished ? "Unpublish" : "Publish"}
+									</DropdownMenuItem>
+									<DropdownMenuItem onClick={() => setIsEditOpen(true)}>
+										<PencilIcon />
+										Edit
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										variant="destructive"
+										onClick={() => setIsDeleteOpen(true)}
+									>
+										<Trash2Icon />
+										Delete
+									</DropdownMenuItem>
+								</DropdownMenuGroup>
+							</DropdownMenuContent>
+						</DropdownMenu>
 					</div>
 					<AccordionContent className="flex flex-col gap-3 pb-4">
 						{lessonsLoading ? (
