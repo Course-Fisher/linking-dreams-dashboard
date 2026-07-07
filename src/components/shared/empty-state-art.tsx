@@ -204,6 +204,32 @@ export function StudentsEmptyArt({ className }: ArtProps) {
 	);
 }
 
+export function RosterLoadingArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Loading roster</title>
+			<rect x="34" y="34" width="132" height="86" rx="12" className="fill-muted/40 stroke-muted-foreground/25" strokeWidth="2" />
+			<rect x="34" y="34" width="132" height="22" rx="12" className="fill-primary/10" />
+			<circle cx="70" cy="86" r="15" className="fill-card stroke-muted-foreground/30" strokeWidth="2" />
+			<circle cx="70" cy="82" r="6" className="fill-muted-foreground/40" />
+			<path d="M58 100c0-7 5-11 12-11s12 4 12 11" className="fill-muted-foreground/30" />
+			<g className="stroke-muted-foreground/35" strokeWidth="3" strokeLinecap="round">
+				<line x1="100" y1="78" x2="150" y2="78" className="motion-safe:animate-pulse [animation-duration:1.6s]" />
+				<line x1="100" y1="92" x2="136" y2="92" className="motion-safe:animate-pulse [animation-delay:0.2s] [animation-duration:1.6s]" />
+			</g>
+			<g className="origin-[150px_44px] motion-safe:animate-spin [animation-duration:1.2s]">
+				<circle cx="150" cy="44" r="16" className="stroke-muted-foreground/20" strokeWidth="3" />
+				<path d="M150 28a16 16 0 0116 16" className="stroke-primary" strokeWidth="3" strokeLinecap="round" />
+			</g>
+		</svg>
+	);
+}
+
 export function NotFoundArt({ className }: ArtProps) {
 	return (
 		<svg

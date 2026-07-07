@@ -6,13 +6,12 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SecuritySection } from "#/components/shared/security-section";
-import { AttachmentGroup } from "#/components/ui/attachment";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { FieldGroup } from "#/components/ui/field";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import { DocumentItem } from "#/features/instructor/onboarding/components/document-item";
+import { DocumentList } from "#/features/instructor/onboarding/components/document-list";
 import {
 	DocumentsEmptyArt,
 	ProfileHeroArt,
@@ -214,15 +213,7 @@ function DocumentsSection() {
 							title="No documents uploaded, switch to Edit mode to upload some."
 						/>
 					) : (
-						<AttachmentGroup className="flex-col">
-							{documents.map((document) => (
-								<DocumentItem
-									key={document.id}
-									document={document}
-									editable={false}
-								/>
-							))}
-						</AttachmentGroup>
+						<DocumentList documents={documents} editable={false} />
 					)}
 				</TabsContent>
 				<TabsContent value="edit">
@@ -236,15 +227,7 @@ function DocumentsSection() {
 								title="No documents uploaded, use the button above to add some."
 							/>
 						) : (
-							<AttachmentGroup className="flex-col">
-								{documents.map((document) => (
-									<DocumentItem
-										key={document.id}
-										document={document}
-										editable
-									/>
-								))}
-							</AttachmentGroup>
+							<DocumentList documents={documents} editable />
 						)}
 					</div>
 				</TabsContent>

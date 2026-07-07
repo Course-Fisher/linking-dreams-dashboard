@@ -1,12 +1,7 @@
 "use client";
 
 import { formatDate } from "date-fns";
-import {
-	ClipboardCheckIcon,
-	LinkIcon,
-	PencilIcon,
-	Trash2Icon,
-} from "lucide-react";
+import { LinkIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
@@ -41,7 +36,11 @@ export function SessionItem({
 
 	return (
 		<>
-			<Item variant="outline">
+			<Item
+				variant="outline"
+				className="cursor-pointer"
+				onClick={() => setIsAttendanceOpen(true)}
+			>
 				<ItemContent>
 					<ItemTitle className="line-clamp-1">{item.title}</ItemTitle>
 					<ItemDescription>
@@ -50,7 +49,11 @@ export function SessionItem({
 					</ItemDescription>
 				</ItemContent>
 
-				<div className="flex shrink-0 items-center gap-0.5">
+				<div
+					className="flex shrink-0 items-center gap-0.5"
+					onClick={(e) => e.stopPropagation()}
+					onKeyDown={(e) => e.stopPropagation()}
+				>
 					{item.meetingUrl && (
 						<Button
 							variant="ghost"
@@ -63,14 +66,6 @@ export function SessionItem({
 							</a>
 						</Button>
 					)}
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						aria-label="Mark attendance"
-						onClick={() => setIsAttendanceOpen(true)}
-					>
-						<ClipboardCheckIcon />
-					</Button>
 					<Button
 						variant="ghost"
 						size="icon-sm"

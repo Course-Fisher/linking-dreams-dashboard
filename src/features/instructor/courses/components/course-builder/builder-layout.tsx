@@ -80,7 +80,7 @@ const NAV_GROUPS = [
 		label: "Course Structure",
 		items: [
 			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
-			{ key: "attendance", label: "Attendance", icon: CalendarClockIcon },
+			{ key: "attendance", label: "Live Classes", icon: CalendarClockIcon },
 		],
 	},
 	{
@@ -267,7 +267,7 @@ export function CourseBuilderLayout({
 	}
 
 	return (
-		<div className="flex min-h-0 flex-col gap-4 lg:h-full">
+		<div className="flex h-full min-h-0 flex-col gap-4">
 			<div className="flex shrink-0 flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
@@ -403,7 +403,7 @@ export function CourseBuilderLayout({
 				</div>
 			</div>
 
-			<div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-6">
+			<div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-6">
 				<div className="lg:hidden">
 					<Select
 						value={activeNav}
@@ -457,7 +457,7 @@ export function CourseBuilderLayout({
 					))}
 				</nav>
 
-				<div className="min-w-0 flex-1 lg:min-h-0">
+				<div className="min-h-0 min-w-0 flex-1">
 					<AnimatePresence mode="wait" initial={false}>
 						<motion.div
 							key={activeNav}

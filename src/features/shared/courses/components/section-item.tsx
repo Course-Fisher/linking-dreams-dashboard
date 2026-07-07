@@ -6,6 +6,7 @@ import {
 	EyeIcon,
 	EyeOffIcon,
 	InfoIcon,
+	MoreVerticalIcon,
 	PencilIcon,
 	Trash2Icon,
 } from "lucide-react";
@@ -20,6 +21,13 @@ import {
 } from "#/components/ui/accordion";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "#/components/ui/dropdown-menu";
 import {
 	Item,
 	ItemActions,
@@ -110,7 +118,7 @@ export function SectionItem({
 								{index + 1}
 							</Button>
 
-							<AccordionTrigger className="min-w-0 flex-1 gap-2 py-3 hover:no-underline">
+							<AccordionTrigger className="min-w-0 flex-1 gap-2 py-3 hover:no-underline **:data-[slot=accordion-trigger-icon]:hidden">
 								<Item
 									variant="default"
 									className="w-full gap-3 border-none bg-transparent p-0"
@@ -152,16 +160,6 @@ export function SectionItem({
 								variant="outline"
 								size="sm"
 								className="shrink-0"
-								aria-label="View section details"
-								onClick={() => setIsPreviewOpen(true)}
-							>
-								<InfoIcon />
-								<span className="hidden sm:inline">View</span>
-							</Button>
-							<Button
-								variant="outline"
-								size="sm"
-								className="shrink-0"
 								disabled={(item.lessonsCount ?? 0) === 0 || isTogglePending}
 								onClick={onTogglePublish}
 							>
@@ -170,24 +168,37 @@ export function SectionItem({
 									{item.isPublished ? "Unpublish" : "Publish"}
 								</span>
 							</Button>
-							<Button
-								variant="outline"
-								size="sm"
-								className="shrink-0"
-								onClick={() => onEditOpenChange(true)}
-							>
-								<PencilIcon />
-								<span className="hidden sm:inline">Edit</span>
-							</Button>
-							<Button
-								variant="destructive"
-								size="sm"
-								className="shrink-0"
-								onClick={() => onDeleteOpenChange(true)}
-							>
-								<Trash2Icon />
-								<span className="hidden sm:inline">Delete</span>
-							</Button>
+							<DropdownMenu>
+								<DropdownMenuTrigger asChild>
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label="Section actions"
+										className="shrink-0"
+									>
+										<MoreVerticalIcon />
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="end">
+									<DropdownMenuGroup>
+										<DropdownMenuItem onClick={() => setIsPreviewOpen(true)}>
+											<InfoIcon />
+											View
+										</DropdownMenuItem>
+										<DropdownMenuItem onClick={() => onEditOpenChange(true)}>
+											<PencilIcon />
+											Edit
+										</DropdownMenuItem>
+										<DropdownMenuItem
+											variant="destructive"
+											onClick={() => onDeleteOpenChange(true)}
+										>
+											<Trash2Icon />
+											Delete
+										</DropdownMenuItem>
+									</DropdownMenuGroup>
+								</DropdownMenuContent>
+							</DropdownMenu>
 						</ItemActions>
 					</div>
 

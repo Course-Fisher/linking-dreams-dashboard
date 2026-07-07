@@ -69,7 +69,10 @@ function SignupPage() {
 				return;
 			}
 
-			await navigate({ to: "/onboarding" });
+			await navigate({
+				to: "/verify-email",
+				search: { email: value.email },
+			});
 		},
 	});
 

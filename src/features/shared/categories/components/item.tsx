@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { EditIcon, TagIcon, TrashIcon } from "lucide-react";
+import { EditIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { RichTextContent } from "#/components/tiptap";
@@ -8,7 +8,6 @@ import {
 	Item,
 	ItemActions,
 	ItemContent,
-	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
 import { useDeleteCategory } from "#/features/shared/categories/mutations";
@@ -29,17 +28,6 @@ export function CategoryItem({ item, editTo }: CategoryItemProps) {
 	return (
 		<>
 			<Item variant="muted">
-				<ItemMedia variant="image">
-					{item.thumbnail ? (
-						<img
-							src={item.thumbnail}
-							alt={item.title}
-							className="object-cover w-full h-full"
-						/>
-					) : (
-						<TagIcon className="size-5 text-muted-foreground" />
-					)}
-				</ItemMedia>
 				<ItemContent>
 					<ItemTitle>
 						<button

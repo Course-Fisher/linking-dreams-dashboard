@@ -38,6 +38,7 @@ export function NavSecondary({
 		if (!pathname.startsWith(`${url}/`)) return false;
 		return !items.some(
 			(item) =>
+				item.url &&
 				item.url.length > url.length &&
 				(pathname === item.url || pathname.startsWith(`${item.url}/`)),
 		);

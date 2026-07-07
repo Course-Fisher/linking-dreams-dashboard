@@ -11,6 +11,8 @@ import {
 	AttachmentMedia,
 	AttachmentTitle,
 } from "#/components/ui/attachment";
+import { Badge } from "#/components/ui/badge";
+import { DOCUMENT_TYPE_MAP } from "../constants";
 import { useDeleteDocument } from "../mutations";
 import type { IDocument } from "../types";
 
@@ -27,15 +29,26 @@ export function DocumentItem({
 	});
 
 	const fileCount = document.files.length;
+	const category = document.documentType
+		? DOCUMENT_TYPE_MAP[document.documentType]
+		: undefined;
+	const CategoryIcon = category?.icon ?? FileTextIcon;
 
 	return (
 		<>
 			<Attachment state="done">
 				<AttachmentMedia>
-					<FileTextIcon />
+					<CategoryIcon />
 				</AttachmentMedia>
 				<AttachmentContent>
-					<AttachmentTitle>{document.name}</AttachmentTitle>
+					<AttachmentTitle className="flex items-center gap-2">
+						{document.name}
+						{category && (
+							<Badge variant="secondary" className="font-normal">
+								{category.label}
+							</Badge>
+						)}
+					</AttachmentTitle>
 					<AttachmentDescription>
 						{fileCount} {fileCount === 1 ? "file" : "files"}
 						{document.createdAt && (

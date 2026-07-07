@@ -1,18 +1,25 @@
+export type DocumentType =
+	| "personal"
+	| "academics"
+	| "experience"
+	| "certificates"
+	| "awards"
+	| "other";
+
 export interface IDocumentFile {
-	id: number;
-	groupId: number;
+	id: string;
 	url: string;
 	cloudinaryPublicId: string | null;
 	downloadUrl: string;
-	createdAt: string;
-	updatedAt: string;
 }
 
 export interface IDocument {
 	id: number;
 	profileId: number;
+	documentType: DocumentType;
 	name: string;
 	files: IDocumentFile[];
+	metadata: Record<string, unknown> | null;
 	createdAt: string;
 	updatedAt: string;
 }

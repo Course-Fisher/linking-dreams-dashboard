@@ -3,6 +3,7 @@ import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
@@ -17,6 +18,7 @@ interface ViewDialogProps {
 	children: ReactNode;
 	trigger?: ReactNode;
 	hideHeader?: boolean;
+	footer?: ReactNode;
 }
 
 export function ViewDialog({
@@ -27,6 +29,7 @@ export function ViewDialog({
 	children,
 	trigger,
 	hideHeader,
+	footer,
 }: ViewDialogProps) {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
@@ -37,6 +40,7 @@ export function ViewDialog({
 					{description && <DialogDescription>{description}</DialogDescription>}
 				</DialogHeader>
 				<ScrollArea className="h-[65vh] -mx-6 px-6">{children}</ScrollArea>
+				{footer && <DialogFooter>{footer}</DialogFooter>}
 			</DialogContent>
 		</Dialog>
 	);

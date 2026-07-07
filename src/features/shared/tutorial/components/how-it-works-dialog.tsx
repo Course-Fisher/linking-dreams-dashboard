@@ -9,6 +9,7 @@ import {
 	LessonBasicsArt,
 	QuizArt,
 	ResourceArt,
+	ScheduleArt,
 	SectionDetailsArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 
@@ -113,6 +114,24 @@ const steps: StepDef<TutorialValues>[] = [
 			/>
 		),
 	},
+	{
+		key: "attendance",
+		eyebrow: "6. Live classes",
+		title: "Run live classes with attendance",
+		description:
+			"Scheduled sessions on top of the course, tracked per student.",
+		art: ScheduleArt,
+		canAdvance: () => true,
+		render: () => (
+			<Points
+				items={[
+					"A session has a title, date/time, duration, and meeting link",
+					"Students see upcoming sessions on the course page and join via the link",
+					"Mark each student present or absent afterward to track attendance",
+				]}
+			/>
+		),
+	},
 ];
 
 export function HowItWorksDialog({
@@ -125,7 +144,7 @@ export function HowItWorksDialog({
 	return (
 		<FormDialog
 			title="How the course flow works"
-			description="A quick tour of courses, sections, lessons, resources, and quizzes."
+			description="A quick tour of courses, sections, lessons, resources, quizzes, and live classes."
 			open={open}
 			onOpenChange={onOpenChange}
 		>

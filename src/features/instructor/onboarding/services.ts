@@ -1,5 +1,6 @@
 import { axiosInstance } from "@/lib/api-client";
 import type {
+	DocumentType,
 	ICreateProfilePayload,
 	IDocument,
 	IInstructorProfile,
@@ -69,16 +70,19 @@ export const fetchDocuments = async () => {
 export const uploadDocument = async ({
 	file,
 	name,
-	type,
+	documentType,
+	metadata,
 }: {
 	file: File;
 	name: string;
-	type?: string;
+	documentType: DocumentType;
+	metadata?: Record<string, unknown>;
 }) => {
 	const formData = new FormData();
 	formData.append("file", file);
 	formData.append("name", name);
-	if (type) formData.append("type", type);
+	formData.append("documentType", documentType);
+	if (metadata) formData.append("metadata", JSON.stringify(metadata));
 
 	const { data } = await axiosInstance.post<IDocument>(
 		"/instructor/onboarding/profile/documents",

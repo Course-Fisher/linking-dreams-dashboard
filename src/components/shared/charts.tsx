@@ -29,6 +29,7 @@ import {
 	ChartTooltipContent,
 } from "#/components/ui/chart";
 import { usePrefersReducedMotion } from "#/hooks/use-prefers-reduced-motion";
+import { cn } from "#/lib/utils";
 
 export interface ChartPoint {
 	label: string;
@@ -43,6 +44,8 @@ interface BaseChartProps {
 	valueFormat?: (n: number) => string;
 	colorVar?: string;
 	delta?: StatTrend;
+	aggregate?: "sum" | "avg";
+	fill?: boolean;
 }
 
 const defaultFormat = (n: number) => n.toLocaleString();
@@ -188,10 +191,15 @@ export function CategoryBarChart({
 	valueFormat = defaultFormat,
 	colorVar = "--chart-2",
 	delta,
+	aggregate = "sum",
+	fill,
 }: BaseChartProps) {
 	const reduced = usePrefersReducedMotion();
 	const gradientId = useId();
-	const total = data.reduce((acc, d) => acc + d.value, 0);
+	const sum = data.reduce((acc, d) => acc + d.value, 0);
+	const total = aggregate === "avg" && data.length > 0
+		? Math.round(sum / data.length)
+		: sum;
 
 	const config = {
 		value: { label: title, color: `var(${colorVar})` },
@@ -216,7 +224,7 @@ export function CategoryBarChart({
 			) : (
 				<ChartContainer
 						config={config}
-						className="aspect-auto h-60 w-full"
+						className={cn("aspect-auto w-full", fill ? "h-[60vh]" : "h-60")}
 						role="img"
 						aria-label={`${title}: ${valueFormat(total)} total across ${data.length} points`}
 					>
