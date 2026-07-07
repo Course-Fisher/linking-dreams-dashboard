@@ -1,9 +1,13 @@
+import { format } from "date-fns";
+import { CalendarIcon, ClockIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
 import { Combobox } from "#/components/shared/combobox";
 import { Dropzone } from "#/components/shared/dropzone";
 import { RichTextEditor } from "#/components/tiptap";
+import { Button } from "#/components/ui/button";
+import { Calendar } from "#/components/ui/calendar";
 import { Checkbox } from "#/components/ui/checkbox";
 import {
 	Field,
@@ -20,6 +24,7 @@ import {
 	InputGroupInput,
 	InputGroupText,
 } from "#/components/ui/input-group";
+import { Popover, PopoverContent, PopoverTrigger } from "#/components/ui/popover";
 import {
 	RadioGroup,
 	RadioGroupItem,
@@ -235,6 +240,78 @@ export function TextareaField({
 				disabled={disabled}
 				aria-invalid={isInvalid}
 			/>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+/* ------------------------------------------------------------------ */
+/* Date & time (shadcn calendar popover + time input)                  */
+/* ------------------------------------------------------------------ */
+
+interface DateTimeFieldProps extends BaseFieldProps {
+	placeholder?: string;
+	disabled?: boolean;
+}
+
+export function DateTimeField({
+	label,
+	description,
+	className,
+	placeholder = "Pick a date & time",
+	disabled,
+}: DateTimeFieldProps) {
+	const field = useFieldContext<string>();
+	const isInvalid = useInvalid(field.state.meta);
+	const selected = field.state.value ? new Date(field.state.value) : undefined;
+	const timeValue = selected ? format(selected, "HH:mm") : "";
+
+	function commit(date: Date | undefined, time: string) {
+		if (!date) {
+			field.handleChange("");
+			return;
+		}
+		const [hours, minutes] = (time || "09:00").split(":").map(Number);
+		const next = new Date(date);
+		next.setHours(hours, minutes, 0, 0);
+		field.handleChange(format(next, "yyyy-MM-dd'T'HH:mm"));
+	}
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel htmlFor={field.name}>{label}</FieldLabel>}
+			<Popover>
+				<PopoverTrigger asChild>
+					<Button
+						id={field.name}
+						type="button"
+						variant="outline"
+						disabled={disabled}
+						aria-invalid={isInvalid}
+						className="w-full justify-start font-normal"
+					>
+						<CalendarIcon />
+						{selected ? format(selected, "PPP 'at' p") : placeholder}
+					</Button>
+				</PopoverTrigger>
+				<PopoverContent className="w-auto p-0" align="start">
+					<Calendar
+						mode="single"
+						selected={selected}
+						onSelect={(date) => commit(date, timeValue)}
+					/>
+					<div className="flex items-center gap-2 border-t p-3">
+						<ClockIcon className="size-4 shrink-0 text-muted-foreground" />
+						<Input
+							type="time"
+							value={timeValue}
+							onChange={(e) => commit(selected ?? new Date(), e.target.value)}
+							className="w-full"
+						/>
+					</div>
+				</PopoverContent>
+			</Popover>
 			{description && <FieldDescription>{description}</FieldDescription>}
 			{isInvalid && <FieldError errors={field.state.meta.errors} />}
 		</Field>

@@ -84,30 +84,28 @@ export function LessonForm({
 			eyebrow: "Content",
 			title: "Add the lesson content",
 			description:
-				"Link the video, or write the article. You can refine this any time from the curriculum.",
+				"Link a video and/or write article content — both are optional and can be filled in independently.",
 			art: LessonContentArt,
 			canAdvance: () => true,
 			multiline: true,
 			fullWidth: true,
 			render: () => (
-				<form.Subscribe selector={(s) => s.values.type}>
-					{(type) =>
-						type === "video" ? (
-							<form.AppField name="videoUrl">
-								{(field) => (
-									<field.TextField
-										label="Video URL"
-										placeholder="https://..."
-									/>
-								)}
-							</form.AppField>
-						) : (
-							<form.AppField name="content">
-								{(field) => <field.RichTextField label="Content" />}
-							</form.AppField>
-						)
-					}
-				</form.Subscribe>
+				<>
+					<form.AppField name="videoUrl">
+						{(field) => (
+							<field.TextField
+								label="Video URL"
+								description="Optional"
+								placeholder="https://..."
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="content">
+						{(field) => (
+							<field.RichTextField label="Content" description="Optional" />
+						)}
+					</form.AppField>
+				</>
 			),
 		},
 		{

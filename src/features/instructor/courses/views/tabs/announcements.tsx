@@ -1,7 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { EditIcon, MegaphoneIcon, PlusIcon, TrashIcon } from "lucide-react";
+import {
+	EditIcon,
+	EyeIcon,
+	EyeOffIcon,
+	MegaphoneIcon,
+	PlusIcon,
+	TrashIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
@@ -62,6 +69,20 @@ function CourseAnnouncementItem({
 					<ItemDescription>{item.content}</ItemDescription>
 				</ItemContent>
 				<ItemActions>
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						aria-label={item.isPublished ? "Unpublish" : "Publish"}
+						disabled={updateMutation.isPending}
+						onClick={() =>
+							updateMutation.mutate({
+								id: item.id,
+								data: { isPublished: !item.isPublished },
+							})
+						}
+					>
+						{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
+					</Button>
 					<Button
 						variant="ghost"
 						size="icon-sm"

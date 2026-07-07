@@ -3,6 +3,7 @@
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { RichTextEditor } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import {
@@ -14,13 +15,13 @@ import {
 } from "#/components/ui/dialog";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
-import { Switch } from "#/components/ui/switch";
 import { Textarea } from "#/components/ui/textarea";
 import {
 	FormStepper,
 	type StepDef,
 } from "#/features/shared/courses/components/stepper/form-stepper";
 import {
+	LessonContentArt,
 	QuestionArt,
 	QuizArt,
 	VisibilityArt,
@@ -140,11 +141,11 @@ export function QuizBuilderDialog({
 
 	const steps: StepDef<QuizDraft>[] = [
 		{
-			key: "details",
+			key: "title",
 			eyebrow: "Details",
 			title: "Name this quiz",
 			description:
-				"Give the quiz a clear title and set the score learners need to pass. A short description helps them know what it covers.",
+				"Give the quiz a clear title and set the score learners need to pass.",
 			art: QuizArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
@@ -156,16 +157,6 @@ export function QuizBuilderDialog({
 							value={draft.title}
 							placeholder="e.g. Module 1 knowledge check"
 							onChange={(e) => patch({ title: e.target.value })}
-						/>
-					</div>
-
-					<div className="grid gap-2">
-						<Label htmlFor="quiz-description">Description</Label>
-						<Textarea
-							id="quiz-description"
-							value={draft.description}
-							placeholder="Optional instructions for learners"
-							onChange={(e) => patch({ description: e.target.value })}
 						/>
 					</div>
 
@@ -182,6 +173,23 @@ export function QuizBuilderDialog({
 						/>
 					</div>
 				</>
+			),
+		},
+		{
+			key: "description",
+			eyebrow: "Description",
+			title: "Describe the quiz",
+			description:
+				"Optional instructions for learners covering what to expect.",
+			art: LessonContentArt,
+			canAdvance: () => true,
+			multiline: true,
+			fullWidth: true,
+			render: () => (
+				<RichTextEditor
+					value={draft.description}
+					onChange={(value) => patch({ description: value })}
+				/>
 			),
 		},
 		{
@@ -303,27 +311,17 @@ export function QuizBuilderDialog({
 		{
 			key: "review",
 			eyebrow: "Review",
-			title: "Ready to publish?",
+			title: "Ready to save?",
 			description:
-				"Review the quiz at a glance. Published quizzes are visible to enrolled students — keep it a draft while you're still editing.",
+				"Review the quiz at a glance. You can publish it from the quiz list once you're happy with it.",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
-				<>
-					<p className="text-sm text-muted-foreground">
-						{draft.questions.length} question
-						{draft.questions.length === 1 ? "" : "s"} · {totalPoints} total
-						points · passing score {draft.passingScore}%
-					</p>
-					<div className="flex items-center gap-2">
-						<Switch
-							id="quiz-published"
-							checked={draft.isPublished}
-							onCheckedChange={(v) => patch({ isPublished: v })}
-						/>
-						<Label htmlFor="quiz-published">Published</Label>
-					</div>
-				</>
+				<p className="text-sm text-muted-foreground">
+					{draft.questions.length} question
+					{draft.questions.length === 1 ? "" : "s"} · {totalPoints} total points
+					· passing score {draft.passingScore}%
+				</p>
 			),
 		},
 	];

@@ -96,9 +96,7 @@ export function SessionForm({
 			render: () => (
 				<>
 					<form.AppField name="scheduledAt">
-						{(field) => (
-							<field.TextField label="Date & time" type="datetime-local" />
-						)}
+						{(field) => <field.DateTimeField label="Date & time" />}
 					</form.AppField>
 					<form.AppField name="durationMinutes">
 						{(field) => (
