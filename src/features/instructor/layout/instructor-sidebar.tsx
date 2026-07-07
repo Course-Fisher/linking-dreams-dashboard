@@ -3,6 +3,7 @@
 import { Link } from "@tanstack/react-router";
 import {
 	CircleHelpIcon,
+	CompassIcon,
 	GraduationCapIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
@@ -23,6 +24,7 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
+import { useTutorialStore } from "#/features/shared/tutorial";
 import { HowItWorksDialog } from "#/features/shared/tutorial/components/how-it-works-dialog";
 import { BrandLogo } from "#/layout/brand-logo";
 import { NavSecondary } from "#/layout/nav-secondary";
@@ -35,6 +37,7 @@ const data = {
 			title: "Dashboard",
 			url: "/instructor",
 			icon: <LayoutDashboardIcon />,
+			tourId: "nav-dashboard",
 		},
 	],
 	teaching: [
@@ -42,11 +45,13 @@ const data = {
 			title: "Courses",
 			url: "/instructor/courses",
 			icon: <LibraryIcon />,
+			tourId: "nav-courses",
 		},
 		{
 			title: "Categories",
 			url: "/instructor/categories",
 			icon: <TagIcon />,
+			tourId: "nav-categories",
 		},
 	],
 	people: [
@@ -54,6 +59,7 @@ const data = {
 			title: "Enrollments",
 			url: "/instructor/enrollments",
 			icon: <GraduationCapIcon />,
+			tourId: "nav-enrollments",
 		},
 		{
 			title: "Refunds",
@@ -64,11 +70,13 @@ const data = {
 			title: "Team",
 			url: "/instructor/team",
 			icon: <UsersIcon />,
+			tourId: "nav-team",
 		},
 		{
 			title: "Finance",
 			url: "/instructor/finance",
 			icon: <WalletIcon />,
+			tourId: "nav-finance",
 		},
 	],
 };
@@ -82,6 +90,7 @@ const InstructorSidebar = ({
 	isOnboarded: boolean;
 }) => {
 	const [tutorialOpen, setTutorialOpen] = useState(false);
+	const replayTour = useTutorialStore((s) => s.replay);
 	return (
 		<Sidebar variant="inset" collapsible="icon" {...props}>
 			<SidebarHeader>
@@ -97,7 +106,15 @@ const InstructorSidebar = ({
 			</SidebarHeader>
 			<SidebarContent>
 				<NavSecondary
-					items={data.overview}
+					items={[
+						...data.overview,
+						{
+							title: "Take a tour",
+							icon: <CompassIcon />,
+							tourId: "nav-tour",
+							onClick: () => replayTour("instructor"),
+						},
+					]}
 					title="Overview"
 					disabled={!isOnboarded}
 				/>

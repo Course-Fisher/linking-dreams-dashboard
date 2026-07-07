@@ -16,7 +16,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { Separator } from "#/components/ui/separator";
 import { cn } from "#/lib/utils";
 import type { IEnrollment } from "../types";
 import {
@@ -210,23 +209,6 @@ export function EnrollmentDetailDialog({
 									label="Created"
 									value={formatDateTime(transaction.createdAt)}
 								/>
-								{transaction.image && (
-									<>
-										<Separator />
-										<a
-											href={transaction.image}
-											target="_blank"
-											rel="noopener noreferrer"
-											className="block"
-										>
-											<img
-												src={transaction.image}
-												alt="Payment proof"
-												className="max-h-48 w-full rounded-md border object-contain"
-											/>
-										</a>
-									</>
-								)}
 							</>
 						) : (
 							<p className="text-sm text-muted-foreground">

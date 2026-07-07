@@ -52,19 +52,3 @@ export const fetchInstructorTransactions = async ({
 	);
 	return data;
 };
-
-export const verifyInstructorTransaction = async ({
-	id,
-	status,
-	adminRemarks,
-}: {
-	id: number;
-	status: "completed" | "failed";
-	adminRemarks?: string;
-}) => {
-	const { data } = await axiosInstance.patch(
-		`/instructor/transactions/${id}/verify`,
-		{ status, adminRemarks },
-	);
-	return data;
-};

@@ -3,6 +3,7 @@
 import { Link } from "@tanstack/react-router";
 import {
 	CircleHelpIcon,
+	CompassIcon,
 	GraduationCapIcon,
 	GroupIcon,
 	LayoutDashboardIcon,
@@ -26,6 +27,7 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
+import { useTutorialStore } from "#/features/shared/tutorial";
 import { HowItWorksDialog } from "#/features/shared/tutorial/components/how-it-works-dialog";
 import { BrandLogo } from "#/layout/brand-logo";
 import { NavSecondary } from "#/layout/nav-secondary";
@@ -38,6 +40,7 @@ const data = {
 			title: "Dashboard",
 			url: "/admin",
 			icon: <LayoutDashboardIcon />,
+			tourId: "nav-dashboard",
 		},
 	],
 	learning: [
@@ -45,11 +48,13 @@ const data = {
 			title: "Courses",
 			url: "/admin/courses",
 			icon: <LibraryIcon />,
+			tourId: "nav-courses",
 		},
 		{
 			title: "Categories",
 			url: "/admin/categories",
 			icon: <TagIcon />,
+			tourId: "nav-categories",
 		},
 	],
 	finance: [
@@ -57,6 +62,7 @@ const data = {
 			title: "Finance",
 			url: "/admin/finance",
 			icon: <WalletIcon />,
+			tourId: "nav-finance",
 		},
 		{
 			title: "Coupons",
@@ -74,16 +80,19 @@ const data = {
 			title: "Students",
 			url: "/admin/students",
 			icon: <GroupIcon />,
+			tourId: "nav-students",
 		},
 		{
 			title: "Enrollments",
 			url: "/admin/enrollments",
 			icon: <GraduationCapIcon />,
+			tourId: "nav-enrollments",
 		},
 		{
 			title: "Teachers",
 			url: "/admin/instructors",
 			icon: <GraduationCapIcon />,
+			tourId: "nav-instructors",
 		},
 	],
 	administration: [
@@ -91,6 +100,7 @@ const data = {
 			title: "Users",
 			url: "/admin/users",
 			icon: <UsersIcon />,
+			tourId: "nav-users",
 		},
 		{
 			title: "Roles",
@@ -117,6 +127,7 @@ const AdminSidebar = ({
 	...props
 }: React.ComponentProps<typeof Sidebar> & { user: IUser }) => {
 	const [tutorialOpen, setTutorialOpen] = useState(false);
+	const replayTour = useTutorialStore((s) => s.replay);
 	return (
 		<Sidebar variant="inset" collapsible="icon" {...props}>
 			<SidebarHeader>
@@ -131,7 +142,18 @@ const AdminSidebar = ({
 				</SidebarMenu>
 			</SidebarHeader>
 			<SidebarContent>
-				<NavSecondary items={data.overview} title="Overview" />
+				<NavSecondary
+					items={[
+						...data.overview,
+						{
+							title: "Take a tour",
+							icon: <CompassIcon />,
+							tourId: "nav-tour",
+							onClick: () => replayTour("admin"),
+						},
+					]}
+					title="Overview"
+				/>
 				<NavSecondary
 					items={[
 						...data.learning,

@@ -17,6 +17,7 @@ import {
 import InstructorSidebar from "#/features/instructor/layout/instructor-sidebar";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
 import { getCurrentOrganizationOptions } from "#/features/instructor/organization/queries";
+import { TourOverlay, useTourAutostart } from "#/features/shared/tutorial";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
 import { NotificationBell } from "#/layout/notification-bell";
@@ -52,6 +53,8 @@ function RouteComponent() {
 	const isOnboarded = organization?.kind === "instructor" && isApproved;
 	const hasInstructorIntent =
 		!!profile || session?.user.accountType === "instructor";
+
+	useTourAutostart("instructor", isOnboarded);
 
 	useEffect(() => {
 		if (isPending || isOrgLoading || isProfileLoading) return;
@@ -127,7 +130,7 @@ function RouteComponent() {
 						/>
 						<HeaderBreadCrumb />
 					</div>
-					<div className="flex items-center gap-2">
+					<div data-tour="header-tools" className="flex items-center gap-2">
 						<ModeToggle />
 						<NotificationBell userRole="instructor" />
 					</div>
@@ -136,6 +139,7 @@ function RouteComponent() {
 					<Outlet />
 				</div>
 			</SidebarInset>
+			<TourOverlay />
 		</SidebarProvider>
 	);
 }

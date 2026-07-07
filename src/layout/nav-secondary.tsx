@@ -18,6 +18,7 @@ const iconClass =
 type NavItem = {
 	title: string;
 	icon: React.ReactNode;
+	tourId?: string;
 } & ({ url: string; onClick?: never } | { url?: never; onClick: () => void });
 
 export function NavSecondary({
@@ -58,6 +59,7 @@ export function NavSecondary({
 					{items.map((item, index) => (
 						<SidebarMenuItem
 							key={item.title}
+							data-tour={item.tourId}
 							className="nav-item-enter"
 							style={{ animationDelay: `${index * 40}ms` }}
 						>

@@ -4,8 +4,6 @@ export interface ITransaction {
 	courseId: number;
 	amount: string;
 	status: "pending" | "completed" | "failed" | "refunded";
-	image: string | null;
-	cloudinaryPublicId: string | null;
 	remarks: string | null;
 	adminRemarks: string | null;
 	reviewedById: string | null;
