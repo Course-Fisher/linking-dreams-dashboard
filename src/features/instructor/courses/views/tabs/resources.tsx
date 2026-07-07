@@ -64,11 +64,7 @@ export function CourseResourcesTab({ courseId }: { courseId: string }) {
 				<LoadingState art={<ResourcesEmptyArt />} text="Loading resources…" />
 			}
 			empty={
-				<EmptyState
-					art={<ResourcesEmptyArt />}
-					title="No resources yet"
-					action={createDialog}
-				/>
+				<EmptyState art={<ResourcesEmptyArt />} title="No resources yet" />
 			}
 		>
 			<ResourceList resources={resources} courseId={courseId} />

@@ -91,7 +91,6 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 				<EmptyState
 					art={<CurriculumEmptyArt />}
 					title="Build your curriculum"
-					action={addSectionDialog}
 				/>
 			}
 		>
