@@ -2,10 +2,11 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { DraggableList } from "#/components/shared/draggable-list";
-import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
+import { EmptyState } from "#/components/shared/empty-state";
 import { lessonsKeys } from "#/features/admin/courses/constants";
 import { useReorderLessons } from "#/features/admin/courses/mutations";
 import type { ILesson } from "#/features/admin/courses/types";
+import { LessonsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { LessonItem } from "./lesson-item";
 
 interface LessonListProps {
@@ -33,12 +34,7 @@ export function LessonList({ lessons, sectionId }: LessonListProps) {
 	}
 
 	if (lessons.length === 0) {
-		return (
-			<Empty>
-				<EmptyTitle>No lessons</EmptyTitle>
-				<EmptyDescription>No lessons in this section yet.</EmptyDescription>
-			</Empty>
-		);
+		return <EmptyState art={<LessonsEmptyArt />} title="No lessons yet" />;
 	}
 
 	return (

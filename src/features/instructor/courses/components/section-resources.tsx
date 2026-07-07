@@ -4,13 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import {
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerHeader,
-	DrawerTitle,
-	DrawerTrigger,
-} from "#/components/ui/drawer";
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from "#/components/ui/dialog";
 import { Skeleton } from "#/components/ui/skeleton";
 import { useCreateSectionResource } from "#/features/instructor/courses/mutations";
 import { getSectionResourcesOptions } from "#/features/instructor/courses/queries";
@@ -44,32 +43,30 @@ export function SectionResources({
 				/>
 			) : null}
 
-			<Drawer open={isOpen} onOpenChange={setIsOpen}>
-				<DrawerTrigger asChild>
-					<button
-						type="button"
-						className="group/add flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-transparent py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
-					>
-						<PlusIcon className="size-4 transition-transform group-hover/add:rotate-90" />
-						Add content
-					</button>
-				</DrawerTrigger>
-				<DrawerContent className="lg:max-w-4xl lg:mx-auto">
-					<DrawerHeader className="sr-only">
-						<DrawerTitle>Add Content</DrawerTitle>
-						<DrawerDescription>
+			<button
+				type="button"
+				onClick={() => setIsOpen(true)}
+				className="group/add flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-transparent py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+			>
+				<PlusIcon className="size-4 transition-transform group-hover/add:rotate-90" />
+				Add content
+			</button>
+
+			<Dialog open={isOpen} onOpenChange={setIsOpen}>
+				<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
+					<DialogHeader className="sr-only">
+						<DialogTitle>Add Content</DialogTitle>
+						<DialogDescription>
 							Text, image, video, PDF, link, or assignment for this section
-						</DrawerDescription>
-					</DrawerHeader>
-					<div className="overflow-y-auto p-4">
-						<ResourceForm
-							onSubmit={(values) => createMutation.mutate(values)}
-							isPending={createMutation.isPending}
-							onCancel={() => setIsOpen(false)}
-						/>
-					</div>
-				</DrawerContent>
-			</Drawer>
+						</DialogDescription>
+					</DialogHeader>
+					<ResourceForm
+						onSubmit={(values) => createMutation.mutate(values)}
+						isPending={createMutation.isPending}
+						onCancel={() => setIsOpen(false)}
+					/>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }

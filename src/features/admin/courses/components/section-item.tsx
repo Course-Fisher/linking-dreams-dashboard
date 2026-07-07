@@ -3,7 +3,13 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useQuery } from "@tanstack/react-query";
-import { EditIcon, GripVerticalIcon, TrashIcon } from "lucide-react";
+import {
+	EditIcon,
+	EyeIcon,
+	EyeOffIcon,
+	GripVerticalIcon,
+	TrashIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { LoadingState } from "#/components/shared/loading-state";
@@ -27,6 +33,7 @@ import {
 } from "#/features/admin/courses/mutations";
 import { getLessonsOptions } from "#/features/admin/courses/queries";
 import type { ISection } from "#/features/admin/courses/types";
+import { LessonsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { LessonList } from "./lesson-list";
 import { SectionForm } from "./section-form";
 
@@ -65,7 +72,7 @@ export function SectionItem({ item }: { item: ISection }) {
 		<>
 			<div ref={setNodeRef} style={style}>
 				<AccordionItem value={item.id} className="rounded-md border px-3">
-					<div className="flex items-center gap-2">
+					<div className="flex w-full items-center justify-between gap-2">
 						<button
 							type="button"
 							{...attributes}
@@ -95,7 +102,25 @@ export function SectionItem({ item }: { item: ISection }) {
 								)}
 							</div>
 						</AccordionTrigger>
-						<div className="flex items-center gap-1">
+						<div className="flex shrink-0 items-center gap-1">
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label={
+									item.isPublished ? "Unpublish section" : "Publish section"
+								}
+								disabled={
+									(item.lessonsCount ?? 0) === 0 || updateMutation.isPending
+								}
+								onClick={() =>
+									updateMutation.mutate({
+										id: item.id,
+										data: { isPublished: !item.isPublished },
+									})
+								}
+							>
+								{item.isPublished ? <EyeIcon /> : <EyeOffIcon />}
+							</Button>
 							<Button
 								variant="ghost"
 								size="icon-sm"
@@ -114,7 +139,10 @@ export function SectionItem({ item }: { item: ISection }) {
 					</div>
 					<AccordionContent className="flex flex-col gap-3 pb-4">
 						{lessonsLoading ? (
-							<LoadingState />
+							<LoadingState
+								art={<LessonsEmptyArt />}
+								text="Loading lectures…"
+							/>
 						) : (
 							<LessonList lessons={lessons} sectionId={item.id} />
 						)}

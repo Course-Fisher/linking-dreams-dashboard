@@ -3,9 +3,16 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useQuery } from "@tanstack/react-query";
-import { GripVerticalIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import {
+	EyeIcon,
+	EyeOffIcon,
+	GripVerticalIcon,
+	PencilIcon,
+	Trash2Icon,
+} from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { LoadingState } from "#/components/shared/loading-state";
 import {
 	AccordionContent,
 	AccordionItem,
@@ -20,13 +27,13 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/components/ui/dialog";
-import { Skeleton } from "#/components/ui/skeleton";
 import {
 	useDeleteSection,
 	useUpdateSection,
 } from "#/features/instructor/courses/mutations";
 import { getLessonsOptions } from "#/features/instructor/courses/queries";
 import type { ISection } from "#/features/instructor/courses/types";
+import { LessonsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { cn } from "#/lib/utils";
 import { AddLectureInline } from "./add-lecture-inline";
 import { LessonList } from "./lesson-list";
@@ -85,7 +92,7 @@ export function SectionItem({
 						isDragging && "border-primary/50 shadow-lg ring-2 ring-primary/20",
 					)}
 				>
-					<div className="flex items-center gap-1.5 pr-2 pl-1">
+					<div className="flex w-full items-center justify-between gap-1.5 pr-2 pl-1">
 						<button
 							type="button"
 							{...attributes}
@@ -131,7 +138,25 @@ export function SectionItem({
 							</div>
 						</AccordionTrigger>
 
-						<div className="flex items-center gap-0.5">
+						<div className="flex shrink-0 items-center gap-0.5">
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label={
+									item.isPublished ? "Unpublish section" : "Publish section"
+								}
+								disabled={
+									(item.lessonsCount ?? 0) === 0 || updateMutation.isPending
+								}
+								onClick={() =>
+									updateMutation.mutate({
+										id: item.id,
+										data: { isPublished: !item.isPublished },
+									})
+								}
+							>
+								{item.isPublished ? <EyeIcon /> : <EyeOffIcon />}
+							</Button>
 							<Button
 								variant="ghost"
 								size="icon-sm"
@@ -154,10 +179,10 @@ export function SectionItem({
 
 					<AccordionContent className="flex flex-col gap-2 border-t px-3 pt-3 pb-3">
 						{lessonsLoading ? (
-							<div className="flex flex-col gap-2">
-								<Skeleton className="h-12 w-full rounded-lg" />
-								<Skeleton className="h-12 w-full rounded-lg" />
-							</div>
+							<LoadingState
+								art={<LessonsEmptyArt />}
+								text="Loading lectures…"
+							/>
 						) : (
 							<LessonList lessons={lessons} sectionId={item.id} />
 						)}
