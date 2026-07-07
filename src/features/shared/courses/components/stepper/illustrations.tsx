@@ -1,0 +1,891 @@
+import { motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
+import {
+	Breathe,
+	DrawPath,
+	Floaty,
+	popIn,
+	stagger,
+} from "#/components/shared/motion-svg";
+import { cn } from "#/lib/utils";
+
+/**
+ * Theme-aware vector illustrations for the section / lesson creation steppers —
+ * one per step, drawn in the same family as the course-creation wizard art
+ * (`create-illustrations.tsx`): structure in `muted-foreground`, accents in
+ * `primary`, entrance powered by the `motion-svg` primitives and disabled under
+ * `prefers-reduced-motion`.
+ */
+
+type ArtProps = { className?: string };
+
+const base = "h-auto w-full max-w-[260px] text-primary";
+
+function ArtSvg({
+	label,
+	className,
+	children,
+}: {
+	label: string;
+	className?: string;
+	children: ReactNode;
+}) {
+	const reduce = useReducedMotion();
+	return (
+		<motion.svg
+			viewBox="0 0 240 190"
+			fill="none"
+			aria-hidden="true"
+			className={cn(base, className)}
+			variants={stagger(0.08, 0.1)}
+			initial={reduce ? "shown" : "hidden"}
+			animate="shown"
+		>
+			<title>{label}</title>
+			{children}
+		</motion.svg>
+	);
+}
+
+/** Reusable 4-point sparkle. */
+function Spark({
+	x,
+	y,
+	r = 5,
+	duration = 3,
+	delay = 0,
+}: {
+	x: number;
+	y: number;
+	r?: number;
+	duration?: number;
+	delay?: number;
+}) {
+	return (
+		<Breathe duration={duration} delay={delay} min={0.35}>
+			<path
+				d={`M${x} ${y - r}c.4 ${r * 0.55} .6 ${r * 0.55} ${r} ${r} -${r * 0.4} .4 -${r * 0.4} .6 -${r} ${r} -.4 -${r * 0.55} -.6 -${r * 0.55} -${r} -${r} ${r * 0.4} -.4 ${r * 0.4} -.6 ${r} -${r}z`}
+				className="fill-primary"
+			/>
+		</Breathe>
+	);
+}
+
+/* --------------------------------- sections -------------------------------- */
+
+/** Section details — a titled card stacked over its siblings with body lines. */
+export function SectionDetailsArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Name your section" className={className}>
+			{/* stacked back cards */}
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={7}>
+					<rect
+						x="70"
+						y="46"
+						width="108"
+						height="26"
+						rx="8"
+						className="fill-muted/50 stroke-primary/30"
+						strokeWidth="2"
+					/>
+				</Floaty>
+			</motion.g>
+
+			{/* hero section card */}
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<rect
+						x="56"
+						y="66"
+						width="128"
+						height="88"
+						rx="12"
+						className="fill-card stroke-primary/50"
+						strokeWidth="2.5"
+					/>
+					{/* index chip */}
+					<rect
+						x="70"
+						y="82"
+						width="24"
+						height="24"
+						rx="7"
+						className="fill-primary/20 stroke-primary/50"
+						strokeWidth="2"
+					/>
+					<text
+						x="82"
+						y="99"
+						textAnchor="middle"
+						className="fill-primary text-[13px] font-bold"
+					>
+						1
+					</text>
+					{/* title */}
+					<rect
+						x="104"
+						y="84"
+						width="62"
+						height="9"
+						rx="4.5"
+						className="fill-primary/30"
+					/>
+					<rect
+						x="104"
+						y="98"
+						width="44"
+						height="7"
+						rx="3.5"
+						className="fill-muted-foreground/25"
+					/>
+					{/* body lines draw on */}
+					<g
+						className="stroke-muted-foreground/30"
+						strokeWidth="3"
+						strokeLinecap="round"
+					>
+						<DrawPath d="M72 124h96" fill="none" />
+						<DrawPath d="M72 138h64" fill="none" />
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={48} y={58} r={5.5} duration={3.2} />
+			<Spark x={192} y={70} r={4.5} duration={2.6} delay={0.5} />
+			<Spark x={184} y={150} r={5} duration={3.6} delay={0.9} />
+		</ArtSvg>
+	);
+}
+
+/** Section access — a swinging price tag with a coin, for optional pricing. */
+export function SectionAccessArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Set section access" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<g transform="rotate(-8 120 96)">
+						<path
+							d="M76 54h58l38 38-58 58-38-38a12 12 0 010-17z"
+							className="fill-card stroke-primary/45"
+							strokeWidth="2.5"
+						/>
+						<circle
+							cx="96"
+							cy="74"
+							r="9"
+							className="fill-primary/20 stroke-primary/50"
+							strokeWidth="2"
+						/>
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<Breathe duration={3.2} min={0.55}>
+				<text
+					x="120"
+					y="112"
+					textAnchor="middle"
+					className="fill-primary text-[26px] font-bold"
+				>
+					$
+				</text>
+			</Breathe>
+
+			<motion.g variants={popIn}>
+				<Floaty amount={4} duration={5} delay={0.3}>
+					<ellipse
+						cx="70"
+						cy="150"
+						rx="20"
+						ry="7"
+						className="fill-primary/15 stroke-primary/40"
+						strokeWidth="2"
+					/>
+					<ellipse
+						cx="70"
+						cy="141"
+						rx="20"
+						ry="7"
+						className="fill-primary/20 stroke-primary/40"
+						strokeWidth="2"
+					/>
+					<ellipse
+						cx="70"
+						cy="132"
+						rx="20"
+						ry="7"
+						className="fill-primary/25 stroke-primary/45"
+						strokeWidth="2"
+					/>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={188} y={140} r={5.5} duration={3.4} />
+			<Spark x={168} y={40} r={4.5} duration={2.6} delay={0.4} />
+		</ArtSvg>
+	);
+}
+
+/* --------------------------------- lessons --------------------------------- */
+
+/** Lesson basics — a media card with a play button and a title being written. */
+export function LessonBasicsArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Name your lesson" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6.5}>
+					<rect
+						x="52"
+						y="40"
+						width="136"
+						height="110"
+						rx="14"
+						className="fill-card stroke-primary/40"
+						strokeWidth="2.5"
+					/>
+					<path
+						d="M52 54a14 14 0 0114-14h108a14 14 0 0114 14v40H52z"
+						className="fill-primary/10"
+					/>
+					<Breathe duration={2.6} min={0.55}>
+						<circle cx="120" cy="74" r="17" className="fill-primary" />
+						<path d="M114 66l13 8-13 8z" className="fill-primary-foreground" />
+					</Breathe>
+				</Floaty>
+			</motion.g>
+
+			<line
+				x1="70"
+				y1="114"
+				x2="150"
+				y2="114"
+				className="stroke-muted-foreground/35"
+				strokeWidth="4"
+				strokeLinecap="round"
+			/>
+			<line
+				x1="70"
+				y1="128"
+				x2="120"
+				y2="128"
+				className="stroke-muted-foreground/20"
+				strokeWidth="4"
+				strokeLinecap="round"
+			/>
+			<DrawPath
+				d="M70 121h74"
+				className="stroke-primary"
+				strokeWidth="2.5"
+				strokeLinecap="round"
+				fill="none"
+			/>
+
+			<Spark x={44} y={44} r={5.5} duration={3} />
+			<Spark x={196} y={126} r={5} duration={3.4} delay={0.7} />
+		</ArtSvg>
+	);
+}
+
+/** Lesson content — a document/video frame whose lines and progress draw on. */
+export function LessonContentArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Add lesson content" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6.5}>
+					<rect
+						x="46"
+						y="38"
+						width="148"
+						height="104"
+						rx="12"
+						className="fill-card stroke-primary/40"
+						strokeWidth="2.5"
+					/>
+					{/* screen */}
+					<rect
+						x="58"
+						y="50"
+						width="124"
+						height="62"
+						rx="7"
+						className="fill-primary/10"
+					/>
+					<Breathe duration={2.6} min={0.6}>
+						<circle
+							cx="120"
+							cy="81"
+							r="15"
+							className="fill-primary stroke-card"
+							strokeWidth="3"
+						/>
+						<path d="M115 74l11 7-11 7z" className="fill-primary-foreground" />
+					</Breathe>
+					{/* scrubber */}
+					<line
+						x1="58"
+						y1="124"
+						x2="182"
+						y2="124"
+						className="stroke-muted-foreground/25"
+						strokeWidth="3"
+						strokeLinecap="round"
+					/>
+					<DrawPath
+						d="M58 124h74"
+						className="stroke-primary"
+						strokeWidth="3"
+						strokeLinecap="round"
+						fill="none"
+					/>
+					<Breathe duration={2.4} min={0.7}>
+						<circle cx="132" cy="124" r="4.5" className="fill-primary" />
+					</Breathe>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={40} y={30} r={5} duration={3} />
+			<Spark x={202} y={54} r={4.5} duration={2.8} delay={0.6} />
+		</ArtSvg>
+	);
+}
+
+/* --------------------------------- shared ---------------------------------- */
+
+/**
+ * Visibility / publishing — an eye over a draft-to-published toggle. Shared by
+ * the final step of both the section and lesson steppers.
+ */
+export function VisibilityArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Visibility" className={className}>
+			<defs>
+				<radialGradient id="vis-glow" cx="50%" cy="50%" r="50%">
+					<stop
+						offset="0%"
+						className="[stop-color:var(--primary)]"
+						stopOpacity="0.16"
+					/>
+					<stop
+						offset="70%"
+						className="[stop-color:var(--primary)]"
+						stopOpacity="0"
+					/>
+				</radialGradient>
+			</defs>
+			<Breathe duration={7} min={0.7}>
+				<circle cx="120" cy="82" r="80" fill="url(#vis-glow)" />
+			</Breathe>
+
+			{/* eye */}
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<path
+						d="M64 82c14-24 42-38 56-38s42 14 56 38c-14 24-42 38-56 38S78 106 64 82z"
+						className="fill-card stroke-primary/50"
+						strokeWidth="2.5"
+					/>
+					<Breathe duration={2.8} min={0.5}>
+						<circle cx="120" cy="82" r="18" className="fill-primary/20" />
+						<circle cx="120" cy="82" r="9" className="fill-primary" />
+						<circle
+							cx="124"
+							cy="78"
+							r="3"
+							className="fill-primary-foreground"
+						/>
+					</Breathe>
+				</Floaty>
+			</motion.g>
+
+			{/* draft → published toggle */}
+			<motion.g variants={popIn}>
+				<Floaty amount={4} duration={5} delay={0.3}>
+					<rect
+						x="86"
+						y="142"
+						width="68"
+						height="28"
+						rx="14"
+						className="fill-primary/15 stroke-primary/45"
+						strokeWidth="2"
+					/>
+					<Breathe duration={2.6} min={0.7}>
+						<circle cx="140" cy="156" r="10" className="fill-primary" />
+						<path
+							d="M136 156l3 3 5-6"
+							className="stroke-primary-foreground"
+							strokeWidth="2"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							fill="none"
+						/>
+					</Breathe>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={54} y={44} r={5} duration={3} />
+			<Spark x={190} y={54} r={4.5} duration={2.8} delay={0.6} />
+			<Spark x={182} y={150} r={5} duration={3.4} delay={0.9} />
+		</ArtSvg>
+	);
+}
+
+/* ------------------------------ announcements ------------------------------ */
+
+/** Announcement message — a megaphone with sound waves and a written card. */
+export function MegaphoneArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Write your announcement" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<g transform="rotate(-18 116 96)">
+						{/* horn */}
+						<path
+							d="M74 84l58-26v56l-58-26z"
+							className="fill-card stroke-primary/50"
+							strokeWidth="2.5"
+							strokeLinejoin="round"
+						/>
+						<rect
+							x="60"
+							y="76"
+							width="18"
+							height="24"
+							rx="4"
+							className="fill-primary/25 stroke-primary/50"
+							strokeWidth="2"
+						/>
+						{/* handle */}
+						<rect
+							x="118"
+							y="88"
+							width="8"
+							height="26"
+							rx="3"
+							className="fill-primary/30"
+						/>
+					</g>
+				</Floaty>
+			</motion.g>
+
+			{/* sound waves */}
+			<g
+				className="stroke-primary"
+				strokeWidth="2.5"
+				strokeLinecap="round"
+				fill="none"
+			>
+				<Breathe duration={2.4} min={0.3}>
+					<path d="M150 66c6 6 6 22 0 28" />
+				</Breathe>
+				<Breathe duration={2.4} min={0.2} delay={0.3}>
+					<path d="M162 58c12 10 12 34 0 44" />
+				</Breathe>
+			</g>
+
+			<Spark x={182} y={62} r={5} duration={3} />
+			<Spark x={176} y={120} r={4.5} duration={2.8} delay={0.5} />
+			<Spark x={58} y={128} r={5} duration={3.4} delay={0.9} />
+		</ArtSvg>
+	);
+}
+
+/** Announcement audience — a cluster of student avatars, for targeting. */
+export function AudienceArt({ className }: ArtProps) {
+	function Person({
+		cx,
+		cy,
+		scale = 1,
+		accent = false,
+		delay = 0,
+	}: {
+		cx: number;
+		cy: number;
+		scale?: number;
+		accent?: boolean;
+		delay?: number;
+	}) {
+		const head = accent ? "fill-primary" : "fill-primary/25";
+		const body = accent
+			? "fill-primary/30 stroke-primary/60"
+			: "fill-muted/60 stroke-primary/35";
+		return (
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={6} delay={delay}>
+					<g transform={`translate(${cx} ${cy}) scale(${scale})`}>
+						<circle cx="0" cy="-14" r="12" className={head} />
+						<path
+							d="M-20 22a20 20 0 0140 0v4h-40z"
+							className={body}
+							strokeWidth="2"
+						/>
+					</g>
+				</Floaty>
+			</motion.g>
+		);
+	}
+	return (
+		<ArtSvg label="Choose your audience" className={className}>
+			<Person cx={70} cy={92} scale={0.85} delay={0.1} />
+			<Person cx={170} cy={92} scale={0.85} delay={0.3} />
+			<Person cx={120} cy={80} scale={1.1} accent delay={0} />
+
+			<Spark x={48} y={56} r={5} duration={3} />
+			<Spark x={196} y={60} r={4.5} duration={2.8} delay={0.5} />
+		</ArtSvg>
+	);
+}
+
+/* -------------------------------- resources -------------------------------- */
+
+/** Resource details — a paperclipped file card over a soft glow. */
+export function ResourceArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Add a resource" className={className}>
+			<defs>
+				<radialGradient id="res-glow" cx="50%" cy="50%" r="50%">
+					<stop
+						offset="0%"
+						className="[stop-color:var(--primary)]"
+						stopOpacity="0.16"
+					/>
+					<stop
+						offset="70%"
+						className="[stop-color:var(--primary)]"
+						stopOpacity="0"
+					/>
+				</radialGradient>
+			</defs>
+			<Breathe duration={7} min={0.7}>
+				<circle cx="120" cy="95" r="80" fill="url(#res-glow)" />
+			</Breathe>
+
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<rect
+						x="78"
+						y="48"
+						width="84"
+						height="104"
+						rx="11"
+						className="fill-card stroke-primary/50"
+						strokeWidth="2.5"
+					/>
+					{/* folded corner */}
+					<path
+						d="M140 48l22 22h-22z"
+						className="fill-primary/20 stroke-primary/50"
+						strokeWidth="2"
+						strokeLinejoin="round"
+					/>
+					{/* lines draw on */}
+					<g
+						className="stroke-muted-foreground/30"
+						strokeWidth="3"
+						strokeLinecap="round"
+					>
+						<DrawPath d="M92 92h56" fill="none" />
+						<DrawPath d="M92 106h56" fill="none" />
+						<DrawPath d="M92 120h36" fill="none" />
+					</g>
+				</Floaty>
+			</motion.g>
+
+			{/* paperclip */}
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={5} delay={0.3}>
+					<path
+						d="M150 44v22a12 12 0 01-24 0V40a7 7 0 0114 0v24a2 2 0 01-4 0V46"
+						className="stroke-primary"
+						strokeWidth="3"
+						strokeLinecap="round"
+						fill="none"
+					/>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={62} y={52} r={5} duration={3} />
+			<Spark x={176} y={132} r={4.5} duration={2.8} delay={0.6} />
+		</ArtSvg>
+	);
+}
+
+/* -------------------------------- attendance ------------------------------- */
+
+/** Session schedule — a calendar page with a clock badge. */
+export function ScheduleArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Schedule the session" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6.5}>
+					<rect
+						x="60"
+						y="52"
+						width="120"
+						height="104"
+						rx="12"
+						className="fill-card stroke-primary/45"
+						strokeWidth="2.5"
+					/>
+					{/* header band */}
+					<path
+						d="M60 66a12 12 0 0112-12h96a12 12 0 0112 12v10H60z"
+						className="fill-primary/15"
+					/>
+					<line
+						x1="84"
+						y1="46"
+						x2="84"
+						y2="62"
+						className="stroke-primary"
+						strokeWidth="4"
+						strokeLinecap="round"
+					/>
+					<line
+						x1="156"
+						y1="46"
+						x2="156"
+						y2="62"
+						className="stroke-primary"
+						strokeWidth="4"
+						strokeLinecap="round"
+					/>
+					{/* day grid */}
+					<g className="fill-muted-foreground/25">
+						<circle cx="84" cy="98" r="5" />
+						<circle cx="108" cy="98" r="5" />
+						<circle cx="132" cy="98" r="5" />
+						<circle cx="84" cy="122" r="5" />
+					</g>
+				</Floaty>
+			</motion.g>
+
+			{/* clock badge */}
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={5} delay={0.3}>
+					<Breathe duration={3} min={0.7}>
+						<circle
+							cx="150"
+							cy="128"
+							r="20"
+							className="fill-card stroke-primary"
+							strokeWidth="2.5"
+						/>
+						<path
+							d="M150 116v13l8 5"
+							className="stroke-primary"
+							strokeWidth="3"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							fill="none"
+						/>
+					</Breathe>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={50} y={44} r={5} duration={3} />
+			<Spark x={194} y={70} r={4.5} duration={2.8} delay={0.6} />
+		</ArtSvg>
+	);
+}
+
+/** Meeting link — two chain links joining, with a small cursor. */
+export function LinkArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Add a meeting link" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<g
+						className="stroke-primary"
+						strokeWidth="7"
+						strokeLinecap="round"
+						fill="none"
+					>
+						<path d="M104 96l-16 16a20 20 0 01-28-28l16-16a20 20 0 0128 0" />
+						<path d="M136 84l16-16a20 20 0 0128 28l-16 16a20 20 0 01-28 0" />
+					</g>
+					<Breathe duration={2.6} min={0.5}>
+						<line
+							x1="100"
+							y1="108"
+							x2="140"
+							y2="72"
+							className="stroke-primary/50"
+							strokeWidth="4"
+							strokeLinecap="round"
+						/>
+					</Breathe>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={54} y={60} r={5} duration={3} />
+			<Spark x={188} y={128} r={4.5} duration={2.8} delay={0.5} />
+		</ArtSvg>
+	);
+}
+
+/* --------------------------------- quizzes --------------------------------- */
+
+/** Quiz overview — a checklist card with a rosette/badge. */
+export function QuizArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Build your quiz" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6.5}>
+					<rect
+						x="60"
+						y="40"
+						width="108"
+						height="120"
+						rx="12"
+						className="fill-card stroke-primary/50"
+						strokeWidth="2.5"
+					/>
+					{/* checklist rows */}
+					<g>
+						<rect
+							x="74"
+							y="60"
+							width="14"
+							height="14"
+							rx="4"
+							className="fill-primary/20 stroke-primary/50"
+							strokeWidth="2"
+						/>
+						<DrawPath
+							d="M77 67l3 3 5-6"
+							className="stroke-primary"
+							strokeWidth="2.5"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							fill="none"
+						/>
+						<rect
+							x="74"
+							y="86"
+							width="14"
+							height="14"
+							rx="4"
+							className="fill-primary/20 stroke-primary/50"
+							strokeWidth="2"
+						/>
+						<DrawPath
+							d="M77 93l3 3 5-6"
+							className="stroke-primary"
+							strokeWidth="2.5"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							fill="none"
+						/>
+						<rect
+							x="74"
+							y="112"
+							width="14"
+							height="14"
+							rx="4"
+							className="fill-muted/60 stroke-primary/35"
+							strokeWidth="2"
+						/>
+					</g>
+					<g
+						className="stroke-muted-foreground/30"
+						strokeWidth="3.5"
+						strokeLinecap="round"
+					>
+						<line x1="98" y1="67" x2="150" y2="67" />
+						<line x1="98" y1="93" x2="150" y2="93" />
+						<line x1="98" y1="119" x2="136" y2="119" />
+					</g>
+				</Floaty>
+			</motion.g>
+
+			{/* rosette */}
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={5} delay={0.3}>
+					<Breathe duration={3} min={0.65}>
+						<circle
+							cx="158"
+							cy="126"
+							r="18"
+							className="fill-primary/15 stroke-primary"
+							strokeWidth="2.5"
+						/>
+						<path
+							d="M158 116l2.5 5 5.5.8-4 4 1 5.5-5-2.6-5 2.6 1-5.5-4-4 5.5-.8z"
+							className="fill-primary"
+						/>
+					</Breathe>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={50} y={48} r={5} duration={3} />
+			<Spark x={186} y={64} r={4.5} duration={2.8} delay={0.6} />
+		</ArtSvg>
+	);
+}
+
+/** Quiz question — a question bubble over multiple-choice options. */
+export function QuestionArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Add a question" className={className}>
+			{/* question bubble */}
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<path
+						d="M60 44h120a12 12 0 0112 12v40a12 12 0 01-12 12H96l-20 18v-18H60a12 12 0 01-12-12V56a12 12 0 0112-12z"
+						className="fill-card stroke-primary/50"
+						strokeWidth="2.5"
+						strokeLinejoin="round"
+					/>
+					<Breathe duration={2.8} min={0.6}>
+						<text
+							x="120"
+							y="90"
+							textAnchor="middle"
+							className="fill-primary text-[34px] font-bold"
+						>
+							?
+						</text>
+					</Breathe>
+				</Floaty>
+			</motion.g>
+
+			{/* answer options */}
+			<motion.g variants={popIn}>
+				<Floaty amount={4} duration={5} delay={0.3}>
+					<g>
+						<circle
+							cx="78"
+							cy="148"
+							r="8"
+							className="fill-primary/20 stroke-primary"
+							strokeWidth="2.5"
+						/>
+						<Breathe duration={2.4} min={0.6}>
+							<circle cx="78" cy="148" r="3.5" className="fill-primary" />
+						</Breathe>
+						<circle
+							cx="78"
+							cy="172"
+							r="8"
+							className="fill-muted/60 stroke-primary/40"
+							strokeWidth="2.5"
+						/>
+					</g>
+					<g
+						className="stroke-muted-foreground/30"
+						strokeWidth="3.5"
+						strokeLinecap="round"
+					>
+						<line x1="94" y1="148" x2="164" y2="148" />
+						<line x1="94" y1="172" x2="148" y2="172" />
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={182} y={54} r={5} duration={3} />
+			<Spark x={188} y={150} r={4.5} duration={2.8} delay={0.6} />
+		</ArtSvg>
+	);
+}

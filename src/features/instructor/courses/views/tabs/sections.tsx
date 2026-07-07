@@ -40,8 +40,8 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 					Add section
 				</Button>
 			</DialogTrigger>
-			<DialogContent>
-				<DialogHeader>
+			<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
+				<DialogHeader className="sr-only">
 					<DialogTitle>Create Section</DialogTitle>
 					<DialogDescription>
 						Group related lessons into a section of your course.
@@ -50,6 +50,7 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 				<SectionForm
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
+					onCancel={() => setIsOpen(false)}
 				/>
 			</DialogContent>
 		</Dialog>

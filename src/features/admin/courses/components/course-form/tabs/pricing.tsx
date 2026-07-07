@@ -25,8 +25,10 @@ export function PricingTab({ course }: { course: ICourse }) {
 	const form = useAppForm({
 		defaultValues: {
 			isFree: course.isFree ?? false,
-			price: course.price ?? 0,
-			discountedPrice: course.discountedPrice ?? 0,
+			// API returns numeric columns as strings (e.g. "20000.00"); coerce to
+			// number so NumberField (which only renders finite numbers) prefills.
+			price: Number(course.price) || 0,
+			discountedPrice: Number(course.discountedPrice) || 0,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {

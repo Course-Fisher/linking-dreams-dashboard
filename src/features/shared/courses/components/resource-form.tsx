@@ -2,7 +2,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
-import { FieldGroup, FieldLabel } from "#/components/ui/field";
+import { FieldLabel } from "#/components/ui/field";
 import {
 	type ICreateResourcePayload,
 	RESOURCE_TYPES,
@@ -11,6 +11,12 @@ import type {
 	IResource,
 	ResourceType,
 } from "#/features/instructor/courses/types";
+import { FormStepper, type StepDef } from "./stepper/form-stepper";
+import {
+	LessonContentArt,
+	ResourceArt,
+	VisibilityArt,
+} from "./stepper/illustrations";
 
 // Local form-values schema — a superset of the API payload (resourceSchema)
 // with a few extra transient fields (body/dueAt/maxScore) that get folded
@@ -26,13 +32,15 @@ const resourceFormSchema = z.object({
 	maxScore: z.number(),
 });
 
+type ResourceValues = z.infer<typeof resourceFormSchema>;
+
 interface ResourceFormProps {
 	initialValues?: IResource;
 	onSubmit: (values: ICreateResourcePayload) => void;
 	isPending: boolean;
+	/** Dismiss the surrounding dialog/drawer from the first step's Cancel. */
+	onCancel?: () => void;
 }
-
-const FORM_ID = "resource-form";
 
 const TYPE_OPTIONS: { label: string; value: ResourceType }[] = [
 	{ label: "Link", value: "link" },
@@ -92,6 +100,7 @@ export function ResourceForm({
 	initialValues,
 	onSubmit,
 	isPending,
+	onCancel,
 }: ResourceFormProps) {
 	const isEdit = !!initialValues;
 	const metadata = initialValues?.metadata ?? {};
@@ -129,20 +138,25 @@ export function ResourceForm({
 		},
 	});
 
-	return (
-		<div className="flex flex-col gap-6">
-			<form
-				id={FORM_ID}
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
-				<FieldGroup>
+	const steps: StepDef<ResourceValues>[] = [
+		{
+			key: "details",
+			eyebrow: "Details",
+			title: "What are you adding?",
+			description:
+				"Give the resource a title, pick its type, and describe it for students.",
+			art: ResourceArt,
+			multiline: true,
+			canAdvance: (v) => v.title.trim().length > 0,
+			render: () => (
+				<>
 					<form.AppField name="title">
 						{(field) => (
-							<field.TextField label="Title" placeholder="Resource title" />
+							<field.TextField
+								label="Title"
+								placeholder="Resource title"
+								autoFocus
+							/>
 						)}
 					</form.AppField>
 
@@ -164,87 +178,114 @@ export function ResourceForm({
 							/>
 						)}
 					</form.AppField>
-
-					<form.Subscribe selector={(state) => state.values.type}>
-						{(type) => {
-							if (type === "link") {
-								return (
-									<form.AppField name="url">
+				</>
+			),
+		},
+		{
+			key: "content",
+			eyebrow: "Content",
+			title: "Add the content",
+			description:
+				"Attach files, paste a link, or write the material — depending on the type you chose.",
+			art: LessonContentArt,
+			multiline: true,
+			canAdvance: () => true,
+			render: () => (
+				<form.Subscribe selector={(state) => state.values.type}>
+					{(type) => {
+						if (type === "link") {
+							return (
+								<form.AppField name="url">
+									{(field) => (
+										<field.TextField label="URL" placeholder="https://..." />
+									)}
+								</form.AppField>
+							);
+						}
+						if (type === "text") {
+							return (
+								<form.AppField name="body">
+									{(field) => (
+										<field.TextareaField
+											label="Content"
+											placeholder="Write the text content shown to students"
+											rows={6}
+										/>
+									)}
+								</form.AppField>
+							);
+						}
+						if (type === "assignment") {
+							return (
+								<>
+									<form.AppField name="dueAt">
 										{(field) => (
-											<field.TextField label="URL" placeholder="https://..." />
+											<field.TextField type="datetime-local" label="Due date" />
 										)}
 									</form.AppField>
-								);
-							}
-							if (type === "text") {
-								return (
-									<form.AppField name="body">
+									<form.AppField name="maxScore">
 										{(field) => (
-											<field.TextareaField
-												label="Content"
-												placeholder="Write the text content shown to students"
-												rows={6}
+											<field.NumberField
+												label="Max score"
+												placeholder="100"
+												min={0}
 											/>
 										)}
 									</form.AppField>
-								);
-							}
-							if (type === "assignment") {
-								return (
-									<>
-										<form.AppField name="dueAt">
-											{(field) => (
-												<field.TextField
-													type="datetime-local"
-													label="Due date"
-												/>
-											)}
-										</form.AppField>
-										<form.AppField name="maxScore">
-											{(field) => (
-												<field.NumberField
-													label="Max score"
-													placeholder="100"
-													min={0}
-												/>
-											)}
-										</form.AppField>
-										<FieldLabel>Attachment (optional)</FieldLabel>
-										<MultiFileUpload files={files} onChange={setFiles} />
-									</>
-								);
-							}
-							return (
-								<>
-									<FieldLabel>Files</FieldLabel>
-									<MultiFileUpload
-										files={files}
-										onChange={setFiles}
-										accept={ACCEPT_BY_TYPE[type]}
-									/>
+									<FieldLabel>Attachment (optional)</FieldLabel>
+									<MultiFileUpload files={files} onChange={setFiles} />
 								</>
 							);
-						}}
-					</form.Subscribe>
+						}
+						return (
+							<>
+								<FieldLabel>Files</FieldLabel>
+								<MultiFileUpload
+									files={files}
+									onChange={setFiles}
+									accept={ACCEPT_BY_TYPE[type]}
+								/>
+							</>
+						);
+					}}
+				</form.Subscribe>
+			),
+		},
+		{
+			key: "access",
+			eyebrow: "Access",
+			title: "Who can see this?",
+			description:
+				"Free resources are visible to everyone; otherwise students must be enrolled.",
+			art: VisibilityArt,
+			canAdvance: () => true,
+			render: () => (
+				<form.AppField name="isFree">
+					{(field) => (
+						<field.SwitchField
+							title="Free Resource"
+							description="Visible to students without enrollment"
+						/>
+					)}
+				</form.AppField>
+			),
+		},
+	];
 
-					<form.AppField name="isFree">
-						{(field) => (
-							<field.SwitchField
-								title="Free Resource"
-								description="Visible to students without enrollment"
-							/>
-						)}
-					</form.AppField>
-				</FieldGroup>
-			</form>
-
-			<div className="flex justify-end gap-3">
-				<form.AppForm>
-					<form.SubmitButton formId={FORM_ID} isPending={isPending}>
-						{isEdit ? "Save" : "Create"}
-					</form.SubmitButton>
-				</form.AppForm>
-			</div>
-		</div>
+	return (
+		<form.Subscribe selector={(s) => s.values}>
+			{(values) => (
+				<FormStepper<ResourceValues>
+					steps={steps}
+					values={values}
+					eyebrow={isEdit ? "Edit resource" : "New resource"}
+					submitLabel={isEdit ? "Save changes" : "Create resource"}
+					pendingLabel={isEdit ? "Saving…" : "Creating…"}
+					isPending={isPending}
+					onComplete={() => form.handleSubmit()}
+					onCancel={() => onCancel?.()}
+				/>
+			)}
+		</form.Subscribe>
 	);
 }

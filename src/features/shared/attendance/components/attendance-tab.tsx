@@ -38,8 +38,8 @@ export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 					Add session
 				</Button>
 			</DialogTrigger>
-			<DialogContent>
-				<DialogHeader>
+			<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
+				<DialogHeader className="sr-only">
 					<DialogTitle>Create Session</DialogTitle>
 					<DialogDescription>
 						Schedule a live class session and track attendance for it.
@@ -48,6 +48,7 @@ export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 				<SessionForm
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
+					onCancel={() => setIsOpen(false)}
 				/>
 			</DialogContent>
 		</Dialog>
