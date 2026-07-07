@@ -246,7 +246,13 @@ export function CourseBuilderLayout({
 			case "pricing":
 				return <PricingTab course={course} />;
 			case "curriculum":
-				return <CourseSectionTab courseId={courseId} />;
+				return (
+					<CourseSectionTab
+						courseId={courseId}
+						courseIsFree={course.isFree}
+						courseIsPublished={course.isPublished}
+					/>
+				);
 			case "attendance":
 				return <CourseAttendanceTab courseId={courseId} />;
 			case "resources":

@@ -11,9 +11,16 @@ import { SectionItem } from "./section-item";
 interface SectionListProps {
 	sections: ISection[];
 	courseId: string;
+	courseIsFree?: boolean;
+	courseIsPublished?: boolean;
 }
 
-export function SectionList({ sections, courseId }: SectionListProps) {
+export function SectionList({
+	sections,
+	courseId,
+	courseIsFree,
+	courseIsPublished,
+}: SectionListProps) {
 	const queryClient = useQueryClient();
 	const reorderMutation = useReorderSections(courseId);
 
@@ -40,7 +47,14 @@ export function SectionList({ sections, courseId }: SectionListProps) {
 			<DraggableList
 				items={sections}
 				getItemId={(item) => item.id}
-				renderItem={(item, index) => <SectionItem item={item} index={index} />}
+				renderItem={(item, index) => (
+					<SectionItem
+						item={item}
+						index={index}
+						courseIsFree={courseIsFree}
+						courseIsPublished={courseIsPublished}
+					/>
+				)}
 				onReorder={handleReorder}
 				isPending={reorderMutation.isPending}
 			/>

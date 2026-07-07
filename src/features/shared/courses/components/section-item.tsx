@@ -55,6 +55,8 @@ interface SectionItemProps {
 	isDeletePending: boolean;
 	children?: ReactNode;
 	footer?: ReactNode;
+	courseIsFree?: boolean;
+	courseIsPublished?: boolean;
 }
 
 export function SectionItem({
@@ -72,6 +74,8 @@ export function SectionItem({
 	isDeletePending,
 	children,
 	footer,
+	courseIsFree,
+	courseIsPublished,
 }: SectionItemProps) {
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const {
@@ -220,6 +224,8 @@ export function SectionItem({
 					onSubmit={onEditSubmit}
 					isPending={isEditPending}
 					onCancel={() => onEditOpenChange(false)}
+					courseIsFree={courseIsFree}
+					courseIsPublished={courseIsPublished}
 				/>
 			</FormDialog>
 

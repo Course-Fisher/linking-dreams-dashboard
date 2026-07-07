@@ -18,18 +18,23 @@ import {
 	WorkingTitleArt,
 } from "./create-illustrations";
 
-const schema = z.object({
-	title: z.string().min(1, "Title is required"),
-	description: z.string(),
-	categoryId: z.union([z.number(), z.undefined()]),
-	level: z.enum(["beginner", "intermediate", "advanced"]),
-	type: z.enum(["online", "offline", "private"]),
-	thumbnail: z.string(),
-	promotionalVideo: z.string(),
-	isFree: z.boolean(),
-	price: z.number().min(0),
-	discountedPrice: z.number().min(0),
-});
+const schema = z
+	.object({
+		title: z.string().min(1, "Title is required"),
+		description: z.string(),
+		categoryId: z.union([z.number(), z.undefined()]),
+		level: z.enum(["beginner", "intermediate", "advanced"]),
+		type: z.enum(["online", "offline", "private"]),
+		thumbnail: z.string(),
+		promotionalVideo: z.string(),
+		isFree: z.boolean(),
+		price: z.number().min(0),
+		discountedPrice: z.number().min(0),
+	})
+	.refine((v) => v.isFree || v.price > 0, {
+		message: "Set a price greater than 0 for a paid course.",
+		path: ["price"],
+	});
 
 type FormValues = z.infer<typeof schema>;
 type StepKey = "category" | "title" | "description" | "media" | "pricing";
