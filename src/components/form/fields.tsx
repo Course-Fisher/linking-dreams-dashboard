@@ -21,6 +21,10 @@ import {
 	InputGroupText,
 } from "#/components/ui/input-group";
 import {
+	RadioGroup,
+	RadioGroupItem,
+} from "#/components/ui/radio-group";
+import {
 	Select,
 	SelectContent,
 	SelectItem,
@@ -308,6 +312,66 @@ export function SelectField({
 					))}
 				</SelectContent>
 			</Select>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+/* ------------------------------------------------------------------ */
+/* Radio group (card-style options)                                    */
+/* ------------------------------------------------------------------ */
+
+interface RadioOption {
+	label: ReactNode;
+	value: string;
+	description?: ReactNode;
+}
+
+interface RadioGroupFieldProps extends BaseFieldProps {
+	options: RadioOption[];
+	disabled?: boolean;
+}
+
+export function RadioGroupField({
+	label,
+	description,
+	className,
+	options,
+	disabled,
+}: RadioGroupFieldProps) {
+	const field = useFieldContext<string>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel>{label}</FieldLabel>}
+			<RadioGroup
+				value={field.state.value ?? ""}
+				onValueChange={(val) => field.handleChange(val)}
+				disabled={disabled}
+				aria-invalid={isInvalid}
+			>
+				{options.map((option) => (
+					<FieldLabel
+						key={option.value}
+						htmlFor={`${field.name}-${option.value}`}
+					>
+						<Field orientation="horizontal">
+							<FieldContent>
+								<FieldTitle>{option.label}</FieldTitle>
+								{option.description && (
+									<FieldDescription>{option.description}</FieldDescription>
+								)}
+							</FieldContent>
+							<RadioGroupItem
+								value={option.value}
+								id={`${field.name}-${option.value}`}
+							/>
+						</Field>
+					</FieldLabel>
+				))}
+			</RadioGroup>
 			{description && <FieldDescription>{description}</FieldDescription>}
 			{isInvalid && <FieldError errors={field.state.meta.errors} />}
 		</Field>

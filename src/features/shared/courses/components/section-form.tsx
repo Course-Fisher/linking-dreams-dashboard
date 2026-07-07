@@ -5,11 +5,7 @@ import {
 } from "#/features/shared/sections/schema";
 import type { ISection } from "#/features/shared/sections/types";
 import { FormStepper, type StepDef } from "./stepper/form-stepper";
-import {
-	SectionAccessArt,
-	SectionDetailsArt,
-	VisibilityArt,
-} from "./stepper/illustrations";
+import { SectionAccessArt, SectionDetailsArt } from "./stepper/illustrations";
 
 interface SectionFormProps {
 	initialValues?: ISection;
@@ -33,6 +29,7 @@ export function SectionForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
 			description: initialValues?.description ?? "",
+			// Published state is toggled from the section's actions menu, not here.
 			isPublished: initialValues?.isPublished ?? false,
 			price: initialValues?.price ?? null,
 		},
@@ -88,25 +85,6 @@ export function SectionForm({
 							description="Optional — leave blank for whole-course only."
 							min={0}
 							prefix="$"
-						/>
-					)}
-				</form.AppField>
-			),
-		},
-		{
-			key: "visibility",
-			eyebrow: "Visibility",
-			title: "Ready to publish?",
-			description:
-				"Published sections are visible to enrolled students. Keep it a draft while you're still adding lessons.",
-			art: VisibilityArt,
-			canAdvance: () => true,
-			render: () => (
-				<form.AppField name="isPublished">
-					{(field) => (
-						<field.SwitchField
-							title="Published"
-							description="Draft or Published"
 						/>
 					)}
 				</form.AppField>

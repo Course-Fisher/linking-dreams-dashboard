@@ -63,18 +63,17 @@ export function MetadataTab({ course }: { course: ICourse }) {
 				}}
 			>
 				<FieldGroup>
-					<div className="grid gap-4 sm:grid-cols-2">
-						<form.AppField name="categoryId">
-							{(field) => (
-								<field.CategoryField label="Category" categories={categories} />
-							)}
-						</form.AppField>
+					<form.AppField name="categoryId">
+						{(field) => (
+							<field.CategoryField label="Category" categories={categories} />
+						)}
+					</form.AppField>
 
+					<div className="grid gap-4 sm:grid-cols-2">
 						<form.AppField name="level">
 							{(field) => (
-								<field.SelectField
+								<field.RadioGroupField
 									label="Level"
-									placeholder="Select a level"
 									options={[
 										{ label: "Beginner", value: "beginner" },
 										{ label: "Intermediate", value: "intermediate" },
@@ -86,9 +85,8 @@ export function MetadataTab({ course }: { course: ICourse }) {
 
 						<form.AppField name="type">
 							{(field) => (
-								<field.SelectField
+								<field.RadioGroupField
 									label="Course type"
-									placeholder="Select a type"
 									options={[
 										{ label: "Online", value: "online" },
 										{ label: "Offline", value: "offline" },

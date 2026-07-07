@@ -1,24 +1,19 @@
 "use client";
 
 import {
-	AwardIcon,
 	BookOpenIcon,
 	CalendarClockIcon,
 	CircleCheckIcon,
 	CircleIcon,
 	FileTextIcon,
 	FolderIcon,
-	HeartIcon,
 	ImageIcon,
 	ListChecksIcon,
 	type LucideIcon,
 	MegaphoneIcon,
 	MessagesSquareIcon,
 	SlidersHorizontalIcon,
-	StarIcon,
 	TagIcon,
-	TrendingUpIcon,
-	UsersIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
@@ -51,14 +46,9 @@ import {
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 import { CourseAnnouncementsTab } from "#/features/admin/courses/views/tabs/announcements";
-import { CourseEnrollmentsTab } from "#/features/admin/courses/views/tabs/enrollments";
 import { CourseResourcesTab } from "#/features/admin/courses/views/tabs/resources";
-import { CourseReviewsTab } from "#/features/admin/courses/views/tabs/reviews";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
-import { CourseWishlistsTab } from "#/features/admin/courses/views/tabs/wishlists";
 import { CourseAttendanceTab } from "#/features/shared/attendance/components/attendance-tab";
-import { CourseCertificatesTab } from "#/features/shared/certificates/components/certificates-tab";
-import { CourseProgressTab } from "#/features/shared/progress/components/progress-tab";
 import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
 import { CourseQuizzesTab } from "#/features/shared/quizzes/components/quizzes-tab";
 import { cn } from "#/lib/utils";
@@ -94,16 +84,6 @@ const NAV_GROUPS = [
 			{ key: "qa", label: "Q&A", icon: MessagesSquareIcon },
 			{ key: "quizzes", label: "Quizzes", icon: ListChecksIcon },
 			{ key: "resources", label: "Resources", icon: FolderIcon },
-		],
-	},
-	{
-		label: "Learner Insights",
-		items: [
-			{ key: "enrollments", label: "Enrollments", icon: UsersIcon },
-			{ key: "reviews", label: "Reviews", icon: StarIcon },
-			{ key: "wishlists", label: "Wishlists", icon: HeartIcon },
-			{ key: "progress", label: "Progress", icon: TrendingUpIcon },
-			{ key: "certificates", label: "Certificates", icon: AwardIcon },
 		],
 	},
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
@@ -188,16 +168,6 @@ export function CourseBuilderLayout({
 				return <CourseQuizzesTab courseId={courseId} />;
 			case "qa":
 				return <CourseQaTab courseId={courseId} />;
-			case "enrollments":
-				return <CourseEnrollmentsTab courseId={courseId} />;
-			case "reviews":
-				return <CourseReviewsTab courseId={courseId} />;
-			case "wishlists":
-				return <CourseWishlistsTab courseId={courseId} />;
-			case "progress":
-				return <CourseProgressTab courseId={courseId} />;
-			case "certificates":
-				return <CourseCertificatesTab courseId={courseId} />;
 			default:
 				return null;
 		}
