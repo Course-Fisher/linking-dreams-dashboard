@@ -845,3 +845,72 @@ export function ResourcesEmptyArt({ className }: ArtProps) {
 		</svg>
 	);
 }
+
+/** Assignments — a clipboard with a checklist and a graded checkmark badge. */
+export function AssignmentsEmptyArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>No assignments</title>
+			{/* clipboard */}
+			<rect
+				x="50"
+				y="28"
+				width="88"
+				height="100"
+				rx="10"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<rect
+				x="76"
+				y="20"
+				width="36"
+				height="16"
+				rx="5"
+				className="fill-primary/10 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<g strokeLinecap="round">
+				{[0, 1, 2, 3].map((row) => (
+					<g key={row}>
+						<rect
+							x="64"
+							y={54 + row * 18}
+							width="10"
+							height="10"
+							rx="2.5"
+							className="fill-card stroke-muted-foreground/35"
+							strokeWidth="2"
+						/>
+						<line
+							x1="82"
+							y1={59 + row * 18}
+							x2="122"
+							y2={59 + row * 18}
+							className="stroke-muted-foreground/30"
+							strokeWidth="3"
+							strokeLinecap="round"
+						/>
+					</g>
+				))}
+			</g>
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
+				<circle cx="140" cy="112" r="18" className="fill-primary" />
+				<path
+					d="M132 112l5 5 11-11"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="2.4"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					fill="none"
+				/>
+			</g>
+		</svg>
+	);
+}

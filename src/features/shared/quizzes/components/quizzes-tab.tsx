@@ -134,13 +134,7 @@ export function CourseQuizzesTab({ courseId }: { courseId: string }) {
 				loading={
 					<LoadingState art={<QuizzesEmptyArt />} text="Loading quizzes…" />
 				}
-				empty={
-					<EmptyState
-						art={<QuizzesEmptyArt />}
-						title="No quizzes yet"
-						action={createButton}
-					/>
-				}
+				empty={<EmptyState art={<QuizzesEmptyArt />} title="No quizzes yet" />}
 			>
 				<div className="grid grid-cols-1 gap-2">
 					{data?.map((item) => (

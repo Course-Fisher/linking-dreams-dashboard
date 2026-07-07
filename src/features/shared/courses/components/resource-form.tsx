@@ -40,6 +40,8 @@ interface ResourceFormProps {
 	isPending: boolean;
 	/** Dismiss the surrounding dialog/drawer from the first step's Cancel. */
 	onCancel?: () => void;
+	/** Preselected type for new resources, e.g. "assignment" from that tab. */
+	defaultType?: ResourceType;
 }
 
 const TYPE_OPTIONS: { label: string; value: ResourceType }[] = [
@@ -101,6 +103,7 @@ export function ResourceForm({
 	onSubmit,
 	isPending,
 	onCancel,
+	defaultType = "link",
 }: ResourceFormProps) {
 	const isEdit = !!initialValues;
 	const metadata = initialValues?.metadata ?? {};
@@ -112,7 +115,7 @@ export function ResourceForm({
 	const form = useAppForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
-			type: initialValues?.type ?? "link",
+			type: initialValues?.type ?? defaultType,
 			url: initialValues?.url ?? "",
 			description: initialValues?.description ?? "",
 			isFree: initialValues?.isFree ?? false,

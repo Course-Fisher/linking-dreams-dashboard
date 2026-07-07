@@ -66,11 +66,7 @@ export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 				<LoadingState art={<SessionsEmptyArt />} text="Loading sessions…" />
 			}
 			empty={
-				<EmptyState
-					art={<SessionsEmptyArt />}
-					title="No sessions scheduled"
-					action={addSessionDialog}
-				/>
+				<EmptyState art={<SessionsEmptyArt />} title="No sessions scheduled" />
 			}
 		>
 			<Tabs defaultValue="sessions">
