@@ -62,6 +62,12 @@ export function CourseHero({
 					</p>
 				)}
 
+				{course.teacher?.name && (
+					<p className="text-sm text-white/70">
+						Created by <span className="text-white">{course.teacher.name}</span>
+					</p>
+				)}
+
 				<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
 					{reviewsCount > 0 ? (
 						<div className="flex items-center gap-1.5">
@@ -75,7 +81,10 @@ export function CourseHero({
 						<span className="text-white/60">No ratings yet</span>
 					)}
 					<span className="text-white/60">
-						Updated {new Date(course.updatedAt).toLocaleDateString()}
+						Updated{" "}
+						{new Date(
+							course.updatedAt ?? course.createdAt,
+						).toLocaleDateString()}
 					</span>
 				</div>
 

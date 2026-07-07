@@ -14,13 +14,14 @@ export interface ICourse {
 	splitPercentage: string | null;
 	isFree: boolean;
 	isFeatured?: boolean;
-	instructorId: string;
+	teacherId: string;
+	teacher?: { id: string; name: string; email: string };
 	categoryId?: number;
 	category?: { id: number; slug: string; title: string; description?: string };
 	resources?: string[];
 	promotionalVideo?: string;
 	createdAt: string;
-	updatedAt: string;
+	updatedAt?: string;
 	sectionsCount?: number;
 }
 
