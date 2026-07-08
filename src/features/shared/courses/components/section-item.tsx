@@ -2,10 +2,17 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { EyeIcon, EyeOffIcon, PencilIcon, Trash2Icon } from "lucide-react";
-import type { ReactNode } from "react";
+import {
+	EyeIcon,
+	EyeOffIcon,
+	InfoIcon,
+	PencilIcon,
+	Trash2Icon,
+} from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import {
 	AccordionContent,
 	AccordionItem,
@@ -60,6 +67,7 @@ export function SectionItem({
 	children,
 	footer,
 }: SectionItemProps) {
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const {
 		attributes,
 		listeners,
@@ -146,6 +154,16 @@ export function SectionItem({
 								variant="outline"
 								size="sm"
 								className="shrink-0"
+								aria-label="View section details"
+								onClick={() => setIsPreviewOpen(true)}
+							>
+								<InfoIcon />
+								<span className="hidden sm:inline">View</span>
+							</Button>
+							<Button
+								variant="outline"
+								size="sm"
+								className="shrink-0"
 								disabled={(item.lessonsCount ?? 0) === 0 || isTogglePending}
 								onClick={onTogglePublish}
 							>
@@ -204,6 +222,31 @@ export function SectionItem({
 					onConfirm={onDelete}
 				/>
 			)}
+
+			<ViewDialog
+				title={item.title}
+				open={isPreviewOpen}
+				onOpenChange={setIsPreviewOpen}
+			>
+				<div className="flex flex-col gap-4">
+					<div className="flex flex-wrap gap-1.5">
+						<Badge variant={item.isPublished ? "default" : "secondary"}>
+							{item.isPublished ? "Published" : "Draft"}
+						</Badge>
+						{item.isFree && <Badge variant="outline">Free</Badge>}
+						{item.price != null && (
+							<Badge variant="outline">${item.price} individually</Badge>
+						)}
+					</div>
+					<p className="text-sm text-muted-foreground">
+						{item.description || "No description yet."}
+					</p>
+					<p className="text-xs text-muted-foreground">
+						{item.lessonsCount ?? 0}{" "}
+						{item.lessonsCount === 1 ? "lesson" : "lessons"}
+					</p>
+				</div>
+			</ViewDialog>
 		</>
 	);
 }

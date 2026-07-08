@@ -14,6 +14,39 @@ import { CategoriesEmptyArt } from "#/features/shared/categories/components/cate
 import { useDeleteCategory } from "#/features/shared/categories/mutations";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import type { ICategory } from "#/features/shared/categories/types";
+import { CategoryPreviewDialog } from "../components/preview-dialog";
+
+function CategoryTitleCell({ category }: { category: ICategory }) {
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
+	return (
+		<div className="flex items-center gap-3">
+			{category.thumbnail ? (
+				<img
+					src={category.thumbnail}
+					alt={category.title}
+					className="size-10 shrink-0 rounded-md object-cover"
+				/>
+			) : (
+				<div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
+					<TagIcon className="size-4 text-muted-foreground" />
+				</div>
+			)}
+			<button
+				type="button"
+				className="font-medium text-left hover:underline"
+				onClick={() => setIsPreviewOpen(true)}
+			>
+				{category.title}
+			</button>
+			<CategoryPreviewDialog
+				item={category}
+				open={isPreviewOpen}
+				onOpenChange={setIsPreviewOpen}
+			/>
+		</div>
+	);
+}
 
 function getCategoryColumns(
 	editTo: (categoryId: string) => string,
@@ -23,22 +56,7 @@ function getCategoryColumns(
 		{
 			accessorKey: "title",
 			header: "Category",
-			cell: ({ row }) => (
-				<div className="flex items-center gap-3">
-					{row.original.thumbnail ? (
-						<img
-							src={row.original.thumbnail}
-							alt={row.original.title}
-							className="size-10 shrink-0 rounded-md object-cover"
-						/>
-					) : (
-						<div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
-							<TagIcon className="size-4 text-muted-foreground" />
-						</div>
-					)}
-					<span className="font-medium">{row.original.title}</span>
-				</div>
-			),
+			cell: ({ row }) => <CategoryTitleCell category={row.original} />,
 		},
 		{
 			id: "description",

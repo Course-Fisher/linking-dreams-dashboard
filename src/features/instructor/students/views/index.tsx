@@ -9,6 +9,7 @@ import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
 import { StudentItem } from "#/features/admin/students/components/item";
 import { getInstructorStudentsOptions } from "#/features/instructor/students/queries";
+import { StudentPreviewDialog } from "#/features/instructor/students/views/detail";
 
 const InstructorStudentsView = () => {
 	const {
@@ -64,7 +65,14 @@ const InstructorStudentsView = () => {
 						<StudentItem
 							key={student.id}
 							student={student}
-							basePath="instructor"
+							renderPreview={(item, open, onOpenChange) => (
+								<StudentPreviewDialog
+									studentId={item.id}
+									title={item.name}
+									open={open}
+									onOpenChange={onOpenChange}
+								/>
+							)}
 						/>
 					))}
 				</ItemGroup>

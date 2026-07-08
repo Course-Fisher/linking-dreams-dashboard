@@ -1,7 +1,7 @@
 import type { UseMutationResult } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { SquarePenIcon, Trash2Icon } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -20,12 +20,6 @@ type EditRoute =
 	| "/instructor/courses/$courseId/edit"
 	| "/admin/courses/$courseId/edit";
 
-// Title links to the read-only details page; the edit button goes to the editor.
-const DETAILS_ROUTE = {
-	"/instructor/courses/$courseId/edit": "/instructor/courses/$courseId",
-	"/admin/courses/$courseId/edit": "/admin/courses/$courseId",
-} as const;
-
 // ponytail: unknown generics avoid coupling to each feature's specific return shape
 type DeleteMutation = Pick<
 	UseMutationResult<unknown, unknown, string, unknown>,
@@ -36,12 +30,19 @@ function CourseItem({
 	item,
 	editRoute,
 	onDeleteClick,
+	renderPreview,
 }: {
 	item: ICourse;
 	editRoute: EditRoute;
 	onDeleteClick: (id: string) => void;
+	renderPreview: (
+		course: ICourse,
+		open: boolean,
+		onOpenChange: (open: boolean) => void,
+	) => ReactNode;
 }) {
 	const navigate = useNavigate();
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const description = (item.description ?? "").replace(/<[^>]*>/g, "").trim();
 
 	return (
@@ -51,13 +52,14 @@ function CourseItem({
 			</ItemMedia>
 			<ItemContent>
 				<ItemTitle>
-					<Link
-						to={DETAILS_ROUTE[editRoute]}
-						params={{ courseId: item.id }}
-						className="hover:underline"
+					<button
+						type="button"
+						className="text-left hover:underline"
+						onClick={() => setIsPreviewOpen(true)}
 					>
 						{item.title}
-					</Link>
+					</button>
+					{renderPreview(item, isPreviewOpen, setIsPreviewOpen)}
 					{item.sectionsCount !== undefined && (
 						<Badge variant="outline" className="ml-2">
 							{item.sectionsCount}{" "}
@@ -102,6 +104,12 @@ type CourseListProps = {
 	courses: ICourse[];
 	editRoute: EditRoute;
 	deleteMutation: DeleteMutation;
+	/** Renders the role-specific `CoursePreviewDialog` for a course row. */
+	renderPreview: (
+		course: ICourse,
+		open: boolean,
+		onOpenChange: (open: boolean) => void,
+	) => ReactNode;
 };
 
 /** Renders the course items + delete dialog. Caller handles loading/empty
@@ -110,6 +118,7 @@ export function CourseList({
 	courses,
 	editRoute,
 	deleteMutation,
+	renderPreview,
 }: CourseListProps) {
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -122,6 +131,7 @@ export function CourseList({
 						item={course}
 						editRoute={editRoute}
 						onDeleteClick={setDeletingId}
+						renderPreview={renderPreview}
 					/>
 				))}
 			</ItemGroup>
