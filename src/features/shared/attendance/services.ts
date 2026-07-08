@@ -60,17 +60,6 @@ export async function getSessionRoster(sessionId: string) {
 	return data;
 }
 
-export async function markAttendance(
-	sessionId: string,
-	records: { studentId: string; status: string }[],
-) {
-	const { data } = await axiosInstance.put<IAttendanceRosterEntry[]>(
-		`/sessions/${sessionId}/attendance`,
-		{ records },
-	);
-	return data;
-}
-
 export async function getMyAttendance(courseId: string) {
 	const { data } = await axiosInstance.get<IMyAttendanceEntry[]>(
 		`/courses/${courseId}/attendance/me`,

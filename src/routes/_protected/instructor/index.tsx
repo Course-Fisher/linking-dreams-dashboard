@@ -33,7 +33,6 @@ import {
 	StatCardGrid,
 	type StatDef,
 } from "#/features/shared/dashboard";
-import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/_protected/instructor/")({
 	component: InstructorDashboard,
@@ -81,7 +80,6 @@ const EMPTY_OVERVIEW: IInstructorDashboardOverview = {
 };
 
 function InstructorDashboard() {
-	const { data: session } = authClient.useSession();
 	const { data: organization } = useQuery(getCurrentOrganizationOptions());
 	const { data: profile } = useQuery(getProfileOptions());
 	const isApproved = profile?.verificationStatus === "approved";
@@ -148,7 +146,6 @@ function InstructorDashboard() {
 		<DashboardScaffold
 			title="Your teaching at a glance"
 			description="Courses, students, and earnings in one place."
-			userName={session?.user.name}
 			isLoading={!canViewDashboard || isLoading}
 		>
 			<StatCardGrid

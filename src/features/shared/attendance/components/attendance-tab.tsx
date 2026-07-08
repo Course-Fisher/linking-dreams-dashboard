@@ -77,7 +77,7 @@ export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 			<ListCard
 				icon={<CalendarClockIcon className="size-5" />}
 				title="Live Classes"
-				description="Schedule live sessions and mark student attendance."
+				description="Schedule live sessions and view student attendance."
 				action={actions}
 				isLoading={isLoading}
 				isError={isError}
