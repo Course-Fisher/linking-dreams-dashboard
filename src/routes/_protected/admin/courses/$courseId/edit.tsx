@@ -12,10 +12,10 @@ export const Route = createFileRoute(
 
 function RouteComponent() {
 	const { courseId } = Route.useParams();
+	// Shell (`_protected/admin.tsx`) sizes every route's root to fill the
+	// available height automatically — this page just adds its own spacing.
 	return (
-		// Matches the instructor course-edit route's height treatment — see its
-		// comment for the chrome breakdown; keep in sync if the shell changes.
-		<div className="flex flex-col gap-4 py-4 lg:h-[calc(100svh-10rem)] lg:min-h-0">
+		<div className="flex flex-col gap-4 py-4">
 			<CourseEditPage courseId={courseId} />
 		</div>
 	);
