@@ -9,14 +9,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Button } from "#/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from "#/components/ui/dialog";
 import {
 	Item,
 	ItemContent,
@@ -97,24 +91,21 @@ export function SessionItem({
 				</div>
 			</Item>
 
-			<Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-				<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
-					<DialogHeader className="sr-only">
-						<DialogTitle>Edit Session</DialogTitle>
-						<DialogDescription>
-							Update the class session details.
-						</DialogDescription>
-					</DialogHeader>
-					<SessionForm
-						initialValues={item}
-						onSubmit={(values) =>
-							updateMutation.mutate({ id: String(item.id), payload: values })
-						}
-						isPending={updateMutation.isPending}
-						onCancel={() => setIsEditOpen(false)}
-					/>
-				</DialogContent>
-			</Dialog>
+			<FormDialog
+				title="Edit Session"
+				description="Update the class session details."
+				open={isEditOpen}
+				onOpenChange={setIsEditOpen}
+			>
+				<SessionForm
+					initialValues={item}
+					onSubmit={(values) =>
+						updateMutation.mutate({ id: String(item.id), payload: values })
+					}
+					isPending={updateMutation.isPending}
+					onCancel={() => setIsEditOpen(false)}
+				/>
+			</FormDialog>
 
 			{isDeleteOpen && (
 				<DeleteDialog

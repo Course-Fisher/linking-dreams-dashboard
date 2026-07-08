@@ -1,12 +1,6 @@
 "use client";
 
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from "#/components/ui/dialog";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { useCreateLesson } from "#/features/instructor/courses/mutations";
 import type { ICreateLessonPayload } from "#/features/instructor/courses/schema";
 import { LessonForm } from "./lesson-form";
@@ -29,18 +23,17 @@ export function AddLectureDialog({
 	}
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
-				<DialogHeader className="sr-only">
-					<DialogTitle>Add Lesson</DialogTitle>
-					<DialogDescription>Create a new lesson</DialogDescription>
-				</DialogHeader>
-				<LessonForm
-					onSubmit={handleCreate}
-					isPending={createMutation.isPending}
-					onCancel={() => onOpenChange(false)}
-				/>
-			</DialogContent>
-		</Dialog>
+		<FormDialog
+			title="Add Lesson"
+			description="Create a new lesson"
+			open={open}
+			onOpenChange={onOpenChange}
+		>
+			<LessonForm
+				onSubmit={handleCreate}
+				isPending={createMutation.isPending}
+				onCancel={() => onOpenChange(false)}
+			/>
+		</FormDialog>
 	);
 }

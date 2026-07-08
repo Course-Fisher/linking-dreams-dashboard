@@ -3,18 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { LayersIcon, PlayIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "#/components/ui/dialog";
 import { SectionForm } from "#/features/instructor/courses/components/section-form";
 import { SectionList } from "#/features/instructor/courses/components/section-list";
 import { useCreateSection } from "#/features/instructor/courses/mutations";
@@ -33,27 +26,24 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 	);
 
 	const addSectionDialog = (
-		<Dialog open={isOpen} onOpenChange={setIsOpen}>
-			<DialogTrigger asChild>
+		<FormDialog
+			title="Create Section"
+			description="Group related lessons into a section of your course."
+			open={isOpen}
+			onOpenChange={setIsOpen}
+			trigger={
 				<Button className="gap-1.5">
 					<PlusIcon className="size-4" />
 					Add section
 				</Button>
-			</DialogTrigger>
-			<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
-				<DialogHeader className="sr-only">
-					<DialogTitle>Create Section</DialogTitle>
-					<DialogDescription>
-						Group related lessons into a section of your course.
-					</DialogDescription>
-				</DialogHeader>
-				<SectionForm
-					onSubmit={(values) => createMutation.mutate(values)}
-					isPending={createMutation.isPending}
-					onCancel={() => setIsOpen(false)}
-				/>
-			</DialogContent>
-		</Dialog>
+			}
+		>
+			<SectionForm
+				onSubmit={(values) => createMutation.mutate(values)}
+				isPending={createMutation.isPending}
+				onCancel={() => setIsOpen(false)}
+			/>
+		</FormDialog>
 	);
 
 	const meta = sections.length > 0 && (

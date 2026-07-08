@@ -12,18 +12,11 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "#/components/ui/dialog";
 import {
 	Item,
 	ItemActions,
@@ -101,24 +94,21 @@ function CourseAnnouncementItem({
 				</ItemActions>
 			</Item>
 
-			<Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-				<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
-					<DialogHeader className="sr-only">
-						<DialogTitle>Edit Announcement</DialogTitle>
-						<DialogDescription>
-							Update the content of the announcement
-						</DialogDescription>
-					</DialogHeader>
-					<AnnouncementForm
-						initialValues={item}
-						onSubmit={(values) =>
-							updateMutation.mutate({ id: item.id, data: values })
-						}
-						isPending={updateMutation.isPending}
-						onCancel={() => setIsEditOpen(false)}
-					/>
-				</DialogContent>
-			</Dialog>
+			<FormDialog
+				title="Edit Announcement"
+				description="Update the content of the announcement"
+				open={isEditOpen}
+				onOpenChange={setIsEditOpen}
+			>
+				<AnnouncementForm
+					initialValues={item}
+					onSubmit={(values) =>
+						updateMutation.mutate({ id: item.id, data: values })
+					}
+					isPending={updateMutation.isPending}
+					onCancel={() => setIsEditOpen(false)}
+				/>
+			</FormDialog>
 
 			{isDeleteOpen && (
 				<DeleteDialog
@@ -142,25 +132,24 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 	const announcements = data?.data ?? [];
 
 	const createDialog = (
-		<Dialog open={isOpen} onOpenChange={setIsOpen}>
-			<DialogTrigger asChild>
+		<FormDialog
+			title="Create Announcement"
+			description="Create new announcement"
+			open={isOpen}
+			onOpenChange={setIsOpen}
+			trigger={
 				<Button>
 					<PlusIcon />
 					Create
 				</Button>
-			</DialogTrigger>
-			<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
-				<DialogHeader className="sr-only">
-					<DialogTitle>Create Announcement</DialogTitle>
-					<DialogDescription>Create new announcement</DialogDescription>
-				</DialogHeader>
-				<AnnouncementForm
-					onSubmit={(values) => createMutation.mutate(values)}
-					isPending={createMutation.isPending}
-					onCancel={() => setIsOpen(false)}
-				/>
-			</DialogContent>
-		</Dialog>
+			}
+		>
+			<AnnouncementForm
+				onSubmit={(values) => createMutation.mutate(values)}
+				isPending={createMutation.isPending}
+				onCancel={() => setIsOpen(false)}
+			/>
+		</FormDialog>
 	);
 
 	return (

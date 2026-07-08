@@ -1,13 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from "#/components/ui/dialog";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Skeleton } from "#/components/ui/skeleton";
 import { useCreateSectionResource } from "#/features/instructor/courses/mutations";
 import { getSectionResourcesOptions } from "#/features/instructor/courses/queries";
@@ -52,20 +46,17 @@ export function AddSectionResourceDialog({
 	);
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="gap-0 overflow-hidden p-4 sm:max-w-3xl lg:max-w-4xl">
-				<DialogHeader className="sr-only">
-					<DialogTitle>Add Content</DialogTitle>
-					<DialogDescription>
-						Text, image, video, PDF, link, or assignment for this section
-					</DialogDescription>
-				</DialogHeader>
-				<ResourceForm
-					onSubmit={(values) => createMutation.mutate(values)}
-					isPending={createMutation.isPending}
-					onCancel={() => onOpenChange(false)}
-				/>
-			</DialogContent>
-		</Dialog>
+		<FormDialog
+			title="Add Content"
+			description="Text, image, video, PDF, link, or assignment for this section"
+			open={open}
+			onOpenChange={onOpenChange}
+		>
+			<ResourceForm
+				onSubmit={(values) => createMutation.mutate(values)}
+				isPending={createMutation.isPending}
+				onCancel={() => onOpenChange(false)}
+			/>
+		</FormDialog>
 	);
 }
