@@ -11,6 +11,11 @@ import type {
 	IResource,
 	ResourceType,
 } from "#/features/instructor/courses/types";
+import {
+	toSectionIdPayload,
+	WHOLE_COURSE_VALUE,
+} from "#/features/shared/sections/constants";
+import { useSectionFieldOptions } from "#/features/shared/sections/hooks";
 import { FormStepper, type StepDef } from "./stepper/form-stepper";
 import {
 	LessonContentArt,
@@ -27,6 +32,7 @@ const resourceFormSchema = z.object({
 	body: z.string(),
 	dueAt: z.string(),
 	maxScore: z.number(),
+	sectionId: z.string(),
 });
 
 type ResourceValues = z.infer<typeof resourceFormSchema>;
@@ -37,6 +43,7 @@ interface ResourceFormProps {
 	isPending: boolean;
 	onCancel?: () => void;
 	defaultType?: ResourceType;
+	courseId?: string;
 }
 
 const TYPE_OPTIONS: { label: string; value: ResourceType }[] = [
@@ -99,9 +106,11 @@ export function ResourceForm({
 	isPending,
 	onCancel,
 	defaultType = "link",
+	courseId,
 }: ResourceFormProps) {
 	const isEdit = !!initialValues;
 	const metadata = initialValues?.metadata ?? {};
+	const sectionOptions = useSectionFieldOptions(courseId ?? "");
 
 	const [files, setFiles] = useState<string[]>(
 		() => initialValues?.files?.map((f) => f.url) ?? [],
@@ -117,10 +126,13 @@ export function ResourceForm({
 			body: typeof metadata.body === "string" ? metadata.body : "",
 			dueAt: typeof metadata.dueAt === "string" ? metadata.dueAt : "",
 			maxScore: typeof metadata.maxScore === "number" ? metadata.maxScore : 0,
+			sectionId: initialValues?.sectionId
+				? String(initialValues.sectionId)
+				: WHOLE_COURSE_VALUE,
 		},
 		validators: { onSubmit: resourceFormSchema },
 		onSubmit: async ({ value }) => {
-			const { body, dueAt, maxScore, ...rest } = value;
+			const { body, dueAt, maxScore, sectionId, ...rest } = value;
 			const nextMetadata: Record<string, unknown> = {};
 			if (rest.type === "text") nextMetadata.body = body;
 			if (rest.type === "assignment") {
@@ -132,6 +144,7 @@ export function ResourceForm({
 				...rest,
 				metadata: nextMetadata,
 				files: files.length > 0 ? files.map((url) => ({ url })) : undefined,
+				...(courseId ? { sectionId: toSectionIdPayload(sectionId) } : {}),
 			});
 		},
 	});
@@ -270,6 +283,29 @@ export function ResourceForm({
 			),
 		},
 	];
+
+	if (courseId) {
+		steps.push({
+			key: "section",
+			eyebrow: "Scope",
+			title: "Where does this belong?",
+			description:
+				"Keep it course-wide, or attach it to a specific section so it only shows there.",
+			art: VisibilityArt,
+			canAdvance: () => true,
+			render: () => (
+				<form.AppField name="sectionId">
+					{(field) => (
+						<field.SelectField
+							label="Section"
+							placeholder="Whole course"
+							options={sectionOptions}
+						/>
+					)}
+				</form.AppField>
+			),
+		});
+	}
 
 	return (
 		<form.Subscribe selector={(s) => s.values}>

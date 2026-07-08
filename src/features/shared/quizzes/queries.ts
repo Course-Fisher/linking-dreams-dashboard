@@ -1,11 +1,14 @@
 import { queryOptions } from "@tanstack/react-query";
 import { quizzesKeys } from "./constants";
-import { getCourseQuizzes, getQuiz } from "./services";
+import { getCourseQuizzes, getQuiz, type QuizListParams } from "./services";
 
-export const getCourseQuizzesOptions = (courseId: string) =>
+export const getCourseQuizzesOptions = (
+	courseId: string,
+	params?: QuizListParams,
+) =>
 	queryOptions({
-		queryKey: quizzesKeys.listByCourse(courseId),
-		queryFn: () => getCourseQuizzes(courseId),
+		queryKey: quizzesKeys.listByCourse(courseId, params),
+		queryFn: () => getCourseQuizzes(courseId, params),
 	});
 
 export const getQuizOptions = (id: string) =>

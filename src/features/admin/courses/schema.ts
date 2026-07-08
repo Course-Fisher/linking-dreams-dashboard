@@ -57,7 +57,7 @@ export const resourceSchema = z.object({
 	isFree: z.boolean(),
 	metadata: z.record(z.string(), z.unknown()).optional(),
 	files: z.array(z.object({ url: z.string() })).optional(),
-	sectionId: z.string().optional(),
+	sectionId: z.number().optional(),
 	studentId: z.string().optional(),
 });
 
@@ -69,7 +69,13 @@ export const announcementSchema = z.object({
 	content: z.string().min(1, "Content is required"),
 	isPublished: z.boolean(),
 	studentIds: z.array(z.string()).optional(),
+	sectionId: z.string(),
 });
 
-export type ICreateAnnouncementPayload = z.infer<typeof announcementSchema>;
+export type ICreateAnnouncementPayload = Omit<
+	z.infer<typeof announcementSchema>,
+	"sectionId"
+> & {
+	sectionId?: number;
+};
 export type IUpdateAnnouncementPayload = Partial<ICreateAnnouncementPayload>;

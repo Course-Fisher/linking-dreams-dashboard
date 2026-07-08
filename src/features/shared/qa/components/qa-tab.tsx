@@ -11,6 +11,12 @@ import { ScrollArea } from "#/components/ui/scroll-area";
 import { QaEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { getCourseQuestionsOptions } from "#/features/shared/qa/queries";
 import type { IQaQuestionListItem } from "#/features/shared/qa/types";
+import { SectionBadge } from "#/features/shared/sections/components/section-badge";
+import { SectionFilter } from "#/features/shared/sections/components/section-filter";
+import {
+	ALL_SECTIONS_VALUE,
+	toSectionFilterParam,
+} from "#/features/shared/sections/constants";
 import { QuestionThread } from "./question-thread";
 
 function QuestionRow({
@@ -32,9 +38,16 @@ function QuestionRow({
 		>
 			<div className="flex items-center justify-between gap-2">
 				<span className="line-clamp-1 text-sm font-medium">{item.title}</span>
-				<Badge variant={item.isResolved ? "default" : "outline"}>
-					{item.isResolved ? "Resolved" : "Open"}
-				</Badge>
+				<div className="flex shrink-0 items-center gap-1">
+					<SectionBadge
+						courseId={String(item.courseId)}
+						sectionId={item.sectionId}
+						scope={item.scope}
+					/>
+					<Badge variant={item.isResolved ? "default" : "outline"}>
+						{item.isResolved ? "Resolved" : "Open"}
+					</Badge>
+				</div>
 			</div>
 			<span className="line-clamp-1 text-xs text-muted-foreground">
 				{item.author?.name ?? "User"} · {item.answerCount} answer(s)
@@ -44,7 +57,12 @@ function QuestionRow({
 }
 
 export function CourseQaTab({ courseId }: { courseId: string }) {
-	const { data, isLoading } = useQuery(getCourseQuestionsOptions(courseId));
+	const [sectionFilter, setSectionFilter] = useState(ALL_SECTIONS_VALUE);
+	const { data, isLoading } = useQuery(
+		getCourseQuestionsOptions(courseId, {
+			sectionId: toSectionFilterParam(sectionFilter),
+		}),
+	);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 
 	return (
@@ -52,6 +70,13 @@ export function CourseQaTab({ courseId }: { courseId: string }) {
 			icon={<MessagesSquareIcon className="size-5" />}
 			title="Questions & Answers"
 			description="Answer learner questions and mark threads resolved"
+			action={
+				<SectionFilter
+					courseId={courseId}
+					value={sectionFilter}
+					onValueChange={setSectionFilter}
+				/>
+			}
 			contentClassName="p-0"
 			isLoading={isLoading}
 			isEmpty={!data || data.data.length === 0}

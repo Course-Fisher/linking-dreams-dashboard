@@ -17,13 +17,20 @@ import {
 	AudienceArt,
 	LessonContentArt,
 	MegaphoneArt,
+	VisibilityArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
+import {
+	toSectionIdPayload,
+	WHOLE_COURSE_VALUE,
+} from "#/features/shared/sections/constants";
+import { useSectionFieldOptions } from "#/features/shared/sections/hooks";
 
 interface AnnouncementFormProps {
 	initialValues?: IAnnouncement;
 	onSubmit: (values: ICreateAnnouncementPayload) => void;
 	isPending: boolean;
 	courseId?: string;
+	enableStudentTargeting?: boolean;
 	onCancel?: () => void;
 }
 
@@ -31,6 +38,7 @@ type AnnouncementValues = {
 	title: string;
 	content: string;
 	isPublished: boolean;
+	sectionId: string;
 };
 
 export function AnnouncementForm({
@@ -38,14 +46,18 @@ export function AnnouncementForm({
 	onSubmit,
 	isPending,
 	courseId,
+	enableStudentTargeting,
 	onCancel,
 }: AnnouncementFormProps) {
 	const isEdit = !!initialValues;
 	const [studentIds, setStudentIds] = useState<string[]>([]);
+	const sectionOptions = useSectionFieldOptions(courseId ?? "");
+
+	const showAudience = !!courseId && !!enableStudentTargeting;
 
 	const { data: studentsData } = useQuery({
 		...getCourseStudentsOptions(courseId ?? ""),
-		enabled: !!courseId,
+		enabled: showAudience,
 	});
 	const students = studentsData?.data ?? [];
 
@@ -54,12 +66,20 @@ export function AnnouncementForm({
 			title: initialValues?.title ?? "",
 			content: initialValues?.content ?? "",
 			isPublished: initialValues?.isPublished ?? true,
+			sectionId: initialValues?.sectionId
+				? String(initialValues.sectionId)
+				: WHOLE_COURSE_VALUE,
 		},
 		validators: { onSubmit: announcementSchema },
 		onSubmit: async ({ value }) => {
 			onSubmit({
-				...value,
+				title: value.title,
+				content: value.content,
+				isPublished: value.isPublished,
 				studentIds: studentIds.length > 0 ? studentIds : undefined,
+				...(courseId
+					? { sectionId: toSectionIdPayload(value.sectionId) }
+					: {}),
 			});
 		},
 	});
@@ -113,6 +133,29 @@ export function AnnouncementForm({
 	];
 
 	if (courseId) {
+		steps.push({
+			key: "section",
+			eyebrow: "Scope",
+			title: "Where does this belong?",
+			description:
+				"Keep it course-wide, or scope it to a specific section so only that part of the curriculum shows it.",
+			art: VisibilityArt,
+			canAdvance: () => true,
+			render: () => (
+				<form.AppField name="sectionId">
+					{(field) => (
+						<field.SelectField
+							label="Section"
+							placeholder="Whole course"
+							options={sectionOptions}
+						/>
+					)}
+				</form.AppField>
+			),
+		});
+	}
+
+	if (showAudience) {
 		steps.push({
 			key: "audience",
 			eyebrow: "Audience",

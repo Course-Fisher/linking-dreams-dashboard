@@ -3,6 +3,8 @@ export type AttendanceStatus = "present" | "absent" | "late";
 export interface IClassSession {
 	id: number;
 	courseId: number;
+	sectionId?: number | null;
+	scope?: "course" | "section";
 	title: string;
 	scheduledAt: string;
 	durationMinutes: number | null;

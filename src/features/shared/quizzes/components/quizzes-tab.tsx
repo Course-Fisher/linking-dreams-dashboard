@@ -38,6 +38,12 @@ import {
 	getQuizOptions,
 } from "#/features/shared/quizzes/queries";
 import type { IQuizListItem } from "#/features/shared/quizzes/types";
+import { SectionBadge } from "#/features/shared/sections/components/section-badge";
+import { SectionFilter } from "#/features/shared/sections/components/section-filter";
+import {
+	ALL_SECTIONS_VALUE,
+	toSectionFilterParam,
+} from "#/features/shared/sections/constants";
 import { cn } from "#/lib/utils";
 import { QuizBuilderDialog } from "./quiz-builder-dialog";
 
@@ -169,15 +175,22 @@ function QuizItem({
 					<ListChecksIcon />
 				</ItemMedia>
 				<ItemContent>
-					<ItemTitle className="line-clamp-1">
-						<button
-							type="button"
-							className="text-left hover:underline"
-							onClick={() => setIsPreviewOpen(true)}
-						>
-							{item.title}
-						</button>
-					</ItemTitle>
+					<div className="flex items-center gap-2">
+						<ItemTitle className="line-clamp-1">
+							<button
+								type="button"
+								className="text-left hover:underline"
+								onClick={() => setIsPreviewOpen(true)}
+							>
+								{item.title}
+							</button>
+						</ItemTitle>
+						<SectionBadge
+							courseId={String(item.courseId)}
+							sectionId={item.sectionId}
+							scope={item.scope}
+						/>
+					</div>
 					<ItemDescription>
 						{item.questionCount} question(s) · pass at {item.passingScore}%
 					</ItemDescription>
@@ -230,15 +243,27 @@ function QuizItem({
 }
 
 export function CourseQuizzesTab({ courseId }: { courseId: string }) {
-	const { data, isLoading } = useQuery(getCourseQuizzesOptions(courseId));
+	const [sectionFilter, setSectionFilter] = useState(ALL_SECTIONS_VALUE);
+	const { data, isLoading } = useQuery(
+		getCourseQuizzesOptions(courseId, {
+			sectionId: toSectionFilterParam(sectionFilter),
+		}),
+	);
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 	const [editingId, setEditingId] = useState<string | null>(null);
 
 	const createButton = (
-		<Button size="sm" onClick={() => setIsCreateOpen(true)}>
-			<PlusIcon />
-			New quiz
-		</Button>
+		<div className="flex items-center gap-2">
+			<SectionFilter
+				courseId={courseId}
+				value={sectionFilter}
+				onValueChange={setSectionFilter}
+			/>
+			<Button size="sm" onClick={() => setIsCreateOpen(true)}>
+				<PlusIcon />
+				New quiz
+			</Button>
+		</div>
 	);
 
 	return (

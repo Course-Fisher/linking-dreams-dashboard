@@ -17,6 +17,8 @@ export interface IQaAnswer {
 export interface IQaQuestionListItem {
 	id: number;
 	courseId: number;
+	sectionId?: number | null;
+	scope?: "course" | "section";
 	lessonId: number | null;
 	authorId: string;
 	title: string;
@@ -31,6 +33,8 @@ export interface IQaQuestionListItem {
 export interface IQaQuestion {
 	id: number;
 	courseId: number;
+	sectionId?: number | null;
+	scope?: "course" | "section";
 	lessonId: number | null;
 	authorId: string;
 	title: string;

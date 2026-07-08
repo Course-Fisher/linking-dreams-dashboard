@@ -13,33 +13,51 @@ import { ResourceList } from "#/features/admin/courses/components/resource-list"
 import { useCreateResource } from "#/features/admin/courses/mutations";
 import { getResourcesOptions } from "#/features/admin/courses/queries";
 import { ResourcesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { SectionFilter } from "#/features/shared/sections/components/section-filter";
+import {
+	ALL_SECTIONS_VALUE,
+	toSectionFilterParam,
+} from "#/features/shared/sections/constants";
 
 export function CourseResourcesTab({ courseId }: { courseId: string }) {
 	const [isOpen, setIsOpen] = useState(false);
-	const { data, isLoading } = useQuery(getResourcesOptions(courseId));
+	const [sectionFilter, setSectionFilter] = useState(ALL_SECTIONS_VALUE);
+	const { data, isLoading } = useQuery(
+		getResourcesOptions(courseId, {
+			sectionId: toSectionFilterParam(sectionFilter),
+		}),
+	);
 	const createMutation = useCreateResource(courseId, () => setIsOpen(false));
 
 	const resources = data?.data ?? [];
 
-	const createDialog = (
-		<FormDialog
-			title="Create Resource"
-			description="Add a new resource"
-			open={isOpen}
-			onOpenChange={setIsOpen}
-			trigger={
-				<Button>
-					<PlusIcon />
-					Create
-				</Button>
-			}
-		>
-			<ResourceForm
-				onSubmit={(values) => createMutation.mutate(values)}
-				isPending={createMutation.isPending}
-				onCancel={() => setIsOpen(false)}
+	const actions = (
+		<div className="flex items-center gap-2">
+			<SectionFilter
+				courseId={courseId}
+				value={sectionFilter}
+				onValueChange={setSectionFilter}
 			/>
-		</FormDialog>
+			<FormDialog
+				title="Create Resource"
+				description="Add a new resource"
+				open={isOpen}
+				onOpenChange={setIsOpen}
+				trigger={
+					<Button>
+						<PlusIcon />
+						Create
+					</Button>
+				}
+			>
+				<ResourceForm
+					courseId={courseId}
+					onSubmit={(values) => createMutation.mutate(values)}
+					isPending={createMutation.isPending}
+					onCancel={() => setIsOpen(false)}
+				/>
+			</FormDialog>
+		</div>
 	);
 
 	return (
@@ -47,7 +65,7 @@ export function CourseResourcesTab({ courseId }: { courseId: string }) {
 			icon={<PaperclipIcon className="size-5" />}
 			title="Resources"
 			description="Manage course resources."
-			action={createDialog}
+			action={actions}
 			isLoading={isLoading}
 			isEmpty={resources.length === 0}
 			loading={

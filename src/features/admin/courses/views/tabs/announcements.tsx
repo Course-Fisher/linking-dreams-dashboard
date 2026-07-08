@@ -34,6 +34,12 @@ import {
 import { getCourseAnnouncementsOptions } from "#/features/admin/courses/queries";
 import type { IAnnouncement } from "#/features/admin/courses/types";
 import { AnnouncementsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { SectionBadge } from "#/features/shared/sections/components/section-badge";
+import { SectionFilter } from "#/features/shared/sections/components/section-filter";
+import {
+	ALL_SECTIONS_VALUE,
+	toSectionFilterParam,
+} from "#/features/shared/sections/constants";
 
 function CourseAnnouncementItem({
 	item,
@@ -59,7 +65,14 @@ function CourseAnnouncementItem({
 					<GripVerticalIcon />
 				</ItemMedia>
 				<ItemContent>
-					<ItemTitle>{item.title}</ItemTitle>
+					<div className="flex items-center gap-2">
+						<ItemTitle>{item.title}</ItemTitle>
+						<SectionBadge
+							courseId={courseId}
+							sectionId={item.sectionId}
+							scope={item.scope}
+						/>
+					</div>
 					<ItemDescription>{item.content}</ItemDescription>
 				</ItemContent>
 				<ItemActions>
@@ -101,6 +114,7 @@ function CourseAnnouncementItem({
 				onOpenChange={setIsEditOpen}
 			>
 				<AnnouncementForm
+					courseId={courseId}
 					initialValues={item}
 					onSubmit={(values) =>
 						updateMutation.mutate({ id: item.id, data: values })
@@ -124,32 +138,45 @@ function CourseAnnouncementItem({
 
 export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 	const [isOpen, setIsOpen] = useState(false);
-	const { data, isLoading } = useQuery(getCourseAnnouncementsOptions(courseId));
+	const [sectionFilter, setSectionFilter] = useState(ALL_SECTIONS_VALUE);
+	const { data, isLoading } = useQuery(
+		getCourseAnnouncementsOptions(courseId, {
+			sectionId: toSectionFilterParam(sectionFilter),
+		}),
+	);
 	const createMutation = useCreateAnnouncement(courseId, () =>
 		setIsOpen(false),
 	);
 
 	const announcements = data?.data ?? [];
 
-	const createDialog = (
-		<FormDialog
-			title="Create Announcement"
-			description="Create new announcement"
-			open={isOpen}
-			onOpenChange={setIsOpen}
-			trigger={
-				<Button>
-					<PlusIcon />
-					Create
-				</Button>
-			}
-		>
-			<AnnouncementForm
-				onSubmit={(values) => createMutation.mutate(values)}
-				isPending={createMutation.isPending}
-				onCancel={() => setIsOpen(false)}
+	const actions = (
+		<div className="flex items-center gap-2">
+			<SectionFilter
+				courseId={courseId}
+				value={sectionFilter}
+				onValueChange={setSectionFilter}
 			/>
-		</FormDialog>
+			<FormDialog
+				title="Create Announcement"
+				description="Create new announcement"
+				open={isOpen}
+				onOpenChange={setIsOpen}
+				trigger={
+					<Button>
+						<PlusIcon />
+						Create
+					</Button>
+				}
+			>
+				<AnnouncementForm
+					courseId={courseId}
+					onSubmit={(values) => createMutation.mutate(values)}
+					isPending={createMutation.isPending}
+					onCancel={() => setIsOpen(false)}
+				/>
+			</FormDialog>
+		</div>
 	);
 
 	return (
@@ -157,7 +184,7 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 			icon={<MegaphoneIcon className="size-5" />}
 			title="Announcements"
 			description="Manage course announcements."
-			action={createDialog}
+			action={actions}
 			isLoading={isLoading}
 			isEmpty={announcements.length === 0}
 			loading={

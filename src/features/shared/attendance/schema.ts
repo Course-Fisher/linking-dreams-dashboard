@@ -5,6 +5,7 @@ export const sessionSchema = z.object({
 	scheduledAt: z.string().min(1, "Date & time is required"),
 	durationMinutes: z.number(),
 	meetingUrl: z.string(),
+	sectionId: z.string(),
 });
 
 export type ISessionFormValues = z.infer<typeof sessionSchema>;
@@ -13,5 +14,6 @@ export type ICreateSessionPayload = {
 	scheduledAt: string;
 	durationMinutes?: number;
 	meetingUrl?: string;
+	sectionId?: number;
 };
 export type IUpdateSessionPayload = Partial<ICreateSessionPayload>;

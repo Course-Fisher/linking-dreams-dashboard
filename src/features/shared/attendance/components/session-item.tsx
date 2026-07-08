@@ -17,6 +17,7 @@ import {
 	useUpdateSession,
 } from "#/features/shared/attendance/mutations";
 import type { IClassSession } from "#/features/shared/attendance/types";
+import { SectionBadge } from "#/features/shared/sections/components/section-badge";
 import { MarkAttendanceDialog } from "./mark-attendance-dialog";
 import { SessionForm } from "./session-form";
 
@@ -42,7 +43,14 @@ export function SessionItem({
 				onClick={() => setIsAttendanceOpen(true)}
 			>
 				<ItemContent>
-					<ItemTitle className="line-clamp-1">{item.title}</ItemTitle>
+					<div className="flex items-center gap-2">
+						<ItemTitle className="line-clamp-1">{item.title}</ItemTitle>
+						<SectionBadge
+							courseId={courseId}
+							sectionId={item.sectionId}
+							scope={item.scope}
+						/>
+					</div>
 					<ItemDescription>
 						{formatDate(item.scheduledAt, "yyyy-MM-dd (hh:mm a)")}
 						{item.durationMinutes ? ` · ${item.durationMinutes} min` : ""}
@@ -93,6 +101,7 @@ export function SessionItem({
 				onOpenChange={setIsEditOpen}
 			>
 				<SessionForm
+					courseId={courseId}
 					initialValues={item}
 					onSubmit={(values) =>
 						updateMutation.mutate({ id: String(item.id), payload: values })

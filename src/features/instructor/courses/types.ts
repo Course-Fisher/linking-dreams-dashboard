@@ -87,7 +87,8 @@ export interface IResourceSubmission {
 export interface IResource {
 	id: string;
 	courseId: string;
-	sectionId?: string;
+	sectionId?: string | number | null;
+	scope?: "course" | "section";
 	studentId?: string;
 	type: ResourceType;
 	title: string;
@@ -129,6 +130,8 @@ export interface IAnnouncement {
 	content: string;
 	isPublished: boolean;
 	courseId?: string;
+	sectionId?: string | number | null;
+	scope?: "course" | "section";
 	instructorId: string;
 	course?: { id: string; title: string };
 	instructor?: { id: string; name: string };

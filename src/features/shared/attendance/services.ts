@@ -10,6 +10,7 @@ import type {
 export type SessionListParams = {
 	page?: number;
 	limit?: number;
+	sectionId?: number;
 };
 
 export async function getCourseSessions(

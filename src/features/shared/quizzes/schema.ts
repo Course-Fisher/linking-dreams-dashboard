@@ -22,6 +22,7 @@ export const quizSchema = z.object({
 	passingScore: z.number().int().min(0).max(100).default(70),
 	isPublished: z.boolean().default(false),
 	questions: z.array(quizQuestionSchema).min(1, "Add at least one question"),
+	sectionId: z.number().optional(),
 });
 
 export type IQuizOptionPayload = z.infer<typeof quizOptionSchema>;
