@@ -134,19 +134,17 @@ export function CourseDetailsView<
 			: "0.0";
 
 	return (
-		<div className="grid grid-cols-1 gap-x-10 gap-y-8 py-4 lg:grid-cols-[1fr_320px]">
+		<div className="">
 			<div className="flex min-w-0 flex-col gap-10">
 				<CourseHero
 					course={course}
 					avgRating={avgRating}
 					reviewsCount={reviews.length}
 				/>
-
-				<div className="flex flex-col gap-3">
+				<div className="flex flex-col">
 					<h2 className="text-lg font-semibold">Course content</h2>
 					<p className="text-sm text-muted-foreground">
-						{sections.length} {sections.length === 1 ? "section" : "sections"} ·{" "}
-						{lecturesCount} {lecturesCount === 1 ? "lecture" : "lectures"}
+						{sections.length} {sections.length === 1 ? "section" : "sections"}
 					</p>
 					{sectionsQuery.isLoading ? (
 						<LoadingState
@@ -170,25 +168,7 @@ export function CourseDetailsView<
 						/>
 					)}
 				</div>
-
-				<div className="flex flex-col gap-3">
-					<h2 className="text-lg font-semibold">Student feedback</h2>
-					{reviewsQuery.isLoading ? (
-						<LoadingState art={<ReviewsEmptyArt />} text="Loading reviews…" />
-					) : reviewsQuery.isError ? (
-						<ErrorState
-							text="We couldn't load reviews. Please try again."
-							reset={() => reviewsQuery.refetch()}
-						/>
-					) : reviews.length === 0 ? (
-						<EmptyState art={<ReviewsEmptyArt />} title="No reviews yet" />
-					) : (
-						<CourseReviews reviews={reviews} />
-					)}
-				</div>
 			</div>
-
-			<CourseSidebar course={course} lecturesCount={lecturesCount} />
 		</div>
 	);
 }
