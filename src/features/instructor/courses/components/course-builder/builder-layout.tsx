@@ -9,6 +9,7 @@ import {
 	ClipboardListIcon,
 	FileTextIcon,
 	FolderIcon,
+	HandshakeIcon,
 	ImageIcon,
 	ListChecksIcon,
 	type LucideIcon,
@@ -51,6 +52,7 @@ import type { ICourse } from "#/features/instructor/courses/types";
 import { CourseAnnouncementsTab } from "#/features/instructor/courses/views/tabs/announcements";
 import { CourseAssignmentsTab } from "#/features/instructor/courses/views/tabs/assignments";
 import { CourseResourcesTab } from "#/features/instructor/courses/views/tabs/resources";
+import { CourseReviewTab } from "#/features/instructor/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
 import { CourseAttendanceTab } from "#/features/shared/attendance/components/attendance-tab";
 import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
@@ -94,6 +96,10 @@ const NAV_GROUPS = [
 				icon: ClipboardListIcon,
 			},
 		],
+	},
+	{
+		label: "Publishing",
+		items: [{ key: "review", label: "Review", icon: HandshakeIcon }],
 	},
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
 
@@ -263,6 +269,8 @@ export function CourseBuilderLayout({
 				return <CourseQuizzesTab courseId={courseId} />;
 			case "qa":
 				return <CourseQaTab courseId={courseId} />;
+			case "review":
+				return <CourseReviewTab course={course} courseId={courseId} />;
 			default:
 				return null;
 		}
