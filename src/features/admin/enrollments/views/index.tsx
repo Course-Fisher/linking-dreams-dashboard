@@ -93,6 +93,7 @@ export function EnrollmentsView() {
 						<TableHeader>
 							<TableRow>
 								<TableHead>Student</TableHead>
+								<TableHead>CRN</TableHead>
 								<TableHead>Course</TableHead>
 								<TableHead>Status</TableHead>
 								<TableHead>Payment</TableHead>
@@ -115,6 +116,15 @@ export function EnrollmentsView() {
 												{enrollment.student.email}
 											</span>
 										</div>
+									</TableCell>
+									<TableCell>
+										{enrollment.crn !== undefined ? (
+											<span className="font-mono text-xs">
+												#{enrollment.crn}
+											</span>
+										) : (
+											"—"
+										)}
 									</TableCell>
 									<TableCell>{enrollment.course?.title ?? "—"}</TableCell>
 									<TableCell>

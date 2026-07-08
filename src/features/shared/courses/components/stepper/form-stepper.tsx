@@ -75,6 +75,11 @@ export function FormStepper<TValues>({
 }: FormStepperProps<TValues>) {
 	const reduce = useReducedMotion();
 	const [{ index, direction }, setStep] = useState({ index: 0, direction: 1 });
+	// Lags `index` until the exiting step's animation finishes, so the grid
+	// doesn't switch column layout while the previous step's content is
+	// still sliding out (which briefly showed the wrong step's fields in the
+	// new layout).
+	const [layoutIndex, setLayoutIndex] = useState(0);
 
 	const isFirst = index === 0;
 	const isLast = index === steps.length - 1;
@@ -104,7 +109,7 @@ export function FormStepper<TValues>({
 
 	const dir = reduce ? 0 : direction;
 	const Art = current.art;
-	const isFullWidth = !!current.fullWidth;
+	const isFullWidth = !!steps[layoutIndex].fullWidth;
 
 	return (
 		<div className="-m-4 flex min-h-[520px] flex-col overflow-hidden rounded-xl">
@@ -168,7 +173,11 @@ export function FormStepper<TValues>({
 					className="flex min-h-0 flex-col justify-between p-6 sm:p-8"
 					onSubmit={onSubmit}
 				>
-					<AnimatePresence mode="wait" custom={dir}>
+					<AnimatePresence
+						mode="wait"
+						custom={dir}
+						onExitComplete={() => setLayoutIndex(index)}
+					>
 						<motion.div
 							key={current.key}
 							custom={dir}
