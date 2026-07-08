@@ -2,6 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
+	CircleCheckIcon,
+	CircleIcon,
 	EyeIcon,
 	EyeOffIcon,
 	ListChecksIcon,
@@ -11,6 +13,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
@@ -35,6 +38,7 @@ import {
 	getQuizOptions,
 } from "#/features/shared/quizzes/queries";
 import type { IQuizListItem } from "#/features/shared/quizzes/types";
+import { cn } from "#/lib/utils";
 import { QuizBuilderDialog } from "./quiz-builder-dialog";
 
 /** Loads the full quiz (with questions) before opening the editor dialog. */
@@ -67,6 +71,84 @@ function EditQuizDialog({
 	);
 }
 
+function QuizPreviewDialog({
+	quizId,
+	title,
+	open,
+	onOpenChange,
+}: {
+	quizId: string;
+	title: string;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}) {
+	const { data, isLoading } = useQuery({
+		...getQuizOptions(quizId),
+		enabled: open,
+	});
+
+	return (
+		<ViewDialog title={title} open={open} onOpenChange={onOpenChange}>
+			{isLoading || !data ? (
+				<div className="flex items-center gap-2 text-sm text-muted-foreground">
+					<Spinner className="size-4" />
+					Loading quiz…
+				</div>
+			) : (
+				<div className="flex flex-col gap-4">
+					<div className="flex flex-wrap gap-1.5">
+						<Badge variant={data.isPublished ? "default" : "secondary"}>
+							{data.isPublished ? "Published" : "Draft"}
+						</Badge>
+						<Badge variant="outline">Pass at {data.passingScore}%</Badge>
+						<Badge variant="outline">
+							{data.questions.length}{" "}
+							{data.questions.length === 1 ? "question" : "questions"}
+						</Badge>
+					</div>
+
+					{data.description && (
+						<p className="text-sm text-muted-foreground">{data.description}</p>
+					)}
+
+					<div className="flex flex-col gap-3">
+						{data.questions.map((question, index) => (
+							<div key={question.id} className="rounded-lg border p-3">
+								<p className="text-sm font-medium">
+									{index + 1}. {question.prompt}{" "}
+									<span className="font-normal text-muted-foreground">
+										({question.points} {question.points === 1 ? "pt" : "pts"})
+									</span>
+								</p>
+								<ul className="mt-2 flex flex-col gap-1">
+									{question.options.map((option) => (
+										<li
+											key={option.id}
+											className={cn(
+												"flex items-center gap-2 text-sm",
+												option.isCorrect
+													? "font-medium text-primary"
+													: "text-muted-foreground",
+											)}
+										>
+											{option.isCorrect ? (
+												<CircleCheckIcon className="size-3.5 shrink-0" />
+											) : (
+												<CircleIcon className="size-3.5 shrink-0" />
+											)}
+											{option.text}
+										</li>
+									))}
+								</ul>
+							</div>
+						))}
+					</div>
+				</div>
+			)}
+		</ViewDialog>
+	);
+}
+
 function QuizItem({
 	item,
 	onEdit,
@@ -75,6 +157,7 @@ function QuizItem({
 	onEdit: () => void;
 }) {
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const deleteMutation = useDeleteQuiz(String(item.courseId), () =>
 		setIsDeleteOpen(false),
 	);
@@ -87,7 +170,15 @@ function QuizItem({
 					<ListChecksIcon />
 				</ItemMedia>
 				<ItemContent>
-					<ItemTitle className="line-clamp-1">{item.title}</ItemTitle>
+					<ItemTitle className="line-clamp-1">
+						<button
+							type="button"
+							className="text-left hover:underline"
+							onClick={() => setIsPreviewOpen(true)}
+						>
+							{item.title}
+						</button>
+					</ItemTitle>
 					<ItemDescription>
 						{item.questionCount} question(s) · pass at {item.passingScore}%
 					</ItemDescription>
@@ -128,6 +219,13 @@ function QuizItem({
 					onConfirm={() => deleteMutation.mutate(String(item.id))}
 				/>
 			)}
+
+			<QuizPreviewDialog
+				quizId={String(item.id)}
+				title={item.title}
+				open={isPreviewOpen}
+				onOpenChange={setIsPreviewOpen}
+			/>
 		</>
 	);
 }
