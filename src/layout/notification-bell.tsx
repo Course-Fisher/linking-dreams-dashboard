@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { formatDistanceToNow } from "date-fns";
 import { BellIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "#/components/ui/badge";
@@ -9,49 +8,19 @@ import {
 	DropdownMenuContent,
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
+import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
+import { NotificationItem } from "#/features/shared/notifications/components/notification-item";
 import { NotificationsEmptyArt } from "#/features/shared/notifications/components/notification-illustrations";
-import {
-	NOTIFICATION_TYPE_FALLBACK,
-	NOTIFICATION_TYPE_META,
-} from "#/features/shared/notifications/constants";
 import { useMarkAllNotificationsRead } from "#/features/shared/notifications/mutations";
 import {
 	getNotificationsOptions,
 	getUnreadNotificationsCountOptions,
 } from "#/features/shared/notifications/queries";
-import type { INotification } from "#/features/shared/notifications/types.ts";
 
 // Wait this long after the user stops scrolling before sending the single
 // mark-all-read request, so scrolling never triggers a burst of API calls.
 const SCROLL_SETTLE_MS = 500;
-
-function typeMeta(type: string) {
-	return (
-		NOTIFICATION_TYPE_META[type as keyof typeof NOTIFICATION_TYPE_META] ??
-		NOTIFICATION_TYPE_FALLBACK
-	);
-}
-
-function NotificationItem({ notification }: { notification: INotification }) {
-	const info = typeMeta(notification.type);
-
-	return (
-		<div className="flex flex-col gap-1 px-3 py-2.5 border-b last:border-b-0">
-			<div className="flex items-center justify-between">
-				<Badge className={info.className}>{info.label}</Badge>
-				<span className="text-xs text-muted-foreground">
-					{formatDistanceToNow(new Date(notification.createdAt), {
-						addSuffix: true,
-					})}
-				</span>
-			</div>
-			<p className="text-sm leading-snug text-foreground">
-				{notification.message}
-			</p>
-		</div>
-	);
-}
 
 export function NotificationBell({
 	userRole: _userRole,
@@ -148,14 +117,17 @@ export function NotificationBell({
 						</p>
 					</div>
 				) : (
-					<div className="max-h-80 overflow-y-auto" onScroll={handleScroll}>
+					<ItemGroup
+						className="max-h-80 gap-0 overflow-y-auto has-data-[size=sm]:gap-0"
+						onScroll={handleScroll}
+					>
 						{notifications.map((notification) => (
 							<NotificationItem
 								key={notification.id}
 								notification={notification}
 							/>
 						))}
-					</div>
+					</ItemGroup>
 				)}
 			</DropdownMenuContent>
 		</DropdownMenu>
