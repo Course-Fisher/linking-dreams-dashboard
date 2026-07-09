@@ -1,17 +1,8 @@
-export interface IAdminDashboardOverview {
-	totalCourses: number;
-	totalStudents: number;
-	totalEnrollments: number;
-	totalRevenue: string;
-	publishedCourses: number;
-	draftCourses: number;
-	activeEnrollments: number;
-	completedEnrollments: number;
-	pendingTransactions: number;
-}
+import type {
+	DashboardOverviewBase,
+	DashboardRevenue,
+} from "#/features/shared/dashboard";
 
-export interface IAdminDashboardRevenue {
-	total: string;
-	byMonth: { month: string; amount: string }[];
-	byCourse: { courseId: number; courseTitle: string; amount: string }[];
-}
+export type IAdminDashboardOverview = DashboardOverviewBase;
+
+export type IAdminDashboardRevenue = DashboardRevenue;

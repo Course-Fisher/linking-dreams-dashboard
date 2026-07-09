@@ -5,37 +5,30 @@ import {
 	Clock,
 	DollarSign,
 	GraduationCap,
-	type LucideIcon,
 	Users,
 } from "lucide-react";
-import { DashboardLoadingArt } from "#/components/shared/empty-state-art";
 import { ErrorState } from "#/components/shared/error-state";
-import { ListCard } from "#/components/shared/list-card";
-import { LoadingState } from "#/components/shared/loading-state";
-import { momTrend, StatCard } from "#/components/shared/stat-card";
-import TotalEnrollmentsChart from "#/features/admin/dashboard/components/total-enrollments";
-import TotalVisitorsChart from "#/features/admin/dashboard/components/total-visitors";
 import {
 	getAdminDashboardOverviewOptions,
 	getAdminDashboardRevenueOptions,
 } from "#/features/admin/dashboard/queries";
 import type { IAdminDashboardOverview } from "#/features/admin/dashboard/types";
+import {
+	AnalyticsSection,
+	DashboardScaffold,
+	EMPTY_DASHBOARD_OVERVIEW,
+	RevenueByCourseChart,
+	RevenueTrendChart,
+	StatCardGrid,
+	type StatDef,
+} from "#/features/shared/dashboard";
 import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/_protected/admin/")({
 	component: AdminDashboard,
 });
 
-interface StatDef {
-	title: string;
-	key: keyof IAdminDashboardOverview;
-	icon: LucideIcon;
-	hint: (o: IAdminDashboardOverview) => string;
-	format?: (n: number) => string;
-	revenueTrend?: boolean;
-}
-
-const STAT_CARDS: StatDef[] = [
+const STAT_CARDS: StatDef<IAdminDashboardOverview>[] = [
 	{
 		title: "Total Courses",
 		key: "totalCourses",
@@ -71,25 +64,6 @@ const STAT_CARDS: StatDef[] = [
 	},
 ];
 
-const EMPTY_OVERVIEW: IAdminDashboardOverview = {
-	publishedCourses: 0,
-	draftCourses: 0,
-	activeEnrollments: 0,
-	completedEnrollments: 0,
-	totalCourses: 0,
-	totalStudents: 0,
-	totalEnrollments: 0,
-	totalRevenue: "0",
-	pendingTransactions: 0,
-};
-
-function greeting() {
-	const h = new Date().getHours();
-	if (h < 12) return "Good morning";
-	if (h < 18) return "Good afternoon";
-	return "Good evening";
-}
-
 function AdminDashboard() {
 	const { data: session } = authClient.useSession();
 	const {
@@ -105,58 +79,23 @@ function AdminDashboard() {
 		);
 	}
 
-	const o = overview ?? EMPTY_OVERVIEW;
-	const firstName = session?.user.name?.split(" ")[0];
-
 	return (
-		<ListCard
+		<DashboardScaffold
 			title="Platform overview"
 			description="Key metrics and performance across the platform."
+			userName={session?.user.name}
 			isLoading={isLoading}
-			loading={
-				<LoadingState
-					art={<DashboardLoadingArt />}
-					text="Loading your dashboard…"
-				/>
-			}
 		>
-			<div className="flex flex-col gap-6">
-				<p className="text-sm text-muted-foreground">
-					{greeting()}
-					{firstName ? `, ${firstName}` : ""}
-				</p>
+			<StatCardGrid
+				stats={STAT_CARDS}
+				overview={overview ?? EMPTY_DASHBOARD_OVERVIEW}
+				revenueSeries={revenue?.byMonth}
+			/>
 
-				<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-					{STAT_CARDS.map((stat, i) => (
-						<StatCard
-							key={stat.title}
-							label={stat.title}
-							value={Number(o[stat.key] ?? 0)}
-							icon={stat.icon}
-							format={stat.format}
-							hint={stat.hint(o)}
-							trend={stat.revenueTrend ? momTrend(revenue?.byMonth) : undefined}
-							series={
-								stat.revenueTrend
-									? revenue?.byMonth?.map((m) => Number(m.amount))
-									: undefined
-							}
-							className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:[animation-fill-mode:both]"
-							style={{ animationDelay: `${i * 50}ms` }}
-						/>
-					))}
-				</div>
-
-				<div className="flex flex-col gap-4">
-					<h2 className="text-sm font-medium text-muted-foreground">
-						Analytics
-					</h2>
-					<div className="grid gap-4 md:grid-cols-2">
-						<TotalEnrollmentsChart data={revenue?.byMonth ?? []} />
-						<TotalVisitorsChart data={revenue?.byCourse ?? []} />
-					</div>
-				</div>
-			</div>
-		</ListCard>
+			<AnalyticsSection>
+				<RevenueTrendChart data={revenue?.byMonth ?? []} />
+				<RevenueByCourseChart data={revenue?.byCourse ?? []} />
+			</AnalyticsSection>
+		</DashboardScaffold>
 	);
 }

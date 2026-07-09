@@ -16,6 +16,7 @@ import {
 } from "#/components/ui/sidebar";
 import AdminSidebar from "#/features/admin/layout/admin-sidebar";
 import { getCurrentOrganizationOptions } from "#/features/admin/organization/queries";
+import { TourOverlay, useTourAutostart } from "#/features/shared/tutorial";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
 import { NotificationBell } from "#/layout/notification-bell";
@@ -40,6 +41,12 @@ function RouteComponent() {
 		enabled: !!session?.user,
 		retry: false,
 	});
+
+	// First-time guided tour, once the admin dashboard is actually accessible.
+	useTourAutostart(
+		"admin",
+		!isPending && !isOrgLoading && organization?.kind === "platform",
+	);
 
 	useEffect(() => {
 		if (isPending) return;
@@ -109,7 +116,7 @@ function RouteComponent() {
 						/>
 						<HeaderBreadCrumb />
 					</div>
-					<div className="flex items-center gap-2">
+					<div data-tour="header-tools" className="flex items-center gap-2">
 						<ModeToggle />
 						<NotificationBell userRole="admin" />
 					</div>
@@ -118,6 +125,7 @@ function RouteComponent() {
 					<Outlet />
 				</div>
 			</SidebarInset>
+			<TourOverlay />
 		</SidebarProvider>
 	);
 }
