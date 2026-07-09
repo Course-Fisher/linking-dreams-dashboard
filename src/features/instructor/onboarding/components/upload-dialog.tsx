@@ -19,14 +19,6 @@ import {
 } from "#/components/ui/attachment";
 import { Button } from "#/components/ui/button";
 import {
-	Combobox,
-	ComboboxContent,
-	ComboboxEmpty,
-	ComboboxInput,
-	ComboboxItem,
-	ComboboxList,
-} from "#/components/ui/combobox";
-import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
@@ -36,21 +28,22 @@ import {
 	DialogTrigger,
 } from "#/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "#/components/ui/field";
+import { Input } from "#/components/ui/input";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
 import { Spinner } from "#/components/ui/spinner";
 import { DocumentUploadArt } from "#/features/instructor/onboarding/components/onboarding-illustrations";
-import { instructorDocumentsKeys } from "../constants";
+import {
+	DOCUMENT_TYPE_CATEGORIES,
+	instructorDocumentsKeys,
+} from "../constants";
 import { uploadDocument } from "../services";
-
-const DOCUMENT_TYPES = [
-	{ label: "Citizenship Certificate", value: "Citizenship Certificate" },
-	{ label: "National ID Card", value: "National ID Card" },
-	{ label: "Passport", value: "Passport" },
-	{ label: "Academic Degree", value: "Academic Degree" },
-	{ label: "Teaching License", value: "Teaching License" },
-	{ label: "Academic Transcript", value: "Academic Transcript" },
-	{ label: "Work Experience Letter", value: "Work Experience Letter" },
-	{ label: "Other", value: "Other" },
-];
+import type { DocumentType } from "../types";
 
 const ACCEPT = ".pdf,.doc,.docx,.jpg,.jpeg,.png";
 const MAX_FILES = 4;
@@ -83,10 +76,12 @@ export function UploadDocumentDialog() {
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	const [open, setOpen] = useState(false);
-	const [title, setTitle] = useState("");
+	const [documentType, setDocumentType] = useState<DocumentType | "">("");
+	const [name, setName] = useState("");
 	const [items, setItems] = useState<PendingFile[]>([]);
 	const [isDragging, setIsDragging] = useState(false);
-	const [titleError, setTitleError] = useState("");
+	const [typeError, setTypeError] = useState("");
+	const [nameError, setNameError] = useState("");
 	const [filesError, setFilesError] = useState("");
 	const [isUploading, setIsUploading] = useState(false);
 
@@ -131,8 +126,10 @@ export function UploadDocumentDialog() {
 	const reset = () => {
 		for (const i of items) if (i.preview) URL.revokeObjectURL(i.preview);
 		setItems([]);
-		setTitle("");
-		setTitleError("");
+		setDocumentType("");
+		setName("");
+		setTypeError("");
+		setNameError("");
 		setFilesError("");
 		setIsUploading(false);
 	};
@@ -145,8 +142,12 @@ export function UploadDocumentDialog() {
 		if (isUploading) return;
 
 		let valid = true;
-		if (!title.trim()) {
-			setTitleError("Select a document type");
+		if (!documentType) {
+			setTypeError("Select a category");
+			valid = false;
+		}
+		if (!name.trim()) {
+			setNameError("Give the document a name");
 			valid = false;
 		}
 		const pending = items.filter(
@@ -156,7 +157,7 @@ export function UploadDocumentDialog() {
 			setFilesError("Add at least one file");
 			valid = false;
 		}
-		if (!valid) return;
+		if (!valid || !documentType) return;
 
 		setIsUploading(true);
 		let hadError = false;
@@ -164,7 +165,11 @@ export function UploadDocumentDialog() {
 		for (const item of pending) {
 			setStatus(item.id, "uploading");
 			try {
-				await uploadDocument({ file: item.file, name: title, type: title });
+				await uploadDocument({
+					file: item.file,
+					name: name.trim(),
+					documentType,
+				});
 				setStatus(item.id, "done");
 			} catch {
 				// api-client interceptor surfaces the backend error toast.
@@ -206,8 +211,8 @@ export function UploadDocumentDialog() {
 				<DialogHeader>
 					<DialogTitle>Upload Document</DialogTitle>
 					<DialogDescription>
-						Add a verification document. You can attach up to {MAX_FILES} files
-						under one document type.
+						Pick a category, name the document, and attach up to {MAX_FILES}{" "}
+						files that belong together.
 					</DialogDescription>
 				</DialogHeader>
 
@@ -216,36 +221,47 @@ export function UploadDocumentDialog() {
 					className="flex flex-col gap-4"
 					onSubmit={handleSubmit}
 				>
-					<Field data-invalid={!!titleError}>
-						<FieldLabel>Document Type</FieldLabel>
-						<Combobox
-							value={title}
+					<Field data-invalid={!!typeError}>
+						<FieldLabel htmlFor="document-category">Category</FieldLabel>
+						<Select
+							value={documentType}
 							onValueChange={(v) => {
-								setTitle(v ?? "");
-								if (v) setTitleError("");
+								setDocumentType(v as DocumentType);
+								setTypeError("");
 							}}
-							filter={(itemValue: string, query: string) =>
-								itemValue.toLowerCase().includes(query.toLowerCase())
-							}
+							disabled={isUploading}
 						>
-							<ComboboxInput
-								className="w-full"
-								placeholder="Select or type a document type…"
-								showClear={!!title}
-								disabled={isUploading}
-							/>
-							<ComboboxContent>
-								<ComboboxList>
-									{DOCUMENT_TYPES.map((t) => (
-										<ComboboxItem key={t.value} value={t.value}>
-											{t.label}
-										</ComboboxItem>
-									))}
-									<ComboboxEmpty>No matching type</ComboboxEmpty>
-								</ComboboxList>
-							</ComboboxContent>
-						</Combobox>
-						{titleError && <FieldError errors={[{ message: titleError }]} />}
+							<SelectTrigger id="document-category" className="w-full">
+								<SelectValue placeholder="Select a category…" />
+							</SelectTrigger>
+							<SelectContent>
+								{DOCUMENT_TYPE_CATEGORIES.map((category) => {
+									const Icon = category.icon;
+									return (
+										<SelectItem key={category.value} value={category.value}>
+											<Icon className="text-muted-foreground" />
+											{category.label}
+										</SelectItem>
+									);
+								})}
+							</SelectContent>
+						</Select>
+						{typeError && <FieldError errors={[{ message: typeError }]} />}
+					</Field>
+
+					<Field data-invalid={!!nameError}>
+						<FieldLabel htmlFor="document-name">Document name</FieldLabel>
+						<Input
+							id="document-name"
+							value={name}
+							disabled={isUploading}
+							placeholder="e.g. Bachelor's Degree Certificate"
+							onChange={(e) => {
+								setName(e.target.value);
+								if (e.target.value.trim()) setNameError("");
+							}}
+						/>
+						{nameError && <FieldError errors={[{ message: nameError }]} />}
 					</Field>
 
 					<div className="flex flex-col gap-2.5">

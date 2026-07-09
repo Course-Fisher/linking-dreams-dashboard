@@ -69,7 +69,12 @@ function SignupPage() {
 				return;
 			}
 
-			await navigate({ to: "/onboarding" });
+			// Sign-up no longer creates a session — email must be verified first.
+			// A verification OTP is auto-sent by the backend; collect it next.
+			await navigate({
+				to: "/verify-email",
+				search: { email: value.email },
+			});
 		},
 	});
 

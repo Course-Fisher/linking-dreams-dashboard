@@ -85,6 +85,23 @@ function RouteComponent() {
 			});
 
 			if (error) {
+				// Unverified accounts are blocked at sign-in. Send a fresh OTP and
+				// route to the verification screen instead of showing an error.
+				if (error.code === "EMAIL_NOT_VERIFIED") {
+					await authClient.emailOtp.sendVerificationOtp({
+						email: value.email,
+						type: "email-verification",
+					});
+					await navigate({
+						to: "/verify-email",
+						search: {
+							email: value.email,
+							...(redirect ? { redirect } : {}),
+						},
+					});
+					return;
+				}
+
 				setFormError(error.message ?? "Error while login");
 				return;
 			}

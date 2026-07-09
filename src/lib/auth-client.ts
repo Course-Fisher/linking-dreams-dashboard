@@ -1,6 +1,7 @@
 import { passkeyClient } from "@better-auth/passkey/client";
 import {
 	adminClient,
+	emailOTPClient,
 	inferAdditionalFields,
 	lastLoginMethodClient,
 	organizationClient,
@@ -17,6 +18,7 @@ export const authClient = createAuthClient({
 		organizationClient(),
 		passkeyClient(),
 		lastLoginMethodClient(),
+		emailOTPClient(),
 		inferAdditionalFields({
 			user: {
 				accountType: {
