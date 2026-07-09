@@ -3,8 +3,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-	EyeIcon,
-	EyeOffIcon,
 	InfoIcon,
 	MoreVerticalIcon,
 	PencilIcon,
@@ -14,6 +12,7 @@ import { type ReactNode, useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
+import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import {
 	AccordionContent,
 	AccordionItem,
@@ -160,18 +159,14 @@ export function SectionItem({
 						</div>
 
 						<ItemActions>
-							<Button
+							<PublishToggleButton
+								isPublished={item.isPublished}
 								variant="outline"
 								size="sm"
 								className="shrink-0"
 								disabled={(item.lessonsCount ?? 0) === 0 || isTogglePending}
 								onClick={onTogglePublish}
-							>
-								{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
-								<span className="hidden sm:inline">
-									{item.isPublished ? "Unpublish" : "Publish"}
-								</span>
-							</Button>
+							/>
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
 									<Button

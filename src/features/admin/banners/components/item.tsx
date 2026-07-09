@@ -43,7 +43,7 @@ export function BannerItem({ item }: BannerItemProps) {
 						{item.isPublished ? "Published" : "Draft"}
 					</Badge>
 
-					<div className="absolute inset-0 flex items-start justify-end gap-1.5 bg-black/0 p-2 opacity-0 transition-all duration-200 group-hover:bg-black/30 group-hover:opacity-100">
+					<div className="absolute inset-0 flex items-start justify-end gap-1.5 bg-black/0 p-2 opacity-0 transition-all duration-200 group-hover:bg-black/30 group-hover:opacity-100 group-focus-within:bg-black/30 group-focus-within:opacity-100">
 						<Button
 							variant="secondary"
 							size="icon-sm"

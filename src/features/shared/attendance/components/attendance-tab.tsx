@@ -10,6 +10,7 @@ import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
+import { MessageGroup } from "#/components/ui/message";
 import { useCreateSession } from "#/features/shared/attendance/mutations";
 import { getCourseSessionsOptions } from "#/features/shared/attendance/queries";
 import {
@@ -99,11 +100,11 @@ export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 					/>
 				}
 			>
-				<div className="flex flex-col gap-2">
+				<MessageGroup className="gap-3">
 					{sessions.map((session) => (
 						<SessionItem key={session.id} item={session} courseId={courseId} />
 					))}
-				</div>
+				</MessageGroup>
 			</ListCard>
 
 			<ViewDialog

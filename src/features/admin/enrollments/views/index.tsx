@@ -104,8 +104,17 @@ export function EnrollmentsView() {
 							{enrollments.map((enrollment) => (
 								<TableRow
 									key={enrollment.id}
-									className="cursor-pointer"
+									role="button"
+									tabIndex={0}
+									aria-label={`View enrollment for ${enrollment.student.name}`}
+									className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 									onClick={() => setSelected(enrollment)}
+									onKeyDown={(e) => {
+										if (e.key === "Enter" || e.key === " ") {
+											e.preventDefault();
+											setSelected(enrollment);
+										}
+									}}
 								>
 									<TableCell>
 										<div className="flex flex-col">

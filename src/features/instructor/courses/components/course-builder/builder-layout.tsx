@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
+import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -40,7 +41,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
-import { Spinner } from "#/components/ui/spinner";
 import {
 	InfoTab,
 	MediaTab,
@@ -392,7 +392,9 @@ export function CourseBuilderLayout({
 							<ChevronRightIcon className="size-4" />
 						</Button>
 					)}
-					<Button
+					<PublishToggleButton
+						isPublished={course.isPublished}
+						isPending={updateMutation.isPending}
 						variant={course.isPublished ? "outline" : "default"}
 						disabled={updateMutation.isPending}
 						onClick={() =>
@@ -402,10 +404,7 @@ export function CourseBuilderLayout({
 							})
 						}
 						className="w-full sm:w-auto"
-					>
-						{updateMutation.isPending && <Spinner />}
-						{course.isPublished ? "Unpublish" : "Publish"}
-					</Button>
+					/>
 				</div>
 			</div>
 

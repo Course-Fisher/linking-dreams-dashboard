@@ -3,13 +3,11 @@
 import { Link } from "@tanstack/react-router";
 import {
 	CircleHelpIcon,
-	CompassIcon,
 	GraduationCapIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
 	SettingsIcon,
 	TagIcon,
-	UndoIcon,
 	UserCircleIcon,
 	UsersIcon,
 	WalletIcon,
@@ -24,7 +22,7 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
-import { useTutorialStore } from "#/features/shared/tutorial";
+import { useTutorialPreferenceStore } from "#/features/shared/tutorial";
 import { HowItWorksDialog } from "#/features/shared/tutorial/components/how-it-works-dialog";
 import { BrandLogo } from "#/layout/brand-logo";
 import { NavSecondary } from "#/layout/nav-secondary";
@@ -61,17 +59,16 @@ const data = {
 			icon: <GraduationCapIcon />,
 			tourId: "nav-enrollments",
 		},
-		{
-			title: "Refunds",
-			url: "/instructor/refunds",
-			icon: <UndoIcon />,
-		},
+	],
+	management: [
 		{
 			title: "Team",
 			url: "/instructor/team",
 			icon: <UsersIcon />,
 			tourId: "nav-team",
 		},
+	],
+	finance: [
 		{
 			title: "Finance",
 			url: "/instructor/finance",
@@ -90,7 +87,9 @@ const InstructorSidebar = ({
 	isOnboarded: boolean;
 }) => {
 	const [tutorialOpen, setTutorialOpen] = useState(false);
-	const replayTour = useTutorialStore((s) => s.replay);
+	const howItWorksEnabled = useTutorialPreferenceStore(
+		(s) => s.howItWorksEnabled,
+	);
 	return (
 		<Sidebar variant="inset" collapsible="icon" {...props}>
 			<SidebarHeader>
@@ -106,33 +105,39 @@ const InstructorSidebar = ({
 			</SidebarHeader>
 			<SidebarContent>
 				<NavSecondary
-					items={[
-						...data.overview,
-						{
-							title: "Take a tour",
-							icon: <CompassIcon />,
-							tourId: "nav-tour",
-							onClick: () => replayTour("instructor"),
-						},
-					]}
+					items={data.overview}
 					title="Overview"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
 					items={[
 						...data.teaching,
-						{
-							title: "How it works",
-							icon: <CircleHelpIcon />,
-							onClick: () => setTutorialOpen(true),
-						},
+						...(howItWorksEnabled
+							? [
+									{
+										title: "How it works",
+										icon: <CircleHelpIcon />,
+										onClick: () => setTutorialOpen(true),
+									},
+								]
+							: []),
 					]}
-					title="Teaching"
+					title="Content Management"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
 					items={data.people}
-					title="People"
+					title="Enrollment Management"
+					disabled={!isOnboarded}
+				/>
+				<NavSecondary
+					items={data.management}
+					title="Administration Management"
+					disabled={!isOnboarded}
+				/>
+				<NavSecondary
+					items={data.finance}
+					title="Finance Management"
 					disabled={!isOnboarded}
 				/>
 			</SidebarContent>

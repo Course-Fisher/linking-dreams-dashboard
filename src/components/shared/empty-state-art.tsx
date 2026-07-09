@@ -294,7 +294,7 @@ export function FeatureLoadingArt({ glyph, label, className }: FeatureArtProps) 
 				className="fill-muted/30 stroke-muted-foreground/20"
 				strokeWidth="2"
 			/>
-			<g className="origin-[100px_75px] motion-safe:animate-spin [animation-duration:1.6s]">
+			<g className="origin-[100px_75px] animate-spin [animation-duration:1.6s]">
 				<circle
 					cx="100"
 					cy="75"
@@ -306,7 +306,7 @@ export function FeatureLoadingArt({ glyph, label, className }: FeatureArtProps) 
 				/>
 			</g>
 			<g
-				className="text-primary motion-safe:animate-pulse [animation-duration:1.8s]"
+				className="text-primary animate-pulse [animation-duration:1.8s]"
 				transform="translate(100 75) scale(1.6)"
 			>
 				{glyph}

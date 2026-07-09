@@ -18,7 +18,14 @@ import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Badge } from "#/components/ui/badge";
+import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import { Button } from "#/components/ui/button";
+import {
+	Message,
+	MessageContent,
+	MessageFooter,
+	MessageHeader,
+} from "#/components/ui/message";
 import {
 	useDeleteResource,
 	useUpdateResource,
@@ -29,7 +36,6 @@ import type {
 } from "#/features/instructor/courses/types";
 import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
 import { SectionBadge } from "#/features/shared/sections/components/section-badge";
-import { cn } from "#/lib/utils";
 import { ResourceForm } from "./resource-form";
 
 function hostname(url: string) {
@@ -91,90 +97,71 @@ export function ResourceItem({ item }: { item: IResource }) {
 				style={style}
 				className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300"
 			>
-				<div
-					className={cn(
-						"group flex items-center gap-2.5 rounded-lg border bg-card px-2 py-2 transition-all duration-200",
-						"hover:border-primary/30 hover:shadow-sm",
-						isDragging && "border-primary/50 shadow-lg ring-2 ring-primary/20",
-					)}
-				>
-					<button
-						type="button"
-						{...attributes}
-						{...listeners}
-						aria-label="Drag to reorder resource"
-						className="flex size-7 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground/50 opacity-60 transition-all hover:bg-muted hover:text-foreground group-hover:opacity-100 active:cursor-grabbing lg:opacity-0"
-					>
-						<GripVerticalIcon className="size-4" />
-					</button>
-
-					<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-						<Icon className="size-4" />
-					</span>
-
-					<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-						<button
-							type="button"
-							className="truncate text-left text-sm font-medium hover:underline"
-							onClick={() => setIsPreviewOpen(true)}
-						>
-							{item.title}
-						</button>
-						{subtitle(item) && (
-							<span className="truncate text-xs text-muted-foreground">
-								{subtitle(item)}
-							</span>
-						)}
-					</div>
-
-					<SectionBadge
-						courseId={String(item.courseId)}
-						sectionId={item.sectionId}
-						scope={item.scope}
-						className="hidden shrink-0 sm:inline-flex"
-					/>
-
-					{item.isFree && (
-						<Badge
-							variant="outline"
-							className="hidden shrink-0 border-emerald-500/30 text-emerald-600 sm:inline-flex dark:text-emerald-400"
-						>
-							Free
-						</Badge>
-					)}
-
-					<div className="flex shrink-0 items-center gap-0.5">
-						{openHref && (
+				<Message align="end">
+					<MessageContent>
+						<MessageHeader>
+							<button
+								type="button"
+								{...attributes}
+								{...listeners}
+								aria-label="Drag to reorder resource"
+								className="cursor-grab active:cursor-grabbing"
+							>
+								<GripVerticalIcon className="size-3" />
+							</button>
+							<Icon className="size-3" />
+							<span className="truncate">{item.title}</span>
+							<SectionBadge
+								courseId={String(item.courseId)}
+								sectionId={item.sectionId}
+								scope={item.scope}
+							/>
+							{item.isFree && <Badge variant="outline">Free</Badge>}
+						</MessageHeader>
+						<Bubble variant="muted" className="w-full">
+							<BubbleContent asChild className="w-full">
+								<button
+									type="button"
+									className="text-left"
+									onClick={() => setIsPreviewOpen(true)}
+								>
+									{subtitle(item) ?? item.title}
+								</button>
+							</BubbleContent>
+						</Bubble>
+						<MessageFooter className="gap-1">
+							{openHref && (
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label="Open resource in new tab"
+									asChild
+								>
+									<a href={openHref} target="_blank" rel="noopener noreferrer">
+										<ExternalLinkIcon />
+									</a>
+								</Button>
+							)}
 							<Button
 								variant="ghost"
 								size="icon-sm"
-								aria-label="Open resource in new tab"
-								asChild
+								aria-label="Edit resource"
+								onClick={() => setIsEditOpen(true)}
 							>
-								<a href={openHref} target="_blank" rel="noopener noreferrer">
-									<ExternalLinkIcon />
-								</a>
+								<PencilIcon />
 							</Button>
-						)}
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							aria-label="Edit resource"
-							onClick={() => setIsEditOpen(true)}
-						>
-							<PencilIcon />
-						</Button>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							aria-label="Delete resource"
-							className="text-muted-foreground hover:text-destructive"
-							onClick={() => setIsDeleteOpen(true)}
-						>
-							<Trash2Icon />
-						</Button>
-					</div>
-				</div>
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label="Delete resource"
+								className="text-muted-foreground hover:text-destructive"
+								onClick={() => setIsDeleteOpen(true)}
+							>
+								<Trash2Icon />
+							</Button>
+						</MessageFooter>
+					</MessageContent>
+				</Message>
 			</div>
 
 			<FormDialog

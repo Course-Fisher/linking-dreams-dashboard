@@ -17,7 +17,7 @@ interface TutorialState {
 	hasCompleted: (id: string) => boolean;
 }
 
-const storage = createJSONStorage(() =>
+export const storage = createJSONStorage(() =>
 	typeof window !== "undefined"
 		? window.localStorage
 		: {

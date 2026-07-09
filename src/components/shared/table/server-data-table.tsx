@@ -78,7 +78,7 @@ export function ServerDataTable<TData, TValue>({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No results.
+                  No matches, try a different search or filter.
                 </TableCell>
               </TableRow>
             )}

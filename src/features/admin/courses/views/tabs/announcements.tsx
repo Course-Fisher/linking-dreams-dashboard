@@ -1,30 +1,23 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import {
-	EditIcon,
-	EyeIcon,
-	EyeOffIcon,
-	GripVerticalIcon,
-	MegaphoneIcon,
-	PlusIcon,
-	TrashIcon,
-} from "lucide-react";
+import { EditIcon, MegaphoneIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
+import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
+import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import { Button } from "#/components/ui/button";
 import {
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemMedia,
-	ItemTitle,
-} from "#/components/ui/item";
+	Message,
+	MessageContent,
+	MessageFooter,
+	MessageGroup,
+	MessageHeader,
+} from "#/components/ui/message";
 import { AnnouncementForm } from "#/features/admin/courses/components/announcement-form";
 import {
 	useCreateAnnouncement,
@@ -60,52 +53,50 @@ function CourseAnnouncementItem({
 
 	return (
 		<>
-			<Item variant={item.isPublished ? "primary" : "muted"}>
-				<ItemMedia variant="icon">
-					<GripVerticalIcon />
-				</ItemMedia>
-				<ItemContent>
-					<div className="flex items-center gap-2">
-						<ItemTitle>{item.title}</ItemTitle>
+			<Message align="end">
+				<MessageContent>
+					<MessageHeader>
+						<MegaphoneIcon className="size-3" />
+						<span>{item.title}</span>
 						<SectionBadge
 							courseId={courseId}
 							sectionId={item.sectionId}
 							scope={item.scope}
 						/>
-					</div>
-					<ItemDescription>{item.content}</ItemDescription>
-				</ItemContent>
-				<ItemActions>
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						aria-label={item.isPublished ? "Unpublish" : "Publish"}
-						disabled={updateMutation.isPending}
-						onClick={() =>
-							updateMutation.mutate({
-								id: item.id,
-								data: { isPublished: !item.isPublished },
-							})
-						}
-					>
-						{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
-					</Button>
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						onClick={() => setIsEditOpen(true)}
-					>
-						<EditIcon />
-					</Button>
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						onClick={() => setIsDeleteOpen(true)}
-					>
-						<TrashIcon />
-					</Button>
-				</ItemActions>
-			</Item>
+					</MessageHeader>
+					<Bubble variant={item.isPublished ? "default" : "muted"}>
+						<BubbleContent>{item.content}</BubbleContent>
+					</Bubble>
+					<MessageFooter className="gap-1">
+						<PublishToggleButton
+							isPublished={item.isPublished}
+							variant="ghost"
+							size="xs"
+							disabled={updateMutation.isPending}
+							onClick={() =>
+								updateMutation.mutate({
+									id: item.id,
+									data: { isPublished: !item.isPublished },
+								})
+							}
+						/>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							onClick={() => setIsEditOpen(true)}
+						>
+							<EditIcon />
+						</Button>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							onClick={() => setIsDeleteOpen(true)}
+						>
+							<TrashIcon />
+						</Button>
+					</MessageFooter>
+				</MessageContent>
+			</Message>
 
 			<FormDialog
 				title="Edit Announcement"
@@ -200,7 +191,7 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 				/>
 			}
 		>
-			<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+			<MessageGroup className="gap-3">
 				{announcements.map((item) => (
 					<CourseAnnouncementItem
 						key={item.id}
@@ -208,7 +199,7 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 						courseId={courseId}
 					/>
 				))}
-			</div>
+			</MessageGroup>
 		</ListCard>
 	);
 }

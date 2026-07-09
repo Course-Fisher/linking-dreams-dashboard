@@ -35,7 +35,6 @@ import { Route as ProtectedAdminCoursesRouteRouteImport } from './routes/_protec
 import { Route as ProtectedInstructorTeamIndexRouteImport } from './routes/_protected/instructor/team/index'
 import { Route as ProtectedInstructorStudentsIndexRouteImport } from './routes/_protected/instructor/students/index'
 import { Route as ProtectedInstructorSettingsIndexRouteImport } from './routes/_protected/instructor/settings/index'
-import { Route as ProtectedInstructorRefundsIndexRouteImport } from './routes/_protected/instructor/refunds/index'
 import { Route as ProtectedInstructorProfileIndexRouteImport } from './routes/_protected/instructor/profile/index'
 import { Route as ProtectedInstructorFinanceIndexRouteImport } from './routes/_protected/instructor/finance/index'
 import { Route as ProtectedInstructorEnrollmentsIndexRouteImport } from './routes/_protected/instructor/enrollments/index'
@@ -205,12 +204,6 @@ const ProtectedInstructorSettingsIndexRoute =
   ProtectedInstructorSettingsIndexRouteImport.update({
     id: '/settings/',
     path: '/settings/',
-    getParentRoute: () => ProtectedInstructorRoute,
-  } as any)
-const ProtectedInstructorRefundsIndexRoute =
-  ProtectedInstructorRefundsIndexRouteImport.update({
-    id: '/refunds/',
-    path: '/refunds/',
     getParentRoute: () => ProtectedInstructorRoute,
   } as any)
 const ProtectedInstructorProfileIndexRoute =
@@ -439,7 +432,6 @@ export interface FileRoutesByFullPath {
   '/instructor/enrollments/': typeof ProtectedInstructorEnrollmentsIndexRoute
   '/instructor/finance/': typeof ProtectedInstructorFinanceIndexRoute
   '/instructor/profile/': typeof ProtectedInstructorProfileIndexRoute
-  '/instructor/refunds/': typeof ProtectedInstructorRefundsIndexRoute
   '/instructor/settings/': typeof ProtectedInstructorSettingsIndexRoute
   '/instructor/students/': typeof ProtectedInstructorStudentsIndexRoute
   '/instructor/team/': typeof ProtectedInstructorTeamIndexRoute
@@ -483,7 +475,6 @@ export interface FileRoutesByTo {
   '/instructor/enrollments': typeof ProtectedInstructorEnrollmentsIndexRoute
   '/instructor/finance': typeof ProtectedInstructorFinanceIndexRoute
   '/instructor/profile': typeof ProtectedInstructorProfileIndexRoute
-  '/instructor/refunds': typeof ProtectedInstructorRefundsIndexRoute
   '/instructor/settings': typeof ProtectedInstructorSettingsIndexRoute
   '/instructor/students': typeof ProtectedInstructorStudentsIndexRoute
   '/instructor/team': typeof ProtectedInstructorTeamIndexRoute
@@ -543,7 +534,6 @@ export interface FileRoutesById {
   '/_protected/instructor/enrollments/': typeof ProtectedInstructorEnrollmentsIndexRoute
   '/_protected/instructor/finance/': typeof ProtectedInstructorFinanceIndexRoute
   '/_protected/instructor/profile/': typeof ProtectedInstructorProfileIndexRoute
-  '/_protected/instructor/refunds/': typeof ProtectedInstructorRefundsIndexRoute
   '/_protected/instructor/settings/': typeof ProtectedInstructorSettingsIndexRoute
   '/_protected/instructor/students/': typeof ProtectedInstructorStudentsIndexRoute
   '/_protected/instructor/team/': typeof ProtectedInstructorTeamIndexRoute
@@ -602,7 +592,6 @@ export interface FileRouteTypes {
     | '/instructor/enrollments/'
     | '/instructor/finance/'
     | '/instructor/profile/'
-    | '/instructor/refunds/'
     | '/instructor/settings/'
     | '/instructor/students/'
     | '/instructor/team/'
@@ -646,7 +635,6 @@ export interface FileRouteTypes {
     | '/instructor/enrollments'
     | '/instructor/finance'
     | '/instructor/profile'
-    | '/instructor/refunds'
     | '/instructor/settings'
     | '/instructor/students'
     | '/instructor/team'
@@ -705,7 +693,6 @@ export interface FileRouteTypes {
     | '/_protected/instructor/enrollments/'
     | '/_protected/instructor/finance/'
     | '/_protected/instructor/profile/'
-    | '/_protected/instructor/refunds/'
     | '/_protected/instructor/settings/'
     | '/_protected/instructor/students/'
     | '/_protected/instructor/team/'
@@ -907,13 +894,6 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/instructor/settings/'
       preLoaderRoute: typeof ProtectedInstructorSettingsIndexRouteImport
-      parentRoute: typeof ProtectedInstructorRoute
-    }
-    '/_protected/instructor/refunds/': {
-      id: '/_protected/instructor/refunds/'
-      path: '/refunds'
-      fullPath: '/instructor/refunds/'
-      preLoaderRoute: typeof ProtectedInstructorRefundsIndexRouteImport
       parentRoute: typeof ProtectedInstructorRoute
     }
     '/_protected/instructor/profile/': {
@@ -1382,7 +1362,6 @@ interface ProtectedInstructorRouteChildren {
   ProtectedInstructorCategoriesIndexRoute: typeof ProtectedInstructorCategoriesIndexRoute
   ProtectedInstructorFinanceIndexRoute: typeof ProtectedInstructorFinanceIndexRoute
   ProtectedInstructorProfileIndexRoute: typeof ProtectedInstructorProfileIndexRoute
-  ProtectedInstructorRefundsIndexRoute: typeof ProtectedInstructorRefundsIndexRoute
   ProtectedInstructorSettingsIndexRoute: typeof ProtectedInstructorSettingsIndexRoute
   ProtectedInstructorTeamIndexRoute: typeof ProtectedInstructorTeamIndexRoute
 }
@@ -1401,7 +1380,6 @@ const ProtectedInstructorRouteChildren: ProtectedInstructorRouteChildren = {
     ProtectedInstructorCategoriesIndexRoute,
   ProtectedInstructorFinanceIndexRoute: ProtectedInstructorFinanceIndexRoute,
   ProtectedInstructorProfileIndexRoute: ProtectedInstructorProfileIndexRoute,
-  ProtectedInstructorRefundsIndexRoute: ProtectedInstructorRefundsIndexRoute,
   ProtectedInstructorSettingsIndexRoute: ProtectedInstructorSettingsIndexRoute,
   ProtectedInstructorTeamIndexRoute: ProtectedInstructorTeamIndexRoute,
 }

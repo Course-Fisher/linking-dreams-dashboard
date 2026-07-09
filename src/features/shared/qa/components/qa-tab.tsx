@@ -7,6 +7,13 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Badge } from "#/components/ui/badge";
+import { Bubble, BubbleContent } from "#/components/ui/bubble";
+import {
+	Message,
+	MessageContent,
+	MessageGroup,
+	MessageHeader,
+} from "#/components/ui/message";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { QaEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { getCourseQuestionsOptions } from "#/features/shared/qa/queries";
@@ -29,30 +36,35 @@ function QuestionRow({
 	onSelect: () => void;
 }) {
 	return (
-		<button
-			type="button"
-			onClick={onSelect}
-			className={`flex w-full flex-col gap-1 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50 ${
-				isActive ? "border-primary bg-muted/50" : ""
-			}`}
-		>
-			<div className="flex items-center justify-between gap-2">
-				<span className="line-clamp-1 text-sm font-medium">{item.title}</span>
-				<div className="flex shrink-0 items-center gap-1">
-					<SectionBadge
-						courseId={String(item.courseId)}
-						sectionId={item.sectionId}
-						scope={item.scope}
-					/>
-					<Badge variant={item.isResolved ? "default" : "outline"}>
-						{item.isResolved ? "Resolved" : "Open"}
-					</Badge>
-				</div>
-			</div>
-			<span className="line-clamp-1 text-xs text-muted-foreground">
-				{item.author?.name ?? "User"} · {item.answerCount} answer(s)
-			</span>
-		</button>
+		<Message>
+			<MessageContent>
+				<MessageHeader>
+					<span className="line-clamp-1">{item.author?.name ?? "User"}</span>
+					<span className="ml-auto shrink-0">{item.answerCount} answer(s)</span>
+				</MessageHeader>
+				<Bubble variant={isActive ? "tinted" : "muted"} className="w-full">
+					<BubbleContent asChild className="w-full">
+						<button type="button" onClick={onSelect} className="text-left">
+							<div className="flex items-center justify-between gap-2">
+								<span className="line-clamp-1 text-sm font-medium">
+									{item.title}
+								</span>
+								<div className="flex shrink-0 items-center gap-1">
+									<SectionBadge
+										courseId={String(item.courseId)}
+										sectionId={item.sectionId}
+										scope={item.scope}
+									/>
+									<Badge variant={item.isResolved ? "default" : "outline"}>
+										{item.isResolved ? "Resolved" : "Open"}
+									</Badge>
+								</div>
+							</div>
+						</button>
+					</BubbleContent>
+				</Bubble>
+			</MessageContent>
+		</Message>
 	);
 }
 
@@ -85,7 +97,7 @@ export function CourseQaTab({ courseId }: { courseId: string }) {
 		>
 			<div className="grid min-h-full grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
 				<ScrollArea className="min-h-0 border-r px-4">
-					<div className="flex flex-col gap-2 py-2">
+					<MessageGroup className="gap-2 py-2">
 						{data?.data.map((item) => (
 							<QuestionRow
 								key={item.id}
@@ -94,7 +106,7 @@ export function CourseQaTab({ courseId }: { courseId: string }) {
 								onSelect={() => setSelectedId(String(item.id))}
 							/>
 						))}
-					</div>
+					</MessageGroup>
 				</ScrollArea>
 				<ScrollArea className="min-h-0 px-4">
 					<div className="py-2">

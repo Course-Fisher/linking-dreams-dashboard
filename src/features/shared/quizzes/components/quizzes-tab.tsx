@@ -4,8 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
 	CircleCheckIcon,
 	CircleIcon,
-	EyeIcon,
-	EyeOffIcon,
 	ListChecksIcon,
 	PencilIcon,
 	PlusIcon,
@@ -17,16 +15,17 @@ import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
+import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { Badge } from "#/components/ui/badge";
+import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import { Button } from "#/components/ui/button";
 import {
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemMedia,
-	ItemTitle,
-} from "#/components/ui/item";
+	Message,
+	MessageContent,
+	MessageFooter,
+	MessageGroup,
+	MessageHeader,
+} from "#/components/ui/message";
 import { Spinner } from "#/components/ui/spinner";
 import { QuizzesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import {
@@ -170,58 +169,60 @@ function QuizItem({
 
 	return (
 		<>
-			<Item variant={item.isPublished ? "primary" : "muted"}>
-				<ItemMedia variant="icon">
-					<ListChecksIcon />
-				</ItemMedia>
-				<ItemContent>
-					<div className="flex items-center gap-2">
-						<ItemTitle className="line-clamp-1">
-							<button
-								type="button"
-								className="text-left hover:underline"
-								onClick={() => setIsPreviewOpen(true)}
-							>
-								{item.title}
-							</button>
-						</ItemTitle>
+			<Message align="end">
+				<MessageContent>
+					<MessageHeader>
+						<ListChecksIcon className="size-3" />
+						<span className="line-clamp-1">{item.title}</span>
 						<SectionBadge
 							courseId={String(item.courseId)}
 							sectionId={item.sectionId}
 							scope={item.scope}
 						/>
-					</div>
-					<ItemDescription>
-						{item.questionCount} question(s) · pass at {item.passingScore}%
-					</ItemDescription>
-				</ItemContent>
-				<ItemActions>
-					<Badge variant={item.isPublished ? "default" : "outline"}>
-						{item.isPublished ? "Published" : "Draft"}
-					</Badge>
-					<Button
-						variant="outline"
-						size="icon-sm"
-						aria-label={item.isPublished ? "Unpublish" : "Publish"}
-						disabled={updateMutation.isPending}
-						onClick={() =>
-							updateMutation.mutate({ isPublished: !item.isPublished })
-						}
+						<Badge
+							variant={item.isPublished ? "default" : "outline"}
+							className="ml-auto"
+						>
+							{item.isPublished ? "Published" : "Draft"}
+						</Badge>
+					</MessageHeader>
+					<Bubble
+						variant={item.isPublished ? "default" : "muted"}
+						className="w-full"
 					>
-						{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
-					</Button>
-					<Button variant="outline" size="icon-sm" onClick={onEdit}>
-						<PencilIcon />
-					</Button>
-					<Button
-						variant="destructive"
-						size="icon-sm"
-						onClick={() => setIsDeleteOpen(true)}
-					>
-						<TrashIcon />
-					</Button>
-				</ItemActions>
-			</Item>
+						<BubbleContent asChild className="w-full">
+							<button
+								type="button"
+								className="text-left"
+								onClick={() => setIsPreviewOpen(true)}
+							>
+								{item.questionCount} question(s) · pass at {item.passingScore}%
+							</button>
+						</BubbleContent>
+					</Bubble>
+					<MessageFooter className="gap-1">
+						<PublishToggleButton
+							isPublished={item.isPublished}
+							variant="outline"
+							size="xs"
+							disabled={updateMutation.isPending}
+							onClick={() =>
+								updateMutation.mutate({ isPublished: !item.isPublished })
+							}
+						/>
+						<Button variant="outline" size="icon-sm" onClick={onEdit}>
+							<PencilIcon />
+						</Button>
+						<Button
+							variant="destructive"
+							size="icon-sm"
+							onClick={() => setIsDeleteOpen(true)}
+						>
+							<TrashIcon />
+						</Button>
+					</MessageFooter>
+				</MessageContent>
+			</Message>
 
 			{isDeleteOpen && (
 				<DeleteDialog
@@ -280,7 +281,7 @@ export function CourseQuizzesTab({ courseId }: { courseId: string }) {
 				}
 				empty={<EmptyState art={<QuizzesEmptyArt />} title="No quizzes yet" />}
 			>
-				<div className="grid grid-cols-1 gap-2">
+				<MessageGroup className="gap-3">
 					{data?.map((item) => (
 						<QuizItem
 							key={item.id}
@@ -288,7 +289,7 @@ export function CourseQuizzesTab({ courseId }: { courseId: string }) {
 							onEdit={() => setEditingId(String(item.id))}
 						/>
 					))}
-				</div>
+				</MessageGroup>
 			</ListCard>
 
 			{isCreateOpen && (

@@ -30,6 +30,7 @@ interface DataTableProps<TData, TValue> {
   toolbar?: ReactNode;
   actions?: ReactNode;
   serverPagination?: {
+    page?: number;
     canPrev: boolean;
     canNext: boolean;
     onPrev: () => void;
@@ -130,7 +131,7 @@ export function DataTable<TData, TValue>({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No results.
+                  No matches, try a different search or filter.
                 </TableCell>
               </TableRow>
             )}
@@ -138,6 +139,17 @@ export function DataTable<TData, TValue>({
         </Table>
       </div>
       <div className="flex items-center justify-end gap-2 py-4">
+        {serverPagination?.page !== undefined && (
+          <span className="mr-auto text-sm text-muted-foreground">
+            Page {serverPagination.page}
+          </span>
+        )}
+        {!serverPagination && table.getPageCount() > 1 && (
+          <span className="mr-auto text-sm text-muted-foreground">
+            Page {table.getState().pagination.pageIndex + 1} of{" "}
+            {table.getPageCount()}
+          </span>
+        )}
         <Button
           variant="outline"
           size="sm"

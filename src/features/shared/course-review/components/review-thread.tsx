@@ -2,8 +2,21 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Badge } from "#/components/ui/badge";
+import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
+import {
+	Message,
+	MessageContent,
+	MessageHeader,
+} from "#/components/ui/message";
+import {
+	MessageScroller,
+	MessageScrollerButton,
+	MessageScrollerContent,
+	MessageScrollerProvider,
+	MessageScrollerViewport,
+} from "#/components/ui/message-scroller";
 import { Spinner } from "#/components/ui/spinner";
 import { Textarea } from "#/components/ui/textarea";
 import {
@@ -37,36 +50,43 @@ const offerStatusBadge = (
 };
 
 function EventItem({ event, role }: { event: IReviewEvent; role: ReviewRole }) {
-	const authorLabel =
-		event.authorRole === role
-			? "You"
-			: (event.author?.name ??
-				(event.authorRole === "admin" ? "Admin" : "Instructor"));
+	const isOwn = event.authorRole === role;
+	const authorLabel = isOwn
+		? "You"
+		: (event.author?.name ??
+			(event.authorRole === "admin" ? "Admin" : "Instructor"));
 
 	return (
-		<div className="flex flex-col gap-1 rounded-lg border p-3 text-sm">
-			<div className="flex items-center justify-between gap-2">
-				<span className="font-medium">{authorLabel}</span>
-				<span className="text-xs text-muted-foreground">
-					{new Date(event.createdAt).toLocaleString()}
-				</span>
-			</div>
-			{event.percentage !== null ? (
-				<div className="flex items-center gap-2">
-					<span>
-						Proposed <span className="font-medium">{event.percentage}%</span>{" "}
-						revenue split
+		<Message align={isOwn ? "end" : "start"}>
+			<MessageContent>
+				<MessageHeader>
+					<span>{authorLabel}</span>
+					<span className="ml-auto font-normal">
+						{new Date(event.createdAt).toLocaleString()}
 					</span>
-					{event.status && (
-						<Badge variant={offerStatusBadge(event.status).variant}>
-							{offerStatusBadge(event.status).label}
-						</Badge>
-					)}
-				</div>
-			) : (
-				<p className="text-muted-foreground">{event.message}</p>
-			)}
-		</div>
+				</MessageHeader>
+				<Bubble variant={isOwn ? "default" : "muted"}>
+					<BubbleContent>
+						{event.percentage !== null ? (
+							<div className="flex items-center gap-2">
+								<span>
+									Proposed{" "}
+									<span className="font-medium">{event.percentage}%</span>{" "}
+									revenue split
+								</span>
+								{event.status && (
+									<Badge variant={offerStatusBadge(event.status).variant}>
+										{offerStatusBadge(event.status).label}
+									</Badge>
+								)}
+							</div>
+						) : (
+							event.message
+						)}
+					</BubbleContent>
+				</Bubble>
+			</MessageContent>
+		</Message>
 	);
 }
 
@@ -167,11 +187,18 @@ export function ReviewThread({
 					</EmptyDescription>
 				</Empty>
 			) : (
-				<div className="flex flex-col gap-2">
-					{thread.map((event) => (
-						<EventItem key={event.id} event={event} role={role} />
-					))}
-				</div>
+				<MessageScrollerProvider>
+					<MessageScroller className="h-96 rounded-lg border">
+						<MessageScrollerViewport>
+							<MessageScrollerContent className="p-3">
+								{thread.map((event) => (
+									<EventItem key={event.id} event={event} role={role} />
+								))}
+							</MessageScrollerContent>
+						</MessageScrollerViewport>
+						<MessageScrollerButton />
+					</MessageScroller>
+				</MessageScrollerProvider>
 			)}
 
 			<div className="flex flex-col gap-2 sm:flex-row">

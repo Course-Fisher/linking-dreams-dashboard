@@ -125,6 +125,7 @@ export function CoursesView() {
 						</>
 					}
 					serverPagination={{
+						page,
 						canPrev: page > 1,
 						canNext: !!data?.hasMore,
 						onPrev: () => setPage((p) => p - 1),

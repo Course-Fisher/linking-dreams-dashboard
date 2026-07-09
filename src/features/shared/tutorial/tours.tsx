@@ -13,7 +13,6 @@ export const TOUR_TARGETS = {
 	navUsers: "nav-users",
 	navTeam: "nav-team",
 	headerTools: "header-tools",
-	navTour: "nav-tour",
 } as const;
 
 const welcomeStep = (role: string): TourStep => ({
@@ -51,12 +50,10 @@ const headerStep: TourStep = {
 };
 
 const replayStep: TourStep = {
-	target: TOUR_TARGETS.navTour,
 	eyebrow: "That's it!",
 	title: "Replay this tour anytime",
 	content:
-		"You're all set. Re-open this walkthrough whenever you need it from “Take a tour”.",
-	placement: "right",
+		"You're all set. Re-open this walkthrough later from Settings → Guidance.",
 };
 
 const adminTour: TourConfig = {
@@ -119,9 +116,8 @@ const instructorTour: TourConfig = {
 		{
 			target: TOUR_TARGETS.navEnrollments,
 			eyebrow: "People",
-			title: "Enrollments & refunds",
-			content:
-				"See who's enrolled in your courses and handle any refund requests they raise.",
+			title: "Enrollments",
+			content: "See who's enrolled in your courses.",
 			placement: "right",
 		},
 		{
