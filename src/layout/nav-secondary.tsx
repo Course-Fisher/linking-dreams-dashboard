@@ -44,6 +44,7 @@ export function NavSecondary({
 		// (e.g. "Teacher Applications" under "Teachers"), only that item wins.
 		return !items.some(
 			(item) =>
+				item.url &&
 				item.url.length > url.length &&
 				(pathname === item.url || pathname.startsWith(`${item.url}/`)),
 		);

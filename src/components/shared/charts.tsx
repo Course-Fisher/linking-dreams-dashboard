@@ -29,6 +29,7 @@ import {
 	ChartTooltipContent,
 } from "#/components/ui/chart";
 import { usePrefersReducedMotion } from "#/hooks/use-prefers-reduced-motion";
+import { cn } from "#/lib/utils";
 
 export interface ChartPoint {
 	label: string;
@@ -46,6 +47,14 @@ interface BaseChartProps {
 	colorVar?: string;
 	/** Optional delta badge shown beside the header total. */
 	delta?: StatTrend;
+	/** How the header number is derived from `data` — "sum" (default, e.g. revenue/counts) or "avg" (e.g. percentages, where summing is meaningless). */
+	aggregate?: "sum" | "avg";
+	/** Use a viewport-relative height (`60vh`) instead of the fixed `h-60` — for
+	 * a chart that's the sole content of a dialog. `vh` resolves against the
+	 * viewport regardless of ancestor height, unlike `h-full`/flex-grow, which
+	 * recharts' `ResponsiveContainer` can't size against inside a ScrollArea
+	 * (its flex column only has `min-height: 100%`, not a resolved height). */
+	fill?: boolean;
 }
 
 const defaultFormat = (n: number) => n.toLocaleString();
@@ -201,10 +210,15 @@ export function CategoryBarChart({
 	valueFormat = defaultFormat,
 	colorVar = "--chart-2",
 	delta,
+	aggregate = "sum",
+	fill,
 }: BaseChartProps) {
 	const reduced = usePrefersReducedMotion();
 	const gradientId = useId();
-	const total = data.reduce((acc, d) => acc + d.value, 0);
+	const sum = data.reduce((acc, d) => acc + d.value, 0);
+	const total = aggregate === "avg" && data.length > 0
+		? Math.round(sum / data.length)
+		: sum;
 
 	const config = {
 		value: { label: title, color: `var(${colorVar})` },
@@ -229,7 +243,7 @@ export function CategoryBarChart({
 			) : (
 				<ChartContainer
 						config={config}
-						className="aspect-auto h-60 w-full"
+						className={cn("aspect-auto w-full", fill ? "h-[60vh]" : "h-60")}
 						role="img"
 						aria-label={`${title}: ${valueFormat(total)} total across ${data.length} points`}
 					>

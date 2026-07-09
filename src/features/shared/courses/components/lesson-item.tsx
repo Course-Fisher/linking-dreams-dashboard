@@ -8,6 +8,7 @@ import {
 	EyeOffIcon,
 	FileTextIcon,
 	GripVerticalIcon,
+	InfoIcon,
 	MoreVerticalIcon,
 	PencilIcon,
 	PlayIcon,
@@ -158,8 +159,12 @@ export function LessonItem({
 									<MoreVerticalIcon />
 								</Button>
 							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end" className="w-52">
+							<DropdownMenuContent align="end">
 								<DropdownMenuGroup>
+									<DropdownMenuItem onClick={() => setIsPreviewOpen(true)}>
+										<InfoIcon />
+										View
+									</DropdownMenuItem>
 									<DropdownMenuItem onClick={() => onEditOpenChange(true)}>
 										<PencilIcon />
 										Edit

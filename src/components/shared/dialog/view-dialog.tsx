@@ -3,6 +3,7 @@ import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
@@ -18,6 +19,8 @@ interface ViewDialogProps {
 	trigger?: ReactNode;
 	/** Hide the title/description visually (still announced to screen readers) when the content supplies its own heading. */
 	hideHeader?: boolean;
+	/** Optional action row below the scrollable body, e.g. a Save button for an editable view (mark attendance, review a submission). */
+	footer?: ReactNode;
 }
 
 /**
@@ -35,6 +38,7 @@ export function ViewDialog({
 	children,
 	trigger,
 	hideHeader,
+	footer,
 }: ViewDialogProps) {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
@@ -45,6 +49,7 @@ export function ViewDialog({
 					{description && <DialogDescription>{description}</DialogDescription>}
 				</DialogHeader>
 				<ScrollArea className="h-[65vh] -mx-6 px-6">{children}</ScrollArea>
+				{footer && <DialogFooter>{footer}</DialogFooter>}
 			</DialogContent>
 		</Dialog>
 	);

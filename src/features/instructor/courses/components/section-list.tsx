@@ -33,7 +33,10 @@ export function SectionList({ sections, courseId }: SectionListProps) {
 	}
 
 	return (
-		<Accordion type="multiple" className="flex flex-col gap-2">
+		<Accordion
+			type="multiple"
+			className="flex flex-col gap-2 overflow-visible rounded-none border-0"
+		>
 			<DraggableList
 				items={sections}
 				getItemId={(item) => item.id}

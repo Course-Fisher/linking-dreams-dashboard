@@ -21,17 +21,6 @@ function CategoryTitleCell({ category }: { category: ICategory }) {
 
 	return (
 		<div className="flex items-center gap-3">
-			{category.thumbnail ? (
-				<img
-					src={category.thumbnail}
-					alt={category.title}
-					className="size-10 shrink-0 rounded-md object-cover"
-				/>
-			) : (
-				<div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
-					<TagIcon className="size-4 text-muted-foreground" />
-				</div>
-			)}
 			<button
 				type="button"
 				className="font-medium text-left hover:underline"
