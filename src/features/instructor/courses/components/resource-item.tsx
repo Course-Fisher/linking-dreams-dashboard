@@ -165,7 +165,7 @@ export function ResourceItem({ item }: { item: IResource }) {
 			</div>
 
 			<FormDialog
-				title="Edit Resource"
+				title="Edit"
 				description="Update the resource details"
 				open={isEditOpen}
 				onOpenChange={setIsEditOpen}

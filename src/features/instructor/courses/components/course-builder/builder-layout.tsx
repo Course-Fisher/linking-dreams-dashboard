@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
-import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -41,13 +40,13 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import { Spinner } from "#/components/ui/spinner";
 import {
 	InfoTab,
 	MediaTab,
 	MetadataTab,
 	PricingTab,
 } from "#/features/instructor/courses/components/course-form/tab-forms";
-import { useUpdateCourse } from "#/features/instructor/courses/mutations";
 import type { ICourse } from "#/features/instructor/courses/types";
 import { CourseAnnouncementsTab } from "#/features/instructor/courses/views/tabs/announcements";
 import { CourseAssignmentsTab } from "#/features/instructor/courses/views/tabs/assignments";
@@ -55,6 +54,7 @@ import { CourseResourcesTab } from "#/features/instructor/courses/views/tabs/res
 import { CourseReviewTab } from "#/features/instructor/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
 import { CourseAttendanceTab } from "#/features/shared/attendance/components/attendance-tab";
+import { useSubmitForReview } from "#/features/shared/course-review/mutations";
 import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
 import { CourseQuizzesTab } from "#/features/shared/quizzes/components/quizzes-tab";
 import { cn } from "#/lib/utils";
@@ -216,7 +216,7 @@ export function CourseBuilderLayout({
 	const [activeNav, setActiveNav] = useState<NavKey>("info");
 	const [checklistOpen, setChecklistOpen] = useState(false);
 	const reduce = useReducedMotion() ?? false;
-	const updateMutation = useUpdateCourse();
+	const submitForReview = useSubmitForReview(courseId);
 
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
 		check(course),
@@ -392,19 +392,28 @@ export function CourseBuilderLayout({
 							<ChevronRightIcon className="size-4" />
 						</Button>
 					)}
-					<PublishToggleButton
-						isPublished={course.isPublished}
-						isPending={updateMutation.isPending}
-						variant={course.isPublished ? "outline" : "default"}
-						disabled={updateMutation.isPending}
-						onClick={() =>
-							updateMutation.mutate({
-								id: courseId,
-								data: { isPublished: !course.isPublished },
-							})
-						}
-						className="w-full sm:w-auto"
-					/>
+					{course.status === "pending" ? (
+						<Badge
+							variant="secondary"
+							className="w-full justify-center py-2 sm:w-auto"
+						>
+							Waiting for admin review
+						</Badge>
+					) : (
+						<Button
+							variant={course.isPublished ? "outline" : "default"}
+							disabled={submitForReview.isPending}
+							onClick={() => submitForReview.mutate()}
+							className="w-full sm:w-auto"
+						>
+							{submitForReview.isPending && (
+								<Spinner data-icon="inline-start" />
+							)}
+							{course.isPublished
+								? "Submit for review to unpublish"
+								: "Submit for review"}
+						</Button>
+					)}
 				</div>
 			</div>
 

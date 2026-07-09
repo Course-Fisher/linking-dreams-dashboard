@@ -32,6 +32,17 @@ export const publishCourse = async (courseId: string) => {
 	return data;
 };
 
+export const requestChanges = async (
+	courseId: string,
+	payload: IPostFeedbackPayload,
+) => {
+	const { data } = await axiosInstance.post<{ message: string }>(
+		`/admin/courses/${courseId}/request-changes`,
+		payload,
+	);
+	return data;
+};
+
 export const postFeedback = async (
 	role: ReviewRole,
 	courseId: string,

@@ -35,7 +35,7 @@ export function CourseSectionTab({
 
 	const addSectionDialog = (
 		<FormDialog
-			title="Create Section"
+			title="Create"
 			description="Group related lessons into a section of your course."
 			open={isOpen}
 			onOpenChange={setIsOpen}

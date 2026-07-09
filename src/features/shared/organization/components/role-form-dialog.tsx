@@ -92,7 +92,6 @@ export function RoleFormDialog({
 			description: "Pick which actions this role can perform on each resource.",
 			art: RolePermissionsArt,
 			canAdvance: () => true,
-			fullWidth: true,
 			render: () => (
 				<form.AppField name="permission">
 					{(field) => {
@@ -263,7 +262,7 @@ export function RoleFormDialog({
 
 	return (
 		<FormDialog
-			title={isEdit ? "Edit role" : "New role"}
+			title={isEdit ? "Edit" : "Create"}
 			description="Choose which actions this role can perform on each resource"
 			open={isOpen}
 			onOpenChange={onOpenChange}
@@ -273,8 +272,8 @@ export function RoleFormDialog({
 					<FormStepper<RoleFormValues>
 						steps={steps}
 						values={values}
-						eyebrow={isEdit ? "Edit role" : "New role"}
-						submitLabel={isEdit ? "Save changes" : "Create role"}
+						eyebrow={isEdit ? "Edit" : "Create"}
+						submitLabel={isEdit ? "Save" : "Create"}
 						pendingLabel={isEdit ? "Saving…" : "Creating…"}
 						isPending={!!isPending}
 						onComplete={() => form.handleSubmit()}

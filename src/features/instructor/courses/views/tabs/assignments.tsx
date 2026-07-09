@@ -77,7 +77,7 @@ export function CourseAssignmentsTab({ courseId }: { courseId: string }) {
 
 	const createDialog = (
 		<FormDialog
-			title="Create Assignment"
+			title="Create"
 			description="Add an assignment for students to submit work against."
 			open={isOpen}
 			onOpenChange={setIsOpen}

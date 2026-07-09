@@ -59,7 +59,7 @@ function StudentResourceRow({ item }: { item: IResource }) {
 			</Button>
 
 			<FormDialog
-				title="Edit Resource"
+				title="Edit"
 				description="Update this student's resource"
 				open={isEditOpen}
 				onOpenChange={setIsEditOpen}

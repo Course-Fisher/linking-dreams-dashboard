@@ -1,9 +1,7 @@
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
-import { cn } from "#/lib/utils";
 
 export interface StepDef<TValues> {
 	key: string;
@@ -14,7 +12,6 @@ export interface StepDef<TValues> {
 	canAdvance: (values: TValues) => boolean;
 	render: () => ReactNode;
 	multiline?: boolean;
-	fullWidth?: boolean;
 }
 
 interface FormStepperProps<TValues> {
@@ -41,7 +38,7 @@ export function FormStepper<TValues>({
 	values,
 	eyebrow,
 	submitLabel,
-	submitIcon = <CheckIcon className="size-4" />,
+	submitIcon,
 	pendingLabel = "Saving…",
 	isPending,
 	onComplete,
@@ -49,7 +46,6 @@ export function FormStepper<TValues>({
 }: FormStepperProps<TValues>) {
 	const reduce = useReducedMotion();
 	const [{ index, direction }, setStep] = useState({ index: 0, direction: 1 });
-	const [layoutIndex, setLayoutIndex] = useState(0);
 
 	const isFirst = index === 0;
 	const isLast = index === steps.length - 1;
@@ -77,10 +73,9 @@ export function FormStepper<TValues>({
 
 	const dir = reduce ? 0 : direction;
 	const Art = current.art;
-	const isFullWidth = !!steps[layoutIndex].fullWidth;
 
 	return (
-		<div className="-m-4 flex min-h-[520px] flex-col overflow-hidden rounded-xl">
+		<div className="-m-4 flex h-[560px] flex-col overflow-hidden rounded-xl">
 			<div className="flex flex-col gap-3 border-b bg-muted/30 px-5 py-4 sm:px-8">
 				<div className="flex items-center justify-between">
 					<span className="text-xs font-semibold uppercase tracking-widest text-primary">
@@ -112,37 +107,9 @@ export function FormStepper<TValues>({
 				</div>
 			</div>
 
-			<div
-				className={cn("grid min-h-0 flex-1", !isFullWidth && "lg:grid-cols-2")}
-			>
-				{!isFullWidth && (
-					<div className="relative hidden items-center justify-center overflow-hidden bg-gradient-to-br from-primary/5 via-transparent to-primary/10 p-8 lg:flex">
-						<AnimatePresence mode="wait" custom={dir}>
-							<motion.div
-								key={current.key}
-								custom={dir}
-								variants={slide}
-								initial="enter"
-								animate="center"
-								exit="exit"
-								transition={transition}
-								className="flex w-full items-center justify-center"
-							>
-								<Art />
-							</motion.div>
-						</AnimatePresence>
-					</div>
-				)}
-
-				<form
-					className="flex min-h-0 flex-col justify-between p-6 sm:p-8"
-					onSubmit={onSubmit}
-				>
-					<AnimatePresence
-						mode="wait"
-						custom={dir}
-						onExitComplete={() => setLayoutIndex(index)}
-					>
+			<div className="grid min-h-0 flex-1 lg:grid-cols-2">
+				<div className="relative hidden items-center justify-center overflow-hidden bg-gradient-to-br from-primary/5 via-transparent to-primary/10 p-8 lg:flex">
+					<AnimatePresence mode="wait" custom={dir}>
 						<motion.div
 							key={current.key}
 							custom={dir}
@@ -151,7 +118,27 @@ export function FormStepper<TValues>({
 							animate="center"
 							exit="exit"
 							transition={transition}
-							className="flex flex-1 flex-col"
+							className="flex w-full items-center justify-center"
+						>
+							<Art />
+						</motion.div>
+					</AnimatePresence>
+				</div>
+
+				<form
+					className="flex min-h-0 flex-col justify-between p-6 sm:p-8"
+					onSubmit={onSubmit}
+				>
+					<AnimatePresence mode="wait" custom={dir}>
+						<motion.div
+							key={current.key}
+							custom={dir}
+							variants={slide}
+							initial="enter"
+							animate="center"
+							exit="exit"
+							transition={transition}
+							className="flex min-h-0 flex-1 flex-col overflow-y-auto"
 						>
 							<div className="mb-4 flex justify-center lg:hidden">
 								<Art className="max-w-[160px]" />
@@ -178,14 +165,7 @@ export function FormStepper<TValues>({
 							onClick={isFirst ? onCancel : goPrev}
 							disabled={isPending}
 						>
-							{isFirst ? (
-								"Cancel"
-							) : (
-								<>
-									<ArrowLeftIcon className="size-4" />
-									Back
-								</>
-							)}
+							{isFirst ? "Cancel" : "Back"}
 						</Button>
 
 						<Button
@@ -205,10 +185,7 @@ export function FormStepper<TValues>({
 									{submitLabel}
 								</>
 							) : (
-								<>
-									Continue
-									<ArrowRightIcon className="size-4" />
-								</>
+								"Continue"
 							)}
 						</Button>
 					</div>

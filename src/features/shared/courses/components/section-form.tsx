@@ -5,7 +5,11 @@ import {
 } from "#/features/shared/sections/schema";
 import type { ISection } from "#/features/shared/sections/types";
 import { FormStepper, type StepDef } from "./stepper/form-stepper";
-import { SectionAccessArt, SectionDetailsArt } from "./stepper/illustrations";
+import {
+	LessonContentArt,
+	SectionAccessArt,
+	SectionDetailsArt,
+} from "./stepper/illustrations";
 
 interface SectionFormProps {
 	initialValues?: ISection;
@@ -42,34 +46,42 @@ export function SectionForm({
 
 	const steps: StepDef<SectionValues>[] = [
 		{
-			key: "details",
+			key: "title",
 			eyebrow: "Details",
 			title: "Name this section",
-			description:
-				"Group related lessons under a clear heading. A short description helps students know what this part covers.",
+			description: "Group related lessons under a clear heading.",
 			art: SectionDetailsArt,
 			canAdvance: (v) => v.title.trim().length > 0,
+			render: () => (
+				<form.AppField name="title">
+					{(field) => (
+						<field.TextField
+							label="Title"
+							placeholder="e.g. Getting started"
+							autoFocus
+						/>
+					)}
+				</form.AppField>
+			),
+		},
+		{
+			key: "description",
+			eyebrow: "Details",
+			title: "Describe this section",
+			description:
+				"A short description helps students know what this part covers.",
+			art: LessonContentArt,
+			canAdvance: () => true,
 			multiline: true,
 			render: () => (
-				<>
-					<form.AppField name="title">
-						{(field) => (
-							<field.TextField
-								label="Title"
-								placeholder="e.g. Getting started"
-								autoFocus
-							/>
-						)}
-					</form.AppField>
-					<form.AppField name="description">
-						{(field) => (
-							<field.TextareaField
-								label="Description"
-								placeholder="What this section covers (optional)"
-							/>
-						)}
-					</form.AppField>
-				</>
+				<form.AppField name="description">
+					{(field) => (
+						<field.RichTextField
+							label="Description"
+							description="Optional, leave blank to skip."
+						/>
+					)}
+				</form.AppField>
 			),
 		},
 	];
@@ -109,8 +121,8 @@ export function SectionForm({
 				<FormStepper<SectionValues>
 					steps={steps}
 					values={values}
-					eyebrow={isEdit ? "Edit section" : "New section"}
-					submitLabel={isEdit ? "Save changes" : "Create section"}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
 					pendingLabel={isEdit ? "Saving…" : "Creating…"}
 					isPending={isPending}
 					onComplete={() => form.handleSubmit()}

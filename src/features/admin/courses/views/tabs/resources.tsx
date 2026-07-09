@@ -39,7 +39,7 @@ export function CourseResourcesTab({ courseId }: { courseId: string }) {
 				onValueChange={setSectionFilter}
 			/>
 			<FormDialog
-				title="Create Resource"
+				title="Create"
 				description="Add a new resource"
 				open={isOpen}
 				onOpenChange={setIsOpen}

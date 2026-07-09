@@ -6,6 +6,7 @@ import {
 	proposeSplitOffer,
 	publishCourse,
 	type ReviewRole,
+	requestChanges,
 	respondSplitOffer,
 	submitForReview,
 } from "./services";
@@ -50,6 +51,22 @@ export function usePublishCourse(
 		mutationFn: () => publishCourse(courseId),
 		onSuccess: () => {
 			toast.success("Course published");
+			invalidateCourse(queryClient, courseId);
+			options?.onSuccess?.();
+		},
+	});
+}
+
+export function useRequestChanges(
+	courseId: string,
+	options?: { onSuccess?: () => void },
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (payload: IPostFeedbackPayload) =>
+			requestChanges(courseId, payload),
+		onSuccess: ({ message }) => {
+			toast.success(message);
 			invalidateCourse(queryClient, courseId);
 			options?.onSuccess?.();
 		},

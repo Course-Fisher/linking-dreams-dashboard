@@ -77,9 +77,7 @@ export function AnnouncementForm({
 				content: value.content,
 				isPublished: value.isPublished,
 				studentIds: studentIds.length > 0 ? studentIds : undefined,
-				...(courseId
-					? { sectionId: toSectionIdPayload(value.sectionId) }
-					: {}),
+				...(courseId ? { sectionId: toSectionIdPayload(value.sectionId) } : {}),
 			});
 		},
 	});
@@ -118,7 +116,6 @@ export function AnnouncementForm({
 			art: LessonContentArt,
 			canAdvance: (v) => v.content.trim().length > 0,
 			multiline: true,
-			fullWidth: true,
 			render: () => (
 				<form.AppField name="content">
 					{(field) => (
@@ -198,8 +195,8 @@ export function AnnouncementForm({
 				<FormStepper<AnnouncementValues>
 					steps={steps}
 					values={values}
-					eyebrow={isEdit ? "Edit announcement" : "New announcement"}
-					submitLabel={isEdit ? "Save changes" : "Create announcement"}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
 					pendingLabel={isEdit ? "Saving…" : "Creating…"}
 					isPending={isPending}
 					onComplete={() => form.handleSubmit()}

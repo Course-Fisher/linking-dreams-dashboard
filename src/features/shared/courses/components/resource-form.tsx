@@ -189,7 +189,6 @@ export function ResourceForm({
 			art: LessonContentArt,
 			canAdvance: () => true,
 			multiline: true,
-			fullWidth: true,
 			render: () => (
 				<form.AppField name="description">
 					{(field) => <field.RichTextField />}
@@ -313,8 +312,8 @@ export function ResourceForm({
 				<FormStepper<ResourceValues>
 					steps={steps}
 					values={values}
-					eyebrow={isEdit ? "Edit resource" : "New resource"}
-					submitLabel={isEdit ? "Save changes" : "Create resource"}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
 					pendingLabel={isEdit ? "Saving…" : "Creating…"}
 					isPending={isPending}
 					onComplete={() => form.handleSubmit()}

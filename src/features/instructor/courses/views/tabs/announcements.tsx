@@ -99,7 +99,7 @@ function CourseAnnouncementItem({
 			</Message>
 
 			<FormDialog
-				title="Edit Announcement"
+				title="Edit"
 				description="Update the content of the announcement"
 				open={isEditOpen}
 				onOpenChange={setIsEditOpen}
@@ -149,7 +149,7 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 				onValueChange={setSectionFilter}
 			/>
 			<FormDialog
-				title="Create Announcement"
+				title="Create"
 				description="Create new announcement"
 				open={isOpen}
 				onOpenChange={setIsOpen}

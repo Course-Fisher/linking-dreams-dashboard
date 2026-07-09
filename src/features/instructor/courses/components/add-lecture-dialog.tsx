@@ -24,7 +24,7 @@ export function AddLectureDialog({
 
 	return (
 		<FormDialog
-			title="Add Lesson"
+			title="Create"
 			description="Create a new lesson"
 			open={open}
 			onOpenChange={onOpenChange}
