@@ -1,4 +1,5 @@
 import { PlayIcon } from "lucide-react";
+import { ImagePlaceholderArt } from "#/components/shared/empty-state-art";
 import { RichTextContent } from "#/components/tiptap/content";
 import { Badge } from "#/components/ui/badge";
 import {
@@ -32,12 +33,16 @@ export function CourseHero({
 				: "Draft";
 
 	const image = (
-		<div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-muted">
-			<img
-				src={course.thumbnail || "/logo192.png"}
-				alt={course.title}
-				className="size-full object-cover"
-			/>
+		<div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-2xl bg-muted">
+			{course.thumbnail ? (
+				<img
+					src={course.thumbnail}
+					alt={course.title}
+					className="size-full object-cover"
+				/>
+			) : (
+				<ImagePlaceholderArt />
+			)}
 			{previewVideo && (
 				<div className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors group-hover:bg-black/20">
 					<div className="flex size-14 items-center justify-center rounded-full bg-white/90 shadow-md transition-transform group-hover:scale-105">

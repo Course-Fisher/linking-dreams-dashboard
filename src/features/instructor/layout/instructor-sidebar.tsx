@@ -80,10 +80,12 @@ const data = {
 
 const InstructorSidebar = ({
 	user,
+	profileImage,
 	isOnboarded,
 	...props
 }: React.ComponentProps<typeof Sidebar> & {
 	user: IUser;
+	profileImage?: string | null;
 	isOnboarded: boolean;
 }) => {
 	const [tutorialOpen, setTutorialOpen] = useState(false);
@@ -122,28 +124,29 @@ const InstructorSidebar = ({
 								]
 							: []),
 					]}
-					title="Content Management"
+					title="Courses"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
 					items={data.people}
-					title="Enrollment Management"
-					disabled={!isOnboarded}
-				/>
-				<NavSecondary
-					items={data.management}
-					title="Administration Management"
+					title="Enrollments"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
 					items={data.finance}
-					title="Finance Management"
+					title="Finance"
+					disabled={!isOnboarded}
+				/>
+				<NavSecondary
+					items={data.management}
+					title="Administration"
 					disabled={!isOnboarded}
 				/>
 			</SidebarContent>
 			<SidebarFooter>
 				<NavUser
 					user={user}
+					image={profileImage}
 					links={[
 						{
 							title: "Profile",

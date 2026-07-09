@@ -23,6 +23,7 @@ export interface IUser {
 	name: string;
 	role: string;
 	accountType?: string | null;
+	image?: string | null;
 }
 
 interface MyRouterContext {
@@ -45,11 +46,27 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			{
 				title: "Linking Dreams",
 			},
+			{
+				property: "og:image",
+				content: "/logo512.png",
+			},
 		],
 		links: [
 			{
 				rel: "stylesheet",
 				href: appCss,
+			},
+			{
+				rel: "icon",
+				href: "/favicon.ico",
+			},
+			{
+				rel: "apple-touch-icon",
+				href: "/logo192.png",
+			},
+			{
+				rel: "manifest",
+				href: "/manifest.json",
 			},
 		],
 	}),

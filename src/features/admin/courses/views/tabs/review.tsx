@@ -17,7 +17,6 @@ export function CourseReviewTab({
 }) {
 	return (
 		<ListCard
-			fill={false}
 			icon={<MessagesSquareIcon className="size-5" />}
 			title="Review"
 			description="Feedback and revenue-split negotiation for this course."

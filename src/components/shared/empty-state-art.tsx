@@ -434,6 +434,37 @@ export function DashboardLoadingArt({ className }: ArtProps) {
 	);
 }
 
+export function ImagePlaceholderArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn("h-auto w-16 text-muted-foreground", className)}
+		>
+			<title>No image</title>
+			<rect
+				x="10"
+				y="10"
+				width="180"
+				height="130"
+				rx="14"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<circle cx="60" cy="56" r="14" className="fill-muted-foreground/25" />
+			<path
+				d="M20 118l46-42 34 30 26-24 54 48"
+				className="stroke-muted-foreground/25"
+				strokeWidth="2"
+				fill="none"
+				strokeLinejoin="round"
+				strokeLinecap="round"
+			/>
+		</svg>
+	);
+}
+
 export function GenericEmptyArt({ className }: ArtProps) {
 	return (
 		<svg

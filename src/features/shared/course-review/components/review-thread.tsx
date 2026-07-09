@@ -201,7 +201,7 @@ export function ReviewThread({
 				</MessageScrollerProvider>
 			)}
 
-			<div className="flex flex-col gap-2 sm:flex-row">
+			<div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-end">
 				<Textarea
 					placeholder="Leave feedback…"
 					value={feedback}
@@ -210,6 +210,7 @@ export function ReviewThread({
 				/>
 				<Button
 					variant="outline"
+					className="shrink-0"
 					disabled={!feedback.trim() || postFeedback.isPending}
 					onClick={() =>
 						postFeedback.mutate(
@@ -222,7 +223,7 @@ export function ReviewThread({
 				</Button>
 			</div>
 
-			<div className="flex gap-2">
+			<div className="flex flex-wrap items-center gap-2">
 				{canRespond && (
 					<>
 						<Button size="sm" onClick={() => setIsAcceptOpen(true)}>
