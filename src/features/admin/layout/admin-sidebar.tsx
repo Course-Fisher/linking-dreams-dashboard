@@ -2,6 +2,7 @@
 
 import { Link } from "@tanstack/react-router";
 import {
+	CircleHelpIcon,
 	GraduationCapIcon,
 	GroupIcon,
 	LayoutDashboardIcon,
@@ -15,6 +16,7 @@ import {
 	UsersIcon,
 	WalletIcon,
 } from "lucide-react";
+import { useState } from "react";
 import {
 	Sidebar,
 	SidebarContent,
@@ -24,6 +26,7 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
+import { HowItWorksDialog } from "#/features/shared/tutorial/components/how-it-works-dialog";
 import { BrandLogo } from "#/layout/brand-logo";
 import { NavSecondary } from "#/layout/nav-secondary";
 import { NavUser } from "#/layout/nav-user.tsx";
@@ -113,6 +116,7 @@ const AdminSidebar = ({
 	user,
 	...props
 }: React.ComponentProps<typeof Sidebar> & { user: IUser }) => {
+	const [tutorialOpen, setTutorialOpen] = useState(false);
 	return (
 		<Sidebar variant="inset" collapsible="icon" {...props}>
 			<SidebarHeader>
@@ -128,7 +132,17 @@ const AdminSidebar = ({
 			</SidebarHeader>
 			<SidebarContent>
 				<NavSecondary items={data.overview} title="Overview" />
-				<NavSecondary items={data.learning} title="Learning" />
+				<NavSecondary
+					items={[
+						...data.learning,
+						{
+							title: "How it works",
+							icon: <CircleHelpIcon />,
+							onClick: () => setTutorialOpen(true),
+						},
+					]}
+					title="Learning"
+				/>
 				<NavSecondary items={data.finance} title="Finance" />
 				<NavSecondary items={data.people} title="People" />
 				<NavSecondary items={data.administration} title="Administration" />
@@ -136,6 +150,7 @@ const AdminSidebar = ({
 			<SidebarFooter>
 				<NavUser user={user} loginPath="/admin/login" links={data.userLinks} />
 			</SidebarFooter>
+			<HowItWorksDialog open={tutorialOpen} onOpenChange={setTutorialOpen} />
 		</Sidebar>
 	);
 };

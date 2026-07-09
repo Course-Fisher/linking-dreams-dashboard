@@ -12,11 +12,6 @@ function CourseTitleCell({ course }: { course: ICourse }) {
 
 	return (
 		<div className="flex items-center gap-3">
-			<img
-				src={course.thumbnail || "/logo192.png"}
-				alt={course.title}
-				className="size-10 shrink-0 rounded-md object-cover"
-			/>
 			<button
 				type="button"
 				className="font-medium text-left hover:underline"

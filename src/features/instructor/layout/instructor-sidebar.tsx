@@ -2,6 +2,7 @@
 
 import { Link } from "@tanstack/react-router";
 import {
+	CircleHelpIcon,
 	GraduationCapIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
@@ -12,6 +13,7 @@ import {
 	UsersIcon,
 	WalletIcon,
 } from "lucide-react";
+import { useState } from "react";
 import {
 	Sidebar,
 	SidebarContent,
@@ -21,6 +23,7 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
+import { HowItWorksDialog } from "#/features/shared/tutorial/components/how-it-works-dialog";
 import { BrandLogo } from "#/layout/brand-logo";
 import { NavSecondary } from "#/layout/nav-secondary";
 import { NavUser } from "#/layout/nav-user.tsx";
@@ -78,6 +81,7 @@ const InstructorSidebar = ({
 	user: IUser;
 	isOnboarded: boolean;
 }) => {
+	const [tutorialOpen, setTutorialOpen] = useState(false);
 	return (
 		<Sidebar variant="inset" collapsible="icon" {...props}>
 			<SidebarHeader>
@@ -98,7 +102,14 @@ const InstructorSidebar = ({
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
-					items={data.teaching}
+					items={[
+						...data.teaching,
+						{
+							title: "How it works",
+							icon: <CircleHelpIcon />,
+							onClick: () => setTutorialOpen(true),
+						},
+					]}
 					title="Teaching"
 					disabled={!isOnboarded}
 				/>
@@ -125,6 +136,7 @@ const InstructorSidebar = ({
 					]}
 				/>
 			</SidebarFooter>
+			<HowItWorksDialog open={tutorialOpen} onOpenChange={setTutorialOpen} />
 		</Sidebar>
 	);
 };
