@@ -60,7 +60,7 @@ export const resourceSchema = z.object({
 	isFree: z.boolean(),
 	metadata: z.record(z.string(), z.unknown()).optional(),
 	files: z.array(z.object({ url: z.string() })).optional(),
-	sectionId: z.string().optional(),
+	sectionId: z.number().optional(),
 	studentId: z.string().optional(),
 });
 
@@ -73,7 +73,17 @@ export const announcementSchema = z.object({
 	isPublished: z.boolean(),
 	// One or more specific students to target; omit/empty for all enrolled students.
 	studentIds: z.array(z.string()).optional(),
+	// Section picker value: a section id as a string, or the whole-course
+	// sentinel. Converted to a number (or omitted) on submit.
+	sectionId: z.string(),
 });
 
-export type ICreateAnnouncementPayload = z.infer<typeof announcementSchema>;
+// On the wire, `sectionId` is a number (or omitted for a course-wide
+// announcement) — the string form value is converted on submit.
+export type ICreateAnnouncementPayload = Omit<
+	z.infer<typeof announcementSchema>,
+	"sectionId"
+> & {
+	sectionId?: number;
+};
 export type IUpdateAnnouncementPayload = Partial<ICreateAnnouncementPayload>;

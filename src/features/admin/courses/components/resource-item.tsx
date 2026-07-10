@@ -27,6 +27,7 @@ import {
 } from "#/features/admin/courses/mutations";
 import type { IResource } from "#/features/admin/courses/types";
 import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
+import { SectionBadge } from "#/features/shared/sections/components/section-badge";
 import { ResourceForm } from "./resource-form";
 
 export function ResourceItem({ item }: { item: IResource }) {
@@ -72,6 +73,11 @@ export function ResourceItem({ item }: { item: IResource }) {
 						<ItemDescription>{item.description || item.url}</ItemDescription>
 					</ItemContent>
 					<ItemActions>
+						<SectionBadge
+							courseId={String(item.courseId)}
+							sectionId={item.sectionId}
+							scope={item.scope}
+						/>
 						{item.isFree && <Badge variant="outline">Free</Badge>}
 						<Button variant="ghost" size="icon-sm" asChild>
 							<a href={item.url} target="_blank" rel="noopener noreferrer">
@@ -103,6 +109,7 @@ export function ResourceItem({ item }: { item: IResource }) {
 				onOpenChange={setIsEditOpen}
 			>
 				<ResourceForm
+					courseId={String(item.courseId)}
 					initialValues={item}
 					onSubmit={(values) =>
 						updateMutation.mutate({ id: item.id, data: values })

@@ -18,6 +18,8 @@ export interface IQuizQuestion {
 export interface IQuizListItem {
 	id: number;
 	courseId: number;
+	sectionId?: number | null;
+	scope?: "course" | "section";
 	title: string;
 	description: string | null;
 	passingScore: number;
@@ -31,6 +33,8 @@ export interface IQuizListItem {
 export interface IQuiz {
 	id: number;
 	courseId: number;
+	sectionId?: number | null;
+	scope?: "course" | "section";
 	title: string;
 	description: string | null;
 	passingScore: number;

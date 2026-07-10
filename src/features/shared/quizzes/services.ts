@@ -2,9 +2,17 @@ import { axiosInstance } from "#/lib/api-client";
 import type { ICreateQuizPayload, IUpdateQuizPayload } from "./schema";
 import type { IQuiz, IQuizListItem } from "./types";
 
-export async function getCourseQuizzes(courseId: string) {
+export type QuizListParams = {
+	sectionId?: number;
+};
+
+export async function getCourseQuizzes(
+	courseId: string,
+	params?: QuizListParams,
+) {
 	const { data } = await axiosInstance.get<IQuizListItem[]>(
 		`/courses/${courseId}/quizzes`,
+		{ params },
 	);
 	return data;
 }

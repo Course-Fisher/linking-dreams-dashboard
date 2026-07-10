@@ -9,6 +9,13 @@ import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
 import { Textarea } from "#/components/ui/textarea";
 import {
 	FormStepper,
@@ -26,6 +33,11 @@ import {
 } from "#/features/shared/quizzes/mutations";
 import { quizSchema } from "#/features/shared/quizzes/schema";
 import type { IQuiz } from "#/features/shared/quizzes/types";
+import {
+	toSectionIdPayload,
+	WHOLE_COURSE_VALUE,
+} from "#/features/shared/sections/constants";
+import { useSectionFieldOptions } from "#/features/shared/sections/hooks";
 
 interface OptionDraft {
 	text: string;
@@ -42,6 +54,8 @@ interface QuizDraft {
 	passingScore: number;
 	isPublished: boolean;
 	questions: QuestionDraft[];
+	/** Section picker value: a section id as a string, or the whole-course sentinel. */
+	sectionId: string;
 }
 
 const emptyOption = (): OptionDraft => ({ text: "", isCorrect: false });
@@ -59,6 +73,7 @@ function toDraft(quiz?: IQuiz): QuizDraft {
 			passingScore: 70,
 			isPublished: false,
 			questions: [emptyQuestion()],
+			sectionId: WHOLE_COURSE_VALUE,
 		};
 	}
 	return {
@@ -66,6 +81,7 @@ function toDraft(quiz?: IQuiz): QuizDraft {
 		description: quiz.description ?? "",
 		passingScore: quiz.passingScore,
 		isPublished: quiz.isPublished,
+		sectionId: quiz.sectionId ? String(quiz.sectionId) : WHOLE_COURSE_VALUE,
 		questions: quiz.questions.map((q) => ({
 			prompt: q.prompt,
 			points: q.points,
@@ -89,6 +105,7 @@ export function QuizBuilderDialog({
 	onOpenChange,
 }: QuizBuilderDialogProps) {
 	const [draft, setDraft] = useState<QuizDraft>(() => toDraft(quiz));
+	const sectionOptions = useSectionFieldOptions(courseId);
 
 	const close = () => onOpenChange(false);
 	const createMutation = useCreateQuiz(courseId, close);
@@ -122,7 +139,10 @@ export function QuizBuilderDialog({
 		}));
 
 	const handleSubmit = () => {
-		const parsed = quizSchema.safeParse(draft);
+		const parsed = quizSchema.safeParse({
+			...draft,
+			sectionId: toSectionIdPayload(draft.sectionId),
+		});
 		if (!parsed.success) {
 			toast.error(parsed.error.issues[0]?.message ?? "Please check the form");
 			return;
@@ -165,6 +185,25 @@ export function QuizBuilderDialog({
 							value={draft.passingScore}
 							onChange={(e) => patch({ passingScore: Number(e.target.value) })}
 						/>
+					</div>
+
+					<div className="grid gap-2">
+						<Label htmlFor="quiz-section">Section</Label>
+						<Select
+							value={draft.sectionId}
+							onValueChange={(value) => patch({ sectionId: value })}
+						>
+							<SelectTrigger id="quiz-section" className="w-full">
+								<SelectValue placeholder="Whole course" />
+							</SelectTrigger>
+							<SelectContent>
+								{sectionOptions.map((option) => (
+									<SelectItem key={option.value} value={option.value}>
+										{option.label}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
 					</div>
 				</>
 			),

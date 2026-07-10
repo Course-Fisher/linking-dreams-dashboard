@@ -9,15 +9,23 @@ import {
 	LessonBasicsArt,
 	LinkArt,
 	ScheduleArt,
+	VisibilityArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
+import {
+	toSectionIdPayload,
+	WHOLE_COURSE_VALUE,
+} from "#/features/shared/sections/constants";
+import { useSectionFieldOptions } from "#/features/shared/sections/hooks";
 
 interface SessionFormProps {
+	courseId: string;
 	initialValues?: IClassSession;
 	onSubmit: (values: {
 		title: string;
 		scheduledAt: string;
 		durationMinutes?: number;
 		meetingUrl?: string;
+		sectionId?: number;
 	}) => void;
 	isPending: boolean;
 	/** Dismiss the surrounding dialog from the first step's Cancel. */
@@ -36,15 +44,18 @@ type SessionValues = {
 	scheduledAt: string;
 	durationMinutes: number;
 	meetingUrl: string;
+	sectionId: string;
 };
 
 export function SessionForm({
+	courseId,
 	initialValues,
 	onSubmit,
 	isPending,
 	onCancel,
 }: SessionFormProps) {
 	const isEdit = !!initialValues;
+	const sectionOptions = useSectionFieldOptions(courseId);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -52,6 +63,9 @@ export function SessionForm({
 			scheduledAt: toLocalInputValue(initialValues?.scheduledAt),
 			durationMinutes: initialValues?.durationMinutes ?? 0,
 			meetingUrl: initialValues?.meetingUrl ?? "",
+			sectionId: initialValues?.sectionId
+				? String(initialValues.sectionId)
+				: WHOLE_COURSE_VALUE,
 		},
 		validators: { onSubmit: sessionSchema },
 		onSubmit: async ({ value }) =>
@@ -61,6 +75,7 @@ export function SessionForm({
 				durationMinutes:
 					value.durationMinutes > 0 ? value.durationMinutes : undefined,
 				meetingUrl: value.meetingUrl || undefined,
+				sectionId: toSectionIdPayload(value.sectionId),
 			}),
 	});
 
@@ -125,6 +140,26 @@ export function SessionForm({
 							label="Meeting link (Google Meet, Zoom, etc.)"
 							placeholder="https://meet.google.com/..."
 							type="url"
+						/>
+					)}
+				</form.AppField>
+			),
+		},
+		{
+			key: "section",
+			eyebrow: "Scope",
+			title: "Where does this belong?",
+			description:
+				"Keep it course-wide, or attach it to a specific section so only that part of the curriculum shows it.",
+			art: VisibilityArt,
+			canAdvance: () => true,
+			render: () => (
+				<form.AppField name="sectionId">
+					{(field) => (
+						<field.SelectField
+							label="Section"
+							placeholder="Whole course"
+							options={sectionOptions}
 						/>
 					)}
 				</form.AppField>

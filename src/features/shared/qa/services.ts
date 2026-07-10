@@ -5,6 +5,7 @@ import type { IQaAnswer, IQaQuestion, IQaQuestionListItem } from "./types";
 export type QaListParams = {
 	page?: number;
 	limit?: number;
+	sectionId?: number;
 };
 
 export async function getCourseQuestions(

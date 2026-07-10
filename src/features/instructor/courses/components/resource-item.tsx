@@ -28,6 +28,7 @@ import type {
 	ResourceType,
 } from "#/features/instructor/courses/types";
 import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
+import { SectionBadge } from "#/features/shared/sections/components/section-badge";
 import { cn } from "#/lib/utils";
 import { ResourceForm } from "./resource-form";
 
@@ -126,6 +127,13 @@ export function ResourceItem({ item }: { item: IResource }) {
 						)}
 					</div>
 
+					<SectionBadge
+						courseId={String(item.courseId)}
+						sectionId={item.sectionId}
+						scope={item.scope}
+						className="hidden shrink-0 sm:inline-flex"
+					/>
+
 					{item.isFree && (
 						<Badge
 							variant="outline"
@@ -176,6 +184,7 @@ export function ResourceItem({ item }: { item: IResource }) {
 				onOpenChange={setIsEditOpen}
 			>
 				<ResourceForm
+					courseId={String(item.courseId)}
 					initialValues={item}
 					onSubmit={(values) =>
 						updateMutation.mutate({ id: item.id, data: values })

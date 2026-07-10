@@ -17,6 +17,11 @@ import {
 	SessionsErrorArt,
 	SessionsLoadingArt,
 } from "#/features/shared/courses/components/course-illustrations";
+import { SectionFilter } from "#/features/shared/sections/components/section-filter";
+import {
+	ALL_SECTIONS_VALUE,
+	toSectionFilterParam,
+} from "#/features/shared/sections/constants";
 import { AttendanceSummaryTable } from "./attendance-summary-table";
 import { SessionForm } from "./session-form";
 import { SessionItem } from "./session-item";
@@ -24,8 +29,11 @@ import { SessionItem } from "./session-item";
 export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+	const [sectionFilter, setSectionFilter] = useState(ALL_SECTIONS_VALUE);
 	const { data, isLoading, isError, refetch } = useQuery(
-		getCourseSessionsOptions(courseId),
+		getCourseSessionsOptions(courseId, {
+			sectionId: toSectionFilterParam(sectionFilter),
+		}),
 	);
 	const createMutation = useCreateSession(courseId, () => setIsOpen(false));
 
@@ -33,6 +41,11 @@ export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 
 	const actions = (
 		<div className="flex items-center gap-2">
+			<SectionFilter
+				courseId={courseId}
+				value={sectionFilter}
+				onValueChange={setSectionFilter}
+			/>
 			<Button variant="outline" onClick={() => setIsSummaryOpen(true)}>
 				<ChartColumnIcon className="size-4" />
 				Summary
@@ -50,6 +63,7 @@ export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 				}
 			>
 				<SessionForm
+					courseId={courseId}
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
 					onCancel={() => setIsOpen(false)}
