@@ -3,8 +3,8 @@ import { z } from "zod";
 export const courseSchema = z.object({
 	title: z.string().min(1, "Title is required"),
 	description: z.string(),
-	whatYouWillLearn: z.array(z.string()).optional(),
-	requirements: z.array(z.string()).optional(),
+	whatYouWillLearn: z.string().optional(),
+	requirements: z.string().optional(),
 	price: z.coerce.number().min(0),
 	discountedPrice: z.coerce.number().min(0),
 	isPublished: z.boolean(),
@@ -60,6 +60,7 @@ export const resourceSchema = z.object({
 	metadata: z.record(z.string(), z.unknown()).optional(),
 	files: z.array(z.object({ url: z.string() })).optional(),
 	sectionId: z.number().optional(),
+	lessonId: z.number().optional(),
 	studentId: z.string().optional(),
 });
 
@@ -71,13 +72,16 @@ export const announcementSchema = z.object({
 	content: z.string().min(1, "Content is required"),
 	isPublished: z.boolean(),
 	studentIds: z.array(z.string()).optional(),
-	sectionId: z.string(),
+	scope: z.string(),
 });
 
-export type ICreateAnnouncementPayload = Omit<
-	z.infer<typeof announcementSchema>,
-	"sectionId"
-> & {
+export type ICreateAnnouncementPayload = {
+	title: string;
+	content: string;
+	isPublished: boolean;
+	studentIds?: string[];
 	sectionId?: number;
+	lessonId?: number;
+	studentId?: string;
 };
 export type IUpdateAnnouncementPayload = Partial<ICreateAnnouncementPayload>;

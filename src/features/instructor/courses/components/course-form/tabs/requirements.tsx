@@ -9,7 +9,7 @@ import { useUpdateCourse } from "#/features/instructor/courses/mutations";
 import type { ICourse } from "#/features/instructor/courses/types";
 
 const schema = z.object({
-	requirements: z.array(z.string()),
+	requirements: z.string(),
 });
 
 const FORM_ID = "course-requirements-form";
@@ -22,7 +22,7 @@ export function RequirementsTab({ course }: { course: ICourse }) {
 
 	const form = useAppForm({
 		defaultValues: {
-			requirements: course.requirements ?? [],
+			requirements: course.requirements ?? "",
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -59,11 +59,9 @@ export function RequirementsTab({ course }: { course: ICourse }) {
 				<FieldGroup>
 					<form.AppField name="requirements">
 						{(field) => (
-							<field.StringListField
+							<field.RichTextField
 								label="Requirements"
-								placeholder="e.g. Basic JavaScript knowledge"
-								addLabel="Add requirement"
-								tooltip="Bullet points listing prerequisites students need before taking this course."
+								tooltip="Prerequisites students need before taking this course."
 							/>
 						)}
 					</form.AppField>

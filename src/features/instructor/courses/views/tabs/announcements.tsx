@@ -61,6 +61,7 @@ function CourseAnnouncementItem({
 						<SectionBadge
 							courseId={courseId}
 							sectionId={item.sectionId}
+							lessonId={item.lessonId}
 							scope={item.scope}
 						/>
 					</MessageHeader>

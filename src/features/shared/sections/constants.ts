@@ -19,3 +19,58 @@ export function toSectionFilterParam(value?: string): number | undefined {
 	const parsed = Number(value);
 	return Number.isFinite(parsed) ? parsed : undefined;
 }
+
+export const SCOPE_PREFIX = {
+	section: "section:",
+	lesson: "lesson:",
+	student: "student:",
+} as const;
+
+export interface ScopePayload {
+	sectionId?: number;
+	lessonId?: number;
+	studentId?: string;
+}
+
+export function toScopePayload(value?: string): ScopePayload {
+	if (!value || value === WHOLE_COURSE_VALUE) return {};
+	if (value.startsWith(SCOPE_PREFIX.section)) {
+		const id = Number(value.slice(SCOPE_PREFIX.section.length));
+		return Number.isFinite(id) ? { sectionId: id } : {};
+	}
+	if (value.startsWith(SCOPE_PREFIX.lesson)) {
+		const id = Number(value.slice(SCOPE_PREFIX.lesson.length));
+		return Number.isFinite(id) ? { lessonId: id } : {};
+	}
+	if (value.startsWith(SCOPE_PREFIX.student)) {
+		return { studentId: value.slice(SCOPE_PREFIX.student.length) };
+	}
+	return {};
+}
+
+interface ScopeSubOption {
+	value: string;
+	label: string;
+}
+
+export function buildScopeOptions(groups: {
+	sections: ScopeSubOption[];
+	lessons: ScopeSubOption[];
+	students: ScopeSubOption[];
+}) {
+	return [
+		{ value: WHOLE_COURSE_VALUE, label: "Whole course" },
+		...groups.sections.map((s) => ({
+			value: `${SCOPE_PREFIX.section}${s.value}`,
+			label: `Section: ${s.label}`,
+		})),
+		...groups.lessons.map((l) => ({
+			value: `${SCOPE_PREFIX.lesson}${l.value}`,
+			label: `Lesson: ${l.label}`,
+		})),
+		...groups.students.map((s) => ({
+			value: `${SCOPE_PREFIX.student}${s.value}`,
+			label: `Student: ${s.label}`,
+		})),
+	];
+}

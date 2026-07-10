@@ -3,8 +3,8 @@ export interface ICourse {
 	title: string;
 	slug: string;
 	description?: string;
-	whatYouWillLearn?: string[];
-	requirements?: string[];
+	whatYouWillLearn?: string;
+	requirements?: string;
 	thumbnail?: string;
 	videoUrl?: string;
 	price: number;
@@ -76,7 +76,8 @@ export interface IResource {
 	id: string;
 	courseId: string;
 	sectionId?: string | number | null;
-	scope?: "course" | "section";
+	lessonId?: string | number | null;
+	scope?: "course" | "section" | "lesson" | "student";
 	studentId?: string;
 	type: ResourceType;
 	title: string;
@@ -97,7 +98,9 @@ export interface IAnnouncement {
 	isPublished: boolean;
 	courseId?: string;
 	sectionId?: string | number | null;
-	scope?: "course" | "section";
+	lessonId?: string | number | null;
+	scope?: "course" | "section" | "lesson" | "student";
+	studentId?: string;
 	instructorId: string;
 	course?: { id: string; title: string };
 	instructor?: { id: string; name: string };

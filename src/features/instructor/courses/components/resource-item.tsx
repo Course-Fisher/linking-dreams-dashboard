@@ -114,6 +114,7 @@ export function ResourceItem({ item }: { item: IResource }) {
 							<SectionBadge
 								courseId={String(item.courseId)}
 								sectionId={item.sectionId}
+								lessonId={item.lessonId}
 								scope={item.scope}
 							/>
 							{item.isFree && <Badge variant="outline">Free</Badge>}

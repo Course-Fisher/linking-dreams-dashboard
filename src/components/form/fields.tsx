@@ -395,13 +395,34 @@ export function DateTimeField({
 	);
 }
 
-export function RichTextField({ label, description, className }: BaseFieldProps) {
+interface RichTextFieldProps extends BaseFieldProps {
+	tooltip?: ReactNode;
+}
+
+export function RichTextField({
+	label,
+	description,
+	className,
+	tooltip,
+}: RichTextFieldProps) {
 	const field = useFieldContext<string>();
 	const isInvalid = useInvalid(field.state.meta);
 
 	return (
 		<Field data-invalid={isInvalid} className={className}>
-			{label && <FieldLabel htmlFor={field.name}>{label}</FieldLabel>}
+			{label && (
+				<FieldLabel htmlFor={field.name} className="flex items-center gap-1.5">
+					{label}
+					{tooltip && (
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<InfoIcon className="size-3.5 text-muted-foreground" />
+							</TooltipTrigger>
+							<TooltipContent>{tooltip}</TooltipContent>
+						</Tooltip>
+					)}
+				</FieldLabel>
+			)}
 			<RichTextEditor
 				value={field.state.value ?? ""}
 				onChange={field.handleChange}

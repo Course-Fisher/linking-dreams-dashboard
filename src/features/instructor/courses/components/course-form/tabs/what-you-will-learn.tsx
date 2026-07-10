@@ -9,7 +9,7 @@ import { useUpdateCourse } from "#/features/instructor/courses/mutations";
 import type { ICourse } from "#/features/instructor/courses/types";
 
 const schema = z.object({
-	whatYouWillLearn: z.array(z.string()),
+	whatYouWillLearn: z.string(),
 });
 
 const FORM_ID = "course-what-you-will-learn-form";
@@ -22,7 +22,7 @@ export function WhatYouWillLearnTab({ course }: { course: ICourse }) {
 
 	const form = useAppForm({
 		defaultValues: {
-			whatYouWillLearn: course.whatYouWillLearn ?? [],
+			whatYouWillLearn: course.whatYouWillLearn ?? "",
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -59,11 +59,9 @@ export function WhatYouWillLearnTab({ course }: { course: ICourse }) {
 				<FieldGroup>
 					<form.AppField name="whatYouWillLearn">
 						{(field) => (
-							<field.StringListField
+							<field.RichTextField
 								label="What you'll learn"
-								placeholder="e.g. Build a REST API from scratch"
-								addLabel="Add learning outcome"
-								tooltip="Bullet points shown on the course landing page describing outcomes students will gain."
+								tooltip="Shown on the course landing page describing outcomes students will gain."
 							/>
 						)}
 					</form.AppField>

@@ -25,10 +25,7 @@ export function SectionFilter({
 			onValueChange={onValueChange}
 			placeholder="Filter by section"
 			className={className}
-			items={[
-				{ value: ALL_SECTIONS_VALUE, label: "All sections" },
-				...options,
-			]}
+			items={[{ value: ALL_SECTIONS_VALUE, label: "All sections" }, ...options]}
 		/>
 	);
 }
