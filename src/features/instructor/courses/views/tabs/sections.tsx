@@ -14,7 +14,15 @@ import { useCreateSection } from "#/features/instructor/courses/mutations";
 import { getSectionsOptions } from "#/features/instructor/courses/queries";
 import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
-export function CourseSectionTab({ courseId }: { courseId: string }) {
+export function CourseSectionTab({
+	courseId,
+	courseIsFree,
+	courseIsPublished,
+}: {
+	courseId: string;
+	courseIsFree?: boolean;
+	courseIsPublished?: boolean;
+}) {
 	const [isOpen, setIsOpen] = useState(false);
 	const { data, isLoading } = useQuery(getSectionsOptions(courseId));
 	const createMutation = useCreateSection(courseId, () => setIsOpen(false));
@@ -42,6 +50,8 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 				onSubmit={(values) => createMutation.mutate(values)}
 				isPending={createMutation.isPending}
 				onCancel={() => setIsOpen(false)}
+				courseIsFree={courseIsFree}
+				courseIsPublished={courseIsPublished}
 			/>
 		</FormDialog>
 	);
@@ -84,7 +94,12 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 				/>
 			}
 		>
-			<SectionList sections={sections} courseId={courseId} />
+			<SectionList
+				sections={sections}
+				courseId={courseId}
+				courseIsFree={courseIsFree}
+				courseIsPublished={courseIsPublished}
+			/>
 		</ListCard>
 	);
 }

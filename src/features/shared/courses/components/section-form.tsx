@@ -13,6 +13,10 @@ interface SectionFormProps {
 	isPending: boolean;
 	/** Dismiss the surrounding dialog/drawer from the first step's Cancel. */
 	onCancel?: () => void;
+	/** Parent course is free — sections can't be individually priced. */
+	courseIsFree?: boolean;
+	/** Parent course is published — pricing is locked. */
+	courseIsPublished?: boolean;
 }
 
 type SectionValues = ICreateSectionPayload;
@@ -22,8 +26,13 @@ export function SectionForm({
 	onSubmit,
 	isPending,
 	onCancel,
+	courseIsFree = false,
+	courseIsPublished = false,
 }: SectionFormProps) {
 	const isEdit = !!initialValues;
+	// A free course's sections are always free with no individual price, so the
+	// pricing step is dropped entirely. Once published, pricing is locked.
+	const priceLocked = courseIsPublished;
 
 	const form = useAppForm({
 		defaultValues: {
@@ -31,7 +40,7 @@ export function SectionForm({
 			description: initialValues?.description ?? "",
 			// Published state is toggled from the section's actions menu, not here.
 			isPublished: initialValues?.isPublished ?? false,
-			price: initialValues?.price ?? null,
+			price: courseIsFree ? null : (initialValues?.price ?? null),
 		},
 		validators: { onSubmit: sectionSchema },
 		onSubmit: async ({ value }) => onSubmit(value),
@@ -69,7 +78,11 @@ export function SectionForm({
 				</>
 			),
 		},
-		{
+	];
+
+	// Only paid courses expose the "sell this section on its own" step.
+	if (!courseIsFree) {
+		steps.push({
 			key: "access",
 			eyebrow: "Access",
 			title: "Sell this section on its own?",
@@ -82,15 +95,20 @@ export function SectionForm({
 					{(field) => (
 						<field.NumberField
 							label="Individual price"
-							description="Optional — leave blank for whole-course only."
+							description={
+								priceLocked
+									? "Locked — pricing can't change once the course is published."
+									: "Optional — leave blank for whole-course only."
+							}
 							min={0}
 							prefix="$"
+							disabled={priceLocked}
 						/>
 					)}
 				</form.AppField>
 			),
-		},
-	];
+		});
+	}
 
 	return (
 		<form.Subscribe selector={(s) => s.values}>

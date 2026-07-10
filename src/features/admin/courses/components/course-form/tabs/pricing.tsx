@@ -1,25 +1,42 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { TagIcon } from "lucide-react";
+import { LockIcon, TagIcon } from "lucide-react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
 import { FieldGroup } from "#/components/ui/field";
-import { coursesKeys } from "#/features/admin/courses/constants";
+import { coursesKeys, sectionsKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 
-const schema = z.object({
-	isFree: z.boolean(),
-	price: z.number().min(0),
-	discountedPrice: z.number().min(0),
-});
+const schema = z
+	.object({
+		isFree: z.boolean(),
+		price: z.number().min(0),
+		discountedPrice: z.number().min(0),
+	})
+	.refine((v) => v.isFree || v.price > 0, {
+		message: "Set a price greater than 0 for a paid course.",
+		path: ["price"],
+	})
+	.refine(
+		(v) => v.isFree || v.discountedPrice === 0 || v.discountedPrice < v.price,
+		{
+			message: "Discounted price must be less than the price.",
+			path: ["discountedPrice"],
+		},
+	);
 
 const FORM_ID = "course-pricing-form";
 
 export function PricingTab({ course }: { course: ICourse }) {
 	const queryClient = useQueryClient();
+	// Pricing is immutable once the course is published — unpublish to change it.
+	const locked = course.isPublished;
+
 	const updateMutation = useUpdateCourse(() => {
 		queryClient.invalidateQueries({ queryKey: coursesKeys.detail(course.id) });
+		// A free course cascades isFree/price onto its sections server-side.
+		queryClient.invalidateQueries({ queryKey: sectionsKeys.all });
 	});
 
 	const form = useAppForm({
@@ -32,7 +49,11 @@ export function PricingTab({ course }: { course: ICourse }) {
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
-			updateMutation.mutate({ id: course.id, data: value });
+			// Free ⇔ price 0: clear the stored price instead of just hiding it.
+			const data = value.isFree
+				? { isFree: true, price: 0, discountedPrice: 0 }
+				: value;
+			updateMutation.mutate({ id: course.id, data });
 		},
 	});
 
@@ -42,16 +63,18 @@ export function PricingTab({ course }: { course: ICourse }) {
 			title="Pricing"
 			description="Set whether this course is free or paid."
 			footer={
-				<div className="flex w-full justify-end">
-					<form.AppForm>
-						<form.SubmitButton
-							formId={FORM_ID}
-							isPending={updateMutation.isPending}
-						>
-							Save
-						</form.SubmitButton>
-					</form.AppForm>
-				</div>
+				locked ? undefined : (
+					<div className="flex w-full justify-end">
+						<form.AppForm>
+							<form.SubmitButton
+								formId={FORM_ID}
+								isPending={updateMutation.isPending}
+							>
+								Save
+							</form.SubmitButton>
+						</form.AppForm>
+					</div>
+				)
 			}
 		>
 			<form
@@ -63,9 +86,23 @@ export function PricingTab({ course }: { course: ICourse }) {
 				}}
 			>
 				<FieldGroup>
+					{locked && (
+						<div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-muted-foreground">
+							<LockIcon className="mt-0.5 size-4 shrink-0 text-amber-600" />
+							<span>
+								Pricing is locked because this course is published. Unpublish
+								the course to change its price.
+							</span>
+						</div>
+					)}
+
 					<form.AppField name="isFree">
 						{(field) => (
-							<field.SwitchField title="Free" description="Paid or Free" />
+							<field.SwitchField
+								title="Free"
+								description="Paid or Free"
+								disabled={locked}
+							/>
 						)}
 					</form.AppField>
 
@@ -75,7 +112,12 @@ export function PricingTab({ course }: { course: ICourse }) {
 								<div className="grid gap-4 sm:grid-cols-2">
 									<form.AppField name="price">
 										{(field) => (
-											<field.NumberField label="Price" min={0} prefix="$" />
+											<field.NumberField
+												label="Price"
+												min={0}
+												prefix="$"
+												disabled={locked}
+											/>
 										)}
 									</form.AppField>
 
@@ -85,6 +127,7 @@ export function PricingTab({ course }: { course: ICourse }) {
 												label="Discounted Price"
 												min={0}
 												prefix="$"
+												disabled={locked}
 											/>
 										)}
 									</form.AppField>

@@ -31,9 +31,13 @@ import {
 export function SectionItem({
 	item,
 	index,
+	courseIsFree,
+	courseIsPublished,
 }: {
 	item: ISection;
 	index: number;
+	courseIsFree?: boolean;
+	courseIsPublished?: boolean;
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -74,6 +78,8 @@ export function SectionItem({
 				onDeleteOpenChange={setIsDeleteOpen}
 				onDelete={() => deleteMutation.mutate(item.id)}
 				isDeletePending={deleteMutation.isPending}
+				courseIsFree={courseIsFree}
+				courseIsPublished={courseIsPublished}
 				footer={
 					<>
 						<SectionResources sectionId={item.id} courseId={item.courseId} />

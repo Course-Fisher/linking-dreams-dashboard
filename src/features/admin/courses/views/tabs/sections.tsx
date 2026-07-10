@@ -9,7 +9,15 @@ import { SectionList } from "#/features/admin/courses/components/section-list";
 import { getSectionsOptions } from "#/features/admin/courses/queries";
 import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
-export function CourseSectionTab({ courseId }: { courseId: string }) {
+export function CourseSectionTab({
+	courseId,
+	courseIsFree,
+	courseIsPublished,
+}: {
+	courseId: string;
+	courseIsFree?: boolean;
+	courseIsPublished?: boolean;
+}) {
 	const { data, isLoading } = useQuery(getSectionsOptions(courseId));
 	const sections = data?.data ?? [];
 
@@ -27,7 +35,12 @@ export function CourseSectionTab({ courseId }: { courseId: string }) {
 				<EmptyState art={<CurriculumEmptyArt />} title="No curriculum yet" />
 			}
 		>
-			<SectionList sections={sections} courseId={courseId} />
+			<SectionList
+				sections={sections}
+				courseId={courseId}
+				courseIsFree={courseIsFree}
+				courseIsPublished={courseIsPublished}
+			/>
 		</ListCard>
 	);
 }

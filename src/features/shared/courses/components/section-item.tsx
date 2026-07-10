@@ -57,6 +57,10 @@ interface SectionItemProps {
 	children?: ReactNode;
 	/** Rendered below the lesson list — e.g. resources, add-content actions. */
 	footer?: ReactNode;
+	/** Parent course is free — sections can't be individually priced. */
+	courseIsFree?: boolean;
+	/** Parent course is published — pricing is locked. */
+	courseIsPublished?: boolean;
 }
 
 export function SectionItem({
@@ -74,6 +78,8 @@ export function SectionItem({
 	isDeletePending,
 	children,
 	footer,
+	courseIsFree,
+	courseIsPublished,
 }: SectionItemProps) {
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const {
@@ -222,6 +228,8 @@ export function SectionItem({
 					onSubmit={onEditSubmit}
 					isPending={isEditPending}
 					onCancel={() => onEditOpenChange(false)}
+					courseIsFree={courseIsFree}
+					courseIsPublished={courseIsPublished}
 				/>
 			</FormDialog>
 
