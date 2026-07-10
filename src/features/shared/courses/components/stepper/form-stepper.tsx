@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
+import { cn } from "#/lib/utils";
 
 export interface StepDef<TValues> {
 	key: string;
@@ -12,6 +13,7 @@ export interface StepDef<TValues> {
 	canAdvance: (values: TValues) => boolean;
 	render: () => ReactNode;
 	multiline?: boolean;
+	fullWidth?: boolean;
 }
 
 interface FormStepperProps<TValues> {
@@ -46,6 +48,7 @@ export function FormStepper<TValues>({
 }: FormStepperProps<TValues>) {
 	const reduce = useReducedMotion();
 	const [{ index, direction }, setStep] = useState({ index: 0, direction: 1 });
+	const [layoutIndex, setLayoutIndex] = useState(0);
 
 	const isFirst = index === 0;
 	const isLast = index === steps.length - 1;
@@ -73,6 +76,7 @@ export function FormStepper<TValues>({
 
 	const dir = reduce ? 0 : direction;
 	const Art = current.art;
+	const isFullWidth = !!steps[layoutIndex].fullWidth;
 
 	return (
 		<div className="-m-4 flex h-[560px] flex-col overflow-hidden rounded-xl">
@@ -107,29 +111,37 @@ export function FormStepper<TValues>({
 				</div>
 			</div>
 
-			<div className="grid min-h-0 flex-1 lg:grid-cols-2">
-				<div className="relative hidden items-center justify-center overflow-hidden bg-gradient-to-br from-primary/5 via-transparent to-primary/10 p-8 lg:flex">
-					<AnimatePresence mode="wait" custom={dir}>
-						<motion.div
-							key={current.key}
-							custom={dir}
-							variants={slide}
-							initial="enter"
-							animate="center"
-							exit="exit"
-							transition={transition}
-							className="flex w-full items-center justify-center"
-						>
-							<Art />
-						</motion.div>
-					</AnimatePresence>
-				</div>
+			<div
+				className={cn("grid min-h-0 flex-1", !isFullWidth && "lg:grid-cols-2")}
+			>
+				{!isFullWidth && (
+					<div className="relative hidden items-center justify-center overflow-hidden bg-gradient-to-br from-primary/5 via-transparent to-primary/10 p-8 lg:flex">
+						<AnimatePresence mode="wait" custom={dir}>
+							<motion.div
+								key={current.key}
+								custom={dir}
+								variants={slide}
+								initial="enter"
+								animate="center"
+								exit="exit"
+								transition={transition}
+								className="flex w-full items-center justify-center"
+							>
+								<Art />
+							</motion.div>
+						</AnimatePresence>
+					</div>
+				)}
 
 				<form
 					className="flex min-h-0 flex-col justify-between p-6 sm:p-8"
 					onSubmit={onSubmit}
 				>
-					<AnimatePresence mode="wait" custom={dir}>
+					<AnimatePresence
+						mode="wait"
+						custom={dir}
+						onExitComplete={() => setLayoutIndex(index)}
+					>
 						<motion.div
 							key={current.key}
 							custom={dir}
@@ -138,7 +150,7 @@ export function FormStepper<TValues>({
 							animate="center"
 							exit="exit"
 							transition={transition}
-							className="flex min-h-0 flex-1 flex-col overflow-y-auto"
+							className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
 						>
 							<div className="mb-4 flex justify-center lg:hidden">
 								<Art className="max-w-[160px]" />

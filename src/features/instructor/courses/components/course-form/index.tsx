@@ -240,7 +240,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 							animate="center"
 							exit="exit"
 							transition={transition}
-							className="flex min-h-0 flex-1 flex-col overflow-y-auto"
+							className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
 						>
 							<div className="mb-4 flex justify-center lg:hidden">
 								<Art className="max-w-[180px]" />

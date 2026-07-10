@@ -32,6 +32,7 @@ interface AnnouncementFormProps {
 	courseId?: string;
 	enableStudentTargeting?: boolean;
 	onCancel?: () => void;
+	defaultSectionId?: string;
 }
 
 type AnnouncementValues = {
@@ -48,6 +49,7 @@ export function AnnouncementForm({
 	courseId,
 	enableStudentTargeting,
 	onCancel,
+	defaultSectionId,
 }: AnnouncementFormProps) {
 	const isEdit = !!initialValues;
 	const [studentIds, setStudentIds] = useState<string[]>([]);
@@ -68,7 +70,7 @@ export function AnnouncementForm({
 			isPublished: initialValues?.isPublished ?? true,
 			sectionId: initialValues?.sectionId
 				? String(initialValues.sectionId)
-				: WHOLE_COURSE_VALUE,
+				: (defaultSectionId ?? WHOLE_COURSE_VALUE),
 		},
 		validators: { onSubmit: announcementSchema },
 		onSubmit: async ({ value }) => {
@@ -116,6 +118,7 @@ export function AnnouncementForm({
 			art: LessonContentArt,
 			canAdvance: (v) => v.content.trim().length > 0,
 			multiline: true,
+			fullWidth: true,
 			render: () => (
 				<form.AppField name="content">
 					{(field) => (

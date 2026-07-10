@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import * as z from "zod";
 import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
+import { GoogleSignInButton } from "#/components/auth/google-sign-in-button";
 import { PasskeySignInButton } from "#/components/auth/passkey-sign-in-button";
 import { PasswordInput } from "#/components/auth/password-input";
 import { useAppForm } from "#/components/form";
@@ -186,7 +187,12 @@ function RouteComponent() {
 						</FieldGroup>
 					</form>
 
-					<div className="mt-4">
+					<div className="mt-4 space-y-2">
+						<GoogleSignInButton
+							onError={setFormError}
+							callbackURL={redirect ?? "/admin/login"}
+							className="border-white/10 bg-black/30 text-white hover:bg-white/10"
+						/>
 						<PasskeySignInButton
 							onError={setFormError}
 							className="border-white/10 bg-black/30 text-white hover:bg-white/10"

@@ -5,7 +5,7 @@ import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 
 interface PublishToggleButtonProps
-	extends Omit<ComponentProps<typeof Button>, "children"> {
+	extends Omit<ComponentProps<typeof Button>, "children" | "variant"> {
 	isPublished: boolean;
 	isPending?: boolean;
 }
@@ -16,7 +16,11 @@ export function PublishToggleButton({
 	...props
 }: PublishToggleButtonProps) {
 	return (
-		<Button aria-label={isPublished ? "Unpublish" : "Publish"} {...props}>
+		<Button
+			variant={isPublished ? "secondary" : "default"}
+			aria-label={isPublished ? "Unpublish" : "Publish"}
+			{...props}
+		>
 			{isPending && <Spinner data-icon="inline-start" />}
 			{isPublished ? "Unpublish" : "Publish"}
 		</Button>

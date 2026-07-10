@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { CalendarIcon, ClockIcon } from "lucide-react";
+import { CalendarIcon, ClockIcon, InfoIcon, PlusIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
@@ -38,6 +38,11 @@ import {
 } from "#/components/ui/select";
 import { Switch } from "#/components/ui/switch";
 import { Textarea } from "#/components/ui/textarea";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/components/ui/tooltip";
 import { useFieldContext } from "./contexts";
 
 function useInvalid(meta: { isTouched: boolean; isValid: boolean }) {
@@ -227,6 +232,95 @@ export function TextareaField({
 				disabled={disabled}
 				aria-invalid={isInvalid}
 			/>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+interface StringListFieldProps extends BaseFieldProps {
+	placeholder?: string;
+	addLabel?: string;
+	disabled?: boolean;
+	tooltip?: ReactNode;
+}
+
+export function StringListField({
+	label,
+	description,
+	className,
+	placeholder,
+	addLabel = "Add item",
+	disabled,
+	tooltip,
+}: StringListFieldProps) {
+	const field = useFieldContext<string[]>();
+	const isInvalid = useInvalid(field.state.meta);
+	const items = field.state.value ?? [];
+
+	function updateItem(index: number, value: string) {
+		field.handleChange(items.map((item, i) => (i === index ? value : item)));
+	}
+
+	function removeItem(index: number) {
+		field.handleChange(items.filter((_, i) => i !== index));
+	}
+
+	function addItem() {
+		field.handleChange([...items, ""]);
+	}
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && (
+				<FieldLabel className="flex items-center gap-1.5">
+					{label}
+					{tooltip && (
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<InfoIcon className="size-3.5 text-muted-foreground" />
+							</TooltipTrigger>
+							<TooltipContent>{tooltip}</TooltipContent>
+						</Tooltip>
+					)}
+				</FieldLabel>
+			)}
+			<div className="flex flex-col gap-2">
+				{items.map((item, index) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: rows have no stable id, only reordered by index
+					<div key={index} className="flex items-center gap-2">
+						<Input
+							value={item}
+							onChange={(e) => updateItem(index, e.target.value)}
+							onBlur={field.handleBlur}
+							placeholder={placeholder}
+							disabled={disabled}
+							aria-invalid={isInvalid}
+						/>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							onClick={() => removeItem(index)}
+							disabled={disabled}
+							aria-label="Remove item"
+						>
+							<XIcon className="size-4" />
+						</Button>
+					</div>
+				))}
+				<Button
+					type="button"
+					variant="outline"
+					size="sm"
+					className="w-fit"
+					onClick={addItem}
+					disabled={disabled}
+				>
+					<PlusIcon className="size-4" />
+					{addLabel}
+				</Button>
+			</div>
 			{description && <FieldDescription>{description}</FieldDescription>}
 			{isInvalid && <FieldError errors={field.state.meta.errors} />}
 		</Field>

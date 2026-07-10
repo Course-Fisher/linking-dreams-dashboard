@@ -5,7 +5,10 @@ const coerceOptionalNumber = () =>
 
 export const courseSchema = z.object({
 	title: z.string().min(1, "Title is required"),
+	subtitle: z.string().nullable().optional(),
 	description: z.string(),
+	whatYouWillLearn: z.array(z.string()).optional(),
+	requirements: z.array(z.string()).optional(),
 	thumbnail: z.string().nullable().optional(),
 	isFree: z.boolean(),
 	isPublished: z.boolean(),

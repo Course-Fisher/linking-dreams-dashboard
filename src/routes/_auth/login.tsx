@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import * as z from "zod";
 import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
+import { GoogleSignInButton } from "#/components/auth/google-sign-in-button";
 import { PasskeySignInButton } from "#/components/auth/passkey-sign-in-button";
 import { PasswordInput } from "#/components/auth/password-input";
 import { useAppForm } from "#/components/form";
@@ -173,7 +174,22 @@ function RouteComponent() {
 				</FieldGroup>
 			</form>
 
-			<div className="mt-4">
+			<div className="relative my-6">
+				<div className="absolute inset-0 flex items-center">
+					<span className="w-full border-t" />
+				</div>
+				<div className="relative flex justify-center text-xs uppercase">
+					<span className="bg-background px-2 text-muted-foreground">
+						Or continue with
+					</span>
+				</div>
+			</div>
+
+			<div className="space-y-2">
+				<GoogleSignInButton
+					onError={setFormError}
+					callbackURL={redirect ?? "/login"}
+				/>
 				<PasskeySignInButton onError={setFormError} />
 			</div>
 

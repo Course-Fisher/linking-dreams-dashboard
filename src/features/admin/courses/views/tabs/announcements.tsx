@@ -70,7 +70,6 @@ function CourseAnnouncementItem({
 					<MessageFooter className="gap-1">
 						<PublishToggleButton
 							isPublished={item.isPublished}
-							variant="ghost"
 							size="xs"
 							disabled={updateMutation.isPending}
 							onClick={() =>
@@ -127,9 +126,17 @@ function CourseAnnouncementItem({
 	);
 }
 
-export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
+export function CourseAnnouncementsTab({
+	courseId,
+	sectionId,
+}: {
+	courseId: string;
+	sectionId?: string;
+}) {
 	const [isOpen, setIsOpen] = useState(false);
-	const [sectionFilter, setSectionFilter] = useState(ALL_SECTIONS_VALUE);
+	const [sectionFilter, setSectionFilter] = useState(
+		sectionId ?? ALL_SECTIONS_VALUE,
+	);
 	const { data, isLoading } = useQuery(
 		getCourseAnnouncementsOptions(courseId, {
 			sectionId: toSectionFilterParam(sectionFilter),
@@ -143,11 +150,13 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 
 	const actions = (
 		<div className="flex items-center gap-2">
-			<SectionFilter
-				courseId={courseId}
-				value={sectionFilter}
-				onValueChange={setSectionFilter}
-			/>
+			{!sectionId && (
+				<SectionFilter
+					courseId={courseId}
+					value={sectionFilter}
+					onValueChange={setSectionFilter}
+				/>
+			)}
 			<FormDialog
 				title="Create"
 				description="Create new announcement"
@@ -162,6 +171,7 @@ export function CourseAnnouncementsTab({ courseId }: { courseId: string }) {
 			>
 				<AnnouncementForm
 					courseId={courseId}
+					defaultSectionId={sectionId}
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
 					onCancel={() => setIsOpen(false)}

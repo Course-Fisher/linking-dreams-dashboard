@@ -203,7 +203,6 @@ function QuizItem({
 					<MessageFooter className="gap-1">
 						<PublishToggleButton
 							isPublished={item.isPublished}
-							variant="outline"
 							size="xs"
 							disabled={updateMutation.isPending}
 							onClick={() =>

@@ -73,6 +73,7 @@ export function SectionForm({
 			art: LessonContentArt,
 			canAdvance: () => true,
 			multiline: true,
+			fullWidth: true,
 			render: () => (
 				<form.AppField name="description">
 					{(field) => (

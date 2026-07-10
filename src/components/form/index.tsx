@@ -12,6 +12,7 @@ import {
 	RadioGroupField,
 	RichTextField,
 	SelectField,
+	StringListField,
 	SwitchField,
 	TextField,
 	TextareaField,
@@ -35,6 +36,7 @@ export const { useAppForm, withForm } = createFormHook({
 		CheckboxField,
 		AttachmentImageField,
 		FileField,
+		StringListField,
 	},
 	formComponents: {
 		SubmitButton,
