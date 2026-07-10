@@ -2,6 +2,7 @@ export interface ICourse {
 	id: string;
 	title: string;
 	slug: string;
+	subtitle?: string | null;
 	description?: string;
 	whatYouWillLearn?: string;
 	requirements?: string;
@@ -22,6 +23,10 @@ export interface ICourse {
 	category?: { id: number; slug: string; title: string; description?: string };
 	resources?: string[];
 	promotionalVideo?: string;
+	language?: string;
+	captions?: string[];
+	discountEndsAt?: string;
+	hasCertificate?: boolean;
 	createdAt: string;
 	updatedAt?: string;
 	sectionsCount?: number;
