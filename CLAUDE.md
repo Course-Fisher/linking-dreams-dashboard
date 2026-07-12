@@ -8,18 +8,18 @@ Admin/instructor dashboard for the **Linking Dreams** learning platform. It is a
 
 ## Commands
 
-Package manager is **pnpm**. Use it (note `.cursorrules`: install shadcn components via `pnpm dlx shadcn@latest add <name>`).
+Package manager is **bun**. Use it (install shadcn components via `bunx shadcn@latest add <name>`).
 
 ```sh
-pnpm dev        # vite dev server on port 8000
-pnpm build      # production build (Nitro output, deployed to Netlify)
-pnpm test       # vitest run (one-shot)
-pnpm check      # biome check (lint + format), the combined gate
-pnpm lint       # biome lint only
-pnpm format     # biome format only
+bun dev         # vite dev server on port 8000
+bun run build   # production build (Nitro output, deployed to Netlify)
+bun run test    # vitest run (one-shot) — "bun test" is Bun's own test runner, not this
+bun run check   # biome check (lint + format), the combined gate
+bun run lint    # biome lint only
+bun run format  # biome format only
 ```
 
-Run a single test: `pnpm vitest run path/to/file.test.ts` (or `pnpm vitest -t "test name"`).
+Run a single test: `bunx vitest run path/to/file.test.ts` (or `bunx vitest -t "test name"`).
 
 **Formatting is non-negotiable and unusual**: Biome with **tabs** for indentation and **double quotes**. Biome intentionally ignores `src/components/**`, `src/routeTree.gen.ts`, and `src/styles.css` — don't try to lint/format those.
 
