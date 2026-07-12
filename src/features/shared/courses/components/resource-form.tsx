@@ -202,6 +202,7 @@ export function ResourceForm({
 			art: LessonContentArt,
 			canAdvance: () => true,
 			multiline: true,
+			fullWidth: true,
 			render: () => (
 				<form.AppField name="description">
 					{(field) => <field.RichTextField />}
@@ -216,6 +217,7 @@ export function ResourceForm({
 				"Attach files, paste a link, or write the material — depending on the type you chose.",
 			art: LessonContentArt,
 			multiline: true,
+			fullWidth: true,
 			canAdvance: () => true,
 			render: () => (
 				<form.Subscribe selector={(state) => state.values.type}>

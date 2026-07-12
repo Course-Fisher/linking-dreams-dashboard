@@ -217,6 +217,7 @@ export function QuizBuilderDialog({
 			art: LessonContentArt,
 			canAdvance: () => true,
 			multiline: true,
+			fullWidth: true,
 			render: () => (
 				<RichTextEditor
 					value={draft.description}

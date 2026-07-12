@@ -122,6 +122,7 @@ export function AnnouncementForm({
 			art: LessonContentArt,
 			canAdvance: (v) => v.content.trim().length > 0,
 			multiline: true,
+			fullWidth: true,
 			render: () => (
 				<form.AppField name="content">
 					{(field) => (
