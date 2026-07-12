@@ -23,6 +23,7 @@ import {
 	usePostFeedback,
 	useProposeSplitOffer,
 	usePublishCourse,
+	useRequestChanges,
 	useRespondSplitOffer,
 	useSubmitForReview,
 } from "#/features/shared/course-review/mutations";
@@ -30,6 +31,7 @@ import { getReviewThreadOptions } from "#/features/shared/course-review/queries"
 import type { ReviewRole } from "#/features/shared/course-review/services";
 import type { IReviewEvent } from "#/features/shared/course-review/types";
 import { ProposeSplitDialog } from "./propose-split-dialog";
+import { RequestChangesDialog } from "./request-changes-dialog";
 
 const offerStatusBadge = (
 	status: NonNullable<IReviewEvent["status"]>,
@@ -110,9 +112,13 @@ export function ReviewThread({
 	const [isProposeOpen, setIsProposeOpen] = useState(false);
 	const [isAcceptOpen, setIsAcceptOpen] = useState(false);
 	const [isRejectOpen, setIsRejectOpen] = useState(false);
+	const [isRequestChangesOpen, setIsRequestChangesOpen] = useState(false);
 
 	const submitForReview = useSubmitForReview(courseId);
 	const publishCourse = usePublishCourse(courseId);
+	const requestChanges = useRequestChanges(courseId, {
+		onSuccess: () => setIsRequestChangesOpen(false),
+	});
 	const postFeedback = usePostFeedback(role, courseId);
 	const proposeOffer = useProposeSplitOffer(role, courseId, {
 		onSuccess: () => setIsProposeOpen(false),
@@ -153,17 +159,50 @@ export function ReviewThread({
 					)}
 				</div>
 
-				{role === "instructor" && status === "draft" && (
+				{role === "instructor" && status !== "pending" && (
 					<Button
 						size="sm"
 						onClick={() => submitForReview.mutate()}
 						disabled={submitForReview.isPending}
 					>
-						{submitForReview.isPending && <Spinner />} Submit for review
+						{submitForReview.isPending && <Spinner />}{" "}
+						{isPublished
+							? "Submit for review to unpublish"
+							: "Submit for review"}
 					</Button>
 				)}
 
-				{role === "admin" && !isPublished && (
+				{role === "instructor" && status === "pending" && (
+					<span className="text-muted-foreground text-sm">
+						Waiting for admin review
+					</span>
+				)}
+
+				{role === "admin" && status === "pending" && (
+					<div className="flex items-center gap-2">
+						<Button
+							size="sm"
+							variant="outline"
+							onClick={() => setIsRequestChangesOpen(true)}
+						>
+							Request changes
+						</Button>
+						<Button
+							size="sm"
+							onClick={() => publishCourse.mutate()}
+							disabled={publishCourse.isPending || splitPercentage === null}
+							title={
+								splitPercentage === null
+									? "Agree on a revenue split before publishing"
+									: undefined
+							}
+						>
+							{publishCourse.isPending && <Spinner />} Publish course
+						</Button>
+					</div>
+				)}
+
+				{role === "admin" && status === "reviewed" && !isPublished && (
 					<Button
 						size="sm"
 						onClick={() => publishCourse.mutate()}
@@ -291,6 +330,13 @@ export function ReviewThread({
 					}
 				/>
 			)}
+
+			<RequestChangesDialog
+				isOpen={isRequestChangesOpen}
+				onOpenChange={setIsRequestChangesOpen}
+				isPending={requestChanges.isPending}
+				onConfirm={(message) => requestChanges.mutate({ message })}
+			/>
 		</div>
 	);
 }
