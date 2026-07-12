@@ -102,7 +102,7 @@ export function LessonItem({
 	return (
 		<>
 			<div ref={setNodeRef} style={style}>
-				<Item variant={item.isPublished ? "primary" : "muted"}>
+				<Item variant={item.isPublished ? "default" : "muted"}>
 					<ItemMedia variant="icon" {...attributes} {...listeners}>
 						<GripVerticalIcon className="cursor-grab active:cursor-grabbing" />
 					</ItemMedia>
