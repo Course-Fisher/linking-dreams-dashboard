@@ -122,22 +122,22 @@ const InstructorSidebar = ({
 								]
 							: []),
 					]}
-					title="Content Management"
+					title="Courses"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
 					items={data.people}
-					title="Enrollment Management"
-					disabled={!isOnboarded}
-				/>
-				<NavSecondary
-					items={data.management}
-					title="Administration Management"
+					title="Enrollments"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
 					items={data.finance}
-					title="Finance Management"
+					title="Finance"
+					disabled={!isOnboarded}
+				/>
+				<NavSecondary
+					items={data.management}
+					title="Administration"
 					disabled={!isOnboarded}
 				/>
 			</SidebarContent>
