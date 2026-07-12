@@ -87,7 +87,6 @@ export function LessonForm({
 			art: LessonContentArt,
 			canAdvance: () => true,
 			multiline: true,
-			fullWidth: true,
 			render: () => (
 				<form.AppField name="content">
 					{(field) => (

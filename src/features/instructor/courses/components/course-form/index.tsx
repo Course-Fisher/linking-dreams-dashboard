@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useState } from "react";
 import { z } from "zod";
@@ -181,7 +181,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 	const Art = current.art;
 
 	return (
-		<div className="-mx-4 flex min-h-[540px] flex-1 flex-col overflow-hidden">
+		<div className="-mx-4 flex h-[580px] flex-1 flex-col overflow-hidden">
 			{/* progress header */}
 			<div className="flex flex-col gap-3 border-y bg-muted/30 px-5 py-4 sm:px-8">
 				<div className="flex items-center justify-between">
@@ -247,7 +247,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 							animate="center"
 							exit="exit"
 							transition={transition}
-							className="flex flex-1 flex-col"
+							className="flex min-h-0 flex-1 flex-col overflow-y-auto"
 						>
 							{/* art on small screens */}
 							<div className="mb-4 flex justify-center lg:hidden">
@@ -396,14 +396,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 							}
 							disabled={createMutation.isPending}
 						>
-							{isFirst ? (
-								"Cancel"
-							) : (
-								<>
-									<ArrowLeftIcon className="size-4" />
-									Back
-								</>
-							)}
+							{isFirst ? "Cancel" : "Back"}
 						</Button>
 
 						<form.Subscribe selector={(s) => s.values}>
@@ -427,10 +420,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 												Create course
 											</>
 										) : (
-											<>
-												Continue
-												<ArrowRightIcon className="size-4" />
-											</>
+											"Continue"
 										)}
 									</Button>
 								);

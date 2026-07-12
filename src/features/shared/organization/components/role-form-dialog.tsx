@@ -96,7 +96,6 @@ export function RoleFormDialog({
 			description: "Pick which actions this role can perform on each resource.",
 			art: RolePermissionsArt,
 			canAdvance: () => true,
-			fullWidth: true,
 			render: () => (
 				<form.AppField name="permission">
 					{(field) => {

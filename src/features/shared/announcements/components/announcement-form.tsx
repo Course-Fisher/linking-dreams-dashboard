@@ -83,9 +83,7 @@ export function AnnouncementForm({
 				content: value.content,
 				isPublished: value.isPublished,
 				studentIds: studentIds.length > 0 ? studentIds : undefined,
-				...(courseId
-					? { sectionId: toSectionIdPayload(value.sectionId) }
-					: {}),
+				...(courseId ? { sectionId: toSectionIdPayload(value.sectionId) } : {}),
 			});
 		},
 	});
@@ -124,7 +122,6 @@ export function AnnouncementForm({
 			art: LessonContentArt,
 			canAdvance: (v) => v.content.trim().length > 0,
 			multiline: true,
-			fullWidth: true,
 			render: () => (
 				<form.AppField name="content">
 					{(field) => (

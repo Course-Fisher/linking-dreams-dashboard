@@ -202,7 +202,6 @@ export function ResourceForm({
 			art: LessonContentArt,
 			canAdvance: () => true,
 			multiline: true,
-			fullWidth: true,
 			render: () => (
 				<form.AppField name="description">
 					{(field) => <field.RichTextField />}
