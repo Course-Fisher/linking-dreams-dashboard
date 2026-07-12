@@ -78,6 +78,8 @@ function ProfileHeader() {
 }
 
 const basicInfoSchema = z.object({
+	headline: z.string(),
+	bio: z.string(),
 	phoneNumber: z
 		.string()
 		.refine((value) => value === "" || value.length === 10, {
@@ -92,6 +94,8 @@ function BasicInfoSection() {
 
 	const form = useAppForm({
 		defaultValues: {
+			headline: profile?.headline ?? "",
+			bio: profile?.bio ?? "",
 			phoneNumber: profile?.phoneNumber ?? "",
 			profileImage: profile?.profileImage ?? "",
 		},
@@ -123,6 +127,22 @@ function BasicInfoSection() {
 				<TabsContent value="view">
 					<dl className="flex flex-col gap-3 text-sm">
 						<div className="flex flex-col gap-1">
+							<dt className="text-muted-foreground">Headline</dt>
+							<dd className="font-medium">
+								{profile?.headline || (
+									<span className="text-muted-foreground">Not set</span>
+								)}
+							</dd>
+						</div>
+						<div className="flex flex-col gap-1">
+							<dt className="text-muted-foreground">Bio</dt>
+							<dd className="font-medium">
+								{profile?.bio || (
+									<span className="text-muted-foreground">Not set</span>
+								)}
+							</dd>
+						</div>
+						<div className="flex flex-col gap-1">
 							<dt className="text-muted-foreground">Phone Number</dt>
 							<dd className="font-medium">
 								{profile?.phoneNumber || (
@@ -152,6 +172,24 @@ function BasicInfoSection() {
 						}}
 					>
 						<FieldGroup>
+							<form.AppField name="headline">
+								{(field) => (
+									<field.TextField
+										label="Headline"
+										placeholder="e.g. I build devs, not just apps."
+									/>
+								)}
+							</form.AppField>
+
+							<form.AppField name="bio">
+								{(field) => (
+									<field.TextareaField
+										label="Bio"
+										placeholder="Tell students about yourself…"
+									/>
+								)}
+							</form.AppField>
+
 							<form.AppField name="phoneNumber">
 								{(field) => (
 									<field.TextField

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const courseSchema = z.object({
 	title: z.string().min(1, "Title is required"),
+	subtitle: z.string().nullable().optional(),
 	description: z.string(),
 	whatYouWillLearn: z.string().optional(),
 	requirements: z.string().optional(),
@@ -15,6 +16,10 @@ export const courseSchema = z.object({
 	isFeatured: z.boolean(),
 	promotionalVideo: z.string().optional(),
 	thumbnail: z.string().optional(),
+	language: z.string().optional(),
+	captions: z.array(z.string()).optional(),
+	discountEndsAt: z.string().nullable().optional(),
+	hasCertificate: z.boolean().optional(),
 });
 
 export type ICreateCoursePayload = z.infer<typeof courseSchema>;
