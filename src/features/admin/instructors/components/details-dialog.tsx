@@ -39,7 +39,12 @@ function InstructorInfo({ profile }: { profile: IAdminInstructorProfile }) {
 					</AvatarFallback>
 				</Avatar>
 				<div>
-					<h3 className="text-lg font-semibold">{profile.user.name}</h3>
+					<h3 className="text-lg font-bold">{profile.user.name}</h3>
+					{profile.headline && (
+						<p className="text-sm font-medium text-foreground">
+							{profile.headline}
+						</p>
+					)}
 					<p className="text-sm text-muted-foreground">{profile.user.email}</p>
 					<div className="mt-1">
 						<Badge variant={badge.variant}>{badge.label}</Badge>

@@ -31,7 +31,7 @@ function MetaTile({
 				<span className="text-[11px] uppercase tracking-wide text-muted-foreground">
 					{label}
 				</span>
-				<span className="text-sm font-semibold">{value}</span>
+				<span className="text-sm font-bold">{value}</span>
 			</div>
 		</div>
 	);

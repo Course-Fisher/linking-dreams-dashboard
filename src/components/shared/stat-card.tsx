@@ -158,7 +158,7 @@ export function StatCard({
 				</span>
 			</div>
 
-			<span className="relative z-10 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
+			<span className="relative z-10 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
 				{format ? format(shown) : shown.toLocaleString()}
 			</span>
 

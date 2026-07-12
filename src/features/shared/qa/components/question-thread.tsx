@@ -118,7 +118,7 @@ export function QuestionThread({
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex items-start justify-between gap-2">
-				<h3 className="text-base font-semibold">{question.title}</h3>
+				<h3 className="text-base font-bold">{question.title}</h3>
 				<Button
 					variant={question.isResolved ? "default" : "outline"}
 					size="sm"

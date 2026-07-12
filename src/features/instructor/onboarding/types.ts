@@ -37,12 +37,15 @@ export interface IInstructorProfile {
 	phoneNumber: string | null;
 	profileImage: string | null;
 	documents: IDocument[];
-	verificationStatus: "pending" | "approved" | "rejected";
+	verificationStatus: IVerificationStatus;
+	onboardingStep: number;
 	rejectionReason: string | null;
 	verifiedAt: string | null;
 	createdAt: string;
 	updatedAt: string;
 }
+
+export type IVerificationStatus = "draft" | "pending" | "approved" | "rejected";
 
 export interface ICreateProfilePayload {
 	headline?: string;
@@ -53,6 +56,7 @@ export interface ICreateProfilePayload {
 	socialLinks?: string;
 	phoneNumber?: string;
 	profileImage?: string;
+	onboardingStep?: number;
 }
 
 export type IUpdateProfilePayload = Partial<ICreateProfilePayload>;

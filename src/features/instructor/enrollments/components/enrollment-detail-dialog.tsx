@@ -46,7 +46,7 @@ function Stat({
 				</div>
 				<div className="flex flex-col">
 					<span className="text-xs text-muted-foreground">{label}</span>
-					<span className="text-sm font-semibold">{value}</span>
+					<span className="text-sm font-bold">{value}</span>
 				</div>
 			</CardContent>
 		</Card>
@@ -87,7 +87,7 @@ export function EnrollmentDetailDialog({
 				<Card>
 					<CardHeader className="flex flex-row items-center gap-4">
 						<Avatar className="size-14">
-							<AvatarFallback className="text-lg font-semibold uppercase">
+							<AvatarFallback className="text-lg font-bold uppercase">
 								{enrollment.student.name.charAt(0)}
 							</AvatarFallback>
 						</Avatar>

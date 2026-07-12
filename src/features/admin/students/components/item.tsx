@@ -25,7 +25,7 @@ export function StudentItem({ student, renderPreview }: StudentItemProps) {
 			>
 				<button type="button" onClick={() => setIsPreviewOpen(true)}>
 					<ItemMedia variant="icon">
-						<div className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-semibold uppercase text-muted-foreground">
+						<div className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-bold uppercase text-muted-foreground">
 							{student.name.charAt(0)}
 						</div>
 					</ItemMedia>

@@ -13,6 +13,7 @@ export interface IAdminInstructorDocument {
 export interface IAdminInstructorProfile {
 	id: number;
 	userId: string;
+	headline: string | null;
 	bio: string | null;
 	qualifications: string | null;
 	expertiseAreas: string | null;

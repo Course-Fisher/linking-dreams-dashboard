@@ -79,7 +79,7 @@ function ChartFrame({
 				<CardDescription>{description}</CardDescription>
 				{!empty && (
 					<CardAction className="text-right">
-						<div className="text-xl font-semibold tracking-tight tabular-nums">
+						<div className="text-xl font-bold tracking-tight tabular-nums">
 							{valueFormat(total)}
 						</div>
 						{delta && <TrendBadge trend={delta} className="mt-1" />}

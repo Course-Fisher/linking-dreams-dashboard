@@ -137,20 +137,20 @@ export function CourseDetailsView<
 
 				{course.whatYouWillLearn && (
 					<div className="flex flex-col gap-3 rounded-xl border p-5">
-						<h2 className="text-lg font-semibold">What you'll learn</h2>
+						<h2 className="text-lg font-bold">What you'll learn</h2>
 						<RichTextContent html={course.whatYouWillLearn} />
 					</div>
 				)}
 
 				{course.requirements && (
 					<div className="flex flex-col gap-3">
-						<h2 className="text-lg font-semibold">Requirements</h2>
+						<h2 className="text-lg font-bold">Requirements</h2>
 						<RichTextContent html={course.requirements} />
 					</div>
 				)}
 
 				<div className="flex flex-col gap-2">
-					<h2 className="text-lg font-semibold">Course content</h2>
+					<h2 className="text-lg font-bold">Course content</h2>
 					<p className="text-sm text-muted-foreground">
 						{sections.length} {sections.length === 1 ? "section" : "sections"}
 					</p>
@@ -179,14 +179,14 @@ export function CourseDetailsView<
 
 				{course.teacher && (
 					<div className="flex flex-col gap-3">
-						<h2 className="text-lg font-semibold">Instructor</h2>
+						<h2 className="text-lg font-bold">Instructor</h2>
 						<Card>
 							<CardContent className="flex items-center gap-4">
-								<div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary">
+								<div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-bold text-primary">
 									{course.teacher.name.charAt(0).toUpperCase()}
 								</div>
 								<div className="flex flex-col">
-									<span className="font-semibold">{course.teacher.name}</span>
+									<span className="font-bold">{course.teacher.name}</span>
 									<span className="text-sm text-muted-foreground">
 										{course.teacher.email}
 									</span>
@@ -199,7 +199,7 @@ export function CourseDetailsView<
 				<Separator />
 
 				<div className="flex flex-col gap-3">
-					<h2 className="text-lg font-semibold">Reviews</h2>
+					<h2 className="text-lg font-bold">Reviews</h2>
 					{reviewsQuery.isLoading ? (
 						<LoadingState art={<ReviewsEmptyArt />} text="Loading reviews…" />
 					) : reviewsQuery.isError ? (
