@@ -155,32 +155,24 @@ function StudentDetailView({ studentId }: { studentId: string }) {
 			value: analytics.totalEnrollments,
 			hint: `${analytics.activeEnrollments} active`,
 			icon: BookOpenCheck,
-			color: "text-violet-600",
-			bg: "bg-violet-50 dark:bg-violet-950",
 		},
 		{
 			label: "Completed",
 			value: analytics.completedEnrollments,
 			hint: `${analytics.cancelledEnrollments} cancelled`,
 			icon: CircleCheckBig,
-			color: "text-emerald-600",
-			bg: "bg-emerald-50 dark:bg-emerald-950",
 		},
 		{
 			label: "Total Spent",
 			value: Number(analytics.totalSpent || 0).toLocaleString(),
 			hint: "Across enrollments",
 			icon: Wallet,
-			color: "text-green-600",
-			bg: "bg-green-50 dark:bg-green-950",
 		},
 		{
 			label: "Lessons Completed",
 			value: analytics.lessonsCompleted,
 			hint: `${formatWatchTime(analytics.totalWatchedSeconds)} watched`,
 			icon: TrendingUp,
-			color: "text-blue-600",
-			bg: "bg-blue-50 dark:bg-blue-950",
 		},
 		{
 			label: "Reviews Given",
@@ -190,8 +182,6 @@ function StudentDetailView({ studentId }: { studentId: string }) {
 					? `Avg ${analytics.averageRatingGiven}/5`
 					: "No ratings",
 			icon: Star,
-			color: "text-amber-600",
-			bg: "bg-amber-50 dark:bg-amber-950",
 		},
 		{
 			label: "Last Active",
@@ -202,8 +192,6 @@ function StudentDetailView({ studentId }: { studentId: string }) {
 				: "Never",
 			hint: "Lesson activity",
 			icon: Clock,
-			color: "text-rose-600",
-			bg: "bg-rose-50 dark:bg-rose-950",
 		},
 	];
 
@@ -243,14 +231,14 @@ function StudentDetailView({ studentId }: { studentId: string }) {
 				{stats.map((stat) => (
 					<Card
 						key={stat.label}
-						className="relative overflow-hidden transition-all hover:shadow-md"
+						className="group relative overflow-hidden transition-all hover:shadow-md"
 					>
 						<CardHeader className="flex flex-row items-center justify-between pb-2">
 							<CardTitle className="text-sm font-medium text-muted-foreground">
 								{stat.label}
 							</CardTitle>
-							<div className={cn("rounded-lg p-2", stat.bg)}>
-								<stat.icon className={cn("size-5", stat.color)} />
+							<div className="rounded-lg bg-muted p-2 text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
+								<stat.icon className="size-5" />
 							</div>
 						</CardHeader>
 						<CardContent>

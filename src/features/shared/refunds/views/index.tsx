@@ -107,8 +107,17 @@ export function RefundsView({
 							{refunds.map((refund) => (
 								<TableRow
 									key={refund.id}
-									className="cursor-pointer"
+									role="button"
+									tabIndex={0}
+									aria-label={`Review refund for ${refund.student.name}`}
+									className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 									onClick={() => setSelected(refund)}
+									onKeyDown={(e) => {
+										if (e.key === "Enter" || e.key === " ") {
+											e.preventDefault();
+											setSelected(refund);
+										}
+									}}
 								>
 									<TableCell>
 										<div className="flex flex-col">
