@@ -4,8 +4,6 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
 	ClockIcon,
-	EyeIcon,
-	EyeOffIcon,
 	FileTextIcon,
 	GripVerticalIcon,
 	InfoIcon,
@@ -18,6 +16,7 @@ import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
+import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -138,16 +137,14 @@ export function LessonItem({
 								Free preview
 							</Badge>
 						)}
-						<Button
+						<PublishToggleButton
+							isPublished={item.isPublished}
 							variant="outline"
 							size="sm"
 							className="shrink-0"
 							disabled={!hasContent || isTogglePending}
 							onClick={onTogglePublish}
-						>
-							{item.isPublished ? <EyeOffIcon /> : <EyeIcon />}
-							{item.isPublished ? "Unpublish" : "Publish"}
-						</Button>
+						/>
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
 								<Button

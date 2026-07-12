@@ -17,8 +17,8 @@ import {
 	TagIcon,
 } from "lucide-react";
 import { useState } from "react";
+import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { Badge } from "#/components/ui/badge";
-import { Button } from "#/components/ui/button";
 import {
 	Popover,
 	PopoverContent,
@@ -37,7 +37,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
-import { Spinner } from "#/components/ui/spinner";
 import {
 	BasicInfoTab,
 	MediaTab,
@@ -251,7 +250,9 @@ export function CourseBuilderLayout({
 					</Popover>
 				</div>
 
-				<Button
+				<PublishToggleButton
+					isPublished={course.isPublished}
+					isPending={updateMutation.isPending}
 					variant={course.isPublished ? "outline" : "default"}
 					disabled={updateMutation.isPending}
 					onClick={() =>
@@ -261,10 +262,7 @@ export function CourseBuilderLayout({
 						})
 					}
 					className="w-full shrink-0 sm:w-auto"
-				>
-					{updateMutation.isPending && <Spinner />}
-					{course.isPublished ? "Unpublish" : "Publish"}
-				</Button>
+				/>
 			</div>
 
 			<div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-6">

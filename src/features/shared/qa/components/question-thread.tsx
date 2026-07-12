@@ -11,7 +11,21 @@ import {
 import { useState } from "react";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Badge } from "#/components/ui/badge";
+import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import { Button } from "#/components/ui/button";
+import {
+	Message,
+	MessageContent,
+	MessageFooter,
+	MessageHeader,
+} from "#/components/ui/message";
+import {
+	MessageScroller,
+	MessageScrollerButton,
+	MessageScrollerContent,
+	MessageScrollerProvider,
+	MessageScrollerViewport,
+} from "#/components/ui/message-scroller";
 import { Separator } from "#/components/ui/separator";
 import { Spinner } from "#/components/ui/spinner";
 import { Textarea } from "#/components/ui/textarea";
@@ -37,19 +51,21 @@ function AnswerRow({
 	const deleteMutation = useDeleteAnswer(courseId, questionId);
 
 	return (
-		<div
-			className={`rounded-lg border p-3 ${
-				answer.isAccepted
-					? "border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30"
-					: ""
-			}`}
-		>
-			<div className="mb-1 flex items-center justify-between gap-2">
-				<span className="text-sm font-medium">
-					{answer.author?.name ?? "User"}
-				</span>
-				<div className="flex items-center gap-1">
+		<Message align="end">
+			<MessageContent>
+				<MessageHeader>
+					<span>{answer.author?.name ?? "User"}</span>
 					{answer.isAccepted && <Badge variant="default">Accepted</Badge>}
+				</MessageHeader>
+				<Bubble variant={answer.isAccepted ? "default" : "muted"}>
+					<BubbleContent>
+						<span className="whitespace-pre-wrap">{answer.body}</span>
+					</BubbleContent>
+				</Bubble>
+				<MessageFooter className="gap-2">
+					<span>
+						{formatDistanceToNow(answer.createdAt, { addSuffix: true })}
+					</span>
 					<Button
 						variant="ghost"
 						size="icon-sm"
@@ -76,15 +92,9 @@ function AnswerRow({
 					>
 						<TrashIcon />
 					</Button>
-				</div>
-			</div>
-			<p className="whitespace-pre-wrap text-sm text-muted-foreground">
-				{answer.body}
-			</p>
-			<span className="mt-1 block text-xs text-muted-foreground">
-				{formatDistanceToNow(answer.createdAt, { addSuffix: true })}
-			</span>
-		</div>
+				</MessageFooter>
+			</MessageContent>
+		</Message>
 	);
 }
 
@@ -107,44 +117,58 @@ export function QuestionThread({
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div>
-				<div className="flex items-start justify-between gap-2">
-					<h3 className="text-base font-semibold">{question.title}</h3>
-					<Button
-						variant={question.isResolved ? "default" : "outline"}
-						size="sm"
-						disabled={resolveMutation.isPending}
-						onClick={() =>
-							resolveMutation.mutate({ isResolved: !question.isResolved })
-						}
-					>
-						{question.isResolved ? "Resolved" : "Mark resolved"}
-					</Button>
-				</div>
-				<p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
-					{question.body}
-				</p>
-				<span className="mt-1 block text-xs text-muted-foreground">
-					Asked by {question.author?.name ?? "User"} ·{" "}
-					{formatDistanceToNow(question.createdAt, { addSuffix: true })}
-				</span>
+			<div className="flex items-start justify-between gap-2">
+				<h3 className="text-base font-semibold">{question.title}</h3>
+				<Button
+					variant={question.isResolved ? "default" : "outline"}
+					size="sm"
+					disabled={resolveMutation.isPending}
+					onClick={() =>
+						resolveMutation.mutate({ isResolved: !question.isResolved })
+					}
+				>
+					{question.isResolved ? "Resolved" : "Mark resolved"}
+				</Button>
 			</div>
 
 			<Separator />
 
-			<div className="flex flex-col gap-2">
-				<span className="text-sm font-medium">
-					{question.answers.length} answer(s)
-				</span>
-				{question.answers.map((answer) => (
-					<AnswerRow
-						key={answer.id}
-						answer={answer}
-						courseId={courseId}
-						questionId={questionId}
-					/>
-				))}
-			</div>
+			<MessageScrollerProvider>
+				<MessageScroller className="h-96 rounded-lg border">
+					<MessageScrollerViewport>
+						<MessageScrollerContent className="p-3">
+							<Message>
+								<MessageContent>
+									<MessageHeader>
+										<span>{question.author?.name ?? "User"}</span>
+										<span className="ml-auto font-normal">
+											{formatDistanceToNow(question.createdAt, {
+												addSuffix: true,
+											})}
+										</span>
+									</MessageHeader>
+									<Bubble variant="muted">
+										<BubbleContent>
+											<span className="whitespace-pre-wrap">
+												{question.body}
+											</span>
+										</BubbleContent>
+									</Bubble>
+								</MessageContent>
+							</Message>
+							{question.answers.map((answer) => (
+								<AnswerRow
+									key={answer.id}
+									answer={answer}
+									courseId={courseId}
+									questionId={questionId}
+								/>
+							))}
+						</MessageScrollerContent>
+					</MessageScrollerViewport>
+					<MessageScrollerButton />
+				</MessageScroller>
+			</MessageScrollerProvider>
 
 			<div className="flex flex-col gap-2">
 				<Textarea

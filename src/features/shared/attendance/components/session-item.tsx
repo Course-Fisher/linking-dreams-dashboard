@@ -1,17 +1,23 @@
 "use client";
 
 import { formatDate } from "date-fns";
-import { LinkIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import {
+	CalendarClockIcon,
+	LinkIcon,
+	PencilIcon,
+	Trash2Icon,
+} from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import { Button } from "#/components/ui/button";
 import {
-	Item,
-	ItemContent,
-	ItemDescription,
-	ItemTitle,
-} from "#/components/ui/item";
+	Message,
+	MessageContent,
+	MessageFooter,
+	MessageHeader,
+} from "#/components/ui/message";
 import {
 	useDeleteSession,
 	useUpdateSession,
@@ -37,62 +43,62 @@ export function SessionItem({
 
 	return (
 		<>
-			<Item
-				variant="outline"
-				className="cursor-pointer"
-				onClick={() => setIsAttendanceOpen(true)}
-			>
-				<ItemContent>
-					<div className="flex items-center gap-2">
-						<ItemTitle className="line-clamp-1">{item.title}</ItemTitle>
+			<Message align="end">
+				<MessageContent>
+					<MessageHeader>
+						<CalendarClockIcon className="size-3" />
+						<span className="line-clamp-1">{item.title}</span>
 						<SectionBadge
 							courseId={courseId}
 							sectionId={item.sectionId}
 							scope={item.scope}
 						/>
-					</div>
-					<ItemDescription>
-						{formatDate(item.scheduledAt, "yyyy-MM-dd (hh:mm a)")}
-						{item.durationMinutes ? ` · ${item.durationMinutes} min` : ""}
-					</ItemDescription>
-				</ItemContent>
-
-				<div
-					className="flex shrink-0 items-center gap-0.5"
-					onClick={(e) => e.stopPropagation()}
-					onKeyDown={(e) => e.stopPropagation()}
-				>
-					{item.meetingUrl && (
+					</MessageHeader>
+					<Bubble variant="outline" className="w-full">
+						<BubbleContent asChild className="w-full">
+							<button
+								type="button"
+								className="text-left"
+								onClick={() => setIsAttendanceOpen(true)}
+							>
+								{formatDate(item.scheduledAt, "yyyy-MM-dd (hh:mm a)")}
+								{item.durationMinutes ? ` · ${item.durationMinutes} min` : ""}
+							</button>
+						</BubbleContent>
+					</Bubble>
+					<MessageFooter className="gap-1">
+						{item.meetingUrl && (
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								asChild
+								aria-label="Join link"
+							>
+								<a href={item.meetingUrl} target="_blank" rel="noreferrer">
+									<LinkIcon />
+								</a>
+							</Button>
+						)}
 						<Button
 							variant="ghost"
 							size="icon-sm"
-							asChild
-							aria-label="Join link"
+							aria-label="Edit session"
+							onClick={() => setIsEditOpen(true)}
 						>
-							<a href={item.meetingUrl} target="_blank" rel="noreferrer">
-								<LinkIcon />
-							</a>
+							<PencilIcon />
 						</Button>
-					)}
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						aria-label="Edit session"
-						onClick={() => setIsEditOpen(true)}
-					>
-						<PencilIcon />
-					</Button>
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						aria-label="Delete session"
-						className="text-muted-foreground hover:text-destructive"
-						onClick={() => setIsDeleteOpen(true)}
-					>
-						<Trash2Icon />
-					</Button>
-				</div>
-			</Item>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							aria-label="Delete session"
+							className="text-muted-foreground hover:text-destructive"
+							onClick={() => setIsDeleteOpen(true)}
+						>
+							<Trash2Icon />
+						</Button>
+					</MessageFooter>
+				</MessageContent>
+			</Message>
 
 			<FormDialog
 				title="Edit Session"
