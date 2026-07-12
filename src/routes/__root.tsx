@@ -23,6 +23,7 @@ export interface IUser {
 	name: string;
 	role: string;
 	accountType?: string | null;
+	image?: string | null;
 }
 
 interface MyRouterContext {

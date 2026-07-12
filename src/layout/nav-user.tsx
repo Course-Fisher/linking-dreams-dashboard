@@ -3,7 +3,11 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react";
 import type React from "react";
-import { Avatar, AvatarFallback } from "#/components/ui/avatar.tsx";
+import {
+	Avatar,
+	AvatarFallback,
+	AvatarImage,
+} from "#/components/ui/avatar.tsx";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -30,10 +34,13 @@ type NavLink = {
 
 export function NavUser({
 	user,
+	image,
 	loginPath = "/login",
 	links,
 }: {
 	user: IUser;
+	/** Profile photo URL, e.g. the instructor's verified `profileImage`. */
+	image?: string | null;
 	loginPath?: "/login" | "/admin/login";
 	links?: NavLink[];
 }) {
@@ -56,7 +63,10 @@ export function NavUser({
 							className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
 						>
 							<Avatar className="h-8 w-8 rounded-lg">
-								<AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
+								{image && <AvatarImage src={image} alt={user.name} />}
+								<AvatarFallback className="rounded-lg">
+									{initials}
+								</AvatarFallback>
 							</Avatar>
 							<div className="grid flex-1 text-left text-sm leading-tight">
 								<span className="truncate font-medium">{user.name}</span>
@@ -74,8 +84,10 @@ export function NavUser({
 						<DropdownMenuLabel className="p-0 font-normal">
 							<div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
 								<Avatar className="h-8 w-8 rounded-lg">
-									<AvatarImage src="/logo192.png" alt={user.name} />
-									<AvatarFallback className="rounded-lg">CN</AvatarFallback>
+									{image && <AvatarImage src={image} alt={user.name} />}
+									<AvatarFallback className="rounded-lg">
+										{initials}
+									</AvatarFallback>
 								</Avatar>
 								<div className="grid flex-1 text-left text-sm leading-tight">
 									<span className="truncate font-medium">{user.name}</span>

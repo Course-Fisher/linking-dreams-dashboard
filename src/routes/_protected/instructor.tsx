@@ -119,6 +119,7 @@ function RouteComponent() {
 		<SidebarProvider>
 			<InstructorSidebar
 				user={session.user as IUser}
+				profileImage={(session.user as IUser).image ?? profile?.profileImage}
 				isOnboarded={isOnboarded}
 			/>
 			<SidebarInset>

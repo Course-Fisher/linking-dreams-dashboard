@@ -80,10 +80,13 @@ const data = {
 
 const InstructorSidebar = ({
 	user,
+	profileImage,
 	isOnboarded,
 	...props
 }: React.ComponentProps<typeof Sidebar> & {
 	user: IUser;
+	/** Verified instructor profile photo, shown instead of the initials avatar. */
+	profileImage?: string | null;
 	isOnboarded: boolean;
 }) => {
 	const [tutorialOpen, setTutorialOpen] = useState(false);
@@ -144,6 +147,7 @@ const InstructorSidebar = ({
 			<SidebarFooter>
 				<NavUser
 					user={user}
+					image={profileImage}
 					links={[
 						{
 							title: "Profile",

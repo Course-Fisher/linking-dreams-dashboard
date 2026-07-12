@@ -164,7 +164,12 @@ const AdminSidebar = ({
 				<NavSecondary items={data.administration} title="Administration" />
 			</SidebarContent>
 			<SidebarFooter>
-				<NavUser user={user} loginPath="/admin/login" links={data.userLinks} />
+				<NavUser
+					user={user}
+					image={user.image}
+					loginPath="/admin/login"
+					links={data.userLinks}
+				/>
 			</SidebarFooter>
 			<HowItWorksDialog open={tutorialOpen} onOpenChange={setTutorialOpen} />
 		</Sidebar>
