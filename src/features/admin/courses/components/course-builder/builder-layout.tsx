@@ -253,7 +253,6 @@ export function CourseBuilderLayout({
 				<PublishToggleButton
 					isPublished={course.isPublished}
 					isPending={updateMutation.isPending}
-					variant={course.isPublished ? "outline" : "default"}
 					disabled={updateMutation.isPending}
 					onClick={() =>
 						updateMutation.mutate({

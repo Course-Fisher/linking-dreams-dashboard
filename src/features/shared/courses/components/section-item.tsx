@@ -165,7 +165,6 @@ export function SectionItem({
 						<ItemActions>
 							<PublishToggleButton
 								isPublished={item.isPublished}
-								variant="outline"
 								size="sm"
 								className="shrink-0"
 								disabled={(item.lessonsCount ?? 0) === 0 || isTogglePending}

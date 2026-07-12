@@ -116,6 +116,14 @@ export function LessonItem({
 							>
 								{item.title}
 							</button>
+							{item.isFreePreview && (
+								<Badge
+									variant="outline"
+									className="shrink-0 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+								>
+									Free preview
+								</Badge>
+							)}
 						</ItemTitle>
 						<ItemDescription>
 							{meta.label}
@@ -128,17 +136,8 @@ export function LessonItem({
 						</ItemDescription>
 					</ItemContent>
 					<ItemActions>
-						{item.isFreePreview && (
-							<Badge
-								variant="outline"
-								className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-							>
-								Free preview
-							</Badge>
-						)}
 						<PublishToggleButton
 							isPublished={item.isPublished}
-							variant="outline"
 							size="sm"
 							className="shrink-0"
 							disabled={!hasContent || isTogglePending}

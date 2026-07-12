@@ -70,7 +70,6 @@ function CourseAnnouncementItem({
 					<MessageFooter className="gap-1">
 						<PublishToggleButton
 							isPublished={item.isPublished}
-							variant="ghost"
 							size="xs"
 							disabled={updateMutation.isPending}
 							onClick={() =>
