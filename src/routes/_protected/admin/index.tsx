@@ -22,7 +22,6 @@ import {
 	StatCardGrid,
 	type StatDef,
 } from "#/features/shared/dashboard";
-import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/_protected/admin/")({
 	component: AdminDashboard,
@@ -65,7 +64,6 @@ const STAT_CARDS: StatDef<IAdminDashboardOverview>[] = [
 ];
 
 function AdminDashboard() {
-	const { data: session } = authClient.useSession();
 	const {
 		data: overview,
 		isLoading,
@@ -83,7 +81,6 @@ function AdminDashboard() {
 		<DashboardScaffold
 			title="Platform overview"
 			description="Key metrics and performance across the platform."
-			userName={session?.user.name}
 			isLoading={isLoading}
 		>
 			<StatCardGrid

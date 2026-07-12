@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import {
@@ -9,19 +8,7 @@ import {
 	StudentsEmptyArt,
 } from "#/components/shared/empty-state-art";
 import { LoadingState } from "#/components/shared/loading-state";
-import { Button } from "#/components/ui/button";
-import { FieldLabel } from "#/components/ui/field";
-import { RadioGroup, RadioGroupItem } from "#/components/ui/radio-group";
-import { Spinner } from "#/components/ui/spinner";
-import { useMarkAttendance } from "#/features/shared/attendance/mutations";
 import { getSessionRosterOptions } from "#/features/shared/attendance/queries";
-import type { AttendanceStatus } from "#/features/shared/attendance/types";
-
-const STATUS_OPTIONS: { label: string; value: AttendanceStatus }[] = [
-	{ label: "Present", value: "present" },
-	{ label: "Absent", value: "absent" },
-	{ label: "Late", value: "late" },
-];
 
 interface MarkAttendanceDialogProps {
 	sessionId: string;
@@ -30,6 +17,11 @@ interface MarkAttendanceDialogProps {
 	onOpenChange: (open: boolean) => void;
 }
 
+/**
+ * Attendance is marked by students themselves from the mobile app, so this
+ * is a read-only roster: present students are highlighted, everyone else
+ * (absent/not yet marked) is shown dimmed.
+ */
 export function MarkAttendanceDialog({
 	sessionId,
 	sessionTitle,
@@ -37,41 +29,13 @@ export function MarkAttendanceDialog({
 	onOpenChange,
 }: MarkAttendanceDialogProps) {
 	const { data, isLoading } = useQuery(getSessionRosterOptions(sessionId));
-	const [statuses, setStatuses] = useState<Record<string, AttendanceStatus>>(
-		{},
-	);
-	const markMutation = useMarkAttendance(sessionId);
-
-	useEffect(() => {
-		if (data) {
-			setStatuses(Object.fromEntries(data.map((r) => [r.studentId, r.status])));
-		}
-	}, [data]);
-
-	function handleSave() {
-		markMutation.mutate(
-			Object.entries(statuses).map(([studentId, status]) => ({
-				studentId,
-				status,
-			})),
-		);
-	}
 
 	return (
 		<ViewDialog
-			title="Mark attendance"
+			title="Attendance"
 			description={sessionTitle}
 			open={isOpen}
 			onOpenChange={onOpenChange}
-			footer={
-				<Button
-					onClick={handleSave}
-					disabled={markMutation.isPending || isLoading || !data?.length}
-				>
-					{markMutation.isPending && <Spinner />}
-					Save attendance
-				</Button>
-			}
 		>
 			{isLoading ? (
 				<LoadingState art={<RosterLoadingArt />} text="Loading roster…" />
@@ -82,46 +46,33 @@ export function MarkAttendanceDialog({
 				/>
 			) : (
 				<div className="flex flex-col gap-2">
-					{data.map((student) => (
-						<div
-							key={student.studentId}
-							className="flex items-center justify-between gap-3 rounded-lg border p-2.5"
-						>
-							<div className="flex min-w-0 flex-col">
-								<span className="truncate text-sm font-medium">
-									{student.name}
-								</span>
-								<span className="truncate text-xs text-muted-foreground">
-									{student.email}
-								</span>
-							</div>
-							<RadioGroup
-								value={statuses[student.studentId] ?? "absent"}
-								onValueChange={(value) =>
-									setStatuses((prev) => ({
-										...prev,
-										[student.studentId]: value as AttendanceStatus,
-									}))
+					{data.map((student) => {
+						const isPresent = student.status === "present";
+						return (
+							<div
+								key={student.studentId}
+								className={
+									isPresent
+										? "flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/[0.06] p-2.5"
+										: "flex items-center justify-between gap-3 rounded-lg border p-2.5 opacity-50"
 								}
-								className="flex w-auto shrink-0 items-center gap-1.5"
 							>
-								{STATUS_OPTIONS.map((option) => (
-									<FieldLabel
-										key={option.value}
-										htmlFor={`${student.studentId}-${option.value}`}
-										className="cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium has-data-checked:border-primary has-data-checked:bg-primary has-data-checked:text-primary-foreground"
-									>
-										<RadioGroupItem
-											value={option.value}
-											id={`${student.studentId}-${option.value}`}
-											className="sr-only"
-										/>
-										{option.label}
-									</FieldLabel>
-								))}
-							</RadioGroup>
-						</div>
-					))}
+								<div className="flex min-w-0 flex-col">
+									<span className="truncate text-sm font-medium">
+										{student.name}
+									</span>
+									<span className="truncate text-xs text-muted-foreground">
+										{student.email}
+									</span>
+								</div>
+								{isPresent && (
+									<span className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+										Present
+									</span>
+								)}
+							</div>
+						);
+					})}
 				</div>
 			)}
 		</ViewDialog>
