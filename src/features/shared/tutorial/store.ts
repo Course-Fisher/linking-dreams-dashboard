@@ -35,7 +35,7 @@ interface TutorialState {
 }
 
 /** localStorage on the client; inert no-op storage during SSR. */
-const storage = createJSONStorage(() =>
+export const storage = createJSONStorage(() =>
 	typeof window !== "undefined"
 		? window.localStorage
 		: {

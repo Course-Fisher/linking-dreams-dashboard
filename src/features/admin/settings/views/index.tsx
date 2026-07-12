@@ -6,6 +6,7 @@ import { BannersTab } from "#/features/admin/banners/views";
 import { SettingsForm } from "#/features/admin/settings/components/form";
 import { SettingsLoadingArt } from "#/features/admin/settings/components/settings-illustrations";
 import { getSettingsOptions } from "#/features/admin/settings/queries";
+import { TourPreferences } from "#/features/shared/tutorial/components/tour-preferences";
 
 export function SettingsView() {
 	const { data: settings, isLoading } = useQuery(getSettingsOptions());
@@ -27,12 +28,17 @@ export function SettingsView() {
 					<TabsTrigger value="seo">SEO & Legal</TabsTrigger>
 					<TabsTrigger value="maintenance">Maintenance</TabsTrigger>
 					<TabsTrigger value="banners">Banners</TabsTrigger>
+					<TabsTrigger value="preferences">Preferences</TabsTrigger>
 				</TabsList>
 
 				{settings && <SettingsForm settings={settings} />}
 
 				<TabsContent value="banners" className="pt-4">
 					<BannersTab />
+				</TabsContent>
+
+				<TabsContent value="preferences" className="pt-4">
+					<TourPreferences tourId="admin" />
 				</TabsContent>
 			</Tabs>
 		</ListCard>
