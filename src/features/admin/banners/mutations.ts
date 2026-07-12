@@ -7,10 +7,7 @@ import type {
 
 export const useCreateBanner = (onSuccess?: () => void) => ({
 	mutationFn: async (payload: ICreateBannerPayload) => {
-		const { data } = await axiosInstance.post<IBanner>(
-			"/admin/banners",
-			payload,
-		);
+		const { data } = await axiosInstance.post<IBanner>("/banners", payload);
 		return data;
 	},
 	onSuccess,
@@ -25,7 +22,7 @@ export const useUpdateBanner = (onSuccess?: () => void) => ({
 		payload: IUpdateBannerPayload;
 	}) => {
 		const { data } = await axiosInstance.patch<IBanner>(
-			`/admin/banners/${id}`,
+			`/banners/${id}`,
 			payload,
 		);
 		return data;
@@ -35,7 +32,7 @@ export const useUpdateBanner = (onSuccess?: () => void) => ({
 
 export const useDeleteBanner = (onSuccess?: () => void) => ({
 	mutationFn: async (id: number) => {
-		await axiosInstance.delete(`/admin/banners/${id}`);
+		await axiosInstance.delete(`/banners/${id}`);
 	},
 	onSuccess,
 });

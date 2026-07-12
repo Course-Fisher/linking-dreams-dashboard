@@ -14,7 +14,7 @@ export const submissionsKeys = {
 
 export async function fetchAssignmentSubmissions(resourceId: string) {
 	const { data } = await axiosInstance.get<IResourceSubmission[]>(
-		`/instructor/resources/${resourceId}/submissions`,
+		`/resources/${resourceId}/submissions`,
 	);
 	return data;
 }
@@ -29,7 +29,7 @@ export async function gradeSubmission(
 	data: IGradeSubmissionPayload,
 ) {
 	const response = await axiosInstance.patch<IResourceSubmission>(
-		`/instructor/resources/submissions/${submissionId}`,
+		`/resources/submissions/${submissionId}`,
 		data,
 	);
 	return response.data;

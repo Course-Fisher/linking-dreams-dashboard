@@ -12,6 +12,7 @@ import {
 	ScheduleArt,
 	SectionDetailsArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
+import { useTutorialPreferenceStore } from "../preference-store";
 
 type TutorialValues = Record<string, never>;
 
@@ -141,6 +142,15 @@ export function HowItWorksDialog({
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
+	const markHowItWorksSeen = useTutorialPreferenceStore(
+		(s) => s.markHowItWorksSeen,
+	);
+
+	const close = () => {
+		markHowItWorksSeen();
+		onOpenChange(false);
+	};
+
 	return (
 		<FormDialog
 			title="How the course flow works"
@@ -154,8 +164,8 @@ export function HowItWorksDialog({
 				eyebrow="How it works"
 				submitLabel="Got it"
 				isPending={false}
-				onComplete={() => onOpenChange(false)}
-				onCancel={() => onOpenChange(false)}
+				onComplete={close}
+				onCancel={close}
 			/>
 		</FormDialog>
 	);

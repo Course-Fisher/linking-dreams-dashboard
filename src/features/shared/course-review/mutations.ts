@@ -5,7 +5,6 @@ import {
 	postFeedback,
 	proposeSplitOffer,
 	publishCourse,
-	type ReviewRole,
 	requestChanges,
 	respondSplitOffer,
 	submitForReview,
@@ -73,24 +72,23 @@ export function useRequestChanges(
 	});
 }
 
-export function usePostFeedback(role: ReviewRole, courseId: string) {
+export function usePostFeedback(courseId: string) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (payload: IPostFeedbackPayload) =>
-			postFeedback(role, courseId, payload),
+			postFeedback(courseId, payload),
 		onSuccess: () => invalidateCourse(queryClient, courseId),
 	});
 }
 
 export function useProposeSplitOffer(
-	role: ReviewRole,
 	courseId: string,
 	options?: { onSuccess?: () => void },
 ) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (payload: IProposeSplitPayload) =>
-			proposeSplitOffer(role, courseId, payload),
+			proposeSplitOffer(courseId, payload),
 		onSuccess: () => {
 			invalidateCourse(queryClient, courseId);
 			options?.onSuccess?.();
@@ -99,7 +97,6 @@ export function useProposeSplitOffer(
 }
 
 export function useRespondSplitOffer(
-	role: ReviewRole,
 	courseId: string,
 	options?: { onSuccess?: () => void },
 ) {
@@ -111,7 +108,7 @@ export function useRespondSplitOffer(
 		}: {
 			offerId: number;
 			payload: IRespondSplitPayload;
-		}) => respondSplitOffer(role, courseId, offerId, payload),
+		}) => respondSplitOffer(courseId, offerId, payload),
 		onSuccess: () => {
 			invalidateCourse(queryClient, courseId);
 			options?.onSuccess?.();

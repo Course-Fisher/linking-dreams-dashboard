@@ -14,14 +14,14 @@ export const fetchBanners = async (
 	},
 	pageParam?: number,
 ) => {
-	const { data } = await axiosInstance.get<IBannersResponse>("/admin/banners", {
+	const { data } = await axiosInstance.get<IBannersResponse>("/banners", {
 		params: { ...filters, page: pageParam, limit: 10 },
 	});
 	return data;
 };
 
 export const createBanner = async (payload: ICreateBannerPayload) => {
-	const { data } = await axiosInstance.post<IBanner>("/admin/banners", payload);
+	const { data } = await axiosInstance.post<IBanner>("/banners", payload);
 	return data;
 };
 
@@ -33,12 +33,12 @@ export const updateBanner = async ({
 	payload: IUpdateBannerPayload;
 }) => {
 	const { data } = await axiosInstance.patch<IBanner>(
-		`/admin/banners/${id}`,
+		`/banners/${id}`,
 		payload,
 	);
 	return data;
 };
 
 export const deleteBanner = async (id: number) => {
-	await axiosInstance.delete(`/admin/banners/${id}`);
+	await axiosInstance.delete(`/banners/${id}`);
 };

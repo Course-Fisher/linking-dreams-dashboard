@@ -1,9 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { courseReviewKeys } from "./constants";
-import { fetchReviewThread, type ReviewRole } from "./services";
+import { fetchReviewThread } from "./services";
 
-export const getReviewThreadOptions = (role: ReviewRole, courseId: string) =>
+export const getReviewThreadOptions = (courseId: string) =>
 	queryOptions({
 		queryKey: courseReviewKeys.thread(courseId),
-		queryFn: () => fetchReviewThread(role, courseId),
+		queryFn: () => fetchReviewThread(courseId),
 	});

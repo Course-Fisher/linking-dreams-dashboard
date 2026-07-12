@@ -2,9 +2,7 @@ import { axiosInstance } from "#/lib/api-client";
 import type { IStudentActivityResponse, IStudentDetail } from "./types";
 
 export async function fetchInstructorStudentDetail(id: string) {
-	const { data } = await axiosInstance.get<IStudentDetail>(
-		`/instructor/students/${id}`,
-	);
+	const { data } = await axiosInstance.get<IStudentDetail>(`/students/${id}`);
 	return data;
 }
 
@@ -13,7 +11,7 @@ export async function fetchInstructorStudentActivity(
 	params?: { limit?: number },
 ) {
 	const { data } = await axiosInstance.get<IStudentActivityResponse>(
-		`/instructor/students/${id}/activity`,
+		`/students/${id}/activity`,
 		{ params },
 	);
 	return data;
@@ -50,7 +48,7 @@ export async function fetchStudentPerformanceReport(
 	courseId: string,
 ) {
 	const { data } = await axiosInstance.get<IPerformanceReport>(
-		`/instructor/students/${studentId}/performance-report`,
+		`/students/${studentId}/performance-report`,
 		{ params: { courseId } },
 	);
 	return data;
@@ -70,7 +68,7 @@ export async function createPerformanceRecord(
 	data: ICreatePerformanceRecordPayload,
 ) {
 	const response = await axiosInstance.post(
-		`/instructor/students/${studentId}/performance-records`,
+		`/students/${studentId}/performance-records`,
 		data,
 	);
 	return response.data;

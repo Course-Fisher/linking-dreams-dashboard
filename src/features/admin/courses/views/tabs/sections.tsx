@@ -1,15 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { LayersIcon } from "lucide-react";
-import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { SectionDetail } from "#/features/admin/courses/components/section-detail";
 import { SectionList } from "#/features/admin/courses/components/section-list";
 import { getSectionsOptions } from "#/features/admin/courses/queries";
-import type { ISection } from "#/features/admin/courses/types";
 import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 export function CourseSectionTab({
@@ -21,19 +19,9 @@ export function CourseSectionTab({
 	courseIsFree?: boolean;
 	courseIsPublished?: boolean;
 }) {
-	const [selectedSection, setSelectedSection] = useState<ISection | null>(null);
+	const navigate = useNavigate();
 	const { data, isLoading } = useQuery(getSectionsOptions(courseId));
 	const sections = data?.data ?? [];
-
-	if (selectedSection) {
-		return (
-			<SectionDetail
-				section={selectedSection}
-				courseId={courseId}
-				onBack={() => setSelectedSection(null)}
-			/>
-		);
-	}
 
 	return (
 		<ListCard
@@ -54,7 +42,12 @@ export function CourseSectionTab({
 				courseId={courseId}
 				courseIsFree={courseIsFree}
 				courseIsPublished={courseIsPublished}
-				onSelectSection={setSelectedSection}
+				onSelectSection={(section) =>
+					navigate({
+						to: "/admin/courses/$courseId/sections/$sectionId",
+						params: { courseId, sectionId: section.id },
+					})
+				}
 			/>
 		</ListCard>
 	);

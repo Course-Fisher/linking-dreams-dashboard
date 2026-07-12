@@ -20,7 +20,10 @@ import {
 	CourseNotFoundArt,
 	CoursesEmptyArt,
 	CurriculumEmptyArt,
+	ReviewsEmptyArt,
 } from "#/features/shared/courses/components/course-illustrations";
+import { CourseReviews } from "#/features/shared/courses/components/course-reviews";
+import { CourseSidebar } from "#/features/shared/courses/components/course-sidebar";
 import type {
 	ICourse,
 	IReview,
@@ -117,6 +120,11 @@ export function CourseDetailsView<
 					reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
 				).toFixed(1)
 			: "0.0";
+
+	const lecturesCount = sections.reduce(
+		(sum, s) => sum + (s.lessonsCount ?? 0),
+		0,
+	);
 
 	return (
 		<div className="grid min-w-0 grid-cols-1 gap-10 lg:grid-cols-3 lg:items-start">

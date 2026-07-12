@@ -2,9 +2,6 @@
 
 import {
 	BookOpenIcon,
-	CalendarClockIcon,
-	ChevronLeftIcon,
-	ChevronRightIcon,
 	CircleCheckIcon,
 	CircleIcon,
 	FileTextIcon,
@@ -49,7 +46,6 @@ import {
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
-import { CourseAttendanceTab } from "#/features/shared/attendance/components/attendance-tab";
 import { cn } from "#/lib/utils";
 
 interface CourseBuilderLayoutProps {
@@ -78,8 +74,7 @@ const NAV_GROUPS = [
 	{
 		label: "Course Structure",
 		items: [
-			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
-			{ key: "attendance", label: "Live Classes", icon: CalendarClockIcon },
+			{ key: "curriculum", label: "Live Classes", icon: BookOpenIcon },
 		],
 	},
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
@@ -137,55 +132,6 @@ function NavButton({
 	);
 }
 
-function BottomBar({
-	activeIndex,
-	total,
-	onPrev,
-	onNext,
-	isFirst,
-	isLast,
-	nextLabel,
-}: {
-	activeIndex: number;
-	total: number;
-	onPrev: () => void;
-	onNext: () => void;
-	isFirst: boolean;
-	isLast: boolean;
-	nextLabel: string;
-}) {
-	return (
-		<div className="flex shrink-0 items-center justify-between gap-4 rounded-lg border bg-card px-4 py-3">
-			<p className="hidden text-xs text-muted-foreground sm:block">
-				Step <span className="font-medium tabular-nums">{activeIndex + 1}</span>{" "}
-				of {total}
-			</p>
-			<div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
-				<Button
-					variant="ghost"
-					size="sm"
-					disabled={isFirst}
-					onClick={onPrev}
-					className="gap-1"
-				>
-					<ChevronLeftIcon className="size-4" />
-					Previous
-				</Button>
-				<Button
-					variant="default"
-					size="sm"
-					disabled={isLast}
-					onClick={onNext}
-					className="gap-1"
-				>
-					{nextLabel ? `Next: ${nextLabel}` : "Next"}
-					<ChevronRightIcon className="size-4" />
-				</Button>
-			</div>
-		</div>
-	);
-}
-
 export function CourseBuilderLayout({
 	course,
 	courseId,
@@ -237,13 +183,6 @@ export function CourseBuilderLayout({
 		return () => window.removeEventListener("keydown", handleKeyDown);
 	}, []);
 
-	const isFirst = activeIndex === 0;
-	const isLast = activeIndex === ALL_NAV_KEYS.length - 1;
-	const nextNavLabel =
-		activeIndex < ALL_NAV_KEYS.length - 1
-			? NAV_LABELS.get(ALL_NAV_KEYS[activeIndex + 1]) ?? ""
-			: "";
-
 	function renderActiveNav() {
 		switch (activeNav) {
 			case "basics":
@@ -266,8 +205,6 @@ export function CourseBuilderLayout({
 						courseIsPublished={course.isPublished}
 					/>
 				);
-			case "attendance":
-				return <CourseAttendanceTab courseId={courseId} />;
 			default:
 				return null;
 		}
@@ -278,10 +215,7 @@ export function CourseBuilderLayout({
 			{NAV_GROUPS.map((group, i) => (
 				<div
 					key={group.label}
-					className={cn(
-						"flex flex-col gap-1",
-						i > 0 && "mt-4 border-t pt-4",
-					)}
+					className={cn("flex flex-col gap-1", i > 0 && "mt-4 border-t pt-4")}
 				>
 					<p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
 						{group.label}
@@ -368,11 +302,7 @@ export function CourseBuilderLayout({
 				<div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
 					<Drawer open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
 						<DrawerTrigger asChild>
-							<Button
-								variant="outline"
-								size="sm"
-								className="gap-2 lg:hidden"
-							>
+							<Button variant="outline" size="sm" className="gap-2 lg:hidden">
 								<MenuIcon className="size-4" />
 								{NAV_LABELS.get(activeNav) ?? "Navigate"}
 							</Button>
@@ -414,16 +344,6 @@ export function CourseBuilderLayout({
 					<ScrollArea className="flex-1">
 						<div className="pr-4">{renderActiveNav()}</div>
 					</ScrollArea>
-
-					<BottomBar
-						activeIndex={activeIndex}
-						total={ALL_NAV_KEYS.length}
-						onPrev={goPrev}
-						onNext={goNext}
-						isFirst={isFirst}
-						isLast={isLast}
-						nextLabel={nextNavLabel}
-					/>
 				</div>
 			</div>
 		</div>
