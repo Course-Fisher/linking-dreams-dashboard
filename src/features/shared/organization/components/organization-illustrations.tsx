@@ -66,6 +66,138 @@ export function MembersArt({ className }: ArtProps) {
 	);
 }
 
+/** Role identity step — a name tag with a pen, naming the role. */
+export function RoleIdentityArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Name the role</title>
+			<g className="motion-safe:animate-[onboard-float_4s_ease-in-out_infinite]">
+				<rect
+					x="42"
+					y="46"
+					width="116"
+					height="58"
+					rx="14"
+					className="fill-muted/30 stroke-muted-foreground/20"
+					strokeWidth="2"
+				/>
+				<circle
+					cx="66"
+					cy="75"
+					r="10"
+					className="fill-card stroke-muted-foreground/30"
+					strokeWidth="2"
+				/>
+				<line
+					x1="88"
+					y1="66"
+					x2="140"
+					y2="66"
+					className="stroke-muted-foreground/25"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+				<line
+					x1="88"
+					y1="82"
+					x2="122"
+					y2="82"
+					className="stroke-muted-foreground/20"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+			</g>
+			<g className="motion-safe:animate-[onboard-float_4.6s_ease-in-out_infinite] [animation-delay:0.4s]">
+				<rect
+					x="118"
+					y="94"
+					width="40"
+					height="40"
+					rx="10"
+					className="fill-primary/10 stroke-primary/40"
+					strokeWidth="2"
+				/>
+				<path
+					d="M132 121l4-11 11-11 6 6-11 11-11 4z"
+					className="fill-card stroke-primary/50"
+					strokeWidth="2"
+					strokeLinejoin="round"
+				/>
+			</g>
+		</svg>
+	);
+}
+
+/** Permissions step — a resource/action grid being checked off. */
+export function RolePermissionsArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Choose permissions</title>
+			<g className="motion-safe:animate-[onboard-float_4s_ease-in-out_infinite]">
+				<rect
+					x="38"
+					y="30"
+					width="124"
+					height="90"
+					rx="14"
+					className="fill-muted/30 stroke-muted-foreground/20"
+					strokeWidth="2"
+				/>
+				{[0, 1, 2].map((row) => (
+					<g key={row}>
+						<line
+							x1="54"
+							y1={54 + row * 22}
+							x2="94"
+							y2={54 + row * 22}
+							className="stroke-muted-foreground/25"
+							strokeWidth="3"
+							strokeLinecap="round"
+						/>
+						{[0, 1, 2].map((col) => (
+							<rect
+								key={col}
+								x={108 + col * 16}
+								y={48 + row * 22}
+								width="12"
+								height="12"
+								rx="3"
+								className={
+									(row + col) % 2 === 0
+										? "fill-primary/70"
+										: "fill-card stroke-muted-foreground/30"
+								}
+								strokeWidth="1.5"
+							/>
+						))}
+					</g>
+				))}
+			</g>
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
+				<circle cx="152" cy="30" r="14" className="fill-primary" />
+				<path
+					d="M146 30l4 4 8-8"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="2.5"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+				/>
+			</g>
+		</svg>
+	);
+}
+
 /** Team roles — a shield with a person, guarding access. */
 export function RolesEmptyArt({ className }: ArtProps) {
 	return (

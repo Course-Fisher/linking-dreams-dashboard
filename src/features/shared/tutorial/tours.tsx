@@ -118,9 +118,8 @@ const instructorTour: TourConfig = {
 		{
 			target: TOUR_TARGETS.navEnrollments,
 			eyebrow: "People",
-			title: "Enrollments & refunds",
-			content:
-				"See who's enrolled in your courses and handle any refund requests they raise.",
+			title: "Enrollments",
+			content: "See who's enrolled in your courses.",
 			placement: "right",
 		},
 		{

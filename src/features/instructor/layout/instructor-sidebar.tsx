@@ -8,7 +8,6 @@ import {
 	LibraryIcon,
 	SettingsIcon,
 	TagIcon,
-	UndoIcon,
 	UserCircleIcon,
 	UsersIcon,
 	WalletIcon,
@@ -60,17 +59,16 @@ const data = {
 			icon: <GraduationCapIcon />,
 			tourId: "nav-enrollments",
 		},
-		{
-			title: "Refunds",
-			url: "/instructor/refunds",
-			icon: <UndoIcon />,
-		},
+	],
+	management: [
 		{
 			title: "Team",
 			url: "/instructor/team",
 			icon: <UsersIcon />,
 			tourId: "nav-team",
 		},
+	],
+	finance: [
 		{
 			title: "Finance",
 			url: "/instructor/finance",
@@ -124,12 +122,22 @@ const InstructorSidebar = ({
 								]
 							: []),
 					]}
-					title="Teaching"
+					title="Content Management"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
 					items={data.people}
-					title="People"
+					title="Enrollment Management"
+					disabled={!isOnboarded}
+				/>
+				<NavSecondary
+					items={data.management}
+					title="Administration Management"
+					disabled={!isOnboarded}
+				/>
+				<NavSecondary
+					items={data.finance}
+					title="Finance Management"
 					disabled={!isOnboarded}
 				/>
 			</SidebarContent>
