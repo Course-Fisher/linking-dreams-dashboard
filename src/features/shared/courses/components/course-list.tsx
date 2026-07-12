@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { SquarePenIcon, Trash2Icon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { ImagePlaceholderArt } from "#/components/shared/empty-state-art";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -48,7 +49,11 @@ function CourseItem({
 	return (
 		<Item variant={item.isPublished ? "primary" : "muted"}>
 			<ItemMedia variant="image">
-				<img src={item.thumbnail || "/logo192.png"} alt={item.title} />
+				{item.thumbnail ? (
+					<img src={item.thumbnail} alt={item.title} />
+				) : (
+					<ImagePlaceholderArt className="w-full" />
+				)}
 			</ItemMedia>
 			<ItemContent>
 				<ItemTitle>

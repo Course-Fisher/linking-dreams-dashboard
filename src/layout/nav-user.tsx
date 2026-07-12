@@ -3,11 +3,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react";
 import type React from "react";
-import {
-	Avatar,
-	AvatarFallback,
-	AvatarImage,
-} from "#/components/ui/avatar.tsx";
+import { Avatar, AvatarFallback } from "#/components/ui/avatar.tsx";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -43,6 +39,12 @@ export function NavUser({
 }) {
 	const { isMobile } = useSidebar();
 	const handleSignOut = useSignOut(loginPath);
+	const initials = user.name
+		.split(" ")
+		.map((part) => part[0])
+		.slice(0, 2)
+		.join("")
+		.toUpperCase();
 
 	return (
 		<SidebarMenu>
@@ -54,8 +56,7 @@ export function NavUser({
 							className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
 						>
 							<Avatar className="h-8 w-8 rounded-lg">
-								<AvatarImage src="/logo192.png" alt={user.name} />
-								<AvatarFallback className="rounded-lg">CN</AvatarFallback>
+								<AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
 							</Avatar>
 							<div className="grid flex-1 text-left text-sm leading-tight">
 								<span className="truncate font-medium">{user.name}</span>
