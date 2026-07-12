@@ -123,6 +123,10 @@ export function CourseHero({
 					{course.title}
 				</h1>
 
+				{course.subtitle && (
+					<p className="text-base text-muted-foreground">{course.subtitle}</p>
+				)}
+
 				{course.description ? (
 					<RichTextContent html={course.description} />
 				) : (

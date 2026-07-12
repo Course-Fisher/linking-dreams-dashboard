@@ -17,6 +17,7 @@ import {
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { stripHtml } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import { Button } from "#/components/ui/button";
@@ -56,7 +57,7 @@ const ICON_BY_TYPE: Record<ResourceType, typeof LinkIcon> = {
 };
 
 function subtitle(item: IResource) {
-	if (item.description) return item.description;
+	if (item.description) return stripHtml(item.description);
 	if (item.type === "link" && item.url) return hostname(item.url);
 	if (item.files.length > 0) {
 		return `${item.files.length} file${item.files.length === 1 ? "" : "s"}`;

@@ -13,7 +13,7 @@ interface RichTextEditorProps {
 	onBlur?: () => void;
 }
 
-export { RichTextContent } from "./content";
+export { RichTextContent, stripHtml } from "./content";
 
 export function RichTextEditor({
 	value,

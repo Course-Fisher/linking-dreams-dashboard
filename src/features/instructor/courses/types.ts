@@ -2,7 +2,7 @@ export interface ICourse {
 	id: string;
 	title: string;
 	slug: string;
-	subtitle?: string | null;
+	subtitle?: string;
 	description?: string;
 	whatYouWillLearn?: string;
 	requirements?: string;

@@ -18,3 +18,8 @@ export function RichTextContent({ html, className }: RichTextContentProps) {
 		/>
 	);
 }
+
+export function stripHtml(html: string | null | undefined): string {
+	if (!html) return "";
+	return DOMPurify.sanitize(html, { ALLOWED_TAGS: [] }).trim();
+}

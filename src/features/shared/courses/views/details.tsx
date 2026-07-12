@@ -7,7 +7,10 @@ import { Link } from "@tanstack/react-router";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
+import { RichTextContent } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
+import { Card, CardContent } from "#/components/ui/card";
+import { Separator } from "#/components/ui/separator";
 import {
 	CourseCurriculum,
 	type LessonsOptionsGetter,
@@ -124,14 +127,29 @@ export function CourseDetailsView<
 			: "0.0";
 
 	return (
-		<div className="">
-			<div className="flex min-w-0 flex-col gap-10">
+		<div className="grid min-w-0 grid-cols-1 gap-10 lg:grid-cols-3 lg:items-start">
+			<div className="flex min-w-0 flex-col gap-10 lg:col-span-2">
 				<CourseHero
 					course={course}
 					avgRating={avgRating}
 					reviewsCount={reviews.length}
 				/>
-				<div className="flex flex-col">
+
+				{course.whatYouWillLearn && (
+					<div className="flex flex-col gap-3 rounded-xl border p-5">
+						<h2 className="text-lg font-semibold">What you'll learn</h2>
+						<RichTextContent html={course.whatYouWillLearn} />
+					</div>
+				)}
+
+				{course.requirements && (
+					<div className="flex flex-col gap-3">
+						<h2 className="text-lg font-semibold">Requirements</h2>
+						<RichTextContent html={course.requirements} />
+					</div>
+				)}
+
+				<div className="flex flex-col gap-2">
 					<h2 className="text-lg font-semibold">Course content</h2>
 					<p className="text-sm text-muted-foreground">
 						{sections.length} {sections.length === 1 ? "section" : "sections"}
@@ -158,6 +176,47 @@ export function CourseDetailsView<
 						/>
 					)}
 				</div>
+
+				{course.teacher && (
+					<div className="flex flex-col gap-3">
+						<h2 className="text-lg font-semibold">Instructor</h2>
+						<Card>
+							<CardContent className="flex items-center gap-4">
+								<div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary">
+									{course.teacher.name.charAt(0).toUpperCase()}
+								</div>
+								<div className="flex flex-col">
+									<span className="font-semibold">{course.teacher.name}</span>
+									<span className="text-sm text-muted-foreground">
+										{course.teacher.email}
+									</span>
+								</div>
+							</CardContent>
+						</Card>
+					</div>
+				)}
+
+				<Separator />
+
+				<div className="flex flex-col gap-3">
+					<h2 className="text-lg font-semibold">Reviews</h2>
+					{reviewsQuery.isLoading ? (
+						<LoadingState art={<ReviewsEmptyArt />} text="Loading reviews…" />
+					) : reviewsQuery.isError ? (
+						<ErrorState
+							text="We couldn't load the reviews. Please try again."
+							reset={() => reviewsQuery.refetch()}
+						/>
+					) : reviews.length === 0 ? (
+						<EmptyState art={<ReviewsEmptyArt />} title="No reviews yet" />
+					) : (
+						<CourseReviews reviews={reviews} />
+					)}
+				</div>
+			</div>
+
+			<div className="lg:col-span-1">
+				<CourseSidebar course={course} lecturesCount={lecturesCount} />
 			</div>
 		</div>
 	);

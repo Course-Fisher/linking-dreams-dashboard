@@ -1,4 +1,3 @@
-import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import {
 	getCourseOptions,
 	getCourseReviewsOptions,
@@ -7,33 +6,14 @@ import {
 } from "#/features/admin/courses/queries";
 import { CourseDetailsView } from "#/features/shared/courses/views/details";
 
-interface CoursePreviewDialogProps {
-	courseId: string;
-	title: string;
-	open: boolean;
-	onOpenChange: (open: boolean) => void;
-}
-
-export function CoursePreviewDialog({
-	courseId,
-	title,
-	open,
-	onOpenChange,
-}: CoursePreviewDialogProps) {
+export function CourseDetailsPage({ courseId }: { courseId: string }) {
 	return (
-		<ViewDialog
-			title={title}
-			open={open}
-			onOpenChange={onOpenChange}
-			hideHeader
-		>
-			<CourseDetailsView
-				courseOptions={getCourseOptions(courseId)}
-				sectionsOptions={getSectionsOptions(courseId)}
-				reviewsOptions={getCourseReviewsOptions(courseId)}
-				lessonsOptions={getLessonsOptions}
-				listRoute="/admin/courses"
-			/>
-		</ViewDialog>
+		<CourseDetailsView
+			courseOptions={getCourseOptions(courseId)}
+			sectionsOptions={getSectionsOptions(courseId)}
+			reviewsOptions={getCourseReviewsOptions(courseId)}
+			lessonsOptions={getLessonsOptions}
+			listRoute="/admin/courses"
+		/>
 	);
 }

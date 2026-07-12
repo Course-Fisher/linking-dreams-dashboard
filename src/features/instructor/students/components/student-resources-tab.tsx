@@ -5,6 +5,7 @@ import { PaperclipIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { stripHtml } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import {
@@ -36,7 +37,7 @@ function StudentResourceRow({ item }: { item: IResource }) {
 				<span className="truncate text-sm font-medium">{item.title}</span>
 				{item.description && (
 					<span className="truncate text-xs text-muted-foreground">
-						{item.description}
+						{stripHtml(item.description)}
 					</span>
 				)}
 			</div>
