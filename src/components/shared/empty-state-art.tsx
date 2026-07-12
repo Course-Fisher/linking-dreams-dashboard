@@ -9,8 +9,10 @@ import { cn } from "#/lib/utils";
  * `category-illustrations`, `banner-illustrations`, `notification-illustrations`).
  *
  * Language shared with the feature sets: structure drawn with `muted-foreground`,
- * accents with `primary`, gentle motion only under `motion-safe`. All SVGs are
- * decorative (`aria-hidden`) — the caller supplies the accessible label.
+ * accents with `primary`, decorative motion gated by `motion-safe`. The one
+ * exception is `FeatureLoadingArt`'s spin/pulse — a progress indicator, not
+ * decoration, so it stays visible under `prefers-reduced-motion` too. All SVGs
+ * are decorative (`aria-hidden`) — the caller supplies the accessible label.
  */
 
 type ArtProps = { className?: string };
@@ -323,7 +325,7 @@ export function FeatureLoadingArt({ glyph, label, className }: FeatureArtProps) 
 				className="fill-muted/30 stroke-muted-foreground/20"
 				strokeWidth="2"
 			/>
-			<g className="origin-[100px_75px] motion-safe:animate-spin [animation-duration:1.6s]">
+			<g className="origin-[100px_75px] animate-spin [animation-duration:1.6s]">
 				<circle
 					cx="100"
 					cy="75"
@@ -335,7 +337,7 @@ export function FeatureLoadingArt({ glyph, label, className }: FeatureArtProps) 
 				/>
 			</g>
 			<g
-				className="text-primary motion-safe:animate-pulse [animation-duration:1.8s]"
+				className="text-primary animate-pulse [animation-duration:1.8s]"
 				transform="translate(100 75) scale(1.6)"
 			>
 				{glyph}
