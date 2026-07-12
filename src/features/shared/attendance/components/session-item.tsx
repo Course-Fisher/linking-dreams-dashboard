@@ -101,7 +101,7 @@ export function SessionItem({
 			</Message>
 
 			<FormDialog
-				title="Edit Session"
+				title="Edit"
 				description="Update the class session details."
 				open={isEditOpen}
 				onOpenChange={setIsEditOpen}

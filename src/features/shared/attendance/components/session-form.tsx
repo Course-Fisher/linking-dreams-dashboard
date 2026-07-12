@@ -173,8 +173,8 @@ export function SessionForm({
 				<FormStepper<SessionValues>
 					steps={steps}
 					values={values}
-					eyebrow={isEdit ? "Edit session" : "New session"}
-					submitLabel={isEdit ? "Save changes" : "Create session"}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
 					pendingLabel={isEdit ? "Saving…" : "Creating…"}
 					isPending={isPending}
 					onComplete={() => form.handleSubmit()}

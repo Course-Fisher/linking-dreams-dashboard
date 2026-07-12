@@ -129,9 +129,8 @@ export function SectionForm({
 				<FormStepper<SectionValues>
 					steps={steps}
 					values={values}
-					eyebrow={isEdit ? "Edit section" : "New section"}
-					submitLabel={isEdit ? "Save" : "Create section"}
-					submitIcon={null}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
 					pendingLabel={isEdit ? "Saving…" : "Creating…"}
 					isPending={isPending}
 					onComplete={() => form.handleSubmit()}

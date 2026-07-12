@@ -204,8 +204,8 @@ export function AnnouncementForm({
 				<FormStepper<AnnouncementValues>
 					steps={steps}
 					values={values}
-					eyebrow={isEdit ? "Edit announcement" : "New announcement"}
-					submitLabel={isEdit ? "Save changes" : "Create announcement"}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
 					pendingLabel={isEdit ? "Saving…" : "Creating…"}
 					isPending={isPending}
 					onComplete={() => form.handleSubmit()}

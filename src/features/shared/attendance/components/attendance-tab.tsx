@@ -52,7 +52,7 @@ export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 				Summary
 			</Button>
 			<FormDialog
-				title="Create Session"
+				title="Create"
 				description="Schedule a live class session and track attendance for it."
 				open={isOpen}
 				onOpenChange={setIsOpen}

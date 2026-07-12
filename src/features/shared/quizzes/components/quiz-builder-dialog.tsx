@@ -361,7 +361,7 @@ export function QuizBuilderDialog({
 
 	return (
 		<FormDialog
-			title={quiz ? "Edit quiz" : "Create quiz"}
+			title={quiz ? "Edit" : "Create"}
 			description="Build the quiz, mark the correct option(s), and set a passing score."
 			open={isOpen}
 			onOpenChange={onOpenChange}
@@ -370,8 +370,8 @@ export function QuizBuilderDialog({
 			<FormStepper<QuizDraft>
 				steps={steps}
 				values={draft}
-				eyebrow={quiz ? "Edit quiz" : "New quiz"}
-				submitLabel={quiz ? "Save changes" : "Create quiz"}
+				eyebrow={quiz ? "Edit" : "Create"}
+				submitLabel={quiz ? "Save" : "Create"}
 				pendingLabel={quiz ? "Saving…" : "Creating…"}
 				isPending={isPending}
 				onComplete={handleSubmit}

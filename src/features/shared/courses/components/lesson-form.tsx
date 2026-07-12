@@ -142,8 +142,8 @@ export function LessonForm({
 				<FormStepper<LessonValues>
 					steps={steps}
 					values={values}
-					eyebrow={isEdit ? "Edit lesson" : "New lesson"}
-					submitLabel={isEdit ? "Save changes" : "Create lesson"}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
 					pendingLabel={isEdit ? "Saving…" : "Creating…"}
 					isPending={isPending}
 					onComplete={() => form.handleSubmit()}

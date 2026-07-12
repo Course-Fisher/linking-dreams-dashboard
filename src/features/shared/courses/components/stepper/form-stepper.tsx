@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useState } from "react";
 import { Button } from "#/components/ui/button";
@@ -35,9 +35,9 @@ interface FormStepperProps<TValues> {
 	steps: StepDef<TValues>[];
 	/** Live form values, so per-step `canAdvance` can react to input. */
 	values: TValues;
-	/** Small caps label in the progress header (e.g. "New section"). */
+	/** Small caps label in the progress header ("Create" / "Edit"). */
 	eyebrow: string;
-	/** Label of the final submit button (e.g. "Create section" / "Save"). */
+	/** Label of the final submit button ("Create" / "Save"). */
 	submitLabel: string;
 	submitIcon?: ReactNode;
 	/** Copy shown on the submit button while the mutation is running. */
@@ -67,7 +67,7 @@ export function FormStepper<TValues>({
 	values,
 	eyebrow,
 	submitLabel,
-	submitIcon = <CheckIcon className="size-4" />,
+	submitIcon,
 	pendingLabel = "Saving…",
 	isPending,
 	onComplete,

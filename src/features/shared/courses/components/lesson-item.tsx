@@ -181,7 +181,7 @@ export function LessonItem({
 			</div>
 
 			<FormDialog
-				title="Edit Lesson"
+				title="Edit"
 				description="Update the lesson content"
 				open={isEditOpen}
 				onOpenChange={onEditOpenChange}

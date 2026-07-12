@@ -213,7 +213,7 @@ export function SectionItem({
 			</div>
 
 			<FormDialog
-				title="Edit Section"
+				title="Edit"
 				description="Update the content of the section"
 				open={isEditOpen}
 				onOpenChange={onEditOpenChange}
