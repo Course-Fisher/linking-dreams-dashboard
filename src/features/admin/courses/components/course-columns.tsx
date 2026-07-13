@@ -5,6 +5,7 @@ import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import type { ICourse } from "#/features/shared/courses/types";
+import { formatDate } from "#/lib/date";
 
 export function getCourseColumns(
 	onDelete: (id: string) => void,
@@ -63,7 +64,7 @@ export function getCourseColumns(
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Created" />
 			),
-			cell: ({ row }) => new Date(row.original.createdAt).toLocaleDateString(),
+			cell: ({ row }) => formatDate(row.original.createdAt),
 		},
 		{
 			id: "actions",

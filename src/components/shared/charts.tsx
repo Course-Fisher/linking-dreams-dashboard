@@ -29,6 +29,7 @@ import {
 	ChartTooltipContent,
 } from "#/components/ui/chart";
 import { usePrefersReducedMotion } from "#/hooks/use-prefers-reduced-motion";
+import { formatNumber } from "#/lib/format";
 import { cn } from "#/lib/utils";
 
 export interface ChartPoint {
@@ -48,7 +49,7 @@ interface BaseChartProps {
 	fill?: boolean;
 }
 
-const defaultFormat = (n: number) => n.toLocaleString();
+const defaultFormat = (n: number) => formatNumber(n);
 
 function ChartFrame({
 	title,

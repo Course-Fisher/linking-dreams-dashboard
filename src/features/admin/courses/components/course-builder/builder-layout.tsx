@@ -12,6 +12,7 @@ import {
 	type LucideIcon,
 	MenuIcon,
 	SlidersHorizontalIcon,
+	SparklesIcon,
 	TagIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -39,8 +40,9 @@ import { Progress } from "#/components/ui/progress";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import {
 	BasicInfoTab,
+	DetailsTab,
+	ExtrasTab,
 	MediaTab,
-	MetadataTab,
 	PricingTab,
 	RequirementsTab,
 	WhatYouWillLearnTab,
@@ -62,24 +64,21 @@ type NavItem = { key: string; label: string; icon: LucideIcon };
 
 const NAV_GROUPS = [
 	{
-		label: "Course Information",
+		label: "Content",
 		items: [
 			{ key: "basics", label: "Basics", icon: FileTextIcon },
-			{
-				key: "whatYouWillLearn",
-				label: "What You'll Learn",
-				icon: LightbulbIcon,
-			},
+			{ key: "details", label: "Details", icon: SlidersHorizontalIcon },
+			{ key: "whatYouWillLearn", label: "Outcomes", icon: LightbulbIcon },
 			{ key: "requirements", label: "Requirements", icon: ListTodoIcon },
-			{ key: "metadata", label: "Metadata", icon: SlidersHorizontalIcon },
 			{ key: "media", label: "Media", icon: ImageIcon },
-			{ key: "pricing", label: "Pricing", icon: TagIcon },
 		],
 	},
 	{
-		label: "Course Structure",
+		label: "Pricing & curriculum",
 		items: [
-			{ key: "curriculum", label: "Live Classes", icon: BookOpenIcon },
+			{ key: "pricing", label: "Pricing", icon: TagIcon },
+			{ key: "extras", label: "Extras", icon: SparklesIcon },
+			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
 		],
 	},
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
@@ -202,16 +201,18 @@ export function CourseBuilderLayout({
 		switch (activeNav) {
 			case "basics":
 				return <BasicInfoTab course={course} />;
+			case "details":
+				return <DetailsTab course={course} />;
 			case "whatYouWillLearn":
 				return <WhatYouWillLearnTab course={course} />;
 			case "requirements":
 				return <RequirementsTab course={course} />;
-			case "metadata":
-				return <MetadataTab course={course} />;
 			case "media":
 				return <MediaTab course={course} />;
 			case "pricing":
 				return <PricingTab course={course} />;
+			case "extras":
+				return <ExtrasTab course={course} />;
 			case "curriculum":
 				return (
 					<CourseSectionTab
@@ -355,11 +356,7 @@ export function CourseBuilderLayout({
 					<ScrollArea className="h-full pr-2">{sidebar}</ScrollArea>
 				</div>
 
-				<div className="flex min-h-0 flex-1 flex-col gap-4">
-					<ScrollArea className="flex-1">
-						<div className="pr-4">{renderActiveNav()}</div>
-					</ScrollArea>
-				</div>
+				<div className="flex min-h-0 flex-1 flex-col">{renderActiveNav()}</div>
 			</div>
 		</Card>
 	);

@@ -3,6 +3,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import type { IStudent } from "#/features/admin/students/types";
+import { formatDate } from "#/lib/date";
 
 function StudentNameCell({ student }: { student: IStudent }) {
 	return (
@@ -38,10 +39,7 @@ export const studentColumns: ColumnDef<IStudent>[] = [
 		header: ({ column }) => (
 			<DataTableColumnHeader column={column} title="Joined" />
 		),
-		cell: ({ row }) =>
-			row.original.createdAt
-				? new Date(row.original.createdAt).toLocaleDateString()
-				: "-",
+		cell: ({ row }) => formatDate(row.original.createdAt),
 	},
 	{
 		accessorKey: "isBlocked",

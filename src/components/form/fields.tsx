@@ -43,6 +43,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
+import { formatDateTime } from "#/lib/date";
 import { useFieldContext } from "./contexts";
 
 function useInvalid(meta: { isTouched: boolean; isValid: boolean }) {
@@ -369,7 +370,7 @@ export function DateTimeField({
 						className="w-full justify-start font-normal"
 					>
 						<CalendarIcon />
-						{selected ? format(selected, "PPP 'at' p") : placeholder}
+						{selected ? formatDateTime(field.state.value) : placeholder}
 					</Button>
 				</PopoverTrigger>
 				<PopoverContent className="w-auto p-0" align="start">

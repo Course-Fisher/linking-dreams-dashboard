@@ -2,6 +2,7 @@ import { TagIcon } from "lucide-react";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { RichTextContent } from "#/components/tiptap";
 import type { ICategory } from "#/features/shared/categories/types";
+import { formatDate } from "#/lib/date";
 
 interface CategoryPreviewDialogProps {
 	item: ICategory;
@@ -36,7 +37,7 @@ export function CategoryPreviewDialog({
 				)}
 
 				<p className="text-xs text-muted-foreground">
-					Created {new Date(item.createdAt).toLocaleDateString()}
+					Created {formatDate(item.createdAt)}
 				</p>
 			</div>
 		</ViewDialog>

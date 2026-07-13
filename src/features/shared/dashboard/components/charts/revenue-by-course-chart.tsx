@@ -1,5 +1,6 @@
 import { ChartColumnIcon } from "lucide-react";
 import { CategoryBarChart } from "#/components/shared/charts";
+import { formatMoney } from "#/lib/format";
 import type { CourseRevenuePoint } from "../../types";
 
 interface RevenueByCourseChartProps {
@@ -17,7 +18,7 @@ export function RevenueByCourseChart({
 			description={description}
 			icon={ChartColumnIcon}
 			colorVar="--chart-2"
-			valueFormat={(n) => `$${n.toLocaleString()}`}
+			valueFormat={formatMoney}
 			data={data.map((d) => ({
 				label: d.courseTitle,
 				value: Number(d.amount),

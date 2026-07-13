@@ -20,6 +20,7 @@ import {
 } from "#/components/ui/empty";
 import { Spinner } from "#/components/ui/spinner";
 import { authClient } from "#/lib/auth-client";
+import { formatDate } from "#/lib/date";
 
 const passkeysQueryKey = ["auth", "passkeys"] as const;
 
@@ -108,7 +109,7 @@ export function PasskeysCard() {
 										{passkey.name || "Passkey"}
 									</span>
 									<span className="text-xs text-muted-foreground">
-										Added {new Date(passkey.createdAt).toLocaleDateString()}
+										Added {formatDate(passkey.createdAt)}
 									</span>
 								</div>
 								<Button

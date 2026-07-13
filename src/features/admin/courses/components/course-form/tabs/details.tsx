@@ -25,13 +25,11 @@ const schema = z.object({
 	type: z.enum(["online", "offline", "private"]),
 	language: z.string(),
 	captions: z.array(z.string()),
-	discountEndsAt: z.string().nullable(),
-	hasCertificate: z.boolean(),
 });
 
-const FORM_ID = "course-metadata-form";
+const FORM_ID = "course-details-form";
 
-export function MetadataTab({ course }: { course: ICourse }) {
+export function DetailsTab({ course }: { course: ICourse }) {
 	const queryClient = useQueryClient();
 	const { data: categories } = useQuery(getCategoriesOptions());
 	const updateMutation = useUpdateCourse(() => {
@@ -45,19 +43,13 @@ export function MetadataTab({ course }: { course: ICourse }) {
 			type: course.type ?? "online",
 			language: course.language ?? "English",
 			captions: course.captions ?? [],
-			discountEndsAt: course.discountEndsAt ?? null,
-			hasCertificate: course.hasCertificate ?? false,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
 			const captions = value.captions.map((c) => c.trim()).filter(Boolean);
 			updateMutation.mutate({
 				id: course.id,
-				data: {
-					...value,
-					captions,
-					discountEndsAt: value.discountEndsAt || null,
-				},
+				data: { ...value, captions },
 			});
 		},
 	});
@@ -65,8 +57,8 @@ export function MetadataTab({ course }: { course: ICourse }) {
 	return (
 		<ListCard
 			icon={<SlidersHorizontalIcon className="size-5" />}
-			title="Metadata"
-			description="Category, level, course type, language, and more."
+			title="Details"
+			description="Category, level, course type, and language."
 			footer={
 				<div className="flex w-full justify-end">
 					<form.AppForm>
@@ -152,32 +144,6 @@ export function MetadataTab({ course }: { course: ICourse }) {
 									placeholder="e.g. English"
 									addLabel="Add caption language"
 									description="Languages that subtitles are available in."
-								/>
-							)}
-						</form.AppField>
-					</FieldGroup>
-				</FieldSet>
-
-				<FieldSeparator />
-
-				<FieldSet>
-					<FieldLegend>Perks &amp; promotion</FieldLegend>
-					<FieldGroup>
-						<form.AppField name="hasCertificate">
-							{(field) => (
-								<field.SwitchField
-									title="Certificate of completion"
-									description="Students receive a certificate upon finishing the course."
-								/>
-							)}
-						</form.AppField>
-
-						<form.AppField name="discountEndsAt">
-							{(field) => (
-								<field.DateTimeField
-									label="Discount ends at"
-									placeholder="No deadline"
-									description="When the promotional price expires. Leave empty for no deadline."
 								/>
 							)}
 						</form.AppField>

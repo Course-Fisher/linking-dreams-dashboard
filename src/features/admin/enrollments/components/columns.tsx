@@ -1,13 +1,10 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
+import { formatDateTime } from "#/lib/date";
+import { formatMoney } from "#/lib/format";
 import type { IEnrollment } from "../types";
-import {
-	enrollmentStatusVariant,
-	formatDateTime,
-	formatMoney,
-	transactionStatusVariant,
-} from "../utils";
+import { enrollmentStatusVariant, transactionStatusVariant } from "../utils";
 
 export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 	{

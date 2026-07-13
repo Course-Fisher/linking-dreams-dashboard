@@ -1,15 +1,15 @@
+import { Link } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
-import { formatDate } from "date-fns";
 import { CheckCircleIcon, XCircleIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { InstructorDetailsDialog } from "#/features/admin/instructors/components/details-dialog";
 import { RejectInstructorDialog } from "#/features/admin/instructors/components/reject-dialog";
 import { useReviewProfile } from "#/features/admin/instructors/mutations";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
+import { formatDateTime } from "#/lib/date";
 import { cn } from "#/lib/utils";
 
 export type TeacherStatus = "pending" | "approved" | "rejected";
@@ -99,24 +99,23 @@ const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 		header: "NAME",
 		enableSorting: false,
 		cell: ({ row }) => (
-			<InstructorDetailsDialog
-				profile={row.original}
-				trigger={
-					<button type="button" className="flex items-center gap-2 font-medium">
-						<img
-							src={row.original.profileImage}
-							alt={row.original.user.name}
-							className="size-8 rounded-full object-cover"
-						/>
-						<div className="flex flex-col items-start">
-							<p className="hover:underline">{row.original.user.name}</p>
-							<p className="text-sm text-muted-foreground">
-								{row.original.user.email}
-							</p>
-						</div>
-					</button>
-				}
-			/>
+			<Link
+				to="/admin/instructors/$instructorId"
+				params={{ instructorId: String(row.original.id) }}
+				className="flex items-center gap-2 font-medium"
+			>
+				<img
+					src={row.original.profileImage}
+					alt={row.original.user.name}
+					className="size-8 rounded-full object-cover"
+				/>
+				<div className="flex flex-col items-start">
+					<p className="hover:underline">{row.original.user.name}</p>
+					<p className="text-sm text-muted-foreground">
+						{row.original.user.email}
+					</p>
+				</div>
+			</Link>
 		),
 	},
 	{
@@ -146,22 +145,14 @@ const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 		header: ({ column }) => (
 			<DataTableColumnHeader column={column} title="JOINED" />
 		),
-		cell: ({ row }) =>
-			formatDate(row.original?.createdAt ?? "", "yyyy-MM-dd (HH:mm)"),
+		cell: ({ row }) => formatDateTime(row.original?.createdAt),
 	},
 	{
 		accessorKey: "verifiedAt",
 		header: ({ column }) => (
 			<DataTableColumnHeader column={column} title="APPROVED" />
 		),
-		cell: ({ row }) => {
-			const date = row.original?.verifiedAt;
-			if (!date) {
-				return <span>-</span>;
-			}
-
-			return formatDate(date, "yyyy-MM-dd (HH:mm)");
-		},
+		cell: ({ row }) => formatDateTime(row.original?.verifiedAt),
 	},
 ];
 

@@ -20,13 +20,11 @@ const schema = z.object({
 	type: z.enum(["online", "offline", "private"]),
 	language: z.string(),
 	captions: z.string(),
-	discountEndsAt: z.string().nullable(),
-	hasCertificate: z.boolean(),
 });
 
-const FORM_ID = "course-metadata-form";
+const FORM_ID = "course-details-form";
 
-export function MetadataTab({ course }: { course: ICourse }) {
+export function DetailsTab({ course }: { course: ICourse }) {
 	const queryClient = useQueryClient();
 	const { data: categories } = useQuery(getCategoriesOptions());
 	const updateMutation = useUpdateCourse(() => {
@@ -40,8 +38,6 @@ export function MetadataTab({ course }: { course: ICourse }) {
 			type: course.type ?? "online",
 			language: course.language ?? "English",
 			captions: course.captions?.join(", ") ?? "",
-			discountEndsAt: course.discountEndsAt ?? null,
-			hasCertificate: course.hasCertificate ?? false,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -61,8 +57,8 @@ export function MetadataTab({ course }: { course: ICourse }) {
 	return (
 		<ListCard
 			icon={<SlidersHorizontalIcon className="size-5" />}
-			title="Metadata"
-			description="Category, level, course type, language, and more."
+			title="Details"
+			description="Category, level, course type, and language."
 			footer={
 				<div className="flex w-full justify-end">
 					<form.AppForm>
@@ -119,28 +115,17 @@ export function MetadataTab({ course }: { course: ICourse }) {
 						</form.AppField>
 					</div>
 
-					<div className="grid gap-4 sm:grid-cols-2">
-						<form.AppField name="language">
-							{(field) => (
-								<field.SelectField
-									label="Language"
-									options={LANGUAGES.map((l) => ({
-										label: l.label,
-										value: l.value,
-									}))}
-								/>
-							)}
-						</form.AppField>
-
-						<form.AppField name="hasCertificate">
-							{(field) => (
-								<field.SwitchField
-									title="Certificate of completion"
-									description="Students receive a certificate upon finishing the course"
-								/>
-							)}
-						</form.AppField>
-					</div>
+					<form.AppField name="language">
+						{(field) => (
+							<field.SelectField
+								label="Language"
+								options={LANGUAGES.map((l) => ({
+									label: l.label,
+									value: l.value,
+								}))}
+							/>
+						)}
+					</form.AppField>
 
 					<form.AppField name="captions">
 						{(field) => (
@@ -148,12 +133,6 @@ export function MetadataTab({ course }: { course: ICourse }) {
 								label="Captions / Subtitles"
 								placeholder="English, Spanish, Hindi… (comma separated)"
 							/>
-						)}
-					</form.AppField>
-
-					<form.AppField name="discountEndsAt">
-						{(field) => (
-							<field.TextField label="Discount ends at" type="datetime-local" />
 						)}
 					</form.AppField>
 				</FieldGroup>

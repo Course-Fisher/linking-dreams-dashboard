@@ -11,7 +11,8 @@ import {
 } from "#/components/ui/table";
 import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-illustrations";
 import { getSettlementsOptions } from "#/features/shared/finance/queries";
-import { formatDateTime, formatMoney } from "#/features/shared/finance/utils";
+import { formatDateTime } from "#/lib/date";
+import { formatMoney } from "#/lib/format";
 
 export function SettlementHistoryTable({
 	viewerRole,

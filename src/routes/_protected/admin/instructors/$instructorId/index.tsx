@@ -1,12 +1,13 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { InstructorDetailView } from "#/features/admin/instructors/views/detail";
 
 export const Route = createFileRoute(
 	"/_protected/admin/instructors/$instructorId/",
 )({
-	beforeLoad: ({ params }) => {
-		throw redirect({
-			to: "/admin/instructors/$instructorId/edit",
-			params,
-		});
-	},
+	component: RouteComponent,
 });
+
+function RouteComponent() {
+	const { instructorId } = Route.useParams();
+	return <InstructorDetailView instructorId={instructorId} />;
+}

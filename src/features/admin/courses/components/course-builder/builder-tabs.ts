@@ -1,10 +1,11 @@
 export const COURSE_BUILDER_TABS = [
 	"basics",
+	"details",
 	"whatYouWillLearn",
 	"requirements",
-	"metadata",
 	"media",
 	"pricing",
+	"extras",
 	"curriculum",
 ] as const;
 
