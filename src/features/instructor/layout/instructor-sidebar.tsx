@@ -3,7 +3,9 @@
 import { Link } from "@tanstack/react-router";
 import {
 	CircleHelpIcon,
+	FingerprintIcon,
 	GraduationCapIcon,
+	KeyRoundIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
 	SettingsIcon,
@@ -153,6 +155,16 @@ const InstructorSidebar = ({
 							title: "Profile",
 							url: "/instructor/profile",
 							icon: <UserCircleIcon />,
+						},
+						{
+							title: "Passkeys",
+							url: "/instructor/passkeys",
+							icon: <FingerprintIcon />,
+						},
+						{
+							title: "Change password",
+							url: "/instructor/change-password",
+							icon: <KeyRoundIcon />,
 						},
 						{
 							title: "Settings",

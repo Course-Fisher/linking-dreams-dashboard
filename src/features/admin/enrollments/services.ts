@@ -5,16 +5,13 @@ import type {
 	StatusPaginationParams,
 } from "#/types";
 import type {
+	EnrollmentsListParams,
 	IEnrollment,
 	IPagedResponse,
 	ITransactionsResponse,
 } from "./types";
 
-export interface EnrollmentsPageParams {
-	status?: string;
-	page?: number;
-	limit?: number;
-}
+export type EnrollmentsPageParams = EnrollmentsListParams;
 
 export async function getCourseEnrollments(
 	courseId: string,

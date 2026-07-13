@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import type { SortingState } from "@tanstack/react-table";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
@@ -16,6 +17,7 @@ import {
 import { getCourseColumns } from "#/features/admin/courses/components/course-columns";
 import { useDeleteCourse } from "#/features/admin/courses/mutations";
 import { getCoursesPageOptions } from "#/features/admin/courses/queries";
+import type { CourseSortField } from "#/features/admin/courses/services";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { CoursesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
@@ -25,8 +27,12 @@ export function CoursesView() {
 	const [reviewStatus, setReviewStatus] = useState("all");
 	const [categoryId, setCategoryId] = useState("all");
 	const [page, setPage] = useState(1);
+	const [sorting, setSorting] = useState<SortingState>([
+		{ id: "createdAt", desc: true },
+	]);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 
+	const sort = sorting[0];
 	const { data, isLoading } = useQuery(
 		getCoursesPageOptions({
 			page,
@@ -37,6 +43,8 @@ export function CoursesView() {
 					? undefined
 					: (reviewStatus as "draft" | "pending" | "reviewed"),
 			categoryId: categoryId === "all" ? undefined : Number(categoryId),
+			sortField: sort?.id as CourseSortField | undefined,
+			sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
 		}),
 	);
 	const { data: categories } = useQuery(getCategoriesOptions());
@@ -130,6 +138,15 @@ export function CoursesView() {
 						canNext: !!data?.hasMore,
 						onPrev: () => setPage((p) => p - 1),
 						onNext: () => setPage((p) => p + 1),
+					}}
+					serverSorting={{
+						sorting,
+						onSortingChange: (updater) => {
+							setSorting((prev) =>
+								typeof updater === "function" ? updater(prev) : updater,
+							);
+							setPage(1);
+						},
 					}}
 				/>
 			</ListCard>

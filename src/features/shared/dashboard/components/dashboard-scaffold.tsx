@@ -28,7 +28,7 @@ export function DashboardScaffold({
 				/>
 			}
 		>
-			<div className="flex flex-col gap-6">{children}</div>
+			<div className="flex min-h-0 flex-1 flex-col gap-6">{children}</div>
 		</ListCard>
 	);
 }

@@ -5,6 +5,7 @@ import {
   useReactTable,
   getPaginationRowModel,
   getSortedRowModel,
+  type OnChangeFn,
   type SortingState,
   getFilteredRowModel,
   type ColumnFiltersState,
@@ -36,6 +37,10 @@ interface DataTableProps<TData, TValue> {
     onPrev: () => void;
     onNext: () => void;
   };
+  serverSorting?: {
+    sorting: SortingState;
+    onSortingChange: OnChangeFn<SortingState>;
+  };
 }
 
 export function DataTable<TData, TValue>({
@@ -46,6 +51,7 @@ export function DataTable<TData, TValue>({
   toolbar,
   actions,
   serverPagination,
+  serverSorting,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -55,14 +61,20 @@ export function DataTable<TData, TValue>({
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
-    state: {
-      sorting,
-      columnFilters,
-    },
+    ...(serverSorting
+      ? {
+          manualSorting: true,
+          enableSortingRemoval: false,
+          onSortingChange: serverSorting.onSortingChange,
+          state: { sorting: serverSorting.sorting, columnFilters },
+        }
+      : {
+          onSortingChange: setSorting,
+          getSortedRowModel: getSortedRowModel(),
+          state: { sorting, columnFilters },
+        }),
   });
 
   return (

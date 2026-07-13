@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -12,6 +13,7 @@ import {
 	InputOTPSlot,
 } from "#/components/ui/input-otp";
 import { Spinner } from "#/components/ui/spinner";
+import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
 const OTP_LENGTH = 6;
@@ -29,6 +31,7 @@ export const Route = createFileRoute("/_auth/verify-email")({
 
 function VerifyEmailPage() {
 	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 	const { email, redirect } = Route.useSearch();
 
 	const [otp, setOtp] = useState("");
@@ -62,7 +65,24 @@ function VerifyEmailPage() {
 		}
 
 		toast.success("Email verified, welcome aboard!");
-		navigate({ to: "/login", search: redirect ? { redirect } : {} });
+
+		let organizationKind: string | undefined;
+		try {
+			const organization = await queryClient.fetchQuery(
+				getCurrentOrganizationOptions(),
+			);
+			organizationKind = organization?.kind;
+		} catch {
+		}
+
+		const destination =
+			organizationKind === "platform"
+				? (redirect ?? "/admin")
+				: organizationKind === "instructor"
+					? (redirect ?? "/instructor")
+					: (redirect ?? "/onboarding");
+
+		navigate({ to: destination, replace: true });
 	};
 
 	const handleResend = async () => {

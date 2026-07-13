@@ -1,47 +1,43 @@
+import { Link } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
-import { useState } from "react";
+import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import type { IStudent } from "#/features/admin/students/types";
-import { StudentPreviewDialog } from "#/features/admin/students/views/detail";
 
 function StudentNameCell({ student }: { student: IStudent }) {
-	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-
 	return (
-		<>
-			<button
-				type="button"
-				className="flex items-center gap-2 font-medium hover:underline"
-				onClick={() => setIsPreviewOpen(true)}
-			>
-				<span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-bold uppercase text-muted-foreground">
-					{student.name.charAt(0)}
-				</span>
-				{student.name}
-			</button>
-			<StudentPreviewDialog
-				studentId={student.id}
-				title={student.name}
-				open={isPreviewOpen}
-				onOpenChange={setIsPreviewOpen}
-			/>
-		</>
+		<Link
+			to="/admin/students/$studentId"
+			params={{ studentId: student.id }}
+			className="flex items-center gap-2 font-medium hover:underline"
+		>
+			<span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-bold uppercase text-muted-foreground">
+				{student.name.charAt(0)}
+			</span>
+			{student.name}
+		</Link>
 	);
 }
 
 export const studentColumns: ColumnDef<IStudent>[] = [
 	{
 		accessorKey: "name",
-		header: "Name",
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="Name" />
+		),
 		cell: ({ row }) => <StudentNameCell student={row.original} />,
 	},
 	{
 		accessorKey: "email",
-		header: "Email",
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="Email" />
+		),
 	},
 	{
 		accessorKey: "createdAt",
-		header: "Joined",
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="Joined" />
+		),
 		cell: ({ row }) =>
 			row.original.createdAt
 				? new Date(row.original.createdAt).toLocaleDateString()
@@ -50,6 +46,7 @@ export const studentColumns: ColumnDef<IStudent>[] = [
 	{
 		accessorKey: "isBlocked",
 		header: "Status",
+		enableSorting: false,
 		cell: ({ row }) =>
 			row.original.isBlocked ? (
 				<Badge variant="destructive">Blocked</Badge>

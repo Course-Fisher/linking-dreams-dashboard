@@ -1,4 +1,8 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import {
+	infiniteQueryOptions,
+	keepPreviousData,
+	queryOptions,
+} from "@tanstack/react-query";
 import type {
 	CursorSearchPaginationParams,
 	LimitPaginationParams,
@@ -9,6 +13,7 @@ import {
 	fetchInstructorDashboardStudents,
 	fetchInstructorStudents,
 	fetchInstructorWishlists,
+	type InstructorStudentListParams,
 } from "./services";
 
 export const getInstructorDashboardStudentsOptions = (
@@ -30,6 +35,17 @@ export const getInstructorStudentsOptions = (
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, allPages) =>
 			lastPage.hasMore ? allPages.length + 1 : undefined,
+	});
+};
+
+export const getInstructorStudentsPageOptions = (
+	params: InstructorStudentListParams | undefined,
+	page: number,
+) => {
+	return queryOptions({
+		queryKey: instructorStudentsKeys.lists({ ...params, page }),
+		queryFn: () => fetchInstructorStudents(params, page),
+		placeholderData: keepPreviousData,
 	});
 };
 

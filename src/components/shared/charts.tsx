@@ -70,7 +70,7 @@ function ChartFrame({
 	empty?: boolean;
 }) {
 	return (
-		<Card>
+		<Card className="h-full">
 			<CardHeader>
 				<CardTitle className="flex items-center gap-2">
 					<Icon className="size-4 text-muted-foreground" />
@@ -86,7 +86,7 @@ function ChartFrame({
 					</CardAction>
 				)}
 			</CardHeader>
-			<CardContent>{children}</CardContent>
+			<CardContent className="flex min-h-0 flex-1 flex-col">{children}</CardContent>
 		</Card>
 	);
 }
@@ -127,7 +127,7 @@ export function TrendAreaChart({
 			) : (
 				<ChartContainer
 						config={config}
-						className="aspect-auto h-60 w-full"
+						className="aspect-auto min-h-60 w-full flex-1"
 						role="img"
 						aria-label={`${title}: ${valueFormat(total)} total across ${data.length} points`}
 					>
@@ -224,7 +224,10 @@ export function CategoryBarChart({
 			) : (
 				<ChartContainer
 						config={config}
-						className={cn("aspect-auto w-full", fill ? "h-[60vh]" : "h-60")}
+						className={cn(
+							"aspect-auto w-full",
+							fill ? "h-[60vh]" : "min-h-60 flex-1",
+						)}
 						role="img"
 						aria-label={`${title}: ${valueFormat(total)} total across ${data.length} points`}
 					>

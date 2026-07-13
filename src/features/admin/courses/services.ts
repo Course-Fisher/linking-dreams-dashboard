@@ -27,14 +27,18 @@ import type {
 	IWishlist,
 } from "./types";
 
-export async function fetchCourses(
-	params?: SearchPaginationParams & {
-		isPublished?: boolean;
-		status?: "draft" | "pending" | "reviewed";
-		page?: number;
-		categoryId?: number;
-	},
-) {
+export type CourseSortField = "title" | "price" | "createdAt" | "status";
+
+export interface CourseListParams extends SearchPaginationParams {
+	isPublished?: boolean;
+	status?: "draft" | "pending" | "reviewed";
+	page?: number;
+	categoryId?: number;
+	sortField?: CourseSortField;
+	sortOrder?: "asc" | "desc";
+}
+
+export async function fetchCourses(params?: CourseListParams) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
 		"/courses",
 		{ params: { ...params, limit: params?.limit ?? 10 } },

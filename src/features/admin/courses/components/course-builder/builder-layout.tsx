@@ -1,5 +1,6 @@
 "use client";
 
+import { getRouteApi } from "@tanstack/react-router";
 import {
 	BookOpenIcon,
 	CircleCheckIcon,
@@ -17,6 +18,7 @@ import { useEffect, useState } from "react";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { Card } from "#/components/ui/card";
 import {
 	Drawer,
 	DrawerContent,
@@ -47,6 +49,9 @@ import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
 import { cn } from "#/lib/utils";
+import { DEFAULT_COURSE_BUILDER_TAB } from "./builder-tabs";
+
+const routeApi = getRouteApi("/_protected/admin/courses/$courseId/edit");
 
 interface CourseBuilderLayoutProps {
 	course: ICourse;
@@ -136,11 +141,16 @@ export function CourseBuilderLayout({
 	course,
 	courseId,
 }: CourseBuilderLayoutProps) {
-	const [activeNav, setActiveNav] = useState<NavKey>("basics");
+	const { tab } = routeApi.useSearch();
+	const navigate = routeApi.useNavigate();
+	const activeNav: NavKey = (tab as NavKey) ?? DEFAULT_COURSE_BUILDER_TAB;
+
 	const [mobileNavOpen, setMobileNavOpen] = useState(false);
 	const updateMutation = useUpdateCourse();
 
-	const activeIndex = ALL_NAV_KEYS.indexOf(activeNav);
+	const setActiveNav = (key: NavKey) => {
+		navigate({ search: (prev) => ({ ...prev, tab: key }), replace: true });
+	};
 
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
 		check(course),
@@ -154,15 +164,20 @@ export function CourseBuilderLayout({
 		setMobileNavOpen(false);
 	};
 
-	const goPrev = () => {
-		if (activeIndex > 0) goToStep(ALL_NAV_KEYS[activeIndex - 1]);
+	const stepBy = (delta: number) => {
+		navigate({
+			replace: true,
+			search: (prev) => {
+				const current = (prev.tab as NavKey) ?? DEFAULT_COURSE_BUILDER_TAB;
+				const nextIndex = ALL_NAV_KEYS.indexOf(current) + delta;
+				if (nextIndex < 0 || nextIndex >= ALL_NAV_KEYS.length) return prev;
+				return { ...prev, tab: ALL_NAV_KEYS[nextIndex] };
+			},
+		});
+		setMobileNavOpen(false);
 	};
 
-	const goNext = () => {
-		if (activeIndex < ALL_NAV_KEYS.length - 1)
-			goToStep(ALL_NAV_KEYS[activeIndex + 1]);
-	};
-
+	// biome-ignore lint/correctness/useExhaustiveDependencies: bind once, stepBy reads the live tab from the navigate updater, so it needs no deps.
 	useEffect(() => {
 		function handleKeyDown(e: KeyboardEvent) {
 			if (
@@ -172,11 +187,11 @@ export function CourseBuilderLayout({
 				return;
 			if (e.altKey && e.key === "ArrowRight") {
 				e.preventDefault();
-				goNext();
+				stepBy(1);
 			}
 			if (e.altKey && e.key === "ArrowLeft") {
 				e.preventDefault();
-				goPrev();
+				stepBy(-1);
 			}
 		}
 		window.addEventListener("keydown", handleKeyDown);
@@ -234,8 +249,8 @@ export function CourseBuilderLayout({
 	);
 
 	return (
-		<div className="flex h-full min-h-0 flex-col gap-4">
-			<div className="flex shrink-0 flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+		<Card className="flex h-full min-h-0 flex-1 flex-col gap-0 overflow-hidden py-0">
+			<div className="flex shrink-0 flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
 						<h1 className="truncate text-lg font-bold">{course.title}</h1>
@@ -335,7 +350,7 @@ export function CourseBuilderLayout({
 				</div>
 			</div>
 
-			<div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-6">
+			<div className="flex min-h-0 flex-1 flex-col gap-4 p-4 lg:flex-row lg:gap-6">
 				<div className="hidden w-56 shrink-0 lg:block">
 					<ScrollArea className="h-full pr-2">{sidebar}</ScrollArea>
 				</div>
@@ -346,6 +361,6 @@ export function CourseBuilderLayout({
 					</ScrollArea>
 				</div>
 			</div>
-		</div>
+		</Card>
 	);
 }
