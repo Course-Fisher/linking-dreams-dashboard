@@ -2,7 +2,10 @@ export interface ICourse {
 	id: string;
 	title: string;
 	slug: string;
+	subtitle?: string | null;
 	description?: string;
+	whatYouWillLearn?: string[];
+	requirements?: string[];
 	thumbnail?: string;
 	videoUrl?: string;
 	price: number;
