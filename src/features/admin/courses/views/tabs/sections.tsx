@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { EmptyState } from "#/components/shared/empty-state";
+import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SectionList } from "#/features/admin/courses/components/section-list";
@@ -19,7 +20,9 @@ export function CourseSectionTab({
 	courseIsPublished?: boolean;
 }) {
 	const navigate = useNavigate();
-	const { data, isLoading } = useQuery(getSectionsOptions(courseId));
+	const { data, isLoading, isError, refetch } = useQuery(
+		getSectionsOptions(courseId),
+	);
 	const sections = data?.data ?? [];
 
 	return (
@@ -27,9 +30,16 @@ export function CourseSectionTab({
 			title="Curriculum"
 			description="Sections and lectures for this course."
 			isLoading={isLoading}
-			isEmpty={sections.length === 0}
+			isError={isError}
+			isEmpty={!isError && sections.length === 0}
 			loading={
 				<LoadingState art={<CurriculumEmptyArt />} text="Loading curriculum…" />
+			}
+			error={
+				<ErrorState
+					text="Couldn't load this course's curriculum."
+					reset={() => refetch()}
+				/>
 			}
 			empty={
 				<EmptyState art={<CurriculumEmptyArt />} title="No curriculum yet" />

@@ -106,7 +106,7 @@ function CourseAnnouncementItem({
 			</Message>
 
 			<FormDialog
-				title="Edit"
+				title="Edit announcement"
 				description="Update the content of the announcement"
 				open={isEditOpen}
 				onOpenChange={setIsEditOpen}
@@ -178,8 +178,8 @@ export function CourseAnnouncementsTab({
 				/>
 			)}
 			<FormDialog
-				title="Create"
-				description="Create new announcement"
+				title="Add announcement"
+				description="Post an announcement to everyone in this section."
 				open={isOpen}
 				onOpenChange={setIsOpen}
 				trigger={
@@ -192,6 +192,7 @@ export function CourseAnnouncementsTab({
 				<AnnouncementForm
 					courseId={courseId}
 					sectionScoped={!!sectionId}
+					sectionId={sectionId}
 					enableStudentTargeting
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}

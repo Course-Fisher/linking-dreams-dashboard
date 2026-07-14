@@ -160,7 +160,9 @@ export function SectionBuilderLayout({
 					<CourseAnnouncementsTab courseId={courseId} sectionId={section.id} />
 				);
 			case "students":
-				return <SectionStudentsPanel sectionId={section.id} />;
+				return (
+					<SectionStudentsPanel courseId={courseId} sectionId={section.id} />
+				);
 			default:
 				return null;
 		}

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PlayIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
+import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
@@ -14,7 +15,9 @@ import { LessonList } from "./lesson-list";
 
 export function SectionLessonsPanel({ sectionId }: { sectionId: string }) {
 	const [isAddOpen, setIsAddOpen] = useState(false);
-	const { data, isLoading } = useQuery(getLessonsOptions(sectionId));
+	const { data, isLoading, isError, refetch } = useQuery(
+		getLessonsOptions(sectionId),
+	);
 	const lessons = data?.data ?? [];
 
 	return (
@@ -31,9 +34,16 @@ export function SectionLessonsPanel({ sectionId }: { sectionId: string }) {
 					</Button>
 				}
 				isLoading={isLoading}
-				isEmpty={lessons.length === 0}
+				isError={isError}
+				isEmpty={!isError && lessons.length === 0}
 				loading={
 					<LoadingState art={<LessonsEmptyArt />} text="Loading lectures…" />
+				}
+				error={
+					<ErrorState
+						text="Couldn't load the lectures for this section."
+						reset={() => refetch()}
+					/>
 				}
 				empty={
 					<EmptyState

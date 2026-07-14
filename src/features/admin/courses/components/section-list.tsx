@@ -45,13 +45,16 @@ export function SectionList({
 			<DraggableList
 				items={sections}
 				getItemId={(item) => item.id}
-				renderItem={(item, index) => (
+				getItemLabel={(item) => item.title}
+				itemNoun="section"
+				renderItem={(item, index, reorder) => (
 					<SectionItem
 						item={item}
 						index={index}
 						onSelect={onSelectSection}
 						courseIsFree={courseIsFree}
 						courseIsPublished={courseIsPublished}
+						reorder={reorder}
 					/>
 				)}
 				onReorder={handleReorder}

@@ -1,5 +1,4 @@
 import { useStore } from "@tanstack/react-form";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAppForm } from "#/components/form";
 import { Checkbox } from "#/components/ui/checkbox";
@@ -19,7 +18,6 @@ import {
 	MegaphoneArt,
 	VisibilityArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
-import { getCourseStudentsOptions } from "#/features/shared/courses/queries";
 import { useLessonFieldOptions } from "#/features/shared/lessons/hooks";
 import {
 	buildScopeOptions,
@@ -29,7 +27,10 @@ import {
 	toScopePayload,
 	WHOLE_COURSE_VALUE,
 } from "#/features/shared/sections/constants";
-import { useSectionOptions } from "#/features/shared/sections/hooks";
+import {
+	useSectionOptions,
+	useTargetableStudents,
+} from "#/features/shared/sections/hooks";
 
 interface AnnouncementFormProps {
 	initialValues?: IAnnouncement;
@@ -40,6 +41,7 @@ interface AnnouncementFormProps {
 	onCancel?: () => void;
 	defaultSectionId?: string;
 	sectionScoped?: boolean;
+	sectionId?: string;
 }
 
 const SECTION_AUDIENCE_OPTIONS = [
@@ -63,16 +65,13 @@ export function AnnouncementForm({
 	onCancel,
 	defaultSectionId,
 	sectionScoped = false,
+	sectionId,
 }: AnnouncementFormProps) {
 	const isEdit = !!initialValues;
 	const { options: sectionOptions } = useSectionOptions(courseId ?? "");
 	const lessonOptions = useLessonFieldOptions(courseId ?? "");
 
-	const { data: studentsData } = useQuery({
-		...getCourseStudentsOptions(courseId ?? ""),
-		enabled: !!courseId,
-	});
-	const students = studentsData?.data ?? [];
+	const students = useTargetableStudents({ courseId, sectionId });
 	const [studentIds, setStudentIds] = useState<string[]>(
 		() =>
 			initialValues?.recipientIds ??

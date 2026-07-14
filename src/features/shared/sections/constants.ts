@@ -8,12 +8,6 @@ export const sectionOptionsKeys = {
 		[...sectionOptionsKeys.all, courseId, kind ?? "unknown"] as const,
 };
 
-export const sectionStudentsKeys = {
-	all: ["section-students"] as const,
-	list: (sectionId: string, params?: Record<string, unknown>) =>
-		[...sectionStudentsKeys.all, sectionId, params] as const,
-};
-
 export function toSectionIdPayload(value?: string): number | undefined {
 	if (!value || value === WHOLE_COURSE_VALUE) return undefined;
 	const parsed = Number(value);

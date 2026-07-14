@@ -107,4 +107,14 @@ export interface ICourseStudent {
 	id: string;
 	name: string;
 	email: string;
+	image?: string | null;
+	status: string;
+	enrolledAt: string;
+}
+
+export interface ICourseStudentsResponse {
+	data: ICourseStudent[];
+	page: number;
+	limit: number;
+	hasMore: boolean;
 }

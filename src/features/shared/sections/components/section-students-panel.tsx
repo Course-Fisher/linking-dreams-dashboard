@@ -12,9 +12,9 @@ import { SearchInput } from "#/components/shared/search-input";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
+import { getCourseStudentsOptions } from "#/features/shared/courses/queries";
+import type { ICourseStudent } from "#/features/shared/courses/types";
 import { formatDate } from "#/lib/date";
-import { getSectionStudentsOptions } from "../queries";
-import type { ISectionStudent } from "../types";
 
 function statusVariant(
 	status: string,
@@ -33,7 +33,7 @@ function statusVariant(
 	}
 }
 
-const columns: ColumnDef<ISectionStudent>[] = [
+const columns: ColumnDef<ICourseStudent>[] = [
 	{
 		accessorKey: "name",
 		header: "Name",
@@ -79,12 +79,19 @@ const columns: ColumnDef<ISectionStudent>[] = [
 	},
 ];
 
-export function SectionStudentsPanel({ sectionId }: { sectionId: string }) {
+export function SectionStudentsPanel({
+	courseId,
+	sectionId,
+}: {
+	courseId: string;
+	sectionId: string;
+}) {
 	const [search, setSearch] = useState("");
 	const [page, setPage] = useState(1);
 
 	const { data, isLoading, isError, refetch, isFetching } = useQuery(
-		getSectionStudentsOptions(sectionId, {
+		getCourseStudentsOptions(courseId, {
+			sectionId,
 			page,
 			...(search ? { search } : {}),
 		}),
