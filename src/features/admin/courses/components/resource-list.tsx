@@ -35,6 +35,8 @@ export function ResourceList({ resources, courseId }: ResourceListProps) {
 		<DraggableList
 			items={resources}
 			getItemId={(item) => item.id}
+			getItemLabel={(item) => item.title}
+			itemNoun="resource"
 			renderItem={(item) => <ResourceItem item={item} />}
 			onReorder={handleReorder}
 			isPending={reorderMutation.isPending}

@@ -14,7 +14,6 @@ import {
 import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { Card } from "#/components/ui/card";
 import {
 	Drawer,
 	DrawerContent,
@@ -85,9 +84,9 @@ function NavButton({
 			onClick={() => onSelect(item.key)}
 			aria-current={active ? "page" : undefined}
 			className={cn(
-				"flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+				"flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
 				active
-					? "bg-primary font-medium text-primary-foreground shadow-sm"
+					? "bg-primary font-medium text-primary-foreground"
 					: "text-muted-foreground hover:bg-muted hover:text-foreground",
 			)}
 		>
@@ -160,7 +159,9 @@ export function SectionBuilderLayout({
 					<CourseAnnouncementsTab courseId={courseId} sectionId={section.id} />
 				);
 			case "students":
-				return <SectionStudentsPanel sectionId={section.id} />;
+				return (
+					<SectionStudentsPanel courseId={courseId} sectionId={section.id} />
+				);
 			default:
 				return null;
 		}
@@ -183,11 +184,13 @@ export function SectionBuilderLayout({
 	);
 
 	return (
-		<Card className="flex h-full min-h-0 flex-1 flex-col gap-0 overflow-hidden py-0">
+		<div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card text-xs/relaxed text-card-foreground">
 			<div className="flex shrink-0 flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
-						<h1 className="truncate text-lg font-bold">{section.title}</h1>
+						<h1 className="truncate text-2xl font-bold tracking-tight">
+							{section.title}
+						</h1>
 						<Badge
 							variant={section.isPublished ? "default" : "outline"}
 							className="shrink-0"
@@ -279,6 +282,6 @@ export function SectionBuilderLayout({
 
 				<div className="flex min-h-0 flex-1 flex-col">{renderActiveNav()}</div>
 			</div>
-		</Card>
+		</div>
 	);
 }

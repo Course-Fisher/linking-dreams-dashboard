@@ -1,14 +1,22 @@
 import { axiosInstance } from "#/lib/api-client";
-import type { CursorPaginationParams, IPaginatedResponse } from "#/types";
-import type { ICourseStudent } from "./types";
+import type { ICourseStudent, ICourseStudentsResponse } from "./types";
+
+export interface CourseStudentsParams extends Record<string, unknown> {
+	sectionId?: string;
+	search?: string;
+	page?: number;
+	limit?: number;
+}
 
 export async function fetchCourseStudents(
 	courseId: string,
-	params?: CursorPaginationParams,
-) {
-	const { data } = await axiosInstance.get<IPaginatedResponse<ICourseStudent>>(
+	params?: CourseStudentsParams,
+): Promise<ICourseStudentsResponse> {
+	const { data } = await axiosInstance.get<ICourseStudentsResponse>(
 		`/courses/${courseId}/students`,
-		{ params: { limit: 100, ...params } },
+		{ params: { page: 1, limit: 10, ...params } },
 	);
 	return data;
 }
+
+export type { ICourseStudent };

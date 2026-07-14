@@ -4,26 +4,13 @@ import {
 	queryOptions,
 } from "@tanstack/react-query";
 import { fetchInstructorDashboardCourses } from "#/features/instructor/courses/services";
-import type {
-	CursorStatusPaginationParams,
-	StatusPaginationParams,
-} from "#/types";
+import type { StatusPaginationParams } from "#/types";
 import { enrollmentsKeys, transactionsKeys } from "./constants";
 import {
 	type EnrollmentsPageParams,
 	fetchInstructorTransactions,
-	getCourseEnrollments,
 	getInstructorDashboardEnrollments,
 } from "./services";
-
-export const getCourseEnrollmentsOptions = (
-	courseId: string,
-	params?: CursorStatusPaginationParams,
-) =>
-	queryOptions({
-		queryKey: enrollmentsKeys.listsByCourse(courseId, params),
-		queryFn: () => getCourseEnrollments(courseId, params),
-	});
 
 export const getInstructorEnrollmentsPageOptions = (
 	params?: EnrollmentsPageParams,

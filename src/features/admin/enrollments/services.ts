@@ -1,9 +1,5 @@
 import { axiosInstance } from "#/lib/api-client";
-import type {
-	CursorStatusPaginationParams,
-	IPaginatedResponse,
-	StatusPaginationParams,
-} from "#/types";
+import type { StatusPaginationParams } from "#/types";
 import type {
 	EnrollmentsListParams,
 	IEnrollment,
@@ -12,17 +8,6 @@ import type {
 } from "./types";
 
 export type EnrollmentsPageParams = EnrollmentsListParams;
-
-export async function getCourseEnrollments(
-	courseId: string,
-	params?: CursorStatusPaginationParams,
-): Promise<IPaginatedResponse<IEnrollment>> {
-	const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
-		`/courses/${courseId}/enrollments`,
-		{ params },
-	);
-	return data;
-}
 
 export async function getAdminDashboardEnrollments(
 	params?: EnrollmentsPageParams,
