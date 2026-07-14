@@ -77,7 +77,8 @@ export function CourseResourcesTab({
 				}
 			>
 				<ResourceForm
-					courseId={sectionId ? undefined : courseId}
+					courseId={courseId}
+					sectionScoped={!!sectionId}
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
 					onCancel={() => setIsOpen(false)}
@@ -88,7 +89,7 @@ export function CourseResourcesTab({
 
 	return (
 		<ListCard
-			fill={!sectionId}
+			fill
 			icon={<PaperclipIcon className="size-5" />}
 			title="Resources"
 			description="Manage course resources."

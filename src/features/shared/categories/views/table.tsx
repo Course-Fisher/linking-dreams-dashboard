@@ -41,11 +41,11 @@ function CategoryTitleCell({ category }: { category: ICategory }) {
 	);
 }
 
-function getCategoryColumns(
-	editTo: (categoryId: string) => string,
-	onDelete: (id: string) => void,
-): ColumnDef<ICategory>[] {
-	return [
+function getCategoryColumns(manage?: {
+	editTo: (categoryId: string) => string;
+	onDelete: (id: string) => void;
+}): ColumnDef<ICategory>[] {
+	const columns: ColumnDef<ICategory>[] = [
 		{
 			accessorKey: "title",
 			header: ({ column }) => (
@@ -74,14 +74,17 @@ function getCategoryColumns(
 			),
 			cell: ({ row }) => formatDate(row.original.createdAt),
 		},
-		{
+	];
+
+	if (manage) {
+		columns.push({
 			id: "actions",
 			header: () => <span className="sr-only">Actions</span>,
 			enableSorting: false,
 			cell: ({ row }) => (
 				<div className="flex justify-end gap-1">
 					<Button variant="ghost" size="icon-sm" asChild>
-						<Link to={editTo(row.original.slug)}>
+						<Link to={manage.editTo(row.original.slug)}>
 							<EditIcon className="h-4 w-4" />
 						</Link>
 					</Button>
@@ -90,19 +93,21 @@ function getCategoryColumns(
 						size="icon-sm"
 						className="text-destructive"
 						aria-label={`Delete ${row.original.title}`}
-						onClick={() => onDelete(String(row.original.id))}
+						onClick={() => manage.onDelete(String(row.original.id))}
 					>
 						<TrashIcon className="h-4 w-4" />
 					</Button>
 				</div>
 			),
-		},
-	];
+		});
+	}
+
+	return columns;
 }
 
 interface CategoriesTableProps {
 	createTo: string;
-	editTo: (categoryId: string) => string;
+	editTo?: (categoryId: string) => string;
 }
 
 export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
@@ -125,7 +130,9 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 	);
 
 	const categories = data?.data ?? [];
-	const columns = getCategoryColumns(editTo, setDeletingId);
+	const columns = getCategoryColumns(
+		editTo ? { editTo, onDelete: setDeletingId } : undefined,
+	);
 
 	return (
 		<>
@@ -181,18 +188,20 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 				/>
 			</ListCard>
 
-			<DeleteDialog
-				isOpen={!!deletingId}
-				onOpenChange={(open) => {
-					if (!open) setDeletingId(null);
-				}}
-				isPending={deleteMutation.isPending}
-				title="Delete this category?"
-				description="Courses using this category will keep their existing assignment but the category will no longer be selectable."
-				onConfirm={() => {
-					if (deletingId) deleteMutation.mutate(deletingId);
-				}}
-			/>
+			{editTo && (
+				<DeleteDialog
+					isOpen={!!deletingId}
+					onOpenChange={(open) => {
+						if (!open) setDeletingId(null);
+					}}
+					isPending={deleteMutation.isPending}
+					title="Delete this category?"
+					description="Courses using this category will keep their existing assignment but the category will no longer be selectable."
+					onConfirm={() => {
+						if (deletingId) deleteMutation.mutate(deletingId);
+					}}
+				/>
+			)}
 		</>
 	);
 }

@@ -8,6 +8,12 @@ export const sectionOptionsKeys = {
 		[...sectionOptionsKeys.all, courseId, kind ?? "unknown"] as const,
 };
 
+export const sectionStudentsKeys = {
+	all: ["section-students"] as const,
+	list: (sectionId: string, params?: Record<string, unknown>) =>
+		[...sectionStudentsKeys.all, sectionId, params] as const,
+};
+
 export function toSectionIdPayload(value?: string): number | undefined {
 	if (!value || value === WHOLE_COURSE_VALUE) return undefined;
 	const parsed = Number(value);
@@ -26,14 +32,21 @@ export const SCOPE_PREFIX = {
 	student: "student:",
 } as const;
 
+export const SPECIFIC_STUDENTS_VALUE = "specific-students";
+
 export interface ScopePayload {
 	sectionId?: number;
 	lessonId?: number;
 	studentId?: string;
 }
 
+export function isSpecificStudentsScope(value?: string): boolean {
+	return value === SPECIFIC_STUDENTS_VALUE;
+}
+
 export function toScopePayload(value?: string): ScopePayload {
 	if (!value || value === WHOLE_COURSE_VALUE) return {};
+	if (value === SPECIFIC_STUDENTS_VALUE) return {};
 	if (value.startsWith(SCOPE_PREFIX.section)) {
 		const id = Number(value.slice(SCOPE_PREFIX.section.length));
 		return Number.isFinite(id) ? { sectionId: id } : {};
@@ -56,7 +69,7 @@ interface ScopeSubOption {
 export function buildScopeOptions(groups: {
 	sections: ScopeSubOption[];
 	lessons: ScopeSubOption[];
-	students: ScopeSubOption[];
+	includeStudents?: boolean;
 }) {
 	return [
 		{ value: WHOLE_COURSE_VALUE, label: "Whole course" },
@@ -68,9 +81,8 @@ export function buildScopeOptions(groups: {
 			value: `${SCOPE_PREFIX.lesson}${l.value}`,
 			label: `Lesson: ${l.label}`,
 		})),
-		...groups.students.map((s) => ({
-			value: `${SCOPE_PREFIX.student}${s.value}`,
-			label: `Student: ${s.label}`,
-		})),
+		...(groups.includeStudents
+			? [{ value: SPECIFIC_STUDENTS_VALUE, label: "Specific students…" }]
+			: []),
 	];
 }

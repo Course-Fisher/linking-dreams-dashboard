@@ -1,10 +1,20 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
+import { Avatar, AvatarFallback } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { formatDateTime } from "#/lib/date";
 import { formatMoney } from "#/lib/format";
 import type { IEnrollment } from "../types";
 import { enrollmentStatusVariant, transactionStatusVariant } from "../utils";
+
+function initials(name: string) {
+	return name
+		.split(" ")
+		.map((part) => part[0])
+		.slice(0, 2)
+		.join("")
+		.toUpperCase();
+}
 
 export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 	{
@@ -12,11 +22,20 @@ export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 		header: "Student",
 		enableSorting: false,
 		cell: ({ row }) => (
-			<div className="flex flex-col">
-				<span className="font-medium">{row.original.student.name}</span>
-				<span className="text-xs text-muted-foreground">
-					{row.original.student.email}
-				</span>
+			<div className="flex items-center gap-3">
+				<Avatar className="size-8 shrink-0">
+					<AvatarFallback className="text-xs font-semibold uppercase">
+						{initials(row.original.student.name)}
+					</AvatarFallback>
+				</Avatar>
+				<div className="flex min-w-0 flex-col">
+					<span className="truncate font-medium">
+						{row.original.student.name}
+					</span>
+					<span className="truncate text-xs text-muted-foreground">
+						{row.original.student.email}
+					</span>
+				</div>
 			</div>
 		),
 	},

@@ -31,6 +31,7 @@ import {
 	fetchSectionAnnouncements,
 	fetchSectionResources,
 	fetchSections,
+	fetchStudentResources,
 } from "./services";
 
 export const getCoursesOptions = (
@@ -111,6 +112,18 @@ export const getSectionResourcesOptions = (
 		queryKey: resourcesKeys.sectionLists(sectionId, params),
 		queryFn: () => fetchSectionResources(sectionId, params),
 	});
+
+export const getStudentResourcesOptions = (
+	studentId: string,
+	courseId: string,
+	params?: CursorPaginationParams,
+) =>
+	queryOptions({
+		queryKey: resourcesKeys.studentLists(studentId, { courseId, ...params }),
+		queryFn: () => fetchStudentResources(studentId, courseId, params),
+	});
+
+export { getCourseStudentsOptions } from "#/features/shared/courses/queries";
 
 export const getCourseAnnouncementsOptions = (
 	courseId: string,

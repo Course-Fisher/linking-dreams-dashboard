@@ -96,7 +96,7 @@ export function EnrollmentDetailDialog({
 			<div className="flex flex-col gap-6 py-2">
 				<header className="flex items-start gap-4">
 					<Avatar className="size-12">
-						<AvatarFallback className="font-bold uppercase">
+						<AvatarFallback className="bg-primary/10 font-bold uppercase text-primary">
 							{student.name.charAt(0)}
 						</AvatarFallback>
 					</Avatar>

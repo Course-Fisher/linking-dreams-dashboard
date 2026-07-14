@@ -9,6 +9,7 @@ import {
 	LayoutDashboardIcon,
 	LibraryIcon,
 	SettingsIcon,
+	ShieldIcon,
 	TagIcon,
 	UserCircleIcon,
 	UsersIcon,
@@ -64,10 +65,15 @@ const data = {
 	],
 	management: [
 		{
-			title: "Team",
-			url: "/instructor/team",
+			title: "Members",
+			url: "/instructor/members",
 			icon: <UsersIcon />,
 			tourId: "nav-team",
+		},
+		{
+			title: "Roles",
+			url: "/instructor/roles",
+			icon: <ShieldIcon />,
 		},
 	],
 	finance: [

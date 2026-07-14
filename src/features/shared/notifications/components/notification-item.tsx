@@ -2,6 +2,7 @@ import {
 	Item,
 	ItemContent,
 	ItemDescription,
+	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
 import {
@@ -25,21 +26,43 @@ export function NotificationItem({
 	notification: INotification;
 }) {
 	const info = typeMeta(notification.type);
+	const Icon = info.icon;
+	const unread = !notification.isRead;
 
 	return (
 		<Item
-			className={cn("rounded-none border-b last:border-b-0", info.className)}
 			size="sm"
-			variant="outline"
+			className={cn(
+				"items-start rounded-none border-b px-3 py-3 transition-colors last:border-b-0 hover:bg-muted/50",
+				unread && "bg-primary/5",
+			)}
 		>
-			<ItemContent>
-				<ItemTitle className="w-full justify-between">
-					<span>{info.label}</span>
-					<span className="text-xs font-normal opacity-70">
+			<ItemMedia
+				variant="icon"
+				className={cn(
+					"size-8 rounded-full",
+					unread
+						? "bg-primary/10 text-primary"
+						: "bg-muted text-muted-foreground",
+				)}
+			>
+				<Icon className="size-4" />
+			</ItemMedia>
+			<ItemContent className="gap-1">
+				<ItemTitle className="w-full items-baseline justify-between gap-2">
+					<span
+						className={cn(
+							"truncate text-sm text-foreground",
+							unread ? "font-semibold" : "font-medium",
+						)}
+					>
+						{info.label}
+					</span>
+					<span className="shrink-0 text-xs font-normal text-muted-foreground">
 						{formatRelativeTime(notification.createdAt)}
 					</span>
 				</ItemTitle>
-				<ItemDescription className="line-clamp-none text-foreground/90">
+				<ItemDescription className="line-clamp-none text-sm text-muted-foreground">
 					{notification.message}
 				</ItemDescription>
 			</ItemContent>

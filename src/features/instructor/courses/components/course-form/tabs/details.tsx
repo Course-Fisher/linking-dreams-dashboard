@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { SlidersHorizontalIcon } from "lucide-react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
@@ -20,6 +19,7 @@ const schema = z.object({
 	type: z.enum(["online", "offline", "private"]),
 	language: z.string(),
 	captions: z.string(),
+	hasCertificate: z.boolean(),
 });
 
 const FORM_ID = "course-details-form";
@@ -38,6 +38,7 @@ export function DetailsTab({ course }: { course: ICourse }) {
 			type: course.type ?? "online",
 			language: course.language ?? "English",
 			captions: course.captions?.join(", ") ?? "",
+			hasCertificate: course.hasCertificate ?? false,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -56,9 +57,8 @@ export function DetailsTab({ course }: { course: ICourse }) {
 
 	return (
 		<ListCard
-			icon={<SlidersHorizontalIcon className="size-5" />}
 			title="Details"
-			description="Category, level, course type, and language."
+			description="Category, level, course type, language, and certificate."
 			footer={
 				<div className="flex w-full justify-end">
 					<form.AppForm>
@@ -132,6 +132,15 @@ export function DetailsTab({ course }: { course: ICourse }) {
 							<field.TextField
 								label="Captions / Subtitles"
 								placeholder="English, Spanish, Hindi… (comma separated)"
+							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="hasCertificate">
+						{(field) => (
+							<field.SwitchField
+								title="Certificate of completion"
+								description="Students receive a certificate upon finishing the course"
 							/>
 						)}
 					</form.AppField>

@@ -21,7 +21,6 @@ import {
 	fetchCourse,
 	fetchCourseAnnouncements,
 	fetchCourseReviews,
-	fetchCourseStudents,
 	fetchCourses,
 	fetchCourseWishlists,
 	fetchInstructorDashboardCourses,
@@ -126,12 +125,7 @@ export const getStudentResourcesOptions = (
 		queryFn: () => fetchStudentResources(studentId, courseId, params),
 	});
 
-export const getCourseStudentsOptions = (courseId: string) =>
-	queryOptions({
-		queryKey: [...coursesKeys.all, "students", courseId] as const,
-		queryFn: () => fetchCourseStudents(courseId),
-		enabled: courseId.length > 0,
-	});
+export { getCourseStudentsOptions } from "#/features/shared/courses/queries";
 
 export const getCourseWishlistsOptions = (
 	courseId: string,

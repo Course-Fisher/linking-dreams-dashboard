@@ -5,6 +5,7 @@ import type {
 	StatusPaginationParams,
 } from "#/types";
 import type {
+	EnrollmentSortBy,
 	IEnrollment,
 	IPagedResponse,
 	ITransactionsResponse,
@@ -12,6 +13,9 @@ import type {
 
 export interface EnrollmentsPageParams {
 	status?: string;
+	courseId?: string;
+	sortBy?: EnrollmentSortBy;
+	sortOrder?: "asc" | "desc";
 	page?: number;
 	limit?: number;
 }

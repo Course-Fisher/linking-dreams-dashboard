@@ -3,6 +3,7 @@ export const SECTION_BUILDER_TABS = [
 	"assignments",
 	"resources",
 	"announcements",
+	"students",
 ] as const;
 
 export type SectionBuilderTab = (typeof SECTION_BUILDER_TABS)[number];
