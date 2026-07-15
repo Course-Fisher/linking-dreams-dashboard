@@ -3,8 +3,8 @@ import { z } from "zod";
 export const courseSchema = z.object({
 	title: z.string().min(1, "Title is required"),
 	description: z.string(),
-	whatYouWillLearn: z.array(z.string()).optional(),
-	requirements: z.array(z.string()).optional(),
+	whatYouWillLearn: z.string().optional(),
+	requirements: z.string().optional(),
 	price: z.coerce.number().min(0),
 	discountedPrice: z.coerce.number().min(0),
 	isPublished: z.boolean(),
@@ -60,6 +60,7 @@ export const resourceSchema = z.object({
 	metadata: z.record(z.string(), z.unknown()).optional(),
 	files: z.array(z.object({ url: z.string() })).optional(),
 	sectionId: z.number().optional(),
+	lessonId: z.number().optional(),
 	studentId: z.string().optional(),
 });
 
@@ -71,17 +72,22 @@ export const announcementSchema = z.object({
 	content: z.string().min(1, "Content is required"),
 	isPublished: z.boolean(),
 	studentIds: z.array(z.string()).optional(),
-	// Section picker value: a section id as a string, or the whole-course
-	// sentinel. Converted to a number (or omitted) on submit.
-	sectionId: z.string(),
+	// Scope picker value: the whole-course sentinel, or a `section:<id>` /
+	// `lesson:<id>` / `student:<id>` prefixed value. Converted via
+	// toScopePayload() into sectionId/lessonId/studentId on submit.
+	scope: z.string(),
 });
 
-// On the wire, `sectionId` is a number (or omitted for a course-wide
-// announcement) — the string form value is converted on submit.
-export type ICreateAnnouncementPayload = Omit<
-	z.infer<typeof announcementSchema>,
-	"sectionId"
-> & {
+// On the wire, `sectionId`/`lessonId` are numbers and `studentId` makes the
+// announcement privately visible to just that student (distinct from
+// `studentIds`, the notify list).
+export type ICreateAnnouncementPayload = {
+	title: string;
+	content: string;
+	isPublished: boolean;
+	studentIds?: string[];
 	sectionId?: number;
+	lessonId?: number;
+	studentId?: string;
 };
 export type IUpdateAnnouncementPayload = Partial<ICreateAnnouncementPayload>;

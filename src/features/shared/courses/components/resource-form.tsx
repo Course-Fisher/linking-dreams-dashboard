@@ -1,8 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
 import { FieldLabel } from "#/components/ui/field";
+import { getCourseStudentsOptions } from "#/features/instructor/courses/queries";
 import {
 	type ICreateResourcePayload,
 	RESOURCE_TYPES,
@@ -11,11 +13,14 @@ import type {
 	IResource,
 	ResourceType,
 } from "#/features/instructor/courses/types";
+import { useLessonFieldOptions } from "#/features/shared/lessons/hooks";
 import {
-	toSectionIdPayload,
+	buildScopeOptions,
+	SCOPE_PREFIX,
+	toScopePayload,
 	WHOLE_COURSE_VALUE,
 } from "#/features/shared/sections/constants";
-import { useSectionFieldOptions } from "#/features/shared/sections/hooks";
+import { useSectionOptions } from "#/features/shared/sections/hooks";
 import { FormStepper, type StepDef } from "./stepper/form-stepper";
 import {
 	LessonContentArt,
@@ -35,9 +40,10 @@ const resourceFormSchema = z.object({
 	body: z.string(),
 	dueAt: z.string(),
 	maxScore: z.number(),
-	// Section picker value: a section id as a string, or the whole-course
-	// sentinel. Only surfaced when the form is given a `courseId`.
-	sectionId: z.string(),
+	// Scope picker value: the whole-course sentinel, or a
+	// `section:<id>` / `lesson:<id>` / `student:<id>` prefixed value. Only
+	// surfaced when the form is given a `courseId`.
+	scope: z.string(),
 });
 
 type ResourceValues = z.infer<typeof resourceFormSchema>;
@@ -126,7 +132,20 @@ export function ResourceForm({
 }: ResourceFormProps) {
 	const isEdit = !!initialValues;
 	const metadata = initialValues?.metadata ?? {};
-	const sectionOptions = useSectionFieldOptions(courseId ?? "");
+	const { options: sectionOptions } = useSectionOptions(courseId ?? "");
+	const lessonOptions = useLessonFieldOptions(courseId ?? "");
+	const { data: studentsData } = useQuery({
+		...getCourseStudentsOptions(courseId ?? ""),
+		enabled: !!courseId,
+	});
+	const scopeOptions = buildScopeOptions({
+		sections: sectionOptions,
+		lessons: lessonOptions,
+		students: (studentsData?.data ?? []).map((s) => ({
+			value: s.id,
+			label: s.name,
+		})),
+	});
 
 	const [files, setFiles] = useState<string[]>(
 		() => initialValues?.files?.map((f) => f.url) ?? [],
@@ -142,13 +161,19 @@ export function ResourceForm({
 			body: typeof metadata.body === "string" ? metadata.body : "",
 			dueAt: typeof metadata.dueAt === "string" ? metadata.dueAt : "",
 			maxScore: typeof metadata.maxScore === "number" ? metadata.maxScore : 0,
-			sectionId: initialValues?.sectionId
-				? String(initialValues.sectionId)
-				: (defaultSectionId ?? WHOLE_COURSE_VALUE),
+			scope: initialValues?.studentId
+				? `${SCOPE_PREFIX.student}${initialValues.studentId}`
+				: initialValues?.lessonId
+					? `${SCOPE_PREFIX.lesson}${initialValues.lessonId}`
+					: initialValues?.sectionId
+						? `${SCOPE_PREFIX.section}${initialValues.sectionId}`
+						: defaultSectionId
+							? `${SCOPE_PREFIX.section}${defaultSectionId}`
+							: WHOLE_COURSE_VALUE,
 		},
 		validators: { onSubmit: resourceFormSchema },
 		onSubmit: async ({ value }) => {
-			const { body, dueAt, maxScore, sectionId, ...rest } = value;
+			const { body, dueAt, maxScore, scope, ...rest } = value;
 			const nextMetadata: Record<string, unknown> = {};
 			if (rest.type === "text") nextMetadata.body = body;
 			if (rest.type === "assignment") {
@@ -161,7 +186,7 @@ export function ResourceForm({
 				metadata: nextMetadata,
 				files: files.length > 0 ? files.map((url) => ({ url })) : undefined,
 				// Only meaningful for the course-level Resources form (courseId set).
-				...(courseId ? { sectionId: toSectionIdPayload(sectionId) } : {}),
+				...(courseId ? toScopePayload(scope) : {}),
 			});
 		},
 	});
@@ -308,16 +333,16 @@ export function ResourceForm({
 			eyebrow: "Scope",
 			title: "Where does this belong?",
 			description:
-				"Keep it course-wide, or attach it to a specific section so it only shows there.",
+				"Keep it course-wide, or attach it to a specific section, lesson, or student so it only shows there.",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
-				<form.AppField name="sectionId">
+				<form.AppField name="scope">
 					{(field) => (
 						<field.SelectField
-							label="Section"
+							label="Scope"
 							placeholder="Whole course"
-							options={sectionOptions}
+							options={scopeOptions}
 						/>
 					)}
 				</form.AppField>

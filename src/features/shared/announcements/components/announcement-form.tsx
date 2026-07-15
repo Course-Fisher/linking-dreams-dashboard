@@ -1,3 +1,4 @@
+import { useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAppForm } from "#/components/form";
@@ -19,11 +20,14 @@ import {
 	MegaphoneArt,
 	VisibilityArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
+import { useLessonFieldOptions } from "#/features/shared/lessons/hooks";
 import {
-	toSectionIdPayload,
+	buildScopeOptions,
+	SCOPE_PREFIX,
+	toScopePayload,
 	WHOLE_COURSE_VALUE,
 } from "#/features/shared/sections/constants";
-import { useSectionFieldOptions } from "#/features/shared/sections/hooks";
+import { useSectionOptions } from "#/features/shared/sections/hooks";
 
 interface AnnouncementFormProps {
 	initialValues?: IAnnouncement;
@@ -46,7 +50,7 @@ type AnnouncementValues = {
 	title: string;
 	content: string;
 	isPublished: boolean;
-	sectionId: string;
+	scope: string;
 };
 
 export function AnnouncementForm({
@@ -60,15 +64,19 @@ export function AnnouncementForm({
 }: AnnouncementFormProps) {
 	const isEdit = !!initialValues;
 	const [studentIds, setStudentIds] = useState<string[]>([]);
-	const sectionOptions = useSectionFieldOptions(courseId ?? "");
-
-	const showAudience = !!courseId && !!enableStudentTargeting;
+	const { options: sectionOptions } = useSectionOptions(courseId ?? "");
+	const lessonOptions = useLessonFieldOptions(courseId ?? "");
 
 	const { data: studentsData } = useQuery({
 		...getCourseStudentsOptions(courseId ?? ""),
-		enabled: showAudience,
+		enabled: !!courseId,
 	});
 	const students = studentsData?.data ?? [];
+	const scopeOptions = buildScopeOptions({
+		sections: sectionOptions,
+		lessons: lessonOptions,
+		students: students.map((s) => ({ value: s.id, label: s.name })),
+	});
 
 	const form = useAppForm({
 		defaultValues: {
@@ -76,21 +84,40 @@ export function AnnouncementForm({
 			content: initialValues?.content ?? "",
 			// Published state is toggled from the announcement's actions menu, not here.
 			isPublished: initialValues?.isPublished ?? true,
-			sectionId: initialValues?.sectionId
-				? String(initialValues.sectionId)
-				: (defaultSectionId ?? WHOLE_COURSE_VALUE),
+			scope: initialValues?.studentId
+				? `${SCOPE_PREFIX.student}${initialValues.studentId}`
+				: initialValues?.lessonId
+					? `${SCOPE_PREFIX.lesson}${initialValues.lessonId}`
+					: initialValues?.sectionId
+						? `${SCOPE_PREFIX.section}${initialValues.sectionId}`
+						: defaultSectionId
+							? `${SCOPE_PREFIX.section}${defaultSectionId}`
+							: WHOLE_COURSE_VALUE,
 		},
 		validators: { onSubmit: announcementSchema },
 		onSubmit: async ({ value }) => {
+			const scopePayload = courseId ? toScopePayload(value.scope) : {};
 			onSubmit({
 				title: value.title,
 				content: value.content,
 				isPublished: value.isPublished,
-				studentIds: studentIds.length > 0 ? studentIds : undefined,
-				...(courseId ? { sectionId: toSectionIdPayload(value.sectionId) } : {}),
+				// A student-scoped announcement is implicitly private to (and only
+				// notifies) that one student — the multi-select checklist doesn't apply.
+				studentIds: scopePayload.studentId
+					? undefined
+					: studentIds.length > 0
+						? studentIds
+						: undefined,
+				...scopePayload,
 			});
 		},
 	});
+
+	const scopeValue = useStore(form.store, (s) => s.values.scope);
+	const isStudentScoped =
+		!!courseId && scopeValue.startsWith(SCOPE_PREFIX.student);
+	const showAudience =
+		!!courseId && !!enableStudentTargeting && !isStudentScoped;
 
 	function toggleStudent(id: string, checked: boolean) {
 		setStudentIds((prev) =>
@@ -146,16 +173,16 @@ export function AnnouncementForm({
 			eyebrow: "Scope",
 			title: "Where does this belong?",
 			description:
-				"Keep it course-wide, or scope it to a specific section so only that part of the curriculum shows it.",
+				"Keep it course-wide, or scope it to a specific section, lesson, or student. A student scope makes it privately visible to only that student.",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
-				<form.AppField name="sectionId">
+				<form.AppField name="scope">
 					{(field) => (
 						<field.SelectField
-							label="Section"
+							label="Scope"
 							placeholder="Whole course"
-							options={sectionOptions}
+							options={scopeOptions}
 						/>
 					)}
 				</form.AppField>
