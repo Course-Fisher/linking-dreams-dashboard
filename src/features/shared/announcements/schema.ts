@@ -13,8 +13,6 @@ export type ICreateAnnouncementPayload = {
 	content: string;
 	isPublished: boolean;
 	studentIds?: string[];
-	sectionId?: number;
-	lessonId?: number;
-	studentId?: string;
+	lessonId: number;
 };
 export type IUpdateAnnouncementPayload = Partial<ICreateAnnouncementPayload>;

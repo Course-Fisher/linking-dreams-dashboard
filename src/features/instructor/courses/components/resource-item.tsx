@@ -3,7 +3,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-	ClipboardListIcon,
 	ExternalLinkIcon,
 	FileTextIcon,
 	GripVerticalIcon,
@@ -30,14 +29,13 @@ import {
 import {
 	useDeleteResource,
 	useUpdateResource,
-} from "#/features/instructor/courses/mutations";
+} from "#/features/instructor/courses/api-resources";
 import type {
 	IResource,
 	ResourceType,
 } from "#/features/instructor/courses/types";
 import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
-import { SectionBadge } from "#/features/shared/sections/components/section-badge";
-import { ResourceForm } from "./resource-form";
+import { ResourceForm } from "#/features/shared/resources/components/resource-form";
 
 function hostname(url: string) {
 	try {
@@ -53,7 +51,6 @@ const ICON_BY_TYPE: Record<ResourceType, typeof LinkIcon> = {
 	image: ImageIcon,
 	video: VideoIcon,
 	pdf: PaperclipIcon,
-	assignment: ClipboardListIcon,
 };
 
 function subtitle(item: IResource) {
@@ -65,13 +62,27 @@ function subtitle(item: IResource) {
 	return null;
 }
 
-export function ResourceItem({ item }: { item: IResource }) {
+export function ResourceItem({
+	item,
+	lessonId,
+	courseId,
+	sectionId,
+}: {
+	item: IResource;
+	lessonId: string;
+	courseId: string;
+	sectionId: string;
+}) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
-	const updateMutation = useUpdateResource(() => setIsEditOpen(false));
-	const deleteMutation = useDeleteResource(() => setIsDeleteOpen(false));
+	const updateMutation = useUpdateResource(lessonId, () =>
+		setIsEditOpen(false),
+	);
+	const deleteMutation = useDeleteResource(lessonId, () =>
+		setIsDeleteOpen(false),
+	);
 
 	const {
 		attributes,
@@ -112,12 +123,6 @@ export function ResourceItem({ item }: { item: IResource }) {
 							</button>
 							<Icon className="size-3" />
 							<span className="truncate">{item.title}</span>
-							<SectionBadge
-								courseId={String(item.courseId)}
-								sectionId={item.sectionId}
-								lessonId={item.lessonId}
-								scope={item.scope}
-							/>
 							{item.isFree && <Badge variant="outline">Free</Badge>}
 						</MessageHeader>
 						<Bubble variant="muted" className="w-full">
@@ -173,7 +178,8 @@ export function ResourceItem({ item }: { item: IResource }) {
 				onOpenChange={setIsEditOpen}
 			>
 				<ResourceForm
-					courseId={String(item.courseId)}
+					courseId={courseId}
+					sectionId={sectionId}
 					initialValues={item}
 					onSubmit={(values) =>
 						updateMutation.mutate({ id: item.id, data: values })

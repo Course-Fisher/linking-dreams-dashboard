@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import type { ReorderControls } from "#/components/shared/draggable-list";
 import {
 	useDeleteLesson,
 	useUpdateLesson,
@@ -11,11 +10,11 @@ import { LessonItem as SharedLessonItem } from "#/features/shared/courses/compon
 
 interface LessonItemProps {
 	item: ILesson;
+	courseId: string;
 	sectionId: string;
-	reorder?: ReorderControls;
 }
 
-export function LessonItem({ item, sectionId, reorder }: LessonItemProps) {
+export function LessonItem({ item, courseId, sectionId }: LessonItemProps) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
@@ -25,7 +24,8 @@ export function LessonItem({ item, sectionId, reorder }: LessonItemProps) {
 	return (
 		<SharedLessonItem
 			item={item}
-			reorder={reorder}
+			viewTo="/instructor/courses/$courseId/sections/$sectionId/lessons/$lessonId"
+			viewParams={{ courseId, sectionId, lessonId: item.id }}
 			onTogglePublish={() =>
 				updateMutation.mutate({
 					id: item.id,

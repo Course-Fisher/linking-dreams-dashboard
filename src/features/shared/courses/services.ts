@@ -1,5 +1,9 @@
 import { axiosInstance } from "#/lib/api-client";
-import type { ICourseStudent, ICourseStudentsResponse } from "./types";
+import type {
+	ICourseReviewsResponse,
+	ICourseStudent,
+	ICourseStudentsResponse,
+} from "./types";
 
 export interface CourseStudentsParams extends Record<string, unknown> {
 	sectionId?: string;
@@ -20,3 +24,20 @@ export async function fetchCourseStudents(
 }
 
 export type { ICourseStudent };
+
+export interface CourseReviewsParams extends Record<string, unknown> {
+	rating?: number;
+	page?: number;
+	limit?: number;
+}
+
+export async function fetchCourseReviews(
+	courseId: string,
+	params?: CourseReviewsParams,
+): Promise<ICourseReviewsResponse> {
+	const { data } = await axiosInstance.get<ICourseReviewsResponse>(
+		`/courses/${courseId}/reviews`,
+		{ params: { page: 1, limit: 10, ...params } },
+	);
+	return data;
+}

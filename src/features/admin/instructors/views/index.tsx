@@ -19,6 +19,7 @@ import { getAdminOnboardingProfilesPageOptions } from "../queries";
 import type { TeacherSortField } from "../services";
 
 const EMPTY_TITLES: Record<TeacherStatus, string> = {
+	all: "No teachers yet",
 	approved: "No approved teachers yet",
 	pending: "No pending applications",
 	rejected: "No rejected applications",
@@ -36,7 +37,7 @@ const AdminInstructorsView = () => {
 	const { data, isLoading, isFetching } = useQuery(
 		getAdminOnboardingProfilesPageOptions(
 			{
-				status,
+				...(status !== "all" ? { status } : {}),
 				...(search ? { search } : {}),
 				sortBy: sort?.id as TeacherSortField | undefined,
 				sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
@@ -46,7 +47,7 @@ const AdminInstructorsView = () => {
 	);
 
 	const teachers = data?.data ?? [];
-	const columns = getTeacherColumns(status);
+	const columns = getTeacherColumns();
 
 	return (
 		<ListCard
@@ -73,6 +74,7 @@ const AdminInstructorsView = () => {
 							<SelectValue placeholder="Status" />
 						</SelectTrigger>
 						<SelectContent>
+							<SelectItem value="all">All</SelectItem>
 							<SelectItem value="pending">Pending</SelectItem>
 							<SelectItem value="approved">Approved</SelectItem>
 							<SelectItem value="rejected">Rejected</SelectItem>

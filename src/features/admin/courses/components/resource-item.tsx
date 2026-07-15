@@ -25,19 +25,32 @@ import {
 import {
 	useDeleteResource,
 	useUpdateResource,
-} from "#/features/admin/courses/mutations";
+} from "#/features/admin/courses/api-resources";
 import type { IResource } from "#/features/admin/courses/types";
 import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
-import { SectionBadge } from "#/features/shared/sections/components/section-badge";
-import { ResourceForm } from "./resource-form";
+import { ResourceForm } from "#/features/shared/resources/components/resource-form";
 
-export function ResourceItem({ item }: { item: IResource }) {
+export function ResourceItem({
+	item,
+	lessonId,
+	courseId,
+	sectionId,
+}: {
+	item: IResource;
+	lessonId: string;
+	courseId: string;
+	sectionId: string;
+}) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
-	const updateMutation = useUpdateResource(() => setIsEditOpen(false));
-	const deleteMutation = useDeleteResource(() => setIsDeleteOpen(false));
+	const updateMutation = useUpdateResource(lessonId, () =>
+		setIsEditOpen(false),
+	);
+	const deleteMutation = useDeleteResource(lessonId, () =>
+		setIsDeleteOpen(false),
+	);
 
 	const {
 		attributes,
@@ -71,12 +84,6 @@ export function ResourceItem({ item }: { item: IResource }) {
 							</button>
 							<PaperclipIcon className="size-3" />
 							<span className="line-clamp-1">{item.title}</span>
-							<SectionBadge
-								courseId={String(item.courseId)}
-								sectionId={item.sectionId}
-								lessonId={item.lessonId}
-								scope={item.scope}
-							/>
 							{item.isFree && <Badge variant="outline">Free</Badge>}
 						</MessageHeader>
 						<Bubble variant="muted" className="w-full">
@@ -122,7 +129,8 @@ export function ResourceItem({ item }: { item: IResource }) {
 				onOpenChange={setIsEditOpen}
 			>
 				<ResourceForm
-					courseId={String(item.courseId)}
+					courseId={courseId}
+					sectionId={sectionId}
 					initialValues={item}
 					onSubmit={(values) =>
 						updateMutation.mutate({ id: item.id, data: values })

@@ -3,40 +3,14 @@
 import { getRouteApi } from "@tanstack/react-router";
 import {
 	BookOpenIcon,
-	CircleCheckIcon,
-	CircleIcon,
 	FileTextIcon,
 	ImageIcon,
 	LightbulbIcon,
 	ListTodoIcon,
-	type LucideIcon,
-	MenuIcon,
 	SlidersHorizontalIcon,
 	TagIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
-import { Badge } from "#/components/ui/badge";
-import { Button } from "#/components/ui/button";
-import { Card } from "#/components/ui/card";
-import {
-	Drawer,
-	DrawerContent,
-	DrawerDescription,
-	DrawerHeader,
-	DrawerTitle,
-	DrawerTrigger,
-} from "#/components/ui/drawer";
-import {
-	Popover,
-	PopoverContent,
-	PopoverDescription,
-	PopoverHeader,
-	PopoverTitle,
-	PopoverTrigger,
-} from "#/components/ui/popover";
-import { Progress } from "#/components/ui/progress";
-import { ScrollArea } from "#/components/ui/scroll-area";
 import {
 	BasicInfoTab,
 	DetailsTab,
@@ -48,7 +22,10 @@ import {
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
-import { cn } from "#/lib/utils";
+import {
+	type CourseBuilderNavGroup,
+	CourseBuilderLayout as SharedCourseBuilderLayout,
+} from "#/features/shared/courses/components/course-builder-layout";
 import { DEFAULT_COURSE_BUILDER_TAB } from "./builder-tabs";
 
 const routeApi = getRouteApi("/_protected/admin/courses/$courseId/edit");
@@ -57,8 +34,6 @@ interface CourseBuilderLayoutProps {
 	course: ICourse;
 	courseId: string;
 }
-
-type NavItem = { key: string; label: string; icon: LucideIcon };
 
 const NAV_GROUPS = [
 	{
@@ -76,60 +51,13 @@ const NAV_GROUPS = [
 		label: "Curriculum",
 		items: [{ key: "curriculum", label: "Live classes", icon: BookOpenIcon }],
 	},
-] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
+] as const satisfies readonly CourseBuilderNavGroup<string>[];
 
 type NavKey = (typeof NAV_GROUPS)[number]["items"][number]["key"];
 
 const ALL_NAV_KEYS: NavKey[] = NAV_GROUPS.flatMap((g) =>
 	g.items.map((i) => i.key as NavKey),
 );
-
-const COMPLETION_CHECKS: {
-	label: string;
-	check: (course: ICourse) => boolean;
-}[] = [
-	{ label: "Title", check: (c) => c.title.length > 0 },
-	{ label: "Description", check: (c) => !!c.description },
-	{
-		label: "Category",
-		check: (c) => c.categoryId != null || c.category != null,
-	},
-	{ label: "Thumbnail", check: (c) => !!c.thumbnail },
-	{ label: "Pricing", check: (c) => c.isFree || c.price > 0 },
-];
-
-const NAV_LABELS = new Map<string, string>();
-for (const group of NAV_GROUPS) {
-	for (const item of group.items) NAV_LABELS.set(item.key, item.label);
-}
-
-function NavButton({
-	item,
-	active,
-	onSelect,
-}: {
-	item: NavItem;
-	active: boolean;
-	onSelect: (key: string) => void;
-}) {
-	const Icon = item.icon;
-	return (
-		<button
-			type="button"
-			onClick={() => onSelect(item.key)}
-			aria-current={active ? "page" : undefined}
-			className={cn(
-				"flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-				active
-					? "bg-primary font-medium text-primary-foreground shadow-sm"
-					: "text-muted-foreground hover:bg-muted hover:text-foreground",
-			)}
-		>
-			<Icon className="size-4 shrink-0" />
-			<span className="truncate">{item.label}</span>
-		</button>
-	);
-}
 
 export function CourseBuilderLayout({
 	course,
@@ -139,61 +67,25 @@ export function CourseBuilderLayout({
 	const navigate = routeApi.useNavigate();
 	const activeNav: NavKey = (tab as NavKey) ?? DEFAULT_COURSE_BUILDER_TAB;
 
-	const [mobileNavOpen, setMobileNavOpen] = useState(false);
 	const updateMutation = useUpdateCourse();
 
 	const setActiveNav = (key: NavKey) => {
 		navigate({ search: (prev) => ({ ...prev, tab: key }), replace: true });
 	};
 
-	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
-		check(course),
-	).length;
-	const totalChecks = COMPLETION_CHECKS.length;
-	const completionPercent = Math.round((completedCount / totalChecks) * 100);
-	const isComplete = completedCount === totalChecks;
+	const checks = [
+		{ label: "Title", done: course.title.length > 0 },
+		{ label: "Description", done: !!course.description },
+		{
+			label: "Category",
+			done: course.categoryId != null || course.category != null,
+		},
+		{ label: "Thumbnail", done: !!course.thumbnail },
+		{ label: "Pricing", done: course.isFree || course.price > 0 },
+	];
 
-	const goToStep = (key: NavKey) => {
-		setActiveNav(key);
-		setMobileNavOpen(false);
-	};
-
-	const stepBy = (delta: number) => {
-		navigate({
-			replace: true,
-			search: (prev) => {
-				const current = (prev.tab as NavKey) ?? DEFAULT_COURSE_BUILDER_TAB;
-				const nextIndex = ALL_NAV_KEYS.indexOf(current) + delta;
-				if (nextIndex < 0 || nextIndex >= ALL_NAV_KEYS.length) return prev;
-				return { ...prev, tab: ALL_NAV_KEYS[nextIndex] };
-			},
-		});
-		setMobileNavOpen(false);
-	};
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: bind once, stepBy reads the live tab from the navigate updater, so it needs no deps.
-	useEffect(() => {
-		function handleKeyDown(e: KeyboardEvent) {
-			if (
-				e.target instanceof HTMLInputElement ||
-				e.target instanceof HTMLTextAreaElement
-			)
-				return;
-			if (e.altKey && e.key === "ArrowRight") {
-				e.preventDefault();
-				stepBy(1);
-			}
-			if (e.altKey && e.key === "ArrowLeft") {
-				e.preventDefault();
-				stepBy(-1);
-			}
-		}
-		window.addEventListener("keydown", handleKeyDown);
-		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, []);
-
-	function renderActiveNav() {
-		switch (activeNav) {
+	function renderContent(key: NavKey) {
+		switch (key) {
 			case "basics":
 				return <BasicInfoTab course={course} />;
 			case "details":
@@ -219,138 +111,31 @@ export function CourseBuilderLayout({
 		}
 	}
 
-	const sidebar = (
-		<nav aria-label="Course sections">
-			{NAV_GROUPS.map((group, i) => (
-				<div
-					key={group.label}
-					className={cn("flex flex-col gap-1", i > 0 && "mt-4 border-t pt-4")}
-				>
-					<p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-widest text-muted-foreground/70">
-						{group.label}
-					</p>
-					{group.items.map((item) => (
-						<NavButton
-							key={item.key}
-							item={item}
-							active={activeNav === item.key}
-							onSelect={(key) => goToStep(key as NavKey)}
-						/>
-					))}
-				</div>
-			))}
-		</nav>
-	);
-
 	return (
-		<Card className="flex h-full min-h-0 flex-1 flex-col gap-0 overflow-hidden py-0">
-			<div className="flex shrink-0 flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
-				<div className="flex min-w-0 flex-col gap-2">
-					<div className="flex items-center gap-2">
-						<h1 className="truncate text-lg font-bold">{course.title}</h1>
-						<Badge
-							variant={course.isPublished ? "default" : "outline"}
-							className="shrink-0"
-						>
-							{course.isPublished ? "Published" : "Draft"}
-						</Badge>
-					</div>
-
-					<Popover>
-						<PopoverTrigger asChild>
-							<button
-								type="button"
-								className="group flex w-fit items-center gap-2 rounded-md py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-								aria-label={`Setup checklist: ${completedCount} of ${totalChecks} steps complete`}
-							>
-								<Progress
-									value={completionPercent}
-									className="w-40 max-w-[50vw]"
-								/>
-								<span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground transition-colors group-hover:text-foreground">
-									{isComplete
-										? "Ready to publish"
-										: `${completionPercent}% complete`}
-								</span>
-							</button>
-						</PopoverTrigger>
-						<PopoverContent align="start" className="w-64">
-							<PopoverHeader>
-								<PopoverTitle>Setup checklist</PopoverTitle>
-								<PopoverDescription>
-									{isComplete
-										? "All set, this course is ready to publish."
-										: `${completedCount} of ${totalChecks} steps complete`}
-								</PopoverDescription>
-							</PopoverHeader>
-							<ul className="mt-1 flex flex-col gap-1.5">
-								{COMPLETION_CHECKS.map(({ label, check }) => {
-									const done = check(course);
-									return (
-										<li key={label} className="flex items-center gap-2 text-sm">
-											{done ? (
-												<CircleCheckIcon className="size-4 shrink-0 text-primary" />
-											) : (
-												<CircleIcon className="size-4 shrink-0 text-muted-foreground/40" />
-											)}
-											<span
-												className={
-													done ? "text-foreground" : "text-muted-foreground"
-												}
-											>
-												{label}
-											</span>
-										</li>
-									);
-								})}
-							</ul>
-						</PopoverContent>
-					</Popover>
-				</div>
-
-				<div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-					<Drawer open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-						<DrawerTrigger asChild>
-							<Button variant="outline" size="sm" className="gap-2 lg:hidden">
-								<MenuIcon className="size-4" />
-								{NAV_LABELS.get(activeNav) ?? "Navigate"}
-							</Button>
-						</DrawerTrigger>
-						<DrawerContent className="p-4">
-							<DrawerHeader className="pb-2">
-								<DrawerTitle className="text-left text-sm">
-									Course sections
-								</DrawerTitle>
-								<DrawerDescription className="text-left text-xs">
-									Select a section to edit
-								</DrawerDescription>
-							</DrawerHeader>
-							<div className="max-h-80 overflow-y-auto px-1">{sidebar}</div>
-						</DrawerContent>
-					</Drawer>
-
-					<PublishToggleButton
-						isPublished={course.isPublished}
-						isPending={updateMutation.isPending}
-						disabled={updateMutation.isPending}
-						onClick={() =>
-							updateMutation.mutate({
-								id: courseId,
-								data: { isPublished: !course.isPublished },
-							})
-						}
-						className="w-full shrink-0 sm:w-auto"
-					/>
-				</div>
-			</div>
-
-			<div className="flex min-h-0 flex-1 flex-col gap-4 p-4 lg:flex-row lg:gap-6">
-				<div className="hidden w-56 shrink-0 lg:block">
-					<ScrollArea className="h-full pr-2">{sidebar}</ScrollArea>
-				</div>
-
-				<div className="flex min-h-0 flex-1 flex-col">{renderActiveNav()}</div>
-			</div>
-		</Card>
+		<SharedCourseBuilderLayout
+			title={course.title}
+			isPublished={course.isPublished}
+			navGroups={NAV_GROUPS}
+			activeNav={activeNav}
+			onNavChange={setActiveNav}
+			allNavKeys={ALL_NAV_KEYS}
+			checks={checks}
+			renderContent={renderContent}
+			variant="card"
+			headerActions={
+				<PublishToggleButton
+					isPublished={course.isPublished}
+					isPending={updateMutation.isPending}
+					disabled={updateMutation.isPending}
+					onClick={() =>
+						updateMutation.mutate({
+							id: courseId,
+							data: { isPublished: !course.isPublished },
+						})
+					}
+					className="w-full shrink-0 sm:w-auto"
+				/>
+			}
+		/>
 	);
 }

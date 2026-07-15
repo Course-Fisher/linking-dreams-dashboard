@@ -13,7 +13,13 @@ import { LessonsEmptyArt } from "#/features/shared/courses/components/course-ill
 import { AddLectureDialog } from "./add-lecture-dialog";
 import { LessonList } from "./lesson-list";
 
-export function SectionLessonsPanel({ sectionId }: { sectionId: string }) {
+export function SectionLessonsPanel({
+	courseId,
+	sectionId,
+}: {
+	courseId: string;
+	sectionId: string;
+}) {
 	const [isAddOpen, setIsAddOpen] = useState(false);
 	const { data, isLoading, isError, refetch } = useQuery(
 		getLessonsOptions(sectionId),
@@ -52,7 +58,11 @@ export function SectionLessonsPanel({ sectionId }: { sectionId: string }) {
 					/>
 				}
 			>
-				<LessonList lessons={lessons} sectionId={sectionId} />
+				<LessonList
+					lessons={lessons}
+					courseId={courseId}
+					sectionId={sectionId}
+				/>
 			</ListCard>
 
 			<AddLectureDialog

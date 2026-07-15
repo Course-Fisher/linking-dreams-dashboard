@@ -9,10 +9,11 @@ import { LessonItem } from "./lesson-item";
 
 interface LessonListProps {
 	lessons: ILesson[];
+	courseId: string;
 	sectionId: string;
 }
 
-export function LessonList({ lessons, sectionId }: LessonListProps) {
+export function LessonList({ lessons, courseId, sectionId }: LessonListProps) {
 	const queryClient = useQueryClient();
 	const reorderMutation = useReorderLessons(sectionId);
 
@@ -37,8 +38,8 @@ export function LessonList({ lessons, sectionId }: LessonListProps) {
 			getItemId={(item) => item.id}
 			getItemLabel={(item) => item.title}
 			itemNoun="lesson"
-			renderItem={(item, _index, reorder) => (
-				<LessonItem item={item} sectionId={sectionId} reorder={reorder} />
+			renderItem={(item) => (
+				<LessonItem item={item} courseId={courseId} sectionId={sectionId} />
 			)}
 			onReorder={handleReorder}
 			isPending={reorderMutation.isPending}

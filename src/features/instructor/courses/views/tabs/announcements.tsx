@@ -19,40 +19,34 @@ import {
 	MessageGroup,
 	MessageHeader,
 } from "#/components/ui/message";
-import { AnnouncementForm } from "#/features/instructor/courses/components/announcement-form";
 import {
+	getLessonAnnouncementsOptions,
 	useCreateAnnouncement,
-	useCreateSectionAnnouncement,
 	useDeleteAnnouncement,
 	useUpdateAnnouncement,
-} from "#/features/instructor/courses/mutations";
-import {
-	getCourseAnnouncementsOptions,
-	getSectionAnnouncementsOptions,
-} from "#/features/instructor/courses/queries";
+} from "#/features/instructor/courses/api-announcements";
 import type { IAnnouncement } from "#/features/instructor/courses/types";
+import { AnnouncementForm } from "#/features/shared/announcements/components/announcement-form";
 import { AnnouncementsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
-import { SectionBadge } from "#/features/shared/sections/components/section-badge";
-import { SectionFilter } from "#/features/shared/sections/components/section-filter";
-import {
-	ALL_SECTIONS_VALUE,
-	toSectionFilterParam,
-} from "#/features/shared/sections/constants";
 
-function CourseAnnouncementItem({
+function LessonAnnouncementItem({
 	item,
+	lessonId,
 	courseId,
+	sectionId,
 }: {
 	item: IAnnouncement;
+	lessonId: string;
 	courseId: string;
+	sectionId: string;
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-	const updateMutation = useUpdateAnnouncement(courseId, () =>
+	const updateMutation = useUpdateAnnouncement(lessonId, () =>
 		setIsEditOpen(false),
 	);
-	const deleteMutation = useDeleteAnnouncement(courseId, () =>
+	const deleteMutation = useDeleteAnnouncement(lessonId, () =>
 		setIsDeleteOpen(false),
 	);
 
@@ -63,12 +57,6 @@ function CourseAnnouncementItem({
 					<MessageHeader>
 						<MegaphoneIcon className="size-3" />
 						<span>{item.title}</span>
-						<SectionBadge
-							courseId={courseId}
-							sectionId={item.sectionId}
-							lessonId={item.lessonId}
-							scope={item.scope}
-						/>
 					</MessageHeader>
 					<Bubble variant={item.isPublished ? "default" : "muted"}>
 						<BubbleContent>
@@ -113,7 +101,7 @@ function CourseAnnouncementItem({
 			>
 				<AnnouncementForm
 					courseId={courseId}
-					enableStudentTargeting
+					sectionId={sectionId}
 					initialValues={item}
 					onSubmit={(values) =>
 						updateMutation.mutate({ id: item.id, data: values })
@@ -135,71 +123,46 @@ function CourseAnnouncementItem({
 	);
 }
 
-export function CourseAnnouncementsTab({
+export function LessonAnnouncementsTab({
+	lessonId,
 	courseId,
 	sectionId,
 }: {
+	lessonId: string;
 	courseId: string;
-	sectionId?: string;
+	sectionId: string;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
-	const [sectionFilter, setSectionFilter] = useState(
-		sectionId ?? ALL_SECTIONS_VALUE,
-	);
-	const courseQuery = useQuery({
-		...getCourseAnnouncementsOptions(courseId, {
-			sectionId: toSectionFilterParam(sectionFilter),
-		}),
-		enabled: !sectionId,
-	});
-	const sectionQuery = useQuery({
-		...getSectionAnnouncementsOptions(sectionId ?? ""),
-		enabled: !!sectionId,
-	});
-	const { data, isLoading } = sectionId ? sectionQuery : courseQuery;
+	const { data, isLoading } = useQuery(getLessonAnnouncementsOptions(lessonId));
 
-	const onCreated = () => setIsOpen(false);
-	const courseCreate = useCreateAnnouncement(courseId, onCreated);
-	const sectionCreate = useCreateSectionAnnouncement(
-		sectionId ?? "",
-		onCreated,
+	const createMutation = useCreateAnnouncement(lessonId, () =>
+		setIsOpen(false),
 	);
-	const createMutation = sectionId ? sectionCreate : courseCreate;
-
 	const announcements = data?.data ?? [];
 
 	const actions = (
-		<div className="flex items-center gap-2">
-			{!sectionId && (
-				<SectionFilter
-					courseId={courseId}
-					value={sectionFilter}
-					onValueChange={setSectionFilter}
-				/>
-			)}
-			<FormDialog
-				title="Add announcement"
-				description="Post an announcement to everyone in this section."
-				open={isOpen}
-				onOpenChange={setIsOpen}
-				trigger={
-					<Button>
-						<PlusIcon />
-						Create
-					</Button>
+		<FormDialog
+			title="Add announcement"
+			description="Post an announcement to this lesson."
+			open={isOpen}
+			onOpenChange={setIsOpen}
+			trigger={
+				<Button>
+					<PlusIcon />
+					Create
+				</Button>
+			}
+		>
+			<AnnouncementForm
+				courseId={courseId}
+				sectionId={sectionId}
+				onSubmit={(values) =>
+					createMutation.mutate({ ...values, lessonId: Number(lessonId) })
 				}
-			>
-				<AnnouncementForm
-					courseId={courseId}
-					sectionScoped={!!sectionId}
-					sectionId={sectionId}
-					enableStudentTargeting
-					onSubmit={(values) => createMutation.mutate(values)}
-					isPending={createMutation.isPending}
-					onCancel={() => setIsOpen(false)}
-				/>
-			</FormDialog>
-		</div>
+				isPending={createMutation.isPending}
+				onCancel={() => setIsOpen(false)}
+			/>
+		</FormDialog>
 	);
 
 	return (
@@ -207,7 +170,7 @@ export function CourseAnnouncementsTab({
 			fill
 			icon={<MegaphoneIcon className="size-5" />}
 			title="Announcements"
-			description="Keep students updated on this course."
+			description="Manage this lesson's announcements."
 			action={actions}
 			isLoading={isLoading}
 			isEmpty={announcements.length === 0}
@@ -226,10 +189,12 @@ export function CourseAnnouncementsTab({
 		>
 			<MessageGroup className="gap-3">
 				{announcements.map((item) => (
-					<CourseAnnouncementItem
+					<LessonAnnouncementItem
 						key={item.id}
 						item={item}
+						lessonId={lessonId}
 						courseId={courseId}
+						sectionId={sectionId}
 					/>
 				))}
 			</MessageGroup>

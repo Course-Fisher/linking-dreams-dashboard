@@ -2,34 +2,36 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { DraggableList } from "#/components/shared/draggable-list";
-import { resourcesKeys } from "#/features/instructor/courses/constants";
-import { useReorderSectionResources } from "#/features/instructor/courses/mutations";
-import type { IResource } from "#/features/instructor/courses/types";
-import { ResourceItem } from "./resource-item";
+import { assignmentsKeys } from "#/features/shared/assignments/constants";
+import { useReorderAssignments } from "#/features/shared/assignments/mutations";
+import type { IAssignment } from "#/features/shared/assignments/types";
+import { AssignmentItem } from "./assignment-item";
 
-interface SectionResourceListProps {
-	resources: IResource[];
-	sectionId: string;
+interface AssignmentListProps {
+	assignments: IAssignment[];
+	lessonId: string;
 	courseId: string;
+	sectionId: string;
 }
 
-export function SectionResourceList({
-	resources,
-	sectionId,
+export function AssignmentList({
+	assignments,
+	lessonId,
 	courseId,
-}: SectionResourceListProps) {
+	sectionId,
+}: AssignmentListProps) {
 	const queryClient = useQueryClient();
-	const reorderMutation = useReorderSectionResources(sectionId, courseId);
+	const reorderMutation = useReorderAssignments(lessonId);
 
 	function handleReorder(orders: { id: number; order: number }[]) {
 		const orderMap = new Map(orders.map((o) => [o.id, o.order]));
-		const reordered = [...resources].sort(
+		const reordered = [...assignments].sort(
 			(a, b) =>
 				(orderMap.get(Number(a.id)) ?? 0) - (orderMap.get(Number(b.id)) ?? 0),
 		);
 
 		queryClient.setQueryData(
-			resourcesKeys.sectionLists(sectionId),
+			assignmentsKeys.lessonLists(lessonId),
 			(old: unknown) => {
 				if (!old || typeof old !== "object") return old;
 				return { ...(old as object), data: reordered };
@@ -41,11 +43,18 @@ export function SectionResourceList({
 
 	return (
 		<DraggableList
-			items={resources}
+			items={assignments}
 			getItemId={(item) => item.id}
 			getItemLabel={(item) => item.title}
-			itemNoun="resource"
-			renderItem={(item) => <ResourceItem item={item} />}
+			itemNoun="assignment"
+			renderItem={(item) => (
+				<AssignmentItem
+					item={item}
+					lessonId={lessonId}
+					courseId={courseId}
+					sectionId={sectionId}
+				/>
+			)}
 			onReorder={handleReorder}
 			isPending={reorderMutation.isPending}
 		/>

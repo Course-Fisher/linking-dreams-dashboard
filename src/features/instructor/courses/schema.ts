@@ -56,8 +56,13 @@ export {
 	type IUpdateAnnouncementPayload,
 } from "#/features/shared/announcements/schema";
 export {
+	assignmentSchema,
+	type ICreateAssignmentPayload,
+	type IUpdateAssignmentPayload,
+} from "#/features/shared/assignments/schema";
+export {
 	type ICreateResourcePayload,
 	type IUpdateResourcePayload,
 	RESOURCE_TYPES,
 	resourceSchema,
-} from "#/features/shared/courses/schema";
+} from "#/features/shared/resources/schema";

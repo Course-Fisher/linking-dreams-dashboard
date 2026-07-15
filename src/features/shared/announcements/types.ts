@@ -4,10 +4,8 @@ export interface IAnnouncement {
 	content: string;
 	isPublished: boolean;
 	courseId?: string;
-	sectionId?: string | number | null;
 	lessonId?: string | number | null;
-	scope?: "course" | "section" | "lesson" | "student";
-	studentId?: string;
+	scope?: "lesson" | "student";
 	recipientIds?: string[];
 	instructorId: string;
 	course?: {

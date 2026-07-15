@@ -64,12 +64,15 @@ export interface ILesson {
 }
 
 export type {
-	ICourseStudent,
+	IAssignment,
+	IAssignmentSubmission,
+} from "#/features/shared/assignments/types";
+export type { ICourseStudent } from "#/features/shared/courses/types";
+export type {
 	IResource,
 	IResourceFile,
-	IResourceSubmission,
 	ResourceType,
-} from "#/features/shared/courses/types";
+} from "#/features/shared/resources/types";
 
 export interface IWishlist {
 	id: string;

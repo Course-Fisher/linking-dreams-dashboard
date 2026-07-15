@@ -47,14 +47,13 @@ export function SectionList({
 				getItemId={(item) => item.id}
 				getItemLabel={(item) => item.title}
 				itemNoun="section"
-				renderItem={(item, index, reorder) => (
+				renderItem={(item, index) => (
 					<SectionItem
 						item={item}
 						index={index}
 						onSelect={onSelectSection}
 						courseIsFree={courseIsFree}
 						courseIsPublished={courseIsPublished}
-						reorder={reorder}
 					/>
 				)}
 				onReorder={handleReorder}

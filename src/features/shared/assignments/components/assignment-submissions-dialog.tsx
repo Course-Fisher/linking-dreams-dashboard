@@ -12,15 +12,15 @@ import { Textarea } from "#/components/ui/textarea";
 import {
 	getAssignmentSubmissionsOptions,
 	useGradeSubmission,
-} from "#/features/shared/courses/submissions-api";
-import type { IResourceSubmission } from "#/features/shared/courses/types";
+} from "../submissions-api";
+import type { IAssignmentSubmission } from "../types";
 
 function SubmissionRow({
 	submission,
-	resourceId,
+	assignmentId,
 }: {
-	submission: IResourceSubmission;
-	resourceId: string;
+	submission: IAssignmentSubmission;
+	assignmentId: string;
 }) {
 	const [score, setScore] = useState(submission.score ?? "");
 	const [feedback, setFeedback] = useState(() =>
@@ -28,7 +28,7 @@ function SubmissionRow({
 			? submission.metadata.feedback
 			: "",
 	);
-	const gradeMutation = useGradeSubmission(resourceId);
+	const gradeMutation = useGradeSubmission(assignmentId);
 
 	return (
 		<div className="flex flex-col gap-2 rounded-lg border p-3">
@@ -100,18 +100,18 @@ function SubmissionRow({
 }
 
 export function AssignmentSubmissionsDialog({
-	resourceId,
+	assignmentId,
 	title,
 	isOpen,
 	onOpenChange,
 }: {
-	resourceId: string;
+	assignmentId: string;
 	title: string;
 	isOpen: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
 	const { data, isLoading } = useQuery(
-		getAssignmentSubmissionsOptions(resourceId),
+		getAssignmentSubmissionsOptions(assignmentId),
 	);
 	const submissions = data ?? [];
 
@@ -132,7 +132,7 @@ export function AssignmentSubmissionsDialog({
 						<SubmissionRow
 							key={submission.id}
 							submission={submission}
-							resourceId={resourceId}
+							assignmentId={assignmentId}
 						/>
 					))}
 				</div>

@@ -9,10 +9,8 @@ import type {
 	SearchPaginationParams,
 } from "#/types";
 import {
-	announcementsKeys,
 	coursesKeys,
 	lessonsKeys,
-	resourcesKeys,
 	reviewsKeys,
 	sectionsKeys,
 	wishlistsKeys,
@@ -21,17 +19,13 @@ import {
 	type CourseListParams,
 	fetchAdminDashboardCourses,
 	fetchCourse,
-	fetchCourseAnnouncements,
 	fetchCourseReviews,
 	fetchCourses,
 	fetchCourseWishlists,
+	fetchLesson,
 	fetchLessons,
-	fetchResources,
 	fetchSection,
-	fetchSectionAnnouncements,
-	fetchSectionResources,
 	fetchSections,
-	fetchStudentResources,
 } from "./services";
 
 export const getCoursesOptions = (
@@ -95,53 +89,14 @@ export const getLessonsOptions = (
 		queryFn: () => fetchLessons(sectionId, params),
 	});
 
-export const getResourcesOptions = (
-	courseId: string,
-	params?: CursorPaginationParams,
-) =>
+export const getLessonOptions = (sectionId: string, id: string) =>
 	queryOptions({
-		queryKey: resourcesKeys.lists(courseId, params),
-		queryFn: () => fetchResources(courseId, params),
-	});
-
-export const getSectionResourcesOptions = (
-	sectionId: string,
-	params?: CursorPaginationParams,
-) =>
-	queryOptions({
-		queryKey: resourcesKeys.sectionLists(sectionId, params),
-		queryFn: () => fetchSectionResources(sectionId, params),
-	});
-
-export const getStudentResourcesOptions = (
-	studentId: string,
-	courseId: string,
-	params?: CursorPaginationParams,
-) =>
-	queryOptions({
-		queryKey: resourcesKeys.studentLists(studentId, { courseId, ...params }),
-		queryFn: () => fetchStudentResources(studentId, courseId, params),
+		queryKey: lessonsKeys.detail(id),
+		queryFn: () => fetchLesson(sectionId, id),
+		enabled: !!sectionId && !!id,
 	});
 
 export { getCourseStudentsOptions } from "#/features/shared/courses/queries";
-
-export const getCourseAnnouncementsOptions = (
-	courseId: string,
-	params?: CursorPaginationParams,
-) =>
-	queryOptions({
-		queryKey: announcementsKeys.listsByCourse(courseId, params),
-		queryFn: () => fetchCourseAnnouncements(courseId, params),
-	});
-
-export const getSectionAnnouncementsOptions = (
-	sectionId: string,
-	params?: CursorPaginationParams,
-) =>
-	queryOptions({
-		queryKey: announcementsKeys.sectionLists(sectionId, params),
-		queryFn: () => fetchSectionAnnouncements(sectionId, params),
-	});
 
 export const getCourseReviewsOptions = (
 	courseId: string,

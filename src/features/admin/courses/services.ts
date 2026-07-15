@@ -6,26 +6,14 @@ import type {
 	SearchPaginationParams,
 } from "#/types";
 import type {
-	ICreateAnnouncementPayload,
 	ICreateCoursePayload,
 	ICreateLessonPayload,
-	ICreateResourcePayload,
 	ICreateSectionPayload,
-	IUpdateAnnouncementPayload,
 	IUpdateCoursePayload,
 	IUpdateLessonPayload,
-	IUpdateResourcePayload,
 	IUpdateSectionPayload,
 } from "./schema";
-import type {
-	IAnnouncement,
-	ICourse,
-	ILesson,
-	IResource,
-	IReview,
-	ISection,
-	IWishlist,
-} from "./types";
+import type { ICourse, ILesson, IReview, ISection, IWishlist } from "./types";
 
 export type CourseSortField = "title" | "price" | "createdAt" | "status";
 
@@ -160,6 +148,13 @@ export async function createLesson(
 	return response.data;
 }
 
+export async function fetchLesson(sectionId: string, id: string) {
+	const { data } = await axiosInstance.get<ILesson>(
+		`${lessonsPath(sectionId)}/${id}`,
+	);
+	return data;
+}
+
 export async function updateLesson(
 	sectionId: string,
 	id: string,
@@ -187,173 +182,7 @@ export async function reorderLessons(
 	return response.data;
 }
 
-export async function fetchResources(
-	courseId: string,
-	params?: CursorPaginationParams,
-) {
-	const { data } = await axiosInstance.get<IPaginatedResponse<IResource>>(
-		`/courses/${courseId}/resources`,
-		{ params },
-	);
-	return data;
-}
-
-export async function createResource(
-	courseId: string,
-	data: ICreateResourcePayload,
-) {
-	const response = await axiosInstance.post<IResource>(
-		`/courses/${courseId}/resources`,
-		data,
-	);
-	return response.data;
-}
-
-export async function updateResource(id: string, data: IUpdateResourcePayload) {
-	const response = await axiosInstance.patch<IResource>(
-		`/resources/${id}`,
-		data,
-	);
-	return response.data;
-}
-
-export async function deleteResource(id: string) {
-	await axiosInstance.delete(`/resources/${id}`);
-}
-
-export async function reorderResources(
-	courseId: string,
-	orders: { id: number; order: number }[],
-) {
-	const response = await axiosInstance.patch<{ success: boolean }>(
-		`/courses/${courseId}/resources/reorder`,
-		{ orders },
-	);
-	return response.data;
-}
-
-const sectionResourcesPath = (sectionId: string) =>
-	`/sections/${sectionId}/resources`;
-
-export async function fetchSectionResources(
-	sectionId: string,
-	params?: CursorPaginationParams,
-) {
-	const { data } = await axiosInstance.get<IPaginatedResponse<IResource>>(
-		sectionResourcesPath(sectionId),
-		{ params },
-	);
-	return data;
-}
-
-export async function createSectionResource(
-	sectionId: string,
-	data: ICreateResourcePayload,
-) {
-	const response = await axiosInstance.post<IResource>(
-		sectionResourcesPath(sectionId),
-		data,
-	);
-	return response.data;
-}
-
-const studentResourcesPath = (studentId: string, courseId: string) =>
-	`/students/${studentId}/resources?courseId=${courseId}`;
-
-export async function fetchStudentResources(
-	studentId: string,
-	courseId: string,
-	params?: CursorPaginationParams,
-) {
-	const { data } = await axiosInstance.get<IPaginatedResponse<IResource>>(
-		studentResourcesPath(studentId, courseId),
-		{ params },
-	);
-	return data;
-}
-
-export async function createStudentResource(
-	studentId: string,
-	courseId: string,
-	data: ICreateResourcePayload,
-) {
-	const response = await axiosInstance.post<IResource>(
-		studentResourcesPath(studentId, courseId),
-		data,
-	);
-	return response.data;
-}
-
 export { fetchCourseStudents } from "#/features/shared/courses/services";
-
-const announcementsPath = (courseId: string) =>
-	`/courses/${courseId}/announcements`;
-
-export async function fetchCourseAnnouncements(
-	courseId: string,
-	params?: CursorPaginationParams,
-): Promise<IPaginatedResponse<IAnnouncement>> {
-	const { data } = await axiosInstance.get<IPaginatedResponse<IAnnouncement>>(
-		announcementsPath(courseId),
-		{ params },
-	);
-	return data;
-}
-
-export async function createAnnouncement(
-	courseId: string,
-	payload: ICreateAnnouncementPayload,
-): Promise<IAnnouncement> {
-	const { data } = await axiosInstance.post<IAnnouncement>(
-		announcementsPath(courseId),
-		payload,
-	);
-	return data;
-}
-
-export async function updateAnnouncement(
-	courseId: string,
-	id: string,
-	payload: IUpdateAnnouncementPayload,
-): Promise<IAnnouncement> {
-	const { data } = await axiosInstance.patch<IAnnouncement>(
-		`${announcementsPath(courseId)}/${id}`,
-		payload,
-	);
-	return data;
-}
-
-export async function deleteAnnouncement(
-	courseId: string,
-	id: string,
-): Promise<void> {
-	await axiosInstance.delete(`${announcementsPath(courseId)}/${id}`);
-}
-
-const sectionAnnouncementsPath = (sectionId: string) =>
-	`/sections/${sectionId}/announcements`;
-
-export async function fetchSectionAnnouncements(
-	sectionId: string,
-	params?: CursorPaginationParams,
-): Promise<IPaginatedResponse<IAnnouncement>> {
-	const { data } = await axiosInstance.get<IPaginatedResponse<IAnnouncement>>(
-		sectionAnnouncementsPath(sectionId),
-		{ params },
-	);
-	return data;
-}
-
-export async function createSectionAnnouncement(
-	sectionId: string,
-	payload: ICreateAnnouncementPayload,
-): Promise<IAnnouncement> {
-	const { data } = await axiosInstance.post<IAnnouncement>(
-		sectionAnnouncementsPath(sectionId),
-		payload,
-	);
-	return data;
-}
 
 const reviewsPath = (courseId: string) => `/courses/${courseId}/reviews`;
 

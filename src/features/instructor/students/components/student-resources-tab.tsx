@@ -15,21 +15,32 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
-import { ResourceForm } from "#/features/instructor/courses/components/resource-form";
 import {
-	useCreateStudentResource,
+	getLessonResourcesOptions,
+	useCreateResource,
 	useDeleteResource,
 	useUpdateResource,
-} from "#/features/instructor/courses/mutations";
-import { getStudentResourcesOptions } from "#/features/instructor/courses/queries";
+} from "#/features/instructor/courses/api-resources";
 import type { IResource } from "#/features/instructor/courses/types";
+import { useLessonFieldOptions } from "#/features/shared/lessons/hooks";
+import { ResourceForm } from "#/features/shared/resources/components/resource-form";
 import type { IStudentCourseProgress } from "../types";
 
-function StudentResourceRow({ item }: { item: IResource }) {
+function StudentResourceRow({
+	item,
+	lessonId,
+}: {
+	item: IResource;
+	lessonId: string;
+}) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-	const updateMutation = useUpdateResource(() => setIsEditOpen(false));
-	const deleteMutation = useDeleteResource(() => setIsDeleteOpen(false));
+	const updateMutation = useUpdateResource(lessonId, () =>
+		setIsEditOpen(false),
+	);
+	const deleteMutation = useDeleteResource(lessonId, () =>
+		setIsDeleteOpen(false),
+	);
 
 	return (
 		<div className="flex items-center gap-3 rounded-lg border bg-card px-3 py-2.5">
@@ -66,6 +77,8 @@ function StudentResourceRow({ item }: { item: IResource }) {
 				onOpenChange={setIsEditOpen}
 			>
 				<ResourceForm
+					courseId=""
+					sectionId=""
 					initialValues={item}
 					onSubmit={(values) =>
 						updateMutation.mutate({ id: item.id, data: values })
@@ -97,13 +110,15 @@ export function StudentResourcesTab({
 	const [courseId, setCourseId] = useState(
 		() => courses[0]?.courseId.toString() ?? "",
 	);
+	const lessonOptions = useLessonFieldOptions(courseId);
+	const [lessonId, setLessonId] = useState("");
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 
 	const { data, isLoading } = useQuery({
-		...getStudentResourcesOptions(studentId, courseId),
-		enabled: !!courseId,
+		...getLessonResourcesOptions(lessonId),
+		enabled: !!lessonId,
 	});
-	const createMutation = useCreateStudentResource(studentId, courseId, () =>
+	const createMutation = useCreateResource(lessonId, () =>
 		setIsCreateOpen(false),
 	);
 
@@ -118,23 +133,45 @@ export function StudentResourcesTab({
 		);
 	}
 
-	const resources = data?.data ?? [];
+	const resources = (data?.data ?? []).filter((r) =>
+		r.recipientIds?.includes(studentId),
+	);
 
 	return (
 		<div className="flex flex-col gap-3">
 			<div className="flex items-center justify-between gap-3">
-				<Select value={courseId} onValueChange={setCourseId}>
-					<SelectTrigger className="w-64">
-						<SelectValue placeholder="Select a course" />
-					</SelectTrigger>
-					<SelectContent>
-						{courses.map((c) => (
-							<SelectItem key={c.courseId} value={c.courseId.toString()}>
-								{c.courseTitle}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
+				<div className="flex items-center gap-2">
+					<Select
+						value={courseId}
+						onValueChange={(value) => {
+							setCourseId(value);
+							setLessonId("");
+						}}
+					>
+						<SelectTrigger className="w-56">
+							<SelectValue placeholder="Select a course" />
+						</SelectTrigger>
+						<SelectContent>
+							{courses.map((c) => (
+								<SelectItem key={c.courseId} value={c.courseId.toString()}>
+									{c.courseTitle}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+					<Select value={lessonId} onValueChange={setLessonId}>
+						<SelectTrigger className="w-56">
+							<SelectValue placeholder="Select a lesson" />
+						</SelectTrigger>
+						<SelectContent>
+							{lessonOptions.map((l) => (
+								<SelectItem key={l.value} value={l.value}>
+									{l.label}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+				</div>
 
 				<FormDialog
 					title="Add Resource"
@@ -142,21 +179,37 @@ export function StudentResourcesTab({
 					open={isCreateOpen}
 					onOpenChange={setIsCreateOpen}
 					trigger={
-						<Button>
+						<Button disabled={!lessonId}>
 							<PlusIcon />
 							Create
 						</Button>
 					}
 				>
 					<ResourceForm
-						onSubmit={(values) => createMutation.mutate(values)}
+						courseId={courseId}
+						sectionId=""
+						onSubmit={(values) =>
+							createMutation.mutate({
+								...values,
+								lessonId: Number(lessonId),
+								studentIds: [studentId],
+							})
+						}
 						isPending={createMutation.isPending}
 						onCancel={() => setIsCreateOpen(false)}
 					/>
 				</FormDialog>
 			</div>
 
-			{isLoading ? (
+			{!lessonId ? (
+				<Empty>
+					<PaperclipIcon className="mx-auto size-8 text-muted-foreground/50" />
+					<EmptyTitle>Pick a lesson</EmptyTitle>
+					<EmptyDescription>
+						Choose the lesson to view or add this student's resources.
+					</EmptyDescription>
+				</Empty>
+			) : isLoading ? (
 				<div className="py-6 text-center text-sm text-muted-foreground">
 					Loading…
 				</div>
@@ -171,7 +224,11 @@ export function StudentResourcesTab({
 			) : (
 				<div className="flex flex-col gap-2">
 					{resources.map((resource) => (
-						<StudentResourceRow key={resource.id} item={resource} />
+						<StudentResourceRow
+							key={resource.id}
+							item={resource}
+							lessonId={lessonId}
+						/>
 					))}
 				</div>
 			)}

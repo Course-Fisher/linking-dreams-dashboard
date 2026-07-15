@@ -8,28 +8,27 @@ import { FieldLabel } from "#/components/ui/field";
 import {
 	type ICreateResourcePayload,
 	RESOURCE_TYPES,
-} from "#/features/shared/courses/schema";
-import type { IResource, ResourceType } from "#/features/shared/courses/types";
-import { useLessonFieldOptions } from "#/features/shared/lessons/hooks";
+} from "#/features/shared/resources/schema";
+import type {
+	IResource,
+	ResourceType,
+} from "#/features/shared/resources/types";
 import {
-	buildScopeOptions,
+	WHOLE_COURSE_VALUE as EVERYONE_VALUE,
 	isSpecificStudentsScope,
-	SCOPE_PREFIX,
 	SPECIFIC_STUDENTS_VALUE,
-	toScopePayload,
-	WHOLE_COURSE_VALUE,
 } from "#/features/shared/sections/constants";
+import { useTargetableStudents } from "#/features/shared/sections/hooks";
 import {
-	useSectionOptions,
-	useTargetableStudents,
-} from "#/features/shared/sections/hooks";
-import { FormStepper, type StepDef } from "./stepper/form-stepper";
+	FormStepper,
+	type StepDef,
+} from "../../courses/components/stepper/form-stepper";
 import {
 	AudienceArt,
 	LessonContentArt,
 	ResourceArt,
 	VisibilityArt,
-} from "./stepper/illustrations";
+} from "../../courses/components/stepper/illustrations";
 
 const resourceFormSchema = z.object({
 	title: z.string().min(1, "Title is required"),
@@ -38,8 +37,6 @@ const resourceFormSchema = z.object({
 	description: z.string(),
 	isFree: z.boolean(),
 	body: z.string(),
-	dueAt: z.string(),
-	maxScore: z.number(),
 	scope: z.string(),
 });
 
@@ -47,18 +44,15 @@ type ResourceValues = z.infer<typeof resourceFormSchema>;
 
 interface ResourceFormProps {
 	initialValues?: IResource;
-	onSubmit: (values: ICreateResourcePayload) => void;
+	onSubmit: (values: Omit<ICreateResourcePayload, "lessonId">) => void;
 	isPending: boolean;
 	onCancel?: () => void;
-	defaultType?: ResourceType;
-	courseId?: string;
-	defaultSectionId?: string;
-	sectionScoped?: boolean;
-	sectionId?: string;
+	courseId: string;
+	sectionId: string;
 }
 
-const SECTION_AUDIENCE_OPTIONS = [
-	{ value: WHOLE_COURSE_VALUE, label: "Everyone in this section" },
+const AUDIENCE_OPTIONS = [
+	{ value: EVERYONE_VALUE, label: "Everyone in this lesson" },
 	{ value: SPECIFIC_STUDENTS_VALUE, label: "Specific students" },
 ];
 
@@ -68,7 +62,6 @@ const TYPE_OPTIONS: { label: string; value: ResourceType }[] = [
 	{ label: "Image", value: "image" },
 	{ label: "Video", value: "video" },
 	{ label: "PDF / Document", value: "pdf" },
-	{ label: "Assignment", value: "assignment" },
 ];
 
 const ACCEPT_BY_TYPE: Partial<Record<ResourceType, string>> = {
@@ -121,82 +114,49 @@ export function ResourceForm({
 	onSubmit,
 	isPending,
 	onCancel,
-	defaultType = "link",
 	courseId,
-	defaultSectionId,
-	sectionScoped = false,
 	sectionId,
 }: ResourceFormProps) {
 	const isEdit = !!initialValues;
 	const metadata = initialValues?.metadata ?? {};
-	const { options: sectionOptions } = useSectionOptions(courseId ?? "");
-	const lessonOptions = useLessonFieldOptions(courseId ?? "");
 	const students = useTargetableStudents({ courseId, sectionId });
-	const scopeOptions = buildScopeOptions({
-		sections: sectionOptions,
-		lessons: lessonOptions,
-		includeStudents: students.length > 0,
-	});
 
 	const [files, setFiles] = useState<string[]>(
 		() => initialValues?.files?.map((f) => f.url) ?? [],
 	);
 	const [studentIds, setStudentIds] = useState<string[]>(
-		() =>
-			initialValues?.recipientIds ??
-			(initialValues?.studentId ? [initialValues.studentId] : []),
+		() => initialValues?.recipientIds ?? [],
 	);
 
 	const form = useAppForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
-			type: initialValues?.type ?? defaultType,
+			type: initialValues?.type ?? "link",
 			url: initialValues?.url ?? "",
 			description: initialValues?.description ?? "",
 			isFree: initialValues?.isFree ?? false,
 			body: typeof metadata.body === "string" ? metadata.body : "",
-			dueAt: typeof metadata.dueAt === "string" ? metadata.dueAt : "",
-			maxScore: typeof metadata.maxScore === "number" ? metadata.maxScore : 0,
-			scope:
-				initialValues?.recipientIds?.length || initialValues?.studentId
-					? SPECIFIC_STUDENTS_VALUE
-					: sectionScoped
-						? WHOLE_COURSE_VALUE
-						: initialValues?.lessonId
-							? `${SCOPE_PREFIX.lesson}${initialValues.lessonId}`
-							: initialValues?.sectionId
-								? `${SCOPE_PREFIX.section}${initialValues.sectionId}`
-								: defaultSectionId
-									? `${SCOPE_PREFIX.section}${defaultSectionId}`
-									: WHOLE_COURSE_VALUE,
+			scope: initialValues?.recipientIds?.length
+				? SPECIFIC_STUDENTS_VALUE
+				: EVERYONE_VALUE,
 		},
 		validators: { onSubmit: resourceFormSchema },
 		onSubmit: async ({ value }) => {
-			const { body, dueAt, maxScore, scope, ...rest } = value;
+			const { body, scope, ...rest } = value;
 			const nextMetadata: Record<string, unknown> = {};
 			if (rest.type === "text") nextMetadata.body = body;
-			if (rest.type === "assignment") {
-				if (dueAt) nextMetadata.dueAt = dueAt;
-				if (maxScore > 0) nextMetadata.maxScore = maxScore;
-			}
-
-			const scopePayload = !courseId
-				? {}
-				: isSpecificStudentsScope(scope)
-					? { studentIds }
-					: toScopePayload(scope);
 
 			onSubmit({
 				...rest,
 				metadata: nextMetadata,
 				files: files.length > 0 ? files.map((url) => ({ url })) : undefined,
-				...scopePayload,
+				studentIds: isSpecificStudentsScope(scope) ? studentIds : [],
 			});
 		},
 	});
 
 	const scopeValue = useStore(form.store, (s) => s.values.scope);
-	const showStudentPicker = !!courseId && isSpecificStudentsScope(scopeValue);
+	const showStudentPicker = isSpecificStudentsScope(scopeValue);
 
 	function toggleStudent(id: string, checked: boolean) {
 		setStudentIds((prev) =>
@@ -285,26 +245,6 @@ export function ResourceForm({
 								</form.AppField>
 							);
 						}
-						if (type === "assignment") {
-							return (
-								<>
-									<form.AppField name="dueAt">
-										{(field) => <field.DateTimeField label="Due date" />}
-									</form.AppField>
-									<form.AppField name="maxScore">
-										{(field) => (
-											<field.NumberField
-												label="Max score"
-												placeholder="100"
-												min={0}
-											/>
-										)}
-									</form.AppField>
-									<FieldLabel>Attachment (optional)</FieldLabel>
-									<MultiFileUpload files={files} onChange={setFiles} />
-								</>
-							);
-						}
 						return (
 							<>
 								<FieldLabel>Files</FieldLabel>
@@ -338,52 +278,23 @@ export function ResourceForm({
 				</form.AppField>
 			),
 		},
-	];
-
-	if (sectionScoped) {
-		steps.push({
+		{
 			key: "audience-choice",
 			eyebrow: "Audience",
 			title: "Who is this for?",
 			description:
-				"Share it with everyone in this section, or target specific students.",
+				"Share it with everyone in this lesson, or target specific (enrolled) students.",
 			art: AudienceArt,
 			canAdvance: () => true,
 			render: () => (
 				<form.AppField name="scope">
 					{(field) => (
-						<field.SelectField
-							label="Audience"
-							options={SECTION_AUDIENCE_OPTIONS}
-						/>
+						<field.SelectField label="Audience" options={AUDIENCE_OPTIONS} />
 					)}
 				</form.AppField>
 			),
-		});
-	}
-
-	if (courseId && !sectionScoped) {
-		steps.push({
-			key: "section",
-			eyebrow: "Scope",
-			title: "Where does this belong?",
-			description:
-				"Keep it course-wide, or attach it to a specific section, lesson, or set of students so it only shows there.",
-			art: VisibilityArt,
-			canAdvance: () => true,
-			render: () => (
-				<form.AppField name="scope">
-					{(field) => (
-						<field.SelectField
-							label="Scope"
-							placeholder="Whole course"
-							options={scopeOptions}
-						/>
-					)}
-				</form.AppField>
-			),
-		});
-	}
+		},
+	];
 
 	if (showStudentPicker) {
 		steps.push({
@@ -392,7 +303,7 @@ export function ResourceForm({
 			title: "Which students?",
 			description: "Pick the students who should get this resource.",
 			art: AudienceArt,
-			canAdvance: () => studentIds.length > 0,
+			canAdvance: (_v) => studentIds.length > 0,
 			render: () => (
 				<div className="flex flex-col gap-2">
 					<FieldLabel>Target students</FieldLabel>

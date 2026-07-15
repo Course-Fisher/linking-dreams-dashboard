@@ -1,1 +1,1 @@
-export { ResourceForm } from "#/features/shared/courses/components/resource-form";
+export { ResourceForm } from "#/features/shared/resources/components/resource-form";

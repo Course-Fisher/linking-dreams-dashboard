@@ -3,21 +3,15 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-	ArrowDownIcon,
-	ArrowUpIcon,
-	ChevronRightIcon,
-	InfoIcon,
+	GripVerticalIcon,
 	MoreVerticalIcon,
 	PencilIcon,
 	Trash2Icon,
 } from "lucide-react";
-import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { ViewDialog } from "#/components/shared/dialog/view-dialog";
-import type { ReorderControls } from "#/components/shared/draggable-list";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
-import { RichTextContent, stripHtml } from "#/components/tiptap";
+import { stripHtml } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -55,12 +49,10 @@ interface SectionItemProps {
 	onSelect: () => void;
 	courseIsFree?: boolean;
 	courseIsPublished?: boolean;
-	reorder?: ReorderControls;
 }
 
 export function SectionItem({
 	item,
-	index,
 	onTogglePublish,
 	isTogglePending,
 	isEditOpen,
@@ -74,9 +66,7 @@ export function SectionItem({
 	onSelect,
 	courseIsFree,
 	courseIsPublished,
-	reorder,
 }: SectionItemProps) {
-	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const {
 		attributes,
 		listeners,
@@ -114,10 +104,10 @@ export function SectionItem({
 								size="icon-sm"
 								{...attributes}
 								{...listeners}
-								aria-label="Drag to reorder section"
-								className="shrink-0 cursor-grab rounded-md bg-muted text-xs font-bold tabular-nums text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary active:cursor-grabbing"
+								aria-label={`Drag to reorder section "${item.title}"`}
+								className="shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing"
 							>
-								{index + 1}
+								<GripVerticalIcon />
 							</Button>
 
 							<button
@@ -157,7 +147,6 @@ export function SectionItem({
 										)}
 									</ItemContent>
 								</Item>
-								<ChevronRightIcon className="size-4 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5" />
 							</button>
 						</div>
 
@@ -182,32 +171,10 @@ export function SectionItem({
 								</DropdownMenuTrigger>
 								<DropdownMenuContent align="end">
 									<DropdownMenuGroup>
-										<DropdownMenuItem onClick={() => setIsPreviewOpen(true)}>
-											<InfoIcon />
-											View
-										</DropdownMenuItem>
 										<DropdownMenuItem onClick={() => onEditOpenChange(true)}>
 											<PencilIcon />
 											Edit
 										</DropdownMenuItem>
-										{reorder && (
-											<>
-												<DropdownMenuItem
-													disabled={!reorder.canMoveUp}
-													onClick={reorder.moveUp}
-												>
-													<ArrowUpIcon />
-													Move up
-												</DropdownMenuItem>
-												<DropdownMenuItem
-													disabled={!reorder.canMoveDown}
-													onClick={reorder.moveDown}
-												>
-													<ArrowDownIcon />
-													Move down
-												</DropdownMenuItem>
-											</>
-										)}
 										<DropdownMenuItem
 											variant="destructive"
 											onClick={() => onDeleteOpenChange(true)}
@@ -256,33 +223,6 @@ export function SectionItem({
 					onConfirm={onDelete}
 				/>
 			)}
-
-			<ViewDialog
-				title={item.title}
-				open={isPreviewOpen}
-				onOpenChange={setIsPreviewOpen}
-			>
-				<div className="flex flex-col gap-4">
-					<div className="flex flex-wrap gap-1.5">
-						<Badge variant={item.isPublished ? "default" : "secondary"}>
-							{item.isPublished ? "Published" : "Draft"}
-						</Badge>
-						{item.isFree && <Badge variant="outline">Free</Badge>}
-						{item.price != null && (
-							<Badge variant="outline">${item.price} individually</Badge>
-						)}
-					</div>
-					{item.description ? (
-						<RichTextContent html={item.description} className="text-sm" />
-					) : (
-						<p className="text-sm text-muted-foreground">No description yet.</p>
-					)}
-					<p className="text-xs text-muted-foreground">
-						{item.lessonsCount ?? 0}{" "}
-						{item.lessonsCount === 1 ? "lesson" : "lessons"}
-					</p>
-				</div>
-			</ViewDialog>
 		</>
 	);
 }

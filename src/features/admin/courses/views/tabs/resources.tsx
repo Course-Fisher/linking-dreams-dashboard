@@ -8,84 +8,52 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import { ResourceForm } from "#/features/admin/courses/components/resource-form";
-import { ResourceList } from "#/features/admin/courses/components/resource-list";
 import {
+	getLessonResourcesOptions,
 	useCreateResource,
-	useCreateSectionResource,
-} from "#/features/admin/courses/mutations";
-import {
-	getResourcesOptions,
-	getSectionResourcesOptions,
-} from "#/features/admin/courses/queries";
+} from "#/features/admin/courses/api-resources";
+import { ResourceList } from "#/features/admin/courses/components/resource-list";
 import { ResourcesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
-import { SectionFilter } from "#/features/shared/sections/components/section-filter";
-import {
-	ALL_SECTIONS_VALUE,
-	toSectionFilterParam,
-} from "#/features/shared/sections/constants";
+import { ResourceForm } from "#/features/shared/resources/components/resource-form";
 
-export function CourseResourcesTab({
+export function LessonResourcesTab({
+	lessonId,
 	courseId,
 	sectionId,
 }: {
+	lessonId: string;
 	courseId: string;
-	sectionId?: string;
+	sectionId: string;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
-	const [sectionFilter, setSectionFilter] = useState(
-		sectionId ?? ALL_SECTIONS_VALUE,
-	);
-	const courseQuery = useQuery({
-		...getResourcesOptions(courseId, {
-			sectionId: toSectionFilterParam(sectionFilter),
-		}),
-		enabled: !sectionId,
-	});
-	const sectionQuery = useQuery({
-		...getSectionResourcesOptions(sectionId ?? ""),
-		enabled: !!sectionId,
-	});
-	const { data, isLoading } = sectionId ? sectionQuery : courseQuery;
+	const { data, isLoading } = useQuery(getLessonResourcesOptions(lessonId));
 
-	const onCreated = () => setIsOpen(false);
-	const courseCreate = useCreateResource(courseId, onCreated);
-	const sectionCreate = useCreateSectionResource(sectionId ?? "", onCreated);
-	const createMutation = sectionId ? sectionCreate : courseCreate;
-
+	const createMutation = useCreateResource(lessonId, () => setIsOpen(false));
 	const resources = data?.data ?? [];
 
 	const actions = (
-		<div className="flex items-center gap-2">
-			{!sectionId && (
-				<SectionFilter
-					courseId={courseId}
-					value={sectionFilter}
-					onValueChange={setSectionFilter}
-				/>
-			)}
-			<FormDialog
-				title="Add resource"
-				description="Attach a downloadable file or an external link for students."
-				open={isOpen}
-				onOpenChange={setIsOpen}
-				trigger={
-					<Button>
-						<PlusIcon />
-						Create
-					</Button>
+		<FormDialog
+			title="Add resource"
+			description="Attach a downloadable file or an external link for students."
+			open={isOpen}
+			onOpenChange={setIsOpen}
+			trigger={
+				<Button>
+					<PlusIcon />
+					Create
+				</Button>
+			}
+		>
+			<ResourceForm
+				courseId={courseId}
+				sectionId={sectionId}
+				onSubmit={(values) =>
+					createMutation.mutate({ ...values, lessonId: Number(lessonId) })
 				}
-			>
-				<ResourceForm
-					courseId={courseId}
-					sectionScoped={!!sectionId}
-					sectionId={sectionId}
-					onSubmit={(values) => createMutation.mutate(values)}
-					isPending={createMutation.isPending}
-					onCancel={() => setIsOpen(false)}
-				/>
-			</FormDialog>
-		</div>
+				isPending={createMutation.isPending}
+				onCancel={() => setIsOpen(false)}
+			/>
+		</FormDialog>
 	);
 
 	return (
@@ -93,7 +61,7 @@ export function CourseResourcesTab({
 			fill
 			icon={<PaperclipIcon className="size-5" />}
 			title="Resources"
-			description="Manage course resources."
+			description="Manage this lesson's resources."
 			action={actions}
 			isLoading={isLoading}
 			isEmpty={resources.length === 0}
@@ -104,7 +72,12 @@ export function CourseResourcesTab({
 				<EmptyState art={<ResourcesEmptyArt />} title="No resources yet" />
 			}
 		>
-			<ResourceList resources={resources} courseId={courseId} />
+			<ResourceList
+				resources={resources}
+				lessonId={lessonId}
+				courseId={courseId}
+				sectionId={sectionId}
+			/>
 		</ListCard>
 	);
 }

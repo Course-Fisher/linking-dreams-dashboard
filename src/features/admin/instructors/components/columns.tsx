@@ -12,17 +12,12 @@ import type { IAdminInstructorProfile } from "#/features/admin/instructors/types
 import { formatDateTime } from "#/lib/date";
 import { cn } from "#/lib/utils";
 
-export type TeacherStatus = "pending" | "approved" | "rejected";
+export type TeacherStatus = "all" | "pending" | "approved" | "rejected";
 
-function ActionsCell({
-	profile,
-	status,
-}: {
-	profile: IAdminInstructorProfile;
-	status: TeacherStatus;
-}) {
+function ActionsCell({ profile }: { profile: IAdminInstructorProfile }) {
 	const [isApproveOpen, setIsApproveOpen] = useState(false);
 	const [isRejectOpen, setIsRejectOpen] = useState(false);
+	const status = profile.verificationStatus;
 
 	const reviewProfile = useReviewProfile({
 		onSuccess: () => {
@@ -156,16 +151,14 @@ const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 	},
 ];
 
-export function getTeacherColumns(
-	status: TeacherStatus,
-): ColumnDef<IAdminInstructorProfile>[] {
+export function getTeacherColumns(): ColumnDef<IAdminInstructorProfile>[] {
 	return [
 		...baseColumns,
 		{
 			id: "actions",
 			header: () => <span className="sr-only">Actions</span>,
 			enableSorting: false,
-			cell: ({ row }) => <ActionsCell profile={row.original} status={status} />,
+			cell: ({ row }) => <ActionsCell profile={row.original} />,
 		},
 	];
 }
