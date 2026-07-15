@@ -1,32 +1,33 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
-import type {
-	CursorStatusPaginationParams,
-	StatusPaginationParams,
-} from "#/types";
+import {
+	infiniteQueryOptions,
+	keepPreviousData,
+	queryOptions,
+} from "@tanstack/react-query";
+import { fetchCourses } from "#/features/admin/courses/services";
+import type { StatusPaginationParams } from "#/types";
 import { enrollmentsKeys, transactionsKeys } from "./constants";
 import {
+	type EnrollmentsPageParams,
 	fetchAdminTransactions,
 	getAdminDashboardEnrollments,
-	getCourseEnrollments,
 } from "./services";
 
-export const getCourseEnrollmentsOptions = (
-	courseId: string,
-	params?: CursorStatusPaginationParams,
-) =>
+export const getAdminEnrollmentsPageOptions = (params: EnrollmentsPageParams) =>
 	queryOptions({
-		queryKey: enrollmentsKeys.listsByCourse(courseId, params),
-		queryFn: () => getCourseEnrollments(courseId, params),
+		queryKey: enrollmentsKeys.dashboard(params as Record<string, unknown>),
+		queryFn: () => getAdminDashboardEnrollments(params),
+		placeholderData: keepPreviousData,
 	});
 
-export const getEnrollmentsInfiniteOptions = (params?: { status?: string }) =>
-	infiniteQueryOptions({
-		queryKey: [...enrollmentsKeys.all, "dashboard", params] as const,
-		queryFn: ({ pageParam }) =>
-			getAdminDashboardEnrollments({ ...params, page: pageParam }),
-		initialPageParam: 1,
-		getNextPageParam: (lastPage) =>
-			lastPage.hasMore ? lastPage.page + 1 : undefined,
+export const getEnrollmentCourseOptions = () =>
+	queryOptions({
+		queryKey: [...enrollmentsKeys.all, "course-options"] as const,
+		queryFn: () => fetchCourses({ limit: 100 }),
+		select: (page) =>
+			page.data.map((course) => ({
+				label: course.title,
+				value: String(course.id),
+			})),
 	});
 
 export const getAdminTransactionsOptions = (params?: StatusPaginationParams) =>

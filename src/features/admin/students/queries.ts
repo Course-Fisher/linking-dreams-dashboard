@@ -12,6 +12,7 @@ import {
 	fetchAdminDashboardStudents,
 	fetchAdminStudent,
 	fetchAdminStudents,
+	type StudentListParams,
 } from "./services";
 
 export const getAdminDashboardStudentsOptions = (
@@ -35,7 +36,7 @@ export const getAdminStudentsOptions = (params?: SearchPaginationParams) => {
 };
 
 export const getAdminStudentsPageOptions = (
-	params: SearchPaginationParams | undefined,
+	params: StudentListParams | undefined,
 	page: number,
 ) => {
 	return queryOptions({

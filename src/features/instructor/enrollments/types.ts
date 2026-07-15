@@ -36,6 +36,13 @@ export interface IPagedResponse<T> {
 	hasMore: boolean;
 }
 
+export type EnrollmentSortBy =
+	| "enrolledAt"
+	| "completedAt"
+	| "pricePaid"
+	| "status"
+	| "crn";
+
 export interface ITransaction {
 	id: number;
 	studentId: string;

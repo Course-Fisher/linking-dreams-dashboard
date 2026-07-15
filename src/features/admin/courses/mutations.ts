@@ -28,6 +28,7 @@ import {
 	createSection,
 	createSectionAnnouncement,
 	createSectionResource,
+	createStudentResource,
 	deleteAnnouncement,
 	deleteCourse,
 	deleteLesson,
@@ -283,6 +284,24 @@ export function useCreateSectionResource(
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: resourcesKeys.sectionLists(sectionId),
+			});
+			onSuccessCallback?.();
+		},
+	});
+}
+
+export function useCreateStudentResource(
+	studentId: string,
+	courseId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (data: ICreateResourcePayload) =>
+			createStudentResource(studentId, courseId, data),
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: resourcesKeys.studentLists(studentId),
 			});
 			onSuccessCallback?.();
 		},

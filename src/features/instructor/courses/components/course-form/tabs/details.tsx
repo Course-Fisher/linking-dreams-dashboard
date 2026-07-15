@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { SlidersHorizontalIcon } from "lucide-react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
@@ -20,13 +19,12 @@ const schema = z.object({
 	type: z.enum(["online", "offline", "private"]),
 	language: z.string(),
 	captions: z.string(),
-	discountEndsAt: z.string().nullable(),
 	hasCertificate: z.boolean(),
 });
 
-const FORM_ID = "course-metadata-form";
+const FORM_ID = "course-details-form";
 
-export function MetadataTab({ course }: { course: ICourse }) {
+export function DetailsTab({ course }: { course: ICourse }) {
 	const queryClient = useQueryClient();
 	const { data: categories } = useQuery(getCategoriesOptions());
 	const updateMutation = useUpdateCourse(() => {
@@ -40,13 +38,15 @@ export function MetadataTab({ course }: { course: ICourse }) {
 			type: course.type ?? "online",
 			language: course.language ?? "English",
 			captions: course.captions?.join(", ") ?? "",
-			discountEndsAt: course.discountEndsAt ?? null,
 			hasCertificate: course.hasCertificate ?? false,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
 			const captions = value.captions
-				? value.captions.split(",").map((c) => c.trim()).filter(Boolean)
+				? value.captions
+						.split(",")
+						.map((c) => c.trim())
+						.filter(Boolean)
 				: [];
 			updateMutation.mutate({
 				id: course.id,
@@ -57,9 +57,8 @@ export function MetadataTab({ course }: { course: ICourse }) {
 
 	return (
 		<ListCard
-			icon={<SlidersHorizontalIcon className="size-5" />}
-			title="Metadata"
-			description="Category, level, course type, language, and more."
+			title="Details"
+			description="Category, level, course type, language, and certificate."
 			footer={
 				<div className="flex w-full justify-end">
 					<form.AppForm>
@@ -116,28 +115,17 @@ export function MetadataTab({ course }: { course: ICourse }) {
 						</form.AppField>
 					</div>
 
-					<div className="grid gap-4 sm:grid-cols-2">
-						<form.AppField name="language">
-							{(field) => (
-								<field.SelectField
-									label="Language"
-									options={LANGUAGES.map((l) => ({
-										label: l.label,
-										value: l.value,
-									}))}
-								/>
-							)}
-						</form.AppField>
-
-						<form.AppField name="hasCertificate">
-							{(field) => (
-								<field.SwitchField
-									title="Certificate of completion"
-									description="Students receive a certificate upon finishing the course"
-								/>
-							)}
-						</form.AppField>
-					</div>
+					<form.AppField name="language">
+						{(field) => (
+							<field.SelectField
+								label="Language"
+								options={LANGUAGES.map((l) => ({
+									label: l.label,
+									value: l.value,
+								}))}
+							/>
+						)}
+					</form.AppField>
 
 					<form.AppField name="captions">
 						{(field) => (
@@ -148,11 +136,11 @@ export function MetadataTab({ course }: { course: ICourse }) {
 						)}
 					</form.AppField>
 
-					<form.AppField name="discountEndsAt">
+					<form.AppField name="hasCertificate">
 						{(field) => (
-							<field.TextField
-								label="Discount ends at"
-								type="datetime-local"
+							<field.SwitchField
+								title="Certificate of completion"
+								description="Students receive a certificate upon finishing the course"
 							/>
 						)}
 					</form.AppField>

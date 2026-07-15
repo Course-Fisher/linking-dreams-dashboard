@@ -8,6 +8,7 @@ import { adminOnboardingKeys } from "./constants";
 import {
 	fetchAdminInstructorProfile,
 	fetchAdminOnboardingProfiles,
+	type TeacherListParams,
 } from "./services";
 
 export const getAdminInstructorProfileOptions = (id: number) => {
@@ -31,7 +32,7 @@ export const getAdminOnboardingProfilesOptions = (
 };
 
 export const getAdminOnboardingProfilesPageOptions = (
-	params: StatusPaginationParams | undefined,
+	params: TeacherListParams | undefined,
 	page: number,
 ) => {
 	return queryOptions({

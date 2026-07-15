@@ -1,12 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router";
+import * as z from "zod";
+import { SECTION_BUILDER_TABS } from "#/features/instructor/courses/components/course-builder/section-builder-tabs";
+import { getSectionOptions } from "#/features/instructor/courses/queries";
 import { SectionDetailPage } from "#/features/instructor/courses/views";
+
+const searchSchema = z.object({
+	tab: z.enum(SECTION_BUILDER_TABS).optional().catch(undefined),
+});
 
 export const Route = createFileRoute(
 	"/_protected/instructor/courses/$courseId/sections/$sectionId",
 )({
+	validateSearch: (search) => searchSchema.parse(search),
 	component: RouteComponent,
+	loader: async ({ context, params }) => {
+		try {
+			const section = await context.queryClient.ensureQueryData(
+				getSectionOptions(params.courseId, params.sectionId),
+			);
+			return { title: section.title };
+		} catch {
+			return { title: undefined };
+		}
+	},
 	staticData: {
-		breadcrumb: (match) => [match.params.sectionId],
+		breadcrumb: (match) => [
+			(match.loaderData as { title?: string } | undefined)?.title ?? "Section",
+		],
 	},
 });
 

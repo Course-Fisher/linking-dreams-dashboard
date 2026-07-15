@@ -30,6 +30,7 @@ import {
 import { getReviewThreadOptions } from "#/features/shared/course-review/queries";
 import type { ReviewRole } from "#/features/shared/course-review/services";
 import type { IReviewEvent } from "#/features/shared/course-review/types";
+import { formatDateTime } from "#/lib/date";
 import { ProposeSplitDialog } from "./propose-split-dialog";
 import { RequestChangesDialog } from "./request-changes-dialog";
 
@@ -64,7 +65,7 @@ function EventItem({ event, role }: { event: IReviewEvent; role: ReviewRole }) {
 				<MessageHeader>
 					<span>{authorLabel}</span>
 					<span className="ml-auto font-normal">
-						{new Date(event.createdAt).toLocaleString()}
+						{formatDateTime(event.createdAt)}
 					</span>
 				</MessageHeader>
 				<Bubble variant={isOwn ? "default" : "muted"}>

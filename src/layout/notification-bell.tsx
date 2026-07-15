@@ -82,7 +82,7 @@ export function NotificationBell({
 				<Button variant="ghost" size="icon" className="relative">
 					<BellIcon />
 					{unreadCount > 0 && (
-						<Badge className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-destructive p-0 px-1 text-[11px] font-semibold text-white">
+						<Badge className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-destructive p-0 px-1 text-[11px] font-bold text-white">
 							{unreadCount > 99 ? "99+" : unreadCount}
 						</Badge>
 					)}
@@ -90,7 +90,7 @@ export function NotificationBell({
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-80 p-0" sideOffset={8}>
 				<div className="flex items-center justify-between px-3 py-2.5 border-b">
-					<span className="text-sm font-semibold">Notifications</span>
+					<span className="text-sm font-bold">Notifications</span>
 					<span className="text-xs text-muted-foreground">
 						{unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}
 					</span>

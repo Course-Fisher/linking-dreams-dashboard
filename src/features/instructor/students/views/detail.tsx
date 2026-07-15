@@ -1,34 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
-import { format, formatDistanceToNow } from "date-fns";
 import {
-	BookOpenCheck,
 	CircleCheckBig,
-	Clock,
 	GraduationCap,
 	MailIcon,
 	PlayCircle,
 	Receipt,
 	Star,
-	TrendingUp,
-	Wallet,
 } from "lucide-react";
-import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { StudentsEmptyArt } from "#/components/shared/empty-state-art";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
+import { Card, CardContent, CardHeader } from "#/components/ui/card";
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import { Progress } from "#/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { getStudentAttendanceSummaryOptions } from "#/features/shared/attendance/queries";
+import { formatDate, formatRelativeTime } from "#/lib/date";
+import { formatMoney } from "#/lib/format";
 import { cn } from "#/lib/utils";
 import { StudentPerformanceTab } from "../components/student-performance-tab";
 import { StudentResourcesTab } from "../components/student-resources-tab";
@@ -65,37 +55,32 @@ function statusVariant(
 
 const ACTIVITY_META: Record<
 	StudentActivityType,
-	{ icon: typeof GraduationCap; label: string; color: string; bg: string }
+	{ icon: typeof GraduationCap; label: string; color: string }
 > = {
 	enrollment: {
 		icon: GraduationCap,
 		label: "Enrolled in",
-		color: "text-violet-600",
-		bg: "bg-violet-50 dark:bg-violet-950",
+		color: "text-violet-600 dark:text-violet-400",
 	},
 	lesson_completed: {
 		icon: CircleCheckBig,
 		label: "Completed a lesson in",
-		color: "text-emerald-600",
-		bg: "bg-emerald-50 dark:bg-emerald-950",
+		color: "text-emerald-600 dark:text-emerald-400",
 	},
 	lesson_watched: {
 		icon: PlayCircle,
 		label: "Watched a lesson in",
-		color: "text-blue-600",
-		bg: "bg-blue-50 dark:bg-blue-950",
+		color: "text-blue-600 dark:text-blue-400",
 	},
 	review: {
 		icon: Star,
 		label: "Reviewed",
-		color: "text-amber-600",
-		bg: "bg-amber-50 dark:bg-amber-950",
+		color: "text-amber-600 dark:text-amber-400",
 	},
 	transaction: {
 		icon: Receipt,
 		label: "Payment for",
-		color: "text-green-600",
-		bg: "bg-green-50 dark:bg-green-950",
+		color: "text-green-600 dark:text-green-400",
 	},
 };
 
@@ -133,7 +118,27 @@ function activitySecondary(item: IStudentActivityItem) {
 	}
 }
 
-function StudentDetailView({ studentId }: { studentId: string }) {
+function Stat({
+	label,
+	value,
+	hint,
+}: {
+	label: string;
+	value: string | number;
+	hint?: string;
+}) {
+	return (
+		<div className="flex flex-col">
+			<span className="text-xs text-muted-foreground">{label}</span>
+			<span className="text-xl font-semibold tabular-nums">{value}</span>
+			{hint ? (
+				<span className="text-xs text-muted-foreground">{hint}</span>
+			) : null}
+		</div>
+	);
+}
+
+export function StudentDetailView({ studentId }: { studentId: string }) {
 	const detailQuery = useQuery(getInstructorStudentDetailOptions(studentId));
 	const activityQuery = useQuery(
 		getInstructorStudentActivityOptions(studentId),
@@ -148,112 +153,85 @@ function StudentDetailView({ studentId }: { studentId: string }) {
 		);
 
 	const { student, analytics, courses } = detailQuery.data;
+	const activity = activityQuery.data?.data ?? [];
 
-	const stats = [
+	const stats: { label: string; value: string | number; hint?: string }[] = [
 		{
 			label: "Enrollments",
 			value: analytics.totalEnrollments,
 			hint: `${analytics.activeEnrollments} active`,
-			icon: BookOpenCheck,
 		},
 		{
 			label: "Completed",
 			value: analytics.completedEnrollments,
 			hint: `${analytics.cancelledEnrollments} cancelled`,
-			icon: CircleCheckBig,
 		},
 		{
 			label: "Total Spent",
-			value: Number(analytics.totalSpent || 0).toLocaleString(),
-			hint: "Across enrollments",
-			icon: Wallet,
+			value: formatMoney(analytics.totalSpent ?? 0),
 		},
 		{
-			label: "Lessons Completed",
+			label: "Lessons",
 			value: analytics.lessonsCompleted,
 			hint: `${formatWatchTime(analytics.totalWatchedSeconds)} watched`,
-			icon: TrendingUp,
 		},
 		{
-			label: "Reviews Given",
+			label: "Reviews",
 			value: analytics.reviewsGiven,
 			hint:
 				analytics.averageRatingGiven != null
 					? `Avg ${analytics.averageRatingGiven}/5`
-					: "No ratings",
-			icon: Star,
+					: undefined,
 		},
 		{
 			label: "Last Active",
-			value: analytics.lastActiveAt
-				? formatDistanceToNow(new Date(analytics.lastActiveAt), {
-						addSuffix: true,
-					})
-				: "Never",
-			hint: "Lesson activity",
-			icon: Clock,
+			value: formatRelativeTime(analytics.lastActiveAt, "Never"),
 		},
 	];
 
-	const activity = activityQuery.data?.data ?? [];
-
 	return (
-		<div className="flex flex-col gap-4 py-4">
-			<Card>
-				<CardHeader className="flex flex-row items-center gap-4">
-					<Avatar className="size-14">
-						<AvatarImage src={student.image ?? undefined} alt={student.name} />
-						<AvatarFallback className="text-lg font-semibold uppercase">
-							{student.name.charAt(0)}
-						</AvatarFallback>
-					</Avatar>
-					<div className="flex flex-col gap-1">
-						<CardTitle className="text-xl">{student.name}</CardTitle>
-						<CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
-							<span className="flex items-center gap-1">
-								<MailIcon className="size-3" />
-								{student.email}
-							</span>
-							{student.createdAt && (
-								<>
-									<span className="text-foreground/40">|</span>
-									<span>
-										Joined {format(new Date(student.createdAt), "MMM d, yyyy")}
+		<div className="h-full min-h-0 py-4">
+			<Card className="h-full min-h-0">
+				<Tabs
+					defaultValue="courses"
+					className="flex min-h-0 flex-1 flex-col gap-0"
+				>
+					<CardHeader className="flex flex-col gap-4 border-b">
+						<div className="flex items-center gap-4">
+							<Avatar className="size-14">
+								<AvatarImage
+									src={student.image ?? undefined}
+									alt={student.name}
+								/>
+								<AvatarFallback className="text-lg font-bold uppercase">
+									{student.name.charAt(0)}
+								</AvatarFallback>
+							</Avatar>
+							<div className="flex flex-col gap-1">
+								<h2 className="font-heading text-xl font-bold leading-tight">
+									{student.name}
+								</h2>
+								<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+									<span className="flex items-center gap-1">
+										<MailIcon className="size-3.5" />
+										{student.email}
 									</span>
-								</>
-							)}
-						</CardDescription>
-					</div>
-				</CardHeader>
-			</Card>
-
-			<div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-				{stats.map((stat) => (
-					<Card
-						key={stat.label}
-						className="group relative overflow-hidden transition-all hover:shadow-md"
-					>
-						<CardHeader className="flex flex-row items-center justify-between pb-2">
-							<CardTitle className="text-sm font-medium text-muted-foreground">
-								{stat.label}
-							</CardTitle>
-							<div className="rounded-lg bg-muted p-2 text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
-								<stat.icon className="size-5" />
+									{student.createdAt ? (
+										<>
+											<span className="text-foreground/30">|</span>
+											<span>Joined {formatDate(student.createdAt)}</span>
+										</>
+									) : null}
+								</div>
 							</div>
-						</CardHeader>
-						<CardContent>
-							<div className="text-2xl font-bold tracking-tight">
-								{stat.value}
-							</div>
-							<p className="mt-1 text-xs text-muted-foreground">{stat.hint}</p>
-						</CardContent>
-					</Card>
-				))}
-			</div>
+						</div>
 
-			<Card>
-				<CardContent className="pt-6">
-					<Tabs defaultValue="courses">
+						<div className="flex flex-wrap gap-x-8 gap-y-3">
+							{stats.map((stat) => (
+								<Stat key={stat.label} {...stat} />
+							))}
+						</div>
+
 						<TabsList>
 							<TabsTrigger value="courses">
 								Courses ({courses.length})
@@ -262,8 +240,10 @@ function StudentDetailView({ studentId }: { studentId: string }) {
 							<TabsTrigger value="resources">Resources</TabsTrigger>
 							<TabsTrigger value="performance">Performance</TabsTrigger>
 						</TabsList>
+					</CardHeader>
 
-						<TabsContent value="courses" className="pt-4">
+					<CardContent className="min-h-0 flex-1 overflow-y-auto py-4">
+						<TabsContent value="courses" className="mt-0">
 							{courses.length === 0 ? (
 								<Empty>
 									<EmptyTitle>No enrollments</EmptyTitle>
@@ -294,34 +274,31 @@ function StudentDetailView({ studentId }: { studentId: string }) {
 													value={course.progressPercent}
 													className="h-2 flex-1"
 												/>
-												<span className="w-28 shrink-0 text-right text-xs text-muted-foreground">
+												<span className="w-28 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
 													{course.lessonsCompleted}/{course.totalLessons}{" "}
 													lessons ({course.progressPercent}%)
 												</span>
 											</div>
-											<div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-												<span>
-													Enrolled{" "}
-													{format(new Date(course.enrolledAt), "MMM d, yyyy")}
-												</span>
-												{course.pricePaid && (
+											<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+												<span>Enrolled {formatDate(course.enrolledAt)}</span>
+												{course.pricePaid ? (
 													<>
-														<span className="text-foreground/40">|</span>
+														<span className="text-foreground/30">|</span>
 														<span>Paid {course.pricePaid}</span>
 													</>
-												)}
+												) : null}
+												<CourseAttendanceBadge
+													studentId={studentId}
+													courseId={course.courseId.toString()}
+												/>
 											</div>
-											<CourseAttendanceBadge
-												studentId={studentId}
-												courseId={course.courseId.toString()}
-											/>
 										</div>
 									))}
 								</div>
 							)}
 						</TabsContent>
 
-						<TabsContent value="activity" className="pt-4">
+						<TabsContent value="activity" className="mt-0">
 							{activityQuery.isLoading ? (
 								<LoadingState
 									art={<StudentsEmptyArt />}
@@ -345,9 +322,9 @@ function StudentDetailView({ studentId }: { studentId: string }) {
 												key={`${item.type}-${item.courseId}-${item.lessonId ?? ""}-${item.at}`}
 												className="flex items-start gap-3"
 											>
-												<div className={cn("mt-0.5 rounded-lg p-2", meta.bg)}>
-													<meta.icon className={cn("size-4", meta.color)} />
-												</div>
+												<meta.icon
+													className={cn("mt-0.5 size-4 shrink-0", meta.color)}
+												/>
 												<div className="flex flex-1 flex-col">
 													<span className="text-sm">
 														{meta.label}{" "}
@@ -355,16 +332,14 @@ function StudentDetailView({ studentId }: { studentId: string }) {
 															{item.courseTitle}
 														</span>
 													</span>
-													{secondary && (
+													{secondary ? (
 														<span className="text-xs text-muted-foreground">
 															{secondary}
 														</span>
-													)}
+													) : null}
 												</div>
 												<span className="shrink-0 text-xs text-muted-foreground">
-													{formatDistanceToNow(new Date(item.at), {
-														addSuffix: true,
-													})}
+													{formatRelativeTime(item.at)}
 												</span>
 											</div>
 										);
@@ -373,41 +348,16 @@ function StudentDetailView({ studentId }: { studentId: string }) {
 							)}
 						</TabsContent>
 
-						<TabsContent value="resources" className="pt-4">
+						<TabsContent value="resources" className="mt-0">
 							<StudentResourcesTab studentId={studentId} courses={courses} />
 						</TabsContent>
 
-						<TabsContent value="performance" className="pt-4">
+						<TabsContent value="performance" className="mt-0">
 							<StudentPerformanceTab studentId={studentId} courses={courses} />
 						</TabsContent>
-					</Tabs>
-				</CardContent>
+					</CardContent>
+				</Tabs>
 			</Card>
 		</div>
-	);
-}
-
-interface StudentPreviewDialogProps {
-	studentId: string;
-	title: string;
-	open: boolean;
-	onOpenChange: (open: boolean) => void;
-}
-
-export function StudentPreviewDialog({
-	studentId,
-	title,
-	open,
-	onOpenChange,
-}: StudentPreviewDialogProps) {
-	return (
-		<ViewDialog
-			title={title}
-			open={open}
-			onOpenChange={onOpenChange}
-			hideHeader
-		>
-			<StudentDetailView studentId={studentId} />
-		</ViewDialog>
 	);
 }

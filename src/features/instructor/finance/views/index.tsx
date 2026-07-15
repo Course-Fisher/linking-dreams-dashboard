@@ -4,6 +4,7 @@ import { ListCard } from "#/components/shared/list-card";
 import { StatCard, StatCardSkeleton } from "#/components/shared/stat-card";
 import { SettlementHistoryTable } from "#/features/shared/finance/components/settlement-history-table";
 import { getInstructorOverviewOptions } from "#/features/shared/finance/queries";
+import { formatMoney } from "#/lib/format";
 
 export function InstructorFinanceView() {
 	const { data: overview, isLoading } = useQuery(
@@ -28,21 +29,21 @@ export function InstructorFinanceView() {
 							label="Total Earned"
 							value={Number(overview?.totalEarned ?? 0)}
 							icon={DollarSign}
-							format={(n) => `$${n.toLocaleString()}`}
+							format={formatMoney}
 							hint="All time, from your split"
 						/>
 						<StatCard
 							label="Settled"
 							value={Number(overview?.totalSettled ?? 0)}
 							icon={HandCoins}
-							format={(n) => `$${n.toLocaleString()}`}
+							format={formatMoney}
 							hint="Already released to you"
 						/>
 						<StatCard
 							label="Balance Due"
 							value={Number(overview?.balanceDue ?? 0)}
 							icon={Wallet}
-							format={(n) => `$${n.toLocaleString()}`}
+							format={formatMoney}
 							hint="Awaiting release by admin"
 						/>
 					</>

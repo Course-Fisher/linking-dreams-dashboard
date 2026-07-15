@@ -6,6 +6,7 @@ import { LayersIcon, PlayIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
+import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
@@ -26,7 +27,9 @@ export function CourseSectionTab({
 }) {
 	const navigate = useNavigate();
 	const [isOpen, setIsOpen] = useState(false);
-	const { data, isLoading } = useQuery(getSectionsOptions(courseId));
+	const { data, isLoading, isError, refetch } = useQuery(
+		getSectionsOptions(courseId),
+	);
 	const createMutation = useCreateSection(courseId, () => setIsOpen(false));
 
 	const sections = data?.data ?? [];
@@ -38,7 +41,7 @@ export function CourseSectionTab({
 
 	const addSectionDialog = (
 		<FormDialog
-			title="Create"
+			title="Add section"
 			description="Group related lessons into a section of your course."
 			open={isOpen}
 			onOpenChange={setIsOpen}
@@ -80,15 +83,21 @@ export function CourseSectionTab({
 
 	return (
 		<ListCard
-			icon={<LayersIcon className="size-5" />}
 			title="Curriculum"
 			description="Structure your course into sections and lectures. Drag to reorder."
 			action={addSectionDialog}
 			meta={meta}
 			isLoading={isLoading}
-			isEmpty={sections.length === 0}
+			isError={isError}
+			isEmpty={!isError && sections.length === 0}
 			loading={
 				<LoadingState art={<CurriculumEmptyArt />} text="Loading curriculum…" />
+			}
+			error={
+				<ErrorState
+					text="Couldn't load this course's curriculum."
+					reset={() => refetch()}
+				/>
 			}
 			empty={
 				<EmptyState

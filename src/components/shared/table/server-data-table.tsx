@@ -2,6 +2,8 @@ import {
   type ColumnDef,
   flexRender,
   getCoreRowModel,
+  type OnChangeFn,
+  type SortingState,
   useReactTable,
 } from "@tanstack/react-table";
 import { Button } from "#/components/ui/button";
@@ -13,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "#/components/ui/table";
+import { cn } from "#/lib/utils";
 
 interface ServerDataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -21,6 +24,9 @@ interface ServerDataTableProps<TData, TValue> {
   hasMore: boolean;
   onPageChange: (page: number) => void;
   isFetching?: boolean;
+  sorting?: SortingState;
+  onSortingChange?: OnChangeFn<SortingState>;
+  onRowClick?: (row: TData) => void;
 }
 
 export function ServerDataTable<TData, TValue>({
@@ -30,12 +36,25 @@ export function ServerDataTable<TData, TValue>({
   hasMore,
   onPageChange,
   isFetching,
+  sorting,
+  onSortingChange,
+  onRowClick,
 }: ServerDataTableProps<TData, TValue>) {
+  const manualSorting = !!sorting && !!onSortingChange;
+
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
+    ...(manualSorting
+      ? {
+          manualSorting: true,
+          enableSortingRemoval: false,
+          state: { sorting },
+          onSortingChange,
+        }
+      : {}),
   });
 
   return (
@@ -61,7 +80,25 @@ export function ServerDataTable<TData, TValue>({
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
+                <TableRow
+                  key={row.id}
+                  {...(onRowClick
+                    ? {
+                        role: "button",
+                        tabIndex: 0,
+                        className: cn(
+                          "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                        ),
+                        onClick: () => onRowClick(row.original),
+                        onKeyDown: (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            onRowClick(row.original);
+                          }
+                        },
+                      }
+                    : {})}
+                >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
                       {flexRender(

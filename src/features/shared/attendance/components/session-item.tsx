@@ -1,6 +1,5 @@
 "use client";
 
-import { formatDate } from "date-fns";
 import {
 	CalendarClockIcon,
 	LinkIcon,
@@ -24,6 +23,7 @@ import {
 } from "#/features/shared/attendance/mutations";
 import type { IClassSession } from "#/features/shared/attendance/types";
 import { SectionBadge } from "#/features/shared/sections/components/section-badge";
+import { formatDateTime } from "#/lib/date";
 import { MarkAttendanceDialog } from "./mark-attendance-dialog";
 import { SessionForm } from "./session-form";
 
@@ -61,7 +61,7 @@ export function SessionItem({
 								className="text-left"
 								onClick={() => setIsAttendanceOpen(true)}
 							>
-								{formatDate(item.scheduledAt, "yyyy-MM-dd (hh:mm a)")}
+								{formatDateTime(item.scheduledAt)}
 								{item.durationMinutes ? ` · ${item.durationMinutes} min` : ""}
 							</button>
 						</BubbleContent>

@@ -3,6 +3,7 @@ import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { formatDateTime } from "#/lib/date";
 
 interface ResourcePreviewItem {
 	title: string;
@@ -40,7 +41,7 @@ export function ResourcePreviewDialog({
 
 				{item.type === "assignment" && (dueAt || maxScore != null) && (
 					<div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-						{dueAt && <span>Due {new Date(dueAt).toLocaleString()}</span>}
+						{dueAt && <span>Due {formatDateTime(dueAt)}</span>}
 						{maxScore != null && <span>Worth {maxScore} points</span>}
 					</div>
 				)}

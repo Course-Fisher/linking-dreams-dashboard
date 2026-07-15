@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
 import { SquarePenIcon, Trash2Icon } from "lucide-react";
+import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import type { ICourse } from "#/features/shared/courses/types";
+import { formatDate } from "#/lib/date";
 
 export function getCourseColumns(
 	onDelete: (id: string) => void,
@@ -11,7 +13,9 @@ export function getCourseColumns(
 	return [
 		{
 			id: "title",
-			header: "Course",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Course" />
+			),
 			cell: ({ row }) => (
 				<Link
 					to="/admin/courses/$courseId"
@@ -25,11 +29,14 @@ export function getCourseColumns(
 		{
 			id: "category",
 			header: "Category",
+			enableSorting: false,
 			cell: ({ row }) => row.original.category?.title ?? "-",
 		},
 		{
 			id: "price",
-			header: "Price",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Price" />
+			),
 			cell: ({ row }) =>
 				row.original.isFree ? (
 					<Badge variant="outline">Free</Badge>
@@ -40,6 +47,7 @@ export function getCourseColumns(
 		{
 			id: "status",
 			header: "Status",
+			enableSorting: false,
 			cell: ({ row }) => (
 				<div className="flex flex-wrap gap-1">
 					<Badge variant={row.original.isPublished ? "default" : "secondary"}>
@@ -53,12 +61,15 @@ export function getCourseColumns(
 		},
 		{
 			id: "createdAt",
-			header: "Created",
-			cell: ({ row }) => new Date(row.original.createdAt).toLocaleDateString(),
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Created" />
+			),
+			cell: ({ row }) => formatDate(row.original.createdAt),
 		},
 		{
 			id: "actions",
 			header: () => <span className="sr-only">Actions</span>,
+			enableSorting: false,
 			cell: ({ row }) => (
 				<div className="flex justify-end gap-1">
 					<Button

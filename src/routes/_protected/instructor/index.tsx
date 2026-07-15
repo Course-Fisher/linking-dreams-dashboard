@@ -33,6 +33,7 @@ import {
 	StatCardGrid,
 	type StatDef,
 } from "#/features/shared/dashboard";
+import { formatMoney } from "#/lib/format";
 
 export const Route = createFileRoute("/_protected/instructor/")({
 	component: InstructorDashboard,
@@ -62,7 +63,7 @@ const STAT_CARDS: StatDef<IInstructorDashboardOverview>[] = [
 		title: "My Revenue",
 		key: "totalRevenue",
 		icon: DollarSign,
-		format: (n) => `$${n.toLocaleString()}`,
+		format: formatMoney,
 		hint: () => "All time",
 		revenueTrend: true,
 	},

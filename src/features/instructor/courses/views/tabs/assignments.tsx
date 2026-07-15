@@ -27,6 +27,7 @@ import {
 	ALL_SECTIONS_VALUE,
 	toSectionFilterParam,
 } from "#/features/shared/sections/constants";
+import { formatDateTime } from "#/lib/date";
 
 function AssignmentRow({ resource }: { resource: IResource }) {
 	const [isOpen, setIsOpen] = useState(false);
@@ -46,7 +47,7 @@ function AssignmentRow({ resource }: { resource: IResource }) {
 					</button>
 					{dueAt && (
 						<span className="text-xs text-muted-foreground">
-							Due {new Date(dueAt).toLocaleString()}
+							Due {formatDateTime(dueAt)}
 						</span>
 					)}
 				</div>
@@ -118,7 +119,7 @@ export function CourseAssignmentsTab({
 				/>
 			)}
 			<FormDialog
-				title="Create"
+				title="Add assignment"
 				description="Add an assignment for students to submit work against."
 				open={isOpen}
 				onOpenChange={setIsOpen}
@@ -130,7 +131,9 @@ export function CourseAssignmentsTab({
 				}
 			>
 				<ResourceForm
-					courseId={sectionId ? undefined : courseId}
+					courseId={courseId}
+					sectionScoped={!!sectionId}
+					sectionId={sectionId}
 					defaultType="assignment"
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
@@ -142,7 +145,7 @@ export function CourseAssignmentsTab({
 
 	return (
 		<ListCard
-			fill={!sectionId}
+			fill
 			icon={<ClipboardListIcon className="size-5" />}
 			title="Assignments"
 			description="Assignments across all sections."

@@ -1,14 +1,15 @@
+import { Link } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
-import { formatDate } from "date-fns";
 import { CheckCircleIcon, XCircleIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { InstructorDetailsDialog } from "#/features/admin/instructors/components/details-dialog";
 import { RejectInstructorDialog } from "#/features/admin/instructors/components/reject-dialog";
 import { useReviewProfile } from "#/features/admin/instructors/mutations";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
+import { formatDateTime } from "#/lib/date";
 import { cn } from "#/lib/utils";
 
 export type TeacherStatus = "pending" | "approved" | "rejected";
@@ -87,45 +88,47 @@ function ActionsCell({
 }
 
 const statusBadgeClasses = {
-	pending:
-		"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-	approved: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-	rejected: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+	pending: "badge-warning",
+	approved: "badge-success",
+	rejected: "badge-danger",
 };
 
 const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 	{
 		id: "name",
 		header: "NAME",
+		enableSorting: false,
 		cell: ({ row }) => (
-			<InstructorDetailsDialog
-				profile={row.original}
-				trigger={
-					<button type="button" className="flex items-center gap-2 font-medium">
-						<img
-							src={row.original.profileImage}
-							alt={row.original.user.name}
-							className="size-8 rounded-full object-cover"
-						/>
-						<div className="flex flex-col items-start">
-							<p className="hover:underline">{row.original.user.name}</p>
-							<p className="text-sm text-muted-foreground">
-								{row.original.user.email}
-							</p>
-						</div>
-					</button>
-				}
-			/>
+			<Link
+				to="/admin/instructors/$instructorId"
+				params={{ instructorId: String(row.original.id) }}
+				className="flex items-center gap-2 font-medium"
+			>
+				<img
+					src={row.original.profileImage}
+					alt={row.original.user.name}
+					className="size-8 rounded-full object-cover"
+				/>
+				<div className="flex flex-col items-start">
+					<p className="hover:underline">{row.original.user.name}</p>
+					<p className="text-sm text-muted-foreground">
+						{row.original.user.email}
+					</p>
+				</div>
+			</Link>
 		),
 	},
 	{
 		accessorKey: "phoneNumber",
 		header: "PHONE",
+		enableSorting: false,
 		cell: ({ row }) => row.original.phoneNumber ?? "-",
 	},
 	{
-		accessorKey: "verificationStatus",
-		header: "STATUS",
+		id: "status",
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="STATUS" />
+		),
 		cell: ({ row }) => (
 			<Badge
 				className={cn(
@@ -139,21 +142,17 @@ const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 	},
 	{
 		accessorKey: "createdAt",
-		header: "JOINED",
-		cell: ({ row }) =>
-			formatDate(row.original?.createdAt ?? "", "yyyy-MM-dd (HH:mm)"),
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="JOINED" />
+		),
+		cell: ({ row }) => formatDateTime(row.original?.createdAt),
 	},
 	{
 		accessorKey: "verifiedAt",
-		header: "APPROVED",
-		cell: ({ row }) => {
-			const date = row.original?.verifiedAt;
-			if (!date) {
-				return <span>-</span>;
-			}
-
-			return formatDate(date, "yyyy-MM-dd (HH:mm)");
-		},
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="APPROVED" />
+		),
+		cell: ({ row }) => formatDateTime(row.original?.verifiedAt),
 	},
 ];
 
@@ -165,6 +164,7 @@ export function getTeacherColumns(
 		{
 			id: "actions",
 			header: () => <span className="sr-only">Actions</span>,
+			enableSorting: false,
 			cell: ({ row }) => <ActionsCell profile={row.original} status={status} />,
 		},
 	];

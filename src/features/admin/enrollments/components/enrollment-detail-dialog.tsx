@@ -1,63 +1,67 @@
-import {
-	CalendarIcon,
-	CircleCheckBigIcon,
-	HashIcon,
-	MailIcon,
-	ReceiptIcon,
-	WalletIcon,
-} from "lucide-react";
+import { BookOpenIcon, HashIcon, ReceiptIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { Avatar, AvatarFallback } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
+import { formatDateTime } from "#/lib/date";
+import { formatMoney } from "#/lib/format";
 import { cn } from "#/lib/utils";
 import type { IEnrollment } from "../types";
-import {
-	enrollmentStatusVariant,
-	formatDateTime,
-	formatMoney,
-	transactionStatusVariant,
-} from "../utils";
+import { enrollmentStatusVariant, transactionStatusVariant } from "../utils";
 
-function Stat({
+function Fact({
 	label,
 	value,
-	icon: Icon,
-	color,
-	bg,
+	emphasis,
 }: {
 	label: string;
-	value: React.ReactNode;
-	icon: typeof WalletIcon;
-	color: string;
-	bg: string;
+	value: ReactNode;
+	emphasis?: boolean;
 }) {
 	return (
-		<Card>
-			<CardContent className="flex items-center gap-3 py-4">
-				<div className={cn("rounded-lg p-2", bg)}>
-					<Icon className={cn("size-4", color)} />
-				</div>
-				<div className="flex flex-col">
-					<span className="text-xs text-muted-foreground">{label}</span>
-					<span className="text-sm font-semibold">{value}</span>
-				</div>
-			</CardContent>
-		</Card>
+		<div className="flex flex-col gap-1">
+			<dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+				{label}
+			</dt>
+			<dd
+				className={cn(
+					"font-semibold tabular-nums",
+					emphasis ? "text-base" : "text-sm",
+				)}
+			>
+				{value}
+			</dd>
+		</div>
 	);
 }
 
-function Row({ label, value }: { label: string; value: React.ReactNode }) {
+function LineItem({
+	label,
+	value,
+	total,
+}: {
+	label: string;
+	value: ReactNode;
+	total?: boolean;
+}) {
 	return (
-		<div className="flex items-start justify-between gap-4 text-sm">
-			<span className="shrink-0 text-muted-foreground">{label}</span>
-			<span className="text-right font-medium break-words">{value}</span>
+		<div className="flex items-start justify-between gap-4 px-4 py-2.5">
+			<dt
+				className={cn(
+					"text-sm",
+					total ? "font-medium text-foreground" : "text-muted-foreground",
+				)}
+			>
+				{label}
+			</dt>
+			<dd
+				className={cn(
+					"text-right tabular-nums",
+					total ? "text-base font-bold" : "text-sm font-medium",
+				)}
+			>
+				{value}
+			</dd>
 		</div>
 	);
 }
@@ -73,82 +77,71 @@ export function EnrollmentDetailDialog({
 	isOpen,
 	onOpenChange,
 }: EnrollmentDetailDialogProps) {
-	const { transaction } = enrollment;
+	const { student, course, transaction } = enrollment;
+	const hasDiscount =
+		transaction?.discountAmount != null &&
+		Number(transaction.discountAmount) > 0;
+	const hasOriginal =
+		transaction?.originalAmount != null &&
+		transaction.originalAmount !== transaction.amount;
 
 	return (
 		<ViewDialog
-			title={enrollment.student.name}
-			description={enrollment.student.email}
+			title={student.name}
+			description={student.email}
 			open={isOpen}
 			onOpenChange={onOpenChange}
 			hideHeader
 		>
-			<div className="flex flex-col gap-4 py-4">
-				<Card>
-					<CardHeader className="flex flex-row items-center gap-4">
-						<Avatar className="size-14">
-							<AvatarFallback className="text-lg font-semibold uppercase">
-								{enrollment.student.name.charAt(0)}
-							</AvatarFallback>
-						</Avatar>
-						<div className="flex flex-1 flex-col gap-1">
-							<CardTitle className="text-xl">
-								{enrollment.student.name}
-							</CardTitle>
-							<CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
-								<span className="flex items-center gap-1">
-									<MailIcon className="size-3" />
-									{enrollment.student.email}
-								</span>
-								{enrollment.crn !== undefined && (
-									<>
-										<span className="text-foreground/40">|</span>
-										<span className="flex items-center gap-1">
-											<HashIcon className="size-3" />
-											CRN {enrollment.crn}
-										</span>
-									</>
-								)}
-							</CardDescription>
-							{enrollment.course?.title && (
-								<p className="mt-1 text-sm font-medium">
-									{enrollment.course.title}
+			<div className="flex flex-col gap-6 py-2">
+				<header className="flex items-start gap-4">
+					<Avatar className="size-12">
+						<AvatarFallback className="bg-primary/10 font-bold uppercase text-primary">
+							{student.name.charAt(0)}
+						</AvatarFallback>
+					</Avatar>
+					<div className="min-w-0 flex-1">
+						<div className="flex items-start justify-between gap-3">
+							<div className="min-w-0">
+								<h2 className="truncate text-lg font-semibold leading-tight">
+									{student.name}
+								</h2>
+								<p className="truncate text-sm text-muted-foreground">
+									{student.email}
 								</p>
+							</div>
+							<Badge
+								variant={enrollmentStatusVariant(enrollment.status)}
+								className="shrink-0 capitalize"
+							>
+								{enrollment.status}
+							</Badge>
+						</div>
+						<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+							{course?.title && (
+								<span className="flex items-center gap-1.5 font-medium">
+									<BookOpenIcon className="size-3.5 text-muted-foreground" />
+									{course.title}
+								</span>
+							)}
+							{enrollment.crn !== undefined && (
+								<span className="flex items-center gap-1 text-muted-foreground">
+									<HashIcon className="size-3.5" />
+									CRN {enrollment.crn}
+								</span>
 							)}
 						</div>
-						<Badge
-							variant={enrollmentStatusVariant(enrollment.status)}
-							className="h-fit capitalize"
-						>
-							{enrollment.status}
-						</Badge>
-					</CardHeader>
-				</Card>
+					</div>
+				</header>
 
-				<div className="grid grid-cols-2 gap-4">
-					<Stat
+				<dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-lg border bg-muted/30 p-4 sm:grid-cols-3">
+					<Fact
 						label="Price paid"
 						value={formatMoney(enrollment.pricePaid)}
-						icon={WalletIcon}
-						color="text-green-600"
-						bg="bg-green-50 dark:bg-green-950"
+						emphasis
 					/>
-					<Stat
-						label="Enrolled"
-						value={formatDateTime(enrollment.enrolledAt)}
-						icon={CalendarIcon}
-						color="text-violet-600"
-						bg="bg-violet-50 dark:bg-violet-950"
-					/>
-					<Stat
-						label="Completed"
-						value={formatDateTime(enrollment.completedAt)}
-						icon={CircleCheckBigIcon}
-						color="text-emerald-600"
-						bg="bg-emerald-50 dark:bg-emerald-950"
-					/>
-					<Stat
-						label="Payment status"
+					<Fact
+						label="Payment"
 						value={
 							transaction ? (
 								<Badge
@@ -158,65 +151,75 @@ export function EnrollmentDetailDialog({
 									{transaction.status}
 								</Badge>
 							) : (
-								"-"
+								<span className="text-muted-foreground">No record</span>
 							)
 						}
-						icon={ReceiptIcon}
-						color="text-blue-600"
-						bg="bg-blue-50 dark:bg-blue-950"
 					/>
-				</div>
+					<Fact
+						label="Enrolled"
+						value={formatDateTime(enrollment.enrolledAt)}
+					/>
+					<Fact
+						label="Completed"
+						value={formatDateTime(enrollment.completedAt, "In progress")}
+					/>
+				</dl>
 
-				<Card>
-					<CardHeader>
-						<CardTitle className="flex items-center gap-2 text-sm">
-							<ReceiptIcon className="size-4 text-muted-foreground" />
-							Transaction
-						</CardTitle>
-					</CardHeader>
-					<CardContent className="flex flex-col gap-3">
-						{transaction ? (
-							<>
-								{transaction.originalAmount &&
-									transaction.originalAmount !== transaction.amount && (
-										<Row
-											label="Original amount"
-											value={formatMoney(transaction.originalAmount)}
-										/>
-									)}
-								{transaction.discountAmount &&
-									Number(transaction.discountAmount) > 0 && (
-										<Row
-											label="Discount"
-											value={`-${formatMoney(transaction.discountAmount)}`}
-										/>
-									)}
-								<Row
+				<section className="flex flex-col gap-3">
+					<h3 className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+						<ReceiptIcon className="size-3.5" />
+						Payment
+					</h3>
+					{transaction ? (
+						<div className="overflow-hidden rounded-lg border">
+							<dl className="divide-y">
+								{hasOriginal && (
+									<LineItem
+										label="Original amount"
+										value={formatMoney(transaction.originalAmount)}
+									/>
+								)}
+								{hasDiscount && (
+									<LineItem
+										label="Discount"
+										value={`−${formatMoney(transaction.discountAmount)}`}
+									/>
+								)}
+								<LineItem
 									label="Amount paid"
 									value={formatMoney(transaction.amount)}
+									total
 								/>
+							</dl>
+							<dl className="divide-y border-t bg-muted/30">
 								{transaction.remarks && (
-									<Row label="Student remarks" value={transaction.remarks} />
+									<LineItem
+										label="Student remarks"
+										value={transaction.remarks}
+									/>
 								)}
 								{transaction.adminRemarks && (
-									<Row label="Admin remarks" value={transaction.adminRemarks} />
+									<LineItem
+										label="Admin remarks"
+										value={transaction.adminRemarks}
+									/>
 								)}
-								<Row
+								<LineItem
 									label="Reviewed"
 									value={formatDateTime(transaction.reviewedAt)}
 								/>
-								<Row
+								<LineItem
 									label="Created"
 									value={formatDateTime(transaction.createdAt)}
 								/>
-							</>
-						) : (
-							<p className="text-sm text-muted-foreground">
-								No transaction record for this enrollment.
-							</p>
-						)}
-					</CardContent>
-				</Card>
+							</dl>
+						</div>
+					) : (
+						<p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
+							No transaction record for this enrollment.
+						</p>
+					)}
+				</section>
 			</div>
 		</ViewDialog>
 	);

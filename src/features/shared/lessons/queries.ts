@@ -14,7 +14,7 @@ export const getSectionLessonsOptions = (
 ) =>
 	queryOptions({
 		queryKey: lessonOptionsKeys.list(sectionId, kind),
-		queryFn: () => fetchSectionLessons(sectionId, kind as OrganizationKind),
+		queryFn: () => fetchSectionLessons(sectionId),
 		enabled: !!kind && sectionId.length > 0,
 		staleTime: 5 * 60 * 1000,
 	});

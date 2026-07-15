@@ -1,9 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import * as z from "zod";
+import { COURSE_BUILDER_TABS } from "#/features/admin/courses/components/course-builder/builder-tabs";
 import { CourseEditPage } from "#/features/admin/courses/views";
+
+const searchSchema = z.object({
+	tab: z.enum(COURSE_BUILDER_TABS).optional().catch(undefined),
+});
 
 export const Route = createFileRoute(
 	"/_protected/admin/courses/$courseId/edit",
 )({
+	validateSearch: (search) => searchSchema.parse(search),
 	component: RouteComponent,
 	staticData: {
 		breadcrumb: () => ["Edit"],

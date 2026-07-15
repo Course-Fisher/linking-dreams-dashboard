@@ -19,6 +19,7 @@ import {
 	getSectionResourcesOptions,
 } from "#/features/admin/courses/queries";
 import type { IResource } from "#/features/admin/courses/types";
+import { AssignmentSubmissionsDialog } from "#/features/shared/courses/components/assignment-submissions-dialog";
 import { AssignmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
 import { SectionFilter } from "#/features/shared/sections/components/section-filter";
@@ -26,8 +27,10 @@ import {
 	ALL_SECTIONS_VALUE,
 	toSectionFilterParam,
 } from "#/features/shared/sections/constants";
+import { formatDateTime } from "#/lib/date";
 
 function AssignmentRow({ resource }: { resource: IResource }) {
+	const [isOpen, setIsOpen] = useState(false);
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const dueAt = resource.metadata?.dueAt as string | undefined;
 
@@ -44,7 +47,7 @@ function AssignmentRow({ resource }: { resource: IResource }) {
 					</button>
 					{dueAt && (
 						<span className="text-xs text-muted-foreground">
-							Due {new Date(dueAt).toLocaleString()}
+							Due {formatDateTime(dueAt)}
 						</span>
 					)}
 				</div>
@@ -53,7 +56,19 @@ function AssignmentRow({ resource }: { resource: IResource }) {
 						/{String(resource.metadata.maxScore)}
 					</Badge>
 				) : null}
+				<Button size="sm" variant="outline" onClick={() => setIsOpen(true)}>
+					Submissions
+				</Button>
 			</div>
+
+			{isOpen && (
+				<AssignmentSubmissionsDialog
+					resourceId={resource.id}
+					title={resource.title}
+					isOpen={isOpen}
+					onOpenChange={setIsOpen}
+				/>
+			)}
 
 			<ResourcePreviewDialog
 				item={resource}
@@ -104,7 +119,7 @@ export function CourseAssignmentsTab({
 				/>
 			)}
 			<FormDialog
-				title="Create"
+				title="Add assignment"
 				description="Add an assignment for students to submit work against."
 				open={isOpen}
 				onOpenChange={setIsOpen}
@@ -116,7 +131,9 @@ export function CourseAssignmentsTab({
 				}
 			>
 				<ResourceForm
-					courseId={sectionId ? undefined : courseId}
+					courseId={courseId}
+					sectionScoped={!!sectionId}
+					sectionId={sectionId}
 					defaultType="assignment"
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
@@ -128,7 +145,7 @@ export function CourseAssignmentsTab({
 
 	return (
 		<ListCard
-			fill={!sectionId}
+			fill
 			icon={<ClipboardListIcon className="size-5" />}
 			title="Assignments"
 			description="Assignments across all sections."

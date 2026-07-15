@@ -2,11 +2,9 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { DraggableList } from "#/components/shared/draggable-list";
-import { EmptyState } from "#/components/shared/empty-state";
 import { lessonsKeys } from "#/features/instructor/courses/constants";
 import { useReorderLessons } from "#/features/instructor/courses/mutations";
 import type { ILesson } from "#/features/instructor/courses/types";
-import { LessonsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { LessonItem } from "./lesson-item";
 
 interface LessonListProps {
@@ -33,20 +31,15 @@ export function LessonList({ lessons, sectionId }: LessonListProps) {
 		reorderMutation.mutate(orders);
 	}
 
-	if (lessons.length === 0) {
-		return (
-			<EmptyState
-				art={<LessonsEmptyArt />}
-				title="No lectures yet, add your first one below."
-			/>
-		);
-	}
-
 	return (
 		<DraggableList
 			items={lessons}
 			getItemId={(item) => item.id}
-			renderItem={(item) => <LessonItem item={item} sectionId={sectionId} />}
+			getItemLabel={(item) => item.title}
+			itemNoun="lesson"
+			renderItem={(item, _index, reorder) => (
+				<LessonItem item={item} sectionId={sectionId} reorder={reorder} />
+			)}
 			onReorder={handleReorder}
 			isPending={reorderMutation.isPending}
 		/>

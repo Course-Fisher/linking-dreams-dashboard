@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import type { SortingState } from "@tanstack/react-table";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
@@ -15,6 +16,7 @@ import {
 import { getTeacherColumns, type TeacherStatus } from "../components/columns";
 import { InstructorsEmptyArt } from "../components/instructor-illustrations";
 import { getAdminOnboardingProfilesPageOptions } from "../queries";
+import type { TeacherSortField } from "../services";
 
 const EMPTY_TITLES: Record<TeacherStatus, string> = {
 	approved: "No approved teachers yet",
@@ -26,10 +28,19 @@ const AdminInstructorsView = () => {
 	const [status, setStatus] = useState<TeacherStatus>("approved");
 	const [search, setSearch] = useState("");
 	const [page, setPage] = useState(1);
+	const [sorting, setSorting] = useState<SortingState>([
+		{ id: "createdAt", desc: true },
+	]);
 
+	const sort = sorting[0];
 	const { data, isLoading, isFetching } = useQuery(
 		getAdminOnboardingProfilesPageOptions(
-			{ status, ...(search ? { search } : {}) },
+			{
+				status,
+				...(search ? { search } : {}),
+				sortBy: sort?.id as TeacherSortField | undefined,
+				sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
+			},
 			page,
 		),
 	);
@@ -88,6 +99,13 @@ const AdminInstructorsView = () => {
 				hasMore={data?.hasMore ?? false}
 				onPageChange={setPage}
 				isFetching={isFetching}
+				sorting={sorting}
+				onSortingChange={(updater) => {
+					setSorting((prev) =>
+						typeof updater === "function" ? updater(prev) : updater,
+					);
+					setPage(1);
+				}}
 			/>
 		</ListCard>
 	);

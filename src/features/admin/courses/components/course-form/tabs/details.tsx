@@ -1,9 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { SlidersHorizontalIcon } from "lucide-react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
-import { FieldGroup } from "#/components/ui/field";
+import {
+	FieldGroup,
+	FieldLegend,
+	FieldSeparator,
+	FieldSet,
+} from "#/components/ui/field";
 import { coursesKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
@@ -19,14 +23,13 @@ const schema = z.object({
 	level: z.enum(["beginner", "intermediate", "advanced"]),
 	type: z.enum(["online", "offline", "private"]),
 	language: z.string(),
-	captions: z.string(),
-	discountEndsAt: z.string().nullable(),
+	captions: z.array(z.string()),
 	hasCertificate: z.boolean(),
 });
 
-const FORM_ID = "course-metadata-form";
+const FORM_ID = "course-details-form";
 
-export function MetadataTab({ course }: { course: ICourse }) {
+export function DetailsTab({ course }: { course: ICourse }) {
 	const queryClient = useQueryClient();
 	const { data: categories } = useQuery(getCategoriesOptions());
 	const updateMutation = useUpdateCourse(() => {
@@ -39,15 +42,12 @@ export function MetadataTab({ course }: { course: ICourse }) {
 			level: course.level ?? "beginner",
 			type: course.type ?? "online",
 			language: course.language ?? "English",
-			captions: course.captions?.join(", ") ?? "",
-			discountEndsAt: course.discountEndsAt ?? null,
+			captions: course.captions ?? [],
 			hasCertificate: course.hasCertificate ?? false,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
-			const captions = value.captions
-				? value.captions.split(",").map((c) => c.trim()).filter(Boolean)
-				: [];
+			const captions = value.captions.map((c) => c.trim()).filter(Boolean);
 			updateMutation.mutate({
 				id: course.id,
 				data: { ...value, captions },
@@ -57,9 +57,8 @@ export function MetadataTab({ course }: { course: ICourse }) {
 
 	return (
 		<ListCard
-			icon={<SlidersHorizontalIcon className="size-5" />}
-			title="Metadata"
-			description="Category, level, course type, language, and more."
+			title="Details"
+			description="Category, level, course type, language, and certificate."
 			footer={
 				<div className="flex w-full justify-end">
 					<form.AppForm>
@@ -80,47 +79,56 @@ export function MetadataTab({ course }: { course: ICourse }) {
 					e.stopPropagation();
 					form.handleSubmit();
 				}}
+				className="flex flex-col gap-6"
 			>
-				<FieldGroup>
-					<form.AppField name="categoryId">
-						{(field) => (
-							<field.CategoryField label="Category" categories={categories} />
-						)}
-					</form.AppField>
-
-					<div className="grid gap-4 sm:grid-cols-2">
-						<form.AppField name="level">
+				<FieldSet>
+					<FieldLegend>Classification</FieldLegend>
+					<FieldGroup>
+						<form.AppField name="categoryId">
 							{(field) => (
-								<field.RadioGroupField
-									label="Level"
-									options={[
-										{ label: "Beginner", value: "beginner" },
-										{ label: "Intermediate", value: "intermediate" },
-										{ label: "Advanced", value: "advanced" },
-									]}
-								/>
+								<field.CategoryField label="Category" categories={categories} />
 							)}
 						</form.AppField>
 
-						<form.AppField name="type">
-							{(field) => (
-								<field.RadioGroupField
-									label="Course type"
-									options={[
-										{ label: "Online", value: "online" },
-										{ label: "Offline", value: "offline" },
-										{ label: "Private", value: "private" },
-									]}
-								/>
-							)}
-						</form.AppField>
-					</div>
+						<div className="grid gap-4 sm:grid-cols-2">
+							<form.AppField name="level">
+								{(field) => (
+									<field.RadioGroupField
+										label="Level"
+										options={[
+											{ label: "Beginner", value: "beginner" },
+											{ label: "Intermediate", value: "intermediate" },
+											{ label: "Advanced", value: "advanced" },
+										]}
+									/>
+								)}
+							</form.AppField>
 
-					<div className="grid gap-4 sm:grid-cols-2">
+							<form.AppField name="type">
+								{(field) => (
+									<field.RadioGroupField
+										label="Course type"
+										options={[
+											{ label: "Online", value: "online" },
+											{ label: "Offline", value: "offline" },
+											{ label: "Private", value: "private" },
+										]}
+									/>
+								)}
+							</form.AppField>
+						</div>
+					</FieldGroup>
+				</FieldSet>
+
+				<FieldSeparator />
+
+				<FieldSet>
+					<FieldLegend>Language &amp; accessibility</FieldLegend>
+					<FieldGroup>
 						<form.AppField name="language">
 							{(field) => (
 								<field.SelectField
-									label="Language"
+									label="Primary language"
 									options={LANGUAGES.map((l) => ({
 										label: l.label,
 										value: l.value,
@@ -129,34 +137,34 @@ export function MetadataTab({ course }: { course: ICourse }) {
 							)}
 						</form.AppField>
 
+						<form.AppField name="captions">
+							{(field) => (
+								<field.StringListField
+									label="Captions / subtitles"
+									placeholder="e.g. English"
+									addLabel="Add caption language"
+									description="Languages that subtitles are available in."
+								/>
+							)}
+						</form.AppField>
+					</FieldGroup>
+				</FieldSet>
+
+				<FieldSeparator />
+
+				<FieldSet>
+					<FieldLegend>Certificate</FieldLegend>
+					<FieldGroup>
 						<form.AppField name="hasCertificate">
 							{(field) => (
 								<field.SwitchField
 									title="Certificate of completion"
-									description="Students receive a certificate upon finishing the course"
+									description="Students receive a certificate upon finishing the course."
 								/>
 							)}
 						</form.AppField>
-					</div>
-
-					<form.AppField name="captions">
-						{(field) => (
-							<field.TextField
-								label="Captions / Subtitles"
-								placeholder="English, Nepali… (comma separated)"
-							/>
-						)}
-					</form.AppField>
-
-					<form.AppField name="discountEndsAt">
-						{(field) => (
-							<field.TextField
-								label="Discount ends at"
-								type="datetime-local"
-							/>
-						)}
-					</form.AppField>
-				</FieldGroup>
+					</FieldGroup>
+				</FieldSet>
 			</form>
 		</ListCard>
 	);

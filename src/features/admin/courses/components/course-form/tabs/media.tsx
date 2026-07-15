@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ImageIcon, LinkIcon } from "lucide-react";
+import { LinkIcon } from "lucide-react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
@@ -34,7 +34,6 @@ export function MediaTab({ course }: { course: ICourse }) {
 
 	return (
 		<ListCard
-			icon={<ImageIcon className="size-5" />}
 			title="Media"
 			description="Thumbnail and promotional video."
 			footer={

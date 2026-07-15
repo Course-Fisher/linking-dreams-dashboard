@@ -3,10 +3,13 @@
 import { Link } from "@tanstack/react-router";
 import {
 	CircleHelpIcon,
+	FingerprintIcon,
 	GraduationCapIcon,
+	KeyRoundIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
 	SettingsIcon,
+	ShieldIcon,
 	TagIcon,
 	UserCircleIcon,
 	UsersIcon,
@@ -62,10 +65,15 @@ const data = {
 	],
 	management: [
 		{
-			title: "Team",
-			url: "/instructor/team",
+			title: "Members",
+			url: "/instructor/members",
 			icon: <UsersIcon />,
 			tourId: "nav-team",
+		},
+		{
+			title: "Roles",
+			url: "/instructor/roles",
+			icon: <ShieldIcon />,
 		},
 	],
 	finance: [
@@ -153,6 +161,16 @@ const InstructorSidebar = ({
 							title: "Profile",
 							url: "/instructor/profile",
 							icon: <UserCircleIcon />,
+						},
+						{
+							title: "Passkeys",
+							url: "/instructor/passkeys",
+							icon: <FingerprintIcon />,
+						},
+						{
+							title: "Change password",
+							url: "/instructor/change-password",
+							icon: <KeyRoundIcon />,
 						},
 						{
 							title: "Settings",

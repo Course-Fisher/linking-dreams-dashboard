@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { LockIcon, TagIcon } from "lucide-react";
+import { LockIcon } from "lucide-react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
@@ -13,6 +13,7 @@ const schema = z
 		isFree: z.boolean(),
 		price: z.number().min(0),
 		discountedPrice: z.number().min(0),
+		discountEndsAt: z.string().nullable(),
 	})
 	.refine((v) => v.isFree || v.price > 0, {
 		message: "Set a price greater than 0 for a paid course.",
@@ -42,21 +43,21 @@ export function PricingTab({ course }: { course: ICourse }) {
 			isFree: course.isFree ?? false,
 			price: Number(course.price) || 0,
 			discountedPrice: Number(course.discountedPrice) || 0,
+			discountEndsAt: course.discountEndsAt ?? null,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
 			const data = value.isFree
-				? { isFree: true, price: 0, discountedPrice: 0 }
-				: value;
+				? { isFree: true, price: 0, discountedPrice: 0, discountEndsAt: null }
+				: { ...value, discountEndsAt: value.discountEndsAt || null };
 			updateMutation.mutate({ id: course.id, data });
 		},
 	});
 
 	return (
 		<ListCard
-			icon={<TagIcon className="size-5" />}
 			title="Pricing"
-			description="Set whether this course is free or paid."
+			description="Set whether this course is free or paid, and any discount."
 			footer={
 				locked ? undefined : (
 					<div className="flex w-full justify-end">
@@ -104,24 +105,37 @@ export function PricingTab({ course }: { course: ICourse }) {
 					<form.Subscribe selector={(state) => state.values.isFree}>
 						{(isFree) =>
 							!isFree && (
-								<div className="grid gap-4 sm:grid-cols-2">
-									<form.AppField name="price">
-										{(field) => (
-											<field.NumberField
-												label="Price"
-												min={0}
-												prefix="$"
-												disabled={locked}
-											/>
-										)}
-									</form.AppField>
+								<div className="flex flex-col gap-4">
+									<div className="grid gap-4 sm:grid-cols-2">
+										<form.AppField name="price">
+											{(field) => (
+												<field.NumberField
+													label="Price"
+													min={0}
+													prefix="$"
+													disabled={locked}
+												/>
+											)}
+										</form.AppField>
 
-									<form.AppField name="discountedPrice">
+										<form.AppField name="discountedPrice">
+											{(field) => (
+												<field.NumberField
+													label="Discounted Price"
+													min={0}
+													prefix="$"
+													disabled={locked}
+												/>
+											)}
+										</form.AppField>
+									</div>
+
+									<form.AppField name="discountEndsAt">
 										{(field) => (
-											<field.NumberField
-												label="Discounted Price"
-												min={0}
-												prefix="$"
+											<field.DateTimeField
+												label="Discount ends at"
+												placeholder="No deadline"
+												description="When the promotional price expires. Leave empty for no deadline."
 												disabled={locked}
 											/>
 										)}

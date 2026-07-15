@@ -1,5 +1,6 @@
 "use client";
 
+import { getRouteApi } from "@tanstack/react-router";
 import {
 	BookOpenIcon,
 	ChevronRightIcon,
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
+import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -38,9 +40,9 @@ import { Progress } from "#/components/ui/progress";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { Spinner } from "#/components/ui/spinner";
 import {
+	DetailsTab,
 	InfoTab,
 	MediaTab,
-	MetadataTab,
 	PricingTab,
 	RequirementsTab,
 	WhatYouWillLearnTab,
@@ -49,6 +51,9 @@ import type { ICourse } from "#/features/instructor/courses/types";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
 import { useSubmitForReview } from "#/features/shared/course-review/mutations";
 import { cn } from "#/lib/utils";
+import { DEFAULT_COURSE_BUILDER_TAB } from "./builder-tabs";
+
+const routeApi = getRouteApi("/_protected/instructor/courses/$courseId/edit");
 
 interface CourseBuilderLayoutProps {
 	course: ICourse;
@@ -59,25 +64,19 @@ type NavItem = { key: string; label: string; icon: LucideIcon };
 
 const NAV_GROUPS = [
 	{
-		label: "Course Information",
+		label: "Course",
 		items: [
-			{ key: "info", label: "Info", icon: FileTextIcon },
-			{
-				key: "whatYouWillLearn",
-				label: "What You'll Learn",
-				icon: LightbulbIcon,
-			},
+			{ key: "info", label: "Basics", icon: FileTextIcon },
+			{ key: "details", label: "Details", icon: SlidersHorizontalIcon },
+			{ key: "whatYouWillLearn", label: "Outcomes", icon: LightbulbIcon },
 			{ key: "requirements", label: "Requirements", icon: ListTodoIcon },
-			{ key: "metadata", label: "Metadata", icon: SlidersHorizontalIcon },
 			{ key: "media", label: "Media", icon: ImageIcon },
 			{ key: "pricing", label: "Pricing", icon: TagIcon },
 		],
 	},
 	{
-		label: "Course Structure",
-		items: [
-			{ key: "curriculum", label: "Live Classes", icon: BookOpenIcon },
-		],
+		label: "Content",
+		items: [{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon }],
 	},
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
 
@@ -96,7 +95,7 @@ const COMPLETION_CHECKS: {
 	{ label: "Description", navKey: "info", check: (c) => !!c.description },
 	{
 		label: "Category",
-		navKey: "metadata",
+		navKey: "details",
 		check: (c) => c.categoryId != null || c.category != null,
 	},
 	{ label: "Thumbnail", navKey: "media", check: (c) => !!c.thumbnail },
@@ -114,7 +113,7 @@ const COMPLETION_CHECKS: {
 
 const SETUP_TRACK: NavKey[] = [
 	"info",
-	"metadata",
+	"details",
 	"media",
 	"pricing",
 	"curriculum",
@@ -151,7 +150,7 @@ function NavButton({
 			onClick={() => onSelect(item.key)}
 			aria-current={active ? "page" : undefined}
 			className={cn(
-				"relative flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+				"relative flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
 				active
 					? "font-medium text-primary-foreground"
 					: "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -160,7 +159,7 @@ function NavButton({
 			{active && (
 				<motion.span
 					layoutId="builder-nav-active"
-					className="absolute inset-0 rounded-md bg-primary shadow-sm"
+					className="absolute inset-0 rounded-md bg-primary"
 					transition={
 						reduce
 							? { duration: 0 }
@@ -171,21 +170,28 @@ function NavButton({
 			<Icon className="relative z-10 size-4 shrink-0" />
 			<span className="relative z-10 truncate">{item.label}</span>
 			{completion === true && (
-				<CircleCheckIcon
-					className={cn(
-						"relative z-10 ml-auto size-3.5 shrink-0",
-						active ? "text-primary-foreground/90" : "text-primary",
-					)}
-				/>
+				<>
+					<CircleCheckIcon
+						aria-hidden
+						className={cn(
+							"relative z-10 ml-auto size-3.5 shrink-0",
+							active ? "text-primary-foreground/90" : "text-primary",
+						)}
+					/>
+					<span className="sr-only">, complete</span>
+				</>
 			)}
 			{completion === false && (
-				<span
-					className={cn(
-						"relative z-10 ml-auto size-2 shrink-0 rounded-full",
-						active ? "bg-primary-foreground/70" : "bg-amber-500/80",
-					)}
-					aria-hidden
-				/>
+				<>
+					<span
+						className={cn(
+							"relative z-10 ml-auto size-2 shrink-0 rounded-full",
+							active ? "bg-primary-foreground/70" : "bg-warning",
+						)}
+						aria-hidden
+					/>
+					<span className="sr-only">, incomplete</span>
+				</>
 			)}
 		</button>
 	);
@@ -195,13 +201,15 @@ export function CourseBuilderLayout({
 	course,
 	courseId,
 }: CourseBuilderLayoutProps) {
-	const [activeNav, setActiveNav] = useState<NavKey>("info");
+	const { tab } = routeApi.useSearch();
+	const navigate = routeApi.useNavigate();
+	const activeNav: NavKey = (tab as NavKey) ?? DEFAULT_COURSE_BUILDER_TAB;
+
 	const [checklistOpen, setChecklistOpen] = useState(false);
 	const [mobileNavOpen, setMobileNavOpen] = useState(false);
+	const [unpublishOpen, setUnpublishOpen] = useState(false);
 	const reduce = useReducedMotion() ?? false;
 	const submitForReview = useSubmitForReview(courseId);
-
-	const activeIndex = ALL_NAV_KEYS.indexOf(activeNav);
 
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
 		check(course),
@@ -215,35 +223,46 @@ export function CourseBuilderLayout({
 		? { key: nextKey, label: NAV_LABELS.get(nextKey) ?? "" }
 		: undefined;
 
+	const setActiveNav = (key: NavKey) => {
+		navigate({ search: (prev) => ({ ...prev, tab: key }), replace: true });
+	};
+
 	const goToStep = (key: NavKey) => {
 		setActiveNav(key);
 		setChecklistOpen(false);
 		setMobileNavOpen(false);
 	};
 
-	const goPrev = () => {
-		if (activeIndex > 0) goToStep(ALL_NAV_KEYS[activeIndex - 1]);
+	const stepBy = (delta: number) => {
+		navigate({
+			replace: true,
+			search: (prev) => {
+				const current = (prev.tab as NavKey) ?? DEFAULT_COURSE_BUILDER_TAB;
+				const nextIndex = ALL_NAV_KEYS.indexOf(current) + delta;
+				if (nextIndex < 0 || nextIndex >= ALL_NAV_KEYS.length) return prev;
+				return { ...prev, tab: ALL_NAV_KEYS[nextIndex] };
+			},
+		});
+		setChecklistOpen(false);
+		setMobileNavOpen(false);
 	};
 
-	const goNext = () => {
-		if (activeIndex < ALL_NAV_KEYS.length - 1)
-			goToStep(ALL_NAV_KEYS[activeIndex + 1]);
-	};
-
+	// biome-ignore lint/correctness/useExhaustiveDependencies: bind once, stepBy reads the live tab from the navigate updater, so it needs no deps.
 	useEffect(() => {
 		function handleKeyDown(e: KeyboardEvent) {
 			if (
 				e.target instanceof HTMLInputElement ||
-				e.target instanceof HTMLTextAreaElement
+				e.target instanceof HTMLTextAreaElement ||
+				(e.target instanceof HTMLElement && e.target.isContentEditable)
 			)
 				return;
 			if (e.altKey && e.key === "ArrowRight") {
 				e.preventDefault();
-				goNext();
+				stepBy(1);
 			}
 			if (e.altKey && e.key === "ArrowLeft") {
 				e.preventDefault();
-				goPrev();
+				stepBy(-1);
 			}
 		}
 		window.addEventListener("keydown", handleKeyDown);
@@ -254,12 +273,12 @@ export function CourseBuilderLayout({
 		switch (activeNav) {
 			case "info":
 				return <InfoTab course={course} />;
+			case "details":
+				return <DetailsTab course={course} />;
 			case "whatYouWillLearn":
 				return <WhatYouWillLearnTab course={course} />;
 			case "requirements":
 				return <RequirementsTab course={course} />;
-			case "metadata":
-				return <MetadataTab course={course} />;
 			case "media":
 				return <MediaTab course={course} />;
 			case "pricing":
@@ -284,7 +303,7 @@ export function CourseBuilderLayout({
 					key={group.label}
 					className={cn("flex flex-col gap-1", i > 0 && "mt-4 border-t pt-4")}
 				>
-					<p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+					<p className="px-3 pb-1 text-xs font-bold text-muted-foreground">
 						{group.label}
 					</p>
 					{group.items.map((item) => (
@@ -303,11 +322,13 @@ export function CourseBuilderLayout({
 	);
 
 	return (
-		<div className="flex h-full min-h-0 flex-col gap-4">
-			<div className="flex shrink-0 flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+		<div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card text-xs/relaxed text-card-foreground">
+			<div className="flex shrink-0 flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
-						<h1 className="truncate text-lg font-semibold">{course.title}</h1>
+						<h1 className="truncate text-2xl font-bold tracking-tight">
+							{course.title}
+						</h1>
 						<Badge
 							variant={course.isPublished ? "default" : "outline"}
 							className="shrink-0"
@@ -453,7 +474,11 @@ export function CourseBuilderLayout({
 						<Button
 							variant={course.isPublished ? "outline" : "default"}
 							disabled={submitForReview.isPending}
-							onClick={() => submitForReview.mutate()}
+							onClick={() =>
+								course.isPublished
+									? setUnpublishOpen(true)
+									: submitForReview.mutate()
+							}
 							className="w-full sm:w-auto"
 						>
 							{submitForReview.isPending && (
@@ -467,32 +492,44 @@ export function CourseBuilderLayout({
 				</div>
 			</div>
 
-			<div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-6">
+			<div className="flex min-h-0 flex-1 flex-col gap-4 p-4 lg:flex-row lg:gap-6">
 				<div className="hidden w-56 shrink-0 lg:block">
 					<ScrollArea className="h-full pr-2">{sidebar}</ScrollArea>
 				</div>
 
-				<div className="flex min-h-0 flex-1 flex-col gap-4">
-					<ScrollArea className="flex-1">
-						<div className="pr-4">
-							<AnimatePresence mode="wait" initial={false}>
-								<motion.div
-									key={activeNav}
-									initial={reduce ? false : { opacity: 0, y: 8 }}
-									animate={{ opacity: 1, y: 0 }}
-									exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-									transition={{
-										duration: reduce ? 0 : 0.18,
-										ease: "easeOut",
-									}}
-								>
-									{renderActiveNav()}
-								</motion.div>
-							</AnimatePresence>
-						</div>
-					</ScrollArea>
+				<div className="flex min-h-0 flex-1 flex-col">
+					<AnimatePresence mode="wait" initial={false}>
+						<motion.div
+							key={activeNav}
+							className="flex min-h-0 flex-1 flex-col"
+							initial={reduce ? false : { opacity: 0, y: 8 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+							transition={{
+								duration: reduce ? 0 : 0.18,
+								ease: "easeOut",
+							}}
+						>
+							{renderActiveNav()}
+						</motion.div>
+					</AnimatePresence>
 				</div>
 			</div>
+
+			<DeleteDialog
+				title="Unpublish this course?"
+				description="Submitting a published course for review takes it off the catalogue until an admin approves it again. Students already enrolled lose access to it in the meantime."
+				confirmLabel="Submit for review"
+				confirmVariant="default"
+				isOpen={unpublishOpen}
+				onOpenChange={setUnpublishOpen}
+				isPending={submitForReview.isPending}
+				onConfirm={() =>
+					submitForReview.mutate(undefined, {
+						onSuccess: () => setUnpublishOpen(false),
+					})
+				}
+			/>
 		</div>
 	);
 }

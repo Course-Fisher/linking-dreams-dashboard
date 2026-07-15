@@ -63,52 +63,13 @@ export interface ILesson {
 	updatedAt: string;
 }
 
-export type ResourceType =
-	| "text"
-	| "image"
-	| "video"
-	| "pdf"
-	| "link"
-	| "assignment";
-
-export interface IResourceFile {
-	id: string;
-	url: string;
-	cloudinaryPublicId: string | null;
-}
-
-export interface IResourceSubmission {
-	id: string;
-	resourceId: string;
-	studentId: string;
-	status: "submitted" | "graded";
-	score: string | null;
-	gradedAt: string | null;
-	gradedById: string | null;
-	metadata?: Record<string, unknown>;
-	submittedAt: string;
-	files: IResourceFile[];
-	student?: { id: string; name: string; email: string };
-}
-
-export interface IResource {
-	id: string;
-	courseId: string;
-	sectionId?: string | number | null;
-	lessonId?: string | number | null;
-	scope?: "course" | "section" | "lesson" | "student";
-	studentId?: string;
-	type: ResourceType;
-	title: string;
-	url?: string;
-	description?: string;
-	metadata?: Record<string, unknown>;
-	files: IResourceFile[];
-	order: number;
-	isFree: boolean;
-	createdAt: string;
-	updatedAt: string;
-}
+export type {
+	ICourseStudent,
+	IResource,
+	IResourceFile,
+	IResourceSubmission,
+	ResourceType,
+} from "#/features/shared/courses/types";
 
 export interface IWishlist {
 	id: string;
@@ -132,19 +93,4 @@ export interface IReview {
 	updatedAt: string;
 }
 
-export interface IAnnouncement {
-	id: string;
-	title: string;
-	content: string;
-	isPublished: boolean;
-	courseId?: string;
-	sectionId?: string | number | null;
-	lessonId?: string | number | null;
-	scope?: "course" | "section" | "lesson" | "student";
-	studentId?: string;
-	instructorId: string;
-	course?: { id: string; title: string };
-	instructor?: { id: string; name: string };
-	createdAt: string;
-	updatedAt: string;
-}
+export type { IAnnouncement } from "#/features/shared/announcements/types";

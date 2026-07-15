@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
 import {
 	ClipboardListIcon,
 	type LucideIcon,
@@ -8,10 +9,12 @@ import {
 	MenuIcon,
 	PaperclipIcon,
 	PlayIcon,
+	UsersIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { Card } from "#/components/ui/card";
 import {
 	Drawer,
 	DrawerContent,
@@ -38,8 +41,14 @@ import type { ISection } from "#/features/admin/courses/types";
 import { CourseAnnouncementsTab } from "#/features/admin/courses/views/tabs/announcements";
 import { CourseAssignmentsTab } from "#/features/admin/courses/views/tabs/assignments";
 import { CourseResourcesTab } from "#/features/admin/courses/views/tabs/resources";
+import { SectionStudentsPanel } from "#/features/shared/sections/components/section-students-panel";
 import { cn } from "#/lib/utils";
 import { SectionLessonsPanel } from "../section-lessons-panel";
+import { DEFAULT_SECTION_BUILDER_TAB } from "./section-builder-tabs";
+
+const routeApi = getRouteApi(
+	"/_protected/admin/courses/$courseId/sections/$sectionId",
+);
 
 interface SectionBuilderLayoutProps {
 	section: ISection;
@@ -53,6 +62,7 @@ const NAV_ITEMS = [
 	{ key: "assignments", label: "Assignments", icon: ClipboardListIcon },
 	{ key: "resources", label: "Resources", icon: PaperclipIcon },
 	{ key: "announcements", label: "Announcements", icon: MegaphoneIcon },
+	{ key: "students", label: "Students", icon: UsersIcon },
 ] as const satisfies readonly NavItem[];
 
 type NavKey = (typeof NAV_ITEMS)[number]["key"];
@@ -91,7 +101,14 @@ export function SectionBuilderLayout({
 	section,
 	courseId,
 }: SectionBuilderLayoutProps) {
-	const [activeNav, setActiveNav] = useState<NavKey>("lessons");
+	const { tab } = routeApi.useSearch();
+	const navigate = routeApi.useNavigate();
+	const activeNav: NavKey = (tab as NavKey) ?? DEFAULT_SECTION_BUILDER_TAB;
+
+	const setActiveNav = (key: NavKey) => {
+		navigate({ search: (prev) => ({ ...prev, tab: key }), replace: true });
+	};
+
 	const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
 	const resourcesQuery = useQuery(
@@ -142,6 +159,10 @@ export function SectionBuilderLayout({
 				return (
 					<CourseAnnouncementsTab courseId={courseId} sectionId={section.id} />
 				);
+			case "students":
+				return (
+					<SectionStudentsPanel courseId={courseId} sectionId={section.id} />
+				);
 			default:
 				return null;
 		}
@@ -164,11 +185,11 @@ export function SectionBuilderLayout({
 	);
 
 	return (
-		<div className="flex h-full min-h-0 flex-col gap-4">
-			<div className="flex shrink-0 flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+		<Card className="flex h-full min-h-0 flex-1 flex-col gap-0 overflow-hidden py-0">
+			<div className="flex shrink-0 flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
-						<h1 className="truncate text-lg font-semibold">{section.title}</h1>
+						<h1 className="truncate text-lg font-bold">{section.title}</h1>
 						<Badge
 							variant={section.isPublished ? "default" : "outline"}
 							className="shrink-0"
@@ -253,17 +274,13 @@ export function SectionBuilderLayout({
 				</Drawer>
 			</div>
 
-			<div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-6">
+			<div className="flex min-h-0 flex-1 flex-col gap-4 p-4 lg:flex-row lg:gap-6">
 				<div className="hidden w-56 shrink-0 lg:block">
 					<ScrollArea className="h-full pr-2">{sidebar}</ScrollArea>
 				</div>
 
-				<div className="flex min-h-0 flex-1 flex-col gap-4">
-					<ScrollArea className="flex-1">
-						<div className="pr-4">{renderActiveNav()}</div>
-					</ScrollArea>
-				</div>
+				<div className="flex min-h-0 flex-1 flex-col">{renderActiveNav()}</div>
 			</div>
-		</div>
+		</Card>
 	);
 }

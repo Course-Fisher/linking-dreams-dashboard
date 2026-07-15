@@ -26,6 +26,10 @@ interface FormStepperProps<TValues> {
 	isPending: boolean;
 	onComplete: () => void;
 	onCancel: () => void;
+	cancelLabel?: string;
+	className?: string;
+	initialIndex?: number;
+	onStepComplete?: (completedIndex: number) => void;
 }
 
 const slide = {
@@ -45,10 +49,18 @@ export function FormStepper<TValues>({
 	isPending,
 	onComplete,
 	onCancel,
+	cancelLabel = "Cancel",
+	className,
+	initialIndex = 0,
+	onStepComplete,
 }: FormStepperProps<TValues>) {
 	const reduce = useReducedMotion();
-	const [{ index, direction }, setStep] = useState({ index: 0, direction: 1 });
-	const [layoutIndex, setLayoutIndex] = useState(0);
+	const startIndex = Math.min(Math.max(initialIndex, 0), steps.length - 1);
+	const [{ index, direction }, setStep] = useState({
+		index: startIndex,
+		direction: 1,
+	});
+	const [layoutIndex, setLayoutIndex] = useState(startIndex);
 
 	const isFirst = index === 0;
 	const isLast = index === steps.length - 1;
@@ -61,6 +73,7 @@ export function FormStepper<TValues>({
 			onComplete();
 			return;
 		}
+		onStepComplete?.(index);
 		setStep((s) => ({ index: s.index + 1, direction: 1 }));
 	};
 
@@ -79,10 +92,15 @@ export function FormStepper<TValues>({
 	const isFullWidth = !!steps[layoutIndex].fullWidth;
 
 	return (
-		<div className="-m-4 flex h-[560px] flex-col overflow-hidden rounded-xl">
+		<div
+			className={cn(
+				"-m-4 flex h-[560px] flex-col overflow-hidden rounded-xl",
+				className,
+			)}
+		>
 			<div className="flex flex-col gap-3 border-b bg-muted/30 px-5 py-4 sm:px-8">
 				<div className="flex items-center justify-between">
-					<span className="text-xs font-semibold uppercase tracking-widest text-primary">
+					<span className="text-xs font-bold uppercase tracking-widest text-primary">
 						{eyebrow}
 					</span>
 					<span className="text-xs tabular-nums text-muted-foreground">
@@ -156,10 +174,10 @@ export function FormStepper<TValues>({
 								<Art className="max-w-[160px]" />
 							</div>
 
-							<span className="text-xs font-semibold uppercase tracking-widest text-primary">
+							<span className="text-xs font-bold uppercase tracking-widest text-primary">
 								{current.eyebrow}
 							</span>
-							<h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
+							<h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
 								{current.title}
 							</h2>
 							<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -177,7 +195,7 @@ export function FormStepper<TValues>({
 							onClick={isFirst ? onCancel : goPrev}
 							disabled={isPending}
 						>
-							{isFirst ? "Cancel" : "Back"}
+							{isFirst ? cancelLabel : "Back"}
 						</Button>
 
 						<Button

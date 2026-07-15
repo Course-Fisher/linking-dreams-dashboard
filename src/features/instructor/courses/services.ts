@@ -42,12 +42,23 @@ export async function fetchCourse(id: string) {
 	return data;
 }
 
+export type CourseSortField = "title" | "price" | "createdAt" | "status";
+
+export interface InstructorCourseListParams extends SearchPaginationParams {
+	isPublished?: boolean;
+	status?: "draft" | "pending" | "reviewed";
+	page?: number;
+	categoryId?: number;
+	sortField?: CourseSortField;
+	sortOrder?: "asc" | "desc";
+}
+
 export async function fetchInstructorDashboardCourses(
-	params?: CursorSearchPaginationParams & { isPublished?: boolean },
+	params?: InstructorCourseListParams,
 ) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
 		"/dashboard/courses",
-		{ params },
+		{ params: { ...params, limit: params?.limit ?? 10 } },
 	);
 	return data;
 }
@@ -326,17 +337,7 @@ export async function deleteReview(courseId: string, id: string) {
 const announcementsPath = (courseId: string) =>
 	`/courses/${courseId}/announcements`;
 
-export async function fetchCourseStudents(
-	courseId: string,
-	params?: CursorPaginationParams,
-) {
-	const { data } = await axiosInstance.get<
-		IPaginatedResponse<{ id: string; name: string; email: string }>
-	>(`/courses/${courseId}/students`, {
-		params: { limit: 100, ...params },
-	});
-	return data;
-}
+export { fetchCourseStudents } from "#/features/shared/courses/services";
 
 export async function fetchCourseAnnouncements(
 	courseId: string,

@@ -1,15 +1,13 @@
 import { useStore } from "@tanstack/react-form";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useAppForm } from "#/components/form";
 import { Checkbox } from "#/components/ui/checkbox";
 import { FieldLabel } from "#/components/ui/field";
-import { getCourseStudentsOptions } from "#/features/instructor/courses/queries";
 import {
 	announcementSchema,
 	type ICreateAnnouncementPayload,
-} from "#/features/instructor/courses/schema";
-import type { IAnnouncement } from "#/features/instructor/courses/types";
+} from "#/features/shared/announcements/schema";
+import type { IAnnouncement } from "#/features/shared/announcements/types";
 import {
 	FormStepper,
 	type StepDef,
@@ -23,11 +21,16 @@ import {
 import { useLessonFieldOptions } from "#/features/shared/lessons/hooks";
 import {
 	buildScopeOptions,
+	isSpecificStudentsScope,
 	SCOPE_PREFIX,
+	SPECIFIC_STUDENTS_VALUE,
 	toScopePayload,
 	WHOLE_COURSE_VALUE,
 } from "#/features/shared/sections/constants";
-import { useSectionOptions } from "#/features/shared/sections/hooks";
+import {
+	useSectionOptions,
+	useTargetableStudents,
+} from "#/features/shared/sections/hooks";
 
 interface AnnouncementFormProps {
 	initialValues?: IAnnouncement;
@@ -37,7 +40,14 @@ interface AnnouncementFormProps {
 	enableStudentTargeting?: boolean;
 	onCancel?: () => void;
 	defaultSectionId?: string;
+	sectionScoped?: boolean;
+	sectionId?: string;
 }
+
+const SECTION_AUDIENCE_OPTIONS = [
+	{ value: WHOLE_COURSE_VALUE, label: "Everyone in this section" },
+	{ value: SPECIFIC_STUDENTS_VALUE, label: "Specific students" },
+];
 
 type AnnouncementValues = {
 	title: string;
@@ -54,21 +64,24 @@ export function AnnouncementForm({
 	enableStudentTargeting,
 	onCancel,
 	defaultSectionId,
+	sectionScoped = false,
+	sectionId,
 }: AnnouncementFormProps) {
 	const isEdit = !!initialValues;
-	const [studentIds, setStudentIds] = useState<string[]>([]);
 	const { options: sectionOptions } = useSectionOptions(courseId ?? "");
 	const lessonOptions = useLessonFieldOptions(courseId ?? "");
 
-	const { data: studentsData } = useQuery({
-		...getCourseStudentsOptions(courseId ?? ""),
-		enabled: !!courseId,
-	});
-	const students = studentsData?.data ?? [];
+	const students = useTargetableStudents({ courseId, sectionId });
+	const [studentIds, setStudentIds] = useState<string[]>(
+		() =>
+			initialValues?.recipientIds ??
+			(initialValues?.studentId ? [initialValues.studentId] : []),
+	);
+
 	const scopeOptions = buildScopeOptions({
 		sections: sectionOptions,
 		lessons: lessonOptions,
-		students: students.map((s) => ({ value: s.id, label: s.name })),
+		includeStudents: !!enableStudentTargeting && students.length > 0,
 	});
 
 	const form = useAppForm({
@@ -76,38 +89,38 @@ export function AnnouncementForm({
 			title: initialValues?.title ?? "",
 			content: initialValues?.content ?? "",
 			isPublished: initialValues?.isPublished ?? true,
-			scope: initialValues?.studentId
-				? `${SCOPE_PREFIX.student}${initialValues.studentId}`
-				: initialValues?.lessonId
-					? `${SCOPE_PREFIX.lesson}${initialValues.lessonId}`
-					: initialValues?.sectionId
-						? `${SCOPE_PREFIX.section}${initialValues.sectionId}`
-						: defaultSectionId
-							? `${SCOPE_PREFIX.section}${defaultSectionId}`
-							: WHOLE_COURSE_VALUE,
+			scope:
+				initialValues?.recipientIds?.length || initialValues?.studentId
+					? SPECIFIC_STUDENTS_VALUE
+					: sectionScoped
+						? WHOLE_COURSE_VALUE
+						: initialValues?.lessonId
+							? `${SCOPE_PREFIX.lesson}${initialValues.lessonId}`
+							: initialValues?.sectionId
+								? `${SCOPE_PREFIX.section}${initialValues.sectionId}`
+								: defaultSectionId
+									? `${SCOPE_PREFIX.section}${defaultSectionId}`
+									: WHOLE_COURSE_VALUE,
 		},
 		validators: { onSubmit: announcementSchema },
 		onSubmit: async ({ value }) => {
-			const scopePayload = courseId ? toScopePayload(value.scope) : {};
+			const scopePayload =
+				courseId && isSpecificStudentsScope(value.scope)
+					? { studentIds: studentIds.length > 0 ? studentIds : undefined }
+					: courseId
+						? toScopePayload(value.scope)
+						: {};
 			onSubmit({
 				title: value.title,
 				content: value.content,
 				isPublished: value.isPublished,
-				studentIds: scopePayload.studentId
-					? undefined
-					: studentIds.length > 0
-						? studentIds
-						: undefined,
 				...scopePayload,
 			});
 		},
 	});
 
 	const scopeValue = useStore(form.store, (s) => s.values.scope);
-	const isStudentScoped =
-		!!courseId && scopeValue.startsWith(SCOPE_PREFIX.student);
-	const showAudience =
-		!!courseId && !!enableStudentTargeting && !isStudentScoped;
+	const showAudience = !!courseId && isSpecificStudentsScope(scopeValue);
 
 	function toggleStudent(id: string, checked: boolean) {
 		setStudentIds((prev) =>
@@ -157,13 +170,35 @@ export function AnnouncementForm({
 		},
 	];
 
-	if (courseId) {
+	if (sectionScoped) {
+		steps.push({
+			key: "audience-choice",
+			eyebrow: "Audience",
+			title: "Who is this for?",
+			description:
+				"Send it to everyone in this section, or target specific students.",
+			art: AudienceArt,
+			canAdvance: () => true,
+			render: () => (
+				<form.AppField name="scope">
+					{(field) => (
+						<field.SelectField
+							label="Audience"
+							options={SECTION_AUDIENCE_OPTIONS}
+						/>
+					)}
+				</form.AppField>
+			),
+		});
+	}
+
+	if (courseId && !sectionScoped) {
 		steps.push({
 			key: "section",
 			eyebrow: "Scope",
 			title: "Where does this belong?",
 			description:
-				"Keep it course-wide, or scope it to a specific section, lesson, or student. A student scope makes it privately visible to only that student.",
+				"Keep it course-wide, or scope it to a specific section, lesson, or set of students. Targeting students makes it privately visible to only them.",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
@@ -184,25 +219,22 @@ export function AnnouncementForm({
 		steps.push({
 			key: "audience",
 			eyebrow: "Audience",
-			title: "Who should see this?",
-			description:
-				"Target specific students, or leave everyone unselected to reach all enrolled students.",
+			title: "Which students?",
+			description: "Pick the students who should see and be notified of this.",
 			art: AudienceArt,
-			canAdvance: () => true,
+			canAdvance: () => studentIds.length > 0,
 			render: () => (
 				<div className="flex flex-col gap-2">
-					<FieldLabel>
-						Target students (optional, leave empty for all enrolled)
-					</FieldLabel>
+					<FieldLabel>Target students</FieldLabel>
 					<div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded-md border p-2">
 						{students.map((student) => (
 							<label
 								key={student.id}
-								htmlFor={`student-${student.id}`}
+								htmlFor={`announcement-student-${student.id}`}
 								className="flex items-center gap-2 text-sm"
 							>
 								<Checkbox
-									id={`student-${student.id}`}
+									id={`announcement-student-${student.id}`}
 									checked={studentIds.includes(student.id)}
 									onCheckedChange={(checked) =>
 										toggleStudent(student.id, checked === true)

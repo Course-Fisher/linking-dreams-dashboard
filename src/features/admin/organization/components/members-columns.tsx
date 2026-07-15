@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontalIcon } from "lucide-react";
+import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -120,21 +121,29 @@ export const memberColumns: ColumnDef<IMember>[] = [
 	{
 		id: "name",
 		accessorFn: (member) => member.user.name,
-		header: "Name",
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="Name" />
+		),
 	},
 	{
 		id: "email",
 		accessorFn: (member) => member.user.email,
-		header: "Email",
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="Email" />
+		),
 	},
 	{
 		id: "role",
-		header: "Role",
+		accessorFn: (member) => member.role,
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="Role" />
+		),
 		cell: ({ row }) => <MemberRoleCell member={row.original} />,
 	},
 	{
 		id: "actions",
 		header: () => <span className="sr-only">Actions</span>,
+		enableSorting: false,
 		cell: ({ row }) => (
 			<div className="text-right">
 				<MemberActionsCell member={row.original} />

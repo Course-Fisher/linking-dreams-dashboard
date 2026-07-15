@@ -18,8 +18,15 @@ export const fetchInstructorDashboardStudents = async (
 	return data;
 };
 
+export type StudentSortField = "name" | "email" | "createdAt";
+
+export interface InstructorStudentListParams extends SearchPaginationParams {
+	sortBy?: StudentSortField;
+	sortOrder?: "asc" | "desc";
+}
+
 export const fetchInstructorStudents = async (
-	params?: SearchPaginationParams,
+	params?: InstructorStudentListParams,
 	pageParam?: number,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(

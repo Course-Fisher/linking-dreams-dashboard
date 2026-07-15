@@ -40,10 +40,17 @@ export const createProfile = async (
 	payload: ICreateProfilePayload,
 	files: IProfileDocumentFile[] = [],
 ) => {
-	const { data } = await axiosInstance.post<{ message: string }>(
+	const { data } = await axiosInstance.post<IInstructorProfile>(
 		"/instructor-profiles/me",
 		buildProfileFormData(payload, files),
 		{ headers: { "Content-Type": "multipart/form-data" } },
+	);
+	return data;
+};
+
+export const submitProfile = async () => {
+	const { data } = await axiosInstance.post<{ message: string }>(
+		"/instructor-profiles/me/submit",
 	);
 	return data;
 };

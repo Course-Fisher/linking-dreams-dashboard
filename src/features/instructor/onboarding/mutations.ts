@@ -5,6 +5,7 @@ import {
 	createProfile,
 	deleteDocument,
 	type IProfileDocumentFile,
+	submitProfile,
 	updateProfile,
 	uploadDocument,
 } from "./services";
@@ -20,15 +21,17 @@ export function useCreateProfile(options?: { onSuccess?: () => void }) {
 			payload: ICreateProfilePayload;
 			files?: IProfileDocumentFile[];
 		}) => createProfile(payload, files),
-		onSuccess: ({ message }) => {
-			toast.success(message);
+		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
 			options?.onSuccess?.();
 		},
 	});
 }
 
-export function useUpdateProfile(options?: { onSuccess?: () => void }) {
+export function useUpdateProfile(options?: {
+	onSuccess?: () => void;
+	silent?: boolean;
+}) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: ({
@@ -39,7 +42,19 @@ export function useUpdateProfile(options?: { onSuccess?: () => void }) {
 			files?: IProfileDocumentFile[];
 		}) => updateProfile(payload, files),
 		onSuccess: () => {
-			toast.success("Profile saved");
+			if (!options?.silent) toast.success("Profile saved");
+			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
+			options?.onSuccess?.();
+		},
+	});
+}
+
+export function useSubmitProfile(options?: { onSuccess?: () => void }) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: submitProfile,
+		onSuccess: ({ message }) => {
+			toast.success(message);
 			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
 			options?.onSuccess?.();
 		},

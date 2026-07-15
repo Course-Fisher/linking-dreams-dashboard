@@ -27,14 +27,18 @@ import type {
 	IWishlist,
 } from "./types";
 
-export async function fetchCourses(
-	params?: SearchPaginationParams & {
-		isPublished?: boolean;
-		status?: "draft" | "pending" | "reviewed";
-		page?: number;
-		categoryId?: number;
-	},
-) {
+export type CourseSortField = "title" | "price" | "createdAt" | "status";
+
+export interface CourseListParams extends SearchPaginationParams {
+	isPublished?: boolean;
+	status?: "draft" | "pending" | "reviewed";
+	page?: number;
+	categoryId?: number;
+	sortField?: CourseSortField;
+	sortOrder?: "asc" | "desc";
+}
+
+export async function fetchCourses(params?: CourseListParams) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
 		"/courses",
 		{ params: { ...params, limit: params?.limit ?? 10 } },
@@ -252,6 +256,35 @@ export async function createSectionResource(
 	);
 	return response.data;
 }
+
+const studentResourcesPath = (studentId: string, courseId: string) =>
+	`/students/${studentId}/resources?courseId=${courseId}`;
+
+export async function fetchStudentResources(
+	studentId: string,
+	courseId: string,
+	params?: CursorPaginationParams,
+) {
+	const { data } = await axiosInstance.get<IPaginatedResponse<IResource>>(
+		studentResourcesPath(studentId, courseId),
+		{ params },
+	);
+	return data;
+}
+
+export async function createStudentResource(
+	studentId: string,
+	courseId: string,
+	data: ICreateResourcePayload,
+) {
+	const response = await axiosInstance.post<IResource>(
+		studentResourcesPath(studentId, courseId),
+		data,
+	);
+	return response.data;
+}
+
+export { fetchCourseStudents } from "#/features/shared/courses/services";
 
 const announcementsPath = (courseId: string) =>
 	`/courses/${courseId}/announcements`;

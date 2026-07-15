@@ -1,28 +1,31 @@
-import { useQuery } from "@tanstack/react-query";
+import { useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
+import { Checkbox } from "#/components/ui/checkbox";
 import { FieldLabel } from "#/components/ui/field";
-import { getCourseStudentsOptions } from "#/features/instructor/courses/queries";
 import {
 	type ICreateResourcePayload,
 	RESOURCE_TYPES,
-} from "#/features/instructor/courses/schema";
-import type {
-	IResource,
-	ResourceType,
-} from "#/features/instructor/courses/types";
+} from "#/features/shared/courses/schema";
+import type { IResource, ResourceType } from "#/features/shared/courses/types";
 import { useLessonFieldOptions } from "#/features/shared/lessons/hooks";
 import {
 	buildScopeOptions,
+	isSpecificStudentsScope,
 	SCOPE_PREFIX,
+	SPECIFIC_STUDENTS_VALUE,
 	toScopePayload,
 	WHOLE_COURSE_VALUE,
 } from "#/features/shared/sections/constants";
-import { useSectionOptions } from "#/features/shared/sections/hooks";
+import {
+	useSectionOptions,
+	useTargetableStudents,
+} from "#/features/shared/sections/hooks";
 import { FormStepper, type StepDef } from "./stepper/form-stepper";
 import {
+	AudienceArt,
 	LessonContentArt,
 	ResourceArt,
 	VisibilityArt,
@@ -50,7 +53,14 @@ interface ResourceFormProps {
 	defaultType?: ResourceType;
 	courseId?: string;
 	defaultSectionId?: string;
+	sectionScoped?: boolean;
+	sectionId?: string;
 }
+
+const SECTION_AUDIENCE_OPTIONS = [
+	{ value: WHOLE_COURSE_VALUE, label: "Everyone in this section" },
+	{ value: SPECIFIC_STUDENTS_VALUE, label: "Specific students" },
+];
 
 const TYPE_OPTIONS: { label: string; value: ResourceType }[] = [
 	{ label: "Link", value: "link" },
@@ -114,26 +124,27 @@ export function ResourceForm({
 	defaultType = "link",
 	courseId,
 	defaultSectionId,
+	sectionScoped = false,
+	sectionId,
 }: ResourceFormProps) {
 	const isEdit = !!initialValues;
 	const metadata = initialValues?.metadata ?? {};
 	const { options: sectionOptions } = useSectionOptions(courseId ?? "");
 	const lessonOptions = useLessonFieldOptions(courseId ?? "");
-	const { data: studentsData } = useQuery({
-		...getCourseStudentsOptions(courseId ?? ""),
-		enabled: !!courseId,
-	});
+	const students = useTargetableStudents({ courseId, sectionId });
 	const scopeOptions = buildScopeOptions({
 		sections: sectionOptions,
 		lessons: lessonOptions,
-		students: (studentsData?.data ?? []).map((s) => ({
-			value: s.id,
-			label: s.name,
-		})),
+		includeStudents: students.length > 0,
 	});
 
 	const [files, setFiles] = useState<string[]>(
 		() => initialValues?.files?.map((f) => f.url) ?? [],
+	);
+	const [studentIds, setStudentIds] = useState<string[]>(
+		() =>
+			initialValues?.recipientIds ??
+			(initialValues?.studentId ? [initialValues.studentId] : []),
 	);
 
 	const form = useAppForm({
@@ -146,15 +157,18 @@ export function ResourceForm({
 			body: typeof metadata.body === "string" ? metadata.body : "",
 			dueAt: typeof metadata.dueAt === "string" ? metadata.dueAt : "",
 			maxScore: typeof metadata.maxScore === "number" ? metadata.maxScore : 0,
-			scope: initialValues?.studentId
-				? `${SCOPE_PREFIX.student}${initialValues.studentId}`
-				: initialValues?.lessonId
-					? `${SCOPE_PREFIX.lesson}${initialValues.lessonId}`
-					: initialValues?.sectionId
-						? `${SCOPE_PREFIX.section}${initialValues.sectionId}`
-						: defaultSectionId
-							? `${SCOPE_PREFIX.section}${defaultSectionId}`
-							: WHOLE_COURSE_VALUE,
+			scope:
+				initialValues?.recipientIds?.length || initialValues?.studentId
+					? SPECIFIC_STUDENTS_VALUE
+					: sectionScoped
+						? WHOLE_COURSE_VALUE
+						: initialValues?.lessonId
+							? `${SCOPE_PREFIX.lesson}${initialValues.lessonId}`
+							: initialValues?.sectionId
+								? `${SCOPE_PREFIX.section}${initialValues.sectionId}`
+								: defaultSectionId
+									? `${SCOPE_PREFIX.section}${defaultSectionId}`
+									: WHOLE_COURSE_VALUE,
 		},
 		validators: { onSubmit: resourceFormSchema },
 		onSubmit: async ({ value }) => {
@@ -166,14 +180,29 @@ export function ResourceForm({
 				if (maxScore > 0) nextMetadata.maxScore = maxScore;
 			}
 
+			const scopePayload = !courseId
+				? {}
+				: isSpecificStudentsScope(scope)
+					? { studentIds }
+					: toScopePayload(scope);
+
 			onSubmit({
 				...rest,
 				metadata: nextMetadata,
 				files: files.length > 0 ? files.map((url) => ({ url })) : undefined,
-				...(courseId ? toScopePayload(scope) : {}),
+				...scopePayload,
 			});
 		},
 	});
+
+	const scopeValue = useStore(form.store, (s) => s.values.scope);
+	const showStudentPicker = !!courseId && isSpecificStudentsScope(scopeValue);
+
+	function toggleStudent(id: string, checked: boolean) {
+		setStudentIds((prev) =>
+			checked ? [...prev, id] : prev.filter((s) => s !== id),
+		);
+	}
 
 	const steps: StepDef<ResourceValues>[] = [
 		{
@@ -311,13 +340,35 @@ export function ResourceForm({
 		},
 	];
 
-	if (courseId) {
+	if (sectionScoped) {
+		steps.push({
+			key: "audience-choice",
+			eyebrow: "Audience",
+			title: "Who is this for?",
+			description:
+				"Share it with everyone in this section, or target specific students.",
+			art: AudienceArt,
+			canAdvance: () => true,
+			render: () => (
+				<form.AppField name="scope">
+					{(field) => (
+						<field.SelectField
+							label="Audience"
+							options={SECTION_AUDIENCE_OPTIONS}
+						/>
+					)}
+				</form.AppField>
+			),
+		});
+	}
+
+	if (courseId && !sectionScoped) {
 		steps.push({
 			key: "section",
 			eyebrow: "Scope",
 			title: "Where does this belong?",
 			description:
-				"Keep it course-wide, or attach it to a specific section, lesson, or student so it only shows there.",
+				"Keep it course-wide, or attach it to a specific section, lesson, or set of students so it only shows there.",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
@@ -330,6 +381,40 @@ export function ResourceForm({
 						/>
 					)}
 				</form.AppField>
+			),
+		});
+	}
+
+	if (showStudentPicker) {
+		steps.push({
+			key: "audience",
+			eyebrow: "Audience",
+			title: "Which students?",
+			description: "Pick the students who should get this resource.",
+			art: AudienceArt,
+			canAdvance: () => studentIds.length > 0,
+			render: () => (
+				<div className="flex flex-col gap-2">
+					<FieldLabel>Target students</FieldLabel>
+					<div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded-md border p-2">
+						{students.map((student) => (
+							<label
+								key={student.id}
+								htmlFor={`resource-student-${student.id}`}
+								className="flex items-center gap-2 text-sm"
+							>
+								<Checkbox
+									id={`resource-student-${student.id}`}
+									checked={studentIds.includes(student.id)}
+									onCheckedChange={(checked) =>
+										toggleStudent(student.id, checked === true)
+									}
+								/>
+								{student.name}
+							</label>
+						))}
+					</div>
+				</div>
 			),
 		});
 	}

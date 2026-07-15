@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { LightbulbIcon } from "lucide-react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
@@ -32,7 +31,6 @@ export function WhatYouWillLearnTab({ course }: { course: ICourse }) {
 
 	return (
 		<ListCard
-			icon={<LightbulbIcon className="size-5" />}
 			title="What You'll Learn"
 			description="The learning outcomes students see on the course landing page."
 			footer={
