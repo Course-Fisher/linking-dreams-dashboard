@@ -110,6 +110,7 @@ export interface ICourseStudent {
 	image?: string | null;
 	status: string;
 	enrolledAt: string;
+	accessType: "full" | "partial" | "free";
 }
 
 export interface ICourseStudentsResponse {

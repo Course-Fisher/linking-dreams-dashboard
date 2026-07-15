@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { UsersIcon } from "lucide-react";
+import { SearchXIcon, UsersIcon } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
@@ -33,6 +33,12 @@ function statusVariant(
 	}
 }
 
+const ACCESS_LABELS: Record<ICourseStudent["accessType"], string> = {
+	full: "Full course",
+	partial: "This section only",
+	free: "Free tier",
+};
+
 const columns: ColumnDef<ICourseStudent>[] = [
 	{
 		accessorKey: "name",
@@ -60,6 +66,21 @@ const columns: ColumnDef<ICourseStudent>[] = [
 		),
 	},
 	{
+		accessorKey: "accessType",
+		header: "Access",
+		cell: ({ row }) => {
+			const { accessType } = row.original;
+			return (
+				<Badge
+					variant={accessType === "full" ? "secondary" : "outline"}
+					className="font-normal whitespace-nowrap"
+				>
+					{ACCESS_LABELS[accessType] ?? accessType}
+				</Badge>
+			);
+		},
+	},
+	{
 		accessorKey: "enrolledAt",
 		header: "Enrolled",
 		cell: ({ row }) => (
@@ -72,7 +93,10 @@ const columns: ColumnDef<ICourseStudent>[] = [
 		accessorKey: "status",
 		header: "Status",
 		cell: ({ row }) => (
-			<Badge variant={statusVariant(row.original.status)}>
+			<Badge
+				variant={statusVariant(row.original.status)}
+				className="capitalize"
+			>
 				{row.original.status}
 			</Badge>
 		),
@@ -98,6 +122,7 @@ export function SectionStudentsPanel({
 	);
 
 	const students = data?.data ?? [];
+	const hasNoMatches = !isError && !!search && students.length === 0;
 
 	return (
 		<ListCard
@@ -129,6 +154,11 @@ export function SectionStudentsPanel({
 				<ErrorState
 					text="We couldn't load students. Please try again."
 					reset={() => refetch()}
+				/>
+			) : hasNoMatches ? (
+				<EmptyState
+					icon={<SearchXIcon className="size-5" />}
+					title={`No students match “${search}”.`}
 				/>
 			) : (
 				<ServerDataTable
