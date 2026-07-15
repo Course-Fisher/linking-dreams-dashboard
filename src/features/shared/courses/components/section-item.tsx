@@ -3,21 +3,17 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
+	ChevronRightIcon,
 	InfoIcon,
 	MoreVerticalIcon,
 	PencilIcon,
 	Trash2Icon,
 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
-import {
-	AccordionContent,
-	AccordionItem,
-	AccordionTrigger,
-} from "#/components/ui/accordion";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -52,10 +48,8 @@ interface SectionItemProps {
 	onDeleteOpenChange: (open: boolean) => void;
 	onDelete: () => void;
 	isDeletePending: boolean;
-	/** Section's lesson list. */
-	children?: ReactNode;
-	/** Rendered below the lesson list — e.g. resources, add-content actions. */
-	footer?: ReactNode;
+	/** Drill into this section's Lessons/Announcements/Resources detail view. */
+	onSelect: () => void;
 	/** Parent course is free — sections can't be individually priced. */
 	courseIsFree?: boolean;
 	/** Parent course is published — pricing is locked. */
@@ -75,8 +69,7 @@ export function SectionItem({
 	onDeleteOpenChange,
 	onDelete,
 	isDeletePending,
-	children,
-	footer,
+	onSelect,
 	courseIsFree,
 	courseIsPublished,
 }: SectionItemProps) {
@@ -103,8 +96,7 @@ export function SectionItem({
 				style={style}
 				className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300"
 			>
-				<AccordionItem
-					value={item.id}
+				<div
 					className={cn(
 						"group rounded-xl border bg-card transition-all duration-200",
 						"hover:border-primary/30 hover:shadow-sm",
@@ -125,7 +117,11 @@ export function SectionItem({
 								{index + 1}
 							</Button>
 
-							<AccordionTrigger className="min-w-0 flex-1 gap-2 py-3 hover:no-underline **:data-[slot=accordion-trigger-icon]:hidden">
+							<button
+								type="button"
+								onClick={onSelect}
+								className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+							>
 								<Item
 									variant="default"
 									className="w-full gap-3 border-none bg-transparent p-0"
@@ -159,7 +155,8 @@ export function SectionItem({
 										)}
 									</ItemContent>
 								</Item>
-							</AccordionTrigger>
+								<ChevronRightIcon className="size-4 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5" />
+							</button>
 						</div>
 
 						<ItemActions>
@@ -203,12 +200,7 @@ export function SectionItem({
 							</DropdownMenu>
 						</ItemActions>
 					</div>
-
-					<AccordionContent className="flex flex-col gap-2 border-t px-3 pt-3 pb-3">
-						{children}
-						{footer}
-					</AccordionContent>
-				</AccordionItem>
+				</div>
 			</div>
 
 			<FormDialog

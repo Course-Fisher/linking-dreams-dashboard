@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { CalendarIcon, ClockIcon, PlusIcon, XIcon } from "lucide-react";
+import { CalendarIcon, ClockIcon, InfoIcon, PlusIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
@@ -38,6 +38,11 @@ import {
 } from "#/components/ui/select";
 import { Switch } from "#/components/ui/switch";
 import { Textarea } from "#/components/ui/textarea";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/components/ui/tooltip";
 import { useFieldContext } from "./contexts";
 
 function useInvalid(meta: { isTouched: boolean; isValid: boolean }) {
@@ -255,6 +260,8 @@ interface StringListFieldProps extends BaseFieldProps {
 	placeholder?: string;
 	addLabel?: string;
 	disabled?: boolean;
+	/** Info icon + tooltip rendered next to the label, e.g. usage guidance. */
+	tooltip?: ReactNode;
 }
 
 export function StringListField({
@@ -264,6 +271,7 @@ export function StringListField({
 	placeholder,
 	addLabel = "Add item",
 	disabled,
+	tooltip,
 }: StringListFieldProps) {
 	const field = useFieldContext<string[]>();
 	const isInvalid = useInvalid(field.state.meta);
@@ -283,7 +291,19 @@ export function StringListField({
 
 	return (
 		<Field data-invalid={isInvalid} className={className}>
-			{label && <FieldLabel>{label}</FieldLabel>}
+			{label && (
+				<FieldLabel className="flex items-center gap-1.5">
+					{label}
+					{tooltip && (
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<InfoIcon className="size-3.5 text-muted-foreground" />
+							</TooltipTrigger>
+							<TooltipContent>{tooltip}</TooltipContent>
+						</Tooltip>
+					)}
+				</FieldLabel>
+			)}
 			<div className="flex flex-col gap-2">
 				{items.map((item, index) => (
 					// biome-ignore lint/suspicious/noArrayIndexKey: rows have no stable id, only reordered by index

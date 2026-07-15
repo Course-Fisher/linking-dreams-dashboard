@@ -19,9 +19,19 @@ import {
 	toSectionFilterParam,
 } from "#/features/shared/sections/constants";
 
-export function CourseResourcesTab({ courseId }: { courseId: string }) {
+export function CourseResourcesTab({
+	courseId,
+	sectionId,
+}: {
+	courseId: string;
+	/** Pin to a single section's resources — e.g. from its detail view. Hides
+	 * the section filter and defaults new resources to this section. */
+	sectionId?: string;
+}) {
 	const [isOpen, setIsOpen] = useState(false);
-	const [sectionFilter, setSectionFilter] = useState(ALL_SECTIONS_VALUE);
+	const [sectionFilter, setSectionFilter] = useState(
+		sectionId ?? ALL_SECTIONS_VALUE,
+	);
 	const { data, isLoading } = useQuery(
 		getResourcesOptions(courseId, {
 			sectionId: toSectionFilterParam(sectionFilter),
@@ -33,11 +43,13 @@ export function CourseResourcesTab({ courseId }: { courseId: string }) {
 
 	const actions = (
 		<div className="flex items-center gap-2">
-			<SectionFilter
-				courseId={courseId}
-				value={sectionFilter}
-				onValueChange={setSectionFilter}
-			/>
+			{!sectionId && (
+				<SectionFilter
+					courseId={courseId}
+					value={sectionFilter}
+					onValueChange={setSectionFilter}
+				/>
+			)}
 			<FormDialog
 				title="Create"
 				description="Add a new resource"
@@ -52,6 +64,7 @@ export function CourseResourcesTab({ courseId }: { courseId: string }) {
 			>
 				<ResourceForm
 					courseId={courseId}
+					defaultSectionId={sectionId}
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
 					onCancel={() => setIsOpen(false)}

@@ -1,26 +1,23 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { LoadingState } from "#/components/shared/loading-state";
 import {
 	useDeleteSection,
 	useUpdateSection,
 } from "#/features/admin/courses/mutations";
-import { getLessonsOptions } from "#/features/admin/courses/queries";
 import type { ISection } from "#/features/admin/courses/types";
-import { LessonsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { SectionItem as SharedSectionItem } from "#/features/shared/courses/components/section-item";
-import { LessonList } from "./lesson-list";
 
 export function SectionItem({
 	item,
 	index,
+	onSelect,
 	courseIsFree,
 	courseIsPublished,
 }: {
 	item: ISection;
 	index: number;
+	onSelect: (item: ISection) => void;
 	courseIsFree?: boolean;
 	courseIsPublished?: boolean;
 }) {
@@ -34,15 +31,11 @@ export function SectionItem({
 		setIsDeleteOpen(false),
 	);
 
-	const { data: lessonsData, isLoading: lessonsLoading } = useQuery(
-		getLessonsOptions(item.id),
-	);
-	const lessons = lessonsData?.data ?? [];
-
 	return (
 		<SharedSectionItem
 			item={item}
 			index={index}
+			onSelect={() => onSelect(item)}
 			onTogglePublish={() =>
 				updateMutation.mutate({
 					id: item.id,
@@ -62,12 +55,6 @@ export function SectionItem({
 			isDeletePending={deleteMutation.isPending}
 			courseIsFree={courseIsFree}
 			courseIsPublished={courseIsPublished}
-		>
-			{lessonsLoading ? (
-				<LoadingState art={<LessonsEmptyArt />} text="Loading lectures…" />
-			) : (
-				<LessonList lessons={lessons} sectionId={item.id} />
-			)}
-		</SharedSectionItem>
+		/>
 	);
 }

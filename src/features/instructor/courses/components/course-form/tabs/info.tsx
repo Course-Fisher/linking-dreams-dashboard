@@ -12,8 +12,6 @@ const schema = z.object({
 	title: z.string().min(1, "Title is required"),
 	subtitle: z.string(),
 	description: z.string(),
-	whatYouWillLearn: z.array(z.string()),
-	requirements: z.array(z.string()),
 });
 
 const FORM_ID = "course-info-form";
@@ -29,8 +27,6 @@ export function InfoTab({ course }: { course: ICourse }) {
 			title: course.title ?? "",
 			subtitle: course.subtitle ?? "",
 			description: course.description ?? "",
-			whatYouWillLearn: course.whatYouWillLearn ?? [],
-			requirements: course.requirements ?? [],
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -82,26 +78,6 @@ export function InfoTab({ course }: { course: ICourse }) {
 
 					<form.AppField name="description">
 						{(field) => <field.RichTextField label="Description" />}
-					</form.AppField>
-
-					<form.AppField name="whatYouWillLearn">
-						{(field) => (
-							<field.StringListField
-								label="What you'll learn"
-								placeholder="e.g. Build a REST API from scratch"
-								addLabel="Add learning outcome"
-							/>
-						)}
-					</form.AppField>
-
-					<form.AppField name="requirements">
-						{(field) => (
-							<field.StringListField
-								label="Requirements"
-								placeholder="e.g. Basic JavaScript knowledge"
-								addLabel="Add requirement"
-							/>
-						)}
 					</form.AppField>
 				</FieldGroup>
 			</form>

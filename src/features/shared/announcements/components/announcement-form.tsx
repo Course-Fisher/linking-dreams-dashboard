@@ -37,6 +37,9 @@ interface AnnouncementFormProps {
 	enableStudentTargeting?: boolean;
 	/** Dismiss the surrounding dialog from the first step's Cancel. */
 	onCancel?: () => void;
+	/** Preselected section for new announcements, e.g. when created from a
+	 * section's detail view. Falls back to "whole course" when omitted. */
+	defaultSectionId?: string;
 }
 
 type AnnouncementValues = {
@@ -53,6 +56,7 @@ export function AnnouncementForm({
 	courseId,
 	enableStudentTargeting,
 	onCancel,
+	defaultSectionId,
 }: AnnouncementFormProps) {
 	const isEdit = !!initialValues;
 	const [studentIds, setStudentIds] = useState<string[]>([]);
@@ -74,7 +78,7 @@ export function AnnouncementForm({
 			isPublished: initialValues?.isPublished ?? true,
 			sectionId: initialValues?.sectionId
 				? String(initialValues.sectionId)
-				: WHOLE_COURSE_VALUE,
+				: (defaultSectionId ?? WHOLE_COURSE_VALUE),
 		},
 		validators: { onSubmit: announcementSchema },
 		onSubmit: async ({ value }) => {

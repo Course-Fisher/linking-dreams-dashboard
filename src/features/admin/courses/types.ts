@@ -3,6 +3,8 @@ export interface ICourse {
 	title: string;
 	slug: string;
 	description?: string;
+	whatYouWillLearn?: string[];
+	requirements?: string[];
 	thumbnail?: string;
 	videoUrl?: string;
 	price: number;

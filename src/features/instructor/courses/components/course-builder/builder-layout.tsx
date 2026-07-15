@@ -6,15 +6,11 @@ import {
 	ChevronRightIcon,
 	CircleCheckIcon,
 	CircleIcon,
-	ClipboardListIcon,
 	FileTextIcon,
-	FolderIcon,
-	HandshakeIcon,
 	ImageIcon,
-	ListChecksIcon,
+	LightbulbIcon,
+	ListTodoIcon,
 	type LucideIcon,
-	MegaphoneIcon,
-	MessagesSquareIcon,
 	SlidersHorizontalIcon,
 	TagIcon,
 } from "lucide-react";
@@ -46,18 +42,24 @@ import {
 	MediaTab,
 	MetadataTab,
 	PricingTab,
+	RequirementsTab,
+	WhatYouWillLearnTab,
 } from "#/features/instructor/courses/components/course-form/tab-forms";
 import type { ICourse } from "#/features/instructor/courses/types";
-import { CourseAnnouncementsTab } from "#/features/instructor/courses/views/tabs/announcements";
-import { CourseAssignmentsTab } from "#/features/instructor/courses/views/tabs/assignments";
-import { CourseResourcesTab } from "#/features/instructor/courses/views/tabs/resources";
-import { CourseReviewTab } from "#/features/instructor/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
 import { CourseAttendanceTab } from "#/features/shared/attendance/components/attendance-tab";
 import { useSubmitForReview } from "#/features/shared/course-review/mutations";
-import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
-import { CourseQuizzesTab } from "#/features/shared/quizzes/components/quizzes-tab";
 import { cn } from "#/lib/utils";
+
+// Resource Management and Publishing nav groups are temporarily hidden (not
+// deleted) — see the commented-out NAV_GROUPS entries below. Re-add these
+// imports alongside them to restore.
+// import { CourseAnnouncementsTab } from "#/features/instructor/courses/views/tabs/announcements";
+// import { CourseAssignmentsTab } from "#/features/instructor/courses/views/tabs/assignments";
+// import { CourseResourcesTab } from "#/features/instructor/courses/views/tabs/resources";
+// import { CourseReviewTab } from "#/features/instructor/courses/views/tabs/review";
+// import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
+// import { CourseQuizzesTab } from "#/features/shared/quizzes/components/quizzes-tab";
 
 interface CourseBuilderLayoutProps {
 	course: ICourse;
@@ -71,6 +73,12 @@ const NAV_GROUPS = [
 		label: "Course Information",
 		items: [
 			{ key: "info", label: "Info", icon: FileTextIcon },
+			{
+				key: "whatYouWillLearn",
+				label: "What You'll Learn",
+				icon: LightbulbIcon,
+			},
+			{ key: "requirements", label: "Requirements", icon: ListTodoIcon },
 			{ key: "metadata", label: "Metadata", icon: SlidersHorizontalIcon },
 			{ key: "media", label: "Media", icon: ImageIcon },
 			{ key: "pricing", label: "Pricing", icon: TagIcon },
@@ -83,24 +91,27 @@ const NAV_GROUPS = [
 			{ key: "attendance", label: "Live Classes", icon: CalendarClockIcon },
 		],
 	},
-	{
-		label: "Resource Management",
-		items: [
-			{ key: "announcements", label: "Announcements", icon: MegaphoneIcon },
-			{ key: "qa", label: "Q&A", icon: MessagesSquareIcon },
-			{ key: "quizzes", label: "Quizzes", icon: ListChecksIcon },
-			{ key: "resources", label: "Resources", icon: FolderIcon },
-			{
-				key: "assignments",
-				label: "Assignments",
-				icon: ClipboardListIcon,
-			},
-		],
-	},
-	{
-		label: "Publishing",
-		items: [{ key: "review", label: "Review", icon: HandshakeIcon }],
-	},
+	// Temporarily hidden — components/routes are untouched, just not linked
+	// from the nav. Restore by uncommenting this block + the matching imports
+	// and renderActiveNav cases.
+	// {
+	// 	label: "Resource Management",
+	// 	items: [
+	// 		{ key: "announcements", label: "Announcements", icon: MegaphoneIcon },
+	// 		{ key: "qa", label: "Q&A", icon: MessagesSquareIcon },
+	// 		{ key: "quizzes", label: "Quizzes", icon: ListChecksIcon },
+	// 		{ key: "resources", label: "Resources", icon: FolderIcon },
+	// 		{
+	// 			key: "assignments",
+	// 			label: "Assignments",
+	// 			icon: ClipboardListIcon,
+	// 		},
+	// 	],
+	// },
+	// {
+	// 	label: "Publishing",
+	// 	items: [{ key: "review", label: "Review", icon: HandshakeIcon }],
+	// },
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
 
 type NavKey = (typeof NAV_GROUPS)[number]["items"][number]["key"];
@@ -249,6 +260,10 @@ export function CourseBuilderLayout({
 		switch (activeNav) {
 			case "info":
 				return <InfoTab course={course} />;
+			case "whatYouWillLearn":
+				return <WhatYouWillLearnTab course={course} />;
+			case "requirements":
+				return <RequirementsTab course={course} />;
 			case "metadata":
 				return <MetadataTab course={course} />;
 			case "media":
@@ -265,18 +280,14 @@ export function CourseBuilderLayout({
 				);
 			case "attendance":
 				return <CourseAttendanceTab courseId={courseId} />;
-			case "resources":
-				return <CourseResourcesTab courseId={courseId} />;
-			case "assignments":
-				return <CourseAssignmentsTab courseId={courseId} />;
-			case "announcements":
-				return <CourseAnnouncementsTab courseId={courseId} />;
-			case "quizzes":
-				return <CourseQuizzesTab courseId={courseId} />;
-			case "qa":
-				return <CourseQaTab courseId={courseId} />;
-			case "review":
-				return <CourseReviewTab course={course} courseId={courseId} />;
+			// Resource Management / Publishing cases removed along with their
+			// NAV_GROUPS entries above — see the comment there to restore:
+			// case "resources": return <CourseResourcesTab courseId={courseId} />;
+			// case "assignments": return <CourseAssignmentsTab courseId={courseId} />;
+			// case "announcements": return <CourseAnnouncementsTab courseId={courseId} />;
+			// case "quizzes": return <CourseQuizzesTab courseId={courseId} />;
+			// case "qa": return <CourseQaTab courseId={courseId} />;
+			// case "review": return <CourseReviewTab course={course} courseId={courseId} />;
 			default:
 				return null;
 		}

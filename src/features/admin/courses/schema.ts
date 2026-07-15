@@ -3,6 +3,8 @@ import { z } from "zod";
 export const courseSchema = z.object({
 	title: z.string().min(1, "Title is required"),
 	description: z.string(),
+	whatYouWillLearn: z.array(z.string()).optional(),
+	requirements: z.array(z.string()).optional(),
 	price: z.coerce.number().min(0),
 	discountedPrice: z.coerce.number().min(0),
 	isPublished: z.boolean(),

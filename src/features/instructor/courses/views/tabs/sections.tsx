@@ -8,10 +8,12 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
+import { SectionDetail } from "#/features/instructor/courses/components/section-detail";
 import { SectionForm } from "#/features/instructor/courses/components/section-form";
 import { SectionList } from "#/features/instructor/courses/components/section-list";
 import { useCreateSection } from "#/features/instructor/courses/mutations";
 import { getSectionsOptions } from "#/features/instructor/courses/queries";
+import type { ISection } from "#/features/instructor/courses/types";
 import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 export function CourseSectionTab({
@@ -24,10 +26,21 @@ export function CourseSectionTab({
 	courseIsPublished?: boolean;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
+	const [selectedSection, setSelectedSection] = useState<ISection | null>(null);
 	const { data, isLoading } = useQuery(getSectionsOptions(courseId));
 	const createMutation = useCreateSection(courseId, () => setIsOpen(false));
 
 	const sections = data?.data ?? [];
+
+	if (selectedSection) {
+		return (
+			<SectionDetail
+				section={selectedSection}
+				courseId={courseId}
+				onBack={() => setSelectedSection(null)}
+			/>
+		);
+	}
 	const lessonCount = sections.reduce(
 		(sum, s) => sum + (s.lessonsCount ?? 0),
 		0,
@@ -99,6 +112,7 @@ export function CourseSectionTab({
 				courseId={courseId}
 				courseIsFree={courseIsFree}
 				courseIsPublished={courseIsPublished}
+				onSelectSection={setSelectedSection}
 			/>
 		</ListCard>
 	);

@@ -56,6 +56,9 @@ interface ResourceFormProps {
 	 * the scope is already implied by the endpoint.
 	 */
 	courseId?: string;
+	/** Preselected section for new resources, e.g. when created from a
+	 * section's detail view. Falls back to "whole course" when omitted. */
+	defaultSectionId?: string;
 }
 
 const TYPE_OPTIONS: { label: string; value: ResourceType }[] = [
@@ -119,6 +122,7 @@ export function ResourceForm({
 	onCancel,
 	defaultType = "link",
 	courseId,
+	defaultSectionId,
 }: ResourceFormProps) {
 	const isEdit = !!initialValues;
 	const metadata = initialValues?.metadata ?? {};
@@ -140,7 +144,7 @@ export function ResourceForm({
 			maxScore: typeof metadata.maxScore === "number" ? metadata.maxScore : 0,
 			sectionId: initialValues?.sectionId
 				? String(initialValues.sectionId)
-				: WHOLE_COURSE_VALUE,
+				: (defaultSectionId ?? WHOLE_COURSE_VALUE),
 		},
 		validators: { onSubmit: resourceFormSchema },
 		onSubmit: async ({ value }) => {
