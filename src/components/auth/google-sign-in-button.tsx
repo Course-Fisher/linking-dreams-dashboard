@@ -19,10 +19,14 @@ export function GoogleSignInButton({
 
 	const handleClick = async () => {
 		setIsPending(true);
+		// Better Auth's server issues the final redirect itself, so a relative
+		// callbackURL resolves against the backend's own origin, not this page's.
+		const toAbsolute = (path: string) =>
+			path.startsWith("http") ? path : `${window.location.origin}${path}`;
 		const { error } = await authClient.signIn.social({
 			provider: "google",
-			callbackURL: callbackURL ?? "/login",
-			newUserCallbackURL: "/onboarding",
+			callbackURL: toAbsolute(callbackURL ?? "/login"),
+			newUserCallbackURL: toAbsolute("/onboarding"),
 		});
 		setIsPending(false);
 
