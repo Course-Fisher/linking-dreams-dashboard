@@ -19,6 +19,10 @@ export const courseSchema = z.object({
 	level: z.enum(["beginner", "intermediate", "advanced"]).optional(),
 	type: z.enum(["online", "offline", "private"]).optional(),
 	promotionalVideo: z.string().nullable().optional(),
+	language: z.string().optional(),
+	captions: z.array(z.string()).optional(),
+	discountEndsAt: z.string().nullable().optional(),
+	hasCertificate: z.boolean().optional(),
 });
 
 export type ICreateCoursePayload = z.infer<typeof courseSchema>;
