@@ -11,14 +11,14 @@ export const fetchCoupons = async (
 	pageParam: number,
 ) => {
 	const { data } = await axiosInstance.get<IPagedResponse<ICoupon>>(
-		"/admin/coupons",
+		"/coupons",
 		{ params: { ...filters, page: pageParam, limit: 10 } },
 	);
 	return data;
 };
 
 export const createCoupon = async (payload: ICreateCouponPayload) => {
-	const { data } = await axiosInstance.post<ICoupon>("/admin/coupons", payload);
+	const { data } = await axiosInstance.post<ICoupon>("/coupons", payload);
 	return data;
 };
 
@@ -30,12 +30,12 @@ export const updateCoupon = async ({
 	payload: IUpdateCouponPayload;
 }) => {
 	const { data } = await axiosInstance.patch<ICoupon>(
-		`/admin/coupons/${id}`,
+		`/coupons/${id}`,
 		payload,
 	);
 	return data;
 };
 
 export const deleteCoupon = async (id: number) => {
-	await axiosInstance.delete(`/admin/coupons/${id}`);
+	await axiosInstance.delete(`/coupons/${id}`);
 };

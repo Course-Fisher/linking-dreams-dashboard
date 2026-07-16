@@ -83,7 +83,7 @@ export interface ICourseAttendanceSummaryEntry extends IAttendanceSummary {
 
 export async function getCourseAttendanceSummary(courseId: string) {
 	const { data } = await axiosInstance.get<ICourseAttendanceSummaryEntry[]>(
-		`/instructor/courses/${courseId}/attendance-summary`,
+		`/courses/${courseId}/attendance-summary`,
 	);
 	return data;
 }
@@ -93,7 +93,7 @@ export async function getStudentAttendanceSummary(
 	courseId: string,
 ) {
 	const { data } = await axiosInstance.get<IAttendanceSummary>(
-		`/instructor/students/${studentId}/attendance-summary`,
+		`/students/${studentId}/attendance-summary`,
 		{ params: { courseId } },
 	);
 	return data;

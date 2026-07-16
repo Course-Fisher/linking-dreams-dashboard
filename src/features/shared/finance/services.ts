@@ -3,16 +3,15 @@ import type { IInstructorBalance, IPagedResponse, ISettlement } from "./types";
 
 export const fetchInstructorBalances = async () => {
 	const { data } = await axiosInstance.get<IPagedResponse<IInstructorBalance>>(
-		"admin/finance/instructors",
+		"finance/instructors",
 		{ params: { limit: 100 } },
 	);
 	return data;
 };
 
 export const fetchInstructorOverview = async () => {
-	const { data } = await axiosInstance.get<IInstructorBalance>(
-		"instructor/finance/overview",
-	);
+	const { data } =
+		await axiosInstance.get<IInstructorBalance>("finance/overview");
 	return data;
 };
 
@@ -22,8 +21,8 @@ export const fetchSettlements = async (
 ) => {
 	const url =
 		viewerRole === "admin"
-			? `admin/finance/instructors/${instructorId}/settlements`
-			: "instructor/finance/settlements";
+			? `finance/instructors/${instructorId}/settlements`
+			: "finance/settlements";
 	const { data } = await axiosInstance.get<IPagedResponse<ISettlement>>(url, {
 		params: { limit: 20 },
 	});
@@ -32,7 +31,7 @@ export const fetchSettlements = async (
 
 export const releasePayment = async (instructorId: string) => {
 	const { data } = await axiosInstance.post(
-		`admin/finance/instructors/${instructorId}/release`,
+		`finance/instructors/${instructorId}/release`,
 	);
 	return data;
 };

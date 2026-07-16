@@ -106,7 +106,7 @@ export function ReviewThread({
 	isPublished: boolean;
 }) {
 	const { data: events, isLoading } = useQuery(
-		getReviewThreadOptions(role, courseId),
+		getReviewThreadOptions(courseId),
 	);
 	const [feedback, setFeedback] = useState("");
 	const [isProposeOpen, setIsProposeOpen] = useState(false);
@@ -119,11 +119,11 @@ export function ReviewThread({
 	const requestChanges = useRequestChanges(courseId, {
 		onSuccess: () => setIsRequestChangesOpen(false),
 	});
-	const postFeedback = usePostFeedback(role, courseId);
-	const proposeOffer = useProposeSplitOffer(role, courseId, {
+	const postFeedback = usePostFeedback(courseId);
+	const proposeOffer = useProposeSplitOffer(courseId, {
 		onSuccess: () => setIsProposeOpen(false),
 	});
-	const respondOffer = useRespondSplitOffer(role, courseId, {
+	const respondOffer = useRespondSplitOffer(courseId, {
 		onSuccess: () => {
 			setIsAcceptOpen(false);
 			setIsRejectOpen(false);

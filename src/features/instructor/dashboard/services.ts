@@ -19,7 +19,7 @@ import type {
 
 export const fetchInstructorDashboardOverview = async () => {
 	const { data } = await axiosInstance.get<IInstructorDashboardOverview>(
-		"/instructor/dashboard/overview",
+		"/dashboard/overview",
 	);
 	return data;
 };
@@ -28,7 +28,7 @@ export const fetchInstructorDashboardRevenue = async (
 	params?: DateRangeParams,
 ) => {
 	const { data } = await axiosInstance.get<IInstructorDashboardRevenue>(
-		"/instructor/dashboard/revenue",
+		"/dashboard/revenue",
 		{ params },
 	);
 	return data;
@@ -38,7 +38,7 @@ export const fetchInstructorDashboardEnrollmentTrend = async (
 	params?: DateRangeParams,
 ) => {
 	const { data } = await axiosInstance.get<IEnrollmentTrend[]>(
-		"/instructor/dashboard/enrollment-trend",
+		"/dashboard/enrollment-trend",
 		{ params },
 	);
 	return data;
@@ -48,7 +48,7 @@ export const fetchInstructorDashboardCourses = async (
 	params?: CursorSearchPaginationParams & { isPublished?: boolean },
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
-		"/instructor/dashboard/courses",
+		"/dashboard/courses",
 		{ params },
 	);
 	return data;
@@ -58,7 +58,7 @@ export const fetchInstructorDashboardStudents = async (
 	params?: CursorSearchPaginationParams,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
-		"/instructor/dashboard/students",
+		"/dashboard/students",
 		{ params },
 	);
 	return data;
@@ -68,7 +68,7 @@ export const fetchInstructorDashboardEnrollments = async (
 	params?: CursorStatusPaginationParams,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
-		"/instructor/dashboard/enrollments",
+		"/dashboard/enrollments",
 		{ params },
 	);
 	return data;
@@ -78,7 +78,7 @@ export const fetchInstructorDashboardTransactions = async (
 	params?: CursorStatusPaginationParams,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ITransaction>>(
-		"/instructor/dashboard/transactions",
+		"/dashboard/transactions",
 		{ params },
 	);
 	return data;

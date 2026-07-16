@@ -14,7 +14,7 @@ export interface IProfileDocumentFile {
 
 export const fetchProfile = async () => {
 	const { data } = await axiosInstance.get<IInstructorProfile>(
-		"/instructor/onboarding/profile",
+		"/instructor-profiles/me",
 	);
 	return data;
 };
@@ -41,7 +41,7 @@ export const createProfile = async (
 	files: IProfileDocumentFile[] = [],
 ) => {
 	const { data } = await axiosInstance.post<{ message: string }>(
-		"/instructor/onboarding/profile",
+		"/instructor-profiles/me",
 		buildProfileFormData(payload, files),
 		{ headers: { "Content-Type": "multipart/form-data" } },
 	);
@@ -53,7 +53,7 @@ export const updateProfile = async (
 	files: IProfileDocumentFile[] = [],
 ) => {
 	const { data } = await axiosInstance.patch<IInstructorProfile>(
-		"/instructor/onboarding/profile",
+		"/instructor-profiles/me",
 		buildProfileFormData(payload, files),
 		{ headers: { "Content-Type": "multipart/form-data" } },
 	);
@@ -61,9 +61,7 @@ export const updateProfile = async (
 };
 
 export const fetchDocuments = async () => {
-	const { data } = await axiosInstance.get<IDocument[]>(
-		"/instructor/dashboard/documents",
-	);
+	const { data } = await axiosInstance.get<IDocument[]>("/dashboard/documents");
 	return data;
 };
 
@@ -85,7 +83,7 @@ export const uploadDocument = async ({
 	if (metadata) formData.append("metadata", JSON.stringify(metadata));
 
 	const { data } = await axiosInstance.post<IDocument>(
-		"/instructor/onboarding/profile/documents",
+		"/instructor-profiles/me/documents",
 		formData,
 		{
 			headers: { "Content-Type": "multipart/form-data" },
@@ -96,7 +94,7 @@ export const uploadDocument = async ({
 
 export const deleteDocument = async (id: number) => {
 	const { data } = await axiosInstance.delete(
-		`/instructor/onboarding/profile/documents/${id}`,
+		`/instructor-profiles/me/documents/${id}`,
 	);
 	return data;
 };

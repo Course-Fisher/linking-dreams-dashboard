@@ -21,7 +21,7 @@ export async function getCourseEnrollments(
 	params?: CursorStatusPaginationParams,
 ): Promise<IPaginatedResponse<IEnrollment>> {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
-		`/admin/courses/${courseId}/enrollments`,
+		`/courses/${courseId}/enrollments`,
 		{ params },
 	);
 	return data;
@@ -31,7 +31,7 @@ export async function getAdminDashboardEnrollments(
 	params?: EnrollmentsPageParams,
 ): Promise<IPagedResponse<IEnrollment>> {
 	const { data } = await axiosInstance.get<IPagedResponse<IEnrollment>>(
-		"/admin/dashboard/enrollments",
+		"/dashboard/enrollments",
 		{ params },
 	);
 	return data;
@@ -45,7 +45,7 @@ export const fetchAdminTransactions = async ({
 	params?: StatusPaginationParams;
 }) => {
 	const { data } = await axiosInstance.get<ITransactionsResponse>(
-		"/admin/dashboard/transactions",
+		"/dashboard/transactions",
 		{
 			params: { ...params, page: pageParam, limit: params?.limit ?? 10 },
 		},
