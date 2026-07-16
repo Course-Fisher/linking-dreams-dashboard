@@ -26,6 +26,8 @@ export const resourcesKeys = {
 	all: ["admin", "resources"] as const,
 	lists: (courseId: string, params?: Record<string, unknown>) =>
 		[...resourcesKeys.all, "list", courseId, params] as const,
+	sectionLists: (sectionId: string, params?: Record<string, unknown>) =>
+		[...resourcesKeys.all, "section-list", sectionId, params] as const,
 	detail: (id: string) => [...resourcesKeys.all, "detail", id] as const,
 };
 
@@ -35,6 +37,8 @@ export const announcementsKeys = {
 		[...announcementsKeys.all, "list", params] as const,
 	listsByCourse: (courseId: string, params?: Record<string, unknown>) =>
 		[...announcementsKeys.all, "list", courseId, params] as const,
+	sectionLists: (sectionId: string, params?: Record<string, unknown>) =>
+		[...announcementsKeys.all, "section-list", sectionId, params] as const,
 	detail: (id: string) => [...announcementsKeys.all, "detail", id] as const,
 };
 

@@ -27,6 +27,8 @@ import {
 	fetchLessons,
 	fetchResources,
 	fetchSection,
+	fetchSectionAnnouncements,
+	fetchSectionResources,
 	fetchSections,
 } from "./services";
 
@@ -108,6 +110,15 @@ export const getResourcesOptions = (
 		queryFn: () => fetchResources(courseId, params),
 	});
 
+export const getSectionResourcesOptions = (
+	sectionId: string,
+	params?: CursorPaginationParams,
+) =>
+	queryOptions({
+		queryKey: resourcesKeys.sectionLists(sectionId, params),
+		queryFn: () => fetchSectionResources(sectionId, params),
+	});
+
 export const getCourseAnnouncementsOptions = (
 	courseId: string,
 	params?: CursorPaginationParams,
@@ -115,6 +126,15 @@ export const getCourseAnnouncementsOptions = (
 	queryOptions({
 		queryKey: announcementsKeys.listsByCourse(courseId, params),
 		queryFn: () => fetchCourseAnnouncements(courseId, params),
+	});
+
+export const getSectionAnnouncementsOptions = (
+	sectionId: string,
+	params?: CursorPaginationParams,
+) =>
+	queryOptions({
+		queryKey: announcementsKeys.sectionLists(sectionId, params),
+		queryFn: () => fetchSectionAnnouncements(sectionId, params),
 	});
 
 export const getCourseReviewsOptions = (

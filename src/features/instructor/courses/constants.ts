@@ -57,5 +57,7 @@ export const announcementsKeys = {
 		[...announcementsKeys.all, "list", params] as const,
 	listsByCourse: (courseId: string, params?: Record<string, unknown>) =>
 		[...announcementsKeys.all, "list", courseId, params] as const,
+	sectionLists: (sectionId: string, params?: Record<string, unknown>) =>
+		[...announcementsKeys.all, "section-list", sectionId, params] as const,
 	detail: (id: string) => [...announcementsKeys.all, "detail", id] as const,
 };

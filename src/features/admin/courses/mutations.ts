@@ -26,6 +26,8 @@ import {
 	createLesson,
 	createResource,
 	createSection,
+	createSectionAnnouncement,
+	createSectionResource,
 	deleteAnnouncement,
 	deleteCourse,
 	deleteLesson,
@@ -270,6 +272,23 @@ export function useCreateResource(
 	});
 }
 
+export function useCreateSectionResource(
+	sectionId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (data: ICreateResourcePayload) =>
+			createSectionResource(sectionId, data),
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: resourcesKeys.sectionLists(sectionId),
+			});
+			onSuccessCallback?.();
+		},
+	});
+}
+
 export function useUpdateResource(onSuccessCallback?: () => void) {
 	const queryClient = useQueryClient();
 	return useMutation({
@@ -343,6 +362,23 @@ export function useCreateAnnouncement(
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: announcementsKeys.listsByCourse(courseId),
+			});
+			onSuccessCallback?.();
+		},
+	});
+}
+
+export function useCreateSectionAnnouncement(
+	sectionId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (data: ICreateAnnouncementPayload) =>
+			createSectionAnnouncement(sectionId, data),
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: announcementsKeys.sectionLists(sectionId),
 			});
 			onSuccessCallback?.();
 		},

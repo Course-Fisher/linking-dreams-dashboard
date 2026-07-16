@@ -24,6 +24,7 @@ import {
 	fetchLessons,
 	fetchResources,
 	fetchSection,
+	fetchSectionAnnouncements,
 	fetchSectionResources,
 	fetchSections,
 	fetchStudentResources,
@@ -147,4 +148,13 @@ export const getCourseAnnouncementsOptions = (
 	queryOptions({
 		queryKey: announcementsKeys.listsByCourse(courseId, params),
 		queryFn: () => fetchCourseAnnouncements(courseId, params),
+	});
+
+export const getSectionAnnouncementsOptions = (
+	sectionId: string,
+	params?: CursorPaginationParams,
+) =>
+	queryOptions({
+		queryKey: announcementsKeys.sectionLists(sectionId, params),
+		queryFn: () => fetchSectionAnnouncements(sectionId, params),
 	});

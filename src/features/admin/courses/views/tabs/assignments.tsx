@@ -10,8 +10,14 @@ import { LoadingState } from "#/components/shared/loading-state";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { ResourceForm } from "#/features/admin/courses/components/resource-form";
-import { useCreateResource } from "#/features/admin/courses/mutations";
-import { getResourcesOptions } from "#/features/admin/courses/queries";
+import {
+	useCreateResource,
+	useCreateSectionResource,
+} from "#/features/admin/courses/mutations";
+import {
+	getResourcesOptions,
+	getSectionResourcesOptions,
+} from "#/features/admin/courses/queries";
 import type { IResource } from "#/features/admin/courses/types";
 import { AssignmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
@@ -71,13 +77,23 @@ export function CourseAssignmentsTab({
 	const [sectionFilter, setSectionFilter] = useState(
 		sectionId ?? ALL_SECTIONS_VALUE,
 	);
-	const { data, isLoading } = useQuery(
-		getResourcesOptions(courseId, {
+	const courseQuery = useQuery({
+		...getResourcesOptions(courseId, {
 			type: "assignment",
 			sectionId: toSectionFilterParam(sectionFilter),
 		}),
-	);
-	const createMutation = useCreateResource(courseId, () => setIsOpen(false));
+		enabled: !sectionId,
+	});
+	const sectionQuery = useQuery({
+		...getSectionResourcesOptions(sectionId ?? "", { type: "assignment" }),
+		enabled: !!sectionId,
+	});
+	const { data, isLoading } = sectionId ? sectionQuery : courseQuery;
+
+	const onCreated = () => setIsOpen(false);
+	const courseCreate = useCreateResource(courseId, onCreated);
+	const sectionCreate = useCreateSectionResource(sectionId ?? "", onCreated);
+	const createMutation = sectionId ? sectionCreate : courseCreate;
 	const assignments = data?.data ?? [];
 
 	const actions = (
@@ -102,9 +118,8 @@ export function CourseAssignmentsTab({
 				}
 			>
 				<ResourceForm
-					courseId={courseId}
+					courseId={sectionId ? undefined : courseId}
 					defaultType="assignment"
-					defaultSectionId={sectionId}
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
 					onCancel={() => setIsOpen(false)}

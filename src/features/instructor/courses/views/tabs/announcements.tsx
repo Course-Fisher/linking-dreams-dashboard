@@ -22,10 +22,14 @@ import {
 import { AnnouncementForm } from "#/features/instructor/courses/components/announcement-form";
 import {
 	useCreateAnnouncement,
+	useCreateSectionAnnouncement,
 	useDeleteAnnouncement,
 	useUpdateAnnouncement,
 } from "#/features/instructor/courses/mutations";
-import { getCourseAnnouncementsOptions } from "#/features/instructor/courses/queries";
+import {
+	getCourseAnnouncementsOptions,
+	getSectionAnnouncementsOptions,
+} from "#/features/instructor/courses/queries";
 import type { IAnnouncement } from "#/features/instructor/courses/types";
 import { AnnouncementsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { SectionBadge } from "#/features/shared/sections/components/section-badge";
@@ -143,14 +147,25 @@ export function CourseAnnouncementsTab({
 	const [sectionFilter, setSectionFilter] = useState(
 		sectionId ?? ALL_SECTIONS_VALUE,
 	);
-	const { data, isLoading } = useQuery(
-		getCourseAnnouncementsOptions(courseId, {
+	const courseQuery = useQuery({
+		...getCourseAnnouncementsOptions(courseId, {
 			sectionId: toSectionFilterParam(sectionFilter),
 		}),
+		enabled: !sectionId,
+	});
+	const sectionQuery = useQuery({
+		...getSectionAnnouncementsOptions(sectionId ?? ""),
+		enabled: !!sectionId,
+	});
+	const { data, isLoading } = sectionId ? sectionQuery : courseQuery;
+
+	const onCreated = () => setIsOpen(false);
+	const courseCreate = useCreateAnnouncement(courseId, onCreated);
+	const sectionCreate = useCreateSectionAnnouncement(
+		sectionId ?? "",
+		onCreated,
 	);
-	const createMutation = useCreateAnnouncement(courseId, () =>
-		setIsOpen(false),
-	);
+	const createMutation = sectionId ? sectionCreate : courseCreate;
 
 	const announcements = data?.data ?? [];
 
@@ -176,8 +191,7 @@ export function CourseAnnouncementsTab({
 				}
 			>
 				<AnnouncementForm
-					courseId={courseId}
-					defaultSectionId={sectionId}
+					courseId={sectionId ? undefined : courseId}
 					enableStudentTargeting
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}

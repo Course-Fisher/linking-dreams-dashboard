@@ -10,8 +10,14 @@ import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import { ResourceForm } from "#/features/admin/courses/components/resource-form";
 import { ResourceList } from "#/features/admin/courses/components/resource-list";
-import { useCreateResource } from "#/features/admin/courses/mutations";
-import { getResourcesOptions } from "#/features/admin/courses/queries";
+import {
+	useCreateResource,
+	useCreateSectionResource,
+} from "#/features/admin/courses/mutations";
+import {
+	getResourcesOptions,
+	getSectionResourcesOptions,
+} from "#/features/admin/courses/queries";
 import { ResourcesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { SectionFilter } from "#/features/shared/sections/components/section-filter";
 import {
@@ -25,19 +31,29 @@ export function CourseResourcesTab({
 }: {
 	courseId: string;
 	/** Pin to a single section's resources — e.g. from its detail view. Hides
-	 * the section filter and defaults new resources to this section. */
+	 * the section filter, fetches/creates via the section-scoped endpoint. */
 	sectionId?: string;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const [sectionFilter, setSectionFilter] = useState(
 		sectionId ?? ALL_SECTIONS_VALUE,
 	);
-	const { data, isLoading } = useQuery(
-		getResourcesOptions(courseId, {
+	const courseQuery = useQuery({
+		...getResourcesOptions(courseId, {
 			sectionId: toSectionFilterParam(sectionFilter),
 		}),
-	);
-	const createMutation = useCreateResource(courseId, () => setIsOpen(false));
+		enabled: !sectionId,
+	});
+	const sectionQuery = useQuery({
+		...getSectionResourcesOptions(sectionId ?? ""),
+		enabled: !!sectionId,
+	});
+	const { data, isLoading } = sectionId ? sectionQuery : courseQuery;
+
+	const onCreated = () => setIsOpen(false);
+	const courseCreate = useCreateResource(courseId, onCreated);
+	const sectionCreate = useCreateSectionResource(sectionId ?? "", onCreated);
+	const createMutation = sectionId ? sectionCreate : courseCreate;
 
 	const resources = data?.data ?? [];
 
@@ -63,8 +79,7 @@ export function CourseResourcesTab({
 				}
 			>
 				<ResourceForm
-					courseId={courseId}
-					defaultSectionId={sectionId}
+					courseId={sectionId ? undefined : courseId}
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
 					onCancel={() => setIsOpen(false)}

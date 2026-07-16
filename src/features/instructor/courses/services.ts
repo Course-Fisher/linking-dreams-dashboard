@@ -231,7 +231,7 @@ export async function reorderResources(
 }
 
 const sectionResourcesPath = (sectionId: string) =>
-	`/instructor/sections/${sectionId}/resources`;
+	`/sections/${sectionId}/resources`;
 
 export async function fetchSectionResources(
 	sectionId: string,
@@ -385,4 +385,29 @@ export async function deleteAnnouncement(
 	id: string,
 ): Promise<void> {
 	await axiosInstance.delete(`${announcementsPath(courseId)}/${id}`);
+}
+
+const sectionAnnouncementsPath = (sectionId: string) =>
+	`/sections/${sectionId}/announcements`;
+
+export async function fetchSectionAnnouncements(
+	sectionId: string,
+	params?: CursorPaginationParams,
+): Promise<IPaginatedResponse<IAnnouncement>> {
+	const { data } = await axiosInstance.get<IPaginatedResponse<IAnnouncement>>(
+		sectionAnnouncementsPath(sectionId),
+		{ params },
+	);
+	return data;
+}
+
+export async function createSectionAnnouncement(
+	sectionId: string,
+	payload: ICreateAnnouncementPayload,
+): Promise<IAnnouncement> {
+	const { data } = await axiosInstance.post<IAnnouncement>(
+		sectionAnnouncementsPath(sectionId),
+		payload,
+	);
+	return data;
 }

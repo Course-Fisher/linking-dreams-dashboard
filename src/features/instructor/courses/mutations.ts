@@ -26,6 +26,7 @@ import {
 	createLesson,
 	createResource,
 	createSection,
+	createSectionAnnouncement,
 	createSectionResource,
 	createStudentResource,
 	deleteAnnouncement,
@@ -457,6 +458,23 @@ export function useCreateAnnouncement(
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: announcementsKeys.listsByCourse(courseId),
+			});
+			onSuccessCallback?.();
+		},
+	});
+}
+
+export function useCreateSectionAnnouncement(
+	sectionId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (data: ICreateAnnouncementPayload) =>
+			createSectionAnnouncement(sectionId, data),
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: announcementsKeys.sectionLists(sectionId),
 			});
 			onSuccessCallback?.();
 		},
