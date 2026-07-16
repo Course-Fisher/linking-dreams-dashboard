@@ -3,6 +3,7 @@
 import {
 	BookOpenIcon,
 	CalendarClockIcon,
+	ChevronLeftIcon,
 	ChevronRightIcon,
 	CircleCheckIcon,
 	CircleIcon,
@@ -11,13 +12,22 @@ import {
 	LightbulbIcon,
 	ListTodoIcon,
 	type LucideIcon,
+	MenuIcon,
 	SlidersHorizontalIcon,
 	TagIcon,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import {
+	Drawer,
+	DrawerContent,
+	DrawerDescription,
+	DrawerHeader,
+	DrawerTitle,
+	DrawerTrigger,
+} from "#/components/ui/drawer";
 import {
 	Popover,
 	PopoverContent,
@@ -27,15 +37,7 @@ import {
 	PopoverTrigger,
 } from "#/components/ui/popover";
 import { Progress } from "#/components/ui/progress";
-import {
-	Select,
-	SelectContent,
-	SelectGroup,
-	SelectItem,
-	SelectLabel,
-	SelectTrigger,
-	SelectValue,
-} from "#/components/ui/select";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import { Spinner } from "#/components/ui/spinner";
 import {
 	InfoTab,
@@ -50,16 +52,6 @@ import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/secti
 import { CourseAttendanceTab } from "#/features/shared/attendance/components/attendance-tab";
 import { useSubmitForReview } from "#/features/shared/course-review/mutations";
 import { cn } from "#/lib/utils";
-
-// Resource Management and Publishing nav groups are temporarily hidden (not
-// deleted) — see the commented-out NAV_GROUPS entries below. Re-add these
-// imports alongside them to restore.
-// import { CourseAnnouncementsTab } from "#/features/instructor/courses/views/tabs/announcements";
-// import { CourseAssignmentsTab } from "#/features/instructor/courses/views/tabs/assignments";
-// import { CourseResourcesTab } from "#/features/instructor/courses/views/tabs/resources";
-// import { CourseReviewTab } from "#/features/instructor/courses/views/tabs/review";
-// import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
-// import { CourseQuizzesTab } from "#/features/shared/quizzes/components/quizzes-tab";
 
 interface CourseBuilderLayoutProps {
 	course: ICourse;
@@ -91,34 +83,17 @@ const NAV_GROUPS = [
 			{ key: "attendance", label: "Live Classes", icon: CalendarClockIcon },
 		],
 	},
-	// Temporarily hidden — components/routes are untouched, just not linked
-	// from the nav. Restore by uncommenting this block + the matching imports
-	// and renderActiveNav cases.
-	// {
-	// 	label: "Resource Management",
-	// 	items: [
-	// 		{ key: "announcements", label: "Announcements", icon: MegaphoneIcon },
-	// 		{ key: "qa", label: "Q&A", icon: MessagesSquareIcon },
-	// 		{ key: "quizzes", label: "Quizzes", icon: ListChecksIcon },
-	// 		{ key: "resources", label: "Resources", icon: FolderIcon },
-	// 		{
-	// 			key: "assignments",
-	// 			label: "Assignments",
-	// 			icon: ClipboardListIcon,
-	// 		},
-	// 	],
-	// },
-	// {
-	// 	label: "Publishing",
-	// 	items: [{ key: "review", label: "Review", icon: HandshakeIcon }],
-	// },
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
 
 type NavKey = (typeof NAV_GROUPS)[number]["items"][number]["key"];
 
+/** Flat ordered list of all nav keys for sequential navigation. */
+const ALL_NAV_KEYS: NavKey[] = NAV_GROUPS.flatMap((g) =>
+	g.items.map((i) => i.key as NavKey),
+);
+
 const COMPLETION_CHECKS: {
 	label: string;
-	/** The builder section this step is completed in. */
 	navKey: NavKey;
 	check: (course: ICourse) => boolean;
 }[] = [
@@ -142,7 +117,6 @@ const COMPLETION_CHECKS: {
 	},
 ];
 
-/** Ordered setup track used to guide the instructor to the next gap. */
 const SETUP_TRACK: NavKey[] = [
 	"info",
 	"metadata",
@@ -151,16 +125,11 @@ const SETUP_TRACK: NavKey[] = [
 	"curriculum",
 ];
 
-/** Flat key → label lookup across all nav groups. */
 const NAV_LABELS = new Map<string, string>();
 for (const group of NAV_GROUPS) {
 	for (const item of group.items) NAV_LABELS.set(item.key, item.label);
 }
 
-/**
- * Completion of a nav section: `true`/`false` when the section has setup
- * criteria, `undefined` when it has none (so no badge is shown).
- */
 function navCompletion(key: NavKey, course: ICourse): boolean | undefined {
 	const steps = COMPLETION_CHECKS.filter((s) => s.navKey === key);
 	if (steps.length === 0) return undefined;
@@ -178,7 +147,6 @@ function NavButton({
 	active: boolean;
 	onSelect: (key: string) => void;
 	reduce: boolean;
-	/** Section setup state; `undefined` when the section has no criteria. */
 	completion: boolean | undefined;
 }) {
 	const Icon = item.icon;
@@ -228,14 +196,66 @@ function NavButton({
 	);
 }
 
+function BottomBar({
+	activeIndex,
+	total,
+	onPrev,
+	onNext,
+	isFirst,
+	isLast,
+	nextLabel,
+}: {
+	activeIndex: number;
+	total: number;
+	onPrev: () => void;
+	onNext: () => void;
+	isFirst: boolean;
+	isLast: boolean;
+	nextLabel: string;
+}) {
+	return (
+		<div className="flex shrink-0 items-center justify-between gap-4 rounded-lg border bg-card px-4 py-3">
+			<p className="hidden text-xs text-muted-foreground sm:block">
+				Step <span className="font-medium tabular-nums">{activeIndex + 1}</span>{" "}
+				of {total}
+			</p>
+			<div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
+				<Button
+					variant="ghost"
+					size="sm"
+					disabled={isFirst}
+					onClick={onPrev}
+					className="gap-1"
+				>
+					<ChevronLeftIcon className="size-4" />
+					Previous
+				</Button>
+				<Button
+					variant="default"
+					size="sm"
+					disabled={isLast}
+					onClick={onNext}
+					className="gap-1"
+				>
+					{nextLabel ? `Next: ${nextLabel}` : "Next"}
+					<ChevronRightIcon className="size-4" />
+				</Button>
+			</div>
+		</div>
+	);
+}
+
 export function CourseBuilderLayout({
 	course,
 	courseId,
 }: CourseBuilderLayoutProps) {
 	const [activeNav, setActiveNav] = useState<NavKey>("info");
 	const [checklistOpen, setChecklistOpen] = useState(false);
+	const [mobileNavOpen, setMobileNavOpen] = useState(false);
 	const reduce = useReducedMotion() ?? false;
 	const submitForReview = useSubmitForReview(courseId);
+
+	const activeIndex = ALL_NAV_KEYS.indexOf(activeNav);
 
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
 		check(course),
@@ -244,17 +264,53 @@ export function CourseBuilderLayout({
 	const completionPercent = Math.round((completedCount / totalChecks) * 100);
 	const isComplete = completedCount === totalChecks;
 
-	// The first section on the setup track that still has a gap — used to guide
-	// the instructor straight to the next thing to do.
 	const nextKey = SETUP_TRACK.find((k) => navCompletion(k, course) === false);
 	const nextStep = nextKey
 		? { key: nextKey, label: NAV_LABELS.get(nextKey) ?? "" }
 		: undefined;
 
-	function goToStep(key: NavKey) {
+	const goToStep = (key: NavKey) => {
 		setActiveNav(key);
 		setChecklistOpen(false);
-	}
+		setMobileNavOpen(false);
+	};
+
+	const goPrev = () => {
+		if (activeIndex > 0) goToStep(ALL_NAV_KEYS[activeIndex - 1]);
+	};
+
+	const goNext = () => {
+		if (activeIndex < ALL_NAV_KEYS.length - 1)
+			goToStep(ALL_NAV_KEYS[activeIndex + 1]);
+	};
+
+	// Keyboard navigation
+	useEffect(() => {
+		function handleKeyDown(e: KeyboardEvent) {
+			if (
+				e.target instanceof HTMLInputElement ||
+				e.target instanceof HTMLTextAreaElement
+			)
+				return;
+			if (e.altKey && e.key === "ArrowRight") {
+				e.preventDefault();
+				goNext();
+			}
+			if (e.altKey && e.key === "ArrowLeft") {
+				e.preventDefault();
+				goPrev();
+			}
+		}
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, []);
+
+	const isFirst = activeIndex === 0;
+	const isLast = activeIndex === ALL_NAV_KEYS.length - 1;
+	const nextNavLabel =
+		activeIndex < ALL_NAV_KEYS.length - 1
+			? NAV_LABELS.get(ALL_NAV_KEYS[activeIndex + 1]) ?? ""
+			: "";
 
 	function renderActiveNav() {
 		switch (activeNav) {
@@ -280,21 +336,42 @@ export function CourseBuilderLayout({
 				);
 			case "attendance":
 				return <CourseAttendanceTab courseId={courseId} />;
-			// Resource Management / Publishing cases removed along with their
-			// NAV_GROUPS entries above — see the comment there to restore:
-			// case "resources": return <CourseResourcesTab courseId={courseId} />;
-			// case "assignments": return <CourseAssignmentsTab courseId={courseId} />;
-			// case "announcements": return <CourseAnnouncementsTab courseId={courseId} />;
-			// case "quizzes": return <CourseQuizzesTab courseId={courseId} />;
-			// case "qa": return <CourseQaTab courseId={courseId} />;
-			// case "review": return <CourseReviewTab course={course} courseId={courseId} />;
 			default:
 				return null;
 		}
 	}
 
+	const sidebar = (
+		<nav aria-label="Course sections" className="flex flex-col gap-1">
+			{NAV_GROUPS.map((group, i) => (
+				<div
+					key={group.label}
+					className={cn(
+						"flex flex-col gap-1",
+						i > 0 && "mt-4 border-t pt-4",
+					)}
+				>
+					<p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+						{group.label}
+					</p>
+					{group.items.map((item) => (
+						<NavButton
+							key={item.key}
+							item={item}
+							active={activeNav === item.key}
+							onSelect={(key) => goToStep(key as NavKey)}
+							reduce={reduce}
+							completion={navCompletion(item.key as NavKey, course)}
+						/>
+					))}
+				</div>
+			))}
+		</nav>
+	);
+
 	return (
 		<div className="flex h-full min-h-0 flex-col gap-4">
+			{/* ── Header ── */}
 			<div className="flex shrink-0 flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
@@ -403,11 +480,38 @@ export function CourseBuilderLayout({
 				</div>
 
 				<div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+					{/* Mobile nav trigger */}
+					<Drawer open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+						<DrawerTrigger asChild>
+							<Button
+								variant="outline"
+								size="sm"
+								className="gap-2 lg:hidden"
+							>
+								<MenuIcon className="size-4" />
+								{NAV_LABELS.get(activeNav) ?? "Navigate"}
+							</Button>
+						</DrawerTrigger>
+						<DrawerContent className="p-4">
+							<DrawerHeader className="pb-2">
+								<DrawerTitle className="text-left text-sm">
+									Course sections
+								</DrawerTitle>
+								<DrawerDescription className="text-left text-xs">
+									Select a section to edit
+								</DrawerDescription>
+							</DrawerHeader>
+							<div className="max-h-80 overflow-y-auto px-1">
+								{sidebar}
+							</div>
+						</DrawerContent>
+					</Drawer>
+
 					{nextStep && !course.isPublished && (
 						<Button
 							variant="outline"
-							onClick={() => setActiveNav(nextStep.key)}
-							className="w-full sm:w-auto"
+							onClick={() => goToStep(nextStep.key)}
+							className="hidden sm:inline-flex"
 						>
 							Next: {nextStep.label}
 							<ChevronRightIcon className="size-4" />
@@ -438,73 +542,44 @@ export function CourseBuilderLayout({
 				</div>
 			</div>
 
+			{/* ── Body ── */}
 			<div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-6">
-				<div className="lg:hidden">
-					<Select
-						value={activeNav}
-						onValueChange={(value) => setActiveNav(value as NavKey)}
-					>
-						<SelectTrigger className="w-full">
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							{NAV_GROUPS.map((group) => (
-								<SelectGroup key={group.label}>
-									<SelectLabel>{group.label}</SelectLabel>
-									{group.items.map(({ key, label, icon: Icon }) => (
-										<SelectItem key={key} value={key}>
-											<Icon />
-											{label}
-										</SelectItem>
-									))}
-								</SelectGroup>
-							))}
-						</SelectContent>
-					</Select>
+				{/* Desktop sidebar */}
+				<div className="hidden w-56 shrink-0 lg:block">
+					<ScrollArea className="h-full pr-2">{sidebar}</ScrollArea>
 				</div>
 
-				<nav
-					aria-label="Course sections"
-					className="hidden w-56 shrink-0 lg:block lg:self-stretch lg:overflow-y-auto"
-				>
-					{NAV_GROUPS.map((group, i) => (
-						<div
-							key={group.label}
-							className={cn(
-								"flex flex-col gap-1",
-								i > 0 && "mt-4 border-t pt-4",
-							)}
-						>
-							<p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
-								{group.label}
-							</p>
-							{group.items.map((item) => (
-								<NavButton
-									key={item.key}
-									item={item}
-									active={activeNav === item.key}
-									onSelect={(key) => setActiveNav(key as NavKey)}
-									reduce={reduce}
-									completion={navCompletion(item.key as NavKey, course)}
-								/>
-							))}
+				{/* Content */}
+				<div className="flex min-h-0 flex-1 flex-col gap-4">
+					<ScrollArea className="flex-1">
+						<div className="pr-4">
+							<AnimatePresence mode="wait" initial={false}>
+								<motion.div
+									key={activeNav}
+									initial={reduce ? false : { opacity: 0, y: 8 }}
+									animate={{ opacity: 1, y: 0 }}
+									exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+									transition={{
+										duration: reduce ? 0 : 0.18,
+										ease: "easeOut",
+									}}
+								>
+									{renderActiveNav()}
+								</motion.div>
+							</AnimatePresence>
 						</div>
-					))}
-				</nav>
+					</ScrollArea>
 
-				<div className="min-h-0 min-w-0 flex-1">
-					<AnimatePresence mode="wait" initial={false}>
-						<motion.div
-							key={activeNav}
-							className="h-full"
-							initial={reduce ? false : { opacity: 0, y: 8 }}
-							animate={{ opacity: 1, y: 0 }}
-							exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-							transition={{ duration: reduce ? 0 : 0.18, ease: "easeOut" }}
-						>
-							{renderActiveNav()}
-						</motion.div>
-					</AnimatePresence>
+					{/* Bottom navigation bar */}
+					<BottomBar
+						activeIndex={activeIndex}
+						total={ALL_NAV_KEYS.length}
+						onPrev={goPrev}
+						onNext={goNext}
+						isFirst={isFirst}
+						isLast={isLast}
+						nextLabel={nextNavLabel}
+					/>
 				</div>
 			</div>
 		</div>

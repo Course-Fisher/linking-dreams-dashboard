@@ -9,10 +9,19 @@ import { useUpdateCourse } from "#/features/instructor/courses/mutations";
 import type { ICourse } from "#/features/instructor/courses/types";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 
+const LANGUAGES = [
+	{ label: "English", value: "English" },
+	{ label: "Nepali", value: "Nepali" },
+] as const;
+
 const schema = z.object({
 	categoryId: z.union([z.number(), z.undefined()]),
 	level: z.enum(["beginner", "intermediate", "advanced"]),
 	type: z.enum(["online", "offline", "private"]),
+	language: z.string(),
+	captions: z.string(),
+	discountEndsAt: z.string().nullable(),
+	hasCertificate: z.boolean(),
 });
 
 const FORM_ID = "course-metadata-form";
@@ -29,10 +38,20 @@ export function MetadataTab({ course }: { course: ICourse }) {
 			categoryId: course.categoryId ?? course.category?.id ?? undefined,
 			level: course.level ?? "beginner",
 			type: course.type ?? "online",
+			language: course.language ?? "English",
+			captions: course.captions?.join(", ") ?? "",
+			discountEndsAt: course.discountEndsAt ?? null,
+			hasCertificate: course.hasCertificate ?? false,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
-			updateMutation.mutate({ id: course.id, data: value });
+			const captions = value.captions
+				? value.captions.split(",").map((c) => c.trim()).filter(Boolean)
+				: [];
+			updateMutation.mutate({
+				id: course.id,
+				data: { ...value, captions },
+			});
 		},
 	});
 
@@ -40,7 +59,7 @@ export function MetadataTab({ course }: { course: ICourse }) {
 		<ListCard
 			icon={<SlidersHorizontalIcon className="size-5" />}
 			title="Metadata"
-			description="Category, level, and course type."
+			description="Category, level, course type, language, and more."
 			footer={
 				<div className="flex w-full justify-end">
 					<form.AppForm>
@@ -96,6 +115,47 @@ export function MetadataTab({ course }: { course: ICourse }) {
 							)}
 						</form.AppField>
 					</div>
+
+					<div className="grid gap-4 sm:grid-cols-2">
+						<form.AppField name="language">
+							{(field) => (
+								<field.SelectField
+									label="Language"
+									options={LANGUAGES.map((l) => ({
+										label: l.label,
+										value: l.value,
+									}))}
+								/>
+							)}
+						</form.AppField>
+
+						<form.AppField name="hasCertificate">
+							{(field) => (
+								<field.SwitchField
+									title="Certificate of completion"
+									description="Students receive a certificate upon finishing the course"
+								/>
+							)}
+						</form.AppField>
+					</div>
+
+					<form.AppField name="captions">
+						{(field) => (
+							<field.TextField
+								label="Captions / Subtitles"
+								placeholder="English, Spanish, Hindi… (comma separated)"
+							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="discountEndsAt">
+						{(field) => (
+							<field.TextField
+								label="Discount ends at"
+								type="datetime-local"
+							/>
+						)}
+					</form.AppField>
 				</FieldGroup>
 			</form>
 		</ListCard>

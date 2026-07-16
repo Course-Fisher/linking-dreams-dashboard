@@ -46,7 +46,7 @@ function CourseItem({
 	const description = (item.description ?? "").replace(/<[^>]*>/g, "").trim();
 
 	return (
-		<Item variant={item.isPublished ? "primary" : "muted"}>
+		<Item variant={item.isPublished ? "default" : "muted"}>
 			<ItemMedia variant="image">
 				{item.thumbnail ? (
 					<img src={item.thumbnail} alt={item.title} />

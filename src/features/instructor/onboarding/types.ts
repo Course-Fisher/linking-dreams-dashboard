@@ -28,6 +28,7 @@ export interface IInstructorProfile {
 	id: number;
 	userId: string;
 	organizationId: string | null;
+	headline: string | null;
 	bio: string | null;
 	qualifications: string | null;
 	expertiseAreas: string | null;
@@ -44,6 +45,7 @@ export interface IInstructorProfile {
 }
 
 export interface ICreateProfilePayload {
+	headline?: string;
 	bio?: string;
 	qualifications?: string;
 	expertiseAreas?: string;
