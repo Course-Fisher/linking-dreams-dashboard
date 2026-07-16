@@ -17,10 +17,7 @@ import {
 	CourseNotFoundArt,
 	CoursesEmptyArt,
 	CurriculumEmptyArt,
-	ReviewsEmptyArt,
 } from "#/features/shared/courses/components/course-illustrations";
-import { CourseReviews } from "#/features/shared/courses/components/course-reviews";
-import { CourseSidebar } from "#/features/shared/courses/components/course-sidebar";
 import type {
 	ICourse,
 	IReview,
@@ -120,11 +117,6 @@ export function CourseDetailsView<
 			/>
 		);
 	}
-
-	const lecturesCount = sections.reduce(
-		(sum, section) => sum + (section.lessonsCount ?? 0),
-		0,
-	);
 
 	const avgRating =
 		reviews.length > 0
