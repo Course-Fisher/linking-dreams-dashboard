@@ -9,6 +9,7 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
+import { RichTextContent } from "#/components/tiptap";
 import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import { Button } from "#/components/ui/button";
 import {
@@ -66,7 +67,9 @@ function CourseAnnouncementItem({
 						/>
 					</MessageHeader>
 					<Bubble variant={item.isPublished ? "default" : "muted"}>
-						<BubbleContent>{item.content}</BubbleContent>
+						<BubbleContent>
+							<RichTextContent html={item.content} />
+						</BubbleContent>
 					</Bubble>
 					<MessageFooter className="gap-1">
 						<PublishToggleButton
@@ -186,6 +189,7 @@ export function CourseAnnouncementsTab({
 
 	return (
 		<ListCard
+			fill={!sectionId}
 			icon={<MegaphoneIcon className="size-5" />}
 			title="Announcements"
 			description="Keep students updated on this course."

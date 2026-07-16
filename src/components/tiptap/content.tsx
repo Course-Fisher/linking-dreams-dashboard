@@ -18,3 +18,13 @@ export function RichTextContent({ html, className }: RichTextContentProps) {
 		/>
 	);
 }
+
+/**
+ * Plain-text excerpt of Tiptap HTML — for truncated single/two-line previews
+ * (list rows, badges) where rendering markup would break `truncate`/
+ * `line-clamp`. Use `RichTextContent` instead wherever the full body renders.
+ */
+export function stripHtml(html: string | null | undefined): string {
+	if (!html) return "";
+	return DOMPurify.sanitize(html, { ALLOWED_TAGS: [] }).trim();
+}

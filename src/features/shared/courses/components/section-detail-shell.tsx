@@ -1,7 +1,7 @@
 import { ArrowLeftIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { RichTextContent } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { cn } from "#/lib/utils";
 
 interface SectionDetailShellProps {
@@ -56,29 +56,19 @@ export function SectionDetailShell({
 						</span>
 					</div>
 					{description && (
-						<p className="line-clamp-2 text-sm text-muted-foreground">
-							{description}
-						</p>
+						<RichTextContent
+							html={description}
+							className="line-clamp-2 text-sm"
+						/>
 					)}
 				</div>
 			</div>
 
-			<Tabs defaultValue="lessons" className="min-h-0 flex-1">
-				<TabsList className="shrink-0">
-					<TabsTrigger value="lessons">Lessons</TabsTrigger>
-					<TabsTrigger value="announcements">Announcements</TabsTrigger>
-					<TabsTrigger value="resources">Resources</TabsTrigger>
-				</TabsList>
-				<TabsContent value="lessons" className="min-h-0">
-					{lessonsSlot}
-				</TabsContent>
-				<TabsContent value="announcements" className="min-h-0">
-					{announcementsSlot}
-				</TabsContent>
-				<TabsContent value="resources" className="min-h-0">
-					{resourcesSlot}
-				</TabsContent>
-			</Tabs>
+			<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+				{lessonsSlot}
+				{announcementsSlot}
+				{resourcesSlot}
+			</div>
 		</div>
 	);
 }

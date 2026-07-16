@@ -14,6 +14,7 @@ import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
+import { RichTextContent, stripHtml } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -151,7 +152,9 @@ export function SectionItem({
 											</span>
 										</ItemTitle>
 										{item.description && (
-											<ItemDescription>{item.description}</ItemDescription>
+											<ItemDescription>
+												{stripHtml(item.description)}
+											</ItemDescription>
 										)}
 									</ItemContent>
 								</Item>
@@ -243,9 +246,11 @@ export function SectionItem({
 							<Badge variant="outline">${item.price} individually</Badge>
 						)}
 					</div>
-					<p className="text-sm text-muted-foreground">
-						{item.description || "No description yet."}
-					</p>
+					{item.description ? (
+						<RichTextContent html={item.description} className="text-sm" />
+					) : (
+						<p className="text-sm text-muted-foreground">No description yet.</p>
+					)}
 					<p className="text-xs text-muted-foreground">
 						{item.lessonsCount ?? 0}{" "}
 						{item.lessonsCount === 1 ? "lesson" : "lessons"}

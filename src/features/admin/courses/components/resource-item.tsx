@@ -12,6 +12,7 @@ import {
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { stripHtml } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import { Button } from "#/components/ui/button";
@@ -85,7 +86,7 @@ export function ResourceItem({ item }: { item: IResource }) {
 									className="text-left"
 									onClick={() => setIsPreviewOpen(true)}
 								>
-									{item.description || item.url}
+									{stripHtml(item.description) || item.url}
 								</button>
 							</BubbleContent>
 						</Bubble>

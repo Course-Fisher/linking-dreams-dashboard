@@ -1,33 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
 import { SquarePenIcon, Trash2Icon } from "lucide-react";
-import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { CoursePreviewDialog } from "#/features/admin/courses/views/details";
 import type { ICourse } from "#/features/shared/courses/types";
-
-function CourseTitleCell({ course }: { course: ICourse }) {
-	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-
-	return (
-		<div className="flex items-center gap-3">
-			<button
-				type="button"
-				className="font-medium text-left hover:underline"
-				onClick={() => setIsPreviewOpen(true)}
-			>
-				{course.title}
-			</button>
-			<CoursePreviewDialog
-				courseId={course.id}
-				title={course.title}
-				open={isPreviewOpen}
-				onOpenChange={setIsPreviewOpen}
-			/>
-		</div>
-	);
-}
 
 export function getCourseColumns(
 	onDelete: (id: string) => void,
@@ -36,7 +12,15 @@ export function getCourseColumns(
 		{
 			id: "title",
 			header: "Course",
-			cell: ({ row }) => <CourseTitleCell course={row.original} />,
+			cell: ({ row }) => (
+				<Link
+					to="/admin/courses/$courseId"
+					params={{ courseId: row.original.id }}
+					className="font-medium hover:underline"
+				>
+					{row.original.title}
+				</Link>
+			),
 		},
 		{
 			id: "category",

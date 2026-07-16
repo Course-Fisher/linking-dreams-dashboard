@@ -46,11 +46,7 @@ export function ResourcePreviewDialog({
 				)}
 
 				{item.description ? (
-					item.type === "text" ? (
-						<RichTextContent html={item.description} className="text-sm" />
-					) : (
-						<p className="text-sm text-muted-foreground">{item.description}</p>
-					)
+					<RichTextContent html={item.description} className="text-sm" />
 				) : (
 					<p className="text-sm text-muted-foreground">No description.</p>
 				)}

@@ -1,7 +1,7 @@
 import type { UseMutationResult } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { SquarePenIcon, Trash2Icon } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { ImagePlaceholderArt } from "#/components/shared/empty-state-art";
 import { Badge } from "#/components/ui/badge";
@@ -21,6 +21,10 @@ type EditRoute =
 	| "/instructor/courses/$courseId/edit"
 	| "/admin/courses/$courseId/edit";
 
+type DetailsRoute =
+	| "/instructor/courses/$courseId"
+	| "/admin/courses/$courseId";
+
 // ponytail: unknown generics avoid coupling to each feature's specific return shape
 type DeleteMutation = Pick<
 	UseMutationResult<unknown, unknown, string, unknown>,
@@ -30,20 +34,15 @@ type DeleteMutation = Pick<
 function CourseItem({
 	item,
 	editRoute,
+	detailsRoute,
 	onDeleteClick,
-	renderPreview,
 }: {
 	item: ICourse;
 	editRoute: EditRoute;
+	detailsRoute: DetailsRoute;
 	onDeleteClick: (id: string) => void;
-	renderPreview: (
-		course: ICourse,
-		open: boolean,
-		onOpenChange: (open: boolean) => void,
-	) => ReactNode;
 }) {
 	const navigate = useNavigate();
-	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const description = (item.description ?? "").replace(/<[^>]*>/g, "").trim();
 
 	return (
@@ -57,14 +56,13 @@ function CourseItem({
 			</ItemMedia>
 			<ItemContent>
 				<ItemTitle>
-					<button
-						type="button"
-						className="text-left hover:underline"
-						onClick={() => setIsPreviewOpen(true)}
+					<Link
+						to={detailsRoute}
+						params={{ courseId: item.id }}
+						className="hover:underline"
 					>
 						{item.title}
-					</button>
-					{renderPreview(item, isPreviewOpen, setIsPreviewOpen)}
+					</Link>
 					{item.sectionsCount !== undefined && (
 						<Badge variant="outline" className="ml-2">
 							{item.sectionsCount}{" "}
@@ -108,13 +106,8 @@ function CourseItem({
 type CourseListProps = {
 	courses: ICourse[];
 	editRoute: EditRoute;
+	detailsRoute: DetailsRoute;
 	deleteMutation: DeleteMutation;
-	/** Renders the role-specific `CoursePreviewDialog` for a course row. */
-	renderPreview: (
-		course: ICourse,
-		open: boolean,
-		onOpenChange: (open: boolean) => void,
-	) => ReactNode;
 };
 
 /** Renders the course items + delete dialog. Caller handles loading/empty
@@ -122,8 +115,8 @@ type CourseListProps = {
 export function CourseList({
 	courses,
 	editRoute,
+	detailsRoute,
 	deleteMutation,
-	renderPreview,
 }: CourseListProps) {
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -135,8 +128,8 @@ export function CourseList({
 						key={course.id}
 						item={course}
 						editRoute={editRoute}
+						detailsRoute={detailsRoute}
 						onDeleteClick={setDeletingId}
-						renderPreview={renderPreview}
 					/>
 				))}
 			</ItemGroup>

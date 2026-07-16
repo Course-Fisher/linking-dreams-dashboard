@@ -2,9 +2,12 @@ export interface ICourse {
 	id: string;
 	title: string;
 	slug: string;
+	subtitle?: string;
 	description?: string;
 	thumbnail?: string;
 	videoUrl?: string;
+	whatYouWillLearn?: string;
+	requirements?: string;
 	price: number;
 	discountedPrice: number;
 	level?: "beginner" | "intermediate" | "advanced";
