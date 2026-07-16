@@ -2,6 +2,7 @@
 
 import type { ISection } from "#/features/instructor/courses/types";
 import { CourseAnnouncementsTab } from "#/features/instructor/courses/views/tabs/announcements";
+import { CourseAssignmentsTab } from "#/features/instructor/courses/views/tabs/assignments";
 import { CourseResourcesTab } from "#/features/instructor/courses/views/tabs/resources";
 import { SectionDetailShell } from "#/features/shared/courses/components/section-detail-shell";
 import { SectionLessonsPanel } from "./section-lessons-panel";
@@ -29,6 +30,9 @@ export function SectionDetail({
 			}
 			resourcesSlot={
 				<CourseResourcesTab courseId={courseId} sectionId={section.id} />
+			}
+			assignmentsSlot={
+				<CourseAssignmentsTab courseId={courseId} sectionId={section.id} />
 			}
 		/>
 	);

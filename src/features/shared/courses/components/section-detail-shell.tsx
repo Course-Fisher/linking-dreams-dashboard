@@ -2,6 +2,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { RichTextContent } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { cn } from "#/lib/utils";
 
 interface SectionDetailShellProps {
@@ -12,13 +13,15 @@ interface SectionDetailShellProps {
 	lessonsSlot: ReactNode;
 	announcementsSlot: ReactNode;
 	resourcesSlot: ReactNode;
+	assignmentsSlot: ReactNode;
 }
 
 /**
  * Drill-down view for a single curriculum section: a back arrow to return to
- * the section list, and its Lessons/Announcements/Resources scoped to just
- * this section. Shared by admin and instructor — each persona wraps this with
- * its own data-fetching for the three slots.
+ * the section list, and its Lessons/Announcements/Resources/Assignments
+ * scoped to just this section — same tabbed layout as the course builder's
+ * own nav. Shared by admin and instructor — each persona wraps this with its
+ * own data-fetching for the four slots.
  */
 export function SectionDetailShell({
 	title,
@@ -28,6 +31,7 @@ export function SectionDetailShell({
 	lessonsSlot,
 	announcementsSlot,
 	resourcesSlot,
+	assignmentsSlot,
 }: SectionDetailShellProps) {
 	return (
 		<div className="flex h-full min-h-0 flex-col gap-4">
@@ -64,11 +68,23 @@ export function SectionDetailShell({
 				</div>
 			</div>
 
-			<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-				{lessonsSlot}
-				{announcementsSlot}
-				{resourcesSlot}
-			</div>
+			<Tabs
+				defaultValue="lessons"
+				className="flex min-h-0 flex-1 flex-col gap-4"
+			>
+				<TabsList>
+					<TabsTrigger value="lessons">Lessons</TabsTrigger>
+					<TabsTrigger value="announcements">Announcements</TabsTrigger>
+					<TabsTrigger value="resources">Resources</TabsTrigger>
+					<TabsTrigger value="assignments">Assignments</TabsTrigger>
+				</TabsList>
+				<div className="min-h-0 flex-1 overflow-y-auto">
+					<TabsContent value="lessons">{lessonsSlot}</TabsContent>
+					<TabsContent value="announcements">{announcementsSlot}</TabsContent>
+					<TabsContent value="resources">{resourcesSlot}</TabsContent>
+					<TabsContent value="assignments">{assignmentsSlot}</TabsContent>
+				</div>
+			</Tabs>
 		</div>
 	);
 }

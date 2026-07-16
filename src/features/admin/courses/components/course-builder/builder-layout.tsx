@@ -2,9 +2,7 @@
 
 import {
 	BookOpenIcon,
-	CalendarClockIcon,
-	ChevronLeftIcon,
-	ChevronRightIcon,
+	// CalendarClockIcon,
 	CircleCheckIcon,
 	CircleIcon,
 	FileTextIcon,
@@ -49,7 +47,7 @@ import {
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
-import { CourseAttendanceTab } from "#/features/shared/attendance/components/attendance-tab";
+// import { CourseAttendanceTab } from "#/features/shared/attendance/components/attendance-tab";
 import { cn } from "#/lib/utils";
 
 interface CourseBuilderLayoutProps {
@@ -78,8 +76,8 @@ const NAV_GROUPS = [
 	{
 		label: "Course Structure",
 		items: [
-			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
-			{ key: "attendance", label: "Live Classes", icon: CalendarClockIcon },
+			{ key: "curriculum", label: "Live Classes", icon: BookOpenIcon },
+			// { key: "attendance", label: "Live Classes", icon: CalendarClockIcon },
 		],
 	},
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
@@ -137,55 +135,6 @@ function NavButton({
 	);
 }
 
-function BottomBar({
-	activeIndex,
-	total,
-	onPrev,
-	onNext,
-	isFirst,
-	isLast,
-	nextLabel,
-}: {
-	activeIndex: number;
-	total: number;
-	onPrev: () => void;
-	onNext: () => void;
-	isFirst: boolean;
-	isLast: boolean;
-	nextLabel: string;
-}) {
-	return (
-		<div className="flex shrink-0 items-center justify-between gap-4 rounded-lg border bg-card px-4 py-3">
-			<p className="hidden text-xs text-muted-foreground sm:block">
-				Step <span className="font-medium tabular-nums">{activeIndex + 1}</span>{" "}
-				of {total}
-			</p>
-			<div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
-				<Button
-					variant="ghost"
-					size="sm"
-					disabled={isFirst}
-					onClick={onPrev}
-					className="gap-1"
-				>
-					<ChevronLeftIcon className="size-4" />
-					Previous
-				</Button>
-				<Button
-					variant="default"
-					size="sm"
-					disabled={isLast}
-					onClick={onNext}
-					className="gap-1"
-				>
-					{nextLabel ? `Next: ${nextLabel}` : "Next"}
-					<ChevronRightIcon className="size-4" />
-				</Button>
-			</div>
-		</div>
-	);
-}
-
 export function CourseBuilderLayout({
 	course,
 	courseId,
@@ -237,13 +186,6 @@ export function CourseBuilderLayout({
 		return () => window.removeEventListener("keydown", handleKeyDown);
 	}, []);
 
-	const isFirst = activeIndex === 0;
-	const isLast = activeIndex === ALL_NAV_KEYS.length - 1;
-	const nextNavLabel =
-		activeIndex < ALL_NAV_KEYS.length - 1
-			? NAV_LABELS.get(ALL_NAV_KEYS[activeIndex + 1]) ?? ""
-			: "";
-
 	function renderActiveNav() {
 		switch (activeNav) {
 			case "basics":
@@ -266,8 +208,8 @@ export function CourseBuilderLayout({
 						courseIsPublished={course.isPublished}
 					/>
 				);
-			case "attendance":
-				return <CourseAttendanceTab courseId={courseId} />;
+			// case "attendance":
+			// 	return <CourseAttendanceTab courseId={courseId} />;
 			default:
 				return null;
 		}
@@ -419,17 +361,6 @@ export function CourseBuilderLayout({
 					<ScrollArea className="flex-1">
 						<div className="pr-4">{renderActiveNav()}</div>
 					</ScrollArea>
-
-					{/* Bottom navigation bar */}
-					<BottomBar
-						activeIndex={activeIndex}
-						total={ALL_NAV_KEYS.length}
-						onPrev={goPrev}
-						onNext={goNext}
-						isFirst={isFirst}
-						isLast={isLast}
-						nextLabel={nextNavLabel}
-					/>
 				</div>
 			</div>
 		</div>
