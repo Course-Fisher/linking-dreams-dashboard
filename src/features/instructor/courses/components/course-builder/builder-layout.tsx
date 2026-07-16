@@ -16,7 +16,7 @@ import {
 	TagIcon,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -55,16 +55,6 @@ import { cn } from "#/lib/utils";
 interface CourseBuilderLayoutProps {
 	course: ICourse;
 	courseId: string;
-	/** Renders in place of the normal tab content, e.g. a single section's
-	 * detail view reached via /sections/$sectionId — keeps the same header +
-	 * sidebar chrome as the plain builder. Sidebar clicks call `onNavigate`
-	 * instead of switching an internal tab (the caller owns navigation, since
-	 * this is rendered from a different route than the tabs it points at). */
-	sectionOverride?: {
-		activeKey: NavKey;
-		content: ReactNode;
-		onNavigate: (key: NavKey) => void;
-	};
 }
 
 type NavItem = { key: string; label: string; icon: LucideIcon };
@@ -208,15 +198,13 @@ function NavButton({
 export function CourseBuilderLayout({
 	course,
 	courseId,
-	sectionOverride,
 }: CourseBuilderLayoutProps) {
-	const [internalActiveNav, setInternalActiveNav] = useState<NavKey>("info");
+	const [activeNav, setActiveNav] = useState<NavKey>("info");
 	const [checklistOpen, setChecklistOpen] = useState(false);
 	const [mobileNavOpen, setMobileNavOpen] = useState(false);
 	const reduce = useReducedMotion() ?? false;
 	const submitForReview = useSubmitForReview(courseId);
 
-	const activeNav = sectionOverride?.activeKey ?? internalActiveNav;
 	const activeIndex = ALL_NAV_KEYS.indexOf(activeNav);
 
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
@@ -232,11 +220,7 @@ export function CourseBuilderLayout({
 		: undefined;
 
 	const goToStep = (key: NavKey) => {
-		if (sectionOverride) {
-			sectionOverride.onNavigate(key);
-			return;
-		}
-		setInternalActiveNav(key);
+		setActiveNav(key);
 		setChecklistOpen(false);
 		setMobileNavOpen(false);
 	};
@@ -272,7 +256,6 @@ export function CourseBuilderLayout({
 	}, []);
 
 	function renderActiveNav() {
-		if (sectionOverride) return sectionOverride.content;
 		switch (activeNav) {
 			case "info":
 				return <InfoTab course={course} />;
