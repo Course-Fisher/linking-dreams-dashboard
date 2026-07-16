@@ -26,6 +26,7 @@ import {
 	fetchCourseWishlists,
 	fetchLessons,
 	fetchResources,
+	fetchSection,
 	fetchSections,
 } from "./services";
 
@@ -81,6 +82,12 @@ export const getSectionsOptions = (
 	queryOptions({
 		queryKey: sectionsKeys.lists(courseId, params),
 		queryFn: () => fetchSections(courseId, params),
+	});
+
+export const getSectionOptions = (courseId: string, id: string) =>
+	queryOptions({
+		queryKey: sectionsKeys.detail(courseId, id),
+		queryFn: () => fetchSection(courseId, id),
 	});
 
 export const getLessonsOptions = (

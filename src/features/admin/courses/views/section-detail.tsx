@@ -4,7 +4,7 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { LoadingArt } from "#/components/shared/empty-state-art";
 import { Button } from "#/components/ui/button";
 import { SectionDetail } from "#/features/admin/courses/components/section-detail";
-import { getSectionsOptions } from "#/features/admin/courses/queries";
+import { getSectionOptions } from "#/features/admin/courses/queries";
 import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 export function SectionDetailPage({
@@ -15,8 +15,9 @@ export function SectionDetailPage({
 	sectionId: string;
 }) {
 	const navigate = useNavigate();
-	const { data, isLoading } = useQuery(getSectionsOptions(courseId));
-	const section = data?.data.find((s) => s.id === sectionId);
+	const { data: section, isLoading } = useQuery(
+		getSectionOptions(courseId, sectionId),
+	);
 
 	if (isLoading) {
 		return (

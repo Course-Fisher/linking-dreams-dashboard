@@ -88,6 +88,13 @@ export async function fetchSections(
 	return data;
 }
 
+export async function fetchSection(courseId: string, id: string) {
+	const { data } = await axiosInstance.get<ISection>(
+		`${sectionsPath(courseId)}/${id}`,
+	);
+	return data;
+}
+
 export async function createSection(
 	courseId: string,
 	data: ICreateSectionPayload,

@@ -11,6 +11,8 @@ export const sectionsKeys = {
 	all: ["admin", "sections"] as const,
 	lists: (courseId: string, params?: Record<string, unknown>) =>
 		[...sectionsKeys.all, "list", courseId, params] as const,
+	detail: (courseId: string, id: string) =>
+		[...sectionsKeys.all, "detail", courseId, id] as const,
 };
 
 export const lessonsKeys = {
