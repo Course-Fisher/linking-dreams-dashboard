@@ -16,7 +16,7 @@ import {
 	TagIcon,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -55,6 +55,16 @@ import { cn } from "#/lib/utils";
 interface CourseBuilderLayoutProps {
 	course: ICourse;
 	courseId: string;
+	/** Renders in place of the normal tab content, e.g. a single section's
+	 * detail view reached via /sections/$sectionId — keeps the same header +
+	 * sidebar chrome as the plain builder. Sidebar clicks call `onNavigate`
+	 * instead of switching an internal tab (the caller owns navigation, since
+	 * this is rendered from a different route than the tabs it points at). */
+	sectionOverride?: {
+		activeKey: NavKey;
+		content: ReactNode;
+		onNavigate: (key: NavKey) => void;
+	};
 }
 
 type NavItem = { key: string; label: string; icon: LucideIcon };
@@ -198,13 +208,15 @@ function NavButton({
 export function CourseBuilderLayout({
 	course,
 	courseId,
+	sectionOverride,
 }: CourseBuilderLayoutProps) {
-	const [activeNav, setActiveNav] = useState<NavKey>("info");
+	const [internalActiveNav, setInternalActiveNav] = useState<NavKey>("info");
 	const [checklistOpen, setChecklistOpen] = useState(false);
 	const [mobileNavOpen, setMobileNavOpen] = useState(false);
 	const reduce = useReducedMotion() ?? false;
 	const submitForReview = useSubmitForReview(courseId);
 
+	const activeNav = sectionOverride?.activeKey ?? internalActiveNav;
 	const activeIndex = ALL_NAV_KEYS.indexOf(activeNav);
 
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
@@ -220,7 +232,11 @@ export function CourseBuilderLayout({
 		: undefined;
 
 	const goToStep = (key: NavKey) => {
-		setActiveNav(key);
+		if (sectionOverride) {
+			sectionOverride.onNavigate(key);
+			return;
+		}
+		setInternalActiveNav(key);
 		setChecklistOpen(false);
 		setMobileNavOpen(false);
 	};
@@ -256,6 +272,7 @@ export function CourseBuilderLayout({
 	}, []);
 
 	function renderActiveNav() {
+		if (sectionOverride) return sectionOverride.content;
 		switch (activeNav) {
 			case "info":
 				return <InfoTab course={course} />;
@@ -289,10 +306,7 @@ export function CourseBuilderLayout({
 			{NAV_GROUPS.map((group, i) => (
 				<div
 					key={group.label}
-					className={cn(
-						"flex flex-col gap-1",
-						i > 0 && "mt-4 border-t pt-4",
-					)}
+					className={cn("flex flex-col gap-1", i > 0 && "mt-4 border-t pt-4")}
 				>
 					<p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
 						{group.label}
@@ -426,11 +440,7 @@ export function CourseBuilderLayout({
 					{/* Mobile nav trigger */}
 					<Drawer open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
 						<DrawerTrigger asChild>
-							<Button
-								variant="outline"
-								size="sm"
-								className="gap-2 lg:hidden"
-							>
+							<Button variant="outline" size="sm" className="gap-2 lg:hidden">
 								<MenuIcon className="size-4" />
 								{NAV_LABELS.get(activeNav) ?? "Navigate"}
 							</Button>
@@ -444,9 +454,7 @@ export function CourseBuilderLayout({
 									Select a section to edit
 								</DrawerDescription>
 							</DrawerHeader>
-							<div className="max-h-80 overflow-y-auto px-1">
-								{sidebar}
-							</div>
+							<div className="max-h-80 overflow-y-auto px-1">{sidebar}</div>
 						</DrawerContent>
 					</Drawer>
 

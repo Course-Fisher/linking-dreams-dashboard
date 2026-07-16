@@ -3,9 +3,16 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { EmptyState } from "#/components/shared/empty-state";
 import { LoadingArt } from "#/components/shared/empty-state-art";
 import { Button } from "#/components/ui/button";
+import { CourseBuilderLayout } from "#/features/admin/courses/components/course-builder/builder-layout";
 import { SectionDetail } from "#/features/admin/courses/components/section-detail";
-import { getSectionOptions } from "#/features/admin/courses/queries";
-import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import {
+	getCourseOptions,
+	getSectionOptions,
+} from "#/features/admin/courses/queries";
+import {
+	CourseNotFoundArt,
+	CurriculumEmptyArt,
+} from "#/features/shared/courses/components/course-illustrations";
 
 export function SectionDetailPage({
 	courseId,
@@ -15,11 +22,14 @@ export function SectionDetailPage({
 	sectionId: string;
 }) {
 	const navigate = useNavigate();
-	const { data: section, isLoading } = useQuery(
+	const { data: course, isLoading: isCourseLoading } = useQuery(
+		getCourseOptions(courseId),
+	);
+	const { data: section, isLoading: isSectionLoading } = useQuery(
 		getSectionOptions(courseId, sectionId),
 	);
 
-	if (isLoading) {
+	if (isCourseLoading || isSectionLoading) {
 		return (
 			<EmptyState
 				className="min-h-96"
@@ -29,30 +39,50 @@ export function SectionDetailPage({
 		);
 	}
 
-	if (!section) {
+	if (!course) {
 		return (
 			<EmptyState
 				className="min-h-96"
-				art={<CurriculumEmptyArt />}
-				title="Section not found"
+				art={<CourseNotFoundArt />}
+				title="Course not found"
 				action={
 					<Button asChild>
-						<Link to="/admin/courses/$courseId/edit" params={{ courseId }}>
-							Back to curriculum
-						</Link>
+						<Link to="/admin/courses">Back to courses</Link>
 					</Button>
 				}
 			/>
 		);
 	}
 
+	const backToEdit = () =>
+		navigate({ to: "/admin/courses/$courseId/edit", params: { courseId } });
+
+	if (!section) {
+		return (
+			<EmptyState
+				className="min-h-96"
+				art={<CurriculumEmptyArt />}
+				title="Section not found"
+				action={<Button onClick={backToEdit}>Back to curriculum</Button>}
+			/>
+		);
+	}
+
 	return (
-		<SectionDetail
-			section={section}
+		<CourseBuilderLayout
+			course={course}
 			courseId={courseId}
-			onBack={() =>
-				navigate({ to: "/admin/courses/$courseId/edit", params: { courseId } })
-			}
+			sectionOverride={{
+				activeKey: "curriculum",
+				content: (
+					<SectionDetail
+						section={section}
+						courseId={courseId}
+						onBack={backToEdit}
+					/>
+				),
+				onNavigate: backToEdit,
+			}}
 		/>
 	);
 }
