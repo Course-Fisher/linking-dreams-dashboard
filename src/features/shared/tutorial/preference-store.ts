@@ -8,8 +8,12 @@ import { storage } from "./store";
 interface TutorialPreferenceState {
 	tourEnabled: boolean;
 	howItWorksEnabled: boolean;
+	/** Whether the user has completed/dismissed the "How it works" dialog at
+	 * least once — once true, the sidebar nav item stops showing it. */
+	howItWorksSeen: boolean;
 	setTourEnabled: (enabled: boolean) => void;
 	setHowItWorksEnabled: (enabled: boolean) => void;
+	markHowItWorksSeen: () => void;
 }
 
 export const useTutorialPreferenceStore = create<TutorialPreferenceState>()(
@@ -17,8 +21,10 @@ export const useTutorialPreferenceStore = create<TutorialPreferenceState>()(
 		(set) => ({
 			tourEnabled: true,
 			howItWorksEnabled: true,
+			howItWorksSeen: false,
 			setTourEnabled: (tourEnabled) => set({ tourEnabled }),
 			setHowItWorksEnabled: (howItWorksEnabled) => set({ howItWorksEnabled }),
+			markHowItWorksSeen: () => set({ howItWorksSeen: true }),
 		}),
 		{ name: "ld-tutorial-preferences", storage },
 	),

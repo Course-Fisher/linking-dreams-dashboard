@@ -93,6 +93,7 @@ const InstructorSidebar = ({
 	const howItWorksEnabled = useTutorialPreferenceStore(
 		(s) => s.howItWorksEnabled,
 	);
+	const howItWorksSeen = useTutorialPreferenceStore((s) => s.howItWorksSeen);
 	return (
 		<Sidebar variant="inset" collapsible="icon" {...props}>
 			<SidebarHeader>
@@ -115,7 +116,7 @@ const InstructorSidebar = ({
 				<NavSecondary
 					items={[
 						...data.teaching,
-						...(howItWorksEnabled
+						...(howItWorksEnabled && !howItWorksSeen
 							? [
 									{
 										title: "How it works",

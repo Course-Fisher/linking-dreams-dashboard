@@ -129,6 +129,7 @@ const AdminSidebar = ({
 	const howItWorksEnabled = useTutorialPreferenceStore(
 		(s) => s.howItWorksEnabled,
 	);
+	const howItWorksSeen = useTutorialPreferenceStore((s) => s.howItWorksSeen);
 	return (
 		<Sidebar variant="inset" collapsible="icon" {...props}>
 			<SidebarHeader>
@@ -147,7 +148,7 @@ const AdminSidebar = ({
 				<NavSecondary
 					items={[
 						...data.learning,
-						...(howItWorksEnabled
+						...(howItWorksEnabled && !howItWorksSeen
 							? [
 									{
 										title: "How it works",
