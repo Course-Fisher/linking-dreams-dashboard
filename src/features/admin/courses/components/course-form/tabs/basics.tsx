@@ -10,6 +10,7 @@ import type { ICourse } from "#/features/admin/courses/types";
 
 const schema = z.object({
 	title: z.string().min(1, "Title is required"),
+	subtitle: z.string(),
 	description: z.string(),
 });
 
@@ -24,6 +25,7 @@ export function BasicInfoTab({ course }: { course: ICourse }) {
 	const form = useAppForm({
 		defaultValues: {
 			title: course.title ?? "",
+			subtitle: course.subtitle ?? "",
 			description: course.description ?? "",
 		},
 		validators: { onSubmit: schema },
@@ -62,6 +64,15 @@ export function BasicInfoTab({ course }: { course: ICourse }) {
 					<form.AppField name="title">
 						{(field) => (
 							<field.TextField label="Title" placeholder="Course title" />
+						)}
+					</form.AppField>
+
+					<form.AppField name="subtitle">
+						{(field) => (
+							<field.TextField
+								label="Subtitle"
+								placeholder="Short tagline shown under the title"
+							/>
 						)}
 					</form.AppField>
 
