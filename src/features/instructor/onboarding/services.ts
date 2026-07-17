@@ -36,14 +36,26 @@ function buildProfileFormData(
 	return formData;
 }
 
+/** Starts the onboarding draft, or returns the existing one when resuming. */
 export const createProfile = async (
 	payload: ICreateProfilePayload,
 	files: IProfileDocumentFile[] = [],
 ) => {
-	const { data } = await axiosInstance.post<{ message: string }>(
+	const { data } = await axiosInstance.post<IInstructorProfile>(
 		"/instructor-profiles/me",
 		buildProfileFormData(payload, files),
 		{ headers: { "Content-Type": "multipart/form-data" } },
+	);
+	return data;
+};
+
+/**
+ * Hands the finished draft to staff review. Separate from `updateProfile` so
+ * saving wizard progress can never submit by accident.
+ */
+export const submitProfile = async () => {
+	const { data } = await axiosInstance.post<{ message: string }>(
+		"/instructor-profiles/me/submit",
 	);
 	return data;
 };

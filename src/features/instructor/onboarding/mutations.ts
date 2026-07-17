@@ -5,11 +5,17 @@ import {
 	createProfile,
 	deleteDocument,
 	type IProfileDocumentFile,
+	submitProfile,
 	updateProfile,
 	uploadDocument,
 } from "./services";
 import type { ICreateProfilePayload, IUpdateProfilePayload } from "./types";
 
+/**
+ * Creates the onboarding draft (or resumes it — the endpoint is idempotent).
+ * Silent by design: the wizard calls this while autosaving, where a toast on
+ * every step would be noise.
+ */
 export function useCreateProfile(options?: { onSuccess?: () => void }) {
 	const queryClient = useQueryClient();
 	return useMutation({
@@ -20,15 +26,18 @@ export function useCreateProfile(options?: { onSuccess?: () => void }) {
 			payload: ICreateProfilePayload;
 			files?: IProfileDocumentFile[];
 		}) => createProfile(payload, files),
-		onSuccess: ({ message }) => {
-			toast.success(message);
+		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
 			options?.onSuccess?.();
 		},
 	});
 }
 
-export function useUpdateProfile(options?: { onSuccess?: () => void }) {
+export function useUpdateProfile(options?: {
+	onSuccess?: () => void;
+	/** Suppress the success toast — for background autosaves. */
+	silent?: boolean;
+}) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: ({
@@ -39,7 +48,19 @@ export function useUpdateProfile(options?: { onSuccess?: () => void }) {
 			files?: IProfileDocumentFile[];
 		}) => updateProfile(payload, files),
 		onSuccess: () => {
-			toast.success("Profile saved");
+			if (!options?.silent) toast.success("Profile saved");
+			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
+			options?.onSuccess?.();
+		},
+	});
+}
+
+export function useSubmitProfile(options?: { onSuccess?: () => void }) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: submitProfile,
+		onSuccess: ({ message }) => {
+			toast.success(message);
 			queryClient.invalidateQueries({ queryKey: onboardingKeys.profile() });
 			options?.onSuccess?.();
 		},

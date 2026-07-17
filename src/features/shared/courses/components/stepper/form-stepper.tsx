@@ -48,6 +48,20 @@ interface FormStepperProps<TValues> {
 	onComplete: () => void;
 	/** Close/cancel from the first step's back button. */
 	onCancel: () => void;
+	/** Label of the first step's back button. Defaults to "Cancel". */
+	cancelLabel?: string;
+	/**
+	 * Container chrome. Defaults to the fixed-height dialog shell the section /
+	 * lesson forms need; a full-page host overrides the sizing here.
+	 */
+	className?: string;
+	/** Step to open on — for resuming a part-finished flow. */
+	initialIndex?: number;
+	/**
+	 * Fired with the index of the step just completed, as the user advances off
+	 * it. For autosaving progress; advancing does not wait on it.
+	 */
+	onStepComplete?: (completedIndex: number) => void;
 }
 
 const slide = {
@@ -73,14 +87,24 @@ export function FormStepper<TValues>({
 	isPending,
 	onComplete,
 	onCancel,
+	cancelLabel = "Cancel",
+	className,
+	initialIndex = 0,
+	onStepComplete,
 }: FormStepperProps<TValues>) {
 	const reduce = useReducedMotion();
-	const [{ index, direction }, setStep] = useState({ index: 0, direction: 1 });
+	// Clamped: a persisted step from a longer/older flow must not index past the
+	// end of `steps` and blow up on `steps[index]`.
+	const startIndex = Math.min(Math.max(initialIndex, 0), steps.length - 1);
+	const [{ index, direction }, setStep] = useState({
+		index: startIndex,
+		direction: 1,
+	});
 	// Lags `index` until the exiting step's animation finishes, so the grid
 	// doesn't switch column layout while the previous step's content is
 	// still sliding out (which briefly showed the wrong step's fields in the
 	// new layout).
-	const [layoutIndex, setLayoutIndex] = useState(0);
+	const [layoutIndex, setLayoutIndex] = useState(startIndex);
 
 	const isFirst = index === 0;
 	const isLast = index === steps.length - 1;
@@ -93,6 +117,7 @@ export function FormStepper<TValues>({
 			onComplete();
 			return;
 		}
+		onStepComplete?.(index);
 		setStep((s) => ({ index: s.index + 1, direction: 1 }));
 	};
 
@@ -113,7 +138,12 @@ export function FormStepper<TValues>({
 	const isFullWidth = !!steps[layoutIndex].fullWidth;
 
 	return (
-		<div className="-m-4 flex h-[560px] flex-col overflow-hidden rounded-xl">
+		<div
+			className={cn(
+				"-m-4 flex h-[560px] flex-col overflow-hidden rounded-xl",
+				className,
+			)}
+		>
 			{/* progress header */}
 			<div className="flex flex-col gap-3 border-b bg-muted/30 px-5 py-4 sm:px-8">
 				<div className="flex items-center justify-between">
@@ -216,7 +246,7 @@ export function FormStepper<TValues>({
 							onClick={isFirst ? onCancel : goPrev}
 							disabled={isPending}
 						>
-							{isFirst ? "Cancel" : "Back"}
+							{isFirst ? cancelLabel : "Back"}
 						</Button>
 
 						<Button
