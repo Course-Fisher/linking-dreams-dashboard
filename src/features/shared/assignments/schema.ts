@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const assignmentSchema = z.object({
 	title: z.string().min(1, "Title is required"),
-	description: z.string(),
+	description: z.string().optional(),
 	dueAt: z.string().optional(),
 	maxScore: z.coerce.number().min(0).optional(),
 	isFree: z.boolean(),

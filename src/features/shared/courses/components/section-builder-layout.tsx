@@ -1,14 +1,6 @@
 "use client";
 
-import {
-	ClipboardListIcon,
-	type LucideIcon,
-	MegaphoneIcon,
-	MenuIcon,
-	PaperclipIcon,
-	PlayIcon,
-	UsersIcon,
-} from "lucide-react";
+import { type LucideIcon, MenuIcon, PlayIcon, UsersIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -21,50 +13,21 @@ import {
 	DrawerTitle,
 	DrawerTrigger,
 } from "#/components/ui/drawer";
-import {
-	Popover,
-	PopoverContent,
-	PopoverDescription,
-	PopoverHeader,
-	PopoverTitle,
-	PopoverTrigger,
-} from "#/components/ui/popover";
-import { Progress } from "#/components/ui/progress";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { cn } from "#/lib/utils";
 
 type NavItem = { key: string; label: string; icon: LucideIcon };
 
-export const SECTION_BUILDER_TABS = ["lessons"] as const;
+export const SECTION_BUILDER_TABS = ["lessons", "students"] as const;
 
 export type SectionNavKey = (typeof SECTION_BUILDER_TABS)[number];
 export const DEFAULT_SECTION_BUILDER_TAB: SectionNavKey = "lessons";
 
 export const SECTION_NAV_ITEMS = [
 	{ key: "lessons", label: "Lessons", icon: PlayIcon },
-] as const satisfies readonly NavItem[] as readonly {
-	key: SectionNavKey;
-	label: string;
-	icon: LucideIcon;
-}[];
-
-export const LESSON_BUILDER_TABS = [
-	"resources",
-	"assignments",
-	"announcements",
-	"students",
-] as const;
-
-export type LessonNavKey = (typeof LESSON_BUILDER_TABS)[number];
-export const DEFAULT_LESSON_BUILDER_TAB: LessonNavKey = "resources";
-
-export const LESSON_NAV_ITEMS = [
-	{ key: "resources", label: "Resources", icon: PaperclipIcon },
-	{ key: "assignments", label: "Assignments", icon: ClipboardListIcon },
-	{ key: "announcements", label: "Announcements", icon: MegaphoneIcon },
 	{ key: "students", label: "Students", icon: UsersIcon },
 ] as const satisfies readonly NavItem[] as readonly {
-	key: LessonNavKey;
+	key: SectionNavKey;
 	label: string;
 	icon: LucideIcon;
 }[];
@@ -97,51 +60,41 @@ function NavButton({
 	);
 }
 
-interface SectionBuilderLayoutProps<K extends string> {
+interface SectionBuilderLayoutProps {
 	title: string;
 	isPublished: boolean;
-	activeNav: K;
-	onNavChange: (key: K) => void;
-	checks: { key: string; label: string; done: boolean }[];
-	renderContent: (key: K) => ReactNode;
-	navItems?: readonly { key: K; label: string; icon: LucideIcon }[];
+	activeNav: SectionNavKey;
+	onNavChange: (key: SectionNavKey) => void;
+	renderContent: (key: SectionNavKey) => ReactNode;
 	variant?: "card" | "plain";
 }
 
-export function SectionBuilderLayout<K extends string>({
+export function SectionBuilderLayout({
 	title,
 	isPublished,
 	activeNav,
 	onNavChange,
-	checks,
 	renderContent,
-	navItems = SECTION_NAV_ITEMS as unknown as readonly {
-		key: K;
-		label: string;
-		icon: LucideIcon;
-	}[],
 	variant = "card",
-}: SectionBuilderLayoutProps<K>) {
+}: SectionBuilderLayoutProps) {
 	const [mobileNavOpen, setMobileNavOpen] = useState(false);
-	const navLabels = new Map(navItems.map((item) => [item.key, item.label]));
+	const navLabels = new Map(
+		SECTION_NAV_ITEMS.map((item) => [item.key, item.label]),
+	);
 
-	const completedCount = checks.filter((c) => c.done).length;
-	const completionPercent = Math.round((completedCount / checks.length) * 100);
-	const isComplete = completedCount === checks.length;
-
-	const goToStep = (key: K) => {
+	const goToStep = (key: SectionNavKey) => {
 		onNavChange(key);
 		setMobileNavOpen(false);
 	};
 
 	const sidebar = (
 		<nav aria-label="Section content" className="flex flex-col gap-1">
-			{navItems.map((item) => (
+			{SECTION_NAV_ITEMS.map((item) => (
 				<NavButton
 					key={item.key}
 					item={item}
 					active={activeNav === item.key}
-					onSelect={(key) => goToStep(key as K)}
+					onSelect={(key) => goToStep(key as SectionNavKey)}
 				/>
 			))}
 		</nav>
@@ -159,77 +112,21 @@ export function SectionBuilderLayout<K extends string>({
 			)}
 		>
 			<div className="flex shrink-0 flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
-				<div className="flex min-w-0 flex-col gap-2">
-					<div className="flex items-center gap-2">
-						<h1
-							className={cn(
-								"truncate font-bold",
-								variant === "card" ? "text-lg" : "text-2xl tracking-tight",
-							)}
-						>
-							{title}
-						</h1>
-						<Badge
-							variant={isPublished ? "default" : "outline"}
-							className="shrink-0"
-						>
-							{isPublished ? "Published" : "Draft"}
-						</Badge>
-					</div>
-
-					<Popover>
-						<PopoverTrigger asChild>
-							<button
-								type="button"
-								className="group flex w-fit items-center gap-2 rounded-md py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-								aria-label={`Section checklist: ${completedCount} of ${checks.length} steps complete`}
-							>
-								<Progress
-									value={completionPercent}
-									className="w-40 max-w-[50vw]"
-								/>
-								<span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground transition-colors group-hover:text-foreground">
-									{isComplete ? "All set" : `${completionPercent}% complete`}
-								</span>
-							</button>
-						</PopoverTrigger>
-						<PopoverContent align="start" className="w-64">
-							<PopoverHeader>
-								<PopoverTitle>Section checklist</PopoverTitle>
-								<PopoverDescription>
-									{isComplete
-										? "This section has content in every area."
-										: `${completedCount} of ${checks.length} areas have content`}
-								</PopoverDescription>
-							</PopoverHeader>
-							<ul className="mt-1 flex flex-col gap-0.5">
-								{checks.map(({ key, label, done }) => (
-									<li key={key}>
-										<button
-											type="button"
-											onClick={() => goToStep(key as K)}
-											className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-sm outline-none transition-colors hover:bg-muted focus-visible:bg-muted"
-										>
-											<span
-												className={cn(
-													"size-2 shrink-0 rounded-full",
-													done ? "bg-primary" : "bg-muted-foreground/40",
-												)}
-												aria-hidden
-											/>
-											<span
-												className={
-													done ? "text-foreground" : "text-muted-foreground"
-												}
-											>
-												{label}
-											</span>
-										</button>
-									</li>
-								))}
-							</ul>
-						</PopoverContent>
-					</Popover>
+				<div className="flex min-w-0 items-center gap-2">
+					<h1
+						className={cn(
+							"truncate font-bold",
+							variant === "card" ? "text-lg" : "text-2xl tracking-tight",
+						)}
+					>
+						{title}
+					</h1>
+					<Badge
+						variant={isPublished ? "default" : "outline"}
+						className="shrink-0"
+					>
+						{isPublished ? "Published" : "Draft"}
+					</Badge>
 				</div>
 
 				<Drawer open={mobileNavOpen} onOpenChange={setMobileNavOpen}>

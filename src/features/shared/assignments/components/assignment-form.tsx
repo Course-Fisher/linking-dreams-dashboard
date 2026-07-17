@@ -26,9 +26,11 @@ import type { IAssignment } from "../types";
 
 const assignmentFormSchema = z.object({
 	title: z.string().min(1, "Title is required"),
-	description: z.string(),
 	dueAt: z.string(),
-	maxScore: z.number(),
+	maxScore: z.union([
+		z.number().min(1, "Max score must be at least 1"),
+		z.undefined(),
+	]),
 	isFree: z.boolean(),
 	scope: z.string(),
 });
@@ -36,8 +38,16 @@ const assignmentFormSchema = z.object({
 type AssignmentValues = z.infer<typeof assignmentFormSchema>;
 
 const AUDIENCE_OPTIONS = [
-	{ value: EVERYONE_VALUE, label: "Everyone in this lesson" },
-	{ value: SPECIFIC_STUDENTS_VALUE, label: "Specific students" },
+	{
+		value: EVERYONE_VALUE,
+		label: "Everyone in this lesson",
+		description: "All students who can access this lesson",
+	},
+	{
+		value: SPECIFIC_STUDENTS_VALUE,
+		label: "Specific students",
+		description: "Pick individual enrolled students",
+	},
 ];
 
 interface AssignmentFormProps {
@@ -70,9 +80,8 @@ export function AssignmentForm({
 	const form = useAppForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
-			description: initialValues?.description ?? "",
 			dueAt: initialValues?.dueAt ?? "",
-			maxScore: initialValues?.maxScore ?? 0,
+			maxScore: initialValues?.maxScore ?? undefined,
 			isFree: initialValues?.isFree ?? false,
 			scope: initialValues?.recipientIds?.length
 				? SPECIFIC_STUDENTS_VALUE
@@ -84,7 +93,7 @@ export function AssignmentForm({
 			onSubmit({
 				...rest,
 				dueAt: dueAt || undefined,
-				maxScore: maxScore > 0 ? maxScore : undefined,
+				maxScore: maxScore && maxScore > 0 ? maxScore : undefined,
 				files: files.length > 0 ? files.map((url) => ({ url })) : undefined,
 				studentIds: isSpecificStudentsScope(scope) ? studentIds : [],
 			});
@@ -117,21 +126,6 @@ export function AssignmentForm({
 							autoFocus
 						/>
 					)}
-				</form.AppField>
-			),
-		},
-		{
-			key: "instructions",
-			eyebrow: "Instructions",
-			title: "Describe the work",
-			description: "Shown to students alongside the assignment.",
-			art: LessonContentArt,
-			canAdvance: () => true,
-			multiline: true,
-			fullWidth: true,
-			render: () => (
-				<form.AppField name="description">
-					{(field) => <field.RichTextField />}
 				</form.AppField>
 			),
 		},
@@ -189,30 +183,25 @@ export function AssignmentForm({
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
-				<form.AppField name="isFree">
-					{(field) => (
-						<field.SwitchField
-							title="Free Assignment"
-							description="Visible to students without enrollment"
-						/>
-					)}
-				</form.AppField>
-			),
-		},
-		{
-			key: "audience-choice",
-			eyebrow: "Audience",
-			title: "Who is this for?",
-			description:
-				"Share it with everyone in this lesson, or target specific (enrolled) students.",
-			art: AudienceArt,
-			canAdvance: () => true,
-			render: () => (
-				<form.AppField name="scope">
-					{(field) => (
-						<field.SelectField label="Audience" options={AUDIENCE_OPTIONS} />
-					)}
-				</form.AppField>
+				<>
+					<form.AppField name="isFree">
+						{(field) => (
+							<field.SwitchField
+								title="Free Assignment"
+								description="Visible to students without enrollment"
+							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="scope">
+						{(field) => (
+							<field.RadioGroupField
+								label="Audience"
+								options={AUDIENCE_OPTIONS}
+							/>
+						)}
+					</form.AppField>
+				</>
 			),
 		},
 	];

@@ -34,7 +34,6 @@ const resourceFormSchema = z.object({
 	title: z.string().min(1, "Title is required"),
 	type: z.enum(RESOURCE_TYPES),
 	url: z.string(),
-	description: z.string(),
 	isFree: z.boolean(),
 	body: z.string(),
 	scope: z.string(),
@@ -52,8 +51,16 @@ interface ResourceFormProps {
 }
 
 const AUDIENCE_OPTIONS = [
-	{ value: EVERYONE_VALUE, label: "Everyone in this lesson" },
-	{ value: SPECIFIC_STUDENTS_VALUE, label: "Specific students" },
+	{
+		value: EVERYONE_VALUE,
+		label: "Everyone in this lesson",
+		description: "All students who can access this lesson",
+	},
+	{
+		value: SPECIFIC_STUDENTS_VALUE,
+		label: "Specific students",
+		description: "Pick individual enrolled students",
+	},
 ];
 
 const TYPE_OPTIONS: { label: string; value: ResourceType }[] = [
@@ -133,7 +140,6 @@ export function ResourceForm({
 			title: initialValues?.title ?? "",
 			type: initialValues?.type ?? "link",
 			url: initialValues?.url ?? "",
-			description: initialValues?.description ?? "",
 			isFree: initialValues?.isFree ?? false,
 			body: typeof metadata.body === "string" ? metadata.body : "",
 			scope: initialValues?.recipientIds?.length
@@ -197,21 +203,6 @@ export function ResourceForm({
 			),
 		},
 		{
-			key: "description",
-			eyebrow: "Description",
-			title: "Describe it for students",
-			description: "Optional, shown alongside the resource.",
-			art: LessonContentArt,
-			canAdvance: () => true,
-			multiline: true,
-			fullWidth: true,
-			render: () => (
-				<form.AppField name="description">
-					{(field) => <field.RichTextField />}
-				</form.AppField>
-			),
-		},
-		{
 			key: "content",
 			eyebrow: "Content",
 			title: "Add the content",
@@ -268,30 +259,25 @@ export function ResourceForm({
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
-				<form.AppField name="isFree">
-					{(field) => (
-						<field.SwitchField
-							title="Free Resource"
-							description="Visible to students without enrollment"
-						/>
-					)}
-				</form.AppField>
-			),
-		},
-		{
-			key: "audience-choice",
-			eyebrow: "Audience",
-			title: "Who is this for?",
-			description:
-				"Share it with everyone in this lesson, or target specific (enrolled) students.",
-			art: AudienceArt,
-			canAdvance: () => true,
-			render: () => (
-				<form.AppField name="scope">
-					{(field) => (
-						<field.SelectField label="Audience" options={AUDIENCE_OPTIONS} />
-					)}
-				</form.AppField>
+				<>
+					<form.AppField name="isFree">
+						{(field) => (
+							<field.SwitchField
+								title="Free Resource"
+								description="Visible to students without enrollment"
+							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="scope">
+						{(field) => (
+							<field.RadioGroupField
+								label="Audience"
+								options={AUDIENCE_OPTIONS}
+							/>
+						)}
+					</form.AppField>
+				</>
 			),
 		},
 	];

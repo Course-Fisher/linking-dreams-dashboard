@@ -12,7 +12,7 @@ export const resourceSchema = z.object({
 	title: z.string().min(1, "Title is required"),
 	type: z.enum(RESOURCE_TYPES),
 	url: z.string().optional(),
-	description: z.string(),
+	description: z.string().optional(),
 	isFree: z.boolean(),
 	metadata: z.record(z.string(), z.unknown()).optional(),
 	files: z.array(z.object({ url: z.string() })).optional(),

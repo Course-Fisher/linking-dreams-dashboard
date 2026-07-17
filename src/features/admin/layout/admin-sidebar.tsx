@@ -72,7 +72,7 @@ const data = {
 	],
 	people: [
 		{
-			title: "Students",
+			title: "Users",
 			url: "/admin/students",
 			icon: <GroupIcon />,
 			tourId: "nav-students",

@@ -167,7 +167,7 @@ export function LessonAnnouncementsTab({
 
 	return (
 		<ListCard
-			fill
+			fill={false}
 			icon={<MegaphoneIcon className="size-5" />}
 			title="Announcements"
 			description="Manage this lesson's announcements."

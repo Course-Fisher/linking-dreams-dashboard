@@ -10,7 +10,6 @@ import { LoadingState } from "#/components/shared/loading-state";
 import { SearchInput } from "#/components/shared/search-input";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
-import { RichTextContent } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
 import { CategoriesEmptyArt } from "#/features/shared/categories/components/category-illustrations";
 import { useDeleteCategory } from "#/features/shared/categories/mutations";
@@ -52,20 +51,6 @@ function getCategoryColumns(manage?: {
 				<DataTableColumnHeader column={column} title="Category" />
 			),
 			cell: ({ row }) => <CategoryTitleCell category={row.original} />,
-		},
-		{
-			id: "description",
-			header: "Description",
-			enableSorting: false,
-			cell: ({ row }) =>
-				row.original.description ? (
-					<RichTextContent
-						html={row.original.description}
-						className="line-clamp-1 max-w-md text-sm text-muted-foreground"
-					/>
-				) : (
-					"-"
-				),
 		},
 		{
 			accessorKey: "createdAt",

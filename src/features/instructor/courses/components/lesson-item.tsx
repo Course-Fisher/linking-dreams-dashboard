@@ -7,6 +7,7 @@ import {
 } from "#/features/instructor/courses/mutations";
 import type { ILesson } from "#/features/instructor/courses/types";
 import { LessonItem as SharedLessonItem } from "#/features/shared/courses/components/lesson-item";
+import { LessonContentTabs } from "./lesson-content-tabs";
 
 interface LessonItemProps {
 	item: ILesson;
@@ -24,8 +25,13 @@ export function LessonItem({ item, courseId, sectionId }: LessonItemProps) {
 	return (
 		<SharedLessonItem
 			item={item}
-			viewTo="/instructor/courses/$courseId/sections/$sectionId/lessons/$lessonId"
-			viewParams={{ courseId, sectionId, lessonId: item.id }}
+			expandedContent={
+				<LessonContentTabs
+					lessonId={item.id}
+					courseId={courseId}
+					sectionId={sectionId}
+				/>
+			}
 			onTogglePublish={() =>
 				updateMutation.mutate({
 					id: item.id,

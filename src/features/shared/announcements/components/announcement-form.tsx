@@ -34,8 +34,16 @@ interface AnnouncementFormProps {
 }
 
 const AUDIENCE_OPTIONS = [
-	{ value: EVERYONE_VALUE, label: "Everyone in this lesson" },
-	{ value: SPECIFIC_STUDENTS_VALUE, label: "Specific students" },
+	{
+		value: EVERYONE_VALUE,
+		label: "Everyone in this lesson",
+		description: "All students who can access this lesson",
+	},
+	{
+		value: SPECIFIC_STUDENTS_VALUE,
+		label: "Specific students",
+		description: "Pick individual enrolled students",
+	},
 ];
 
 type AnnouncementValues = {
@@ -139,7 +147,10 @@ export function AnnouncementForm({
 			render: () => (
 				<form.AppField name="scope">
 					{(field) => (
-						<field.SelectField label="Audience" options={AUDIENCE_OPTIONS} />
+						<field.RadioGroupField
+							label="Audience"
+							options={AUDIENCE_OPTIONS}
+						/>
 					)}
 				</form.AppField>
 			),

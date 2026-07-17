@@ -7,6 +7,7 @@ import {
 	type SectionNavKey,
 	SectionBuilderLayout as SharedSectionBuilderLayout,
 } from "#/features/shared/courses/components/section-builder-layout";
+import { SectionStudentsPanel } from "#/features/shared/sections/components/section-students-panel";
 import { SectionLessonsPanel } from "../section-lessons-panel";
 
 const routeApi = getRouteApi(
@@ -31,15 +32,15 @@ export function SectionBuilderLayout({
 		navigate({ search: (prev) => ({ ...prev, tab: key }), replace: true });
 	};
 
-	const checks = [
-		{ key: "lessons", label: "Lessons", done: (section.lessonsCount ?? 0) > 0 },
-	];
-
 	function renderContent(key: SectionNavKey) {
 		switch (key) {
 			case "lessons":
 				return (
 					<SectionLessonsPanel courseId={courseId} sectionId={section.id} />
+				);
+			case "students":
+				return (
+					<SectionStudentsPanel courseId={courseId} sectionId={section.id} />
 				);
 			default:
 				return null;
@@ -52,7 +53,6 @@ export function SectionBuilderLayout({
 			isPublished={section.isPublished}
 			activeNav={activeNav}
 			onNavChange={setActiveNav}
-			checks={checks}
 			renderContent={renderContent}
 			variant="card"
 		/>

@@ -11,16 +11,16 @@ import type { ICourse } from "#/features/admin/courses/types";
 const schema = z
 	.object({
 		isFree: z.boolean(),
-		price: z.number().min(0),
-		discountedPrice: z.number().min(0),
+		price: z.union([z.number().min(0), z.undefined()]),
+		discountedPrice: z.union([z.number().min(0), z.undefined()]),
 		discountEndsAt: z.string().nullable(),
 	})
-	.refine((v) => v.isFree || v.price > 0, {
+	.refine((v) => v.isFree || (v.price ?? 0) > 0, {
 		message: "Set a price greater than 0 for a paid course.",
 		path: ["price"],
 	})
 	.refine(
-		(v) => v.isFree || v.discountedPrice === 0 || v.discountedPrice < v.price,
+		(v) => v.isFree || !v.discountedPrice || v.discountedPrice < (v.price ?? 0),
 		{
 			message: "Discounted price must be less than the price.",
 			path: ["discountedPrice"],
@@ -41,15 +41,20 @@ export function PricingTab({ course }: { course: ICourse }) {
 	const form = useAppForm({
 		defaultValues: {
 			isFree: course.isFree ?? false,
-			price: Number(course.price) || 0,
-			discountedPrice: Number(course.discountedPrice) || 0,
+			price: Number(course.price) || undefined,
+			discountedPrice: Number(course.discountedPrice) || undefined,
 			discountEndsAt: course.discountEndsAt ?? null,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
 			const data = value.isFree
 				? { isFree: true, price: 0, discountedPrice: 0, discountEndsAt: null }
-				: { ...value, discountEndsAt: value.discountEndsAt || null };
+				: {
+						...value,
+						price: value.price ?? 0,
+						discountedPrice: value.discountedPrice ?? 0,
+						discountEndsAt: value.discountEndsAt || null,
+					};
 			updateMutation.mutate({ id: course.id, data });
 		},
 	});

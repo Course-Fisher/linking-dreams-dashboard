@@ -25,7 +25,7 @@ export function RecordPerformanceForm({
 		defaultValues: {
 			category: "presentation" as "presentation" | "participation" | "overall",
 			title: "",
-			score: 0,
+			score: undefined as number | undefined,
 			maxScore: 100,
 		},
 		onSubmit: async ({ value }) => {
@@ -33,7 +33,7 @@ export function RecordPerformanceForm({
 				courseId: Number(courseId),
 				category: value.category,
 				title: value.title,
-				score: value.score,
+				score: value.score ?? 0,
 				maxScore: value.maxScore,
 			});
 		},

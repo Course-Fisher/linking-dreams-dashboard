@@ -148,13 +148,6 @@ export async function createLesson(
 	return response.data;
 }
 
-export async function fetchLesson(sectionId: string, id: string) {
-	const { data } = await axiosInstance.get<ILesson>(
-		`${lessonsPath(sectionId)}/${id}`,
-	);
-	return data;
-}
-
 export async function updateLesson(
 	sectionId: string,
 	id: string,

@@ -56,7 +56,7 @@ export function LessonAssignmentsTab({
 
 	return (
 		<ListCard
-			fill
+			fill={false}
 			icon={<ClipboardListIcon className="size-5" />}
 			title="Assignments"
 			description="Manage this lesson's assignments."

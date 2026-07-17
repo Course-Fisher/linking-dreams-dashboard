@@ -190,9 +190,8 @@ export function useUpdateLesson(sectionId: string) {
 	return useMutation({
 		mutationFn: ({ id, data }: { id: string; data: IUpdateLessonPayload }) =>
 			updateLesson(sectionId, id, data),
-		onSuccess: (_result, { id }) => {
+		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: lessonsKeys.lists(sectionId) });
-			queryClient.invalidateQueries({ queryKey: lessonsKeys.detail(id) });
 		},
 	});
 }

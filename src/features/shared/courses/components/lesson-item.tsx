@@ -2,8 +2,8 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Link } from "@tanstack/react-router";
 import {
+	ChevronDownIcon,
 	ClockIcon,
 	FileTextIcon,
 	GripVerticalIcon,
@@ -12,6 +12,7 @@ import {
 	PlayIcon,
 	Trash2Icon,
 } from "lucide-react";
+import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
@@ -34,14 +35,12 @@ import {
 } from "#/components/ui/item";
 import type { ICreateLessonPayload } from "#/features/shared/lessons/schema";
 import type { ILesson } from "#/features/shared/lessons/types";
+import { cn } from "#/lib/utils";
 import { LessonForm } from "./lesson-form";
 
 interface LessonItemProps {
 	item: ILesson;
-	// biome-ignore lint/suspicious/noExplicitAny: role-specific route paths differ (admin vs instructor)
-	viewTo: any;
-	// biome-ignore lint/suspicious/noExplicitAny: matches viewTo's route params
-	viewParams: any;
+	expandedContent: React.ReactNode;
 	onTogglePublish: () => void;
 	isTogglePending?: boolean;
 	isEditOpen: boolean;
@@ -68,8 +67,7 @@ function formatDuration(seconds?: number) {
 
 export function LessonItem({
 	item,
-	viewTo,
-	viewParams,
+	expandedContent,
 	onTogglePublish,
 	isTogglePending,
 	isEditOpen,
@@ -81,6 +79,7 @@ export function LessonItem({
 	onDelete,
 	isDeletePending,
 }: LessonItemProps) {
+	const [isExpanded, setIsExpanded] = useState(false);
 	const hasContent = item.type === "video" ? !!item.videoUrl : !!item.content;
 
 	const {
@@ -99,13 +98,15 @@ export function LessonItem({
 	};
 
 	const meta = TYPE_META[item.type] ?? TYPE_META.video;
-	const TypeIcon = meta.icon;
 	const duration = formatDuration(item.videoDuration);
 
 	return (
 		<>
-			<div ref={setNodeRef} style={style}>
-				<Item variant={item.isPublished ? "default" : "muted"}>
+			<div ref={setNodeRef} style={style} className="rounded-lg border">
+				<Item
+					variant={item.isPublished ? "default" : "muted"}
+					className="border-none"
+				>
 					<ItemMedia
 						variant="icon"
 						aria-label={`Drag to reorder lesson "${item.title}"`}
@@ -116,14 +117,20 @@ export function LessonItem({
 					</ItemMedia>
 					<ItemContent>
 						<ItemTitle>
-							<TypeIcon className="size-3.5 shrink-0 text-muted-foreground" />
-							<Link
-								to={viewTo}
-								params={viewParams}
-								className="truncate text-left hover:underline"
+							<button
+								type="button"
+								onClick={() => setIsExpanded((prev) => !prev)}
+								className="flex min-w-0 items-center gap-1.5 truncate text-left hover:underline"
+								aria-expanded={isExpanded}
 							>
-								{item.title}
-							</Link>
+								<span className="truncate">{item.title}</span>
+								<ChevronDownIcon
+									className={cn(
+										"size-3.5 shrink-0 text-muted-foreground transition-transform",
+										isExpanded && "rotate-180",
+									)}
+								/>
+							</button>
 							{item.isFreePreview && (
 								<Badge variant="outline" className="badge-success shrink-0">
 									Free preview
@@ -177,6 +184,10 @@ export function LessonItem({
 						</DropdownMenu>
 					</ItemActions>
 				</Item>
+
+				{isExpanded && (
+					<div className="border-t px-3 py-3">{expandedContent}</div>
+				)}
 			</div>
 
 			<FormDialog

@@ -11,8 +11,6 @@ import {
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
-import { stripHtml } from "#/components/tiptap";
-import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
 	DropdownMenu,
@@ -122,15 +120,6 @@ export function SectionItem({
 									<ItemContent>
 										<ItemTitle>
 											<span className="truncate">{item.title}</span>
-											{item.lessonsCount !== undefined && (
-												<Badge
-													variant="outline"
-													className="shrink-0 font-normal tabular-nums"
-												>
-													{item.lessonsCount}{" "}
-													{item.lessonsCount === 1 ? "lesson" : "lessons"}
-												</Badge>
-											)}
 											<span
 												className={cn(
 													"inline-flex shrink-0 items-center rounded-sm px-2 py-0.5 text-xs font-medium",
@@ -140,11 +129,10 @@ export function SectionItem({
 												{item.isPublished ? "Published" : "Draft"}
 											</span>
 										</ItemTitle>
-										{item.description && (
-											<ItemDescription>
-												{stripHtml(item.description)}
-											</ItemDescription>
-										)}
+										<ItemDescription>
+											{item.lessonsCount}{" "}
+											{item.lessonsCount === 1 ? "lesson" : "lessons"}
+										</ItemDescription>
 									</ItemContent>
 								</Item>
 							</button>

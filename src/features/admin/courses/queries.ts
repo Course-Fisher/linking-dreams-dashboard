@@ -22,7 +22,6 @@ import {
 	fetchCourseReviews,
 	fetchCourses,
 	fetchCourseWishlists,
-	fetchLesson,
 	fetchLessons,
 	fetchSection,
 	fetchSections,
@@ -87,13 +86,6 @@ export const getLessonsOptions = (
 	queryOptions({
 		queryKey: lessonsKeys.lists(sectionId, params),
 		queryFn: () => fetchLessons(sectionId, params),
-	});
-
-export const getLessonOptions = (sectionId: string, id: string) =>
-	queryOptions({
-		queryKey: lessonsKeys.detail(id),
-		queryFn: () => fetchLesson(sectionId, id),
-		enabled: !!sectionId && !!id,
 	});
 
 export { getCourseStudentsOptions } from "#/features/shared/courses/queries";

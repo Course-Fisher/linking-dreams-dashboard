@@ -58,7 +58,7 @@ export function LessonResourcesTab({
 
 	return (
 		<ListCard
-			fill
+			fill={false}
 			icon={<PaperclipIcon className="size-5" />}
 			title="Resources"
 			description="Manage this lesson's resources."

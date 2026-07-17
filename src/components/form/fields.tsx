@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 import { CalendarIcon, ClockIcon, InfoIcon, PlusIcon, XIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
 import { Combobox } from "#/components/shared/combobox";
@@ -152,11 +152,22 @@ export function NumberField({
 	prefix,
 	suffix,
 }: NumberFieldProps) {
-	const field = useFieldContext<number>();
+	const field = useFieldContext<number | undefined>();
 	const isInvalid = useInvalid(field.state.meta);
 
+	const [draft, setDraft] = useState<string | null>(null);
+	const committed = Number.isFinite(field.state.value)
+		? String(field.state.value)
+		: "";
+
 	const handleChange = (raw: string) => {
-		field.handleChange(raw === "" ? 0 : Number.parseFloat(raw) || 0);
+		setDraft(raw);
+		if (raw.trim() === "") {
+			field.handleChange(undefined);
+			return;
+		}
+		const parsed = Number.parseFloat(raw);
+		field.handleChange(Number.isNaN(parsed) ? undefined : parsed);
 	};
 
 	const commonProps = {
@@ -164,16 +175,21 @@ export function NumberField({
 		name: field.name,
 		type: "number",
 		inputMode: "decimal" as const,
-		value: Number.isFinite(field.state.value) ? field.state.value : "",
+		value: draft ?? committed,
 		min,
 		max,
 		step,
 		placeholder,
 		disabled,
-		onBlur: field.handleBlur,
+		onBlur: () => {
+			setDraft(null);
+			field.handleBlur();
+		},
 		onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
 			handleChange(e.target.value),
 		"aria-invalid": isInvalid,
+		className:
+			"[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
 	};
 
 	return (
