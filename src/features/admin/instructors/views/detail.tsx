@@ -16,6 +16,7 @@ import { Button } from "#/components/ui/button";
 import { Card, CardContent, CardHeader } from "#/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDate } from "#/lib/date";
 import { InstructorsEmptyArt } from "../components/instructor-illustrations";
 import { RejectInstructorDialog } from "../components/reject-dialog";
@@ -49,6 +50,9 @@ function ReviewActions({ profile }: { profile: IAdminInstructorProfile }) {
 	});
 
 	const status = profile.verificationStatus;
+	const canUpdate = useHasPermission("instructors", "update");
+
+	if (!canUpdate) return null;
 
 	return (
 		<div className="flex gap-2">

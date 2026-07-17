@@ -4,6 +4,7 @@ import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Button } from "#/components/ui/button";
 import { useReleasePayment } from "#/features/shared/finance/mutations";
 import type { IInstructorBalance } from "#/features/shared/finance/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatMoney } from "#/lib/format";
 
 function ReleasePaymentCell({ balance }: { balance: IInstructorBalance }) {
@@ -11,7 +12,10 @@ function ReleasePaymentCell({ balance }: { balance: IInstructorBalance }) {
 	const releasePayment = useReleasePayment({
 		onSuccess: () => setIsOpen(false),
 	});
-	const canRelease = Number(balance.balanceDue) > 0;
+	const canUpdate = useHasPermission("finance", "update");
+	const canRelease = canUpdate && Number(balance.balanceDue) > 0;
+
+	if (!canUpdate) return null;
 
 	return (
 		<>

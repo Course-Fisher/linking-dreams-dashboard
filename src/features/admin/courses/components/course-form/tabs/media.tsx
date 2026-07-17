@@ -7,6 +7,7 @@ import { FieldGroup } from "#/components/ui/field";
 import { coursesKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 const schema = z.object({
 	thumbnail: z.string(),
@@ -17,6 +18,7 @@ const FORM_ID = "course-media-form";
 
 export function MediaTab({ course }: { course: ICourse }) {
 	const queryClient = useQueryClient();
+	const canUpdate = useHasPermission("courses", "update");
 	const updateMutation = useUpdateCourse(() => {
 		queryClient.invalidateQueries({ queryKey: coursesKeys.detail(course.id) });
 	});
@@ -37,16 +39,18 @@ export function MediaTab({ course }: { course: ICourse }) {
 			title="Media"
 			description="Thumbnail and promotional video."
 			footer={
-				<div className="flex w-full justify-end">
-					<form.AppForm>
-						<form.SubmitButton
-							formId={FORM_ID}
-							isPending={updateMutation.isPending}
-						>
-							Save
-						</form.SubmitButton>
-					</form.AppForm>
-				</div>
+				canUpdate && (
+					<div className="flex w-full justify-end">
+						<form.AppForm>
+							<form.SubmitButton
+								formId={FORM_ID}
+								isPending={updateMutation.isPending}
+							>
+								Save
+							</form.SubmitButton>
+						</form.AppForm>
+					</div>
+				)
 			}
 		>
 			<form
@@ -57,27 +61,29 @@ export function MediaTab({ course }: { course: ICourse }) {
 					form.handleSubmit();
 				}}
 			>
-				<FieldGroup>
-					<form.AppField name="thumbnail">
-						{(field) => (
-							<field.AttachmentImageField
-								label="Course Thumbnail"
-								folder="courses"
-								uploadLabel="Upload thumbnail"
-							/>
-						)}
-					</form.AppField>
+				<fieldset disabled={!canUpdate} className="contents">
+					<FieldGroup>
+						<form.AppField name="thumbnail">
+							{(field) => (
+								<field.AttachmentImageField
+									label="Course Thumbnail"
+									folder="courses"
+									uploadLabel="Upload thumbnail"
+								/>
+							)}
+						</form.AppField>
 
-					<form.AppField name="promotionalVideo">
-						{(field) => (
-							<field.TextField
-								label="Promotional Video URL"
-								placeholder="https://"
-								prefix={<LinkIcon />}
-							/>
-						)}
-					</form.AppField>
-				</FieldGroup>
+						<form.AppField name="promotionalVideo">
+							{(field) => (
+								<field.TextField
+									label="Promotional Video URL"
+									placeholder="https://"
+									prefix={<LinkIcon />}
+								/>
+							)}
+						</form.AppField>
+					</FieldGroup>
+				</fieldset>
 			</form>
 		</ListCard>
 	);

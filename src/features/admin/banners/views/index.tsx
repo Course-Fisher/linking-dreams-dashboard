@@ -8,6 +8,7 @@ import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import { BannerEmptyArt } from "#/features/admin/banners/components/banner-illustrations";
 import { getBannersOptions } from "#/features/admin/banners/queries";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { BannerForm } from "../components/form";
 import { BannerItem } from "../components/item";
 
@@ -15,6 +16,7 @@ const GRID = "grid gap-4 sm:grid-cols-2 xl:grid-cols-3";
 
 export function BannersTab() {
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
+	const canCreate = useHasPermission("banners", "create");
 
 	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
 		useInfiniteQuery(getBannersOptions());
@@ -27,9 +29,11 @@ export function BannersTab() {
 				<p className="text-sm text-muted-foreground">
 					Manage home page promotional banners
 				</p>
-				<Button onClick={() => setIsCreateOpen(true)}>
-					<PlusIcon /> Create
-				</Button>
+				{canCreate && (
+					<Button onClick={() => setIsCreateOpen(true)}>
+						<PlusIcon /> Create
+					</Button>
+				)}
 			</div>
 
 			{isLoading ? (

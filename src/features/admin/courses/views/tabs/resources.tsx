@@ -14,6 +14,7 @@ import {
 } from "#/features/admin/courses/api-resources";
 import { ResourceList } from "#/features/admin/courses/components/resource-list";
 import { ResourcesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { ResourceForm } from "#/features/shared/resources/components/resource-form";
 
 export function LessonResourcesTab({
@@ -26,12 +27,13 @@ export function LessonResourcesTab({
 	sectionId: string;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
+	const canCreate = useHasPermission("courses", "create");
 	const { data, isLoading } = useQuery(getLessonResourcesOptions(lessonId));
 
 	const createMutation = useCreateResource(lessonId, () => setIsOpen(false));
 	const resources = data?.data ?? [];
 
-	const actions = (
+	const actions = canCreate && (
 		<FormDialog
 			title="Add resource"
 			description="Attach a downloadable file or an external link for students."

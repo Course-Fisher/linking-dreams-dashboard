@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { PencilIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
@@ -7,6 +7,7 @@ import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { organizationKeys } from "../constants";
 import { useDeleteRole } from "../mutations";
+import { getCurrentOrganizationOptions } from "../queries";
 import type { IOrganizationRole } from "../types";
 import { RoleFormDialog } from "./role-form-dialog";
 
@@ -15,6 +16,8 @@ const SEED_ROLES = ["owner", "member"];
 function RoleActionsCell({ role }: { role: IOrganizationRole }) {
 	const queryClient = useQueryClient();
 	const [isEditOpen, setIsEditOpen] = useState(false);
+	const { data: organization } = useQuery(getCurrentOrganizationOptions());
+	const canManage = organization?.resources?.includes("organization") ?? false;
 
 	const deleteRoleConfig = useDeleteRole();
 	const deleteMutation = useMutation({
@@ -23,7 +26,7 @@ function RoleActionsCell({ role }: { role: IOrganizationRole }) {
 			queryClient.invalidateQueries({ queryKey: organizationKeys.roles() }),
 	});
 
-	if (SEED_ROLES.includes(role.role)) return null;
+	if (!canManage || SEED_ROLES.includes(role.role)) return null;
 
 	return (
 		<>

@@ -16,6 +16,7 @@ import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { stripHtml } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { AttachmentItem } from "#/features/shared/resources/components/attachment-item";
 import { ResourceForm } from "#/features/shared/resources/components/resource-form";
 import type { IUpdateResourcePayload } from "#/features/shared/resources/schema";
@@ -80,6 +81,8 @@ export function ResourceItem({
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+	const canUpdate = useHasPermission("courses", "update");
+	const canDelete = useHasPermission("courses", "delete");
 
 	const updateMutation = useUpdateResource(lessonId, () =>
 		setIsEditOpen(false),
@@ -116,31 +119,33 @@ export function ResourceItem({
 					badges={item.isFree && <Badge variant="outline">Free</Badge>}
 					onView={() => setIsPreviewOpen(true)}
 					fileUrl={fileUrl}
-					onEdit={() => setIsEditOpen(true)}
-					onDelete={() => setIsDeleteOpen(true)}
+					onEdit={canUpdate ? () => setIsEditOpen(true) : undefined}
+					onDelete={canDelete ? () => setIsDeleteOpen(true) : undefined}
 					dragHandleProps={{ ...attributes, ...listeners }}
 					dragLabel="Drag to reorder resource"
 					noun="resource"
 				/>
 			</div>
 
-			<FormDialog
-				title="Edit resource"
-				description="Update the resource details"
-				open={isEditOpen}
-				onOpenChange={setIsEditOpen}
-			>
-				<ResourceForm
-					courseId={courseId}
-					sectionId={sectionId}
-					initialValues={item}
-					onSubmit={(values) =>
-						updateMutation.mutate({ id: item.id, data: values })
-					}
-					isPending={updateMutation.isPending}
-					onCancel={() => setIsEditOpen(false)}
-				/>
-			</FormDialog>
+			{canUpdate && (
+				<FormDialog
+					title="Edit resource"
+					description="Update the resource details"
+					open={isEditOpen}
+					onOpenChange={setIsEditOpen}
+				>
+					<ResourceForm
+						courseId={courseId}
+						sectionId={sectionId}
+						initialValues={item}
+						onSubmit={(values) =>
+							updateMutation.mutate({ id: item.id, data: values })
+						}
+						isPending={updateMutation.isPending}
+						onCancel={() => setIsEditOpen(false)}
+					/>
+				</FormDialog>
+			)}
 
 			{isDeleteOpen && (
 				<DeleteDialog

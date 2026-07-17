@@ -30,6 +30,7 @@ import {
 import { getReviewThreadOptions } from "#/features/shared/course-review/queries";
 import type { ReviewRole } from "#/features/shared/course-review/services";
 import type { IReviewEvent } from "#/features/shared/course-review/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDateTime } from "#/lib/date";
 import { ProposeSplitDialog } from "./propose-split-dialog";
 import { RequestChangesDialog } from "./request-changes-dialog";
@@ -114,6 +115,7 @@ export function ReviewThread({
 	const [isAcceptOpen, setIsAcceptOpen] = useState(false);
 	const [isRejectOpen, setIsRejectOpen] = useState(false);
 	const [isRequestChangesOpen, setIsRequestChangesOpen] = useState(false);
+	const canUpdate = useHasPermission("courses", "update");
 
 	const submitForReview = useSubmitForReview(courseId);
 	const publishCourse = usePublishCourse(courseId);
@@ -160,7 +162,7 @@ export function ReviewThread({
 					)}
 				</div>
 
-				{role === "instructor" && status !== "pending" && (
+				{role === "instructor" && status !== "pending" && canUpdate && (
 					<Button
 						size="sm"
 						onClick={() => submitForReview.mutate()}
@@ -179,7 +181,7 @@ export function ReviewThread({
 					</span>
 				)}
 
-				{role === "admin" && status === "pending" && (
+				{role === "admin" && status === "pending" && canUpdate && (
 					<div className="flex items-center gap-2">
 						<Button
 							size="sm"
@@ -203,20 +205,23 @@ export function ReviewThread({
 					</div>
 				)}
 
-				{role === "admin" && status === "reviewed" && !isPublished && (
-					<Button
-						size="sm"
-						onClick={() => publishCourse.mutate()}
-						disabled={publishCourse.isPending || splitPercentage === null}
-						title={
-							splitPercentage === null
-								? "Agree on a revenue split before publishing"
-								: undefined
-						}
-					>
-						{publishCourse.isPending && <Spinner />} Publish course
-					</Button>
-				)}
+				{role === "admin" &&
+					status === "reviewed" &&
+					!isPublished &&
+					canUpdate && (
+						<Button
+							size="sm"
+							onClick={() => publishCourse.mutate()}
+							disabled={publishCourse.isPending || splitPercentage === null}
+							title={
+								splitPercentage === null
+									? "Agree on a revenue split before publishing"
+									: undefined
+							}
+						>
+							{publishCourse.isPending && <Spinner />} Publish course
+						</Button>
+					)}
 			</div>
 
 			{thread.length === 0 ? (
@@ -241,51 +246,55 @@ export function ReviewThread({
 				</MessageScrollerProvider>
 			)}
 
-			<div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-end">
-				<Textarea
-					placeholder="Leave feedback…"
-					value={feedback}
-					onChange={(e) => setFeedback(e.target.value)}
-					className="sm:flex-1"
-				/>
-				<Button
-					variant="outline"
-					className="shrink-0"
-					disabled={!feedback.trim() || postFeedback.isPending}
-					onClick={() =>
-						postFeedback.mutate(
-							{ message: feedback.trim() },
-							{ onSuccess: () => setFeedback("") },
-						)
-					}
-				>
-					{postFeedback.isPending && <Spinner />} Send feedback
-				</Button>
-			</div>
+			{canUpdate && (
+				<div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-end">
+					<Textarea
+						placeholder="Leave feedback…"
+						value={feedback}
+						onChange={(e) => setFeedback(e.target.value)}
+						className="sm:flex-1"
+					/>
+					<Button
+						variant="outline"
+						className="shrink-0"
+						disabled={!feedback.trim() || postFeedback.isPending}
+						onClick={() =>
+							postFeedback.mutate(
+								{ message: feedback.trim() },
+								{ onSuccess: () => setFeedback("") },
+							)
+						}
+					>
+						{postFeedback.isPending && <Spinner />} Send feedback
+					</Button>
+				</div>
+			)}
 
-			<div className="flex flex-wrap items-center gap-2">
-				{canRespond && (
-					<>
-						<Button size="sm" onClick={() => setIsAcceptOpen(true)}>
-							Accept split
-						</Button>
-						<Button
-							size="sm"
-							variant="destructive"
-							onClick={() => setIsRejectOpen(true)}
-						>
-							Reject split
-						</Button>
-					</>
-				)}
-				<Button
-					size="sm"
-					variant="outline"
-					onClick={() => setIsProposeOpen(true)}
-				>
-					{latestOffer ? "Counter offer" : "Propose split"}
-				</Button>
-			</div>
+			{canUpdate && (
+				<div className="flex flex-wrap items-center gap-2">
+					{canRespond && (
+						<>
+							<Button size="sm" onClick={() => setIsAcceptOpen(true)}>
+								Accept split
+							</Button>
+							<Button
+								size="sm"
+								variant="destructive"
+								onClick={() => setIsRejectOpen(true)}
+							>
+								Reject split
+							</Button>
+						</>
+					)}
+					<Button
+						size="sm"
+						variant="outline"
+						onClick={() => setIsProposeOpen(true)}
+					>
+						{latestOffer ? "Counter offer" : "Propose split"}
+					</Button>
+				</div>
+			)}
 
 			<ProposeSplitDialog
 				isOpen={isProposeOpen}

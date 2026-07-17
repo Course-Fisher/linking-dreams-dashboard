@@ -7,6 +7,7 @@ import { FieldGroup } from "#/components/ui/field";
 import { coursesKeys, sectionsKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 const schema = z
 	.object({
@@ -31,7 +32,8 @@ const FORM_ID = "course-pricing-form";
 
 export function PricingTab({ course }: { course: ICourse }) {
 	const queryClient = useQueryClient();
-	const locked = course.isPublished;
+	const canUpdate = useHasPermission("courses", "update");
+	const locked = course.isPublished || !canUpdate;
 
 	const updateMutation = useUpdateCourse(() => {
 		queryClient.invalidateQueries({ queryKey: coursesKeys.detail(course.id) });

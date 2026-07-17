@@ -5,7 +5,7 @@ import type { IInvitation } from "../types";
 
 interface PendingInvitationsProps {
 	invitations: IInvitation[];
-	onCancel: (invitationId: string) => void;
+	onCancel?: (invitationId: string) => void;
 	isCancelling?: boolean;
 }
 
@@ -31,14 +31,16 @@ export function PendingInvitations({
 						<span className="text-sm">{invitation.email}</span>
 						<Badge variant="secondary">{invitation.role}</Badge>
 					</div>
-					<Button
-						variant="ghost"
-						size="icon"
-						disabled={isCancelling}
-						onClick={() => onCancel(invitation.id)}
-					>
-						<XIcon className="size-4" />
-					</Button>
+					{onCancel && (
+						<Button
+							variant="ghost"
+							size="icon"
+							disabled={isCancelling}
+							onClick={() => onCancel(invitation.id)}
+						>
+							<XIcon className="size-4" />
+						</Button>
+					)}
 				</div>
 			))}
 		</div>

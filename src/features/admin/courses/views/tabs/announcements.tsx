@@ -34,6 +34,7 @@ import {
 import type { IAnnouncement } from "#/features/admin/courses/types";
 import { AnnouncementForm } from "#/features/shared/announcements/components/announcement-form";
 import { AnnouncementsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 function LessonAnnouncementItem({
 	item,
@@ -48,6 +49,8 @@ function LessonAnnouncementItem({
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const canUpdate = useHasPermission("announcements", "update");
+	const canDelete = useHasPermission("announcements", "delete");
 
 	const updateMutation = useUpdateAnnouncement(lessonId, () =>
 		setIsEditOpen(false),
@@ -81,52 +84,60 @@ function LessonAnnouncementItem({
 						</BubbleContent>
 					</Bubble>
 					<MessageFooter className="gap-1">
-						<PublishToggleButton
-							isPublished={item.isPublished}
-							size="xs"
-							disabled={updateMutation.isPending}
-							onClick={() =>
-								updateMutation.mutate({
-									id: item.id,
-									data: { isPublished: !item.isPublished },
-								})
-							}
-						/>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							onClick={() => setIsEditOpen(true)}
-						>
-							<EditIcon />
-						</Button>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							onClick={() => setIsDeleteOpen(true)}
-						>
-							<TrashIcon />
-						</Button>
+						{canUpdate && (
+							<PublishToggleButton
+								isPublished={item.isPublished}
+								size="xs"
+								disabled={updateMutation.isPending}
+								onClick={() =>
+									updateMutation.mutate({
+										id: item.id,
+										data: { isPublished: !item.isPublished },
+									})
+								}
+							/>
+						)}
+						{canUpdate && (
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								onClick={() => setIsEditOpen(true)}
+							>
+								<EditIcon />
+							</Button>
+						)}
+						{canDelete && (
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								onClick={() => setIsDeleteOpen(true)}
+							>
+								<TrashIcon />
+							</Button>
+						)}
 					</MessageFooter>
 				</MessageContent>
 			</Message>
 
-			<FormDialog
-				title="Edit announcement"
-				description="Update the content of the announcement"
-				open={isEditOpen}
-				onOpenChange={setIsEditOpen}
-			>
-				<AnnouncementForm
-					courseId={courseId}
-					sectionId={sectionId}
-					initialValues={item}
-					onSubmit={(values) =>
-						updateMutation.mutate({ id: item.id, data: values })
-					}
-					isPending={updateMutation.isPending}
-					onCancel={() => setIsEditOpen(false)}
-				/>
-			</FormDialog>
+			{canUpdate && (
+				<FormDialog
+					title="Edit announcement"
+					description="Update the content of the announcement"
+					open={isEditOpen}
+					onOpenChange={setIsEditOpen}
+				>
+					<AnnouncementForm
+						courseId={courseId}
+						sectionId={sectionId}
+						initialValues={item}
+						onSubmit={(values) =>
+							updateMutation.mutate({ id: item.id, data: values })
+						}
+						isPending={updateMutation.isPending}
+						onCancel={() => setIsEditOpen(false)}
+					/>
+				</FormDialog>
+			)}
 
 			{isDeleteOpen && (
 				<DeleteDialog
@@ -151,13 +162,14 @@ export function LessonAnnouncementsTab({
 }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const { data, isLoading } = useQuery(getLessonAnnouncementsOptions(lessonId));
+	const canCreate = useHasPermission("announcements", "create");
 
 	const createMutation = useCreateAnnouncement(lessonId, () =>
 		setIsOpen(false),
 	);
 	const announcements = data?.data ?? [];
 
-	const actions = (
+	const actions = canCreate && (
 		<FormDialog
 			title="Add announcement"
 			description="Post an announcement to this lesson."

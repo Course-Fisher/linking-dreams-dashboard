@@ -5,7 +5,50 @@ import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import type { ICourse } from "#/features/shared/courses/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDate } from "#/lib/date";
+
+function CourseActionsCell({
+	course,
+	onDelete,
+}: {
+	course: ICourse;
+	onDelete: (id: string) => void;
+}) {
+	const canUpdate = useHasPermission("courses", "update");
+	const canDelete = useHasPermission("courses", "delete");
+
+	return (
+		<div className="flex justify-end gap-1">
+			{canUpdate && (
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label={`Edit ${course.title}`}
+					asChild
+				>
+					<Link
+						to="/admin/courses/$courseId/edit"
+						params={{ courseId: course.id }}
+					>
+						<SquarePenIcon />
+					</Link>
+				</Button>
+			)}
+			{canDelete && (
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					className="text-destructive"
+					aria-label={`Delete ${course.title}`}
+					onClick={() => onDelete(course.id)}
+				>
+					<Trash2Icon />
+				</Button>
+			)}
+		</div>
+	);
+}
 
 export function getCourseColumns(
 	onDelete: (id: string) => void,
@@ -71,30 +114,7 @@ export function getCourseColumns(
 			header: () => <span className="sr-only">Actions</span>,
 			enableSorting: false,
 			cell: ({ row }) => (
-				<div className="flex justify-end gap-1">
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						aria-label={`Edit ${row.original.title}`}
-						asChild
-					>
-						<Link
-							to="/admin/courses/$courseId/edit"
-							params={{ courseId: row.original.id }}
-						>
-							<SquarePenIcon />
-						</Link>
-					</Button>
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						className="text-destructive"
-						aria-label={`Delete ${row.original.title}`}
-						onClick={() => onDelete(row.original.id)}
-					>
-						<Trash2Icon />
-					</Button>
-				</div>
+				<CourseActionsCell course={row.original} onDelete={onDelete} />
 			),
 		},
 	];

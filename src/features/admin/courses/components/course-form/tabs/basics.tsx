@@ -6,6 +6,7 @@ import { FieldGroup } from "#/components/ui/field";
 import { coursesKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 const schema = z.object({
 	title: z.string().min(1, "Title is required"),
@@ -17,6 +18,7 @@ const FORM_ID = "course-basics-form";
 
 export function BasicInfoTab({ course }: { course: ICourse }) {
 	const queryClient = useQueryClient();
+	const canUpdate = useHasPermission("courses", "update");
 	const updateMutation = useUpdateCourse(() => {
 		queryClient.invalidateQueries({ queryKey: coursesKeys.detail(course.id) });
 	});
@@ -38,16 +40,18 @@ export function BasicInfoTab({ course }: { course: ICourse }) {
 			title="Basic Information"
 			description="Title and description."
 			footer={
-				<div className="flex w-full justify-end">
-					<form.AppForm>
-						<form.SubmitButton
-							formId={FORM_ID}
-							isPending={updateMutation.isPending}
-						>
-							Save
-						</form.SubmitButton>
-					</form.AppForm>
-				</div>
+				canUpdate && (
+					<div className="flex w-full justify-end">
+						<form.AppForm>
+							<form.SubmitButton
+								formId={FORM_ID}
+								isPending={updateMutation.isPending}
+							>
+								Save
+							</form.SubmitButton>
+						</form.AppForm>
+					</div>
+				)
 			}
 		>
 			<form
@@ -58,26 +62,28 @@ export function BasicInfoTab({ course }: { course: ICourse }) {
 					form.handleSubmit();
 				}}
 			>
-				<FieldGroup>
-					<form.AppField name="title">
-						{(field) => (
-							<field.TextField label="Title" placeholder="Course title" />
-						)}
-					</form.AppField>
+				<fieldset disabled={!canUpdate} className="contents">
+					<FieldGroup>
+						<form.AppField name="title">
+							{(field) => (
+								<field.TextField label="Title" placeholder="Course title" />
+							)}
+						</form.AppField>
 
-					<form.AppField name="subtitle">
-						{(field) => (
-							<field.TextField
-								label="Subtitle"
-								placeholder="Short tagline shown under the title"
-							/>
-						)}
-					</form.AppField>
+						<form.AppField name="subtitle">
+							{(field) => (
+								<field.TextField
+									label="Subtitle"
+									placeholder="Short tagline shown under the title"
+								/>
+							)}
+						</form.AppField>
 
-					<form.AppField name="description">
-						{(field) => <field.RichTextField label="Description" />}
-					</form.AppField>
-				</FieldGroup>
+						<form.AppField name="description">
+							{(field) => <field.RichTextField label="Description" />}
+						</form.AppField>
+					</FieldGroup>
+				</fieldset>
 			</form>
 		</ListCard>
 	);

@@ -10,6 +10,7 @@ import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import { getLessonsOptions } from "#/features/admin/courses/queries";
 import { LessonsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { AddLectureDialog } from "./add-lecture-dialog";
 import { LessonList } from "./lesson-list";
 
@@ -21,6 +22,7 @@ export function SectionLessonsPanel({
 	sectionId: string;
 }) {
 	const [isAddOpen, setIsAddOpen] = useState(false);
+	const canCreate = useHasPermission("courses", "create");
 	const { data, isLoading, isError, refetch } = useQuery(
 		getLessonsOptions(sectionId),
 	);
@@ -33,10 +35,12 @@ export function SectionLessonsPanel({
 				title="Lessons"
 				description="Lectures within this section. Drag to reorder."
 				action={
-					<Button onClick={() => setIsAddOpen(true)}>
-						<PlusIcon />
-						Add lecture
-					</Button>
+					canCreate && (
+						<Button onClick={() => setIsAddOpen(true)}>
+							<PlusIcon />
+							Add lecture
+						</Button>
+					)
 				}
 				isLoading={isLoading}
 				isError={isError}

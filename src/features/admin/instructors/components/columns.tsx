@@ -9,6 +9,7 @@ import { Button } from "#/components/ui/button";
 import { RejectInstructorDialog } from "#/features/admin/instructors/components/reject-dialog";
 import { useReviewProfile } from "#/features/admin/instructors/mutations";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDateTime } from "#/lib/date";
 import { cn } from "#/lib/utils";
 
@@ -18,6 +19,7 @@ function ActionsCell({ profile }: { profile: IAdminInstructorProfile }) {
 	const [isApproveOpen, setIsApproveOpen] = useState(false);
 	const [isRejectOpen, setIsRejectOpen] = useState(false);
 	const status = profile.verificationStatus;
+	const canUpdate = useHasPermission("instructors", "update");
 
 	const reviewProfile = useReviewProfile({
 		onSuccess: () => {
@@ -25,6 +27,8 @@ function ActionsCell({ profile }: { profile: IAdminInstructorProfile }) {
 			setIsRejectOpen(false);
 		},
 	});
+
+	if (!canUpdate) return null;
 
 	return (
 		<>

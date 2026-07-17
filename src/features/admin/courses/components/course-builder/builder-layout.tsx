@@ -26,6 +26,7 @@ import {
 	type CourseBuilderNavGroup,
 	CourseBuilderLayout as SharedCourseBuilderLayout,
 } from "#/features/shared/courses/components/course-builder-layout";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { DEFAULT_COURSE_BUILDER_TAB } from "./builder-tabs";
 
 const routeApi = getRouteApi("/_protected/admin/courses/$courseId/edit");
@@ -68,6 +69,7 @@ export function CourseBuilderLayout({
 	const activeNav: NavKey = (tab as NavKey) ?? DEFAULT_COURSE_BUILDER_TAB;
 
 	const updateMutation = useUpdateCourse();
+	const canUpdate = useHasPermission("courses", "update");
 
 	const setActiveNav = (key: NavKey) => {
 		navigate({ search: (prev) => ({ ...prev, tab: key }), replace: true });
@@ -123,18 +125,20 @@ export function CourseBuilderLayout({
 			renderContent={renderContent}
 			variant="card"
 			headerActions={
-				<PublishToggleButton
-					isPublished={course.isPublished}
-					isPending={updateMutation.isPending}
-					disabled={updateMutation.isPending}
-					onClick={() =>
-						updateMutation.mutate({
-							id: courseId,
-							data: { isPublished: !course.isPublished },
-						})
-					}
-					className="w-full shrink-0 sm:w-auto"
-				/>
+				canUpdate && (
+					<PublishToggleButton
+						isPublished={course.isPublished}
+						isPending={updateMutation.isPending}
+						disabled={updateMutation.isPending}
+						onClick={() =>
+							updateMutation.mutate({
+								id: courseId,
+								data: { isPublished: !course.isPublished },
+							})
+						}
+						className="w-full shrink-0 sm:w-auto"
+					/>
+				)
 			}
 		/>
 	);

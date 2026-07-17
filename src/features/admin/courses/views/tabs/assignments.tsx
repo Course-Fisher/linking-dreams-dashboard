@@ -13,6 +13,7 @@ import { AssignmentForm } from "#/features/shared/assignments/components/assignm
 import { useCreateAssignment } from "#/features/shared/assignments/mutations";
 import { getLessonAssignmentsOptions } from "#/features/shared/assignments/queries";
 import { AssignmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 export function LessonAssignmentsTab({
 	lessonId,
@@ -24,12 +25,13 @@ export function LessonAssignmentsTab({
 	sectionId: string;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
+	const canCreate = useHasPermission("courses", "create");
 	const { data, isLoading } = useQuery(getLessonAssignmentsOptions(lessonId));
 
 	const createMutation = useCreateAssignment(lessonId, () => setIsOpen(false));
 	const assignments = data?.data ?? [];
 
-	const actions = (
+	const actions = canCreate && (
 		<FormDialog
 			title="Add assignment"
 			description="Add an assignment for students to submit work against."

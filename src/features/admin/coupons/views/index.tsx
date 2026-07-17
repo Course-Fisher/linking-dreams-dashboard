@@ -18,9 +18,11 @@ import { CouponEmptyArt } from "#/features/admin/coupons/components/coupon-illus
 import { CouponForm } from "#/features/admin/coupons/components/form";
 import { CouponRow } from "#/features/admin/coupons/components/row";
 import { getCouponsOptions } from "#/features/admin/coupons/queries";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 export function CouponsView() {
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
+	const canCreate = useHasPermission("coupons", "create");
 
 	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
 		useInfiniteQuery(getCouponsOptions());
@@ -33,9 +35,11 @@ export function CouponsView() {
 				title="Coupons"
 				description="Discount codes students can apply at checkout"
 				action={
-					<Button onClick={() => setIsCreateOpen(true)}>
-						<PlusIcon /> Create
-					</Button>
+					canCreate && (
+						<Button onClick={() => setIsCreateOpen(true)}>
+							<PlusIcon /> Create
+						</Button>
+					)
 				}
 				isLoading={isLoading}
 				isEmpty={coupons.length === 0}

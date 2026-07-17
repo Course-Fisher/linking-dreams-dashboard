@@ -13,12 +13,14 @@ import { MembersTable } from "../components/members-table";
 import { PendingInvitationsSection } from "../components/pending-invitations-section";
 import { RoleFormDialog } from "../components/role-form-dialog";
 import { roleColumns } from "../components/roles-columns";
-import { getRolesOptions } from "../queries";
+import { getCurrentOrganizationOptions, getRolesOptions } from "../queries";
 
 export function UsersView() {
 	const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
 	const [isInviteOpen, setIsInviteOpen] = useState(false);
 	const { data: roles } = useQuery(getRolesOptions());
+	const { data: organization } = useQuery(getCurrentOrganizationOptions());
+	const canManage = organization?.resources?.includes("organization") ?? false;
 	const hasNoRoles = !roles || roles.length === 0;
 
 	return (
@@ -30,23 +32,25 @@ export function UsersView() {
 				<div className="flex flex-col gap-4">
 					<MembersTable
 						actions={
-							<>
-								<Button
-									size="sm"
-									variant="outline"
-									disabled={hasNoRoles}
-									onClick={() => setIsInviteOpen(true)}
-								>
-									<MailPlusIcon /> Invite
-								</Button>
-								<Button
-									size="sm"
-									disabled={hasNoRoles}
-									onClick={() => setIsAddMemberOpen(true)}
-								>
-									<PlusIcon /> Add
-								</Button>
-							</>
+							canManage && (
+								<>
+									<Button
+										size="sm"
+										variant="outline"
+										disabled={hasNoRoles}
+										onClick={() => setIsInviteOpen(true)}
+									>
+										<MailPlusIcon /> Invite
+									</Button>
+									<Button
+										size="sm"
+										disabled={hasNoRoles}
+										onClick={() => setIsAddMemberOpen(true)}
+									>
+										<PlusIcon /> Add
+									</Button>
+								</>
+							)
 						}
 					/>
 					<PendingInvitationsSection />
@@ -71,6 +75,8 @@ export function UsersView() {
 
 export function RolesView() {
 	const { data: roles, isLoading } = useQuery(getRolesOptions());
+	const { data: organization } = useQuery(getCurrentOrganizationOptions());
+	const canManage = organization?.resources?.includes("organization") ?? false;
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 
 	return (
@@ -79,9 +85,11 @@ export function RolesView() {
 				title="Roles"
 				description="Define roles and their permissions for your organization."
 				action={
-					<Button size="sm" onClick={() => setIsCreateOpen(true)}>
-						<PlusIcon /> New role
-					</Button>
+					canManage && (
+						<Button size="sm" onClick={() => setIsCreateOpen(true)}>
+							<PlusIcon /> New role
+						</Button>
+					)
 				}
 				isLoading={isLoading}
 				isEmpty={!isLoading && (!roles || roles.length === 0)}

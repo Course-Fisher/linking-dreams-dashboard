@@ -6,6 +6,7 @@ import { FieldGroup } from "#/components/ui/field";
 import { coursesKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 const schema = z.object({
 	whatYouWillLearn: z.string(),
@@ -15,6 +16,7 @@ const FORM_ID = "course-what-you-will-learn-form";
 
 export function WhatYouWillLearnTab({ course }: { course: ICourse }) {
 	const queryClient = useQueryClient();
+	const canUpdate = useHasPermission("courses", "update");
 	const updateMutation = useUpdateCourse(() => {
 		queryClient.invalidateQueries({ queryKey: coursesKeys.detail(course.id) });
 	});
@@ -34,16 +36,18 @@ export function WhatYouWillLearnTab({ course }: { course: ICourse }) {
 			title="What You'll Learn"
 			description="The learning outcomes students see on the course landing page."
 			footer={
-				<div className="flex w-full justify-end">
-					<form.AppForm>
-						<form.SubmitButton
-							formId={FORM_ID}
-							isPending={updateMutation.isPending}
-						>
-							Save
-						</form.SubmitButton>
-					</form.AppForm>
-				</div>
+				canUpdate && (
+					<div className="flex w-full justify-end">
+						<form.AppForm>
+							<form.SubmitButton
+								formId={FORM_ID}
+								isPending={updateMutation.isPending}
+							>
+								Save
+							</form.SubmitButton>
+						</form.AppForm>
+					</div>
+				)
 			}
 		>
 			<form
@@ -54,16 +58,18 @@ export function WhatYouWillLearnTab({ course }: { course: ICourse }) {
 					form.handleSubmit();
 				}}
 			>
-				<FieldGroup>
-					<form.AppField name="whatYouWillLearn">
-						{(field) => (
-							<field.RichTextField
-								label="What you'll learn"
-								tooltip="Shown on the course landing page describing outcomes students will gain."
-							/>
-						)}
-					</form.AppField>
-				</FieldGroup>
+				<fieldset disabled={!canUpdate} className="contents">
+					<FieldGroup>
+						<form.AppField name="whatYouWillLearn">
+							{(field) => (
+								<field.RichTextField
+									label="What you'll learn"
+									tooltip="Shown on the course landing page describing outcomes students will gain."
+								/>
+							)}
+						</form.AppField>
+					</FieldGroup>
+				</fieldset>
 			</form>
 		</ListCard>
 	);

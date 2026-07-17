@@ -9,6 +9,7 @@ import { TableCell, TableRow } from "#/components/ui/table";
 import { couponsKeys } from "#/features/admin/coupons/constants";
 import { useDeleteCoupon } from "#/features/admin/coupons/mutations";
 import type { ICoupon } from "#/features/admin/coupons/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { CouponForm } from "./form";
 
 function formatValue(coupon: ICoupon) {
@@ -19,6 +20,8 @@ export function CouponRow({ item }: { item: ICoupon }) {
 	const queryClient = useQueryClient();
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const canUpdate = useHasPermission("coupons", "update");
+	const canDelete = useHasPermission("coupons", "delete");
 
 	const deleteMutation = useMutation({
 		...useDeleteCoupon(() => {
@@ -47,23 +50,27 @@ export function CouponRow({ item }: { item: ICoupon }) {
 				</TableCell>
 				<TableCell className="text-right">
 					<div className="flex justify-end gap-1.5">
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							onClick={() => setIsEditOpen(true)}
-							aria-label="Edit coupon"
-						>
-							<EditIcon className="size-4" />
-						</Button>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							className="text-destructive"
-							onClick={() => setIsDeleteOpen(true)}
-							aria-label="Delete coupon"
-						>
-							<TrashIcon className="size-4" />
-						</Button>
+						{canUpdate && (
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								onClick={() => setIsEditOpen(true)}
+								aria-label="Edit coupon"
+							>
+								<EditIcon className="size-4" />
+							</Button>
+						)}
+						{canDelete && (
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								className="text-destructive"
+								onClick={() => setIsDeleteOpen(true)}
+								aria-label="Delete coupon"
+							>
+								<TrashIcon className="size-4" />
+							</Button>
+						)}
 					</div>
 				</TableCell>
 			</TableRow>

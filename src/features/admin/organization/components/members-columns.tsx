@@ -21,10 +21,15 @@ import {
 } from "#/components/ui/select";
 import { organizationKeys } from "../constants";
 import { useRemoveMember, useUpdateMemberRole } from "../mutations";
-import { getRolesOptions } from "../queries";
+import { getCurrentOrganizationOptions, getRolesOptions } from "../queries";
 import type { IMember } from "../types";
 
 const isManageable = (role: string) => role !== "owner";
+
+function useCanManageOrg() {
+	const { data: organization } = useQuery(getCurrentOrganizationOptions());
+	return organization?.resources?.includes("organization") ?? false;
+}
 
 const roleBadgeVariant = (
 	role: string,
@@ -42,6 +47,7 @@ const roleBadgeVariant = (
 function MemberRoleCell({ member }: { member: IMember }) {
 	const queryClient = useQueryClient();
 	const { data: roles } = useQuery(getRolesOptions());
+	const canManage = useCanManageOrg();
 	const updateRoleConfig = useUpdateMemberRole();
 	const updateRoleMutation = useMutation({
 		mutationFn: updateRoleConfig.mutationFn,
@@ -49,7 +55,7 @@ function MemberRoleCell({ member }: { member: IMember }) {
 			queryClient.invalidateQueries({ queryKey: organizationKeys.members() }),
 	});
 
-	if (!isManageable(member.role)) {
+	if (!canManage || !isManageable(member.role)) {
 		return (
 			<Badge variant={roleBadgeVariant(member.role)} className="capitalize">
 				{member.role}
@@ -81,6 +87,7 @@ function MemberRoleCell({ member }: { member: IMember }) {
 
 function MemberActionsCell({ member }: { member: IMember }) {
 	const queryClient = useQueryClient();
+	const canManage = useCanManageOrg();
 	const removeMemberConfig = useRemoveMember();
 	const removeMemberMutation = useMutation({
 		mutationFn: removeMemberConfig.mutationFn,
@@ -88,7 +95,7 @@ function MemberActionsCell({ member }: { member: IMember }) {
 			queryClient.invalidateQueries({ queryKey: organizationKeys.members() }),
 	});
 
-	if (!isManageable(member.role)) return null;
+	if (!canManage || !isManageable(member.role)) return null;
 
 	return (
 		<DropdownMenu>

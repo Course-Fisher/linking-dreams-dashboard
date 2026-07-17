@@ -12,6 +12,7 @@ import { coursesKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 const LANGUAGES = [
 	{ label: "English", value: "English" },
@@ -32,6 +33,7 @@ const FORM_ID = "course-details-form";
 export function DetailsTab({ course }: { course: ICourse }) {
 	const queryClient = useQueryClient();
 	const { data: categories } = useQuery(getCategoriesOptions());
+	const canUpdate = useHasPermission("courses", "update");
 	const updateMutation = useUpdateCourse(() => {
 		queryClient.invalidateQueries({ queryKey: coursesKeys.detail(course.id) });
 	});
@@ -60,16 +62,18 @@ export function DetailsTab({ course }: { course: ICourse }) {
 			title="Details"
 			description="Category, level, course type, language, and certificate."
 			footer={
-				<div className="flex w-full justify-end">
-					<form.AppForm>
-						<form.SubmitButton
-							formId={FORM_ID}
-							isPending={updateMutation.isPending}
-						>
-							Save
-						</form.SubmitButton>
-					</form.AppForm>
-				</div>
+				canUpdate && (
+					<div className="flex w-full justify-end">
+						<form.AppForm>
+							<form.SubmitButton
+								formId={FORM_ID}
+								isPending={updateMutation.isPending}
+							>
+								Save
+							</form.SubmitButton>
+						</form.AppForm>
+					</div>
+				)
 			}
 		>
 			<form
@@ -81,90 +85,95 @@ export function DetailsTab({ course }: { course: ICourse }) {
 				}}
 				className="flex flex-col gap-6"
 			>
-				<FieldSet>
-					<FieldLegend>Classification</FieldLegend>
-					<FieldGroup>
-						<form.AppField name="categoryId">
-							{(field) => (
-								<field.CategoryField label="Category" categories={categories} />
-							)}
-						</form.AppField>
-
-						<div className="grid gap-4 sm:grid-cols-2">
-							<form.AppField name="level">
+				<fieldset disabled={!canUpdate} className="contents">
+					<FieldSet>
+						<FieldLegend>Classification</FieldLegend>
+						<FieldGroup>
+							<form.AppField name="categoryId">
 								{(field) => (
-									<field.RadioGroupField
-										label="Level"
-										options={[
-											{ label: "Beginner", value: "beginner" },
-											{ label: "Intermediate", value: "intermediate" },
-											{ label: "Advanced", value: "advanced" },
-										]}
+									<field.CategoryField
+										label="Category"
+										categories={categories}
 									/>
 								)}
 							</form.AppField>
 
-							<form.AppField name="type">
+							<div className="grid gap-4 sm:grid-cols-2">
+								<form.AppField name="level">
+									{(field) => (
+										<field.RadioGroupField
+											label="Level"
+											options={[
+												{ label: "Beginner", value: "beginner" },
+												{ label: "Intermediate", value: "intermediate" },
+												{ label: "Advanced", value: "advanced" },
+											]}
+										/>
+									)}
+								</form.AppField>
+
+								<form.AppField name="type">
+									{(field) => (
+										<field.RadioGroupField
+											label="Course type"
+											options={[
+												{ label: "Online", value: "online" },
+												{ label: "Offline", value: "offline" },
+												{ label: "Private", value: "private" },
+											]}
+										/>
+									)}
+								</form.AppField>
+							</div>
+						</FieldGroup>
+					</FieldSet>
+
+					<FieldSeparator />
+
+					<FieldSet>
+						<FieldLegend>Language &amp; accessibility</FieldLegend>
+						<FieldGroup>
+							<form.AppField name="language">
 								{(field) => (
-									<field.RadioGroupField
-										label="Course type"
-										options={[
-											{ label: "Online", value: "online" },
-											{ label: "Offline", value: "offline" },
-											{ label: "Private", value: "private" },
-										]}
+									<field.SelectField
+										label="Primary language"
+										options={LANGUAGES.map((l) => ({
+											label: l.label,
+											value: l.value,
+										}))}
 									/>
 								)}
 							</form.AppField>
-						</div>
-					</FieldGroup>
-				</FieldSet>
 
-				<FieldSeparator />
+							<form.AppField name="captions">
+								{(field) => (
+									<field.StringListField
+										label="Captions / subtitles"
+										placeholder="e.g. English"
+										addLabel="Add caption language"
+										description="Languages that subtitles are available in."
+									/>
+								)}
+							</form.AppField>
+						</FieldGroup>
+					</FieldSet>
 
-				<FieldSet>
-					<FieldLegend>Language &amp; accessibility</FieldLegend>
-					<FieldGroup>
-						<form.AppField name="language">
-							{(field) => (
-								<field.SelectField
-									label="Primary language"
-									options={LANGUAGES.map((l) => ({
-										label: l.label,
-										value: l.value,
-									}))}
-								/>
-							)}
-						</form.AppField>
+					<FieldSeparator />
 
-						<form.AppField name="captions">
-							{(field) => (
-								<field.StringListField
-									label="Captions / subtitles"
-									placeholder="e.g. English"
-									addLabel="Add caption language"
-									description="Languages that subtitles are available in."
-								/>
-							)}
-						</form.AppField>
-					</FieldGroup>
-				</FieldSet>
-
-				<FieldSeparator />
-
-				<FieldSet>
-					<FieldLegend>Certificate</FieldLegend>
-					<FieldGroup>
-						<form.AppField name="hasCertificate">
-							{(field) => (
-								<field.SwitchField
-									title="Certificate of completion"
-									description="Students receive a certificate upon finishing the course."
-								/>
-							)}
-						</form.AppField>
-					</FieldGroup>
-				</FieldSet>
+					<FieldSet>
+						<FieldLegend>Certificate</FieldLegend>
+						<FieldGroup>
+							<form.AppField name="hasCertificate">
+								{(field) => (
+									<field.SwitchField
+										title="Certificate of completion"
+										description="Students receive a certificate upon finishing the course."
+									/>
+								)}
+							</form.AppField>
+						</FieldGroup>
+					</FieldSet>
+				</fieldset>
 			</form>
 		</ListCard>
 	);

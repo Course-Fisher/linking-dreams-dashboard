@@ -16,6 +16,7 @@ import { useDeleteCategory } from "#/features/shared/categories/mutations";
 import { getAdminCategoriesPageOptions } from "#/features/shared/categories/queries";
 import type { CategorySortField } from "#/features/shared/categories/services";
 import type { ICategory } from "#/features/shared/categories/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDate } from "#/lib/date";
 import { CategoryPreviewDialog } from "../components/preview-dialog";
 
@@ -41,8 +42,8 @@ function CategoryTitleCell({ category }: { category: ICategory }) {
 }
 
 function getCategoryColumns(manage?: {
-	editTo: (categoryId: string) => string;
-	onDelete: (id: string) => void;
+	editTo?: (categoryId: string) => string;
+	onDelete?: (id: string) => void;
 }): ColumnDef<ICategory>[] {
 	const columns: ColumnDef<ICategory>[] = [
 		{
@@ -61,27 +62,31 @@ function getCategoryColumns(manage?: {
 		},
 	];
 
-	if (manage) {
+	if (manage?.editTo || manage?.onDelete) {
 		columns.push({
 			id: "actions",
 			header: () => <span className="sr-only">Actions</span>,
 			enableSorting: false,
 			cell: ({ row }) => (
 				<div className="flex justify-end gap-1">
-					<Button variant="ghost" size="icon-sm" asChild>
-						<Link to={manage.editTo(row.original.slug)}>
-							<EditIcon className="h-4 w-4" />
-						</Link>
-					</Button>
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						className="text-destructive"
-						aria-label={`Delete ${row.original.title}`}
-						onClick={() => manage.onDelete(String(row.original.id))}
-					>
-						<TrashIcon className="h-4 w-4" />
-					</Button>
+					{manage.editTo && (
+						<Button variant="ghost" size="icon-sm" asChild>
+							<Link to={manage.editTo(row.original.slug)}>
+								<EditIcon className="h-4 w-4" />
+							</Link>
+						</Button>
+					)}
+					{manage.onDelete && (
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							className="text-destructive"
+							aria-label={`Delete ${row.original.title}`}
+							onClick={() => manage.onDelete?.(String(row.original.id))}
+						>
+							<TrashIcon className="h-4 w-4" />
+						</Button>
+					)}
 				</div>
 			),
 		});
@@ -92,7 +97,7 @@ function getCategoryColumns(manage?: {
 
 interface CategoriesTableProps {
 	createTo: string;
-	editTo?: (categoryId: string) => string;
+	editTo: (categoryId: string) => string;
 }
 
 export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
@@ -103,6 +108,9 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 	]);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const deleteMutation = useDeleteCategory(() => setDeletingId(null));
+	const canCreate = useHasPermission("categories", "create");
+	const canUpdate = useHasPermission("categories", "update");
+	const canDelete = useHasPermission("categories", "delete");
 
 	const sort = sorting[0];
 	const { data, isLoading, isFetching } = useQuery(
@@ -115,9 +123,10 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 	);
 
 	const categories = data?.data ?? [];
-	const columns = getCategoryColumns(
-		editTo ? { editTo, onDelete: setDeletingId } : undefined,
-	);
+	const columns = getCategoryColumns({
+		editTo: canUpdate ? editTo : undefined,
+		onDelete: canDelete ? setDeletingId : undefined,
+	});
 
 	return (
 		<>
@@ -134,11 +143,13 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 							}}
 							className="w-full sm:w-64"
 						/>
-						<Button asChild>
-							<Link to={createTo}>
-								<PlusIcon /> Create
-							</Link>
-						</Button>
+						{canCreate && (
+							<Button asChild>
+								<Link to={createTo}>
+									<PlusIcon /> Create
+								</Link>
+							</Button>
+						)}
 					</div>
 				}
 				isLoading={isLoading}
@@ -173,7 +184,7 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 				/>
 			</ListCard>
 
-			{editTo && (
+			{canDelete && (
 				<DeleteDialog
 					isOpen={!!deletingId}
 					onOpenChange={(open) => {

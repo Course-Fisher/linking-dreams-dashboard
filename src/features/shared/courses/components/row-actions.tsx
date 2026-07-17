@@ -8,6 +8,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { cn } from "#/lib/utils";
 
 function IconAction({
@@ -68,36 +69,46 @@ export function RowActions({
 	onDelete,
 	noun,
 }: RowActionsProps) {
+	const canUpdate = useHasPermission("courses", "update");
+	const canDelete = useHasPermission("courses", "delete");
 	const publishBlocked = !isPublished && !!publishBlockedReason;
+
+	if (!canUpdate && !canDelete) return null;
 
 	return (
 		<div className="flex shrink-0 items-center gap-0.5">
-			<IconAction
-				label={
-					publishBlocked
-						? publishBlockedReason
-						: isPublished
-							? `Unpublish ${noun}`
-							: `Publish ${noun}`
-				}
-				onClick={onTogglePublish}
-				disabled={publishBlocked || isTogglePending}
-				isPending={isTogglePending}
-			>
-				{isPublished ? (
-					<XIcon />
-				) : (
-					<CheckIcon className="text-emerald-600 dark:text-emerald-500" />
-				)}
-			</IconAction>
+			{canUpdate && (
+				<IconAction
+					label={
+						publishBlocked
+							? publishBlockedReason
+							: isPublished
+								? `Unpublish ${noun}`
+								: `Publish ${noun}`
+					}
+					onClick={onTogglePublish}
+					disabled={publishBlocked || isTogglePending}
+					isPending={isTogglePending}
+				>
+					{isPublished ? (
+						<XIcon />
+					) : (
+						<CheckIcon className="text-emerald-600 dark:text-emerald-500" />
+					)}
+				</IconAction>
+			)}
 
-			<IconAction label={`Edit ${noun}`} onClick={onEdit}>
-				<PencilIcon />
-			</IconAction>
+			{canUpdate && (
+				<IconAction label={`Edit ${noun}`} onClick={onEdit}>
+					<PencilIcon />
+				</IconAction>
+			)}
 
-			<IconAction label={`Delete ${noun}`} onClick={onDelete} destructive>
-				<Trash2Icon />
-			</IconAction>
+			{canDelete && (
+				<IconAction label={`Delete ${noun}`} onClick={onDelete} destructive>
+					<Trash2Icon />
+				</IconAction>
+			)}
 		</div>
 	);
 }

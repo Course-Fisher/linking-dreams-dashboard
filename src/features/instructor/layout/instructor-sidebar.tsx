@@ -9,10 +9,8 @@ import {
 	LayoutDashboardIcon,
 	LibraryIcon,
 	SettingsIcon,
-	ShieldIcon,
 	TagIcon,
 	UserCircleIcon,
-	UsersIcon,
 	WalletIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -61,19 +59,6 @@ const data = {
 			url: "/instructor/enrollments",
 			icon: <GraduationCapIcon />,
 			tourId: "nav-enrollments",
-		},
-	],
-	management: [
-		{
-			title: "Members",
-			url: "/instructor/members",
-			icon: <UsersIcon />,
-			tourId: "nav-team",
-		},
-		{
-			title: "Roles",
-			url: "/instructor/roles",
-			icon: <ShieldIcon />,
 		},
 	],
 	finance: [
@@ -144,11 +129,6 @@ const InstructorSidebar = ({
 				<NavSecondary
 					items={data.finance}
 					title="Finance"
-					disabled={!isOnboarded}
-				/>
-				<NavSecondary
-					items={data.management}
-					title="Administration"
 					disabled={!isOnboarded}
 				/>
 			</SidebarContent>

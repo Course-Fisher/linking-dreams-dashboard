@@ -9,5 +9,10 @@ export const Route = createFileRoute("/_protected/instructor/categories/")({
 });
 
 function RouteComponent() {
-	return <CategoriesTable createTo="/instructor/categories/create" />;
+	return (
+		<CategoriesTable
+			createTo="/instructor/categories/create"
+			editTo={(categoryId) => `/instructor/categories/${categoryId}/edit`}
+		/>
+	);
 }

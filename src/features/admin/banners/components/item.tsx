@@ -8,6 +8,7 @@ import { Button } from "#/components/ui/button";
 import { bannersKeys } from "#/features/admin/banners/constants";
 import { useDeleteBanner } from "#/features/admin/banners/mutations";
 import type { IBanner } from "#/features/admin/banners/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { BannerForm } from "./form";
 
 interface BannerItemProps {
@@ -18,6 +19,8 @@ export function BannerItem({ item }: BannerItemProps) {
 	const queryClient = useQueryClient();
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const canUpdate = useHasPermission("banners", "update");
+	const canDelete = useHasPermission("banners", "delete");
 
 	const deleteMutation = useMutation({
 		...useDeleteBanner(() => {
@@ -43,25 +46,31 @@ export function BannerItem({ item }: BannerItemProps) {
 						{item.isPublished ? "Published" : "Draft"}
 					</Badge>
 
-					<div className="absolute inset-0 flex items-start justify-end gap-1.5 bg-black/0 p-2 opacity-0 transition-all duration-200 group-hover:bg-black/30 group-hover:opacity-100 group-focus-within:bg-black/30 group-focus-within:opacity-100">
-						<Button
-							variant="secondary"
-							size="icon-sm"
-							onClick={() => setIsEditOpen(true)}
-							aria-label="Edit banner"
-						>
-							<EditIcon className="size-4" />
-						</Button>
-						<Button
-							variant="secondary"
-							size="icon-sm"
-							className="text-destructive"
-							onClick={() => setIsDeleteOpen(true)}
-							aria-label="Delete banner"
-						>
-							<TrashIcon className="size-4" />
-						</Button>
-					</div>
+					{(canUpdate || canDelete) && (
+						<div className="absolute inset-0 flex items-start justify-end gap-1.5 bg-black/0 p-2 opacity-0 transition-all duration-200 group-hover:bg-black/30 group-hover:opacity-100 group-focus-within:bg-black/30 group-focus-within:opacity-100">
+							{canUpdate && (
+								<Button
+									variant="secondary"
+									size="icon-sm"
+									onClick={() => setIsEditOpen(true)}
+									aria-label="Edit banner"
+								>
+									<EditIcon className="size-4" />
+								</Button>
+							)}
+							{canDelete && (
+								<Button
+									variant="secondary"
+									size="icon-sm"
+									className="text-destructive"
+									onClick={() => setIsDeleteOpen(true)}
+									aria-label="Delete banner"
+								>
+									<TrashIcon className="size-4" />
+								</Button>
+							)}
+						</div>
+					)}
 				</div>
 
 				<div className="flex items-center justify-between gap-2 px-3 py-2.5">

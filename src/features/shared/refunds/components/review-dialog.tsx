@@ -12,6 +12,7 @@ import {
 } from "#/components/ui/dialog";
 import { Separator } from "#/components/ui/separator";
 import { Textarea } from "#/components/ui/textarea";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { refundsKeys } from "#/features/shared/refunds/constants";
 import { useReviewRefund } from "#/features/shared/refunds/mutations";
 import type { IRefundRequest } from "#/features/shared/refunds/types";
@@ -51,9 +52,10 @@ export function RefundReviewDialog({
 		}),
 	});
 
+	const canUpdate = useHasPermission("refunds", "update");
 	const courseTitle =
 		refund.transaction.course?.title ?? refund.transaction.courseTitle ?? "-";
-	const isPending = refund.status === "pending";
+	const isPending = refund.status === "pending" && canUpdate;
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>

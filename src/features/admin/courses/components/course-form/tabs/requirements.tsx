@@ -6,6 +6,7 @@ import { FieldGroup } from "#/components/ui/field";
 import { coursesKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 const schema = z.object({
 	requirements: z.string(),
@@ -15,6 +16,7 @@ const FORM_ID = "course-requirements-form";
 
 export function RequirementsTab({ course }: { course: ICourse }) {
 	const queryClient = useQueryClient();
+	const canUpdate = useHasPermission("courses", "update");
 	const updateMutation = useUpdateCourse(() => {
 		queryClient.invalidateQueries({ queryKey: coursesKeys.detail(course.id) });
 	});
@@ -34,16 +36,18 @@ export function RequirementsTab({ course }: { course: ICourse }) {
 			title="Requirements"
 			description="Prerequisites students should meet before taking this course."
 			footer={
-				<div className="flex w-full justify-end">
-					<form.AppForm>
-						<form.SubmitButton
-							formId={FORM_ID}
-							isPending={updateMutation.isPending}
-						>
-							Save
-						</form.SubmitButton>
-					</form.AppForm>
-				</div>
+				canUpdate && (
+					<div className="flex w-full justify-end">
+						<form.AppForm>
+							<form.SubmitButton
+								formId={FORM_ID}
+								isPending={updateMutation.isPending}
+							>
+								Save
+							</form.SubmitButton>
+						</form.AppForm>
+					</div>
+				)
 			}
 		>
 			<form
@@ -54,16 +58,18 @@ export function RequirementsTab({ course }: { course: ICourse }) {
 					form.handleSubmit();
 				}}
 			>
-				<FieldGroup>
-					<form.AppField name="requirements">
-						{(field) => (
-							<field.RichTextField
-								label="Requirements"
-								tooltip="Prerequisites students need before taking this course."
-							/>
-						)}
-					</form.AppField>
-				</FieldGroup>
+				<fieldset disabled={!canUpdate} className="contents">
+					<FieldGroup>
+						<form.AppField name="requirements">
+							{(field) => (
+								<field.RichTextField
+									label="Requirements"
+									tooltip="Prerequisites students need before taking this course."
+								/>
+							)}
+						</form.AppField>
+					</FieldGroup>
+				</fieldset>
 			</form>
 		</ListCard>
 	);

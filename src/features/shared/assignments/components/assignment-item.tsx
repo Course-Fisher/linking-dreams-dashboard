@@ -17,6 +17,7 @@ import {
 } from "#/features/shared/assignments/mutations";
 import type { IAssignment } from "#/features/shared/assignments/types";
 import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { AttachmentItem } from "#/features/shared/resources/components/attachment-item";
 import { formatDateTime } from "#/lib/date";
 
@@ -35,6 +36,8 @@ export function AssignmentItem({
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const [isSubmissionsOpen, setIsSubmissionsOpen] = useState(false);
+	const canUpdate = useHasPermission("courses", "update");
+	const canDelete = useHasPermission("courses", "delete");
 
 	const updateMutation = useUpdateAssignment(lessonId, () =>
 		setIsEditOpen(false),
@@ -79,8 +82,8 @@ export function AssignmentItem({
 					}
 					onView={() => setIsPreviewOpen(true)}
 					fileUrl={item.files[0]?.url}
-					onEdit={() => setIsEditOpen(true)}
-					onDelete={() => setIsDeleteOpen(true)}
+					onEdit={canUpdate ? () => setIsEditOpen(true) : undefined}
+					onDelete={canDelete ? () => setIsDeleteOpen(true) : undefined}
 					dragHandleProps={{ ...attributes, ...listeners }}
 					dragLabel="Drag to reorder assignment"
 					noun="assignment"
@@ -95,23 +98,25 @@ export function AssignmentItem({
 				</AttachmentItem>
 			</div>
 
-			<FormDialog
-				title="Edit assignment"
-				description="Update the assignment details"
-				open={isEditOpen}
-				onOpenChange={setIsEditOpen}
-			>
-				<AssignmentForm
-					courseId={courseId}
-					sectionId={sectionId}
-					initialValues={item}
-					onSubmit={(values) =>
-						updateMutation.mutate({ id: item.id, data: values })
-					}
-					isPending={updateMutation.isPending}
-					onCancel={() => setIsEditOpen(false)}
-				/>
-			</FormDialog>
+			{canUpdate && (
+				<FormDialog
+					title="Edit assignment"
+					description="Update the assignment details"
+					open={isEditOpen}
+					onOpenChange={setIsEditOpen}
+				>
+					<AssignmentForm
+						courseId={courseId}
+						sectionId={sectionId}
+						initialValues={item}
+						onSubmit={(values) =>
+							updateMutation.mutate({ id: item.id, data: values })
+						}
+						isPending={updateMutation.isPending}
+						onCancel={() => setIsEditOpen(false)}
+					/>
+				</FormDialog>
+			)}
 
 			{isDeleteOpen && (
 				<DeleteDialog

@@ -11,7 +11,6 @@ export const TOUR_TARGETS = {
 	navEnrollments: "nav-enrollments",
 	navInstructors: "nav-instructors",
 	navUsers: "nav-users",
-	navTeam: "nav-team",
 	headerTools: "header-tools",
 } as const;
 
@@ -123,9 +122,8 @@ const instructorTour: TourConfig = {
 		{
 			target: TOUR_TARGETS.navFinance,
 			eyebrow: "Money",
-			title: "Earnings & your team",
-			content:
-				"Track your revenue and settlements under Finance, and invite co-instructors under Team.",
+			title: "Earnings",
+			content: "Track your revenue and settlements under Finance.",
 			placement: "right",
 		},
 		headerStep,

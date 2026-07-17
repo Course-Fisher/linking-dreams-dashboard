@@ -33,8 +33,8 @@ interface AttachmentItemProps {
 	badges?: ReactNode;
 	onView?: () => void;
 	fileUrl?: string;
-	onEdit: () => void;
-	onDelete: () => void;
+	onEdit?: () => void;
+	onDelete?: () => void;
 	dragHandleProps?: Record<string, unknown>;
 	dragLabel: string;
 	noun: string;
@@ -104,16 +104,20 @@ export function AttachmentItem({
 						</a>
 					</AttachmentAction>
 				)}
-				<AttachmentAction aria-label={`Edit ${noun}`} onClick={onEdit}>
-					<PencilIcon />
-				</AttachmentAction>
-				<AttachmentAction
-					aria-label={`Delete ${noun}`}
-					className="text-muted-foreground hover:text-destructive"
-					onClick={onDelete}
-				>
-					<Trash2Icon />
-				</AttachmentAction>
+				{onEdit && (
+					<AttachmentAction aria-label={`Edit ${noun}`} onClick={onEdit}>
+						<PencilIcon />
+					</AttachmentAction>
+				)}
+				{onDelete && (
+					<AttachmentAction
+						aria-label={`Delete ${noun}`}
+						className="text-muted-foreground hover:text-destructive"
+						onClick={onDelete}
+					>
+						<Trash2Icon />
+					</AttachmentAction>
+				)}
 			</AttachmentActions>
 		</Attachment>
 	);
