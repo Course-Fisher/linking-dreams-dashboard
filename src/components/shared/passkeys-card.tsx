@@ -2,15 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FingerprintIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ListCard } from "#/components/shared/list-card";
 import { Button } from "#/components/ui/button";
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
 import {
 	Empty,
 	EmptyDescription,
@@ -20,7 +13,6 @@ import {
 } from "#/components/ui/empty";
 import { Spinner } from "#/components/ui/spinner";
 import { authClient } from "#/lib/auth-client";
-import { formatDate } from "#/lib/date";
 
 const passkeysQueryKey = ["auth", "passkeys"] as const;
 
@@ -67,64 +59,60 @@ export function PasskeysCard() {
 	};
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>Passkeys</CardTitle>
-				<CardDescription>
-					Sign in without a password using your device's biometrics or a
-					security key.
-				</CardDescription>
-				<CardAction>
-					<Button size="sm" onClick={handleAdd} disabled={isAdding}>
-						<FingerprintIcon data-icon="inline-start" /> Add a passkey
-					</Button>
-				</CardAction>
-			</CardHeader>
-			<CardContent>
-				{isLoading ? (
-					<div className="flex justify-center py-4">
-						<Spinner />
+		<ListCard
+			title="Passkeys"
+			description="Sign in without a password using your device's biometrics or a security key."
+			action={
+				<Button size="sm" onClick={handleAdd} disabled={isAdding}>
+					<FingerprintIcon data-icon="inline-start" /> Add a passkey
+				</Button>
+			}
+			isLoading={isLoading}
+			loading={
+				<div className="flex flex-1 items-center justify-center py-8">
+					<Spinner />
+				</div>
+			}
+			isEmpty={!passkeys || passkeys.length === 0}
+			empty={
+				<Empty className="flex-1">
+					<EmptyHeader>
+						<EmptyMedia variant="icon">
+							<FingerprintIcon />
+						</EmptyMedia>
+						<EmptyTitle>No passkeys yet</EmptyTitle>
+						<EmptyDescription>
+							Add a passkey to sign in faster on this device.
+						</EmptyDescription>
+					</EmptyHeader>
+				</Empty>
+			}
+		>
+			<div className="flex flex-col gap-2">
+				{passkeys?.map((passkey) => (
+					<div
+						key={passkey.id}
+						className="flex items-center justify-between rounded-lg border p-3"
+					>
+						<div className="flex flex-col">
+							<span className="text-sm font-medium">
+								{passkey.name || "Passkey"}
+							</span>
+							<span className="text-xs text-muted-foreground">
+								Added {new Date(passkey.createdAt).toLocaleDateString()}
+							</span>
+						</div>
+						<Button
+							variant="ghost"
+							size="icon"
+							disabled={deletingId === passkey.id}
+							onClick={() => handleDelete(passkey.id)}
+						>
+							<TrashIcon />
+						</Button>
 					</div>
-				) : !passkeys || passkeys.length === 0 ? (
-					<Empty className="rounded-lg border border-dashed py-8">
-						<EmptyHeader>
-							<EmptyMedia variant="icon">
-								<FingerprintIcon />
-							</EmptyMedia>
-							<EmptyTitle>No passkeys yet</EmptyTitle>
-							<EmptyDescription>
-								Add a passkey to sign in faster on this device.
-							</EmptyDescription>
-						</EmptyHeader>
-					</Empty>
-				) : (
-					<div className="flex flex-col gap-2">
-						{passkeys.map((passkey) => (
-							<div
-								key={passkey.id}
-								className="flex items-center justify-between rounded-lg border p-3"
-							>
-								<div className="flex flex-col">
-									<span className="text-sm font-medium">
-										{passkey.name || "Passkey"}
-									</span>
-									<span className="text-xs text-muted-foreground">
-										Added {formatDate(passkey.createdAt)}
-									</span>
-								</div>
-								<Button
-									variant="ghost"
-									size="icon"
-									disabled={deletingId === passkey.id}
-									onClick={() => handleDelete(passkey.id)}
-								>
-									<TrashIcon />
-								</Button>
-							</div>
-						))}
-					</div>
-				)}
-			</CardContent>
-		</Card>
+				))}
+			</div>
+		</ListCard>
 	);
 }

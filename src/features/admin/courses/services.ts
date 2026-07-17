@@ -257,6 +257,36 @@ export async function createSectionResource(
 	return response.data;
 }
 
+const studentResourcesPath = (studentId: string, courseId: string) =>
+	`/students/${studentId}/resources?courseId=${courseId}`;
+
+export async function fetchStudentResources(
+	studentId: string,
+	courseId: string,
+	params?: CursorPaginationParams,
+) {
+	const { data } = await axiosInstance.get<IPaginatedResponse<IResource>>(
+		studentResourcesPath(studentId, courseId),
+		{ params },
+	);
+	return data;
+}
+
+export async function createStudentResource(
+	studentId: string,
+	courseId: string,
+	data: ICreateResourcePayload,
+) {
+	const response = await axiosInstance.post<IResource>(
+		studentResourcesPath(studentId, courseId),
+		data,
+	);
+	return response.data;
+}
+
+// The course-students picker fetcher lives in the shared slice; re-exported here.
+export { fetchCourseStudents } from "#/features/shared/courses/services";
+
 const announcementsPath = (courseId: string) =>
 	`/courses/${courseId}/announcements`;
 

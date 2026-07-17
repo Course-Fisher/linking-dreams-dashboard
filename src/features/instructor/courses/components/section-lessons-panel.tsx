@@ -20,7 +20,7 @@ export function SectionLessonsPanel({ sectionId }: { sectionId: string }) {
 	return (
 		<>
 			<ListCard
-				fill={false}
+				fill
 				icon={<PlayIcon className="size-5" />}
 				title="Lessons"
 				description="Lectures within this section. Drag to reorder."

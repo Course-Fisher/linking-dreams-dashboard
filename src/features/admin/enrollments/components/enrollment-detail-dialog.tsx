@@ -101,7 +101,7 @@ export function EnrollmentDetailDialog({
 				{/* Identity */}
 				<header className="flex items-start gap-4">
 					<Avatar className="size-12">
-						<AvatarFallback className="font-bold uppercase">
+						<AvatarFallback className="bg-primary/10 font-bold uppercase text-primary">
 							{student.name.charAt(0)}
 						</AvatarFallback>
 					</Avatar>

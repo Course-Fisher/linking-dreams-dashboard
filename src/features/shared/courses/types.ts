@@ -54,3 +54,60 @@ export interface IReview {
 	createdAt: string;
 	updatedAt: string;
 }
+
+export type ResourceType =
+	| "text"
+	| "image"
+	| "video"
+	| "pdf"
+	| "link"
+	| "assignment";
+
+export interface IResourceFile {
+	id: string;
+	url: string;
+	cloudinaryPublicId: string | null;
+}
+
+export interface IResourceSubmission {
+	id: string;
+	resourceId: string;
+	studentId: string;
+	status: "submitted" | "graded";
+	score: string | null;
+	gradedAt: string | null;
+	gradedById: string | null;
+	metadata?: Record<string, unknown>;
+	submittedAt: string;
+	files: IResourceFile[];
+	student?: { id: string; name: string; email: string };
+}
+
+export interface IResource {
+	id: string;
+	courseId: string;
+	sectionId?: string | number | null;
+	lessonId?: string | number | null;
+	scope?: "course" | "section" | "lesson" | "student";
+	studentId?: string;
+	/** The currently-targeted students for a student-scoped resource. Populated
+	 * by staff reads — used to prefill the multi-student picker when editing. */
+	recipientIds?: string[];
+	type: ResourceType;
+	title: string;
+	url?: string;
+	description?: string;
+	metadata?: Record<string, unknown>;
+	files: IResourceFile[];
+	order: number;
+	isFree: boolean;
+	createdAt: string;
+	updatedAt: string;
+}
+
+/** A course student as returned by `GET /courses/:courseId/students`. */
+export interface ICourseStudent {
+	id: string;
+	name: string;
+	email: string;
+}

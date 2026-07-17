@@ -80,7 +80,6 @@ export function CourseSectionTab({
 
 	return (
 		<ListCard
-			icon={<LayersIcon className="size-5" />}
 			title="Curriculum"
 			description="Structure your course into sections and lectures. Drag to reorder."
 			action={addSectionDialog}

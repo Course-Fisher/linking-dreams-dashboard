@@ -337,17 +337,8 @@ export async function deleteReview(courseId: string, id: string) {
 const announcementsPath = (courseId: string) =>
 	`/courses/${courseId}/announcements`;
 
-export async function fetchCourseStudents(
-	courseId: string,
-	params?: CursorPaginationParams,
-) {
-	const { data } = await axiosInstance.get<
-		IPaginatedResponse<{ id: string; name: string; email: string }>
-	>(`/courses/${courseId}/students`, {
-		params: { limit: 100, ...params },
-	});
-	return data;
-}
+// The course-students fetcher lives in the shared slice; re-exported here.
+export { fetchCourseStudents } from "#/features/shared/courses/services";
 
 export async function fetchCourseAnnouncements(
 	courseId: string,

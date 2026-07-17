@@ -21,7 +21,6 @@ import {
 	fetchCourse,
 	fetchCourseAnnouncements,
 	fetchCourseReviews,
-	fetchCourseStudents,
 	fetchCourses,
 	fetchCourseWishlists,
 	fetchInstructorDashboardCourses,
@@ -128,12 +127,9 @@ export const getStudentResourcesOptions = (
 		queryFn: () => fetchStudentResources(studentId, courseId, params),
 	});
 
-export const getCourseStudentsOptions = (courseId: string) =>
-	queryOptions({
-		queryKey: [...coursesKeys.all, "students", courseId] as const,
-		queryFn: () => fetchCourseStudents(courseId),
-		enabled: courseId.length > 0,
-	});
+// The course-students picker list lives in the shared slice (so the shared
+// forms don't import from this instructor slice). Re-exported for callers.
+export { getCourseStudentsOptions } from "#/features/shared/courses/queries";
 
 export const getCourseWishlistsOptions = (
 	courseId: string,

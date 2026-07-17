@@ -42,11 +42,11 @@ function CategoryTitleCell({ category }: { category: ICategory }) {
 }
 
 // Sortable ids (title, createdAt) match the backend category sortBy keys.
-function getCategoryColumns(
-	editTo: (categoryId: string) => string,
-	onDelete: (id: string) => void,
-): ColumnDef<ICategory>[] {
-	return [
+function getCategoryColumns(manage?: {
+	editTo: (categoryId: string) => string;
+	onDelete: (id: string) => void;
+}): ColumnDef<ICategory>[] {
+	const columns: ColumnDef<ICategory>[] = [
 		{
 			accessorKey: "title",
 			header: ({ column }) => (
@@ -75,14 +75,19 @@ function getCategoryColumns(
 			),
 			cell: ({ row }) => formatDate(row.original.createdAt),
 		},
-		{
+	];
+
+	// Edit/delete only for roles that can manage categories (admins). Instructors
+	// can read and create but not update/delete, so they get no actions column.
+	if (manage) {
+		columns.push({
 			id: "actions",
 			header: () => <span className="sr-only">Actions</span>,
 			enableSorting: false,
 			cell: ({ row }) => (
 				<div className="flex justify-end gap-1">
 					<Button variant="ghost" size="icon-sm" asChild>
-						<Link to={editTo(row.original.slug)}>
+						<Link to={manage.editTo(row.original.slug)}>
 							<EditIcon className="h-4 w-4" />
 						</Link>
 					</Button>
@@ -91,21 +96,24 @@ function getCategoryColumns(
 						size="icon-sm"
 						className="text-destructive"
 						aria-label={`Delete ${row.original.title}`}
-						onClick={() => onDelete(String(row.original.id))}
+						onClick={() => manage.onDelete(String(row.original.id))}
 					>
 						<TrashIcon className="h-4 w-4" />
 					</Button>
 				</div>
 			),
-		},
-	];
+		});
+	}
+
+	return columns;
 }
 
 interface CategoriesTableProps {
 	/** Where the "Create" action navigates to. */
 	createTo: string;
-	/** Where a category's "Edit" action navigates to. */
-	editTo: (categoryId: string) => string;
+	/** Where a category's "Edit" action navigates to. Omit for read-only roles
+	 * (instructors) — the edit/delete actions column is then hidden. */
+	editTo?: (categoryId: string) => string;
 }
 
 export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
@@ -128,7 +136,9 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 	);
 
 	const categories = data?.data ?? [];
-	const columns = getCategoryColumns(editTo, setDeletingId);
+	const columns = getCategoryColumns(
+		editTo ? { editTo, onDelete: setDeletingId } : undefined,
+	);
 
 	return (
 		<>
@@ -184,18 +194,20 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 				/>
 			</ListCard>
 
-			<DeleteDialog
-				isOpen={!!deletingId}
-				onOpenChange={(open) => {
-					if (!open) setDeletingId(null);
-				}}
-				isPending={deleteMutation.isPending}
-				title="Delete this category?"
-				description="Courses using this category will keep their existing assignment but the category will no longer be selectable."
-				onConfirm={() => {
-					if (deletingId) deleteMutation.mutate(deletingId);
-				}}
-			/>
+			{editTo && (
+				<DeleteDialog
+					isOpen={!!deletingId}
+					onOpenChange={(open) => {
+						if (!open) setDeletingId(null);
+					}}
+					isPending={deleteMutation.isPending}
+					title="Delete this category?"
+					description="Courses using this category will keep their existing assignment but the category will no longer be selectable."
+					onConfirm={() => {
+						if (deletingId) deleteMutation.mutate(deletingId);
+					}}
+				/>
+			)}
 		</>
 	);
 }

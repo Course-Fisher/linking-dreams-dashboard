@@ -24,7 +24,7 @@ export function UsersView() {
 	return (
 		<>
 			<ListCard
-				title="Users"
+				title="Members"
 				description="Manage the members of your organization."
 			>
 				<div className="flex flex-col gap-4">

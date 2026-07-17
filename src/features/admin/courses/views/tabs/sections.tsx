@@ -2,7 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { LayersIcon } from "lucide-react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
@@ -25,7 +24,6 @@ export function CourseSectionTab({
 
 	return (
 		<ListCard
-			icon={<LayersIcon className="size-5" />}
 			title="Curriculum"
 			description="Sections and lectures for this course."
 			isLoading={isLoading}

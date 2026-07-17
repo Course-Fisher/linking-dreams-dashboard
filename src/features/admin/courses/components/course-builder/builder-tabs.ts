@@ -12,7 +12,6 @@ export const COURSE_BUILDER_TABS = [
 	"requirements",
 	"media",
 	"pricing",
-	"extras",
 	"curriculum",
 ] as const;
 

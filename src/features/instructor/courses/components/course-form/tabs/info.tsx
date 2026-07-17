@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { FileTextIcon } from "lucide-react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
@@ -36,7 +35,6 @@ export function InfoTab({ course }: { course: ICourse }) {
 
 	return (
 		<ListCard
-			icon={<FileTextIcon className="size-5" />}
 			title="Basic Information"
 			description="Title and description."
 			footer={

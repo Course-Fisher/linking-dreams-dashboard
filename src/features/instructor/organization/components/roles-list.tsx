@@ -14,8 +14,8 @@ import { RoleFormDialog } from "./role-form-dialog";
 
 const SEED_ROLES = ["instructor-owner", "member"];
 
-/** Bare roles list body — no Card frame of its own. The caller (TeamView)
- * supplies the surrounding ListCard so Members/Roles share one card shell. */
+/** Bare roles list body — no Card frame of its own. The caller (RolesView)
+ * supplies the surrounding ListCard. */
 export function RolesList() {
 	const queryClient = useQueryClient();
 	const { data: roles, isLoading } = useQuery(getRolesOptions());

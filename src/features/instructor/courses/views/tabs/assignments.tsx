@@ -133,7 +133,8 @@ export function CourseAssignmentsTab({
 				}
 			>
 				<ResourceForm
-					courseId={sectionId ? undefined : courseId}
+					courseId={courseId}
+					sectionScoped={!!sectionId}
 					defaultType="assignment"
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
@@ -145,7 +146,7 @@ export function CourseAssignmentsTab({
 
 	return (
 		<ListCard
-			fill={!sectionId}
+			fill
 			icon={<ClipboardListIcon className="size-5" />}
 			title="Assignments"
 			description="Assignments across all sections."

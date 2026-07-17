@@ -92,7 +92,7 @@ const data = {
 	],
 	administration: [
 		{
-			title: "Users",
+			title: "Members",
 			url: "/admin/users",
 			icon: <UsersIcon />,
 			tourId: "nav-users",

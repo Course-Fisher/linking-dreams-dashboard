@@ -1,5 +1,4 @@
 export { DetailsTab } from "./tabs/details";
-export { ExtrasTab } from "./tabs/extras";
 export { InfoTab } from "./tabs/info";
 export { MediaTab } from "./tabs/media";
 export { PricingTab } from "./tabs/pricing";

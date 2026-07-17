@@ -113,6 +113,7 @@ function CourseAnnouncementItem({
 			>
 				<AnnouncementForm
 					courseId={courseId}
+					enableStudentTargeting
 					initialValues={item}
 					onSubmit={(values) =>
 						updateMutation.mutate({ id: item.id, data: values })
@@ -191,7 +192,9 @@ export function CourseAnnouncementsTab({
 				}
 			>
 				<AnnouncementForm
-					courseId={sectionId ? undefined : courseId}
+					courseId={courseId}
+					sectionScoped={!!sectionId}
+					enableStudentTargeting
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
 					onCancel={() => setIsOpen(false)}
@@ -202,7 +205,7 @@ export function CourseAnnouncementsTab({
 
 	return (
 		<ListCard
-			fill={!sectionId}
+			fill
 			icon={<MegaphoneIcon className="size-5" />}
 			title="Announcements"
 			description="Manage course announcements."

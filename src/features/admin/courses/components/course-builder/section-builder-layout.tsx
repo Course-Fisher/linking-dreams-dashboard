@@ -9,6 +9,7 @@ import {
 	MenuIcon,
 	PaperclipIcon,
 	PlayIcon,
+	UsersIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
@@ -40,6 +41,7 @@ import type { ISection } from "#/features/admin/courses/types";
 import { CourseAnnouncementsTab } from "#/features/admin/courses/views/tabs/announcements";
 import { CourseAssignmentsTab } from "#/features/admin/courses/views/tabs/assignments";
 import { CourseResourcesTab } from "#/features/admin/courses/views/tabs/resources";
+import { SectionStudentsPanel } from "#/features/shared/sections/components/section-students-panel";
 import { cn } from "#/lib/utils";
 import { SectionLessonsPanel } from "../section-lessons-panel";
 import { DEFAULT_SECTION_BUILDER_TAB } from "./section-builder-tabs";
@@ -60,6 +62,7 @@ const NAV_ITEMS = [
 	{ key: "assignments", label: "Assignments", icon: ClipboardListIcon },
 	{ key: "resources", label: "Resources", icon: PaperclipIcon },
 	{ key: "announcements", label: "Announcements", icon: MegaphoneIcon },
+	{ key: "students", label: "Students", icon: UsersIcon },
 ] as const satisfies readonly NavItem[];
 
 type NavKey = (typeof NAV_ITEMS)[number]["key"];
@@ -161,6 +164,8 @@ export function SectionBuilderLayout({
 				return (
 					<CourseAnnouncementsTab courseId={courseId} sectionId={section.id} />
 				);
+			case "students":
+				return <SectionStudentsPanel sectionId={section.id} />;
 			default:
 				return null;
 		}
@@ -281,12 +286,9 @@ export function SectionBuilderLayout({
 					<ScrollArea className="h-full pr-2">{sidebar}</ScrollArea>
 				</div>
 
-				{/* Content */}
-				<div className="flex min-h-0 flex-1 flex-col gap-4">
-					<ScrollArea className="flex-1">
-						<div className="pr-4">{renderActiveNav()}</div>
-					</ScrollArea>
-				</div>
+				{/* Content — the active tab's own card fills this column and scrolls
+				    its body internally, so there is no outer scroll wrapping it. */}
+				<div className="flex min-h-0 flex-1 flex-col">{renderActiveNav()}</div>
 			</div>
 		</Card>
 	);

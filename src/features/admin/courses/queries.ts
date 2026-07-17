@@ -31,6 +31,7 @@ import {
 	fetchSectionAnnouncements,
 	fetchSectionResources,
 	fetchSections,
+	fetchStudentResources,
 } from "./services";
 
 export const getCoursesOptions = (
@@ -112,6 +113,20 @@ export const getSectionResourcesOptions = (
 		queryKey: resourcesKeys.sectionLists(sectionId, params),
 		queryFn: () => fetchSectionResources(sectionId, params),
 	});
+
+export const getStudentResourcesOptions = (
+	studentId: string,
+	courseId: string,
+	params?: CursorPaginationParams,
+) =>
+	queryOptions({
+		queryKey: resourcesKeys.studentLists(studentId, { courseId, ...params }),
+		queryFn: () => fetchStudentResources(studentId, courseId, params),
+	});
+
+// The course-students picker list lives in the shared slice. Re-exported for
+// admin callers (parity with the instructor slice).
+export { getCourseStudentsOptions } from "#/features/shared/courses/queries";
 
 export const getCourseAnnouncementsOptions = (
 	courseId: string,

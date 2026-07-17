@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ListTodoIcon } from "lucide-react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
@@ -32,7 +31,6 @@ export function RequirementsTab({ course }: { course: ICourse }) {
 
 	return (
 		<ListCard
-			icon={<ListTodoIcon className="size-5" />}
 			title="Requirements"
 			description="Prerequisites students should meet before taking this course."
 			footer={

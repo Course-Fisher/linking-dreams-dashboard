@@ -13,7 +13,6 @@ import {
 	type LucideIcon,
 	MenuIcon,
 	SlidersHorizontalIcon,
-	SparklesIcon,
 	TagIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -42,7 +41,6 @@ import { ScrollArea } from "#/components/ui/scroll-area";
 import {
 	BasicInfoTab,
 	DetailsTab,
-	ExtrasTab,
 	MediaTab,
 	PricingTab,
 	RequirementsTab,
@@ -66,22 +64,19 @@ type NavItem = { key: string; label: string; icon: LucideIcon };
 
 const NAV_GROUPS = [
 	{
-		label: "Content",
+		label: "Course",
 		items: [
 			{ key: "basics", label: "Basics", icon: FileTextIcon },
 			{ key: "details", label: "Details", icon: SlidersHorizontalIcon },
 			{ key: "whatYouWillLearn", label: "Outcomes", icon: LightbulbIcon },
 			{ key: "requirements", label: "Requirements", icon: ListTodoIcon },
 			{ key: "media", label: "Media", icon: ImageIcon },
+			{ key: "pricing", label: "Pricing", icon: TagIcon },
 		],
 	},
 	{
-		label: "Pricing & curriculum",
-		items: [
-			{ key: "pricing", label: "Pricing", icon: TagIcon },
-			{ key: "extras", label: "Extras", icon: SparklesIcon },
-			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
-		],
+		label: "Curriculum",
+		items: [{ key: "curriculum", label: "Live classes", icon: BookOpenIcon }],
 	},
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
 
@@ -221,8 +216,6 @@ export function CourseBuilderLayout({
 				return <MediaTab course={course} />;
 			case "pricing":
 				return <PricingTab course={course} />;
-			case "extras":
-				return <ExtrasTab course={course} />;
 			case "curriculum":
 				return (
 					<CourseSectionTab
