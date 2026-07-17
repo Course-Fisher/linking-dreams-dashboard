@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import type { IStudent } from "#/features/instructor/students/types";
+import { formatDate } from "#/lib/date";
 
 function StudentNameCell({ student }: { student: IStudent }) {
 	return (
@@ -38,9 +39,6 @@ export const instructorStudentColumns: ColumnDef<IStudent>[] = [
 		header: ({ column }) => (
 			<DataTableColumnHeader column={column} title="Joined" />
 		),
-		cell: ({ row }) =>
-			row.original.createdAt
-				? new Date(row.original.createdAt).toLocaleDateString()
-				: "—",
+		cell: ({ row }) => formatDate(row.original.createdAt),
 	},
 ];

@@ -1,6 +1,7 @@
 import { TrendingUpIcon } from "lucide-react";
 import { TrendAreaChart } from "#/components/shared/charts";
 import { momTrend } from "#/components/shared/stat-card";
+import { formatMoney } from "#/lib/format";
 import type { MonthlyRevenuePoint } from "../../types";
 
 interface RevenueTrendChartProps {
@@ -15,7 +16,7 @@ export function RevenueTrendChart({ data }: RevenueTrendChartProps) {
 			description="Monthly revenue over time"
 			icon={TrendingUpIcon}
 			colorVar="--chart-1"
-			valueFormat={(n) => `$${n.toLocaleString()}`}
+			valueFormat={formatMoney}
 			delta={momTrend(data)}
 			data={data.map((d) => ({ label: d.month, value: Number(d.amount) }))}
 		/>

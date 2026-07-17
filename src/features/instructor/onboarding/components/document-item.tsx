@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import { DownloadIcon, FileTextIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
@@ -12,6 +11,7 @@ import {
 	AttachmentTitle,
 } from "#/components/ui/attachment";
 import { Badge } from "#/components/ui/badge";
+import { formatDate } from "#/lib/date";
 import { DOCUMENT_TYPE_MAP } from "../constants";
 import { useDeleteDocument } from "../mutations";
 import type { IDocument } from "../types";
@@ -52,10 +52,7 @@ export function DocumentItem({
 					<AttachmentDescription>
 						{fileCount} {fileCount === 1 ? "file" : "files"}
 						{document.createdAt && (
-							<>
-								{" "}
-								· Uploaded {format(new Date(document.createdAt), "MMM d, yyyy")}
-							</>
+							<> · Uploaded {formatDate(document.createdAt)}</>
 						)}
 					</AttachmentDescription>
 				</AttachmentContent>

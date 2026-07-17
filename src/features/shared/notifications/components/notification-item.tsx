@@ -1,4 +1,3 @@
-import { formatDistanceToNow } from "date-fns";
 import {
 	Item,
 	ItemContent,
@@ -10,6 +9,7 @@ import {
 	NOTIFICATION_TYPE_META,
 } from "#/features/shared/notifications/constants";
 import type { INotification } from "#/features/shared/notifications/types.ts";
+import { formatRelativeTime } from "#/lib/date";
 import { cn } from "#/lib/utils";
 
 function typeMeta(type: string) {
@@ -36,9 +36,7 @@ export function NotificationItem({
 				<ItemTitle className="w-full justify-between">
 					<span>{info.label}</span>
 					<span className="text-xs font-normal opacity-70">
-						{formatDistanceToNow(new Date(notification.createdAt), {
-							addSuffix: true,
-						})}
+						{formatRelativeTime(notification.createdAt)}
 					</span>
 				</ItemTitle>
 				<ItemDescription className="line-clamp-none text-foreground/90">

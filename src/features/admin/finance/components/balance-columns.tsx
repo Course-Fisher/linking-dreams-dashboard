@@ -4,7 +4,7 @@ import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Button } from "#/components/ui/button";
 import { useReleasePayment } from "#/features/shared/finance/mutations";
 import type { IInstructorBalance } from "#/features/shared/finance/types";
-import { formatMoney } from "#/features/shared/finance/utils";
+import { formatMoney } from "#/lib/format";
 
 function ReleasePaymentCell({ balance }: { balance: IInstructorBalance }) {
 	const [isOpen, setIsOpen] = useState(false);

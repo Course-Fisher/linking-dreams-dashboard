@@ -26,6 +26,7 @@ import {
 	ALL_SECTIONS_VALUE,
 	toSectionFilterParam,
 } from "#/features/shared/sections/constants";
+import { formatDateTime } from "#/lib/date";
 
 function AssignmentRow({ resource }: { resource: IResource }) {
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -44,7 +45,7 @@ function AssignmentRow({ resource }: { resource: IResource }) {
 					</button>
 					{dueAt && (
 						<span className="text-xs text-muted-foreground">
-							Due {new Date(dueAt).toLocaleString()}
+							Due {formatDateTime(dueAt)}
 						</span>
 					)}
 				</div>

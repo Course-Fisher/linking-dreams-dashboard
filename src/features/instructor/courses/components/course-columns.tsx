@@ -5,6 +5,7 @@ import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import type { ICourse } from "#/features/shared/courses/types";
+import { formatDate } from "#/lib/date";
 
 // Instructor mirror of the admin course columns — same sortable keys (title,
 // price, createdAt matching the backend sortField), but links point at the
@@ -66,7 +67,7 @@ export function getInstructorCourseColumns(
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Created" />
 			),
-			cell: ({ row }) => new Date(row.original.createdAt).toLocaleDateString(),
+			cell: ({ row }) => formatDate(row.original.createdAt),
 		},
 		{
 			id: "actions",

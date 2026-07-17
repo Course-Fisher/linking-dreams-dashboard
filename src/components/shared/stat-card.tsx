@@ -2,6 +2,7 @@ import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Skeleton } from "#/components/ui/skeleton";
 import { usePrefersReducedMotion } from "#/hooks/use-prefers-reduced-motion";
+import { formatNumber } from "#/lib/format";
 import { cn } from "#/lib/utils";
 
 export interface StatTrend {
@@ -177,7 +178,7 @@ export function StatCard({
 			</div>
 
 			<span className="relative z-10 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
-				{format ? format(shown) : shown.toLocaleString()}
+				{format ? format(shown) : formatNumber(shown)}
 			</span>
 
 			{(trend || hint) && (

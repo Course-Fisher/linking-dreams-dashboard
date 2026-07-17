@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { formatDistanceToNow } from "date-fns";
 import {
 	CheckCircle2Icon,
 	CircleIcon,
@@ -37,6 +36,7 @@ import {
 } from "#/features/shared/qa/mutations";
 import { getQuestionOptions } from "#/features/shared/qa/queries";
 import type { IQaAnswer } from "#/features/shared/qa/types";
+import { formatRelativeTime } from "#/lib/date";
 
 function AnswerRow({
 	answer,
@@ -63,9 +63,7 @@ function AnswerRow({
 					</BubbleContent>
 				</Bubble>
 				<MessageFooter className="gap-2">
-					<span>
-						{formatDistanceToNow(answer.createdAt, { addSuffix: true })}
-					</span>
+					<span>{formatRelativeTime(answer.createdAt)}</span>
 					<Button
 						variant="ghost"
 						size="icon-sm"
@@ -142,9 +140,7 @@ export function QuestionThread({
 									<MessageHeader>
 										<span>{question.author?.name ?? "User"}</span>
 										<span className="ml-auto font-normal">
-											{formatDistanceToNow(question.createdAt, {
-												addSuffix: true,
-											})}
+											{formatRelativeTime(question.createdAt)}
 										</span>
 									</MessageHeader>
 									<Bubble variant="muted">

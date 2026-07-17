@@ -13,6 +13,7 @@ import {
 	type LucideIcon,
 	MenuIcon,
 	SlidersHorizontalIcon,
+	SparklesIcon,
 	TagIcon,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -40,9 +41,10 @@ import { Progress } from "#/components/ui/progress";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { Spinner } from "#/components/ui/spinner";
 import {
+	DetailsTab,
+	ExtrasTab,
 	InfoTab,
 	MediaTab,
-	MetadataTab,
 	PricingTab,
 	RequirementsTab,
 	WhatYouWillLearnTab,
@@ -62,25 +64,21 @@ type NavItem = { key: string; label: string; icon: LucideIcon };
 
 const NAV_GROUPS = [
 	{
-		label: "Course Information",
+		label: "Content",
 		items: [
-			{ key: "info", label: "Info", icon: FileTextIcon },
-			{
-				key: "whatYouWillLearn",
-				label: "What You'll Learn",
-				icon: LightbulbIcon,
-			},
+			{ key: "info", label: "Basics", icon: FileTextIcon },
+			{ key: "details", label: "Details", icon: SlidersHorizontalIcon },
+			{ key: "whatYouWillLearn", label: "Outcomes", icon: LightbulbIcon },
 			{ key: "requirements", label: "Requirements", icon: ListTodoIcon },
-			{ key: "metadata", label: "Metadata", icon: SlidersHorizontalIcon },
 			{ key: "media", label: "Media", icon: ImageIcon },
-			{ key: "pricing", label: "Pricing", icon: TagIcon },
 		],
 	},
 	{
-		label: "Course Structure",
+		label: "Pricing & curriculum",
 		items: [
-			{ key: "curriculum", label: "Live Classes", icon: BookOpenIcon },
-			// { key: "attendance", label: "Live Classes", icon: CalendarClockIcon },
+			{ key: "pricing", label: "Pricing", icon: TagIcon },
+			{ key: "extras", label: "Extras", icon: SparklesIcon },
+			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
 		],
 	},
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
@@ -101,7 +99,7 @@ const COMPLETION_CHECKS: {
 	{ label: "Description", navKey: "info", check: (c) => !!c.description },
 	{
 		label: "Category",
-		navKey: "metadata",
+		navKey: "details",
 		check: (c) => c.categoryId != null || c.category != null,
 	},
 	{ label: "Thumbnail", navKey: "media", check: (c) => !!c.thumbnail },
@@ -119,7 +117,7 @@ const COMPLETION_CHECKS: {
 
 const SETUP_TRACK: NavKey[] = [
 	"info",
-	"metadata",
+	"details",
 	"media",
 	"pricing",
 	"curriculum",
@@ -260,16 +258,18 @@ export function CourseBuilderLayout({
 		switch (activeNav) {
 			case "info":
 				return <InfoTab course={course} />;
+			case "details":
+				return <DetailsTab course={course} />;
 			case "whatYouWillLearn":
 				return <WhatYouWillLearnTab course={course} />;
 			case "requirements":
 				return <RequirementsTab course={course} />;
-			case "metadata":
-				return <MetadataTab course={course} />;
 			case "media":
 				return <MediaTab course={course} />;
 			case "pricing":
 				return <PricingTab course={course} />;
+			case "extras":
+				return <ExtrasTab course={course} />;
 			case "curriculum":
 				return (
 					<CourseSectionTab
@@ -485,25 +485,25 @@ export function CourseBuilderLayout({
 				</div>
 
 				{/* Content */}
-				<div className="flex min-h-0 flex-1 flex-col gap-4">
-					<ScrollArea className="flex-1">
-						<div className="pr-4">
-							<AnimatePresence mode="wait" initial={false}>
-								<motion.div
-									key={activeNav}
-									initial={reduce ? false : { opacity: 0, y: 8 }}
-									animate={{ opacity: 1, y: 0 }}
-									exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-									transition={{
-										duration: reduce ? 0 : 0.18,
-										ease: "easeOut",
-									}}
-								>
-									{renderActiveNav()}
-								</motion.div>
-							</AnimatePresence>
-						</div>
-					</ScrollArea>
+				{/* Content — the active tab's own card fills this column and scrolls
+				    its body internally (fixed header + Save footer), so there is no
+				    outer page scroll wrapping it. */}
+				<div className="flex min-h-0 flex-1 flex-col">
+					<AnimatePresence mode="wait" initial={false}>
+						<motion.div
+							key={activeNav}
+							className="flex min-h-0 flex-1 flex-col"
+							initial={reduce ? false : { opacity: 0, y: 8 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+							transition={{
+								duration: reduce ? 0 : 0.18,
+								ease: "easeOut",
+							}}
+						>
+							{renderActiveNav()}
+						</motion.div>
+					</AnimatePresence>
 				</div>
 			</div>
 		</Card>

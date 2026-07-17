@@ -9,6 +9,8 @@ import {
 import { Card, CardContent } from "#/components/ui/card";
 import { Separator } from "#/components/ui/separator";
 import type { ICourse } from "#/features/shared/courses/types";
+import { formatDate } from "#/lib/date";
+import { formatMoney, formatNumber } from "#/lib/format";
 
 interface CourseSidebarProps {
 	course: ICourse;
@@ -52,14 +54,12 @@ export function CourseSidebar({ course, lecturesCount }: CourseSidebarProps) {
 					) : (
 						<>
 							<span className="text-3xl font-bold">
-								{Number(
-									course.discountedPrice ?? course.price,
-								).toLocaleString()}
+								{formatNumber(course.discountedPrice ?? course.price)}
 							</span>
 							<span className="text-sm text-muted-foreground">USD</span>
 							{hasDiscount && (
 								<span className="text-sm text-muted-foreground line-through">
-									${Number(course.price).toLocaleString()}
+									{formatMoney(course.price)}
 								</span>
 							)}
 						</>
@@ -111,9 +111,7 @@ export function CourseSidebar({ course, lecturesCount }: CourseSidebarProps) {
 						<CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
 						<span className="text-muted-foreground">Last updated:</span>
 						<span className="font-medium">
-							{new Date(
-								course.updatedAt ?? course.createdAt,
-							).toLocaleDateString()}
+							{formatDate(course.updatedAt ?? course.createdAt)}
 						</span>
 					</li>
 				</ul>

@@ -18,14 +18,11 @@ import {
 	TableRow,
 } from "#/components/ui/table";
 import { EnrollmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { formatMoney } from "#/lib/format";
 import { EnrollmentDetailDialog } from "../components/enrollment-detail-dialog";
 import { getEnrollmentsInfiniteOptions } from "../queries";
 import type { IEnrollment } from "../types";
-import {
-	enrollmentStatusVariant,
-	formatMoney,
-	transactionStatusVariant,
-} from "../utils";
+import { enrollmentStatusVariant, transactionStatusVariant } from "../utils";
 
 const STATUS_ITEMS = [
 	{ value: "all", label: "All Status" },

@@ -17,6 +17,7 @@ import { useDeleteCategory } from "#/features/shared/categories/mutations";
 import { getAdminCategoriesPageOptions } from "#/features/shared/categories/queries";
 import type { CategorySortField } from "#/features/shared/categories/services";
 import type { ICategory } from "#/features/shared/categories/types";
+import { formatDate } from "#/lib/date";
 import { CategoryPreviewDialog } from "../components/preview-dialog";
 
 function CategoryTitleCell({ category }: { category: ICategory }) {
@@ -72,7 +73,7 @@ function getCategoryColumns(
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Created" />
 			),
-			cell: ({ row }) => new Date(row.original.createdAt).toLocaleDateString(),
+			cell: ({ row }) => formatDate(row.original.createdAt),
 		},
 		{
 			id: "actions",
