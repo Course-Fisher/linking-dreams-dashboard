@@ -2,23 +2,10 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import {
-	GripVerticalIcon,
-	MoreVerticalIcon,
-	PencilIcon,
-	Trash2Icon,
-} from "lucide-react";
+import { GripVerticalIcon } from "lucide-react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { Button } from "#/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuGroup,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "#/components/ui/dropdown-menu";
 import {
 	Item,
 	ItemActions,
@@ -29,6 +16,7 @@ import {
 import type { ICreateSectionPayload } from "#/features/shared/sections/schema";
 import type { ISection } from "#/features/shared/sections/types";
 import { cn } from "#/lib/utils";
+import { RowActions } from "./row-actions";
 import { SectionForm } from "./section-form";
 
 interface SectionItemProps {
@@ -139,40 +127,19 @@ export function SectionItem({
 						</div>
 
 						<ItemActions>
-							<PublishToggleButton
+							<RowActions
+								noun="section"
 								isPublished={item.isPublished}
-								size="sm"
-								className="shrink-0"
-								disabled={(item.lessonsCount ?? 0) === 0 || isTogglePending}
-								onClick={onTogglePublish}
+								onTogglePublish={onTogglePublish}
+								isTogglePending={isTogglePending}
+								publishBlockedReason={
+									(item.lessonsCount ?? 0) === 0
+										? "Add a lesson before publishing"
+										: undefined
+								}
+								onEdit={() => onEditOpenChange(true)}
+								onDelete={() => onDeleteOpenChange(true)}
 							/>
-							<DropdownMenu>
-								<DropdownMenuTrigger asChild>
-									<Button
-										variant="ghost"
-										size="icon-sm"
-										aria-label="Section actions"
-										className="shrink-0"
-									>
-										<MoreVerticalIcon />
-									</Button>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent align="end">
-									<DropdownMenuGroup>
-										<DropdownMenuItem onClick={() => onEditOpenChange(true)}>
-											<PencilIcon />
-											Edit
-										</DropdownMenuItem>
-										<DropdownMenuItem
-											variant="destructive"
-											onClick={() => onDeleteOpenChange(true)}
-										>
-											<Trash2Icon />
-											Delete
-										</DropdownMenuItem>
-									</DropdownMenuGroup>
-								</DropdownMenuContent>
-							</DropdownMenu>
 						</ItemActions>
 					</div>
 				</div>

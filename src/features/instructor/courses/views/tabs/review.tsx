@@ -1,6 +1,5 @@
 "use client";
 
-import { MessagesSquareIcon } from "lucide-react";
 import { ListCard } from "#/components/shared/list-card";
 import type { ICourse } from "#/features/instructor/courses/types";
 import { ReviewThread } from "#/features/shared/course-review/components/review-thread";
@@ -17,7 +16,6 @@ export function CourseReviewTab({
 }) {
 	return (
 		<ListCard
-			icon={<MessagesSquareIcon className="size-5" />}
 			title="Review"
 			description="Feedback and revenue-split negotiation for this course."
 		>

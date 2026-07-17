@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardListIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
@@ -57,7 +57,6 @@ export function LessonAssignmentsTab({
 	return (
 		<ListCard
 			fill={false}
-			icon={<ClipboardListIcon className="size-5" />}
 			title="Assignments"
 			description="Manage this lesson's assignments."
 			action={actions}

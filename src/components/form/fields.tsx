@@ -394,15 +394,26 @@ export function DateTimeField({
 						mode="single"
 						selected={selected}
 						onSelect={(date) => commit(date, timeValue)}
+						className="p-3"
 					/>
-					<div className="flex items-center gap-2 border-t p-3">
-						<ClockIcon className="size-4 shrink-0 text-muted-foreground" />
-						<Input
-							type="time"
-							value={timeValue}
-							onChange={(e) => commit(selected ?? new Date(), e.target.value)}
-							className="w-full"
-						/>
+					<div className="border-t bg-card p-3">
+						<Field>
+							<FieldLabel htmlFor={`${field.name}-time`}>Time</FieldLabel>
+							<InputGroup>
+								<InputGroupInput
+									id={`${field.name}-time`}
+									type="time"
+									value={timeValue}
+									onChange={(e) =>
+										commit(selected ?? new Date(), e.target.value)
+									}
+									className="appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+								/>
+								<InputGroupAddon>
+									<ClockIcon className="text-muted-foreground" />
+								</InputGroupAddon>
+							</InputGroup>
+						</Field>
 					</div>
 				</PopoverContent>
 			</Popover>

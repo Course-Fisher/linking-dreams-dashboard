@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { MessagesSquareIcon } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
@@ -79,7 +78,6 @@ export function CourseQaTab({ courseId }: { courseId: string }) {
 
 	return (
 		<ListCard
-			icon={<MessagesSquareIcon className="size-5" />}
 			title="Questions & Answers"
 			description="Answer learner questions and mark threads resolved"
 			action={

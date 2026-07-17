@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PlayIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
@@ -30,7 +30,6 @@ export function SectionLessonsPanel({
 		<>
 			<ListCard
 				fill
-				icon={<PlayIcon className="size-5" />}
 				title="Lessons"
 				description="Lectures within this section. Drag to reorder."
 				action={

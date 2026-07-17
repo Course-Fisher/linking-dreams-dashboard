@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClockIcon, ChartColumnIcon, PlusIcon } from "lucide-react";
+import { ChartColumnIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
@@ -76,7 +76,6 @@ export function CourseAttendanceTab({ courseId }: { courseId: string }) {
 	return (
 		<>
 			<ListCard
-				icon={<CalendarClockIcon className="size-5" />}
 				title="Live Classes"
 				description="Schedule live sessions and view student attendance."
 				action={actions}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PaperclipIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
@@ -59,7 +59,6 @@ export function LessonResourcesTab({
 	return (
 		<ListCard
 			fill={false}
-			icon={<PaperclipIcon className="size-5" />}
 			title="Resources"
 			description="Manage this lesson's resources."
 			action={actions}

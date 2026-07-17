@@ -102,7 +102,6 @@ export function SectionStudentsPanel({
 	return (
 		<ListCard
 			fill
-			icon={<UsersIcon className="size-5" />}
 			title="Students"
 			description="Students enrolled in this section."
 			action={

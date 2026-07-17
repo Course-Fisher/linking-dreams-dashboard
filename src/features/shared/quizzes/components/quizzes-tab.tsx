@@ -269,7 +269,6 @@ export function CourseQuizzesTab({ courseId }: { courseId: string }) {
 	return (
 		<>
 			<ListCard
-				icon={<ListChecksIcon className="size-5" />}
 				title="Quizzes"
 				description="Author assessments for this course"
 				action={createButton}

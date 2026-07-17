@@ -7,24 +7,12 @@ import {
 	ClockIcon,
 	FileTextIcon,
 	GripVerticalIcon,
-	MoreVerticalIcon,
-	PencilIcon,
 	PlayIcon,
-	Trash2Icon,
 } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { Badge } from "#/components/ui/badge";
-import { Button } from "#/components/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuGroup,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "#/components/ui/dropdown-menu";
 import {
 	Item,
 	ItemActions,
@@ -37,6 +25,7 @@ import type { ICreateLessonPayload } from "#/features/shared/lessons/schema";
 import type { ILesson } from "#/features/shared/lessons/types";
 import { cn } from "#/lib/utils";
 import { LessonForm } from "./lesson-form";
+import { RowActions } from "./row-actions";
 
 interface LessonItemProps {
 	item: ILesson;
@@ -148,40 +137,21 @@ export function LessonItem({
 						</ItemDescription>
 					</ItemContent>
 					<ItemActions>
-						<PublishToggleButton
+						<RowActions
+							noun="lesson"
 							isPublished={item.isPublished}
-							size="sm"
-							className="shrink-0"
-							disabled={!hasContent || isTogglePending}
-							onClick={onTogglePublish}
+							onTogglePublish={onTogglePublish}
+							isTogglePending={isTogglePending}
+							publishBlockedReason={
+								hasContent
+									? undefined
+									: item.type === "video"
+										? "Add a video before publishing"
+										: "Add content before publishing"
+							}
+							onEdit={() => onEditOpenChange(true)}
+							onDelete={() => onDeleteOpenChange(true)}
 						/>
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									aria-label="Lesson actions"
-									className="shrink-0"
-								>
-									<MoreVerticalIcon />
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end">
-								<DropdownMenuGroup>
-									<DropdownMenuItem onClick={() => onEditOpenChange(true)}>
-										<PencilIcon />
-										Edit
-									</DropdownMenuItem>
-									<DropdownMenuItem
-										variant="destructive"
-										onClick={() => onDeleteOpenChange(true)}
-									>
-										<Trash2Icon />
-										Delete
-									</DropdownMenuItem>
-								</DropdownMenuGroup>
-							</DropdownMenuContent>
-						</DropdownMenu>
 					</ItemActions>
 				</Item>
 
