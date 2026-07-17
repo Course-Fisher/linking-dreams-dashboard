@@ -1,25 +1,30 @@
+type Id = string | number;
+const id = (value: Id) => String(value);
+
 export const coursesKeys = {
 	all: ["admin", "courses"] as const,
 	lists: (params?: Record<string, unknown>) =>
 		[...coursesKeys.all, "list", params] as const,
 	dashboard: (params?: Record<string, unknown>) =>
 		[...coursesKeys.all, "dashboard", params] as const,
-	detail: (id: string) => [...coursesKeys.all, "detail", id] as const,
+	detail: (courseId: Id) =>
+		[...coursesKeys.all, "detail", id(courseId)] as const,
 };
 
 export const sectionsKeys = {
 	all: ["admin", "sections"] as const,
-	lists: (courseId: string, params?: Record<string, unknown>) =>
-		[...sectionsKeys.all, "list", courseId, params] as const,
-	detail: (courseId: string, id: string) =>
-		[...sectionsKeys.all, "detail", courseId, id] as const,
+	lists: (courseId: Id, params?: Record<string, unknown>) =>
+		[...sectionsKeys.all, "list", id(courseId), params] as const,
+	detail: (courseId: Id, sectionId: Id) =>
+		[...sectionsKeys.all, "detail", id(courseId), id(sectionId)] as const,
 };
 
 export const lessonsKeys = {
 	all: ["admin", "lessons"] as const,
-	lists: (sectionId: string, params?: Record<string, unknown>) =>
-		[...lessonsKeys.all, "list", sectionId, params] as const,
-	detail: (id: string) => [...lessonsKeys.all, "detail", id] as const,
+	lists: (sectionId: Id, params?: Record<string, unknown>) =>
+		[...lessonsKeys.all, "list", id(sectionId), params] as const,
+	detail: (lessonId: Id) =>
+		[...lessonsKeys.all, "detail", id(lessonId)] as const,
 };
 
 export const reviewsKeys = {
