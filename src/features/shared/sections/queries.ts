@@ -13,7 +13,7 @@ export const getCourseSectionsOptions = (
 ) =>
 	queryOptions({
 		queryKey: sectionOptionsKeys.list(courseId, kind),
-		queryFn: () => fetchCourseSections(courseId, kind as OrganizationKind),
+		queryFn: () => fetchCourseSections(courseId),
 		enabled: !!kind && courseId.length > 0,
 		staleTime: 5 * 60 * 1000,
 	});

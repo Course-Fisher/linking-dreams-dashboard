@@ -8,6 +8,7 @@ import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
+import { Textarea } from "#/components/ui/textarea";
 import {
 	getAssignmentSubmissionsOptions,
 	useGradeSubmission,
@@ -22,6 +23,11 @@ function SubmissionRow({
 	resourceId: string;
 }) {
 	const [score, setScore] = useState(submission.score ?? "");
+	const [feedback, setFeedback] = useState(() =>
+		typeof submission.metadata?.feedback === "string"
+			? submission.metadata.feedback
+			: "",
+	);
 	const gradeMutation = useGradeSubmission(resourceId);
 
 	return (
@@ -56,6 +62,13 @@ function SubmissionRow({
 				</div>
 			)}
 
+			<Textarea
+				placeholder="Feedback / comment for the student (optional)"
+				value={feedback}
+				onChange={(e) => setFeedback(e.target.value)}
+				rows={2}
+			/>
+
 			<div className="flex items-center gap-2">
 				<Input
 					type="number"
@@ -71,7 +84,10 @@ function SubmissionRow({
 					onClick={() =>
 						gradeMutation.mutate({
 							id: submission.id,
-							data: { score: score === "" ? undefined : Number(score) },
+							data: {
+								score: score === "" ? undefined : Number(score),
+								feedback,
+							},
 						})
 					}
 				>

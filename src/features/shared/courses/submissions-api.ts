@@ -25,6 +25,7 @@ export async function fetchAssignmentSubmissions(resourceId: string) {
 
 export interface IGradeSubmissionPayload {
 	score?: number;
+	feedback?: string;
 	metadata?: Record<string, unknown>;
 }
 

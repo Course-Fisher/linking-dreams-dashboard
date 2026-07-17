@@ -7,19 +7,18 @@ import type {
 } from "./types";
 
 /**
- * The section list is served from a persona-prefixed endpoint. Shared entity
- * forms/lists (which don't know the caller persona) resolve `kind` from the
- * active organization and pass it here.
+ * Active-organization kind. Shared entity forms/lists (which don't know the
+ * caller persona) resolve it from the active organization and use it to gate
+ * their section/lesson option queries until the org context is ready.
  */
 export type OrganizationKind = "platform" | "instructor";
 
-export async function fetchCourseSections(
-	courseId: string,
-	kind: OrganizationKind,
-) {
-	const prefix = kind === "platform" ? "admin" : "instructor";
+// `GET /courses/:courseId/sections` is a single shared route (no persona
+// prefix); the backend gates it by permission and branches staff vs public
+// internally. Both admin and instructor sessions hit the same URL.
+export async function fetchCourseSections(courseId: string) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ISection>>(
-		`/${prefix}/courses/${courseId}/sections`,
+		`/courses/${courseId}/sections`,
 		{ params: { limit: 100 } },
 	);
 	return data;
