@@ -1,18 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import { EditIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { DataTable } from "#/components/shared/table/data-table";
+import { SearchInput } from "#/components/shared/search-input";
+import { DataTableColumnHeader } from "#/components/shared/table/column-header";
+import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { RichTextContent } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
 import { CategoriesEmptyArt } from "#/features/shared/categories/components/category-illustrations";
 import { useDeleteCategory } from "#/features/shared/categories/mutations";
-import { getCategoriesOptions } from "#/features/shared/categories/queries";
+import { getAdminCategoriesPageOptions } from "#/features/shared/categories/queries";
+import type { CategorySortField } from "#/features/shared/categories/services";
 import type { ICategory } from "#/features/shared/categories/types";
 import { CategoryPreviewDialog } from "../components/preview-dialog";
 
@@ -37,6 +40,7 @@ function CategoryTitleCell({ category }: { category: ICategory }) {
 	);
 }
 
+// Sortable ids (title, createdAt) match the backend category sortBy keys.
 function getCategoryColumns(
 	editTo: (categoryId: string) => string,
 	onDelete: (id: string) => void,
@@ -44,12 +48,15 @@ function getCategoryColumns(
 	return [
 		{
 			accessorKey: "title",
-			header: "Category",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Category" />
+			),
 			cell: ({ row }) => <CategoryTitleCell category={row.original} />,
 		},
 		{
 			id: "description",
 			header: "Description",
+			enableSorting: false,
 			cell: ({ row }) =>
 				row.original.description ? (
 					<RichTextContent
@@ -61,13 +68,16 @@ function getCategoryColumns(
 				),
 		},
 		{
-			id: "createdAt",
-			header: "Created",
+			accessorKey: "createdAt",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Created" />
+			),
 			cell: ({ row }) => new Date(row.original.createdAt).toLocaleDateString(),
 		},
 		{
 			id: "actions",
 			header: () => <span className="sr-only">Actions</span>,
+			enableSorting: false,
 			cell: ({ row }) => (
 				<div className="flex justify-end gap-1">
 					<Button variant="ghost" size="icon-sm" asChild>
@@ -98,10 +108,25 @@ interface CategoriesTableProps {
 }
 
 export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
-	const { data: categories, isLoading } = useQuery(getCategoriesOptions());
+	const [search, setSearch] = useState("");
+	const [page, setPage] = useState(1);
+	const [sorting, setSorting] = useState<SortingState>([
+		{ id: "title", desc: false },
+	]);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const deleteMutation = useDeleteCategory(() => setDeletingId(null));
 
+	const sort = sorting[0];
+	const { data, isLoading, isFetching } = useQuery(
+		getAdminCategoriesPageOptions({
+			search: search || undefined,
+			sortBy: sort?.id as CategorySortField | undefined,
+			sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
+			page,
+		}),
+	);
+
+	const categories = data?.data ?? [];
 	const columns = getCategoryColumns(editTo, setDeletingId);
 
 	return (
@@ -110,14 +135,24 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 				title="Categories"
 				description="Manage the categories courses can be organized under"
 				action={
-					<Button asChild>
-						<Link to={createTo}>
-							<PlusIcon /> Create
-						</Link>
-					</Button>
+					<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+						<SearchInput
+							placeholder="Search categories..."
+							onSearch={(value) => {
+								setSearch(value);
+								setPage(1);
+							}}
+							className="w-full sm:w-64"
+						/>
+						<Button asChild>
+							<Link to={createTo}>
+								<PlusIcon /> Create
+							</Link>
+						</Button>
+					</div>
 				}
 				isLoading={isLoading}
-				isEmpty={!categories || categories.length === 0}
+				isEmpty={!search && categories.length === 0}
 				loading={
 					<LoadingState
 						art={<CategoriesEmptyArt />}
@@ -131,11 +166,20 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 					/>
 				}
 			>
-				<DataTable
+				<ServerDataTable
 					columns={columns}
-					data={categories ?? []}
-					searchKey="title"
-					searchPlaceholder="Search categories..."
+					data={categories}
+					page={page}
+					hasMore={data?.hasMore ?? false}
+					onPageChange={setPage}
+					isFetching={isFetching}
+					sorting={sorting}
+					onSortingChange={(updater) => {
+						setSorting((prev) =>
+							typeof updater === "function" ? updater(prev) : updater,
+						);
+						setPage(1);
+					}}
 				/>
 			</ListCard>
 

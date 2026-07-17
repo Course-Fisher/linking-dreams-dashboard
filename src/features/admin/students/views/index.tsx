@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import type { SortingState } from "@tanstack/react-table";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { StudentsEmptyArt } from "#/components/shared/empty-state-art";
@@ -9,13 +10,25 @@ import { SearchInput } from "#/components/shared/search-input";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { studentColumns } from "../components/columns";
 import { getAdminStudentsPageOptions } from "../queries";
+import type { StudentSortField } from "../services";
 
 const AdminStudentsView = () => {
 	const [search, setSearch] = useState("");
 	const [page, setPage] = useState(1);
+	const [sorting, setSorting] = useState<SortingState>([
+		{ id: "createdAt", desc: true },
+	]);
 
+	const sort = sorting[0];
 	const { data, isLoading, isError, refetch, isFetching } = useQuery(
-		getAdminStudentsPageOptions(search ? { search } : undefined, page),
+		getAdminStudentsPageOptions(
+			{
+				...(search ? { search } : {}),
+				sortBy: sort?.id as StudentSortField | undefined,
+				sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
+			},
+			page,
+		),
 	);
 
 	const students = data?.data ?? [];
@@ -59,6 +72,13 @@ const AdminStudentsView = () => {
 					hasMore={data?.hasMore ?? false}
 					onPageChange={setPage}
 					isFetching={isFetching}
+					sorting={sorting}
+					onSortingChange={(updater) => {
+						setSorting((prev) =>
+							typeof updater === "function" ? updater(prev) : updater,
+						);
+						setPage(1);
+					}}
 				/>
 			)}
 		</ListCard>

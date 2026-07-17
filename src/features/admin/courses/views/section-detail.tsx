@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { EmptyState } from "#/components/shared/empty-state";
 import { LoadingArt } from "#/components/shared/empty-state-art";
 import { Button } from "#/components/ui/button";
+import { Card } from "#/components/ui/card";
 import { SectionBuilderLayout } from "#/features/admin/courses/components/course-builder/section-builder-layout";
 import { getSectionOptions } from "#/features/admin/courses/queries";
 import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
@@ -19,35 +20,41 @@ export function SectionDetailPage({
 		getSectionOptions(courseId, sectionId),
 	);
 
+	// Loading / not-found share the builder's full-height card frame so the
+	// shell stays identical across states instead of a bare centered art.
 	if (isLoading) {
 		return (
-			<EmptyState
-				className="min-h-96"
-				art={<LoadingArt />}
-				title="Loading section…"
-			/>
+			<Card className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+				<EmptyState
+					className="flex-1"
+					art={<LoadingArt />}
+					title="Loading section…"
+				/>
+			</Card>
 		);
 	}
 
 	if (!section) {
 		return (
-			<EmptyState
-				className="min-h-96"
-				art={<CurriculumEmptyArt />}
-				title="Section not found"
-				action={
-					<Button
-						onClick={() =>
-							navigate({
-								to: "/admin/courses/$courseId/edit",
-								params: { courseId },
-							})
-						}
-					>
-						Back to curriculum
-					</Button>
-				}
-			/>
+			<Card className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+				<EmptyState
+					className="flex-1"
+					art={<CurriculumEmptyArt />}
+					title="Section not found"
+					action={
+						<Button
+							onClick={() =>
+								navigate({
+									to: "/admin/courses/$courseId/edit",
+									params: { courseId },
+								})
+							}
+						>
+							Back to curriculum
+						</Button>
+					}
+				/>
+			</Card>
 		);
 	}
 

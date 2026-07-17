@@ -1,10 +1,16 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import {
+	infiniteQueryOptions,
+	keepPreviousData,
+	queryOptions,
+} from "@tanstack/react-query";
+import { fetchCourses } from "#/features/admin/courses/services";
 import type {
 	CursorStatusPaginationParams,
 	StatusPaginationParams,
 } from "#/types";
 import { enrollmentsKeys, transactionsKeys } from "./constants";
 import {
+	type EnrollmentsPageParams,
 	fetchAdminTransactions,
 	getAdminDashboardEnrollments,
 	getCourseEnrollments,
@@ -19,14 +25,27 @@ export const getCourseEnrollmentsOptions = (
 		queryFn: () => getCourseEnrollments(courseId, params),
 	});
 
-export const getEnrollmentsInfiniteOptions = (params?: { status?: string }) =>
-	infiniteQueryOptions({
-		queryKey: [...enrollmentsKeys.all, "dashboard", params] as const,
-		queryFn: ({ pageParam }) =>
-			getAdminDashboardEnrollments({ ...params, page: pageParam }),
-		initialPageParam: 1,
-		getNextPageParam: (lastPage) =>
-			lastPage.hasMore ? lastPage.page + 1 : undefined,
+// Server-paginated admin roster: filtering (status, course) and sorting all
+// happen on the backend, so each distinct param set is its own cache entry.
+// keepPreviousData keeps the current page visible while the next one loads.
+export const getAdminEnrollmentsPageOptions = (params: EnrollmentsPageParams) =>
+	queryOptions({
+		queryKey: enrollmentsKeys.dashboard(params as Record<string, unknown>),
+		queryFn: () => getAdminDashboardEnrollments(params),
+		placeholderData: keepPreviousData,
+	});
+
+// Lightweight course list for the roster's "filter by course" combobox.
+// Titles + ids only; capped at 100 (the combobox is searchable client-side).
+export const getEnrollmentCourseOptions = () =>
+	queryOptions({
+		queryKey: [...enrollmentsKeys.all, "course-options"] as const,
+		queryFn: () => fetchCourses({ limit: 100 }),
+		select: (page) =>
+			page.data.map((course) => ({
+				label: course.title,
+				value: String(course.id),
+			})),
 	});
 
 export const getAdminTransactionsOptions = (params?: StatusPaginationParams) =>

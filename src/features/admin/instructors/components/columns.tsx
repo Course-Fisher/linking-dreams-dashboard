@@ -3,6 +3,7 @@ import { formatDate } from "date-fns";
 import { CheckCircleIcon, XCircleIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { InstructorDetailsDialog } from "#/features/admin/instructors/components/details-dialog";
@@ -87,16 +88,19 @@ function ActionsCell({
 }
 
 const statusBadgeClasses = {
-	pending:
-		"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-	approved: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-	rejected: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+	pending: "badge-warning",
+	approved: "badge-success",
+	rejected: "badge-danger",
 };
 
+// Sortable column ids map to the backend teacher sortBy keys: the status
+// column's id is "status" (not "verificationStatus"); createdAt/verifiedAt
+// match directly. Name/phone sort on joined/absent data, so they're static.
 const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 	{
 		id: "name",
 		header: "NAME",
+		enableSorting: false,
 		cell: ({ row }) => (
 			<InstructorDetailsDialog
 				profile={row.original}
@@ -121,11 +125,14 @@ const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 	{
 		accessorKey: "phoneNumber",
 		header: "PHONE",
+		enableSorting: false,
 		cell: ({ row }) => row.original.phoneNumber ?? "—",
 	},
 	{
-		accessorKey: "verificationStatus",
-		header: "STATUS",
+		id: "status",
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="STATUS" />
+		),
 		cell: ({ row }) => (
 			<Badge
 				className={cn(
@@ -139,13 +146,17 @@ const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 	},
 	{
 		accessorKey: "createdAt",
-		header: "JOINED",
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="JOINED" />
+		),
 		cell: ({ row }) =>
 			formatDate(row.original?.createdAt ?? "", "yyyy-MM-dd (HH:mm)"),
 	},
 	{
 		accessorKey: "verifiedAt",
-		header: "APPROVED",
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="APPROVED" />
+		),
 		cell: ({ row }) => {
 			const date = row.original?.verifiedAt;
 			if (!date) {
@@ -165,6 +176,7 @@ export function getTeacherColumns(
 		{
 			id: "actions",
 			header: () => <span className="sr-only">Actions</span>,
+			enableSorting: false,
 			cell: ({ row }) => <ActionsCell profile={row.original} status={status} />,
 		},
 	];

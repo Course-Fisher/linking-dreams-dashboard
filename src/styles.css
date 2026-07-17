@@ -45,8 +45,25 @@
   --accent-foreground: oklch(0.372 0.153 354.3); /* #770045  pink-800 */
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.6 0.13 155);
+  /* Solid status fills (icon / text / border accents). `--success` darkened
+   * from L=0.6 → 0.5 so white foreground clears 4.5:1 (was ~2.8:1, failing AA). */
+  --success: oklch(0.5 0.13 155);
   --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.62 0.14 65);                /* amber-600 */
+  --warning-foreground: oklch(0.985 0 0);
+  --info: oklch(0.55 0.16 255);                  /* blue-600 */
+  --info-foreground: oklch(0.985 0 0);
+  /* Soft status pairs — badge background + on-background text. Each pair is
+   * tuned for its own theme (never reused across modes) so tints stay visible
+   * and text clears 4.5:1 in both. Consumed by the .badge-* classes below. */
+  --success-soft: oklch(0.95 0.05 155);
+  --success-soft-foreground: oklch(0.42 0.12 155);
+  --warning-soft: oklch(0.96 0.07 90);
+  --warning-soft-foreground: oklch(0.45 0.10 70);
+  --info-soft: oklch(0.95 0.05 255);
+  --info-soft-foreground: oklch(0.45 0.15 262);
+  --danger-soft: oklch(0.95 0.04 25);
+  --danger-soft-foreground: oklch(0.5 0.2 27);
   --border: oklch(0.876 0.010 242.9);            /* #D1D7DC  udemy border */
   --input: oklch(0.876 0.010 242.9);
   --ring: oklch(0.584 0.212 354.3);
@@ -88,8 +105,23 @@
   --accent-foreground: oklch(0.765 0.083 354.3); /* pink-300 */
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
+  /* Solid status fills — lifted + desaturated for dark surfaces (HIG/MD:
+   * dark mode uses lighter tonal variants, not inverted light values). */
   --success: oklch(0.7 0.15 155);
   --success-foreground: oklch(0.145 0 0);
+  --warning: oklch(0.78 0.15 80);
+  --warning-foreground: oklch(0.145 0 0);
+  --info: oklch(0.7 0.14 250);
+  --info-foreground: oklch(0.145 0 0);
+  /* Soft status pairs — dark tint background + lifted text, tuned for #1C1D1F. */
+  --success-soft: oklch(0.32 0.05 155);
+  --success-soft-foreground: oklch(0.85 0.13 155);
+  --warning-soft: oklch(0.33 0.05 80);
+  --warning-soft-foreground: oklch(0.85 0.12 85);
+  --info-soft: oklch(0.32 0.05 255);
+  --info-soft-foreground: oklch(0.83 0.10 250);
+  --danger-soft: oklch(0.32 0.07 25);
+  --danger-soft-foreground: oklch(0.82 0.13 25);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.656 0.212 354.3);
@@ -131,6 +163,10 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -184,6 +220,41 @@
   }
 }
 
+/* ---------------------------------------------------------------------------
+ * Semantic status badges — the one place status colour is defined.
+ *
+ * Each class is a soft-tint background + on-tint text pulled from the
+ * `--*-soft` / `--*-soft-foreground` token pairs, so both the fill and the
+ * label re-theme automatically and clear 4.5:1 in light AND dark (the raw
+ * `bg-green-100 dark:bg-green-900` pairs they replace were tuned per-file and
+ * some, like the notification `/10` fills, rendered invisibly). Use these for
+ * meaning-bearing state (success / pending / failed / info / neutral); the
+ * multi-hue *category* palettes (notification type, stat tiles) stay on the
+ * raw ramp since their job is distinctness, not semantics.
+ * ------------------------------------------------------------------------- */
+@layer components {
+  .badge-success {
+    background-color: var(--success-soft);
+    color: var(--success-soft-foreground);
+  }
+  .badge-warning {
+    background-color: var(--warning-soft);
+    color: var(--warning-soft-foreground);
+  }
+  .badge-info {
+    background-color: var(--info-soft);
+    color: var(--info-soft-foreground);
+  }
+  .badge-danger {
+    background-color: var(--danger-soft);
+    color: var(--danger-soft-foreground);
+  }
+  .badge-neutral {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+  }
+}
+
 /* Radix ScrollArea wraps its children in an unstyled `display:table` div
  * (to size the viewport to content) with no class/data-attribute of its own,
  * only reachable via this parent selector. That table display breaks
@@ -196,37 +267,6 @@
   display: flex !important;
   flex-direction: column !important;
   min-height: 100% !important;
-}
-
-/* Sidebar brand + nav motion */
-@keyframes nav-item-in {
-  from { opacity: 0; transform: translateX(-10px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes logo-spark {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.72); }
-}
-
-@keyframes logo-orbit {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes logo-breathe {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
-}
-
-.nav-item-enter {
-  animation: nav-item-in 0.4s ease-out both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-item-enter {
-    animation: none;
-  }
 }
 
 /* Onboarding illustration motion (used via animate-[onboard-*] utilities) */

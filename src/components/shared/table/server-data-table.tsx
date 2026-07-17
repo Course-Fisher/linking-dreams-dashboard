@@ -2,6 +2,8 @@ import {
   type ColumnDef,
   flexRender,
   getCoreRowModel,
+  type OnChangeFn,
+  type SortingState,
   useReactTable,
 } from "@tanstack/react-table";
 import { Button } from "#/components/ui/button";
@@ -13,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "#/components/ui/table";
+import { cn } from "#/lib/utils";
 
 interface ServerDataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -21,11 +24,21 @@ interface ServerDataTableProps<TData, TValue> {
   hasMore: boolean;
   onPageChange: (page: number) => void;
   isFetching?: boolean;
+  /**
+   * Server-driven sort state. When both `sorting` and `onSortingChange` are
+   * passed, the table runs in `manualSorting` mode and sortable column headers
+   * drive this state upward (the parent maps it to backend sort params). Omit
+   * both to keep the table unsorted.
+   */
+  sorting?: SortingState;
+  onSortingChange?: OnChangeFn<SortingState>;
+  /** Row click handler — makes rows behave as buttons (click + keyboard). */
+  onRowClick?: (row: TData) => void;
 }
 
 /**
- * Table for server-paginated endpoints: filtering/search happens on the
- * backend, so this only renders rows and drives page state upward
+ * Table for server-paginated endpoints: filtering/search/sorting happen on the
+ * backend, so this only renders rows and drives page/sort state upward
  * (unlike `DataTable`, which paginates and filters client-side).
  */
 export function ServerDataTable<TData, TValue>({
@@ -35,12 +48,27 @@ export function ServerDataTable<TData, TValue>({
   hasMore,
   onPageChange,
   isFetching,
+  sorting,
+  onSortingChange,
+  onRowClick,
 }: ServerDataTableProps<TData, TValue>) {
+  const manualSorting = !!sorting && !!onSortingChange;
+
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
+    ...(manualSorting
+      ? {
+          manualSorting: true,
+          // Toggle asc ↔ desc only — a third click clearing the sort would
+          // silently fall the backend back to its default order.
+          enableSortingRemoval: false,
+          state: { sorting },
+          onSortingChange,
+        }
+      : {}),
   });
 
   return (
@@ -66,7 +94,25 @@ export function ServerDataTable<TData, TValue>({
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
+                <TableRow
+                  key={row.id}
+                  {...(onRowClick
+                    ? {
+                        role: "button",
+                        tabIndex: 0,
+                        className: cn(
+                          "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                        ),
+                        onClick: () => onRowClick(row.original),
+                        onKeyDown: (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            onRowClick(row.original);
+                          }
+                        },
+                      }
+                    : {})}
+                >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
                       {flexRender(

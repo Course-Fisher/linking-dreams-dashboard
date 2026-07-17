@@ -18,6 +18,7 @@ import {
 	wishlistsKeys,
 } from "./constants";
 import {
+	type CourseListParams,
 	fetchAdminDashboardCourses,
 	fetchCourse,
 	fetchCourseAnnouncements,
@@ -46,14 +47,7 @@ export const getCoursesOptions = (
 	});
 
 /** Page-based variant of `getCoursesOptions` for the courses data table. */
-export const getCoursesPageOptions = (
-	params?: SearchPaginationParams & {
-		isPublished?: boolean;
-		status?: "draft" | "pending" | "reviewed";
-		page?: number;
-		categoryId?: number;
-	},
-) =>
+export const getCoursesPageOptions = (params?: CourseListParams) =>
 	queryOptions({
 		queryKey: coursesKeys.lists(params as Record<string, unknown>),
 		queryFn: () => fetchCourses(params),

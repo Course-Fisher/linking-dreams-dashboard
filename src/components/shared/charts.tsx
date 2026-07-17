@@ -49,11 +49,10 @@ interface BaseChartProps {
 	delta?: StatTrend;
 	/** How the header number is derived from `data` — "sum" (default, e.g. revenue/counts) or "avg" (e.g. percentages, where summing is meaningless). */
 	aggregate?: "sum" | "avg";
-	/** Use a viewport-relative height (`60vh`) instead of the fixed `h-60` — for
-	 * a chart that's the sole content of a dialog. `vh` resolves against the
-	 * viewport regardless of ancestor height, unlike `h-full`/flex-grow, which
-	 * recharts' `ResponsiveContainer` can't size against inside a ScrollArea
-	 * (its flex column only has `min-height: 100%`, not a resolved height). */
+	/** Use a viewport-relative height (`60vh`) instead of filling the parent card
+	 * — for a chart that's the sole content of a dialog. `vh` resolves against the
+	 * viewport regardless of ancestor height, unlike the default flex-fill, which
+	 * recharts' `ResponsiveContainer` needs a resolved ancestor height to size. */
 	fill?: boolean;
 }
 
@@ -79,7 +78,7 @@ function ChartFrame({
 	empty?: boolean;
 }) {
 	return (
-		<Card>
+		<Card className="h-full">
 			<CardHeader>
 				<CardTitle className="flex items-center gap-2">
 					<Icon className="size-4 text-muted-foreground" />
@@ -95,7 +94,7 @@ function ChartFrame({
 					</CardAction>
 				)}
 			</CardHeader>
-			<CardContent>{children}</CardContent>
+			<CardContent className="flex min-h-0 flex-1 flex-col">{children}</CardContent>
 		</Card>
 	);
 }
@@ -141,7 +140,7 @@ export function TrendAreaChart({
 			) : (
 				<ChartContainer
 						config={config}
-						className="aspect-auto h-60 w-full"
+						className="aspect-auto min-h-60 w-full flex-1"
 						role="img"
 						aria-label={`${title}: ${valueFormat(total)} total across ${data.length} points`}
 					>
@@ -243,7 +242,10 @@ export function CategoryBarChart({
 			) : (
 				<ChartContainer
 						config={config}
-						className={cn("aspect-auto w-full", fill ? "h-[60vh]" : "h-60")}
+						className={cn(
+							"aspect-auto w-full",
+							fill ? "h-[60vh]" : "min-h-60 flex-1",
+						)}
 						role="img"
 						aria-label={`${title}: ${valueFormat(total)} total across ${data.length} points`}
 					>

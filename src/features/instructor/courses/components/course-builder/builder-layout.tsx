@@ -19,6 +19,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { Card } from "#/components/ui/card";
 import {
 	Drawer,
 	DrawerContent,
@@ -310,9 +311,9 @@ export function CourseBuilderLayout({
 	);
 
 	return (
-		<div className="flex h-full min-h-0 flex-col gap-4">
+		<Card className="flex h-full min-h-0 flex-1 flex-col gap-0 overflow-hidden py-0">
 			{/* ── Header ── */}
-			<div className="flex shrink-0 flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+			<div className="flex shrink-0 flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
 						<h1 className="truncate text-lg font-bold">{course.title}</h1>
@@ -477,7 +478,7 @@ export function CourseBuilderLayout({
 			</div>
 
 			{/* ── Body ── */}
-			<div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-6">
+			<div className="flex min-h-0 flex-1 flex-col gap-4 p-4 lg:flex-row lg:gap-6">
 				{/* Desktop sidebar */}
 				<div className="hidden w-56 shrink-0 lg:block">
 					<ScrollArea className="h-full pr-2">{sidebar}</ScrollArea>
@@ -505,6 +506,6 @@ export function CourseBuilderLayout({
 					</ScrollArea>
 				</div>
 			</div>
-		</div>
+		</Card>
 	);
 }

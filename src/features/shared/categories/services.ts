@@ -10,6 +10,36 @@ export async function fetchCategories(): Promise<ICategory[]> {
 	return data;
 }
 
+export type CategorySortField = "title" | "createdAt";
+
+export interface CategoryListParams {
+	search?: string;
+	sortBy?: CategorySortField;
+	sortOrder?: "asc" | "desc";
+	page?: number;
+	limit?: number;
+}
+
+export interface ICategoriesPage {
+	data: ICategory[];
+	page: number;
+	limit: number;
+	hasMore: boolean;
+}
+
+// Paginated/searchable/sortable admin management listing (GET /categories/manage
+// → findAllForAdmin). The unpaginated `fetchCategories` above still feeds
+// dropdowns/topic lists, so it stays untouched.
+export async function fetchAdminCategories(
+	params?: CategoryListParams,
+): Promise<ICategoriesPage> {
+	const { data } = await axiosInstance.get<ICategoriesPage>(
+		"/categories/manage",
+		{ params: { ...params, limit: params?.limit ?? 10 } },
+	);
+	return data;
+}
+
 export async function fetchCategory(id: string): Promise<ICategory> {
 	const { data } = await axiosInstance.get<ICategory>(`/categories/${id}`);
 	return data;

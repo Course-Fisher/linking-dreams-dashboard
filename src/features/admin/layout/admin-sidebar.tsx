@@ -3,15 +3,16 @@
 import { Link } from "@tanstack/react-router";
 import {
 	CircleHelpIcon,
+	FingerprintIcon,
 	GraduationCapIcon,
 	GroupIcon,
+	KeyRoundIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
 	SettingsIcon,
 	ShieldIcon,
 	TagIcon,
 	TicketPercentIcon,
-	UndoIcon,
 	UserCircleIcon,
 	UsersIcon,
 	WalletIcon,
@@ -68,11 +69,6 @@ const data = {
 			url: "/admin/coupons",
 			icon: <TicketPercentIcon />,
 		},
-		{
-			title: "Refunds",
-			url: "/admin/refunds",
-			icon: <UndoIcon />,
-		},
 	],
 	people: [
 		{
@@ -112,6 +108,16 @@ const data = {
 			title: "Profile",
 			url: "/admin/profile",
 			icon: <UserCircleIcon />,
+		},
+		{
+			title: "Passkeys",
+			url: "/admin/passkeys",
+			icon: <FingerprintIcon />,
+		},
+		{
+			title: "Change password",
+			url: "/admin/change-password",
+			icon: <KeyRoundIcon />,
 		},
 		{
 			title: "Settings",

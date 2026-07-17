@@ -36,6 +36,23 @@ export interface IPagedResponse<T> {
 	hasMore: boolean;
 }
 
+// Sortable enrollment columns — mirrors the backend's EnrollmentSortBy enum.
+export type EnrollmentSortBy =
+	| "enrolledAt"
+	| "completedAt"
+	| "pricePaid"
+	| "status"
+	| "crn";
+
+export interface EnrollmentsListParams {
+	status?: string;
+	courseId?: string;
+	sortBy?: EnrollmentSortBy;
+	sortOrder?: "asc" | "desc";
+	page?: number;
+	limit?: number;
+}
+
 export interface ITransaction {
 	id: number;
 	studentId: string;

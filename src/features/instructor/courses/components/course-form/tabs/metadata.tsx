@@ -46,7 +46,10 @@ export function MetadataTab({ course }: { course: ICourse }) {
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
 			const captions = value.captions
-				? value.captions.split(",").map((c) => c.trim()).filter(Boolean)
+				? value.captions
+						.split(",")
+						.map((c) => c.trim())
+						.filter(Boolean)
 				: [];
 			updateMutation.mutate({
 				id: course.id,
@@ -150,10 +153,7 @@ export function MetadataTab({ course }: { course: ICourse }) {
 
 					<form.AppField name="discountEndsAt">
 						{(field) => (
-							<field.TextField
-								label="Discount ends at"
-								type="datetime-local"
-							/>
+							<field.TextField label="Discount ends at" type="datetime-local" />
 						)}
 					</form.AppField>
 				</FieldGroup>

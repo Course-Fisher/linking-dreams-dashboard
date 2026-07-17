@@ -6,6 +6,13 @@ import type {
 import { axiosInstance } from "@/lib/api-client";
 import type { IStudent } from "./types";
 
+export type StudentSortField = "name" | "email" | "createdAt";
+
+export interface StudentListParams extends SearchPaginationParams {
+	sortBy?: StudentSortField;
+	sortOrder?: "asc" | "desc";
+}
+
 export const fetchAdminDashboardStudents = async (
 	params?: CursorSearchPaginationParams,
 ) => {
@@ -17,7 +24,7 @@ export const fetchAdminDashboardStudents = async (
 };
 
 export const fetchAdminStudents = async (
-	params?: SearchPaginationParams,
+	params?: StudentListParams,
 	pageParam?: number,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(

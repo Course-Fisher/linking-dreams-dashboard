@@ -5,7 +5,6 @@ import { useAppForm } from "#/components/form";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { SecuritySection } from "#/components/shared/security-section";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { FieldGroup } from "#/components/ui/field";
@@ -282,7 +281,6 @@ function InstructorProfilePage() {
 					<ProfileHeader />
 					<BasicInfoSection />
 					<DocumentsSection />
-					<SecuritySection />
 				</div>
 			</ScrollArea>
 		</div>

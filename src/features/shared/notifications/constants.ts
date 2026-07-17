@@ -14,14 +14,21 @@ export const notificationsKeys = {
 
 export interface NotificationTypeMeta {
 	label: string;
-	/** Light, mutually-distinct badge background + text (with dark variants). */
+	/** Mutually-distinct badge background + text, tuned for light and dark. */
 	className: string;
 }
 
 /**
  * Single source of truth for how each notification type is labelled and
  * coloured across the dashboard (badges in the bell, the type filter, etc.).
- * Each type gets its own light background hue so they are easy to tell apart.
+ *
+ * Notification types are a *category* palette — the job is telling 16 types
+ * apart, so each keeps its own hue rather than collapsing into the semantic
+ * status tokens. Every entry follows one soft-badge shape: a pale tint + dark
+ * text in light, a deep tint + lifted text in dark. Classes are written as
+ * full literals (not built from a hue variable) so Tailwind's scanner emits
+ * them. This replaces the previous `/10`-opacity fills, which rendered a
+ * ~99%-white background — i.e. no visible badge — in both modes.
  */
 export const NOTIFICATION_TYPE_META: Record<
 	NotificationType,
@@ -29,83 +36,76 @@ export const NOTIFICATION_TYPE_META: Record<
 > = {
 	announcement: {
 		label: "Announcement",
-		className:
-			"bg-blue-100/10 text-blue-800 dark:bg-blue-900/10 dark:text-blue-200",
+		className: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
 	},
 	review: {
 		label: "Review",
 		className:
-			"bg-purple-100/10 text-purple-800 dark:bg-purple-900/10 dark:text-purple-200",
+			"bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300",
 	},
 	enrollment: {
 		label: "Enrollment",
 		className:
-			"bg-green-100/10 text-green-800 dark:bg-green-900/10 dark:text-green-200",
+			"bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300",
 	},
 	course_published: {
 		label: "Course Published",
-		className:
-			"bg-cyan-100/10 text-cyan-800 dark:bg-cyan-900/10 dark:text-cyan-200",
+		className: "bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300",
 	},
 	course_unpublished: {
 		label: "Course Unpublished",
-		className:
-			"bg-rose-100/10 text-rose-800 dark:bg-rose-900/10 dark:text-rose-200",
+		className: "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300",
 	},
 	course_completed: {
 		label: "Course Completed",
 		className:
-			"bg-emerald-100/10 text-emerald-800 dark:bg-emerald-900/10 dark:text-emerald-200",
+			"bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
 	},
 	transaction_initiated: {
 		label: "Payment Requested",
 		className:
-			"bg-yellow-100/10 text-yellow-800 dark:bg-yellow-900/10 dark:text-yellow-200",
+			"bg-yellow-100 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-300",
 	},
 	transaction_completed: {
 		label: "Payment Verified",
 		className:
-			"bg-orange-100/10 text-orange-800 dark:bg-orange-900/10 dark:text-orange-200",
+			"bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300",
 	},
 	welcome: {
 		label: "Welcome",
-		className:
-			"bg-pink-100/10 text-pink-800 dark:bg-pink-900/10 dark:text-pink-200",
+		className: "bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300",
 	},
 	instructor_application: {
 		label: "Instructor Application",
 		className:
-			"bg-amber-100/10 text-amber-800 dark:bg-amber-900/10 dark:text-amber-200",
+			"bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
 	},
 	instructor_approved: {
 		label: "Instructor Approved",
-		className:
-			"bg-teal-100/10 text-teal-800 dark:bg-teal-900/10 dark:text-teal-200",
+		className: "bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300",
 	},
 	certificate_issued: {
 		label: "Certificate Issued",
 		className:
-			"bg-indigo-100/10 text-indigo-800 dark:bg-indigo-900/10 dark:text-indigo-200",
+			"bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300",
 	},
 	quiz_passed: {
 		label: "Quiz Passed",
-		className:
-			"bg-lime-100/10 text-lime-800 dark:bg-lime-900/10 dark:text-lime-200",
+		className: "bg-lime-100 text-lime-700 dark:bg-lime-950 dark:text-lime-300",
 	},
 	qa_question: {
 		label: "New Question",
-		className:
-			"bg-sky-100/10 text-sky-800 dark:bg-sky-900/10 dark:text-sky-200",
+		className: "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300",
 	},
 	qa_answer: {
 		label: "New Answer",
 		className:
-			"bg-violet-100/10 text-violet-800 dark:bg-violet-900/10 dark:text-violet-200",
+			"bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300",
 	},
 	student_checked_in: {
 		label: "Student Checked In",
 		className:
-			"bg-fuchsia-100/10 text-fuchsia-800 dark:bg-fuchsia-900/10 dark:text-fuchsia-200",
+			"bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300",
 	},
 };
 
@@ -117,6 +117,5 @@ export const NOTIFICATION_TYPES = Object.keys(
 /** Fallback badge styling for any unknown / future notification type. */
 export const NOTIFICATION_TYPE_FALLBACK: NotificationTypeMeta = {
 	label: "Notification",
-	className:
-		"bg-gray-100/10 text-gray-800 dark:bg-gray-800/10 dark:text-gray-200",
+	className: "badge-neutral",
 };
