@@ -58,7 +58,7 @@ export function CategoriesList({
 					<CategoryItem
 						key={category.id}
 						item={category}
-						editTo={editTo?.(String(category.id))}
+						editTo={editTo?.(category.slug)}
 					/>
 				))}
 			</ItemGroup>

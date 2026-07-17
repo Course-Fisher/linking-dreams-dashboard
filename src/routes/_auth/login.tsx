@@ -14,6 +14,7 @@ import {
 	FieldGroup,
 	FieldLabel,
 } from "#/components/ui/field";
+import { Spinner } from "#/components/ui/spinner";
 import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
@@ -108,6 +109,17 @@ function RouteComponent() {
 			}
 		},
 	});
+
+	// A session already exists (e.g. arriving straight after email verification
+	// or an OAuth callback) — the effect above is about to redirect. Show a
+	// spinner instead of the sign-in form so it never flashes on the way out.
+	if (session?.user) {
+		return (
+			<div className="flex min-h-[280px] items-center justify-center">
+				<Spinner className="size-6" />
+			</div>
+		);
+	}
 
 	return (
 		<>

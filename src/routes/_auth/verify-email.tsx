@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -12,6 +13,7 @@ import {
 	InputOTPSlot,
 } from "#/components/ui/input-otp";
 import { Spinner } from "#/components/ui/spinner";
+import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
 const OTP_LENGTH = 6;
@@ -29,6 +31,7 @@ export const Route = createFileRoute("/_auth/verify-email")({
 
 function VerifyEmailPage() {
 	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 	const { email, redirect } = Route.useSearch();
 
 	const [otp, setOtp] = useState("");
@@ -64,9 +67,30 @@ function VerifyEmailPage() {
 		}
 
 		toast.success("Email verified — welcome aboard!");
-		// autoSignInAfterVerification (backend) means a session now exists; the
-		// login route routes the user on to admin / instructor / onboarding.
-		navigate({ to: "/login", search: redirect ? { redirect } : {} });
+
+		// autoSignInAfterVerification (backend) means a session already exists.
+		// Resolve the destination here and go straight there — routing via /login
+		// would briefly mount the sign-in form before it redirected, which read as
+		// a flash of the login screen on the way to the dashboard. `isVerifying`
+		// stays true so the button keeps its spinner until the route changes.
+		let organizationKind: string | undefined;
+		try {
+			const organization = await queryClient.fetchQuery(
+				getCurrentOrganizationOptions(),
+			);
+			organizationKind = organization?.kind;
+		} catch {
+			// No organization yet (e.g. a brand-new instructor mid-onboarding).
+		}
+
+		const destination =
+			organizationKind === "platform"
+				? (redirect ?? "/admin")
+				: organizationKind === "instructor"
+					? (redirect ?? "/instructor")
+					: (redirect ?? "/onboarding");
+
+		navigate({ to: destination, replace: true });
 	};
 
 	const handleResend = async () => {

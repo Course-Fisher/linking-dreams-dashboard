@@ -81,7 +81,7 @@ function getCategoryColumns(
 			cell: ({ row }) => (
 				<div className="flex justify-end gap-1">
 					<Button variant="ghost" size="icon-sm" asChild>
-						<Link to={editTo(String(row.original.id))}>
+						<Link to={editTo(row.original.slug)}>
 							<EditIcon className="h-4 w-4" />
 						</Link>
 					</Button>
