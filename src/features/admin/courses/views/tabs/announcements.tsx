@@ -1,7 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { EditIcon, MegaphoneIcon, PlusIcon, TrashIcon } from "lucide-react";
+import {
+	EditIcon,
+	ExternalLinkIcon,
+	MegaphoneIcon,
+	PlusIcon,
+	TrashIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
@@ -61,6 +67,17 @@ function LessonAnnouncementItem({
 					<Bubble variant={item.isPublished ? "default" : "muted"}>
 						<BubbleContent>
 							<RichTextContent html={item.content} />
+							{item.url && (
+								<a
+									href={item.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="mt-2 inline-flex max-w-full items-center gap-1.5 text-xs underline underline-offset-2 hover:no-underline"
+								>
+									<ExternalLinkIcon className="size-3 shrink-0" />
+									<span className="truncate">{item.url}</span>
+								</a>
+							)}
 						</BubbleContent>
 					</Bubble>
 					<MessageFooter className="gap-1">

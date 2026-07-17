@@ -50,6 +50,7 @@ type AnnouncementValues = {
 	title: string;
 	content: string;
 	isPublished: boolean;
+	url: string;
 	scope: string;
 };
 
@@ -71,6 +72,7 @@ export function AnnouncementForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
 			content: initialValues?.content ?? "",
+			url: initialValues?.url ?? "",
 			isPublished: initialValues?.isPublished ?? true,
 			scope: initialValues?.recipientIds?.length
 				? SPECIFIC_STUDENTS_VALUE
@@ -81,6 +83,7 @@ export function AnnouncementForm({
 			onSubmit({
 				title: value.title,
 				content: value.content,
+				url: value.url.trim(),
 				isPublished: value.isPublished,
 				studentIds: isSpecificStudentsScope(value.scope) ? studentIds : [],
 			});
@@ -122,18 +125,31 @@ export function AnnouncementForm({
 			title: "Write the message",
 			description: "This is the content your students will see.",
 			art: LessonContentArt,
-			canAdvance: (v) => v.content.trim().length > 0,
+			canAdvance: (v) =>
+				v.content.trim().length > 0 &&
+				(v.url.trim() === "" || /^https?:\/\/\S+$/.test(v.url.trim())),
 			multiline: true,
 			fullWidth: true,
 			render: () => (
-				<form.AppField name="content">
-					{(field) => (
-						<field.RichTextField
-							label="Content"
-							description="Write your message here…"
-						/>
-					)}
-				</form.AppField>
+				<>
+					<form.AppField name="content">
+						{(field) => (
+							<field.RichTextField
+								label="Content"
+								description="Write your message here…"
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="url">
+						{(field) => (
+							<field.TextField
+								label="Link (optional)"
+								placeholder="https://..."
+								description="Attach a link students can open, slides, a meeting, a form."
+							/>
+						)}
+					</form.AppField>
+				</>
 			),
 		},
 		{

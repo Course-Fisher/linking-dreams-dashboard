@@ -2,6 +2,7 @@ export interface IAnnouncement {
 	id: string;
 	title: string;
 	content: string;
+	url?: string | null;
 	isPublished: boolean;
 	courseId?: string;
 	lessonId?: string | number | null;
