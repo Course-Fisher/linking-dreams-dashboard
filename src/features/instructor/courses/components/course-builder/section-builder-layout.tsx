@@ -169,7 +169,7 @@ export function SectionBuilderLayout({
 			<div className="flex shrink-0 flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
-						<h1 className="truncate text-lg font-semibold">{section.title}</h1>
+						<h1 className="truncate text-lg font-bold">{section.title}</h1>
 						<Badge
 							variant={section.isPublished ? "default" : "outline"}
 							className="shrink-0"

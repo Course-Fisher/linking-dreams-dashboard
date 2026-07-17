@@ -54,7 +54,7 @@ export function NavSecondary({
 
 	return (
 		<SidebarGroup>
-			<SidebarGroupLabel className="gap-1.5 font-semibold text-[10px] text-sidebar-foreground/45 uppercase tracking-[0.14em]">
+			<SidebarGroupLabel className="gap-1.5 font-bold text-[10px] text-sidebar-foreground/45 uppercase tracking-[0.14em]">
 				<span
 					aria-hidden="true"
 					className="h-px w-3 shrink-0 bg-linear-to-r from-red-500/80 to-transparent"

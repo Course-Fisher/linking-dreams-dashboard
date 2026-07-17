@@ -91,7 +91,7 @@ export function AuthBrandPanel() {
 			/>
 
 			<Link to="/" className="relative z-10 inline-flex flex-col gap-1.5">
-				<span className="text-sm font-semibold tracking-[0.04em]">
+				<span className="text-sm font-bold tracking-[0.04em]">
 					Linking Dreams
 				</span>
 				<span className="h-px w-10 bg-[#4fb8b2]" />
@@ -107,7 +107,7 @@ export function AuthBrandPanel() {
 				>
 					&ldquo;
 				</span>
-				<span className="-mt-10 block text-xs font-semibold tracking-[0.24em] text-[#f3faf5]/55 uppercase">
+				<span className="-mt-10 block text-xs font-bold tracking-[0.24em] text-[#f3faf5]/55 uppercase">
 					{copy.overline}
 				</span>
 				<p
@@ -173,7 +173,7 @@ export function AuthFormPanel({
 			/>
 
 			<div className="relative flex items-center gap-2 p-6 lg:hidden">
-				<span className="text-sm font-semibold tracking-[0.04em]">
+				<span className="text-sm font-bold tracking-[0.04em]">
 					Linking Dreams
 				</span>
 			</div>
@@ -204,7 +204,7 @@ export function AuthFormHeader({
 }) {
 	return (
 		<div className="mb-8">
-			<span className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+			<span className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
 				{kicker}
 			</span>
 			<h1

@@ -208,7 +208,7 @@ export function CourseCurriculum({
 							<AccordionTrigger className="gap-3 bg-muted/40 px-4 py-3 text-sm hover:bg-muted/60 hover:no-underline **:data-[slot=accordion-trigger-icon]:hidden">
 								<ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-aria-expanded/accordion-trigger:rotate-180" />
 								<span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-left">
-									<span className="font-semibold">{section.title}</span>
+									<span className="font-bold">{section.title}</span>
 									{section.isFree && (
 										<Badge variant="outline" className="text-xs font-normal">
 											Free

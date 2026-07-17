@@ -41,7 +41,7 @@ export function AwaitingReviewState({
 				<div className="flex flex-col items-center gap-6 text-center motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-500">
 					<ReviewPendingArt />
 					<div className="space-y-2">
-						<h1 className="text-2xl font-semibold tracking-tight">
+						<h1 className="text-2xl font-bold tracking-tight">
 							Application submitted!
 						</h1>
 						<p className="text-sm text-muted-foreground leading-relaxed">

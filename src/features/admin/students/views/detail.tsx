@@ -179,7 +179,7 @@ function StudentDetailView({ studentId }: { studentId: string }) {
 				<CardHeader className="flex flex-row items-center gap-4">
 					<Avatar className="size-14">
 						<AvatarImage src={student.image ?? undefined} alt={student.name} />
-						<AvatarFallback className="text-lg font-semibold uppercase">
+						<AvatarFallback className="text-lg font-bold uppercase">
 							{student.name.charAt(0)}
 						</AvatarFallback>
 					</Avatar>

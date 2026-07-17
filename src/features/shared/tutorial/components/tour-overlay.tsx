@@ -206,11 +206,11 @@ export function TourOverlay() {
 			}
 		>
 			{step.eyebrow && (
-				<p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
+				<p className="mb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
 					{step.eyebrow}
 				</p>
 			)}
-			<h2 className="text-base font-semibold tracking-tight">{step.title}</h2>
+			<h2 className="text-base font-bold tracking-tight">{step.title}</h2>
 			<div className="mt-1.5 text-sm text-muted-foreground">{step.content}</div>
 
 			<div className="mt-4 flex items-center justify-between gap-3">

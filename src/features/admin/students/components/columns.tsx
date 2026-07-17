@@ -14,7 +14,7 @@ function StudentNameCell({ student }: { student: IStudent }) {
 				className="flex items-center gap-2 font-medium hover:underline"
 				onClick={() => setIsPreviewOpen(true)}
 			>
-				<span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-semibold uppercase text-muted-foreground">
+				<span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-bold uppercase text-muted-foreground">
 					{student.name.charAt(0)}
 				</span>
 				{student.name}

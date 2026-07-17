@@ -43,7 +43,7 @@ export function SubmittedProfilePreview({
 
 			{/* Bio */}
 			<div className="space-y-1.5">
-				<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+				<p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
 					Bio
 				</p>
 				{bioText ? (
@@ -61,7 +61,7 @@ export function SubmittedProfilePreview({
 
 					{/* Credentials */}
 					<div className="space-y-2">
-						<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+						<p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
 							Credentials
 						</p>
 						{!!profile.yearsOfExperience && profile.yearsOfExperience > 0 && (
@@ -106,7 +106,7 @@ export function SubmittedProfilePreview({
 			{/* Documents */}
 			<div className="space-y-2">
 				<div className="flex items-center justify-between">
-					<p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+					<p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
 						Documents
 					</p>
 					{documents.length > 0 && (

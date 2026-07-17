@@ -185,7 +185,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 			{/* progress header */}
 			<div className="flex flex-col gap-3 border-y bg-muted/30 px-5 py-4 sm:px-8">
 				<div className="flex items-center justify-between">
-					<span className="text-xs font-semibold uppercase tracking-widest text-primary">
+					<span className="text-xs font-bold uppercase tracking-widest text-primary">
 						New course
 					</span>
 					<span className="text-xs tabular-nums text-muted-foreground">
@@ -254,10 +254,10 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 								<Art className="max-w-[180px]" />
 							</div>
 
-							<span className="text-xs font-semibold uppercase tracking-widest text-primary">
+							<span className="text-xs font-bold uppercase tracking-widest text-primary">
 								{current.eyebrow}
 							</span>
-							<h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
+							<h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
 								{current.title}
 							</h2>
 							<p className="mt-2 text-sm leading-relaxed text-muted-foreground">

@@ -41,7 +41,7 @@ function AdminProfilePage() {
 			<div className="flex items-center gap-4 border-b pb-4">
 				<Avatar className="size-16">
 					<AvatarImage src={user?.image ?? undefined} alt={name} />
-					<AvatarFallback className="text-xl font-semibold uppercase">
+					<AvatarFallback className="text-xl font-bold uppercase">
 						{name.charAt(0)}
 					</AvatarFallback>
 				</Avatar>

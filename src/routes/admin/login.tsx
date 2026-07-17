@@ -89,7 +89,7 @@ function RouteComponent() {
 					<span className="font-mono text-xs tracking-[0.2em] text-emerald-400/90">
 						[ ADMIN<span className="animate-pulse">_</span> ]
 					</span>
-					<h1 className="mt-3 text-lg font-semibold text-white">
+					<h1 className="mt-3 text-lg font-bold text-white">
 						Linking Dreams
 					</h1>
 					<p className="mt-1 text-xs text-white/40">

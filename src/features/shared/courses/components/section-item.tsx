@@ -113,7 +113,7 @@ export function SectionItem({
 								{...attributes}
 								{...listeners}
 								aria-label="Drag to reorder section"
-								className="shrink-0 cursor-grab rounded-md bg-muted text-xs font-semibold tabular-nums text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary active:cursor-grabbing"
+								className="shrink-0 cursor-grab rounded-md bg-muted text-xs font-bold tabular-nums text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary active:cursor-grabbing"
 							>
 								{index + 1}
 							</Button>

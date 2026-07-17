@@ -222,7 +222,7 @@ export function CourseBuilderLayout({
 					key={group.label}
 					className={cn("flex flex-col gap-1", i > 0 && "mt-4 border-t pt-4")}
 				>
-					<p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
+					<p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-widest text-muted-foreground/70">
 						{group.label}
 					</p>
 					{group.items.map((item) => (
@@ -244,7 +244,7 @@ export function CourseBuilderLayout({
 			<div className="flex shrink-0 flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
-						<h1 className="truncate text-lg font-semibold">{course.title}</h1>
+						<h1 className="truncate text-lg font-bold">{course.title}</h1>
 						<Badge
 							variant={course.isPublished ? "default" : "outline"}
 							className="shrink-0"

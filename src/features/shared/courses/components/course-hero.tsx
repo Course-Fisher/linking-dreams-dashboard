@@ -99,7 +99,7 @@ export function CourseHero({
 
 				{course.teacher?.name && (
 					<div className="absolute -bottom-5 left-4 flex items-center gap-2 rounded-full border bg-background py-1 pr-3 pl-1 shadow-sm">
-						<div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+						<div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
 							{course.teacher.name.charAt(0).toUpperCase()}
 						</div>
 						<span className="text-xs font-medium">{course.teacher.name}</span>
