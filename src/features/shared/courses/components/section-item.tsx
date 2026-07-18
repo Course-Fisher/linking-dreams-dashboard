@@ -3,6 +3,8 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
+	ArrowDownIcon,
+	ArrowUpIcon,
 	ChevronRightIcon,
 	InfoIcon,
 	MoreVerticalIcon,
@@ -13,6 +15,7 @@ import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
+import type { ReorderControls } from "#/components/shared/draggable-list";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { RichTextContent, stripHtml } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
@@ -55,6 +58,9 @@ interface SectionItemProps {
 	courseIsFree?: boolean;
 	/** Parent course is published — pricing is locked. */
 	courseIsPublished?: boolean;
+	/** Menu-driven reordering. The drag handle is not operable without a
+	 * pointer, so this is the path for keyboard and screen reader users. */
+	reorder?: ReorderControls;
 }
 
 export function SectionItem({
@@ -73,6 +79,7 @@ export function SectionItem({
 	onSelect,
 	courseIsFree,
 	courseIsPublished,
+	reorder,
 }: SectionItemProps) {
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const {
@@ -99,9 +106,9 @@ export function SectionItem({
 			>
 				<div
 					className={cn(
-						"group rounded-xl border bg-card transition-all duration-200",
-						"hover:border-primary/30 hover:shadow-sm",
-						isDragging && "border-primary/50 shadow-lg ring-2 ring-primary/20",
+						"group rounded-lg border bg-card transition-colors duration-200",
+						"hover:border-primary/30",
+						isDragging && "border-primary/50 ring-2 ring-primary/20",
 					)}
 				>
 					<div className="flex w-full items-center justify-between gap-1.5 pr-2 pl-1">
@@ -139,15 +146,12 @@ export function SectionItem({
 													{item.lessonsCount === 1 ? "lesson" : "lessons"}
 												</Badge>
 											)}
-											<span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-												<span
-													className={cn(
-														"size-1.5 rounded-full",
-														item.isPublished
-															? "bg-emerald-500"
-															: "bg-amber-500",
-													)}
-												/>
+											<span
+												className={cn(
+													"inline-flex shrink-0 items-center rounded-sm px-2 py-0.5 text-xs font-medium",
+													item.isPublished ? "badge-success" : "badge-warning",
+												)}
+											>
 												{item.isPublished ? "Published" : "Draft"}
 											</span>
 										</ItemTitle>
@@ -191,6 +195,24 @@ export function SectionItem({
 											<PencilIcon />
 											Edit
 										</DropdownMenuItem>
+										{reorder && (
+											<>
+												<DropdownMenuItem
+													disabled={!reorder.canMoveUp}
+													onClick={reorder.moveUp}
+												>
+													<ArrowUpIcon />
+													Move up
+												</DropdownMenuItem>
+												<DropdownMenuItem
+													disabled={!reorder.canMoveDown}
+													onClick={reorder.moveDown}
+												>
+													<ArrowDownIcon />
+													Move down
+												</DropdownMenuItem>
+											</>
+										)}
 										<DropdownMenuItem
 											variant="destructive"
 											onClick={() => onDeleteOpenChange(true)}
@@ -207,7 +229,7 @@ export function SectionItem({
 			</div>
 
 			<FormDialog
-				title="Edit"
+				title="Edit section"
 				description="Update the content of the section"
 				open={isEditOpen}
 				onOpenChange={onEditOpenChange}
@@ -224,6 +246,15 @@ export function SectionItem({
 
 			{isDeleteOpen && (
 				<DeleteDialog
+					title={`Delete "${item.title}"?`}
+					description={
+						(item.lessonsCount ?? 0) > 0
+							? `This section and its ${item.lessonsCount} ${
+									item.lessonsCount === 1 ? "lesson" : "lessons"
+								} will be permanently deleted. This cannot be undone.`
+							: "This section will be permanently deleted. This cannot be undone."
+					}
+					confirmLabel="Delete section"
 					isOpen={isDeleteOpen}
 					onOpenChange={onDeleteOpenChange}
 					isPending={isDeletePending}

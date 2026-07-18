@@ -67,8 +67,8 @@ export function CourseResourcesTab({
 				/>
 			)}
 			<FormDialog
-				title="Create"
-				description="Add a new resource"
+				title="Add resource"
+				description="Attach a downloadable file or an external link for students."
 				open={isOpen}
 				onOpenChange={setIsOpen}
 				trigger={
@@ -81,6 +81,7 @@ export function CourseResourcesTab({
 				<ResourceForm
 					courseId={courseId}
 					sectionScoped={!!sectionId}
+					sectionId={sectionId}
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
 					onCancel={() => setIsOpen(false)}

@@ -1,12 +1,10 @@
 import { useStore } from "@tanstack/react-form";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
 import { Checkbox } from "#/components/ui/checkbox";
 import { FieldLabel } from "#/components/ui/field";
-import { getCourseStudentsOptions } from "#/features/shared/courses/queries";
 import {
 	type ICreateResourcePayload,
 	RESOURCE_TYPES,
@@ -21,7 +19,10 @@ import {
 	toScopePayload,
 	WHOLE_COURSE_VALUE,
 } from "#/features/shared/sections/constants";
-import { useSectionOptions } from "#/features/shared/sections/hooks";
+import {
+	useSectionOptions,
+	useTargetableStudents,
+} from "#/features/shared/sections/hooks";
 import { FormStepper, type StepDef } from "./stepper/form-stepper";
 import {
 	AudienceArt,
@@ -74,6 +75,13 @@ interface ResourceFormProps {
 	 * the course's enrolled students). Requires `courseId` for the student list.
 	 */
 	sectionScoped?: boolean;
+	/**
+	 * The section this resource is being created in, when the form is opened
+	 * from a section's detail view. Enrollment can be partial, so this narrows
+	 * the "Specific students" picker to the students enrolled in *this* section
+	 * rather than everyone on the course.
+	 */
+	sectionId?: string;
 }
 
 const SECTION_AUDIENCE_OPTIONS = [
@@ -144,16 +152,13 @@ export function ResourceForm({
 	courseId,
 	defaultSectionId,
 	sectionScoped = false,
+	sectionId,
 }: ResourceFormProps) {
 	const isEdit = !!initialValues;
 	const metadata = initialValues?.metadata ?? {};
 	const { options: sectionOptions } = useSectionOptions(courseId ?? "");
 	const lessonOptions = useLessonFieldOptions(courseId ?? "");
-	const { data: studentsData } = useQuery({
-		...getCourseStudentsOptions(courseId ?? ""),
-		enabled: !!courseId,
-	});
-	const students = studentsData?.data ?? [];
+	const students = useTargetableStudents({ courseId, sectionId });
 	const scopeOptions = buildScopeOptions({
 		sections: sectionOptions,
 		lessons: lessonOptions,

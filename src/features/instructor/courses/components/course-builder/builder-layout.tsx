@@ -1,5 +1,6 @@
 "use client";
 
+import { getRouteApi } from "@tanstack/react-router";
 import {
 	BookOpenIcon,
 	// CalendarClockIcon,
@@ -17,9 +18,9 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
+import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { Card } from "#/components/ui/card";
 import {
 	Drawer,
 	DrawerContent,
@@ -52,6 +53,9 @@ import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/secti
 // import { CourseAttendanceTab } from "#/features/shared/attendance/components/attendance-tab";
 import { useSubmitForReview } from "#/features/shared/course-review/mutations";
 import { cn } from "#/lib/utils";
+import { DEFAULT_COURSE_BUILDER_TAB } from "./builder-tabs";
+
+const routeApi = getRouteApi("/_protected/instructor/courses/$courseId/edit");
 
 interface CourseBuilderLayoutProps {
 	course: ICourse;
@@ -73,8 +77,8 @@ const NAV_GROUPS = [
 		],
 	},
 	{
-		label: "Curriculum",
-		items: [{ key: "curriculum", label: "Live classes", icon: BookOpenIcon }],
+		label: "Content",
+		items: [{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon }],
 	},
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
 
@@ -149,7 +153,7 @@ function NavButton({
 			onClick={() => onSelect(item.key)}
 			aria-current={active ? "page" : undefined}
 			className={cn(
-				"relative flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+				"relative flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
 				active
 					? "font-medium text-primary-foreground"
 					: "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -158,7 +162,7 @@ function NavButton({
 			{active && (
 				<motion.span
 					layoutId="builder-nav-active"
-					className="absolute inset-0 rounded-md bg-primary shadow-sm"
+					className="absolute inset-0 rounded-md bg-primary"
 					transition={
 						reduce
 							? { duration: 0 }
@@ -168,22 +172,31 @@ function NavButton({
 			)}
 			<Icon className="relative z-10 size-4 shrink-0" />
 			<span className="relative z-10 truncate">{item.label}</span>
+			{/* Completion was carried by an aria-hidden glyph alone, so the
+			    builder's primary signal was silent to screen readers. */}
 			{completion === true && (
-				<CircleCheckIcon
-					className={cn(
-						"relative z-10 ml-auto size-3.5 shrink-0",
-						active ? "text-primary-foreground/90" : "text-primary",
-					)}
-				/>
+				<>
+					<CircleCheckIcon
+						aria-hidden
+						className={cn(
+							"relative z-10 ml-auto size-3.5 shrink-0",
+							active ? "text-primary-foreground/90" : "text-primary",
+						)}
+					/>
+					<span className="sr-only">, complete</span>
+				</>
 			)}
 			{completion === false && (
-				<span
-					className={cn(
-						"relative z-10 ml-auto size-2 shrink-0 rounded-full",
-						active ? "bg-primary-foreground/70" : "bg-amber-500/80",
-					)}
-					aria-hidden
-				/>
+				<>
+					<span
+						className={cn(
+							"relative z-10 ml-auto size-2 shrink-0 rounded-full",
+							active ? "bg-primary-foreground/70" : "bg-warning",
+						)}
+						aria-hidden
+					/>
+					<span className="sr-only">, incomplete</span>
+				</>
 			)}
 		</button>
 	);
@@ -193,13 +206,18 @@ export function CourseBuilderLayout({
 	course,
 	courseId,
 }: CourseBuilderLayoutProps) {
-	const [activeNav, setActiveNav] = useState<NavKey>("info");
+	// Active tab is URL state (`?tab=…`) so a reload or shared link lands on the
+	// same section. `catch(undefined)` in the route schema means an absent or
+	// unknown value falls back to the default tab.
+	const { tab } = routeApi.useSearch();
+	const navigate = routeApi.useNavigate();
+	const activeNav: NavKey = (tab as NavKey) ?? DEFAULT_COURSE_BUILDER_TAB;
+
 	const [checklistOpen, setChecklistOpen] = useState(false);
 	const [mobileNavOpen, setMobileNavOpen] = useState(false);
+	const [unpublishOpen, setUnpublishOpen] = useState(false);
 	const reduce = useReducedMotion() ?? false;
 	const submitForReview = useSubmitForReview(courseId);
-
-	const activeIndex = ALL_NAV_KEYS.indexOf(activeNav);
 
 	const completedCount = COMPLETION_CHECKS.filter(({ check }) =>
 		check(course),
@@ -213,36 +231,54 @@ export function CourseBuilderLayout({
 		? { key: nextKey, label: NAV_LABELS.get(nextKey) ?? "" }
 		: undefined;
 
+	const setActiveNav = (key: NavKey) => {
+		// `replace` keeps tab switches out of history so Back leaves the editor
+		// rather than cycling through previously-viewed tabs.
+		navigate({ search: (prev) => ({ ...prev, tab: key }), replace: true });
+	};
+
 	const goToStep = (key: NavKey) => {
 		setActiveNav(key);
 		setChecklistOpen(false);
 		setMobileNavOpen(false);
 	};
 
-	const goPrev = () => {
-		if (activeIndex > 0) goToStep(ALL_NAV_KEYS[activeIndex - 1]);
+	// Step relative to whatever tab is *currently* in the URL — read inside the
+	// navigate updater rather than from a captured `activeIndex`, so the keyboard
+	// handler stays correct without the effect depending on render state.
+	const stepBy = (delta: number) => {
+		navigate({
+			replace: true,
+			search: (prev) => {
+				const current = (prev.tab as NavKey) ?? DEFAULT_COURSE_BUILDER_TAB;
+				const nextIndex = ALL_NAV_KEYS.indexOf(current) + delta;
+				if (nextIndex < 0 || nextIndex >= ALL_NAV_KEYS.length) return prev;
+				return { ...prev, tab: ALL_NAV_KEYS[nextIndex] };
+			},
+		});
+		setChecklistOpen(false);
+		setMobileNavOpen(false);
 	};
 
-	const goNext = () => {
-		if (activeIndex < ALL_NAV_KEYS.length - 1)
-			goToStep(ALL_NAV_KEYS[activeIndex + 1]);
-	};
-
-	// Keyboard navigation
+	// biome-ignore lint/correctness/useExhaustiveDependencies: bind once — stepBy reads the live tab from the navigate updater, so it needs no deps.
 	useEffect(() => {
 		function handleKeyDown(e: KeyboardEvent) {
+			// Tiptap renders a contenteditable div, not a textarea. Without that
+			// check, Alt+Arrow — word-wise cursor movement on Windows/Linux —
+			// navigated away mid-sentence and took the unsaved draft with it.
 			if (
 				e.target instanceof HTMLInputElement ||
-				e.target instanceof HTMLTextAreaElement
+				e.target instanceof HTMLTextAreaElement ||
+				(e.target instanceof HTMLElement && e.target.isContentEditable)
 			)
 				return;
 			if (e.altKey && e.key === "ArrowRight") {
 				e.preventDefault();
-				goNext();
+				stepBy(1);
 			}
 			if (e.altKey && e.key === "ArrowLeft") {
 				e.preventDefault();
-				goPrev();
+				stepBy(-1);
 			}
 		}
 		window.addEventListener("keydown", handleKeyDown);
@@ -285,7 +321,7 @@ export function CourseBuilderLayout({
 					key={group.label}
 					className={cn("flex flex-col gap-1", i > 0 && "mt-4 border-t pt-4")}
 				>
-					<p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-widest text-muted-foreground/70">
+					<p className="px-3 pb-1 text-xs font-bold text-muted-foreground">
 						{group.label}
 					</p>
 					{group.items.map((item) => (
@@ -304,12 +340,14 @@ export function CourseBuilderLayout({
 	);
 
 	return (
-		<Card className="flex h-full min-h-0 flex-1 flex-col gap-0 overflow-hidden py-0">
+		<div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card text-xs/relaxed text-card-foreground">
 			{/* ── Header ── */}
 			<div className="flex shrink-0 flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2">
-						<h1 className="truncate text-lg font-bold">{course.title}</h1>
+						<h1 className="truncate text-2xl font-bold tracking-tight">
+							{course.title}
+						</h1>
 						<Badge
 							variant={course.isPublished ? "default" : "outline"}
 							className="shrink-0"
@@ -456,7 +494,14 @@ export function CourseBuilderLayout({
 						<Button
 							variant={course.isPublished ? "outline" : "default"}
 							disabled={submitForReview.isPending}
-							onClick={() => submitForReview.mutate()}
+							// Unpublishing pulls a live course away from students who are
+							// already enrolled, so it asks first. Publishing is reversible
+							// and doesn't need the interruption.
+							onClick={() =>
+								course.isPublished
+									? setUnpublishOpen(true)
+									: submitForReview.mutate()
+							}
 							className="w-full sm:w-auto"
 						>
 							{submitForReview.isPending && (
@@ -499,6 +544,21 @@ export function CourseBuilderLayout({
 					</AnimatePresence>
 				</div>
 			</div>
-		</Card>
+
+			<DeleteDialog
+				title="Unpublish this course?"
+				description="Submitting a published course for review takes it off the catalogue until an admin approves it again. Students already enrolled lose access to it in the meantime."
+				confirmLabel="Submit for review"
+				confirmVariant="default"
+				isOpen={unpublishOpen}
+				onOpenChange={setUnpublishOpen}
+				isPending={submitForReview.isPending}
+				onConfirm={() =>
+					submitForReview.mutate(undefined, {
+						onSuccess: () => setUnpublishOpen(false),
+					})
+				}
+			/>
+		</div>
 	);
 }

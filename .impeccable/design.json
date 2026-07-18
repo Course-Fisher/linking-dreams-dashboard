@@ -1,0 +1,285 @@
+{
+	"schemaVersion": 2,
+	"generatedAt": "2026-07-18T03:43:56Z",
+	"title": "Design System: Linking Dreams Dashboard",
+	"extensions": {
+		"colorMeta": {
+			"signal-pink": {
+				"role": "primary",
+				"displayName": "Signal Pink",
+				"canonical": "oklch(0.584 0.212 354.3)",
+				"tonalRamp": [
+					"#770045",
+					"#A81065",
+					"#B5006C",
+					"#D22C83",
+					"#EC4899",
+					"#DE9DB6",
+					"#F4CFDD",
+					"#FEEFF4"
+				]
+			},
+			"hot-pink": {
+				"role": "primary",
+				"displayName": "Hot Pink (brand anchor, dark-mode primary)",
+				"canonical": "oklch(0.656 0.212 354.3)",
+				"tonalRamp": [
+					"#770045",
+					"#A81065",
+					"#B5006C",
+					"#D22C83",
+					"#EC4899",
+					"#DE9DB6",
+					"#F4CFDD",
+					"#FEEFF4"
+				]
+			},
+			"pink-100": {
+				"role": "secondary",
+				"displayName": "Blush Tint",
+				"canonical": "oklch(0.965 0.017 354.3)"
+			},
+			"pink-800": {
+				"role": "secondary",
+				"displayName": "Oxblood",
+				"canonical": "oklch(0.372 0.153 354.3)"
+			},
+			"ink": {
+				"role": "neutral",
+				"displayName": "Ink",
+				"canonical": "oklch(0.231 0.004 264.5)",
+				"tonalRamp": [
+					"#1C1D1F",
+					"#2D2F31",
+					"#4A4E51",
+					"#6A6F73",
+					"#9AA0A4",
+					"#D1D7DC",
+					"#F7F9FA",
+					"#FFFFFF"
+				]
+			},
+			"ink-secondary": {
+				"role": "neutral",
+				"displayName": "Ink Secondary",
+				"canonical": "oklch(0.539 0.009 241.8)"
+			},
+			"rule": {
+				"role": "neutral",
+				"displayName": "Rule",
+				"canonical": "oklch(0.876 0.010 242.9)"
+			},
+			"surface-raised": {
+				"role": "neutral",
+				"displayName": "Raised Surface",
+				"canonical": "oklch(0.981 0.003 228.8)"
+			},
+			"surface-dark": {
+				"role": "neutral",
+				"displayName": "Dark Raised",
+				"canonical": "oklch(0.304 0.005 248)"
+			},
+			"paper": {
+				"role": "neutral",
+				"displayName": "Paper",
+				"canonical": "oklch(1 0 0)"
+			}
+		},
+		"typographyMeta": {
+			"headline": {
+				"displayName": "Headline",
+				"purpose": "Page titles. Weight 700 with -0.02em tracking; there is no display face."
+			},
+			"title": {
+				"displayName": "Title",
+				"purpose": "Card titles, section headers, dialog titles."
+			},
+			"body": {
+				"displayName": "Body",
+				"purpose": "The default. Card content, table cells, descriptions. 12px held readable by a 1.625 line-height."
+			},
+			"label": {
+				"displayName": "Label",
+				"purpose": "Every button and form label. Weight 700 is load-bearing; never soften to 500."
+			}
+		},
+		"shadows": [],
+		"motion": [
+			{
+				"name": "transition-all",
+				"value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+				"purpose": "Default control state transition on buttons and interactive surfaces."
+			},
+			{
+				"name": "transition-colors",
+				"value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+				"purpose": "Input border and fill shifts on focus/hover; color-only so layout never animates."
+			},
+			{
+				"name": "press",
+				"value": "translateY(1px)",
+				"purpose": "Active-press feedback on buttons; suppressed on menu triggers so popovers don't jump."
+			},
+			{
+				"name": "onboard-float",
+				"value": "translateY(0 → -6px → 0)",
+				"purpose": "Ambient drift for onboarding illustration elements."
+			},
+			{
+				"name": "spark-draw",
+				"value": "stroke-dashoffset 1 → 0",
+				"purpose": "Sparkline stroke draw-on for KPI tiles; paths use pathLength=1."
+			}
+		],
+		"breakpoints": [
+			{ "name": "sm", "value": "640px" },
+			{ "name": "md", "value": "768px" },
+			{ "name": "lg", "value": "1024px" },
+			{ "name": "xl", "value": "1280px" },
+			{ "name": "2xl", "value": "1536px" }
+		]
+	},
+	"components": [
+		{
+			"name": "Primary Button",
+			"kind": "button",
+			"refersTo": "button-primary",
+			"description": "The interactive signal. Hover darkens the fill rather than fading opacity.",
+			"html": "<button class=\"ds-btn ds-btn-primary\">Publish course</button>",
+			"css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--radius-md, 4px); font-family: var(--font-sans, 'Public Sans Variable', system-ui, sans-serif); font-size: 12px; line-height: 1.625; font-weight: 700; white-space: nowrap; cursor: pointer; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); outline: none; } .ds-btn-primary { background: var(--primary, #D22C83); color: var(--primary-foreground, #FFFFFF); } .ds-btn-primary:hover { background: color-mix(in oklch, var(--primary, #D22C83), black 14%); } .ds-btn-primary:focus-visible { border-color: var(--ring, #D22C83); box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring, #D22C83), transparent 70%); } .ds-btn-primary:active { transform: translateY(1px); }"
+		},
+		{
+			"name": "Outline Button",
+			"kind": "button",
+			"refersTo": "button-outline",
+			"description": "The workhorse for secondary toolbar actions. Stroke only, muted-tint hover.",
+			"html": "<button class=\"ds-btn ds-btn-outline\">Cancel</button>",
+			"css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px; padding: 0 8px; border: 1px solid var(--border, #D1D7DC); border-radius: var(--radius-md, 4px); background: transparent; color: var(--foreground, #1C1D1F); font-family: var(--font-sans, 'Public Sans Variable', system-ui, sans-serif); font-size: 12px; line-height: 1.625; font-weight: 700; cursor: pointer; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); outline: none; } .ds-btn-outline:hover { background: color-mix(in oklch, var(--input, #D1D7DC), transparent 50%); } .ds-btn-outline:focus-visible { border-color: var(--ring, #D22C83); box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring, #D22C83), transparent 70%); } .ds-btn-outline:active { transform: translateY(1px); }"
+		},
+		{
+			"name": "Destructive Button",
+			"kind": "button",
+			"refersTo": "button-destructive",
+			"description": "Tinted, not solid red. Destructive actions announce themselves without dominating a dense toolbar.",
+			"html": "<button class=\"ds-btn ds-btn-destructive\">Delete section</button>",
+			"css": ".ds-btn-destructive { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--radius-md, 4px); background: color-mix(in oklch, var(--destructive, #DC2626), transparent 90%); color: var(--destructive, #DC2626); font-family: var(--font-sans, 'Public Sans Variable', system-ui, sans-serif); font-size: 12px; line-height: 1.625; font-weight: 700; cursor: pointer; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); outline: none; } .ds-btn-destructive:hover { background: color-mix(in oklch, var(--destructive, #DC2626), transparent 80%); } .ds-btn-destructive:focus-visible { border-color: color-mix(in oklch, var(--destructive, #DC2626), transparent 60%); box-shadow: 0 0 0 2px color-mix(in oklch, var(--destructive, #DC2626), transparent 80%); } .ds-btn-destructive:active { transform: translateY(1px); }"
+		},
+		{
+			"name": "Text Input",
+			"kind": "input",
+			"refersTo": "input",
+			"description": "Plain fill bounded by the solid rule — never a tinted field. Focus is the same ring as buttons.",
+			"html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Search students\" />",
+			"css": ".ds-input { height: 28px; width: 100%; min-width: 0; padding: 2px 8px; border: 1px solid var(--input, #D1D7DC); border-radius: var(--radius-md, 4px); background: var(--background, #FFFFFF); color: var(--foreground, #1C1D1F); font-family: var(--font-sans, 'Public Sans Variable', system-ui, sans-serif); font-size: 12px; line-height: 1.625; transition: color 150ms, background-color 150ms, border-color 150ms; outline: none; } .ds-input::placeholder { color: var(--muted-foreground, #6A6F73); } .ds-input:focus-visible { border-color: var(--ring, #D22C83); box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring, #D22C83), transparent 70%); } .ds-input[aria-invalid=\"true\"] { border-color: var(--destructive, #DC2626); box-shadow: 0 0 0 2px color-mix(in oklch, var(--destructive, #DC2626), transparent 80%); } .ds-input:disabled { opacity: 0.5; cursor: not-allowed; }"
+		},
+		{
+			"name": "Panel Card",
+			"kind": "card",
+			"refersTo": "card",
+			"description": "Flat panel: 1px rule, 6px radius, zero shadow. Padding driven by one spacing variable so header and content share a rhythm.",
+			"html": "<div class=\"ds-card\"><div class=\"ds-card-header\"><div class=\"ds-card-title\">Enrollments</div><div class=\"ds-card-desc\">Last 30 days across all organizations</div></div><div class=\"ds-card-body\">1,284 active</div></div>",
+			"css": ".ds-card { display: flex; flex-direction: column; gap: 16px; padding: 16px 0; border: 1px solid var(--border, #D1D7DC); border-radius: var(--radius-lg, 6px); background: var(--card, #FFFFFF); color: var(--card-foreground, #1C1D1F); font-family: var(--font-sans, 'Public Sans Variable', system-ui, sans-serif); font-size: 12px; line-height: 1.625; overflow: hidden; } .ds-card-header { display: grid; gap: 4px; padding: 0 16px; } .ds-card-title { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; } .ds-card-desc { font-size: 12px; line-height: 1.625; color: var(--muted-foreground, #6A6F73); } .ds-card-body { padding: 0 16px; }"
+		},
+		{
+			"name": "Status Badge",
+			"kind": "chip",
+			"refersTo": "badge-status",
+			"description": "The single definition of status color. Soft tint plus matched on-tint text, tuned per theme, 4.5:1 in both.",
+			"html": "<span class=\"ds-badge ds-badge-success\">Published</span> <span class=\"ds-badge ds-badge-warning\">Pending</span> <span class=\"ds-badge ds-badge-danger\">Refunded</span> <span class=\"ds-badge ds-badge-neutral\">Draft</span>",
+			"css": ".ds-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-sm, 2px); font-family: var(--font-sans, 'Public Sans Variable', system-ui, sans-serif); font-size: 12px; line-height: 1.625; font-weight: 700; } .ds-badge-success { background: var(--success-soft, #E4F5E9); color: var(--success-soft-foreground, #226B3C); } .ds-badge-warning { background: var(--warning-soft, #FBF1DA); color: var(--warning-soft-foreground, #7A5410); } .ds-badge-info { background: var(--info-soft, #E6EFFB); color: var(--info-soft-foreground, #2A5BB5); } .ds-badge-danger { background: var(--danger-soft, #FBE9E7); color: var(--danger-soft-foreground, #B3261E); } .ds-badge-neutral { background: var(--muted, #F7F9FA); color: var(--muted-foreground, #6A6F73); }"
+		},
+		{
+			"name": "Sidebar Navigation Item",
+			"kind": "nav",
+			"refersTo": "nav-item",
+			"description": "Grouped by function with 16px lucide icons. Active is a blush tint with oxblood text — never a left stripe.",
+			"html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-nav-item-active\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/></svg>Courses</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>Members</a></nav>",
+			"css": ".ds-nav { display: flex; flex-direction: column; gap: 2px; padding: 8px; background: var(--sidebar, #FFFFFF); font-family: var(--font-sans, 'Public Sans Variable', system-ui, sans-serif); } .ds-nav-item { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border-radius: var(--radius-md, 4px); color: var(--sidebar-foreground, #1C1D1F); font-size: 12px; line-height: 1.625; font-weight: 500; text-decoration: none; transition: background-color 150ms, color 150ms; } .ds-nav-item:hover { background: color-mix(in oklch, var(--sidebar-accent, #FEEFF4), transparent 40%); } .ds-nav-item-active { background: var(--sidebar-accent, #FEEFF4); color: var(--sidebar-accent-foreground, #770045); font-weight: 700; } .ds-nav-item:focus-visible { outline: none; box-shadow: 0 0 0 2px color-mix(in oklch, var(--sidebar-ring, #D22C83), transparent 70%); }"
+		}
+	],
+	"narrative": {
+		"northStar": "The Operator's Console",
+		"overview": "This is built for someone who sits here all day and already knows the controls. Panels are flat, rules are one pixel, shadows are absent. Hierarchy is carried by weight, not by size — headings are the body sans at 700 with a slight negative tracking, never a second display face. Controls are small on purpose: the default button and input are 28px tall with 12px labels, because density is the affordance when a user is scanning enrollments, transactions, and lesson trees in the same session. Nothing here is sized for a marketing screenshot.\n\nThe color system is the load-bearing idea. It is Udemy's own ramp with its lightness steps preserved and the hue re-taken from a pink anchor, so every step's contrast matches its Udemy equivalent within 0.2:1 — the pink at the interactive slot (#D22C83) lands at 4.74:1 on white against Udemy's 4.83:1. Re-hueing this way keeps the accessibility guarantees, not just the look. Dark mode is a genuine extrapolation on Udemy's dark surfaces, tuned independently rather than inverted, which is why the dark primary is the lighter #EC4899 carrying near-black text at 4.78:1.\n\nWhat this system rejects: the generic bootstrap admin template, the consumer social app, enterprise SAP/Oracle heaviness, and the AI-generated SaaS landing aesthetic. The pink is not there to be fun. It is there so that interactive and not interactive are never in question.",
+		"keyCharacteristics": [
+			"Flat by absolute rule — no shadow anywhere at rest; depth is a 1px #D1D7DC rule and a tonal surface shift",
+			"Small, dense controls (28px default height, 12px labels at weight 700)",
+			"One typeface, four weights; emphasis is weight and tracking, never a second family",
+			"Near-square shape language (4px buttons, 6px cards)",
+			"Color is signal: pink means interactive, status tints mean state, nothing means decoration",
+			"Both themes tuned independently against measured contrast, never inverted"
+		],
+		"rules": [
+			{
+				"name": "The Lightness-Preserving Rule",
+				"body": "Any new color enters this system by taking an existing step's lightness and changing only hue and chroma. Lightness is what carries contrast; re-hueing at fixed lightness inherits the ramp's accessibility guarantees instead of gambling on them. Never introduce a color by eyeballing a hex.",
+				"section": "colors"
+			},
+			{
+				"name": "The Signal Rule",
+				"body": "Pink means interactive. If an element is pink and does nothing when clicked, the pink is wrong. Decorative pink is prohibited.",
+				"section": "colors"
+			},
+			{
+				"name": "The One Status Vocabulary Rule",
+				"body": "Meaning-bearing state uses the .badge-* classes and nothing else. Raw Tailwind pairs are forbidden for status — they were tuned per-file and some rendered invisibly. Multi-hue category palettes may stay on the raw ramp, because their job is distinctness, not semantics.",
+				"section": "colors"
+			},
+			{
+				"name": "The One Family Rule",
+				"body": "There is exactly one typeface. A second family is prohibited — including for code, numerals, or editorial accents. If something needs to stand apart, change its weight or its color.",
+				"section": "typography"
+			},
+			{
+				"name": "The No-Eyebrow Rule",
+				"body": "Tiny uppercase tracked labels above section headings are forbidden. Sections are introduced by their heading at weight 700, or by nothing.",
+				"section": "typography"
+			},
+			{
+				"name": "The Prose Cap",
+				"body": "Any genuinely long-form text caps at 65–75ch. Table cells and dense UI are exempt — they have their own column discipline.",
+				"section": "typography"
+			},
+			{
+				"name": "The Zero-Shadow Rule",
+				"body": "box-shadow is prohibited on cards, panels, tables, and buttons. The only permitted uses are true floating layers — dropdown, popover, dialog, toast, tooltip — and even there it stays a functional separation cue, not a glow.",
+				"section": "elevation"
+			},
+			{
+				"name": "The Tonal Depth Rule",
+				"body": "To raise a surface, change its background one tonal step and keep the rule. Do not reach for a shadow, a gradient, or a backdrop blur. Glassmorphism is forbidden outright.",
+				"section": "elevation"
+			},
+			{
+				"name": "The Audit Test",
+				"body": "If a panel looks like it's floating, it's wrong. If you can see where a shadow is by squinting, delete it.",
+				"section": "elevation"
+			}
+		],
+		"dos": [
+			"Do derive any new color by holding an existing step's lightness and changing only hue and chroma (The Lightness-Preserving Rule). Document the resulting contrast ratio in a comment, as every existing token does.",
+			"Do use .badge-* for every meaning-bearing status. One vocabulary, defined once.",
+			"Do darken Signal Pink on hover via color-mix — and invert the direction in dark mode. Never fade opacity on a colored fill.",
+			"Do keep controls at 28px with 12px/700 labels. Density is the affordance for an all-day operator console.",
+			"Do separate surfaces with a 1px #D1D7DC rule or a one-step tonal shift.",
+			"Do tune light and dark independently against measured contrast. Never derive dark by inverting light.",
+			"Do carry emphasis with weight (400 → 700) and tracking, within the single Public Sans family.",
+			"Do cap long-form prose at 65–75ch; dense tabular UI is exempt.",
+			"Do give every animation a prefers-reduced-motion: reduce alternative — the onboarding and illustration keyframes are real motion and need real fallbacks."
+		],
+		"donts": [
+			"Don't ship the generic bootstrap admin template: identical card grids, gray-on-gray tables, stat tiles with no hierarchy. If a screen is three rows of same-sized cards, redesign it.",
+			"Don't ship the AI-generated SaaS landing aesthetic: gradient text, glassmorphism, the hero-metric template, purple-blue gradients, or tiny uppercase tracked eyebrows above every section. All prohibited by name.",
+			"Don't drift toward the consumer social app: playful illustrations as decoration, oversized rounded blobs, gamification, emoji-heavy empty states.",
+			"Don't reintroduce enterprise SAP/Oracle heaviness: nested toolbars, gray gradients, chrome that needs training.",
+			"Don't add a box-shadow to a card, panel, table, or button. Ever. (The Zero-Shadow Rule.)",
+			"Don't use border-left or border-right above 1px as a colored accent stripe on cards, list items, alerts, or nav — including for the sidebar active state, which is a tint.",
+			"Don't nest a card inside a card.",
+			"Don't introduce a second typeface, for any reason, including code and numerals.",
+			"Don't use raw Tailwind color pairs for status. They were tuned per-file and some rendered invisibly; that is exactly what .badge-* replaced.",
+			"Don't use pink decoratively. If it isn't interactive, it isn't pink.",
+			"Don't fill a light-mode button with #EC4899 — it carries white text at 3.53:1 and fails AA. That step is the brand anchor and the dark-mode primary only.",
+			"Don't round buttons past 4px or cards past 6px. The near-square shape is the identity.",
+			"Don't lighten --muted-foreground \"for elegance\". It sits at a measured 4.5:1 in both themes and that is the floor, not a starting point."
+		]
+	}
+}

@@ -10,13 +10,6 @@ export const sectionOptionsKeys = {
 		[...sectionOptionsKeys.all, courseId, kind ?? "unknown"] as const,
 };
 
-/** Query-key factory for the per-section student roster. */
-export const sectionStudentsKeys = {
-	all: ["section-students"] as const,
-	list: (sectionId: string, params?: Record<string, unknown>) =>
-		[...sectionStudentsKeys.all, sectionId, params] as const,
-};
-
 /**
  * A form section picker binds a string field. Convert it to the number the API
  * expects — or `undefined` for a course-wide item (the "Whole course" choice).

@@ -105,9 +105,24 @@ export interface IResource {
 	updatedAt: string;
 }
 
-/** A course student as returned by `GET /courses/:courseId/students`. */
+/**
+ * A student on a course's roster, as returned by
+ * `GET /courses/:courseId/students[?sectionId=]`. `status`/`enrolledAt` come
+ * from the underlying enrollment.
+ */
 export interface ICourseStudent {
 	id: string;
 	name: string;
 	email: string;
+	image?: string | null;
+	status: string;
+	enrolledAt: string;
+}
+
+/** Page-based response of `GET /courses/:courseId/students`. */
+export interface ICourseStudentsResponse {
+	data: ICourseStudent[];
+	page: number;
+	limit: number;
+	hasMore: boolean;
 }

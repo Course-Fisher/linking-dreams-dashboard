@@ -1,10 +1,6 @@
 import { axiosInstance } from "#/lib/api-client";
 import type { IPaginatedResponse } from "#/types";
-import type {
-	ISection,
-	ISectionStudentsResponse,
-	SectionStudentsParams,
-} from "./types";
+import type { ISection } from "./types";
 
 /**
  * Active-organization kind. Shared entity forms/lists (which don't know the
@@ -20,21 +16,6 @@ export async function fetchCourseSections(courseId: string) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ISection>>(
 		`/courses/${courseId}/sections`,
 		{ params: { limit: 100 } },
-	);
-	return data;
-}
-
-/**
- * The enrolled students of a section (staff-only). Page-based, searchable.
- * Backs the per-section Students roster tab.
- */
-export async function fetchSectionStudents(
-	sectionId: string,
-	params?: SectionStudentsParams,
-) {
-	const { data } = await axiosInstance.get<ISectionStudentsResponse>(
-		`/sections/${sectionId}/students`,
-		{ params: { limit: 10, page: 1, ...params } },
 	);
 	return data;
 }

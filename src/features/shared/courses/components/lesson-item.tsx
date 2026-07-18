@@ -3,6 +3,8 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
+	ArrowDownIcon,
+	ArrowUpIcon,
 	ClockIcon,
 	FileTextIcon,
 	GripVerticalIcon,
@@ -15,6 +17,7 @@ import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
+import type { ReorderControls } from "#/components/shared/draggable-list";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
@@ -50,6 +53,9 @@ interface LessonItemProps {
 	onDeleteOpenChange: (open: boolean) => void;
 	onDelete: () => void;
 	isDeletePending: boolean;
+	/** Menu-driven reordering. The drag handle is not operable without a
+	 * pointer, so this is the path for keyboard and screen reader users. */
+	reorder?: ReorderControls;
 }
 
 const TYPE_META = {
@@ -76,6 +82,7 @@ export function LessonItem({
 	onDeleteOpenChange,
 	onDelete,
 	isDeletePending,
+	reorder,
 }: LessonItemProps) {
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const hasContent = item.type === "video" ? !!item.videoUrl : !!item.content;
@@ -103,7 +110,12 @@ export function LessonItem({
 		<>
 			<div ref={setNodeRef} style={style}>
 				<Item variant={item.isPublished ? "default" : "muted"}>
-					<ItemMedia variant="icon" {...attributes} {...listeners}>
+					<ItemMedia
+						variant="icon"
+						aria-label={`Drag to reorder lesson "${item.title}"`}
+						{...attributes}
+						{...listeners}
+					>
 						<GripVerticalIcon className="cursor-grab active:cursor-grabbing" />
 					</ItemMedia>
 					<ItemContent>
@@ -117,10 +129,7 @@ export function LessonItem({
 								{item.title}
 							</button>
 							{item.isFreePreview && (
-								<Badge
-									variant="outline"
-									className="shrink-0 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-								>
+								<Badge variant="outline" className="badge-success shrink-0">
 									Free preview
 								</Badge>
 							)}
@@ -160,6 +169,24 @@ export function LessonItem({
 										<PencilIcon />
 										Edit
 									</DropdownMenuItem>
+									{reorder && (
+										<>
+											<DropdownMenuItem
+												disabled={!reorder.canMoveUp}
+												onClick={reorder.moveUp}
+											>
+												<ArrowUpIcon />
+												Move up
+											</DropdownMenuItem>
+											<DropdownMenuItem
+												disabled={!reorder.canMoveDown}
+												onClick={reorder.moveDown}
+											>
+												<ArrowDownIcon />
+												Move down
+											</DropdownMenuItem>
+										</>
+									)}
 									<DropdownMenuItem
 										variant="destructive"
 										onClick={() => onDeleteOpenChange(true)}
@@ -175,7 +202,7 @@ export function LessonItem({
 			</div>
 
 			<FormDialog
-				title="Edit"
+				title="Edit lesson"
 				description="Update the lesson content"
 				open={isEditOpen}
 				onOpenChange={onEditOpenChange}
@@ -190,6 +217,9 @@ export function LessonItem({
 
 			{isDeleteOpen && (
 				<DeleteDialog
+					title={`Delete "${item.title}"?`}
+					description="This lesson and its content will be permanently deleted. This cannot be undone."
+					confirmLabel="Delete lesson"
 					isOpen={isDeleteOpen}
 					onOpenChange={onDeleteOpenChange}
 					isPending={isDeletePending}

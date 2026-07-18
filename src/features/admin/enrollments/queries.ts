@@ -4,26 +4,13 @@ import {
 	queryOptions,
 } from "@tanstack/react-query";
 import { fetchCourses } from "#/features/admin/courses/services";
-import type {
-	CursorStatusPaginationParams,
-	StatusPaginationParams,
-} from "#/types";
+import type { StatusPaginationParams } from "#/types";
 import { enrollmentsKeys, transactionsKeys } from "./constants";
 import {
 	type EnrollmentsPageParams,
 	fetchAdminTransactions,
 	getAdminDashboardEnrollments,
-	getCourseEnrollments,
 } from "./services";
-
-export const getCourseEnrollmentsOptions = (
-	courseId: string,
-	params?: CursorStatusPaginationParams,
-) =>
-	queryOptions({
-		queryKey: enrollmentsKeys.listsByCourse(courseId, params),
-		queryFn: () => getCourseEnrollments(courseId, params),
-	});
 
 // Server-paginated admin roster: filtering (status, course) and sorting all
 // happen on the backend, so each distinct param set is its own cache entry.

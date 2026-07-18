@@ -1,11 +1,15 @@
-import { queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { courseStudentsKeys } from "./constants";
-import { fetchCourseStudents } from "./services";
+import { type CourseStudentsParams, fetchCourseStudents } from "./services";
 
-export const getCourseStudentsOptions = (courseId: string) =>
+export const getCourseStudentsOptions = (
+	courseId: string,
+	params?: CourseStudentsParams,
+) =>
 	queryOptions({
-		queryKey: courseStudentsKeys.list(courseId),
-		queryFn: () => fetchCourseStudents(courseId),
+		queryKey: courseStudentsKeys.list(courseId, params),
+		queryFn: () => fetchCourseStudents(courseId, params),
 		enabled: courseId.length > 0,
 		staleTime: 5 * 60 * 1000,
+		placeholderData: keepPreviousData,
 	});

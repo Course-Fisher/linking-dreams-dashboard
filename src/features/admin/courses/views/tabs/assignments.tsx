@@ -121,7 +121,7 @@ export function CourseAssignmentsTab({
 				/>
 			)}
 			<FormDialog
-				title="Create"
+				title="Add assignment"
 				description="Add an assignment for students to submit work against."
 				open={isOpen}
 				onOpenChange={setIsOpen}
@@ -135,6 +135,7 @@ export function CourseAssignmentsTab({
 				<ResourceForm
 					courseId={courseId}
 					sectionScoped={!!sectionId}
+					sectionId={sectionId}
 					defaultType="assignment"
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}

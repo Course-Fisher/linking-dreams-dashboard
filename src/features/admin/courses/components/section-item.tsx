@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { ReorderControls } from "#/components/shared/draggable-list";
 import {
 	useDeleteSection,
 	useUpdateSection,
@@ -14,12 +15,14 @@ export function SectionItem({
 	onSelect,
 	courseIsFree,
 	courseIsPublished,
+	reorder,
 }: {
 	item: ISection;
 	index: number;
 	onSelect: (item: ISection) => void;
 	courseIsFree?: boolean;
 	courseIsPublished?: boolean;
+	reorder?: ReorderControls;
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -55,6 +58,7 @@ export function SectionItem({
 			isDeletePending={deleteMutation.isPending}
 			courseIsFree={courseIsFree}
 			courseIsPublished={courseIsPublished}
+			reorder={reorder}
 		/>
 	);
 }
