@@ -1,19 +1,16 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PlusIcon } from "lucide-react";
+import { PaperclipIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { EmptyState } from "#/components/shared/empty-state";
-import { ListCard } from "#/components/shared/list-card";
-import { LoadingState } from "#/components/shared/loading-state";
+import { InlineSection } from "#/components/shared/inline-section";
 import { Button } from "#/components/ui/button";
 import {
 	getLessonResourcesOptions,
 	useCreateResource,
 } from "#/features/admin/courses/api-resources";
 import { ResourceList } from "#/features/admin/courses/components/resource-list";
-import { ResourcesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { ResourceForm } from "#/features/shared/resources/components/resource-form";
 
@@ -40,7 +37,7 @@ export function LessonResourcesTab({
 			open={isOpen}
 			onOpenChange={setIsOpen}
 			trigger={
-				<Button>
+				<Button size="sm">
 					<PlusIcon />
 					Create
 				</Button>
@@ -59,19 +56,19 @@ export function LessonResourcesTab({
 	);
 
 	return (
-		<ListCard
-			fill={false}
-			title="Resources"
+		<InlineSection
+			title={
+				<span className="flex items-center gap-1.5">
+					<PaperclipIcon className="size-3.5" />
+					Resources
+				</span>
+			}
 			description="Manage this lesson's resources."
 			action={actions}
 			isLoading={isLoading}
 			isEmpty={resources.length === 0}
-			loading={
-				<LoadingState art={<ResourcesEmptyArt />} text="Loading resources…" />
-			}
-			empty={
-				<EmptyState art={<ResourcesEmptyArt />} title="No resources yet" />
-			}
+			loadingText="Loading resources…"
+			emptyText="No resources yet."
 		>
 			<ResourceList
 				resources={resources}
@@ -79,6 +76,6 @@ export function LessonResourcesTab({
 				courseId={courseId}
 				sectionId={sectionId}
 			/>
-		</ListCard>
+		</InlineSection>
 	);
 }

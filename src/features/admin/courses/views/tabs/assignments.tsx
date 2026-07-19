@@ -1,18 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PlusIcon } from "lucide-react";
+import { ClipboardListIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { EmptyState } from "#/components/shared/empty-state";
-import { ListCard } from "#/components/shared/list-card";
-import { LoadingState } from "#/components/shared/loading-state";
+import { InlineSection } from "#/components/shared/inline-section";
 import { Button } from "#/components/ui/button";
 import { AssignmentList } from "#/features/admin/courses/components/assignment-list";
 import { AssignmentForm } from "#/features/shared/assignments/components/assignment-form";
 import { useCreateAssignment } from "#/features/shared/assignments/mutations";
 import { getLessonAssignmentsOptions } from "#/features/shared/assignments/queries";
-import { AssignmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 export function LessonAssignmentsTab({
@@ -38,7 +35,7 @@ export function LessonAssignmentsTab({
 			open={isOpen}
 			onOpenChange={setIsOpen}
 			trigger={
-				<Button>
+				<Button size="sm">
 					<PlusIcon />
 					Create
 				</Button>
@@ -57,22 +54,19 @@ export function LessonAssignmentsTab({
 	);
 
 	return (
-		<ListCard
-			fill={false}
-			title="Assignments"
+		<InlineSection
+			title={
+				<span className="flex items-center gap-1.5">
+					<ClipboardListIcon className="size-3.5" />
+					Assignments
+				</span>
+			}
 			description="Manage this lesson's assignments."
 			action={actions}
 			isLoading={isLoading}
 			isEmpty={assignments.length === 0}
-			loading={
-				<LoadingState
-					art={<AssignmentsEmptyArt />}
-					text="Loading assignments…"
-				/>
-			}
-			empty={
-				<EmptyState art={<AssignmentsEmptyArt />} title="No assignments yet" />
-			}
+			loadingText="Loading assignments…"
+			emptyText="No assignments yet."
 		>
 			<AssignmentList
 				assignments={assignments}
@@ -80,6 +74,6 @@ export function LessonAssignmentsTab({
 				courseId={courseId}
 				sectionId={sectionId}
 			/>
-		</ListCard>
+		</InlineSection>
 	);
 }

@@ -11,9 +11,7 @@ import {
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { EmptyState } from "#/components/shared/empty-state";
-import { ListCard } from "#/components/shared/list-card";
-import { LoadingState } from "#/components/shared/loading-state";
+import { InlineSection } from "#/components/shared/inline-section";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { RichTextContent } from "#/components/tiptap";
 import { Bubble, BubbleContent } from "#/components/ui/bubble";
@@ -33,7 +31,6 @@ import {
 } from "#/features/admin/courses/api-announcements";
 import type { IAnnouncement } from "#/features/admin/courses/types";
 import { AnnouncementForm } from "#/features/shared/announcements/components/announcement-form";
-import { AnnouncementsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 function LessonAnnouncementItem({
@@ -176,7 +173,7 @@ export function LessonAnnouncementsTab({
 			open={isOpen}
 			onOpenChange={setIsOpen}
 			trigger={
-				<Button>
+				<Button size="sm">
 					<PlusIcon />
 					Create
 				</Button>
@@ -195,25 +192,19 @@ export function LessonAnnouncementsTab({
 	);
 
 	return (
-		<ListCard
-			fill={false}
-			title="Announcements"
+		<InlineSection
+			title={
+				<span className="flex items-center gap-1.5">
+					<MegaphoneIcon className="size-3.5" />
+					Announcements
+				</span>
+			}
 			description="Manage this lesson's announcements."
 			action={actions}
 			isLoading={isLoading}
 			isEmpty={announcements.length === 0}
-			loading={
-				<LoadingState
-					art={<AnnouncementsEmptyArt />}
-					text="Loading announcements…"
-				/>
-			}
-			empty={
-				<EmptyState
-					art={<AnnouncementsEmptyArt />}
-					title="No announcements yet"
-				/>
-			}
+			loadingText="Loading announcements…"
+			emptyText="No announcements yet."
 		>
 			<MessageGroup className="gap-3">
 				{announcements.map((item) => (
@@ -226,6 +217,6 @@ export function LessonAnnouncementsTab({
 					/>
 				))}
 			</MessageGroup>
-		</ListCard>
+		</InlineSection>
 	);
 }
