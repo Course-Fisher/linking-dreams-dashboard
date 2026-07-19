@@ -1,10 +1,8 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Skeleton } from "#/components/ui/skeleton";
 import { cn } from "#/lib/utils";
 
 interface InlineSectionProps {
-	icon: LucideIcon;
 	title: ReactNode;
 	description?: ReactNode;
 	action?: ReactNode;
@@ -15,7 +13,6 @@ interface InlineSectionProps {
 }
 
 export function InlineSection({
-	icon: Icon,
 	title,
 	description,
 	action,
@@ -27,28 +24,21 @@ export function InlineSection({
 	return (
 		<div className={cn("flex flex-col gap-3", className)}>
 			<div className="flex items-center justify-between gap-3">
-				<div className="flex items-center gap-3">
-					<div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-						<Icon className="size-4" />
-					</div>
-					<div>
-						<h3 className="text-sm font-bold leading-none">{title}</h3>
-						{description && (
-							<p className="mt-1 text-xs text-muted-foreground">
-								{description}
-							</p>
-						)}
-					</div>
+				<div>
+					<h3 className="text-sm font-bold leading-none">{title}</h3>
+					{description && (
+						<p className="mt-1 text-xs text-muted-foreground">{description}</p>
+					)}
 				</div>
 				{action}
 			</div>
 			{isLoading ? (
-				<div className="flex flex-col gap-2 pl-11">
+				<div className="flex flex-col gap-2">
 					<Skeleton className="h-10 w-full" />
 					<Skeleton className="h-10 w-2/3" />
 				</div>
 			) : isEmpty ? null : (
-				<div className="pl-11">{children}</div>
+				<div>{children}</div>
 			)}
 		</div>
 	);

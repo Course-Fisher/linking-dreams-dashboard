@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardListIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { InlineSection } from "#/components/shared/inline-section";
@@ -55,7 +55,6 @@ export function LessonAssignmentsTab({
 
 	return (
 		<InlineSection
-			icon={ClipboardListIcon}
 			title="Assignments"
 			description="Manage this lesson's assignments."
 			action={actions}

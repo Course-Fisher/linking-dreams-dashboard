@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { PaperclipIcon } from "lucide-react";
 import { useState } from "react";
-import { EditDialog } from "#/components/shared/dialog/edit-dialog";
+import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
@@ -117,10 +117,10 @@ export function AssignmentSubmissionsDialog({
 	const submissions = data ?? [];
 
 	return (
-		<EditDialog
+		<ViewDialog
 			title={assignment.title}
 			description="Assignment details and student submissions"
-			isOpen={isOpen}
+			open={isOpen}
 			onOpenChange={onOpenChange}
 		>
 			<div className="flex flex-col gap-4">
@@ -168,7 +168,7 @@ export function AssignmentSubmissionsDialog({
 					) : submissions.length === 0 ? (
 						<EmptyState title="No submissions yet" />
 					) : (
-						<div className="flex max-h-96 flex-col gap-2 overflow-y-auto">
+						<div className="flex flex-col gap-2">
 							{submissions.map((submission) => (
 								<SubmissionRow
 									key={submission.id}
@@ -180,6 +180,6 @@ export function AssignmentSubmissionsDialog({
 					)}
 				</div>
 			</div>
-		</EditDialog>
+		</ViewDialog>
 	);
 }

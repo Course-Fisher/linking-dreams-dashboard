@@ -181,7 +181,6 @@ export function LessonAnnouncementsTab({
 
 	return (
 		<InlineSection
-			icon={MegaphoneIcon}
 			title="Announcements"
 			description="Manage this lesson's announcements."
 			action={actions}

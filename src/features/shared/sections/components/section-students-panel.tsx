@@ -2,20 +2,14 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { UsersIcon } from "lucide-react";
+import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
-import {
-	Item,
-	ItemContent,
-	ItemDescription,
-	ItemGroup,
-	ItemMedia,
-	ItemTitle,
-} from "#/components/ui/item";
 import { getCourseStudentsOptions } from "#/features/shared/courses/queries";
+import { StudentProgressDialog } from "#/features/shared/students/components/student-progress-dialog";
 
 export function SectionStudentsPanel({
 	courseId,
@@ -27,6 +21,10 @@ export function SectionStudentsPanel({
 	const { data, isLoading, isError, refetch } = useQuery(
 		getCourseStudentsOptions(courseId, { sectionId, limit: 100 }),
 	);
+	const [selectedStudent, setSelectedStudent] = useState<{
+		id: string;
+		name: string;
+	} | null>(null);
 
 	const students = data?.data ?? [];
 
@@ -52,27 +50,45 @@ export function SectionStudentsPanel({
 				/>
 			}
 		>
-			<ItemGroup className="gap-0">
+			<div className="flex flex-col">
 				{students.map((student) => (
-					<Item key={student.id} className="border-none py-3">
-						<ItemMedia>
-							<Avatar className="size-8">
-								<AvatarImage
-									src={student.image ?? undefined}
-									alt={student.name}
-								/>
-								<AvatarFallback className="text-xs font-semibold uppercase">
-									{student.name.charAt(0)}
-								</AvatarFallback>
-							</Avatar>
-						</ItemMedia>
-						<ItemContent>
-							<ItemTitle>{student.name}</ItemTitle>
-							<ItemDescription>{student.email}</ItemDescription>
-						</ItemContent>
-					</Item>
+					<div key={student.id} className="flex items-center gap-2.5 py-2">
+						<Avatar className="size-7 shrink-0">
+							<AvatarImage
+								src={student.image ?? undefined}
+								alt={student.name}
+							/>
+							<AvatarFallback className="text-xs font-semibold uppercase">
+								{student.name.charAt(0)}
+							</AvatarFallback>
+						</Avatar>
+						<div className="min-w-0 flex-1">
+							<button
+								type="button"
+								className="block truncate text-left text-sm font-medium hover:underline"
+								onClick={() => setSelectedStudent(student)}
+							>
+								{student.name}
+							</button>
+							<p className="truncate text-xs text-muted-foreground">
+								{student.email}
+							</p>
+						</div>
+					</div>
 				))}
-			</ItemGroup>
+			</div>
+
+			{selectedStudent && (
+				<StudentProgressDialog
+					studentId={selectedStudent.id}
+					studentName={selectedStudent.name}
+					courseId={courseId}
+					open={!!selectedStudent}
+					onOpenChange={(open) => {
+						if (!open) setSelectedStudent(null);
+					}}
+				/>
+			)}
 		</ListCard>
 	);
 }

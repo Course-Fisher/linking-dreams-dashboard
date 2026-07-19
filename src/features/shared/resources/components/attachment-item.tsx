@@ -1,12 +1,6 @@
 "use client";
 
-import {
-	DownloadIcon,
-	GripVerticalIcon,
-	PencilIcon,
-	SettingsIcon,
-	Trash2Icon,
-} from "lucide-react";
+import { DownloadIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import type { ReactNode } from "react";
 import {
 	Attachment,
@@ -14,7 +8,6 @@ import {
 	AttachmentActions,
 	AttachmentContent,
 	AttachmentDescription,
-	AttachmentMedia,
 	AttachmentTitle,
 	AttachmentTrigger,
 } from "#/components/ui/attachment";
@@ -51,25 +44,16 @@ export function AttachmentItem({
 	noun,
 }: AttachmentItemProps) {
 	return (
-		<Attachment className="w-full">
+		<Attachment
+			className="w-full cursor-grab active:cursor-grabbing"
+			aria-label={dragLabel}
+			{...dragHandleProps}
+		>
 			{onView && (
 				<AttachmentTrigger onClick={onView} aria-label={`View ${noun}`} />
 			)}
 
-			<button
-				type="button"
-				{...dragHandleProps}
-				aria-label={dragLabel}
-				className="relative z-20 shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing"
-			>
-				<GripVerticalIcon className="size-4" />
-			</button>
-
-			<AttachmentMedia variant="icon">
-				<SettingsIcon />
-			</AttachmentMedia>
-
-			<AttachmentContent>
+			<AttachmentContent className="py-1.5">
 				<div className="flex min-w-0 items-center gap-1.5">
 					<AttachmentTitle>{title}</AttachmentTitle>
 					{badges}
