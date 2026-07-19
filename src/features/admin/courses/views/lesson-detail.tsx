@@ -4,7 +4,7 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { LoadingArt } from "#/components/shared/empty-state-art";
 import { Button } from "#/components/ui/button";
 import { Card } from "#/components/ui/card";
-import { LessonContentTabs } from "#/features/admin/courses/components/lesson-content-tabs";
+import { LessonContentSections } from "#/features/admin/courses/components/lesson-content-sections";
 import { getLessonsOptions } from "#/features/admin/courses/queries";
 import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { SectionStudentsPanel } from "#/features/shared/sections/components/section-students-panel";
@@ -71,7 +71,7 @@ export function LessonDetailPage({
 					<SectionStudentsPanel courseId={courseId} sectionId={sectionId} />
 				</div>
 				<div className="min-h-0 flex-1 overflow-y-auto">
-					<LessonContentTabs
+					<LessonContentSections
 						lessonId={lesson.id}
 						courseId={courseId}
 						sectionId={sectionId}

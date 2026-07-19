@@ -11,7 +11,7 @@ import { getCurrentOrganizationOptions } from "../queries";
 import type { IOrganizationRole } from "../types";
 import { RoleFormDialog } from "./role-form-dialog";
 
-const SEED_ROLES = ["owner", "member"];
+const SEED_ROLES = ["owner", "member", "instructor-owner"];
 
 function RoleActionsCell({ role }: { role: IOrganizationRole }) {
 	const queryClient = useQueryClient();

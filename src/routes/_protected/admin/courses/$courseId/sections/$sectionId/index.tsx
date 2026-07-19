@@ -1,16 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import * as z from "zod";
 import { SectionDetailPage } from "#/features/admin/courses/views";
-import { SECTION_BUILDER_TABS } from "#/features/shared/courses/components/section-builder-layout";
-
-const searchSchema = z.object({
-	tab: z.enum(SECTION_BUILDER_TABS).optional().catch(undefined),
-});
 
 export const Route = createFileRoute(
 	"/_protected/admin/courses/$courseId/sections/$sectionId/",
 )({
-	validateSearch: (search) => searchSchema.parse(search),
 	component: RouteComponent,
 });
 
