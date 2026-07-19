@@ -3,13 +3,11 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-	ChevronDownIcon,
 	ClockIcon,
 	FileTextIcon,
 	GripVerticalIcon,
 	PlayIcon,
 } from "lucide-react";
-import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Badge } from "#/components/ui/badge";
@@ -23,13 +21,12 @@ import {
 } from "#/components/ui/item";
 import type { ICreateLessonPayload } from "#/features/shared/lessons/schema";
 import type { ILesson } from "#/features/shared/lessons/types";
-import { cn } from "#/lib/utils";
 import { LessonForm } from "./lesson-form";
 import { RowActions } from "./row-actions";
 
 interface LessonItemProps {
 	item: ILesson;
-	expandedContent: React.ReactNode;
+	onSelect: () => void;
 	onTogglePublish: () => void;
 	isTogglePending?: boolean;
 	isEditOpen: boolean;
@@ -56,7 +53,7 @@ function formatDuration(seconds?: number) {
 
 export function LessonItem({
 	item,
-	expandedContent,
+	onSelect,
 	onTogglePublish,
 	isTogglePending,
 	isEditOpen,
@@ -68,7 +65,6 @@ export function LessonItem({
 	onDelete,
 	isDeletePending,
 }: LessonItemProps) {
-	const [isExpanded, setIsExpanded] = useState(false);
 	const hasContent = item.type === "video" ? !!item.videoUrl : !!item.content;
 
 	const {
@@ -108,17 +104,10 @@ export function LessonItem({
 						<ItemTitle>
 							<button
 								type="button"
-								onClick={() => setIsExpanded((prev) => !prev)}
+								onClick={onSelect}
 								className="flex min-w-0 items-center gap-1.5 truncate text-left hover:underline"
-								aria-expanded={isExpanded}
 							>
 								<span className="truncate">{item.title}</span>
-								<ChevronDownIcon
-									className={cn(
-										"size-3.5 shrink-0 text-muted-foreground transition-transform",
-										isExpanded && "rotate-180",
-									)}
-								/>
 							</button>
 							{item.isFreePreview && (
 								<Badge variant="outline" className="badge-success shrink-0">
@@ -154,10 +143,6 @@ export function LessonItem({
 						/>
 					</ItemActions>
 				</Item>
-
-				{isExpanded && (
-					<div className="border-t px-3 py-3">{expandedContent}</div>
-				)}
 			</div>
 
 			<FormDialog

@@ -7,15 +7,14 @@ import {
 } from "#/features/admin/courses/mutations";
 import type { ILesson } from "#/features/admin/courses/types";
 import { LessonItem as SharedLessonItem } from "#/features/shared/courses/components/lesson-item";
-import { LessonContentTabs } from "./lesson-content-tabs";
 
 interface LessonItemProps {
 	item: ILesson;
-	courseId: string;
 	sectionId: string;
+	onSelect: () => void;
 }
 
-export function LessonItem({ item, courseId, sectionId }: LessonItemProps) {
+export function LessonItem({ item, onSelect, sectionId }: LessonItemProps) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
@@ -25,13 +24,7 @@ export function LessonItem({ item, courseId, sectionId }: LessonItemProps) {
 	return (
 		<SharedLessonItem
 			item={item}
-			expandedContent={
-				<LessonContentTabs
-					lessonId={item.id}
-					courseId={courseId}
-					sectionId={sectionId}
-				/>
-			}
+			onSelect={onSelect}
 			onTogglePublish={() =>
 				updateMutation.mutate({
 					id: item.id,

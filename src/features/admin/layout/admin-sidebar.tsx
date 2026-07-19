@@ -9,6 +9,7 @@ import {
 	KeyRoundIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
+	ReceiptTextIcon,
 	SettingsIcon,
 	ShieldIcon,
 	TagIcon,
@@ -63,6 +64,11 @@ const data = {
 			url: "/admin/finance",
 			icon: <WalletIcon />,
 			tourId: "nav-finance",
+		},
+		{
+			title: "Transactions",
+			url: "/admin/transactions",
+			icon: <ReceiptTextIcon />,
 		},
 		{
 			title: "Coupons",

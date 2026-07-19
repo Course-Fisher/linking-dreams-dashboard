@@ -42,6 +42,7 @@ import { Route as ProtectedInstructorCoursesIndexRouteImport } from './routes/_p
 import { Route as ProtectedInstructorChangePasswordIndexRouteImport } from './routes/_protected/instructor/change-password/index'
 import { Route as ProtectedInstructorCategoriesIndexRouteImport } from './routes/_protected/instructor/categories/index'
 import { Route as ProtectedAdminUsersIndexRouteImport } from './routes/_protected/admin/users/index'
+import { Route as ProtectedAdminTransactionsIndexRouteImport } from './routes/_protected/admin/transactions/index'
 import { Route as ProtectedAdminStudentsIndexRouteImport } from './routes/_protected/admin/students/index'
 import { Route as ProtectedAdminSettingsIndexRouteImport } from './routes/_protected/admin/settings/index'
 import { Route as ProtectedAdminRolesIndexRouteImport } from './routes/_protected/admin/roles/index'
@@ -74,6 +75,8 @@ import { Route as ProtectedInstructorCoursesCourseIdSectionsSectionIdRouteRouteI
 import { Route as ProtectedAdminCoursesCourseIdSectionsSectionIdRouteRouteImport } from './routes/_protected/admin/courses/$courseId/sections/$sectionId/route'
 import { Route as ProtectedInstructorCoursesCourseIdSectionsSectionIdIndexRouteImport } from './routes/_protected/instructor/courses/$courseId/sections/$sectionId/index'
 import { Route as ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRouteImport } from './routes/_protected/admin/courses/$courseId/sections/$sectionId/index'
+import { Route as ProtectedInstructorCoursesCourseIdSectionsSectionIdLessonsLessonIdRouteImport } from './routes/_protected/instructor/courses/$courseId/sections/$sectionId/lessons/$lessonId'
+import { Route as ProtectedAdminCoursesCourseIdSectionsSectionIdLessonsLessonIdRouteImport } from './routes/_protected/admin/courses/$courseId/sections/$sectionId/lessons/$lessonId'
 
 const ProtectedRoute = ProtectedRouteImport.update({
   id: '/_protected',
@@ -255,6 +258,12 @@ const ProtectedAdminUsersIndexRoute =
   ProtectedAdminUsersIndexRouteImport.update({
     id: '/users/',
     path: '/users/',
+    getParentRoute: () => ProtectedAdminRoute,
+  } as any)
+const ProtectedAdminTransactionsIndexRoute =
+  ProtectedAdminTransactionsIndexRouteImport.update({
+    id: '/transactions/',
+    path: '/transactions/',
     getParentRoute: () => ProtectedAdminRoute,
   } as any)
 const ProtectedAdminStudentsIndexRoute =
@@ -451,6 +460,24 @@ const ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRoute =
     getParentRoute: () =>
       ProtectedAdminCoursesCourseIdSectionsSectionIdRouteRoute,
   } as any)
+const ProtectedInstructorCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute =
+  ProtectedInstructorCoursesCourseIdSectionsSectionIdLessonsLessonIdRouteImport.update(
+    {
+      id: '/lessons/$lessonId',
+      path: '/lessons/$lessonId',
+      getParentRoute: () =>
+        ProtectedInstructorCoursesCourseIdSectionsSectionIdRouteRoute,
+    } as any,
+  )
+const ProtectedAdminCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute =
+  ProtectedAdminCoursesCourseIdSectionsSectionIdLessonsLessonIdRouteImport.update(
+    {
+      id: '/lessons/$lessonId',
+      path: '/lessons/$lessonId',
+      getParentRoute: () =>
+        ProtectedAdminCoursesCourseIdSectionsSectionIdRouteRoute,
+    } as any,
+  )
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -495,6 +522,7 @@ export interface FileRoutesByFullPath {
   '/admin/roles/': typeof ProtectedAdminRolesIndexRoute
   '/admin/settings/': typeof ProtectedAdminSettingsIndexRoute
   '/admin/students/': typeof ProtectedAdminStudentsIndexRoute
+  '/admin/transactions/': typeof ProtectedAdminTransactionsIndexRoute
   '/admin/users/': typeof ProtectedAdminUsersIndexRoute
   '/instructor/categories/': typeof ProtectedInstructorCategoriesIndexRoute
   '/instructor/change-password/': typeof ProtectedInstructorChangePasswordIndexRoute
@@ -516,6 +544,8 @@ export interface FileRoutesByFullPath {
   '/instructor/courses/$courseId/sections/$sectionId': typeof ProtectedInstructorCoursesCourseIdSectionsSectionIdRouteRouteWithChildren
   '/admin/courses/$courseId/sections/$sectionId/': typeof ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRoute
   '/instructor/courses/$courseId/sections/$sectionId/': typeof ProtectedInstructorCoursesCourseIdSectionsSectionIdIndexRoute
+  '/admin/courses/$courseId/sections/$sectionId/lessons/$lessonId': typeof ProtectedAdminCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute
+  '/instructor/courses/$courseId/sections/$sectionId/lessons/$lessonId': typeof ProtectedInstructorCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -547,6 +577,7 @@ export interface FileRoutesByTo {
   '/admin/roles': typeof ProtectedAdminRolesIndexRoute
   '/admin/settings': typeof ProtectedAdminSettingsIndexRoute
   '/admin/students': typeof ProtectedAdminStudentsIndexRoute
+  '/admin/transactions': typeof ProtectedAdminTransactionsIndexRoute
   '/admin/users': typeof ProtectedAdminUsersIndexRoute
   '/instructor/categories': typeof ProtectedInstructorCategoriesIndexRoute
   '/instructor/change-password': typeof ProtectedInstructorChangePasswordIndexRoute
@@ -566,6 +597,8 @@ export interface FileRoutesByTo {
   '/instructor/courses/$courseId': typeof ProtectedInstructorCoursesCourseIdIndexRoute
   '/admin/courses/$courseId/sections/$sectionId': typeof ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRoute
   '/instructor/courses/$courseId/sections/$sectionId': typeof ProtectedInstructorCoursesCourseIdSectionsSectionIdIndexRoute
+  '/admin/courses/$courseId/sections/$sectionId/lessons/$lessonId': typeof ProtectedAdminCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute
+  '/instructor/courses/$courseId/sections/$sectionId/lessons/$lessonId': typeof ProtectedInstructorCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -613,6 +646,7 @@ export interface FileRoutesById {
   '/_protected/admin/roles/': typeof ProtectedAdminRolesIndexRoute
   '/_protected/admin/settings/': typeof ProtectedAdminSettingsIndexRoute
   '/_protected/admin/students/': typeof ProtectedAdminStudentsIndexRoute
+  '/_protected/admin/transactions/': typeof ProtectedAdminTransactionsIndexRoute
   '/_protected/admin/users/': typeof ProtectedAdminUsersIndexRoute
   '/_protected/instructor/categories/': typeof ProtectedInstructorCategoriesIndexRoute
   '/_protected/instructor/change-password/': typeof ProtectedInstructorChangePasswordIndexRoute
@@ -634,6 +668,8 @@ export interface FileRoutesById {
   '/_protected/instructor/courses/$courseId/sections/$sectionId': typeof ProtectedInstructorCoursesCourseIdSectionsSectionIdRouteRouteWithChildren
   '/_protected/admin/courses/$courseId/sections/$sectionId/': typeof ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRoute
   '/_protected/instructor/courses/$courseId/sections/$sectionId/': typeof ProtectedInstructorCoursesCourseIdSectionsSectionIdIndexRoute
+  '/_protected/admin/courses/$courseId/sections/$sectionId/lessons/$lessonId': typeof ProtectedAdminCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute
+  '/_protected/instructor/courses/$courseId/sections/$sectionId/lessons/$lessonId': typeof ProtectedInstructorCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -680,6 +716,7 @@ export interface FileRouteTypes {
     | '/admin/roles/'
     | '/admin/settings/'
     | '/admin/students/'
+    | '/admin/transactions/'
     | '/admin/users/'
     | '/instructor/categories/'
     | '/instructor/change-password/'
@@ -701,6 +738,8 @@ export interface FileRouteTypes {
     | '/instructor/courses/$courseId/sections/$sectionId'
     | '/admin/courses/$courseId/sections/$sectionId/'
     | '/instructor/courses/$courseId/sections/$sectionId/'
+    | '/admin/courses/$courseId/sections/$sectionId/lessons/$lessonId'
+    | '/instructor/courses/$courseId/sections/$sectionId/lessons/$lessonId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -732,6 +771,7 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/settings'
     | '/admin/students'
+    | '/admin/transactions'
     | '/admin/users'
     | '/instructor/categories'
     | '/instructor/change-password'
@@ -751,6 +791,8 @@ export interface FileRouteTypes {
     | '/instructor/courses/$courseId'
     | '/admin/courses/$courseId/sections/$sectionId'
     | '/instructor/courses/$courseId/sections/$sectionId'
+    | '/admin/courses/$courseId/sections/$sectionId/lessons/$lessonId'
+    | '/instructor/courses/$courseId/sections/$sectionId/lessons/$lessonId'
   id:
     | '__root__'
     | '/'
@@ -797,6 +839,7 @@ export interface FileRouteTypes {
     | '/_protected/admin/roles/'
     | '/_protected/admin/settings/'
     | '/_protected/admin/students/'
+    | '/_protected/admin/transactions/'
     | '/_protected/admin/users/'
     | '/_protected/instructor/categories/'
     | '/_protected/instructor/change-password/'
@@ -818,6 +861,8 @@ export interface FileRouteTypes {
     | '/_protected/instructor/courses/$courseId/sections/$sectionId'
     | '/_protected/admin/courses/$courseId/sections/$sectionId/'
     | '/_protected/instructor/courses/$courseId/sections/$sectionId/'
+    | '/_protected/admin/courses/$courseId/sections/$sectionId/lessons/$lessonId'
+    | '/_protected/instructor/courses/$courseId/sections/$sectionId/lessons/$lessonId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1060,6 +1105,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedAdminUsersIndexRouteImport
       parentRoute: typeof ProtectedAdminRoute
     }
+    '/_protected/admin/transactions/': {
+      id: '/_protected/admin/transactions/'
+      path: '/transactions'
+      fullPath: '/admin/transactions/'
+      preLoaderRoute: typeof ProtectedAdminTransactionsIndexRouteImport
+      parentRoute: typeof ProtectedAdminRoute
+    }
     '/_protected/admin/students/': {
       id: '/_protected/admin/students/'
       path: '/'
@@ -1284,6 +1336,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRouteImport
       parentRoute: typeof ProtectedAdminCoursesCourseIdSectionsSectionIdRouteRoute
     }
+    '/_protected/instructor/courses/$courseId/sections/$sectionId/lessons/$lessonId': {
+      id: '/_protected/instructor/courses/$courseId/sections/$sectionId/lessons/$lessonId'
+      path: '/lessons/$lessonId'
+      fullPath: '/instructor/courses/$courseId/sections/$sectionId/lessons/$lessonId'
+      preLoaderRoute: typeof ProtectedInstructorCoursesCourseIdSectionsSectionIdLessonsLessonIdRouteImport
+      parentRoute: typeof ProtectedInstructorCoursesCourseIdSectionsSectionIdRouteRoute
+    }
+    '/_protected/admin/courses/$courseId/sections/$sectionId/lessons/$lessonId': {
+      id: '/_protected/admin/courses/$courseId/sections/$sectionId/lessons/$lessonId'
+      path: '/lessons/$lessonId'
+      fullPath: '/admin/courses/$courseId/sections/$sectionId/lessons/$lessonId'
+      preLoaderRoute: typeof ProtectedAdminCoursesCourseIdSectionsSectionIdLessonsLessonIdRouteImport
+      parentRoute: typeof ProtectedAdminCoursesCourseIdSectionsSectionIdRouteRoute
+    }
   }
 }
 
@@ -1309,12 +1375,15 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 interface ProtectedAdminCoursesCourseIdSectionsSectionIdRouteRouteChildren {
   ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRoute: typeof ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRoute
+  ProtectedAdminCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute: typeof ProtectedAdminCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute
 }
 
 const ProtectedAdminCoursesCourseIdSectionsSectionIdRouteRouteChildren: ProtectedAdminCoursesCourseIdSectionsSectionIdRouteRouteChildren =
   {
     ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRoute:
       ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRoute,
+    ProtectedAdminCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute:
+      ProtectedAdminCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute,
   }
 
 const ProtectedAdminCoursesCourseIdSectionsSectionIdRouteRouteWithChildren =
@@ -1455,6 +1524,7 @@ interface ProtectedAdminRouteChildren {
   ProtectedAdminRefundsIndexRoute: typeof ProtectedAdminRefundsIndexRoute
   ProtectedAdminRolesIndexRoute: typeof ProtectedAdminRolesIndexRoute
   ProtectedAdminSettingsIndexRoute: typeof ProtectedAdminSettingsIndexRoute
+  ProtectedAdminTransactionsIndexRoute: typeof ProtectedAdminTransactionsIndexRoute
   ProtectedAdminUsersIndexRoute: typeof ProtectedAdminUsersIndexRoute
   ProtectedAdminCategoriesCategoryIdEditRoute: typeof ProtectedAdminCategoriesCategoryIdEditRoute
 }
@@ -1479,6 +1549,7 @@ const ProtectedAdminRouteChildren: ProtectedAdminRouteChildren = {
   ProtectedAdminRefundsIndexRoute: ProtectedAdminRefundsIndexRoute,
   ProtectedAdminRolesIndexRoute: ProtectedAdminRolesIndexRoute,
   ProtectedAdminSettingsIndexRoute: ProtectedAdminSettingsIndexRoute,
+  ProtectedAdminTransactionsIndexRoute: ProtectedAdminTransactionsIndexRoute,
   ProtectedAdminUsersIndexRoute: ProtectedAdminUsersIndexRoute,
   ProtectedAdminCategoriesCategoryIdEditRoute:
     ProtectedAdminCategoriesCategoryIdEditRoute,
@@ -1490,12 +1561,15 @@ const ProtectedAdminRouteWithChildren = ProtectedAdminRoute._addFileChildren(
 
 interface ProtectedInstructorCoursesCourseIdSectionsSectionIdRouteRouteChildren {
   ProtectedInstructorCoursesCourseIdSectionsSectionIdIndexRoute: typeof ProtectedInstructorCoursesCourseIdSectionsSectionIdIndexRoute
+  ProtectedInstructorCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute: typeof ProtectedInstructorCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute
 }
 
 const ProtectedInstructorCoursesCourseIdSectionsSectionIdRouteRouteChildren: ProtectedInstructorCoursesCourseIdSectionsSectionIdRouteRouteChildren =
   {
     ProtectedInstructorCoursesCourseIdSectionsSectionIdIndexRoute:
       ProtectedInstructorCoursesCourseIdSectionsSectionIdIndexRoute,
+    ProtectedInstructorCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute:
+      ProtectedInstructorCoursesCourseIdSectionsSectionIdLessonsLessonIdRoute,
   }
 
 const ProtectedInstructorCoursesCourseIdSectionsSectionIdRouteRouteWithChildren =

@@ -24,6 +24,7 @@ const settingsSchema = z.object({
 	contactPhone: z.string(),
 	logoUrl: z.string(),
 	faviconUrl: z.string(),
+	paymentQrImageUrl: z.string(),
 	socialLinks: z.object({
 		facebook: urlOrEmpty,
 		twitter: urlOrEmpty,
@@ -53,6 +54,7 @@ export function SettingsForm({ settings }: { settings: IAppSettings }) {
 			contactPhone: settings.contactPhone ?? "",
 			logoUrl: settings.logoUrl ?? "",
 			faviconUrl: settings.faviconUrl ?? "",
+			paymentQrImageUrl: settings.paymentQrImageUrl ?? "",
 			socialLinks: {
 				facebook: settings.socialLinks?.facebook ?? "",
 				twitter: settings.socialLinks?.twitter ?? "",
@@ -166,6 +168,22 @@ export function SettingsForm({ settings }: { settings: IAppSettings }) {
 									)}
 								</form.AppField>
 							</div>
+						</FieldGroup>
+					</FieldSet>
+
+					<FieldSet>
+						<FieldLegend>Payment QR</FieldLegend>
+						<FieldGroup>
+							<form.AppField name="paymentQrImageUrl">
+								{(field) => (
+									<field.AttachmentImageField
+										label="Manual checkout QR code"
+										folder="settings"
+										uploadLabel="Upload QR code"
+										description="Shown to students during manual (QR) checkout, a single platform-wide payment QR, e.g. eSewa or a bank QR."
+									/>
+								)}
+							</form.AppField>
 						</FieldGroup>
 					</FieldSet>
 					{saveRow}

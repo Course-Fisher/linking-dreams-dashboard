@@ -1,13 +1,21 @@
+export type ITransactionStatus =
+	| "pending"
+	| "completed"
+	| "failed"
+	| "refunded";
+
 export interface ITransaction {
 	id: number;
 	studentId: string;
 	courseId: number;
 	amount: string;
-	status: "pending" | "completed" | "failed" | "refunded";
+	status: ITransactionStatus;
 	remarks: string | null;
 	adminRemarks: string | null;
 	reviewedById: string | null;
 	reviewedAt: string | null;
+	paymentProofUrl: string | null;
+	contactPhone: string | null;
 	createdAt: string;
 	updatedAt: string;
 	student: {
@@ -19,8 +27,9 @@ export interface ITransaction {
 	};
 }
 
-export type ITransactionsResponse = {
-	data: ITransaction[];
-	nextCursor: string | null;
+export interface IPagedResponse<T> {
+	data: T[];
+	page: number;
+	limit: number;
 	hasMore: boolean;
-};
+}

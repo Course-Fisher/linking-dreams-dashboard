@@ -14,6 +14,7 @@ export interface IAppSettings {
 	contactPhone: string | null;
 	logoUrl: string | null;
 	faviconUrl: string | null;
+	paymentQrImageUrl: string | null;
 	socialLinks: ISocialLinks | null;
 	maintenanceMode: boolean;
 	maintenanceMessage: string | null;
