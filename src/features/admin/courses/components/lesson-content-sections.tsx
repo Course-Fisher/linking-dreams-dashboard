@@ -1,6 +1,7 @@
 "use client";
 
 import { Card, CardContent } from "#/components/ui/card";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import { LessonAnnouncementsTab } from "#/features/admin/courses/views/tabs/announcements";
 import { LessonAssignmentsTab } from "#/features/admin/courses/views/tabs/assignments";
 import { LessonResourcesTab } from "#/features/admin/courses/views/tabs/resources";
@@ -15,23 +16,27 @@ export function LessonContentSections({
 	sectionId: string;
 }) {
 	return (
-		<Card className="py-4">
-			<CardContent className="flex flex-col divide-y divide-border [&>*+*]:pt-5">
-				<LessonResourcesTab
-					lessonId={lessonId}
-					courseId={courseId}
-					sectionId={sectionId}
-				/>
-				<LessonAssignmentsTab
-					lessonId={lessonId}
-					courseId={courseId}
-					sectionId={sectionId}
-				/>
-				<LessonAnnouncementsTab
-					lessonId={lessonId}
-					courseId={courseId}
-					sectionId={sectionId}
-				/>
+		<Card className="h-full min-h-0 flex-1 py-4">
+			<CardContent className="min-h-0 flex-1 p-0">
+				<ScrollArea className="h-full">
+					<div className="flex flex-col gap-5 px-4">
+						<LessonResourcesTab
+							lessonId={lessonId}
+							courseId={courseId}
+							sectionId={sectionId}
+						/>
+						<LessonAssignmentsTab
+							lessonId={lessonId}
+							courseId={courseId}
+							sectionId={sectionId}
+						/>
+						<LessonAnnouncementsTab
+							lessonId={lessonId}
+							courseId={courseId}
+							sectionId={sectionId}
+						/>
+					</div>
+				</ScrollArea>
 			</CardContent>
 		</Card>
 	);

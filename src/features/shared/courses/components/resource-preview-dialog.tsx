@@ -3,7 +3,6 @@ import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { formatDateTime } from "#/lib/date";
 
 interface ResourcePreviewItem {
 	title: string;
@@ -12,7 +11,6 @@ interface ResourcePreviewItem {
 	url?: string;
 	isFree: boolean;
 	files: { id: string; url: string }[];
-	metadata?: Record<string, unknown>;
 }
 
 interface ResourcePreviewDialogProps {
@@ -26,9 +24,6 @@ export function ResourcePreviewDialog({
 	open,
 	onOpenChange,
 }: ResourcePreviewDialogProps) {
-	const dueAt = item.metadata?.dueAt as string | undefined;
-	const maxScore = item.metadata?.maxScore as number | undefined;
-
 	return (
 		<ViewDialog title={item.title} open={open} onOpenChange={onOpenChange}>
 			<div className="flex flex-col gap-4">
@@ -38,13 +33,6 @@ export function ResourcePreviewDialog({
 					</Badge>
 					{item.isFree && <Badge variant="outline">Free</Badge>}
 				</div>
-
-				{item.type === "assignment" && (dueAt || maxScore != null) && (
-					<div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-						{dueAt && <span>Due {formatDateTime(dueAt)}</span>}
-						{maxScore != null && <span>Worth {maxScore} points</span>}
-					</div>
-				)}
 
 				{item.description ? (
 					<RichTextContent html={item.description} className="text-sm" />

@@ -181,18 +181,12 @@ export function LessonAnnouncementsTab({
 
 	return (
 		<InlineSection
-			title={
-				<span className="flex items-center gap-1.5">
-					<MegaphoneIcon className="size-3.5" />
-					Announcements
-				</span>
-			}
+			icon={MegaphoneIcon}
+			title="Announcements"
 			description="Manage this lesson's announcements."
 			action={actions}
 			isLoading={isLoading}
 			isEmpty={announcements.length === 0}
-			loadingText="Loading announcements…"
-			emptyText="No announcements yet."
 		>
 			<MessageGroup className="gap-3">
 				{announcements.map((item) => (

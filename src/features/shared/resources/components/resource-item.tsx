@@ -2,14 +2,6 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import {
-	FileTextIcon,
-	ImageIcon,
-	LinkIcon,
-	type LucideIcon,
-	PaperclipIcon,
-	VideoIcon,
-} from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
@@ -20,10 +12,7 @@ import { useHasPermission } from "#/features/shared/organization/use-permission"
 import { AttachmentItem } from "#/features/shared/resources/components/attachment-item";
 import { ResourceForm } from "#/features/shared/resources/components/resource-form";
 import type { IUpdateResourcePayload } from "#/features/shared/resources/schema";
-import type {
-	IResource,
-	ResourceType,
-} from "#/features/shared/resources/types";
+import type { IResource } from "#/features/shared/resources/types";
 
 type UseUpdateResource = (
 	lessonId: string,
@@ -37,14 +26,6 @@ type UseDeleteResource = (
 	lessonId: string,
 	onSuccess?: () => void,
 ) => { mutate: (id: string) => void; isPending: boolean };
-
-const ICON_BY_TYPE: Record<ResourceType, LucideIcon> = {
-	link: LinkIcon,
-	text: FileTextIcon,
-	image: ImageIcon,
-	video: VideoIcon,
-	pdf: PaperclipIcon,
-};
 
 function hostname(url: string) {
 	try {
@@ -114,8 +95,6 @@ export function ResourceItem({
 				<AttachmentItem
 					title={item.title}
 					description={subtitle(item)}
-					icon={ICON_BY_TYPE[item.type] ?? LinkIcon}
-					thumbnailUrl={item.type === "image" ? item.files[0]?.url : undefined}
 					badges={item.isFree && <Badge variant="outline">Free</Badge>}
 					onView={() => setIsPreviewOpen(true)}
 					fileUrl={fileUrl}

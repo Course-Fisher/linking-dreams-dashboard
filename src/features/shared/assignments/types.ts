@@ -12,7 +12,6 @@ export interface IAssignment {
 	files: IResourceFile[];
 	recipientIds?: string[];
 	order: number;
-	isFree: boolean;
 	createdAt: string;
 	updatedAt: string;
 }

@@ -2,10 +2,9 @@
 
 import {
 	DownloadIcon,
-	EyeIcon,
 	GripVerticalIcon,
-	type LucideIcon,
 	PencilIcon,
+	SettingsIcon,
 	Trash2Icon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -17,6 +16,7 @@ import {
 	AttachmentDescription,
 	AttachmentMedia,
 	AttachmentTitle,
+	AttachmentTrigger,
 } from "#/components/ui/attachment";
 
 export function downloadHref(url: string): string {
@@ -28,8 +28,6 @@ export function downloadHref(url: string): string {
 interface AttachmentItemProps {
 	title: string;
 	description?: ReactNode;
-	icon: LucideIcon;
-	thumbnailUrl?: string;
 	badges?: ReactNode;
 	onView?: () => void;
 	fileUrl?: string;
@@ -38,14 +36,11 @@ interface AttachmentItemProps {
 	dragHandleProps?: Record<string, unknown>;
 	dragLabel: string;
 	noun: string;
-	children?: ReactNode;
 }
 
 export function AttachmentItem({
 	title,
 	description,
-	icon: Icon,
-	thumbnailUrl,
 	badges,
 	onView,
 	fileUrl,
@@ -54,25 +49,24 @@ export function AttachmentItem({
 	dragHandleProps,
 	dragLabel,
 	noun,
-	children,
 }: AttachmentItemProps) {
 	return (
 		<Attachment className="w-full">
+			{onView && (
+				<AttachmentTrigger onClick={onView} aria-label={`View ${noun}`} />
+			)}
+
 			<button
 				type="button"
 				{...dragHandleProps}
 				aria-label={dragLabel}
-				className="shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing"
+				className="relative z-20 shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing"
 			>
 				<GripVerticalIcon className="size-4" />
 			</button>
 
-			<AttachmentMedia variant={thumbnailUrl ? "image" : "icon"}>
-				{thumbnailUrl ? (
-					<img src={thumbnailUrl} alt="" loading="lazy" />
-				) : (
-					<Icon />
-				)}
+			<AttachmentMedia variant="icon">
+				<SettingsIcon />
 			</AttachmentMedia>
 
 			<AttachmentContent>
@@ -86,12 +80,6 @@ export function AttachmentItem({
 			</AttachmentContent>
 
 			<AttachmentActions className="gap-1">
-				{children}
-				{onView && (
-					<AttachmentAction aria-label={`View ${noun}`} onClick={onView}>
-						<EyeIcon />
-					</AttachmentAction>
-				)}
 				{fileUrl && (
 					<AttachmentAction aria-label={`Download ${noun}`} asChild>
 						<a

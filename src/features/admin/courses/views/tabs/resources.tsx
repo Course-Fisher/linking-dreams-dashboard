@@ -57,18 +57,12 @@ export function LessonResourcesTab({
 
 	return (
 		<InlineSection
-			title={
-				<span className="flex items-center gap-1.5">
-					<PaperclipIcon className="size-3.5" />
-					Resources
-				</span>
-			}
+			icon={PaperclipIcon}
+			title="Resources"
 			description="Manage this lesson's resources."
 			action={actions}
 			isLoading={isLoading}
 			isEmpty={resources.length === 0}
-			loadingText="Loading resources…"
-			emptyText="No resources yet."
 		>
 			<ResourceList
 				resources={resources}

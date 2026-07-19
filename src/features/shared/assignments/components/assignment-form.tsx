@@ -31,7 +31,6 @@ const assignmentFormSchema = z.object({
 		z.number().min(1, "Max score must be at least 1"),
 		z.undefined(),
 	]),
-	isFree: z.boolean(),
 	scope: z.string(),
 });
 
@@ -82,7 +81,6 @@ export function AssignmentForm({
 			title: initialValues?.title ?? "",
 			dueAt: initialValues?.dueAt ?? "",
 			maxScore: initialValues?.maxScore ?? undefined,
-			isFree: initialValues?.isFree ?? false,
 			scope: initialValues?.recipientIds?.length
 				? SPECIFIC_STUDENTS_VALUE
 				: EVERYONE_VALUE,
@@ -139,7 +137,7 @@ export function AssignmentForm({
 			render: () => (
 				<>
 					<form.AppField name="dueAt">
-						{(field) => <field.DateTimeField label="Due date" />}
+						{(field) => <field.DateTimeField label="Due date" disablePast />}
 					</form.AppField>
 					<form.AppField name="maxScore">
 						{(field) => (
@@ -177,31 +175,19 @@ export function AssignmentForm({
 		{
 			key: "access",
 			eyebrow: "Access",
-			title: "Who can see this?",
-			description:
-				"Free assignments are visible to everyone; otherwise students must be enrolled.",
+			title: "Who should get this?",
+			description: "Assignments are only visible to enrolled students.",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
-				<>
-					<form.AppField name="isFree">
-						{(field) => (
-							<field.SwitchField
-								title="Free Assignment"
-								description="Visible to students without enrollment"
-							/>
-						)}
-					</form.AppField>
-
-					<form.AppField name="scope">
-						{(field) => (
-							<field.RadioGroupField
-								label="Audience"
-								options={AUDIENCE_OPTIONS}
-							/>
-						)}
-					</form.AppField>
-				</>
+				<form.AppField name="scope">
+					{(field) => (
+						<field.RadioGroupField
+							label="Audience"
+							options={AUDIENCE_OPTIONS}
+						/>
+					)}
+				</form.AppField>
 			),
 		},
 	];

@@ -1,19 +1,22 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { PaperclipIcon } from "lucide-react";
 import { useState } from "react";
 import { EditDialog } from "#/components/shared/dialog/edit-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
+import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
 import { Textarea } from "#/components/ui/textarea";
+import { formatDateTime } from "#/lib/date";
 import {
 	getAssignmentSubmissionsOptions,
 	useGradeSubmission,
 } from "../submissions-api";
-import type { IAssignmentSubmission } from "../types";
+import type { IAssignment, IAssignmentSubmission } from "../types";
 
 function SubmissionRow({
 	submission,
@@ -100,43 +103,83 @@ function SubmissionRow({
 }
 
 export function AssignmentSubmissionsDialog({
-	assignmentId,
-	title,
+	assignment,
 	isOpen,
 	onOpenChange,
 }: {
-	assignmentId: string;
-	title: string;
+	assignment: IAssignment;
 	isOpen: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
 	const { data, isLoading } = useQuery(
-		getAssignmentSubmissionsOptions(assignmentId),
+		getAssignmentSubmissionsOptions(assignment.id),
 	);
 	const submissions = data ?? [];
 
 	return (
 		<EditDialog
-			title={`Submissions, ${title}`}
-			description="Review and grade student submissions"
+			title={assignment.title}
+			description="Assignment details and student submissions"
 			isOpen={isOpen}
 			onOpenChange={onOpenChange}
 		>
-			{isLoading ? (
-				<Spinner />
-			) : submissions.length === 0 ? (
-				<EmptyState title="No submissions yet" />
-			) : (
-				<div className="flex max-h-96 flex-col gap-2 overflow-y-auto">
-					{submissions.map((submission) => (
-						<SubmissionRow
-							key={submission.id}
-							submission={submission}
-							assignmentId={assignmentId}
+			<div className="flex flex-col gap-4">
+				<div className="flex flex-col gap-2 rounded-lg border bg-muted/20 p-3">
+					{assignment.description ? (
+						<RichTextContent
+							html={assignment.description}
+							className="text-sm"
 						/>
-					))}
+					) : (
+						<p className="text-sm text-muted-foreground">No description.</p>
+					)}
+					{(assignment.dueAt || assignment.maxScore != null) && (
+						<div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+							{assignment.dueAt && (
+								<span>Due {formatDateTime(assignment.dueAt)}</span>
+							)}
+							{assignment.maxScore != null && (
+								<span>Worth {assignment.maxScore} points</span>
+							)}
+						</div>
+					)}
+					{assignment.files.length > 0 && (
+						<div className="flex flex-col gap-1">
+							{assignment.files.map((file) => (
+								<a
+									key={file.id}
+									href={file.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="flex items-center gap-2 text-xs text-primary underline underline-offset-2"
+								>
+									<PaperclipIcon className="size-3.5 shrink-0" />
+									<span className="truncate">{file.url.split("/").pop()}</span>
+								</a>
+							))}
+						</div>
+					)}
 				</div>
-			)}
+
+				<div className="flex flex-col gap-2">
+					<h3 className="text-sm font-bold">Submissions</h3>
+					{isLoading ? (
+						<Spinner />
+					) : submissions.length === 0 ? (
+						<EmptyState title="No submissions yet" />
+					) : (
+						<div className="flex max-h-96 flex-col gap-2 overflow-y-auto">
+							{submissions.map((submission) => (
+								<SubmissionRow
+									key={submission.id}
+									submission={submission}
+									assignmentId={assignment.id}
+								/>
+							))}
+						</div>
+					)}
+				</div>
+			</div>
 		</EditDialog>
 	);
 }

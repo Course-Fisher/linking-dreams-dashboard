@@ -53,18 +53,12 @@ export function LessonAssignmentsTab({
 
 	return (
 		<InlineSection
-			title={
-				<span className="flex items-center gap-1.5">
-					<ClipboardListIcon className="size-3.5" />
-					Assignments
-				</span>
-			}
+			icon={ClipboardListIcon}
+			title="Assignments"
 			description="Manage this lesson's assignments."
 			action={actions}
 			isLoading={isLoading}
 			isEmpty={assignments.length === 0}
-			loadingText="Loading assignments…"
-			emptyText="No assignments yet."
 		>
 			<AssignmentList
 				assignments={assignments}

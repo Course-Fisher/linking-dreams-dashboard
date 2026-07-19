@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import { EditIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
@@ -8,9 +7,20 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SearchInput } from "#/components/shared/search-input";
-import { DataTableColumnHeader } from "#/components/shared/table/column-header";
-import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { Button } from "#/components/ui/button";
+import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemGroup,
+	ItemTitle,
+} from "#/components/ui/item";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/components/ui/tooltip";
 import { CategoriesEmptyArt } from "#/features/shared/categories/components/category-illustrations";
 import { useDeleteCategory } from "#/features/shared/categories/mutations";
 import { getAdminCategoriesPageOptions } from "#/features/shared/categories/queries";
@@ -20,79 +30,75 @@ import { useHasPermission } from "#/features/shared/organization/use-permission"
 import { formatDate } from "#/lib/date";
 import { CategoryPreviewDialog } from "../components/preview-dialog";
 
-function CategoryTitleCell({ category }: { category: ICategory }) {
+function CategoryCard({
+	category,
+	editTo,
+	onDelete,
+}: {
+	category: ICategory;
+	editTo?: (categoryId: string) => string;
+	onDelete?: (id: string) => void;
+}) {
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
 	return (
-		<div className="flex items-center gap-3">
-			<button
-				type="button"
-				className="font-medium text-left hover:underline"
-				onClick={() => setIsPreviewOpen(true)}
-			>
-				{category.title}
-			</button>
-			<CategoryPreviewDialog
-				item={category}
-				open={isPreviewOpen}
-				onOpenChange={setIsPreviewOpen}
-			/>
-		</div>
+		<Item>
+			<ItemContent>
+				<ItemTitle>
+					<button
+						type="button"
+						className="text-left hover:underline"
+						onClick={() => setIsPreviewOpen(true)}
+					>
+						{category.title}
+					</button>
+				</ItemTitle>
+				<ItemDescription>
+					Created {formatDate(category.createdAt)}
+				</ItemDescription>
+				<CategoryPreviewDialog
+					item={category}
+					open={isPreviewOpen}
+					onOpenChange={setIsPreviewOpen}
+				/>
+			</ItemContent>
+			{(editTo || onDelete) && (
+				<ItemActions>
+					{editTo && (
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button variant="ghost" size="icon-sm" asChild>
+									<Link
+										to={editTo(category.slug)}
+										aria-label={`Edit ${category.title}`}
+									>
+										<EditIcon className="h-4 w-4" />
+									</Link>
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>Edit {category.title}</TooltipContent>
+						</Tooltip>
+					)}
+					{onDelete && (
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									className="text-destructive"
+									aria-label={`Delete ${category.title}`}
+									onClick={() => onDelete(String(category.id))}
+								>
+									<TrashIcon className="h-4 w-4" />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>Delete {category.title}</TooltipContent>
+						</Tooltip>
+					)}
+				</ItemActions>
+			)}
+		</Item>
 	);
-}
-
-function getCategoryColumns(manage?: {
-	editTo?: (categoryId: string) => string;
-	onDelete?: (id: string) => void;
-}): ColumnDef<ICategory>[] {
-	const columns: ColumnDef<ICategory>[] = [
-		{
-			accessorKey: "title",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Category" />
-			),
-			cell: ({ row }) => <CategoryTitleCell category={row.original} />,
-		},
-		{
-			accessorKey: "createdAt",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Created" />
-			),
-			cell: ({ row }) => formatDate(row.original.createdAt),
-		},
-	];
-
-	if (manage?.editTo || manage?.onDelete) {
-		columns.push({
-			id: "actions",
-			header: () => <span className="sr-only">Actions</span>,
-			enableSorting: false,
-			cell: ({ row }) => (
-				<div className="flex justify-end gap-1">
-					{manage.editTo && (
-						<Button variant="ghost" size="icon-sm" asChild>
-							<Link to={manage.editTo(row.original.slug)}>
-								<EditIcon className="h-4 w-4" />
-							</Link>
-						</Button>
-					)}
-					{manage.onDelete && (
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							className="text-destructive"
-							aria-label={`Delete ${row.original.title}`}
-							onClick={() => manage.onDelete?.(String(row.original.id))}
-						>
-							<TrashIcon className="h-4 w-4" />
-						</Button>
-					)}
-				</div>
-			),
-		});
-	}
-
-	return columns;
 }
 
 interface CategoriesTableProps {
@@ -103,30 +109,22 @@ interface CategoriesTableProps {
 export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 	const [search, setSearch] = useState("");
 	const [page, setPage] = useState(1);
-	const [sorting, setSorting] = useState<SortingState>([
-		{ id: "title", desc: false },
-	]);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const deleteMutation = useDeleteCategory(() => setDeletingId(null));
 	const canCreate = useHasPermission("categories", "create");
 	const canUpdate = useHasPermission("categories", "update");
 	const canDelete = useHasPermission("categories", "delete");
 
-	const sort = sorting[0];
 	const { data, isLoading, isFetching } = useQuery(
 		getAdminCategoriesPageOptions({
 			search: search || undefined,
-			sortBy: sort?.id as CategorySortField | undefined,
-			sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
+			sortBy: "title" as CategorySortField,
+			sortOrder: "asc",
 			page,
 		}),
 	);
 
 	const categories = data?.data ?? [];
-	const columns = getCategoryColumns({
-		editTo: canUpdate ? editTo : undefined,
-		onDelete: canDelete ? setDeletingId : undefined,
-	});
 
 	return (
 		<>
@@ -167,21 +165,37 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 					/>
 				}
 			>
-				<ServerDataTable
-					columns={columns}
-					data={categories}
-					page={page}
-					hasMore={data?.hasMore ?? false}
-					onPageChange={setPage}
-					isFetching={isFetching}
-					sorting={sorting}
-					onSortingChange={(updater) => {
-						setSorting((prev) =>
-							typeof updater === "function" ? updater(prev) : updater,
-						);
-						setPage(1);
-					}}
-				/>
+				<ItemGroup>
+					{categories.map((category) => (
+						<CategoryCard
+							key={category.id}
+							category={category}
+							editTo={canUpdate ? editTo : undefined}
+							onDelete={canDelete ? setDeletingId : undefined}
+						/>
+					))}
+				</ItemGroup>
+				<div className="flex items-center justify-end gap-2 pt-4">
+					<span className="mr-auto text-sm text-muted-foreground">
+						Page {page}
+					</span>
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => setPage((p) => p - 1)}
+						disabled={page <= 1 || isFetching}
+					>
+						Previous
+					</Button>
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => setPage((p) => p + 1)}
+						disabled={!data?.hasMore || isFetching}
+					>
+						Next
+					</Button>
+				</div>
 			</ListCard>
 
 			{canDelete && (

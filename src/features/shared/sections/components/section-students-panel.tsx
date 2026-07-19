@@ -52,9 +52,9 @@ export function SectionStudentsPanel({
 				/>
 			}
 		>
-			<ItemGroup>
+			<ItemGroup className="gap-0">
 				{students.map((student) => (
-					<Item key={student.id} variant="outline">
+					<Item key={student.id} className="border-none py-3">
 						<ItemMedia>
 							<Avatar className="size-8">
 								<AvatarImage

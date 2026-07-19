@@ -70,7 +70,7 @@ export function LessonDetailPage({
 				<div className="flex min-h-0 lg:w-80 lg:shrink-0">
 					<SectionStudentsPanel courseId={courseId} sectionId={sectionId} />
 				</div>
-				<div className="min-h-0 flex-1 overflow-y-auto">
+				<div className="flex min-h-0 flex-1">
 					<LessonContentSections
 						lessonId={lesson.id}
 						courseId={courseId}

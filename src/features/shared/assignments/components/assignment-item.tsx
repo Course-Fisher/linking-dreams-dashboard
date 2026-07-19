@@ -2,13 +2,11 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ClipboardListIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { stripHtml } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
-import { Button } from "#/components/ui/button";
 import { AssignmentForm } from "#/features/shared/assignments/components/assignment-form";
 import { AssignmentSubmissionsDialog } from "#/features/shared/assignments/components/assignment-submissions-dialog";
 import {
@@ -16,7 +14,6 @@ import {
 	useUpdateAssignment,
 } from "#/features/shared/assignments/mutations";
 import type { IAssignment } from "#/features/shared/assignments/types";
-import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { AttachmentItem } from "#/features/shared/resources/components/attachment-item";
 import { formatDateTime } from "#/lib/date";
@@ -34,7 +31,6 @@ export function AssignmentItem({
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const [isSubmissionsOpen, setIsSubmissionsOpen] = useState(false);
 	const canUpdate = useHasPermission("courses", "update");
 	const canDelete = useHasPermission("courses", "delete");
@@ -71,31 +67,19 @@ export function AssignmentItem({
 				<AttachmentItem
 					title={item.title}
 					description={description}
-					icon={ClipboardListIcon}
 					badges={
-						<>
-							{item.isFree && <Badge variant="outline">Free</Badge>}
-							{item.maxScore != null && (
-								<Badge variant="outline">/{item.maxScore}</Badge>
-							)}
-						</>
+						item.maxScore != null && (
+							<Badge variant="outline">/{item.maxScore}</Badge>
+						)
 					}
-					onView={() => setIsPreviewOpen(true)}
+					onView={() => setIsSubmissionsOpen(true)}
 					fileUrl={item.files[0]?.url}
 					onEdit={canUpdate ? () => setIsEditOpen(true) : undefined}
 					onDelete={canDelete ? () => setIsDeleteOpen(true) : undefined}
 					dragHandleProps={{ ...attributes, ...listeners }}
 					dragLabel="Drag to reorder assignment"
 					noun="assignment"
-				>
-					<Button
-						variant="outline"
-						size="sm"
-						onClick={() => setIsSubmissionsOpen(true)}
-					>
-						Submissions
-					</Button>
-				</AttachmentItem>
+				/>
 			</div>
 
 			{canUpdate && (
@@ -129,25 +113,11 @@ export function AssignmentItem({
 
 			{isSubmissionsOpen && (
 				<AssignmentSubmissionsDialog
-					assignmentId={item.id}
-					title={item.title}
+					assignment={item}
 					isOpen={isSubmissionsOpen}
 					onOpenChange={setIsSubmissionsOpen}
 				/>
 			)}
-
-			<ResourcePreviewDialog
-				item={{
-					title: item.title,
-					type: "assignment",
-					description: item.description,
-					isFree: item.isFree,
-					files: item.files,
-					metadata: { dueAt: item.dueAt, maxScore: item.maxScore },
-				}}
-				open={isPreviewOpen}
-				onOpenChange={setIsPreviewOpen}
-			/>
 		</>
 	);
 }

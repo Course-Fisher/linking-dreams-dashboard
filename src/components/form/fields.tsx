@@ -347,6 +347,7 @@ export function StringListField({
 interface DateTimeFieldProps extends BaseFieldProps {
 	placeholder?: string;
 	disabled?: boolean;
+	disablePast?: boolean;
 }
 
 export function DateTimeField({
@@ -355,6 +356,7 @@ export function DateTimeField({
 	className,
 	placeholder = "Pick a date & time",
 	disabled,
+	disablePast,
 }: DateTimeFieldProps) {
 	const field = useFieldContext<string>();
 	const isInvalid = useInvalid(field.state.meta);
@@ -394,6 +396,11 @@ export function DateTimeField({
 						mode="single"
 						selected={selected}
 						onSelect={(date) => commit(date, timeValue)}
+						disabled={
+							disablePast
+								? { before: new Date(new Date().setHours(0, 0, 0, 0)) }
+								: undefined
+						}
 						className="p-3"
 					/>
 					<div className="border-t bg-card p-3">
