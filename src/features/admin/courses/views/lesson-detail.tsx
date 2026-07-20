@@ -66,7 +66,7 @@ export function LessonDetailPage({
 					<p className="text-sm text-muted-foreground">{lesson.description}</p>
 				)}
 			</div>
-			<div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
+			<div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row justify-center">
 				<div className="flex min-h-0 lg:w-80 lg:shrink-0">
 					<SectionStudentsPanel courseId={courseId} sectionId={sectionId} />
 				</div>

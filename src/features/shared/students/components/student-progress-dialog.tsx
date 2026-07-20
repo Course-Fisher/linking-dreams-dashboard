@@ -19,6 +19,42 @@ function StatRow({ label, value }: { label: string; value: string }) {
 	);
 }
 
+function ProgressSkeleton() {
+	return (
+		<div className="flex flex-col gap-3 rounded-lg border p-3">
+			<div className="flex flex-col gap-1">
+				<div className="flex items-center justify-between">
+					<Skeleton className="h-4 w-28" />
+					<Skeleton className="h-4 w-10" />
+				</div>
+				<Skeleton className="h-1 w-full" />
+			</div>
+			{["submitted", "score", "attendance"].map((row) => (
+				<div key={row} className="flex items-center justify-between">
+					<Skeleton className="h-4 w-32" />
+					<Skeleton className="h-4 w-12" />
+				</div>
+			))}
+		</div>
+	);
+}
+
+function SubmissionsSkeleton() {
+	return (
+		<div className="flex flex-col gap-2">
+			{["a", "b"].map((row) => (
+				<div key={row} className="flex flex-col gap-2 rounded-lg border p-3">
+					<div className="flex items-center justify-between gap-2">
+						<Skeleton className="h-4 w-40" />
+						<Skeleton className="h-5 w-16 rounded-full" />
+					</div>
+					<Skeleton className="h-3 w-36" />
+				</div>
+			))}
+		</div>
+	);
+}
+
 export function StudentProgressDialog({
 	studentId,
 	studentName,
@@ -50,7 +86,7 @@ export function StudentProgressDialog({
 				<div className="flex flex-col gap-3">
 					<h3 className="text-sm font-bold">Progress</h3>
 					{isReportLoading ? (
-						<Skeleton className="h-24 w-full" />
+						<ProgressSkeleton />
 					) : report ? (
 						<div className="flex flex-col gap-3 rounded-lg border p-3">
 							<div className="flex flex-col gap-1">
@@ -86,7 +122,7 @@ export function StudentProgressDialog({
 				<div className="flex flex-col gap-3">
 					<h3 className="text-sm font-bold">Assignment submissions</h3>
 					{isSubmissionsLoading ? (
-						<Skeleton className="h-24 w-full" />
+						<SubmissionsSkeleton />
 					) : !submissions || submissions.length === 0 ? (
 						<p className="text-sm text-muted-foreground">No submissions yet.</p>
 					) : (

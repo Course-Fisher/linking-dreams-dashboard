@@ -4,18 +4,18 @@ import { EditIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
+import { ImagePlaceholderArt } from "#/components/shared/empty-state-art";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SearchInput } from "#/components/shared/search-input";
 import { Button } from "#/components/ui/button";
 import {
-	Item,
-	ItemActions,
-	ItemContent,
-	ItemDescription,
-	ItemGroup,
-	ItemTitle,
-} from "#/components/ui/item";
+	Card,
+	CardAction,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "#/components/ui/card";
 import {
 	Tooltip,
 	TooltipContent,
@@ -42,9 +42,20 @@ function CategoryCard({
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
 	return (
-		<Item>
-			<ItemContent>
-				<ItemTitle>
+		<Card className="overflow-hidden py-0">
+			<div className="flex aspect-video items-center justify-center bg-muted">
+				{category.thumbnail ? (
+					<img
+						src={category.thumbnail}
+						alt={category.title}
+						className="h-full w-full object-cover"
+					/>
+				) : (
+					<ImagePlaceholderArt className="w-16" />
+				)}
+			</div>
+			<CardHeader className="pb-(--card-spacing)">
+				<CardTitle>
 					<button
 						type="button"
 						className="text-left hover:underline"
@@ -52,52 +63,52 @@ function CategoryCard({
 					>
 						{category.title}
 					</button>
-				</ItemTitle>
-				<ItemDescription>
+				</CardTitle>
+				<CardDescription>
 					Created {formatDate(category.createdAt)}
-				</ItemDescription>
+				</CardDescription>
 				<CategoryPreviewDialog
 					item={category}
 					open={isPreviewOpen}
 					onOpenChange={setIsPreviewOpen}
 				/>
-			</ItemContent>
-			{(editTo || onDelete) && (
-				<ItemActions>
-					{editTo && (
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button variant="ghost" size="icon-sm" asChild>
-									<Link
-										to={editTo(category.slug)}
-										aria-label={`Edit ${category.title}`}
+				{(editTo || onDelete) && (
+					<CardAction className="flex items-center gap-1">
+						{editTo && (
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Button variant="ghost" size="icon-sm" asChild>
+										<Link
+											to={editTo(category.slug)}
+											aria-label={`Edit ${category.title}`}
+										>
+											<EditIcon className="h-4 w-4" />
+										</Link>
+									</Button>
+								</TooltipTrigger>
+								<TooltipContent>Edit {category.title}</TooltipContent>
+							</Tooltip>
+						)}
+						{onDelete && (
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										className="text-destructive"
+										aria-label={`Delete ${category.title}`}
+										onClick={() => onDelete(String(category.id))}
 									>
-										<EditIcon className="h-4 w-4" />
-									</Link>
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent>Edit {category.title}</TooltipContent>
-						</Tooltip>
-					)}
-					{onDelete && (
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									className="text-destructive"
-									aria-label={`Delete ${category.title}`}
-									onClick={() => onDelete(String(category.id))}
-								>
-									<TrashIcon className="h-4 w-4" />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent>Delete {category.title}</TooltipContent>
-						</Tooltip>
-					)}
-				</ItemActions>
-			)}
-		</Item>
+										<TrashIcon className="h-4 w-4" />
+									</Button>
+								</TooltipTrigger>
+								<TooltipContent>Delete {category.title}</TooltipContent>
+							</Tooltip>
+						)}
+					</CardAction>
+				)}
+			</CardHeader>
+		</Card>
 	);
 }
 
@@ -165,7 +176,7 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 					/>
 				}
 			>
-				<ItemGroup>
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{categories.map((category) => (
 						<CategoryCard
 							key={category.id}
@@ -174,7 +185,7 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 							onDelete={canDelete ? setDeletingId : undefined}
 						/>
 					))}
-				</ItemGroup>
+				</div>
 				<div className="flex items-center justify-end gap-2 pt-4">
 					<span className="mr-auto text-sm text-muted-foreground">
 						Page {page}

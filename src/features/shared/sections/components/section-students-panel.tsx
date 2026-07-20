@@ -52,7 +52,7 @@ export function SectionStudentsPanel({
 		>
 			<div className="flex flex-col">
 				{students.map((student) => (
-					<div key={student.id} className="flex items-center gap-2.5 py-2">
+					<div key={student.id} className="flex items-center gap-2 py-2">
 						<Avatar className="size-7 shrink-0">
 							<AvatarImage
 								src={student.image ?? undefined}
