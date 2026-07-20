@@ -3,19 +3,24 @@
 import { Link } from "@tanstack/react-router";
 import {
 	CircleHelpIcon,
+	FileTextIcon,
 	FingerprintIcon,
 	GraduationCapIcon,
 	GroupIcon,
 	KeyRoundIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
+	MessageCircleQuestionIcon,
+	PhoneIcon,
 	ReceiptTextIcon,
 	SettingsIcon,
+	ShieldCheckIcon,
 	ShieldIcon,
 	TagIcon,
 	TicketPercentIcon,
 	UserCircleIcon,
 	UsersIcon,
+	VideoIcon,
 	WalletIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -57,6 +62,12 @@ const data = {
 			icon: <TagIcon />,
 			tourId: "nav-categories",
 		},
+		{
+			title: "Live Classes",
+			url: "/admin/live-classes",
+			icon: <VideoIcon />,
+			tourId: "nav-live-classes",
+		},
 	],
 	finance: [
 		{
@@ -74,6 +85,28 @@ const data = {
 			title: "Coupons",
 			url: "/admin/coupons",
 			icon: <TicketPercentIcon />,
+		},
+	],
+	content: [
+		{
+			title: "FAQs",
+			url: "/admin/faqs",
+			icon: <MessageCircleQuestionIcon />,
+		},
+		{
+			title: "Contact info",
+			url: "/admin/contact",
+			icon: <PhoneIcon />,
+		},
+		{
+			title: "Terms of use",
+			url: "/admin/legal/terms",
+			icon: <FileTextIcon />,
+		},
+		{
+			title: "Privacy policy",
+			url: "/admin/legal/privacy",
+			icon: <ShieldCheckIcon />,
 		},
 	],
 	people: [
@@ -173,6 +206,7 @@ const AdminSidebar = ({
 					title="Learning"
 				/>
 				<NavSecondary items={data.finance} title="Finance" />
+				<NavSecondary items={data.content} title="Content" />
 				<NavSecondary items={data.people} title="People" />
 				<NavSecondary items={data.administration} title="Administration" />
 			</SidebarContent>

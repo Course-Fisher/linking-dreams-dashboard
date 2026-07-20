@@ -1,0 +1,331 @@
+import { useStore } from "@tanstack/react-form";
+import { useState } from "react";
+import { z } from "zod";
+import { useAppForm } from "#/components/form";
+import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
+import { Checkbox } from "#/components/ui/checkbox";
+import { FieldLabel } from "#/components/ui/field";
+import {
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
+import {
+	AudienceArt,
+	LessonContentArt,
+	ResourceArt,
+	VisibilityArt,
+} from "#/features/shared/courses/components/stepper/illustrations";
+import {
+	type ICreateModuleResourcePayload,
+	RESOURCE_TYPES,
+} from "#/features/shared/module-resources/schema";
+import type { IModuleResource } from "#/features/shared/module-resources/types";
+import type { ResourceType } from "#/features/shared/resources/types";
+import {
+	WHOLE_COURSE_VALUE as EVERYONE_VALUE,
+	isSpecificStudentsScope,
+	SPECIFIC_STUDENTS_VALUE,
+} from "#/features/shared/sections/constants";
+import { useTargetableStudents } from "#/features/shared/sections/hooks";
+
+const moduleResourceFormSchema = z.object({
+	title: z.string().min(1, "Title is required"),
+	type: z.enum(RESOURCE_TYPES),
+	url: z.string(),
+	isFree: z.boolean(),
+	body: z.string(),
+	scope: z.string(),
+});
+
+type ModuleResourceValues = z.infer<typeof moduleResourceFormSchema>;
+
+interface ModuleResourceFormProps {
+	initialValues?: IModuleResource;
+	onSubmit: (values: Omit<ICreateModuleResourcePayload, "moduleId">) => void;
+	isPending: boolean;
+	onCancel?: () => void;
+	courseId: string;
+}
+
+const AUDIENCE_OPTIONS = [
+	{
+		value: EVERYONE_VALUE,
+		label: "Everyone in this class",
+		description: "All students who can access this live class",
+	},
+	{
+		value: SPECIFIC_STUDENTS_VALUE,
+		label: "Specific students",
+		description: "Pick individual enrolled students",
+	},
+];
+
+const TYPE_OPTIONS: { label: string; value: ResourceType }[] = [
+	{ label: "Link", value: "link" },
+	{ label: "Text", value: "text" },
+	{ label: "Image", value: "image" },
+	{ label: "Video", value: "video" },
+	{ label: "PDF / Document", value: "pdf" },
+];
+
+const ACCEPT_BY_TYPE: Partial<Record<ResourceType, string>> = {
+	image: "image/*",
+	video: "video/*",
+	pdf: "application/pdf",
+};
+
+function MultiFileUpload({
+	files,
+	onChange,
+	accept,
+}: {
+	files: string[];
+	onChange: (files: string[]) => void;
+	accept?: string;
+}) {
+	return (
+		<div className="flex flex-col gap-3">
+			{files.map((url, index) => (
+				<AttachmentImageUpload
+					// biome-ignore lint/suspicious/noArrayIndexKey: files are appended/removed by index, url can repeat
+					key={index}
+					value={url}
+					onChange={(newUrl) => {
+						const next = [...files];
+						next[index] = newUrl;
+						onChange(next);
+					}}
+					onRemove={() => onChange(files.filter((_, i) => i !== index))}
+					accept={accept}
+					folder="linking-dreams/module-resources"
+				/>
+			))}
+			<AttachmentImageUpload
+				key={files.length}
+				value={undefined}
+				onChange={(url) => onChange([...files, url])}
+				onRemove={() => {}}
+				accept={accept}
+				folder="linking-dreams/module-resources"
+				label="Add file"
+			/>
+		</div>
+	);
+}
+
+export function ModuleResourceForm({
+	initialValues,
+	onSubmit,
+	isPending,
+	onCancel,
+	courseId,
+}: ModuleResourceFormProps) {
+	const isEdit = !!initialValues;
+	const metadata = initialValues?.metadata ?? {};
+	const students = useTargetableStudents({ courseId });
+
+	const [files, setFiles] = useState<string[]>(
+		() => initialValues?.files?.map((f) => f.url) ?? [],
+	);
+	const [studentIds, setStudentIds] = useState<string[]>(
+		() => initialValues?.recipientIds ?? [],
+	);
+
+	const form = useAppForm({
+		defaultValues: {
+			title: initialValues?.title ?? "",
+			type: initialValues?.type ?? "link",
+			url: initialValues?.url ?? "",
+			isFree: initialValues?.isFree ?? false,
+			body: typeof metadata.body === "string" ? metadata.body : "",
+			scope: initialValues?.recipientIds?.length
+				? SPECIFIC_STUDENTS_VALUE
+				: EVERYONE_VALUE,
+		},
+		validators: { onSubmit: moduleResourceFormSchema },
+		onSubmit: async ({ value }) => {
+			const { body, scope, ...rest } = value;
+			const nextMetadata: Record<string, unknown> = {};
+			if (rest.type === "text") nextMetadata.body = body;
+
+			onSubmit({
+				...rest,
+				metadata: nextMetadata,
+				files: files.length > 0 ? files.map((url) => ({ url })) : undefined,
+				studentIds: isSpecificStudentsScope(scope) ? studentIds : [],
+			});
+		},
+	});
+
+	const scopeValue = useStore(form.store, (s) => s.values.scope);
+	const showStudentPicker = isSpecificStudentsScope(scopeValue);
+
+	function toggleStudent(id: string, checked: boolean) {
+		setStudentIds((prev) =>
+			checked ? [...prev, id] : prev.filter((s) => s !== id),
+		);
+	}
+
+	const steps: StepDef<ModuleResourceValues>[] = [
+		{
+			key: "details",
+			eyebrow: "Details",
+			title: "What are you adding?",
+			description: "Give the resource a title and pick its type.",
+			art: ResourceArt,
+			canAdvance: (v) => v.title.trim().length > 0,
+			render: () => (
+				<>
+					<form.AppField name="title">
+						{(field) => (
+							<field.TextField
+								label="Title"
+								placeholder="Resource title"
+								autoFocus
+							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="type">
+						{(field) => (
+							<field.SelectField
+								label="Type"
+								placeholder="Select type"
+								options={TYPE_OPTIONS}
+							/>
+						)}
+					</form.AppField>
+				</>
+			),
+		},
+		{
+			key: "content",
+			eyebrow: "Content",
+			title: "Add the content",
+			description:
+				"Attach files, paste a link, or write the material, depending on the type you chose.",
+			art: LessonContentArt,
+			multiline: true,
+			fullWidth: true,
+			canAdvance: () => true,
+			render: () => (
+				<form.Subscribe selector={(state) => state.values.type}>
+					{(type) => {
+						if (type === "link") {
+							return (
+								<form.AppField name="url">
+									{(field) => (
+										<field.TextField label="URL" placeholder="https://..." />
+									)}
+								</form.AppField>
+							);
+						}
+						if (type === "text") {
+							return (
+								<form.AppField name="body">
+									{(field) => (
+										<field.RichTextField
+											label="Content"
+											description="Write the text content shown to students"
+										/>
+									)}
+								</form.AppField>
+							);
+						}
+						return (
+							<>
+								<FieldLabel>Files</FieldLabel>
+								<MultiFileUpload
+									files={files}
+									onChange={setFiles}
+									accept={ACCEPT_BY_TYPE[type]}
+								/>
+							</>
+						);
+					}}
+				</form.Subscribe>
+			),
+		},
+		{
+			key: "access",
+			eyebrow: "Access",
+			title: "Who can see this?",
+			description:
+				"Free resources are visible to everyone; otherwise students must be enrolled.",
+			art: VisibilityArt,
+			canAdvance: () => true,
+			render: () => (
+				<>
+					<form.AppField name="isFree">
+						{(field) => (
+							<field.SwitchField
+								title="Free Resource"
+								description="Visible to students without enrollment"
+							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="scope">
+						{(field) => (
+							<field.RadioGroupField
+								label="Audience"
+								options={AUDIENCE_OPTIONS}
+							/>
+						)}
+					</form.AppField>
+				</>
+			),
+		},
+	];
+
+	if (showStudentPicker) {
+		steps.push({
+			key: "audience",
+			eyebrow: "Audience",
+			title: "Which students?",
+			description: "Pick the students who should get this resource.",
+			art: AudienceArt,
+			canAdvance: (_v) => studentIds.length > 0,
+			render: () => (
+				<div className="flex flex-col gap-2">
+					<FieldLabel>Target students</FieldLabel>
+					<div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded-md border p-2">
+						{students.map((student) => (
+							<label
+								key={student.id}
+								htmlFor={`module-resource-student-${student.id}`}
+								className="flex items-center gap-2 text-sm"
+							>
+								<Checkbox
+									id={`module-resource-student-${student.id}`}
+									checked={studentIds.includes(student.id)}
+									onCheckedChange={(checked) =>
+										toggleStudent(student.id, checked === true)
+									}
+								/>
+								{student.name}
+							</label>
+						))}
+					</div>
+				</div>
+			),
+		});
+	}
+
+	return (
+		<form.Subscribe selector={(s) => s.values}>
+			{(values) => (
+				<FormStepper<ModuleResourceValues>
+					steps={steps}
+					values={values}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
+					pendingLabel={isEdit ? "Saving…" : "Creating…"}
+					isPending={isPending}
+					onComplete={() => form.handleSubmit()}
+					onCancel={() => onCancel?.()}
+				/>
+			)}
+		</form.Subscribe>
+	);
+}

@@ -1,0 +1,10 @@
+type Id = string | number;
+const id = (value: Id) => String(value);
+
+export const courseModulesKeys = {
+	all: ["course-modules"] as const,
+	lists: (courseId: Id) =>
+		[...courseModulesKeys.all, "list", id(courseId)] as const,
+	detail: (moduleId: Id) =>
+		[...courseModulesKeys.all, "detail", id(moduleId)] as const,
+};

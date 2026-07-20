@@ -1,0 +1,107 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { PlusIcon } from "lucide-react";
+import { useState } from "react";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ErrorState } from "#/components/shared/error-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
+import { Button } from "#/components/ui/button";
+import { PriceSplitPanel } from "#/features/admin/course-modules/components/price-split-panel";
+import { getCourseOptions } from "#/features/admin/courses/queries";
+import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
+import { ModuleList } from "#/features/shared/course-modules/components/module-list";
+import { useCreateCourseModule } from "#/features/shared/course-modules/mutations";
+import { getCourseModulesOptions } from "#/features/shared/course-modules/queries";
+import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+
+export function ModulesPage({ courseId }: { courseId: string }) {
+	const navigate = useNavigate();
+	const [isCreateOpen, setIsCreateOpen] = useState(false);
+	const { data: course } = useQuery(getCourseOptions(courseId));
+	const {
+		data: modulesPage,
+		isLoading,
+		isError,
+		refetch,
+	} = useQuery(getCourseModulesOptions(courseId));
+	const modules = modulesPage?.data ?? [];
+	const createMutation = useCreateCourseModule(courseId, () =>
+		setIsCreateOpen(false),
+	);
+
+	return (
+		<div className="flex flex-col gap-4 py-4">
+			<ListCard
+				title="Live Classes"
+				description="Scheduled and recorded live classes for this course."
+				fill={false}
+				action={
+					<Button onClick={() => setIsCreateOpen(true)}>
+						<PlusIcon />
+						Schedule
+					</Button>
+				}
+				isLoading={isLoading}
+				isError={isError}
+				isEmpty={!isError && modules.length === 0}
+				loading={
+					<LoadingState
+						art={<SessionsEmptyArt />}
+						text="Loading live classes…"
+					/>
+				}
+				error={
+					<ErrorState
+						text="Couldn't load live classes."
+						reset={() => refetch()}
+					/>
+				}
+				empty={
+					<EmptyState
+						art={<SessionsEmptyArt />}
+						title="No live classes scheduled yet"
+					/>
+				}
+			>
+				<ModuleList
+					modules={modules}
+					courseId={courseId}
+					onSelectModule={(module) =>
+						navigate({
+							to: "/admin/live-classes/$courseId/modules/$moduleId",
+							params: { courseId, moduleId: module.id },
+						})
+					}
+				/>
+			</ListCard>
+
+			{course && modules.length > 0 && (
+				<div className="rounded-lg border p-4">
+					<h2 className="mb-4 text-sm font-semibold">Price split</h2>
+					<PriceSplitPanel
+						courseId={courseId}
+						modules={modules}
+						coursePrice={course.price}
+					/>
+				</div>
+			)}
+
+			<FormDialog
+				title="Schedule a live class"
+				description="Add a new live class to this course"
+				open={isCreateOpen}
+				onOpenChange={setIsCreateOpen}
+			>
+				<ModuleForm
+					onSubmit={(values) => createMutation.mutate(values)}
+					isPending={createMutation.isPending}
+					onCancel={() => setIsCreateOpen(false)}
+				/>
+			</FormDialog>
+		</div>
+	);
+}

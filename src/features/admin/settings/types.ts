@@ -12,6 +12,9 @@ export interface IAppSettings {
 	siteDescription: string | null;
 	supportEmail: string | null;
 	contactPhone: string | null;
+	contactAddress: string | null;
+	contactHours: string | null;
+	mapUrl: string | null;
 	logoUrl: string | null;
 	faviconUrl: string | null;
 	paymentQrImageUrl: string | null;
@@ -22,9 +25,16 @@ export interface IAppSettings {
 	seoDescription: string | null;
 	termsUrl: string | null;
 	privacyUrl: string | null;
+	termsContent: string | null;
+	privacyContent: string | null;
+	termsContentUpdatedAt: string | null;
+	privacyContentUpdatedAt: string | null;
 	updatedAt: string;
 }
 
 export type IUpdateSettingsPayload = Partial<
-	Omit<IAppSettings, "id" | "updatedAt">
+	Omit<
+		IAppSettings,
+		"id" | "updatedAt" | "termsContentUpdatedAt" | "privacyContentUpdatedAt"
+	>
 >;

@@ -67,14 +67,13 @@ export function FaqEmptyArt({ className }: ArtProps) {
 					strokeLinecap="round"
 					fill="none"
 				/>
-				<circle cx="150" cy="42.6" r="1.9" className="fill-primary-foreground" />
+				<circle
+					cx="150"
+					cy="42.6"
+					r="1.9"
+					className="fill-primary-foreground"
+				/>
 			</g>
 		</svg>
-	);
-}
-
-export function FaqLoadingArt({ className }: ArtProps) {
-	return (
-		<FaqEmptyArt className={cn("motion-safe:animate-pulse", className)} />
 	);
 }

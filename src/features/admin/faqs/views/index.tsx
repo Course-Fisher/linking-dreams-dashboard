@@ -227,10 +227,7 @@ export function FaqsView() {
 						if (!open) setEditing(null);
 					}}
 				>
-					<FaqForm
-						initialValues={editing}
-						onSuccess={() => setEditing(null)}
-					/>
+					<FaqForm initialValues={editing} onSuccess={() => setEditing(null)} />
 				</EditDialog>
 			)}
 
