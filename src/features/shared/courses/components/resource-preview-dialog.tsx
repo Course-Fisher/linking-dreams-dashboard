@@ -10,7 +10,7 @@ interface ResourcePreviewItem {
 	description?: string;
 	url?: string;
 	isFree: boolean;
-	files: { id: string; url: string }[];
+	files?: { id: string; url: string }[];
 }
 
 interface ResourcePreviewDialogProps {
@@ -49,9 +49,9 @@ export function ResourcePreviewDialog({
 					</Button>
 				)}
 
-				{item.files.length > 0 && (
+				{(item.files?.length ?? 0) > 0 && (
 					<div className="flex flex-col gap-2">
-						{item.files.map((file) => (
+						{item.files?.map((file) => (
 							<a
 								key={file.id}
 								href={file.url}

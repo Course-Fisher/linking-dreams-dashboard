@@ -1,3 +1,4 @@
+import type { LinkProps } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 
 export interface DashboardOverviewBase {
@@ -19,6 +20,9 @@ export interface StatDef<T> {
 	hint: (o: T) => string;
 	format?: (n: number) => string;
 	revenueTrend?: boolean;
+	link?: Pick<LinkProps, "to" | "search">;
+	linkLabel?: string;
+	urgent?: boolean;
 }
 
 export interface MonthlyRevenuePoint {

@@ -76,9 +76,7 @@ export function ModuleDetailPage({
 									moduleTitle={courseModule.title}
 								/>
 								<ModuleProgressTab moduleId={moduleId} />
-								<div className="min-h-[24rem]">
-									<ModuleQueriesTab moduleId={moduleId} />
-								</div>
+								<ModuleQueriesTab moduleId={moduleId} />
 							</div>
 						</ScrollArea>
 					</CardContent>

@@ -49,7 +49,7 @@ function SubmissionRow({
 				</Badge>
 			</div>
 
-			{submission.files.length > 0 && (
+			{(submission.files?.length ?? 0) > 0 && (
 				<div className="flex flex-col gap-1">
 					{submission.files.map((file) => (
 						<a
@@ -143,7 +143,7 @@ export function AssignmentSubmissionsDialog({
 							)}
 						</div>
 					)}
-					{assignment.files.length > 0 && (
+					{(assignment.files?.length ?? 0) > 0 && (
 						<div className="flex flex-col gap-1">
 							{assignment.files.map((file) => (
 								<a

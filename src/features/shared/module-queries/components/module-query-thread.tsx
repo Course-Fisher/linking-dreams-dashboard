@@ -74,7 +74,7 @@ export function ModuleQueryThread({
 				<MessageScroller className="h-96 rounded-lg border">
 					<MessageScrollerViewport>
 						<MessageScrollerContent className="p-3">
-							{thread.messages.map((message) => (
+							{(thread.messages ?? []).map((message) => (
 								<Message key={message.id}>
 									<MessageContent>
 										<MessageHeader>

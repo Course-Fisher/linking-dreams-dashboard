@@ -1,4 +1,10 @@
-import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
+import { Link, type LinkProps } from "@tanstack/react-router";
+import {
+	ArrowDownRight,
+	ArrowRight,
+	ArrowUpRight,
+	type LucideIcon,
+} from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Skeleton } from "#/components/ui/skeleton";
 import { usePrefersReducedMotion } from "#/hooks/use-prefers-reduced-motion";
@@ -18,6 +24,9 @@ interface StatCardProps {
 	hint?: string;
 	trend?: StatTrend;
 	series?: number[];
+	link?: Pick<LinkProps, "to" | "search">;
+	linkLabel?: string;
+	urgent?: boolean;
 	className?: string;
 	style?: React.CSSProperties;
 }
@@ -130,17 +139,27 @@ export function StatCard({
 	hint,
 	trend,
 	series,
+	link,
+	linkLabel,
+	urgent,
 	className,
 	style,
 }: StatCardProps) {
 	const animated = useCountUp(value);
 	const shown = Math.round(animated);
+	const isUrgent = urgent === true && value > 0;
+
+	const Wrapper = link ? Link : "div";
 
 	return (
-		<div
+		<Wrapper
+			{...(link ?? {})}
 			style={style}
 			className={cn(
 				"group relative flex flex-col gap-3 overflow-hidden rounded-xl border bg-card p-5 transition-[color,box-shadow,border-color] hover:border-primary/30 hover:shadow-sm",
+				link &&
+					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+				isUrgent && "border-warning/40 bg-warning/[0.04] hover:border-warning/60",
 				className,
 			)}
 		>
@@ -154,7 +173,13 @@ export function StatCard({
 				<span className="text-sm font-medium text-muted-foreground">
 					{label}
 				</span>
-				<span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
+				<span
+					className={cn(
+						"flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary",
+						isUrgent &&
+							"bg-warning/15 text-warning group-hover:bg-warning/20 group-hover:text-warning",
+					)}
+				>
 					<Icon className="size-4" />
 				</span>
 			</div>
@@ -167,11 +192,32 @@ export function StatCard({
 				<div className="relative z-10 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
 					{trend && <TrendBadge trend={trend} />}
 					{(trend?.label ?? hint) && (
-						<span className="text-muted-foreground">{trend?.label ?? hint}</span>
+						<span
+							className={cn(
+								"text-muted-foreground",
+								isUrgent && "font-medium text-warning-soft-foreground",
+							)}
+						>
+							{trend?.label ?? hint}
+						</span>
 					)}
 				</div>
 			)}
-		</div>
+
+			{link && (
+				<span
+					className={cn(
+						"relative z-10 mt-auto inline-flex items-center gap-1 pt-1 text-xs font-medium transition-colors",
+						isUrgent
+							? "text-warning-soft-foreground"
+							: "text-muted-foreground group-hover:text-primary",
+					)}
+				>
+					{linkLabel ?? "Show all"}
+					<ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+				</span>
+			)}
+		</Wrapper>
 	);
 }
 

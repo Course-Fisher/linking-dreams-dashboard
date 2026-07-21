@@ -28,7 +28,7 @@ export function DocumentItem({
 		onSuccess: () => setIsDeleteOpen(false),
 	});
 
-	const fileCount = document.files.length;
+	const fileCount = document.files?.length ?? 0;
 	const category = document.documentType
 		? DOCUMENT_TYPE_MAP[document.documentType]
 		: undefined;
@@ -57,7 +57,7 @@ export function DocumentItem({
 					</AttachmentDescription>
 				</AttachmentContent>
 				<AttachmentActions>
-					{document.files.map((file, i) => (
+					{document.files?.map((file, i) => (
 						<AttachmentAction
 							key={file.id}
 							asChild

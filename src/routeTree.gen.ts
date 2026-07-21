@@ -30,6 +30,7 @@ import { Route as ProtectedInstructorCoursesRouteRouteImport } from './routes/_p
 import { Route as ProtectedAdminStudentsRouteRouteImport } from './routes/_protected/admin/students/route'
 import { Route as ProtectedAdminProfileRouteRouteImport } from './routes/_protected/admin/profile/route'
 import { Route as ProtectedAdminInstructorsRouteRouteImport } from './routes/_protected/admin/instructors/route'
+import { Route as ProtectedAdminFinanceRouteRouteImport } from './routes/_protected/admin/finance/route'
 import { Route as ProtectedAdminEnrollmentsRouteRouteImport } from './routes/_protected/admin/enrollments/route'
 import { Route as ProtectedAdminCoursesRouteRouteImport } from './routes/_protected/admin/courses/route'
 import { Route as ProtectedInstructorStudentsIndexRouteImport } from './routes/_protected/instructor/students/index'
@@ -64,6 +65,8 @@ import { Route as ProtectedInstructorCategoriesCreateRouteImport } from './route
 import { Route as ProtectedAdminStudentsStudentIdRouteImport } from './routes/_protected/admin/students/$studentId'
 import { Route as ProtectedAdminLegalTermsRouteImport } from './routes/_protected/admin/legal/terms'
 import { Route as ProtectedAdminLegalPrivacyRouteImport } from './routes/_protected/admin/legal/privacy'
+import { Route as ProtectedAdminFinanceLedgerRouteImport } from './routes/_protected/admin/finance/ledger'
+import { Route as ProtectedAdminFinanceDaybookRouteImport } from './routes/_protected/admin/finance/daybook'
 import { Route as ProtectedAdminCategoriesCreateRouteImport } from './routes/_protected/admin/categories/create'
 import { Route as ProtectedInstructorCoursesCourseIdRouteRouteImport } from './routes/_protected/instructor/courses/$courseId/route'
 import { Route as ProtectedAdminInstructorsInstructorIdRouteRouteImport } from './routes/_protected/admin/instructors/$instructorId/route'
@@ -192,6 +195,12 @@ const ProtectedAdminInstructorsRouteRoute =
     path: '/instructors',
     getParentRoute: () => ProtectedAdminRoute,
   } as any)
+const ProtectedAdminFinanceRouteRoute =
+  ProtectedAdminFinanceRouteRouteImport.update({
+    id: '/finance',
+    path: '/finance',
+    getParentRoute: () => ProtectedAdminRoute,
+  } as any)
 const ProtectedAdminEnrollmentsRouteRoute =
   ProtectedAdminEnrollmentsRouteRouteImport.update({
     id: '/enrollments',
@@ -314,9 +323,9 @@ const ProtectedAdminInstructorsIndexRoute =
   } as any)
 const ProtectedAdminFinanceIndexRoute =
   ProtectedAdminFinanceIndexRouteImport.update({
-    id: '/finance/',
-    path: '/finance/',
-    getParentRoute: () => ProtectedAdminRoute,
+    id: '/',
+    path: '/',
+    getParentRoute: () => ProtectedAdminFinanceRouteRoute,
   } as any)
 const ProtectedAdminFaqsIndexRoute = ProtectedAdminFaqsIndexRouteImport.update({
   id: '/faqs/',
@@ -394,6 +403,18 @@ const ProtectedAdminLegalPrivacyRoute =
     id: '/legal/privacy',
     path: '/legal/privacy',
     getParentRoute: () => ProtectedAdminRoute,
+  } as any)
+const ProtectedAdminFinanceLedgerRoute =
+  ProtectedAdminFinanceLedgerRouteImport.update({
+    id: '/ledger',
+    path: '/ledger',
+    getParentRoute: () => ProtectedAdminFinanceRouteRoute,
+  } as any)
+const ProtectedAdminFinanceDaybookRoute =
+  ProtectedAdminFinanceDaybookRouteImport.update({
+    id: '/daybook',
+    path: '/daybook',
+    getParentRoute: () => ProtectedAdminFinanceRouteRoute,
   } as any)
 const ProtectedAdminCategoriesCreateRoute =
   ProtectedAdminCategoriesCreateRouteImport.update({
@@ -514,6 +535,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/admin/courses': typeof ProtectedAdminCoursesRouteRouteWithChildren
   '/admin/enrollments': typeof ProtectedAdminEnrollmentsRouteRouteWithChildren
+  '/admin/finance': typeof ProtectedAdminFinanceRouteRouteWithChildren
   '/admin/instructors': typeof ProtectedAdminInstructorsRouteRouteWithChildren
   '/admin/profile': typeof ProtectedAdminProfileRouteRouteWithChildren
   '/admin/students': typeof ProtectedAdminStudentsRouteRouteWithChildren
@@ -526,6 +548,8 @@ export interface FileRoutesByFullPath {
   '/admin/instructors/$instructorId': typeof ProtectedAdminInstructorsInstructorIdRouteRouteWithChildren
   '/instructor/courses/$courseId': typeof ProtectedInstructorCoursesCourseIdRouteRouteWithChildren
   '/admin/categories/create': typeof ProtectedAdminCategoriesCreateRoute
+  '/admin/finance/daybook': typeof ProtectedAdminFinanceDaybookRoute
+  '/admin/finance/ledger': typeof ProtectedAdminFinanceLedgerRoute
   '/admin/legal/privacy': typeof ProtectedAdminLegalPrivacyRoute
   '/admin/legal/terms': typeof ProtectedAdminLegalTermsRoute
   '/admin/students/$studentId': typeof ProtectedAdminStudentsStudentIdRoute
@@ -585,6 +609,8 @@ export interface FileRoutesByTo {
   '/admin': typeof ProtectedAdminIndexRoute
   '/instructor': typeof ProtectedInstructorIndexRoute
   '/admin/categories/create': typeof ProtectedAdminCategoriesCreateRoute
+  '/admin/finance/daybook': typeof ProtectedAdminFinanceDaybookRoute
+  '/admin/finance/ledger': typeof ProtectedAdminFinanceLedgerRoute
   '/admin/legal/privacy': typeof ProtectedAdminLegalPrivacyRoute
   '/admin/legal/terms': typeof ProtectedAdminLegalTermsRoute
   '/admin/students/$studentId': typeof ProtectedAdminStudentsStudentIdRoute
@@ -646,6 +672,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/_protected/admin/courses': typeof ProtectedAdminCoursesRouteRouteWithChildren
   '/_protected/admin/enrollments': typeof ProtectedAdminEnrollmentsRouteRouteWithChildren
+  '/_protected/admin/finance': typeof ProtectedAdminFinanceRouteRouteWithChildren
   '/_protected/admin/instructors': typeof ProtectedAdminInstructorsRouteRouteWithChildren
   '/_protected/admin/profile': typeof ProtectedAdminProfileRouteRouteWithChildren
   '/_protected/admin/students': typeof ProtectedAdminStudentsRouteRouteWithChildren
@@ -658,6 +685,8 @@ export interface FileRoutesById {
   '/_protected/admin/instructors/$instructorId': typeof ProtectedAdminInstructorsInstructorIdRouteRouteWithChildren
   '/_protected/instructor/courses/$courseId': typeof ProtectedInstructorCoursesCourseIdRouteRouteWithChildren
   '/_protected/admin/categories/create': typeof ProtectedAdminCategoriesCreateRoute
+  '/_protected/admin/finance/daybook': typeof ProtectedAdminFinanceDaybookRoute
+  '/_protected/admin/finance/ledger': typeof ProtectedAdminFinanceLedgerRoute
   '/_protected/admin/legal/privacy': typeof ProtectedAdminLegalPrivacyRoute
   '/_protected/admin/legal/terms': typeof ProtectedAdminLegalTermsRoute
   '/_protected/admin/students/$studentId': typeof ProtectedAdminStudentsStudentIdRoute
@@ -720,6 +749,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/courses'
     | '/admin/enrollments'
+    | '/admin/finance'
     | '/admin/instructors'
     | '/admin/profile'
     | '/admin/students'
@@ -732,6 +762,8 @@ export interface FileRouteTypes {
     | '/admin/instructors/$instructorId'
     | '/instructor/courses/$courseId'
     | '/admin/categories/create'
+    | '/admin/finance/daybook'
+    | '/admin/finance/ledger'
     | '/admin/legal/privacy'
     | '/admin/legal/terms'
     | '/admin/students/$studentId'
@@ -791,6 +823,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/instructor'
     | '/admin/categories/create'
+    | '/admin/finance/daybook'
+    | '/admin/finance/ledger'
     | '/admin/legal/privacy'
     | '/admin/legal/terms'
     | '/admin/students/$studentId'
@@ -851,6 +885,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/_protected/admin/courses'
     | '/_protected/admin/enrollments'
+    | '/_protected/admin/finance'
     | '/_protected/admin/instructors'
     | '/_protected/admin/profile'
     | '/_protected/admin/students'
@@ -863,6 +898,8 @@ export interface FileRouteTypes {
     | '/_protected/admin/instructors/$instructorId'
     | '/_protected/instructor/courses/$courseId'
     | '/_protected/admin/categories/create'
+    | '/_protected/admin/finance/daybook'
+    | '/_protected/admin/finance/ledger'
     | '/_protected/admin/legal/privacy'
     | '/_protected/admin/legal/terms'
     | '/_protected/admin/students/$studentId'
@@ -1066,6 +1103,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedAdminInstructorsRouteRouteImport
       parentRoute: typeof ProtectedAdminRoute
     }
+    '/_protected/admin/finance': {
+      id: '/_protected/admin/finance'
+      path: '/finance'
+      fullPath: '/admin/finance'
+      preLoaderRoute: typeof ProtectedAdminFinanceRouteRouteImport
+      parentRoute: typeof ProtectedAdminRoute
+    }
     '/_protected/admin/enrollments': {
       id: '/_protected/admin/enrollments'
       path: '/enrollments'
@@ -1208,10 +1252,10 @@ declare module '@tanstack/react-router' {
     }
     '/_protected/admin/finance/': {
       id: '/_protected/admin/finance/'
-      path: '/finance'
+      path: '/'
       fullPath: '/admin/finance/'
       preLoaderRoute: typeof ProtectedAdminFinanceIndexRouteImport
-      parentRoute: typeof ProtectedAdminRoute
+      parentRoute: typeof ProtectedAdminFinanceRouteRoute
     }
     '/_protected/admin/faqs/': {
       id: '/_protected/admin/faqs/'
@@ -1303,6 +1347,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/legal/privacy'
       preLoaderRoute: typeof ProtectedAdminLegalPrivacyRouteImport
       parentRoute: typeof ProtectedAdminRoute
+    }
+    '/_protected/admin/finance/ledger': {
+      id: '/_protected/admin/finance/ledger'
+      path: '/ledger'
+      fullPath: '/admin/finance/ledger'
+      preLoaderRoute: typeof ProtectedAdminFinanceLedgerRouteImport
+      parentRoute: typeof ProtectedAdminFinanceRouteRoute
+    }
+    '/_protected/admin/finance/daybook': {
+      id: '/_protected/admin/finance/daybook'
+      path: '/daybook'
+      fullPath: '/admin/finance/daybook'
+      preLoaderRoute: typeof ProtectedAdminFinanceDaybookRouteImport
+      parentRoute: typeof ProtectedAdminFinanceRouteRoute
     }
     '/_protected/admin/categories/create': {
       id: '/_protected/admin/categories/create'
@@ -1516,6 +1574,24 @@ const ProtectedAdminEnrollmentsRouteRouteWithChildren =
     ProtectedAdminEnrollmentsRouteRouteChildren,
   )
 
+interface ProtectedAdminFinanceRouteRouteChildren {
+  ProtectedAdminFinanceDaybookRoute: typeof ProtectedAdminFinanceDaybookRoute
+  ProtectedAdminFinanceLedgerRoute: typeof ProtectedAdminFinanceLedgerRoute
+  ProtectedAdminFinanceIndexRoute: typeof ProtectedAdminFinanceIndexRoute
+}
+
+const ProtectedAdminFinanceRouteRouteChildren: ProtectedAdminFinanceRouteRouteChildren =
+  {
+    ProtectedAdminFinanceDaybookRoute: ProtectedAdminFinanceDaybookRoute,
+    ProtectedAdminFinanceLedgerRoute: ProtectedAdminFinanceLedgerRoute,
+    ProtectedAdminFinanceIndexRoute: ProtectedAdminFinanceIndexRoute,
+  }
+
+const ProtectedAdminFinanceRouteRouteWithChildren =
+  ProtectedAdminFinanceRouteRoute._addFileChildren(
+    ProtectedAdminFinanceRouteRouteChildren,
+  )
+
 interface ProtectedAdminInstructorsInstructorIdRouteRouteChildren {
   ProtectedAdminInstructorsInstructorIdEditRoute: typeof ProtectedAdminInstructorsInstructorIdEditRoute
   ProtectedAdminInstructorsInstructorIdIndexRoute: typeof ProtectedAdminInstructorsInstructorIdIndexRoute
@@ -1584,6 +1660,7 @@ const ProtectedAdminStudentsRouteRouteWithChildren =
 interface ProtectedAdminRouteChildren {
   ProtectedAdminCoursesRouteRoute: typeof ProtectedAdminCoursesRouteRouteWithChildren
   ProtectedAdminEnrollmentsRouteRoute: typeof ProtectedAdminEnrollmentsRouteRouteWithChildren
+  ProtectedAdminFinanceRouteRoute: typeof ProtectedAdminFinanceRouteRouteWithChildren
   ProtectedAdminInstructorsRouteRoute: typeof ProtectedAdminInstructorsRouteRouteWithChildren
   ProtectedAdminProfileRouteRoute: typeof ProtectedAdminProfileRouteRouteWithChildren
   ProtectedAdminStudentsRouteRoute: typeof ProtectedAdminStudentsRouteRouteWithChildren
@@ -1596,7 +1673,6 @@ interface ProtectedAdminRouteChildren {
   ProtectedAdminContactIndexRoute: typeof ProtectedAdminContactIndexRoute
   ProtectedAdminCouponsIndexRoute: typeof ProtectedAdminCouponsIndexRoute
   ProtectedAdminFaqsIndexRoute: typeof ProtectedAdminFaqsIndexRoute
-  ProtectedAdminFinanceIndexRoute: typeof ProtectedAdminFinanceIndexRoute
   ProtectedAdminPasskeysIndexRoute: typeof ProtectedAdminPasskeysIndexRoute
   ProtectedAdminRefundsIndexRoute: typeof ProtectedAdminRefundsIndexRoute
   ProtectedAdminRolesIndexRoute: typeof ProtectedAdminRolesIndexRoute
@@ -1610,6 +1686,7 @@ const ProtectedAdminRouteChildren: ProtectedAdminRouteChildren = {
   ProtectedAdminCoursesRouteRoute: ProtectedAdminCoursesRouteRouteWithChildren,
   ProtectedAdminEnrollmentsRouteRoute:
     ProtectedAdminEnrollmentsRouteRouteWithChildren,
+  ProtectedAdminFinanceRouteRoute: ProtectedAdminFinanceRouteRouteWithChildren,
   ProtectedAdminInstructorsRouteRoute:
     ProtectedAdminInstructorsRouteRouteWithChildren,
   ProtectedAdminProfileRouteRoute: ProtectedAdminProfileRouteRouteWithChildren,
@@ -1625,7 +1702,6 @@ const ProtectedAdminRouteChildren: ProtectedAdminRouteChildren = {
   ProtectedAdminContactIndexRoute: ProtectedAdminContactIndexRoute,
   ProtectedAdminCouponsIndexRoute: ProtectedAdminCouponsIndexRoute,
   ProtectedAdminFaqsIndexRoute: ProtectedAdminFaqsIndexRoute,
-  ProtectedAdminFinanceIndexRoute: ProtectedAdminFinanceIndexRoute,
   ProtectedAdminPasskeysIndexRoute: ProtectedAdminPasskeysIndexRoute,
   ProtectedAdminRefundsIndexRoute: ProtectedAdminRefundsIndexRoute,
   ProtectedAdminRolesIndexRoute: ProtectedAdminRolesIndexRoute,

@@ -2,19 +2,19 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVerticalIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { GripVerticalIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Badge } from "#/components/ui/badge";
-import { Button } from "#/components/ui/button";
+import { ItemActions } from "#/components/ui/item";
 import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
 import {
 	useDeleteCourseModule,
 	useUpdateCourseModule,
 } from "#/features/shared/course-modules/mutations";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
-import { useHasPermission } from "#/features/shared/organization/use-permission";
+import { RowActions } from "#/features/shared/courses/components/row-actions";
 import { formatDateTime } from "#/lib/date";
 
 const STATUS_VARIANT: Record<
@@ -39,12 +39,11 @@ export function ModuleItem({
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-	const canUpdate = useHasPermission("courses", "update");
-	const canDelete = useHasPermission("courses", "delete");
 
 	const updateMutation = useUpdateCourseModule(courseId, () =>
 		setIsEditOpen(false),
 	);
+	const toggleMutation = useUpdateCourseModule(courseId);
 	const deleteMutation = useDeleteCourseModule(courseId, () =>
 		setIsDeleteOpen(false),
 	);
@@ -101,46 +100,38 @@ export function ModuleItem({
 					</span>
 				</button>
 
-				{canUpdate && (
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						aria-label="Edit live class"
-						onClick={() => setIsEditOpen(true)}
-					>
-						<PencilIcon />
-					</Button>
-				)}
-				{canDelete && (
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						className="text-muted-foreground hover:text-destructive"
-						aria-label="Delete live class"
-						onClick={() => setIsDeleteOpen(true)}
-					>
-						<Trash2Icon />
-					</Button>
-				)}
+				<ItemActions>
+					<RowActions
+						noun="live class"
+						isPublished={item.isPublished}
+						onTogglePublish={() =>
+							toggleMutation.mutate({
+								id: item.id,
+								data: { isPublished: !item.isPublished },
+							})
+						}
+						isTogglePending={toggleMutation.isPending}
+						onEdit={() => setIsEditOpen(true)}
+						onDelete={() => setIsDeleteOpen(true)}
+					/>
+				</ItemActions>
 			</div>
 
-			{canUpdate && (
-				<FormDialog
-					title="Edit live class"
-					description="Update the live class details"
-					open={isEditOpen}
-					onOpenChange={setIsEditOpen}
-				>
-					<ModuleForm
-						initialValues={item}
-						onSubmit={(values) =>
-							updateMutation.mutate({ id: item.id, data: values })
-						}
-						isPending={updateMutation.isPending}
-						onCancel={() => setIsEditOpen(false)}
-					/>
-				</FormDialog>
-			)}
+			<FormDialog
+				title="Edit live class"
+				description="Update the live class details"
+				open={isEditOpen}
+				onOpenChange={setIsEditOpen}
+			>
+				<ModuleForm
+					initialValues={item}
+					onSubmit={(values) =>
+						updateMutation.mutate({ id: item.id, data: values })
+					}
+					isPending={updateMutation.isPending}
+					onCancel={() => setIsEditOpen(false)}
+				/>
+			</FormDialog>
 
 			{isDeleteOpen && (
 				<DeleteDialog

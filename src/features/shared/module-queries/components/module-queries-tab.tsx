@@ -2,9 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { EmptyState } from "#/components/shared/empty-state";
-import { ListCard } from "#/components/shared/list-card";
-import { LoadingState } from "#/components/shared/loading-state";
+import { InlineSection } from "#/components/shared/inline-section";
 import { Badge } from "#/components/ui/badge";
 import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import {
@@ -58,20 +56,19 @@ export function ModuleQueriesTab({ moduleId }: { moduleId: string }) {
 	const { data, isLoading } = useQuery(getModuleQueriesOptions(moduleId));
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 
+	const threads = data?.data ?? [];
+
 	return (
-		<ListCard
-			title="Private Q&A"
-			description="Reply to student questions and mark threads resolved"
-			contentClassName="p-0"
+		<InlineSection
+			title="Private queries"
+			description="Reply to student questions and mark threads resolved."
 			isLoading={isLoading}
-			isEmpty={!data || data.data.length === 0}
-			loading={<LoadingState text="Loading threads…" />}
-			empty={<EmptyState title="No questions yet" />}
+			isEmpty={threads.length === 0}
 		>
-			<div className="grid min-h-full grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
-				<ScrollArea className="min-h-0 border-r px-4">
+			<div className="grid h-96 grid-cols-1 gap-0 overflow-hidden rounded-lg border md:grid-cols-[20rem_1fr]">
+				<ScrollArea className="min-h-0 border-b px-4 md:border-b-0 md:border-r">
 					<MessageGroup className="gap-2 py-2">
-						{data?.data.map((item) => (
+						{threads.map((item) => (
 							<ThreadRow
 								key={item.id}
 								item={item}
@@ -97,6 +94,6 @@ export function ModuleQueriesTab({ moduleId }: { moduleId: string }) {
 					</div>
 				</ScrollArea>
 			</div>
-		</ListCard>
+		</InlineSection>
 	);
 }

@@ -149,7 +149,7 @@ export function StudentProgressDialog({
 									<span className="text-xs text-muted-foreground">
 										Submitted {formatDateTime(submission.submittedAt)}
 									</span>
-									{submission.files.length > 0 && (
+									{(submission.files?.length ?? 0) > 0 && (
 										<div className="flex flex-col gap-1">
 											{submission.files.map((file) => (
 												<a

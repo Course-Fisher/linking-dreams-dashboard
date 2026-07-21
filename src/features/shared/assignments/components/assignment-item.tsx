@@ -73,7 +73,7 @@ export function AssignmentItem({
 						)
 					}
 					onView={() => setIsSubmissionsOpen(true)}
-					fileUrl={item.files[0]?.url}
+					fileUrl={item.files?.[0]?.url}
 					onEdit={canUpdate ? () => setIsEditOpen(true) : undefined}
 					onDelete={canDelete ? () => setIsDeleteOpen(true) : undefined}
 					dragHandleProps={{ ...attributes, ...listeners }}

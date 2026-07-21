@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
@@ -38,13 +39,21 @@ export function RefundsView({
 }: {
 	viewerRole: "admin" | "instructor";
 }) {
-	const [statusFilter, setStatusFilter] = useState<string>("");
+	const navigate = useNavigate();
+	const { status } = useSearch({ strict: false }) as { status?: IRefundStatus };
 	const [selected, setSelected] = useState<IRefundRequest | null>(null);
 
-	const status =
-		statusFilter && statusFilter !== "all"
-			? (statusFilter as IRefundStatus)
-			: undefined;
+	const statusFilter = status ?? "all";
+
+	const setStatusFilter = (value: string) => {
+		navigate({
+			to: "/admin/refunds",
+			search: {
+				status: value === "all" ? undefined : (value as IRefundStatus),
+			},
+			replace: true,
+		});
+	};
 
 	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
 		useInfiniteQuery(getRefundsOptions(viewerRole, { status }));

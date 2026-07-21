@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
@@ -35,13 +36,23 @@ const STATUS_ITEMS = [
 ];
 
 export function TransactionsView() {
-	const [statusFilter, setStatusFilter] = useState<string>("");
+	const navigate = useNavigate();
+	const { status } = useSearch({ strict: false }) as {
+		status?: ITransactionStatus;
+	};
 	const [selected, setSelected] = useState<ITransaction | null>(null);
 
-	const status =
-		statusFilter && statusFilter !== "all"
-			? (statusFilter as ITransactionStatus)
-			: undefined;
+	const statusFilter = status ?? "all";
+
+	const setStatusFilter = (value: string) => {
+		navigate({
+			to: "/admin/transactions",
+			search: {
+				status: value === "all" ? undefined : (value as ITransactionStatus),
+			},
+			replace: true,
+		});
+	};
 
 	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
 		useInfiniteQuery(getTransactionsOptions({ status }));

@@ -1,5 +1,13 @@
 import { axiosInstance } from "#/lib/api-client";
-import type { IInstructorBalance, IPagedResponse, ISettlement } from "./types";
+import type {
+	IDaybookEntry,
+	IDaybookParams,
+	IFinanceRangeParams,
+	IInstructorBalance,
+	ILedgerAccount,
+	IPagedResponse,
+	ISettlement,
+} from "./types";
 
 export const fetchInstructorBalances = async () => {
 	const { data } = await axiosInstance.get<IPagedResponse<IInstructorBalance>>(
@@ -26,6 +34,24 @@ export const fetchSettlements = async (
 	const { data } = await axiosInstance.get<IPagedResponse<ISettlement>>(url, {
 		params: { limit: 20 },
 	});
+	return data;
+};
+
+const PAGE_SIZE = 20;
+
+export const fetchDaybook = async (params: IDaybookParams) => {
+	const { data } = await axiosInstance.get<IPagedResponse<IDaybookEntry>>(
+		"finance/daybook",
+		{ params: { ...params, limit: PAGE_SIZE } },
+	);
+	return data;
+};
+
+export const fetchLedger = async (params: IFinanceRangeParams) => {
+	const { data } = await axiosInstance.get<IPagedResponse<ILedgerAccount>>(
+		"finance/ledger",
+		{ params: { ...params, limit: PAGE_SIZE } },
+	);
 	return data;
 };
 

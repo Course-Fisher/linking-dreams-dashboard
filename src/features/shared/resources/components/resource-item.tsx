@@ -38,8 +38,9 @@ function hostname(url: string) {
 function subtitle(item: IResource) {
 	if (item.description) return stripHtml(item.description);
 	if (item.type === "link" && item.url) return hostname(item.url);
-	if (item.files.length > 0) {
-		return `${item.files.length} file${item.files.length === 1 ? "" : "s"}`;
+	const fileCount = item.files?.length ?? 0;
+	if (fileCount > 0) {
+		return `${fileCount} file${fileCount === 1 ? "" : "s"}`;
 	}
 	return null;
 }
@@ -87,7 +88,7 @@ export function ResourceItem({
 		...(isDragging ? { opacity: 0.6 } : {}),
 	};
 
-	const fileUrl = item.type === "link" ? undefined : item.files[0]?.url;
+	const fileUrl = item.type === "link" ? undefined : item.files?.[0]?.url;
 
 	return (
 		<>

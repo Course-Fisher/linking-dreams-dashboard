@@ -2,9 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
 	BookOpen,
-	Clock,
 	DollarSign,
 	GraduationCap,
+	ReceiptText,
+	Undo2,
+	UserCheck,
 	Users,
 } from "lucide-react";
 import { ErrorState } from "#/components/shared/error-state";
@@ -12,11 +14,13 @@ import {
 	getAdminDashboardOverviewOptions,
 	getAdminDashboardRevenueOptions,
 } from "#/features/admin/dashboard/queries";
-import type { IAdminDashboardOverview } from "#/features/admin/dashboard/types";
+import {
+	EMPTY_ADMIN_OVERVIEW,
+	type IAdminDashboardOverview,
+} from "#/features/admin/dashboard/types";
 import {
 	AnalyticsSection,
 	DashboardScaffold,
-	EMPTY_DASHBOARD_OVERVIEW,
 	RevenueByCourseChart,
 	RevenueTrendChart,
 	StatCardGrid,
@@ -28,18 +32,57 @@ export const Route = createFileRoute("/_protected/admin/")({
 	component: AdminDashboard,
 });
 
+const ACTION_CARDS: StatDef<IAdminDashboardOverview>[] = [
+	{
+		title: "Payments to Verify",
+		key: "pendingVerificationTransactions",
+		icon: ReceiptText,
+		urgent: true,
+		hint: (o) =>
+			o.pendingVerificationTransactions > 0
+				? "Proof submitted, awaiting review"
+				: "No payments awaiting review",
+		link: { to: "/admin/transactions", search: { status: "pending" } },
+		linkLabel: "Review payments",
+	},
+	{
+		title: "Instructor Applications",
+		key: "pendingInstructorApplications",
+		icon: UserCheck,
+		urgent: true,
+		hint: (o) =>
+			o.pendingInstructorApplications > 0
+				? "Awaiting approval"
+				: "No pending applications",
+		link: { to: "/admin/instructors", search: { status: "pending" } },
+		linkLabel: "Review applications",
+	},
+	{
+		title: "Refund Requests",
+		key: "pendingRefunds",
+		icon: Undo2,
+		urgent: true,
+		hint: (o) =>
+			o.pendingRefunds > 0 ? "Awaiting decision" : "No open requests",
+		link: { to: "/admin/refunds", search: { status: "pending" } },
+		linkLabel: "Review refunds",
+	},
+];
+
 const STAT_CARDS: StatDef<IAdminDashboardOverview>[] = [
 	{
 		title: "Total Courses",
 		key: "totalCourses",
 		icon: BookOpen,
 		hint: (o) => `${o.publishedCourses} published · ${o.draftCourses} draft`,
+		link: { to: "/admin/courses" },
 	},
 	{
 		title: "Total Students",
 		key: "totalStudents",
 		icon: Users,
 		hint: () => "Active learners",
+		link: { to: "/admin/students" },
 	},
 	{
 		title: "Total Enrollments",
@@ -47,6 +90,7 @@ const STAT_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		icon: GraduationCap,
 		hint: (o) =>
 			`${o.activeEnrollments} active · ${o.completedEnrollments} completed`,
+		link: { to: "/admin/enrollments" },
 	},
 	{
 		title: "Total Revenue",
@@ -55,12 +99,7 @@ const STAT_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		format: formatMoney,
 		hint: () => "All time",
 		revenueTrend: true,
-	},
-	{
-		title: "Pending Transactions",
-		key: "pendingTransactions",
-		icon: Clock,
-		hint: () => "Awaiting verification",
+		link: { to: "/admin/finance" },
 	},
 ];
 
@@ -71,6 +110,8 @@ function AdminDashboard() {
 		error,
 	} = useQuery(getAdminDashboardOverviewOptions());
 	const { data: revenue } = useQuery(getAdminDashboardRevenueOptions());
+
+	const data = overview ?? EMPTY_ADMIN_OVERVIEW;
 
 	if (error) {
 		return (
@@ -84,10 +125,30 @@ function AdminDashboard() {
 			description="Key metrics and performance across the platform."
 			isLoading={isLoading}
 		>
+			<section
+				aria-labelledby="needs-attention"
+				className="flex flex-col gap-3"
+			>
+				<h2
+					id="needs-attention"
+					className="text-sm font-medium text-muted-foreground"
+				>
+					Needs attention
+				</h2>
+				<StatCardGrid
+					stats={ACTION_CARDS}
+					overview={data}
+					className="sm:grid-cols-3 xl:grid-cols-3"
+					tourId={null}
+				/>
+			</section>
+
 			<StatCardGrid
 				stats={STAT_CARDS}
-				overview={overview ?? EMPTY_DASHBOARD_OVERVIEW}
+				overview={data}
 				revenueSeries={revenue?.byMonth}
+				className="xl:grid-cols-4"
+				animationOffset={ACTION_CARDS.length}
 			/>
 
 			<AnalyticsSection>

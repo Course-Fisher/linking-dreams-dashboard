@@ -1,0 +1,33 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import * as z from "zod";
+import { DaybookView } from "#/features/shared/finance/views/daybook";
+
+const searchSchema = z.object({
+	from: z.string().optional().catch(undefined),
+	to: z.string().optional().catch(undefined),
+	instructorId: z.string().optional().catch(undefined),
+	type: z.enum(["sale", "refund", "payout"]).optional().catch(undefined),
+	page: z.number().int().min(1).optional().catch(undefined),
+});
+
+function DaybookPage() {
+	const search = Route.useSearch();
+	const navigate = useNavigate();
+
+	return (
+		<DaybookView
+			filters={search}
+			onFiltersChange={(next) =>
+				navigate({ to: "/admin/finance/daybook", search: next, replace: true })
+			}
+		/>
+	);
+}
+
+export const Route = createFileRoute("/_protected/admin/finance/daybook")({
+	component: DaybookPage,
+	validateSearch: (search) => searchSchema.parse(search),
+	staticData: {
+		breadcrumb: "Daybook",
+	},
+});

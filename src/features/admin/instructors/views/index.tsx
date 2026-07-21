@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { SortingState } from "@tanstack/react-table";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
@@ -26,7 +27,9 @@ const EMPTY_TITLES: Record<TeacherStatus, string> = {
 };
 
 const AdminInstructorsView = () => {
-	const [status, setStatus] = useState<TeacherStatus>("approved");
+	const navigate = useNavigate();
+	const urlSearch = useSearch({ strict: false }) as { status?: TeacherStatus };
+	const status = urlSearch.status ?? "approved";
 	const [search, setSearch] = useState("");
 	const [page, setPage] = useState(1);
 	const [sorting, setSorting] = useState<SortingState>([
@@ -66,7 +69,11 @@ const AdminInstructorsView = () => {
 					<Select
 						value={status}
 						onValueChange={(value) => {
-							setStatus(value as TeacherStatus);
+							navigate({
+								to: "/admin/instructors",
+								search: { status: value as TeacherStatus },
+								replace: true,
+							});
 							setPage(1);
 						}}
 					>

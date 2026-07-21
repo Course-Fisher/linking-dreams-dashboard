@@ -21,7 +21,9 @@ export function ModuleProgressTab({ moduleId }: { moduleId: string }) {
 		return <ErrorState text="Couldn't load progress." reset={refetch} />;
 	}
 
-	if (!data || data.students.length === 0) {
+	const students = data?.students ?? [];
+
+	if (!data || students.length === 0) {
 		return <EmptyState title="No students enrolled in this live class yet." />;
 	}
 
@@ -37,7 +39,7 @@ export function ModuleProgressTab({ moduleId }: { moduleId: string }) {
 				title="Completion"
 				description="Each student's progress for this live class"
 				icon={ChartColumnIcon}
-				data={data.students.map((s) => ({
+				data={students.map((s) => ({
 					label: s.student?.name ?? s.studentId,
 					value: s.progressPercent,
 				}))}
