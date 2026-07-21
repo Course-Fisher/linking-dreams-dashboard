@@ -1,17 +1,17 @@
 import { useAppForm } from "#/components/form";
+import { moduleSchema } from "#/features/shared/course-modules/schema";
+import type { ICreateModulePayload } from "#/features/shared/course-modules/services";
+import type { ICourseModule } from "#/features/shared/course-modules/types";
+import {
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
 import {
 	LessonBasicsArt,
 	LinkArt,
 	ScheduleArt,
 	VisibilityArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
-import {
-	FormStepper,
-	type StepDef,
-} from "#/features/shared/courses/components/stepper/form-stepper";
-import { moduleSchema } from "#/features/shared/course-modules/schema";
-import type { ICreateModulePayload } from "#/features/shared/course-modules/services";
-import type { ICourseModule } from "#/features/shared/course-modules/types";
 
 const STATUS_OPTIONS = [
 	{ label: "Draft", value: "draft" },
@@ -58,7 +58,8 @@ export function ModuleForm({
 			key: "details",
 			eyebrow: "Live class",
 			title: "Name this live class",
-			description: "Give it a clear title and, optionally, a short description.",
+			description:
+				"Give it a clear title and, optionally, a short description.",
 			art: LessonBasicsArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
@@ -106,19 +107,26 @@ export function ModuleForm({
 			key: "links",
 			eyebrow: "Links",
 			title: "Where does it happen?",
-			description: "Add the live join link and, once available, the recording link.",
+			description:
+				"Add the live join link and, once available, the recording link.",
 			art: LinkArt,
 			canAdvance: () => true,
 			render: () => (
 				<>
 					<form.AppField name="joinClassUrl">
 						{(field) => (
-							<field.TextField label="Join class URL" placeholder="https://..." />
+							<field.TextField
+								label="Join class URL"
+								placeholder="https://..."
+							/>
 						)}
 					</form.AppField>
 					<form.AppField name="recordedClassUrl">
 						{(field) => (
-							<field.TextField label="Recording URL" placeholder="https://..." />
+							<field.TextField
+								label="Recording URL"
+								placeholder="https://..."
+							/>
 						)}
 					</form.AppField>
 				</>
@@ -128,7 +136,8 @@ export function ModuleForm({
 			key: "visibility",
 			eyebrow: "Visibility",
 			title: "Status & visibility",
-			description: "Track this live class's status and control if students can see it.",
+			description:
+				"Track this live class's status and control if students can see it.",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (

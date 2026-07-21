@@ -11,10 +11,9 @@ import { LessonItem as SharedLessonItem } from "#/features/shared/courses/compon
 interface LessonItemProps {
 	item: ILesson;
 	sectionId: string;
-	onSelect: () => void;
 }
 
-export function LessonItem({ item, onSelect, sectionId }: LessonItemProps) {
+export function LessonItem({ item, sectionId }: LessonItemProps) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
@@ -24,7 +23,6 @@ export function LessonItem({ item, onSelect, sectionId }: LessonItemProps) {
 	return (
 		<SharedLessonItem
 			item={item}
-			onSelect={onSelect}
 			onTogglePublish={() =>
 				updateMutation.mutate({
 					id: item.id,

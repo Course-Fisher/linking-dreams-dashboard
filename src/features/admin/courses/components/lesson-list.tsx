@@ -1,7 +1,6 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { DraggableList } from "#/components/shared/draggable-list";
 import { lessonsKeys } from "#/features/admin/courses/constants";
 import { useReorderLessons } from "#/features/admin/courses/mutations";
@@ -10,13 +9,11 @@ import { LessonItem } from "./lesson-item";
 
 interface LessonListProps {
 	lessons: ILesson[];
-	courseId: string;
 	sectionId: string;
 }
 
-export function LessonList({ lessons, courseId, sectionId }: LessonListProps) {
+export function LessonList({ lessons, sectionId }: LessonListProps) {
 	const queryClient = useQueryClient();
-	const navigate = useNavigate();
 	const reorderMutation = useReorderLessons(sectionId);
 
 	function handleReorder(orders: { id: number; order: number }[]) {
@@ -40,18 +37,7 @@ export function LessonList({ lessons, courseId, sectionId }: LessonListProps) {
 			getItemId={(item) => item.id}
 			getItemLabel={(item) => item.title}
 			itemNoun="lesson"
-			renderItem={(item) => (
-				<LessonItem
-					item={item}
-					sectionId={sectionId}
-					onSelect={() =>
-						navigate({
-							to: "/admin/courses/$courseId/sections/$sectionId/lessons/$lessonId",
-							params: { courseId, sectionId, lessonId: String(item.id) },
-						})
-					}
-				/>
-			)}
+			renderItem={(item) => <LessonItem item={item} sectionId={sectionId} />}
 			onReorder={handleReorder}
 			isPending={reorderMutation.isPending}
 		/>

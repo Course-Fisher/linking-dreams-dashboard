@@ -6,20 +6,16 @@ import { SectionLessonsPanel } from "../section-lessons-panel";
 
 interface SectionBuilderLayoutProps {
 	section: ISection;
-	courseId: string;
 }
 
-export function SectionBuilderLayout({
-	section,
-	courseId,
-}: SectionBuilderLayoutProps) {
+export function SectionBuilderLayout({ section }: SectionBuilderLayoutProps) {
 	return (
 		<SharedSectionBuilderLayout
 			title={section.title}
 			isPublished={section.isPublished}
 			variant="card"
 		>
-			<SectionLessonsPanel courseId={courseId} sectionId={section.id} />
+			<SectionLessonsPanel sectionId={section.id} />
 		</SharedSectionBuilderLayout>
 	);
 }

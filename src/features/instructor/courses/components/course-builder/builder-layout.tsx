@@ -17,6 +17,7 @@ import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
+import { ModulesPage } from "#/features/instructor/course-modules/views";
 import {
 	DetailsTab,
 	InfoTab,
@@ -27,7 +28,6 @@ import {
 } from "#/features/instructor/courses/components/course-form/tab-forms";
 import type { ICourse } from "#/features/instructor/courses/types";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
-import { ModulesPage } from "#/features/instructor/course-modules/views";
 import { useSubmitForReview } from "#/features/shared/course-review/mutations";
 import {
 	type CourseBuilderCheck,

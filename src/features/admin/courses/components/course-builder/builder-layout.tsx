@@ -12,6 +12,7 @@ import {
 	VideoIcon,
 } from "lucide-react";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
+import { ModulesPage } from "#/features/admin/course-modules/views";
 import {
 	BasicInfoTab,
 	DetailsTab,
@@ -23,7 +24,6 @@ import {
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
-import { ModulesPage } from "#/features/admin/course-modules/views";
 import {
 	type CourseBuilderNavGroup,
 	CourseBuilderLayout as SharedCourseBuilderLayout,

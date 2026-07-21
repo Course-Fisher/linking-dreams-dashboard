@@ -26,7 +26,6 @@ import { RowActions } from "./row-actions";
 
 interface LessonItemProps {
 	item: ILesson;
-	onSelect: () => void;
 	onTogglePublish: () => void;
 	isTogglePending?: boolean;
 	isEditOpen: boolean;
@@ -53,7 +52,6 @@ function formatDuration(seconds?: number) {
 
 export function LessonItem({
 	item,
-	onSelect,
 	onTogglePublish,
 	isTogglePending,
 	isEditOpen,
@@ -104,7 +102,7 @@ export function LessonItem({
 						<ItemTitle>
 							<button
 								type="button"
-								onClick={onSelect}
+								onClick={() => onEditOpenChange(true)}
 								className="flex min-w-0 items-center gap-1.5 truncate text-left hover:underline"
 							>
 								<span className="truncate">{item.title}</span>

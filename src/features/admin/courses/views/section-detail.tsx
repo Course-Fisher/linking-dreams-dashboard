@@ -56,5 +56,5 @@ export function SectionDetailPage({
 		);
 	}
 
-	return <SectionBuilderLayout section={section} courseId={courseId} />;
+	return <SectionBuilderLayout section={section} />;
 }

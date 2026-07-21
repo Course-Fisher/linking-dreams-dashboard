@@ -14,13 +14,7 @@ import { useHasPermission } from "#/features/shared/organization/use-permission"
 import { AddLectureDialog } from "./add-lecture-dialog";
 import { LessonList } from "./lesson-list";
 
-export function SectionLessonsPanel({
-	courseId,
-	sectionId,
-}: {
-	courseId: string;
-	sectionId: string;
-}) {
+export function SectionLessonsPanel({ sectionId }: { sectionId: string }) {
 	const [isAddOpen, setIsAddOpen] = useState(false);
 	const canCreate = useHasPermission("courses", "create");
 	const { data, isLoading, isError, refetch } = useQuery(
@@ -61,11 +55,7 @@ export function SectionLessonsPanel({
 					/>
 				}
 			>
-				<LessonList
-					lessons={lessons}
-					courseId={courseId}
-					sectionId={sectionId}
-				/>
+				<LessonList lessons={lessons} sectionId={sectionId} />
 			</ListCard>
 
 			<AddLectureDialog
