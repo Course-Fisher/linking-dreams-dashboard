@@ -25,3 +25,42 @@ export interface ICourseModule {
 	createdAt: string;
 	updatedAt?: string;
 }
+
+export type ModuleAccess = "course" | "module" | "none";
+
+export type ModuleAttendanceStatus = "present" | "late" | "absent";
+
+export interface IModuleMatrixCell {
+	moduleId: number;
+	access: ModuleAccess;
+	pricePaid: string | null;
+	isRefunded: boolean;
+	attendance: ModuleAttendanceStatus | null;
+	markedAt: string | null;
+}
+
+export interface IModuleMatrixStudent {
+	studentId: string;
+	name: string;
+	email: string;
+	image: string | null;
+	accessType: "full" | "partial";
+	totalPaid: string;
+	modulesOwned: number;
+	attendanceRate: number;
+	cells: IModuleMatrixCell[];
+}
+
+export interface IModuleMatrixModule {
+	id: number;
+	title: string;
+	order: number;
+	price: string | null;
+	status: ModuleStatus;
+	startTime: string | null;
+}
+
+export interface IModuleMatrix {
+	modules: IModuleMatrixModule[];
+	students: IModuleMatrixStudent[];
+}

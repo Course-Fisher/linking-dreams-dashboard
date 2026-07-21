@@ -1,6 +1,6 @@
 import { axiosInstance } from "#/lib/api-client";
 import type { IPaginatedResponse } from "#/types";
-import type { ICourseModule } from "./types";
+import type { ICourseModule, IModuleMatrix } from "./types";
 
 const modulesPath = (courseId: string) => `/courses/${courseId}/modules`;
 
@@ -15,6 +15,13 @@ export async function fetchCourseModules(courseId: string) {
 export async function fetchCourseModule(courseId: string, id: string) {
 	const { data } = await axiosInstance.get<ICourseModule>(
 		`${modulesPath(courseId)}/${id}`,
+	);
+	return data;
+}
+
+export async function fetchModuleMatrix(courseId: string) {
+	const { data } = await axiosInstance.get<IModuleMatrix>(
+		`${modulesPath(courseId)}/matrix`,
 	);
 	return data;
 }

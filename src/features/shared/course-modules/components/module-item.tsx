@@ -9,6 +9,7 @@ import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Badge } from "#/components/ui/badge";
 import { ItemActions } from "#/components/ui/item";
 import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
+import { ModuleStatusBadge } from "#/features/shared/course-modules/components/module-status-badge";
 import {
 	useDeleteCourseModule,
 	useUpdateCourseModule,
@@ -16,17 +17,6 @@ import {
 import type { ICourseModule } from "#/features/shared/course-modules/types";
 import { RowActions } from "#/features/shared/courses/components/row-actions";
 import { formatDateTime } from "#/lib/date";
-
-const STATUS_VARIANT: Record<
-	ICourseModule["status"],
-	"default" | "outline" | "secondary" | "destructive"
-> = {
-	draft: "outline",
-	scheduled: "secondary",
-	live: "default",
-	completed: "secondary",
-	cancelled: "destructive",
-};
 
 export function ModuleItem({
 	item,
@@ -87,9 +77,7 @@ export function ModuleItem({
 				>
 					<div className="flex min-w-0 items-center gap-1.5">
 						<span className="truncate text-sm font-medium">{item.title}</span>
-						<Badge variant={STATUS_VARIANT[item.status]} className="capitalize">
-							{item.status}
-						</Badge>
+						<ModuleStatusBadge status={item.status} />
 						{!item.isPublished && <Badge variant="outline">Unpublished</Badge>}
 					</div>
 					<span className="truncate text-xs text-muted-foreground">

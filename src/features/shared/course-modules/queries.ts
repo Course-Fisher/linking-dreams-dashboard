@@ -1,6 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 import { courseModulesKeys } from "./constants";
-import { fetchCourseModule, fetchCourseModules } from "./services";
+import {
+	fetchCourseModule,
+	fetchCourseModules,
+	fetchModuleMatrix,
+} from "./services";
 
 export const getCourseModulesOptions = (courseId: string) =>
 	queryOptions({
@@ -13,5 +17,12 @@ export const getCourseModuleOptions = (courseId: string, moduleId: string) =>
 	queryOptions({
 		queryKey: courseModulesKeys.detail(moduleId),
 		queryFn: () => fetchCourseModule(courseId, moduleId),
+		staleTime: 60 * 1000,
+	});
+
+export const getModuleMatrixOptions = (courseId: string) =>
+	queryOptions({
+		queryKey: courseModulesKeys.matrix(courseId),
+		queryFn: () => fetchModuleMatrix(courseId),
 		staleTime: 60 * 1000,
 	});

@@ -7,6 +7,7 @@ export const COURSE_BUILDER_TABS = [
 	"pricing",
 	"curriculum",
 	"liveClasses",
+	"moduleMatrix",
 ] as const;
 
 export type CourseBuilderTab = (typeof COURSE_BUILDER_TABS)[number];

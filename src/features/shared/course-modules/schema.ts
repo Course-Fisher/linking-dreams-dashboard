@@ -13,3 +13,18 @@ export const moduleSchema = z.object({
 });
 
 export type IModuleFormValues = z.infer<typeof moduleSchema>;
+
+export const MODULE_DETAIL_TABS = [
+	"materials",
+	"attendance",
+	"discussion",
+	"progress",
+] as const;
+
+export type ModuleDetailTab = (typeof MODULE_DETAIL_TABS)[number];
+
+export const MODULE_DETAIL_DEFAULT_TAB: ModuleDetailTab = "materials";
+
+export const moduleDetailSearchSchema = z.object({
+	tab: z.enum(MODULE_DETAIL_TABS).optional(),
+});

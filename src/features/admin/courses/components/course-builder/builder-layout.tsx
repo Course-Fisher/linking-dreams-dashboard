@@ -4,6 +4,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import {
 	BookOpenIcon,
 	FileTextIcon,
+	GridIcon,
 	ImageIcon,
 	LightbulbIcon,
 	ListTodoIcon,
@@ -12,6 +13,7 @@ import {
 	VideoIcon,
 } from "lucide-react";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
+import { ModuleMatrix } from "#/features/admin/course-modules/components/module-matrix";
 import { ModulesPage } from "#/features/admin/course-modules/views";
 import {
 	BasicInfoTab,
@@ -55,6 +57,12 @@ const NAV_GROUPS = [
 		items: [
 			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
 			{ key: "liveClasses", label: "Live Classes", icon: VideoIcon },
+		],
+	},
+	{
+		label: "Insights",
+		items: [
+			{ key: "moduleMatrix", label: "Attendance & Payments", icon: GridIcon },
 		],
 	},
 ] as const satisfies readonly CourseBuilderNavGroup<string>[];
@@ -115,6 +123,8 @@ export function CourseBuilderLayout({
 				);
 			case "liveClasses":
 				return <ModulesPage courseId={courseId} />;
+			case "moduleMatrix":
+				return <ModuleMatrix courseId={courseId} />;
 			default:
 				return null;
 		}
