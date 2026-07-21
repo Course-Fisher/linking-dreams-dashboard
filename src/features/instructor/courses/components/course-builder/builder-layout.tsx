@@ -10,6 +10,7 @@ import {
 	ListTodoIcon,
 	SlidersHorizontalIcon,
 	TagIcon,
+	VideoIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
@@ -26,6 +27,7 @@ import {
 } from "#/features/instructor/courses/components/course-form/tab-forms";
 import type { ICourse } from "#/features/instructor/courses/types";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
+import { ModulesPage } from "#/features/instructor/course-modules/views";
 import { useSubmitForReview } from "#/features/shared/course-review/mutations";
 import {
 	type CourseBuilderCheck,
@@ -55,7 +57,10 @@ const NAV_GROUPS = [
 	},
 	{
 		label: "Content",
-		items: [{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon }],
+		items: [
+			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
+			{ key: "liveClasses", label: "Live Classes", icon: VideoIcon },
+		],
 	},
 ] as const satisfies readonly CourseBuilderNavGroup<string>[];
 
@@ -143,6 +148,8 @@ export function CourseBuilderLayout({
 						courseIsPublished={course.isPublished}
 					/>
 				);
+			case "liveClasses":
+				return <ModulesPage courseId={courseId} />;
 			default:
 				return null;
 		}

@@ -9,6 +9,7 @@ import {
 	ListTodoIcon,
 	SlidersHorizontalIcon,
 	TagIcon,
+	VideoIcon,
 } from "lucide-react";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import {
@@ -22,6 +23,7 @@ import {
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
+import { ModulesPage } from "#/features/admin/course-modules/views";
 import {
 	type CourseBuilderNavGroup,
 	CourseBuilderLayout as SharedCourseBuilderLayout,
@@ -49,8 +51,11 @@ const NAV_GROUPS = [
 		],
 	},
 	{
-		label: "Curriculum",
-		items: [{ key: "curriculum", label: "Live classes", icon: BookOpenIcon }],
+		label: "Content",
+		items: [
+			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
+			{ key: "liveClasses", label: "Live Classes", icon: VideoIcon },
+		],
 	},
 ] as const satisfies readonly CourseBuilderNavGroup<string>[];
 
@@ -108,6 +113,8 @@ export function CourseBuilderLayout({
 						courseIsPublished={course.isPublished}
 					/>
 				);
+			case "liveClasses":
+				return <ModulesPage courseId={courseId} />;
 			default:
 				return null;
 		}

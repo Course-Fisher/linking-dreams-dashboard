@@ -72,7 +72,7 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 					courseId={courseId}
 					onSelectModule={(module) =>
 						navigate({
-							to: "/admin/live-classes/$courseId/modules/$moduleId",
+							to: "/admin/courses/$courseId/modules/$moduleId",
 							params: { courseId, moduleId: module.id },
 						})
 					}

@@ -20,7 +20,6 @@ import {
 	TicketPercentIcon,
 	UserCircleIcon,
 	UsersIcon,
-	VideoIcon,
 	WalletIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -61,12 +60,6 @@ const data = {
 			url: "/admin/categories",
 			icon: <TagIcon />,
 			tourId: "nav-categories",
-		},
-		{
-			title: "Live Classes",
-			url: "/admin/live-classes",
-			icon: <VideoIcon />,
-			tourId: "nav-live-classes",
 		},
 	],
 	finance: [

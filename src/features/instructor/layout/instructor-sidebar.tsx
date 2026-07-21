@@ -11,7 +11,6 @@ import {
 	SettingsIcon,
 	TagIcon,
 	UserCircleIcon,
-	VideoIcon,
 	WalletIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -52,12 +51,6 @@ const data = {
 			url: "/instructor/categories",
 			icon: <TagIcon />,
 			tourId: "nav-categories",
-		},
-		{
-			title: "Live Classes",
-			url: "/instructor/live-classes",
-			icon: <VideoIcon />,
-			tourId: "nav-live-classes",
 		},
 	],
 	people: [
