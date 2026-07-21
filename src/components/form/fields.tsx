@@ -432,6 +432,7 @@ export function DateTimeField({
 
 interface RichTextFieldProps extends BaseFieldProps {
 	tooltip?: ReactNode;
+	minHeightClassName?: string;
 }
 
 export function RichTextField({
@@ -439,6 +440,7 @@ export function RichTextField({
 	description,
 	className,
 	tooltip,
+	minHeightClassName,
 }: RichTextFieldProps) {
 	const field = useFieldContext<string>();
 	const isInvalid = useInvalid(field.state.meta);
@@ -462,6 +464,7 @@ export function RichTextField({
 				value={field.state.value ?? ""}
 				onChange={field.handleChange}
 				onBlur={field.handleBlur}
+				minHeightClassName={minHeightClassName}
 			/>
 			{description && <FieldDescription>{description}</FieldDescription>}
 			{isInvalid && <FieldError errors={field.state.meta.errors} />}

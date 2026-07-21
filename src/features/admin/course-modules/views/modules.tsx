@@ -34,11 +34,10 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 	);
 
 	return (
-		<div className="flex flex-col gap-4 py-4">
+		<div className="flex h-full min-h-0 flex-1 flex-col gap-4">
 			<ListCard
 				title="Live Classes"
 				description="Scheduled and recorded live classes for this course."
-				fill={false}
 				action={
 					<Button onClick={() => setIsCreateOpen(true)}>
 						<PlusIcon />
@@ -80,7 +79,7 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 			</ListCard>
 
 			{course && modules.length > 0 && (
-				<div className="rounded-lg border p-4">
+				<div className="shrink-0 rounded-lg border p-4">
 					<h2 className="mb-4 text-sm font-semibold">Price split</h2>
 					<PriceSplitPanel
 						courseId={courseId}

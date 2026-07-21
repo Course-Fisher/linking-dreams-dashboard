@@ -11,6 +11,7 @@ interface RichTextEditorProps {
 	value: string;
 	onChange: (value: string) => void;
 	onBlur?: () => void;
+	minHeightClassName?: string;
 }
 
 export { RichTextContent, stripHtml } from "./content";
@@ -19,6 +20,7 @@ export function RichTextEditor({
 	value,
 	onChange,
 	onBlur,
+	minHeightClassName = "min-h-[300px]",
 }: RichTextEditorProps) {
 	const editor = useEditor({
 		extensions: [
@@ -27,8 +29,7 @@ export function RichTextEditor({
 		],
 		editorProps: {
 			attributes: {
-				class:
-					"min-h-[300px] p-4 focus:outline-none prose prose-sm sm:prose dark:prose-invert !w-full !max-w-none",
+				class: `${minHeightClassName} p-4 focus:outline-none prose prose-sm sm:prose dark:prose-invert !w-full !max-w-none`,
 			},
 		},
 		content: value || "",

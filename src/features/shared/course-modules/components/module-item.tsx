@@ -15,8 +15,8 @@ import {
 	useUpdateCourseModule,
 } from "#/features/shared/course-modules/mutations";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
+import { formatModuleSchedule } from "#/features/shared/course-modules/utils";
 import { RowActions } from "#/features/shared/courses/components/row-actions";
-import { formatDateTime } from "#/lib/date";
 
 export function ModuleItem({
 	item,
@@ -81,9 +81,7 @@ export function ModuleItem({
 						{!item.isPublished && <Badge variant="outline">Unpublished</Badge>}
 					</div>
 					<span className="truncate text-xs text-muted-foreground">
-						{item.startTime
-							? formatDateTime(item.startTime)
-							: "No schedule set"}
+						{formatModuleSchedule(item) ?? "No schedule set"}
 						{item.price != null && ` · Price: ${item.price}`}
 					</span>
 				</button>

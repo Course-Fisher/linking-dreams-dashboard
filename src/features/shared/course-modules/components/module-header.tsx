@@ -14,22 +14,8 @@ import { ModuleForm } from "#/features/shared/course-modules/components/module-f
 import { ModuleStatusBadge } from "#/features/shared/course-modules/components/module-status-badge";
 import { useUpdateCourseModule } from "#/features/shared/course-modules/mutations";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
+import { formatModuleSchedule } from "#/features/shared/course-modules/utils";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
-import { formatDateTime, formatTime } from "#/lib/date";
-
-function formatSchedule(module: ICourseModule): string | null {
-	if (!module.startTime) return null;
-	const start = formatDateTime(module.startTime);
-	if (!module.endTime) return start;
-
-	const sameDay =
-		new Date(module.startTime).toDateString() ===
-		new Date(module.endTime).toDateString();
-
-	return sameDay
-		? `${start} - ${formatTime(module.endTime)}`
-		: `${start} - ${formatDateTime(module.endTime)}`;
-}
 
 export function ModuleHeader({
 	courseModule,
@@ -44,7 +30,7 @@ export function ModuleHeader({
 		setIsEditOpen(false),
 	);
 
-	const schedule = formatSchedule(courseModule);
+	const schedule = formatModuleSchedule(courseModule);
 	const canJoin =
 		!!courseModule.joinClassUrl &&
 		(courseModule.status === "live" || courseModule.status === "scheduled");

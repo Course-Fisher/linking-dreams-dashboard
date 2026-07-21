@@ -31,11 +31,10 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 	);
 
 	return (
-		<div className="flex flex-col gap-4 py-4">
+		<>
 			<ListCard
 				title="Live Classes"
 				description="Scheduled and recorded live classes for this course."
-				fill={false}
 				action={
 					<Button onClick={() => setIsCreateOpen(true)}>
 						<PlusIcon />
@@ -88,6 +87,6 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 					onCancel={() => setIsCreateOpen(false)}
 				/>
 			</FormDialog>
-		</div>
+		</>
 	);
 }

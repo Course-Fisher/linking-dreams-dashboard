@@ -1,4 +1,5 @@
 import { useAppForm } from "#/components/form";
+import { stripHtml } from "#/components/tiptap";
 import { moduleSchema } from "#/features/shared/course-modules/schema";
 import type { ICreateModulePayload } from "#/features/shared/course-modules/services";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
@@ -10,7 +11,6 @@ import {
 	LessonBasicsArt,
 	LinkArt,
 	ScheduleArt,
-	VisibilityArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 
 const STATUS_OPTIONS = [
@@ -58,10 +58,13 @@ export function ModuleForm({
 			key: "details",
 			eyebrow: "Live class",
 			title: "Name this live class",
-			description:
-				"Give it a clear title and, optionally, a short description.",
+			description: "Give it a title, schedule, and status.",
 			art: LessonBasicsArt,
-			canAdvance: (v) => v.title.trim().length > 0,
+			canAdvance: (v) =>
+				v.title.trim().length > 0 &&
+				!!v.startTime?.trim() &&
+				!!v.endTime?.trim() &&
+				!!v.status?.trim(),
 			render: () => (
 				<>
 					<form.AppField name="title">
@@ -73,12 +76,20 @@ export function ModuleForm({
 							/>
 						)}
 					</form.AppField>
-					<form.AppField name="description">
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+						<form.AppField name="startTime">
+							{(field) => <field.DateTimeField label="Start time" />}
+						</form.AppField>
+						<form.AppField name="endTime">
+							{(field) => <field.DateTimeField label="End time" />}
+						</form.AppField>
+					</div>
+					<form.AppField name="status">
 						{(field) => (
-							<field.TextareaField
-								label="Description"
-								placeholder="What will this session cover?"
-								rows={3}
+							<field.SelectField
+								label="Status"
+								placeholder="Select status"
+								options={STATUS_OPTIONS}
 							/>
 						)}
 					</form.AppField>
@@ -86,21 +97,23 @@ export function ModuleForm({
 			),
 		},
 		{
-			key: "schedule",
-			eyebrow: "Schedule",
-			title: "When does it happen?",
-			description: "Set the start and end time for this live class.",
+			key: "description",
+			eyebrow: "Description",
+			title: "What will this session cover?",
+			description: "Add details for enrolled students.",
 			art: ScheduleArt,
-			canAdvance: () => true,
+			fullWidth: true,
+			multiline: true,
+			canAdvance: (v) => stripHtml(v.description).trim().length > 0,
 			render: () => (
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<form.AppField name="startTime">
-						{(field) => <field.DateTimeField label="Start time" />}
-					</form.AppField>
-					<form.AppField name="endTime">
-						{(field) => <field.DateTimeField label="End time" />}
-					</form.AppField>
-				</div>
+				<form.AppField name="description">
+					{(field) => (
+						<field.RichTextField
+							label="Description"
+							minHeightClassName="min-h-[160px]"
+						/>
+					)}
+				</form.AppField>
 			),
 		},
 		{
@@ -108,7 +121,7 @@ export function ModuleForm({
 			eyebrow: "Links",
 			title: "Where does it happen?",
 			description:
-				"Add the live join link and, once available, the recording link.",
+				"Add the live join link and, once available, the recording link, both optional.",
 			art: LinkArt,
 			canAdvance: () => true,
 			render: () => (
@@ -126,36 +139,6 @@ export function ModuleForm({
 							<field.TextField
 								label="Recording URL"
 								placeholder="https://..."
-							/>
-						)}
-					</form.AppField>
-				</>
-			),
-		},
-		{
-			key: "visibility",
-			eyebrow: "Visibility",
-			title: "Status & visibility",
-			description:
-				"Track this live class's status and control if students can see it.",
-			art: VisibilityArt,
-			canAdvance: () => true,
-			render: () => (
-				<>
-					<form.AppField name="status">
-						{(field) => (
-							<field.SelectField
-								label="Status"
-								placeholder="Select status"
-								options={STATUS_OPTIONS}
-							/>
-						)}
-					</form.AppField>
-					<form.AppField name="isPublished">
-						{(field) => (
-							<field.SwitchField
-								title="Published"
-								description="Visible to enrolled students"
 							/>
 						)}
 					</form.AppField>

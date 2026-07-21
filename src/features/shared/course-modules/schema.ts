@@ -1,13 +1,16 @@
 import { z } from "zod";
+import { stripHtml } from "#/components/tiptap";
 import { MODULE_STATUSES } from "./types";
 
 export const moduleSchema = z.object({
 	title: z.string().min(1, "Title is required"),
-	description: z.string(),
+	description: z
+		.string()
+		.refine((html) => stripHtml(html).length > 0, "Description is required"),
 	joinClassUrl: z.string(),
 	recordedClassUrl: z.string(),
-	startTime: z.string(),
-	endTime: z.string(),
+	startTime: z.string().min(1, "Start time is required"),
+	endTime: z.string().min(1, "End time is required"),
 	isPublished: z.boolean(),
 	status: z.enum(MODULE_STATUSES),
 });

@@ -8,6 +8,7 @@ import { ImagePlaceholderArt } from "#/components/shared/empty-state-art";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SearchInput } from "#/components/shared/search-input";
+import { AspectRatio } from "#/components/ui/aspect-ratio";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
@@ -43,7 +44,10 @@ function CategoryCard({
 
 	return (
 		<Card className="overflow-hidden py-0">
-			<div className="flex aspect-video items-center justify-center bg-muted">
+			<AspectRatio
+				ratio={16 / 9}
+				className="flex items-center justify-center bg-muted"
+			>
 				{category.thumbnail ? (
 					<img
 						src={category.thumbnail}
@@ -53,7 +57,7 @@ function CategoryCard({
 				) : (
 					<ImagePlaceholderArt className="w-16" />
 				)}
-			</div>
+			</AspectRatio>
 			<CardHeader className="pb-(--card-spacing)">
 				<CardTitle>
 					<button
