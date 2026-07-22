@@ -174,15 +174,19 @@ export function FormStepper<TValues>({
 								<Art className="max-w-[160px]" />
 							</div>
 
-							<span className="text-xs font-bold uppercase tracking-widest text-primary">
-								{current.eyebrow}
-							</span>
+							{current.eyebrow && (
+								<span className="text-xs font-bold uppercase tracking-widest text-primary">
+									{current.eyebrow}
+								</span>
+							)}
 							<h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
 								{current.title}
 							</h2>
-							<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-								{current.description}
-							</p>
+							{current.description && (
+								<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+									{current.description}
+								</p>
+							)}
 
 							<div className="mt-6 flex flex-col gap-4">{current.render()}</div>
 						</motion.div>

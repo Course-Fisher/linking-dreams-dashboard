@@ -79,9 +79,9 @@ export function LessonForm({
 		},
 		{
 			key: "content",
-			eyebrow: "Content",
+			eyebrow: "",
 			title: "Write the lesson content",
-			description: "Optional, the article body or supporting notes.",
+			description: "",
 			art: LessonContentArt,
 			canAdvance: () => true,
 			multiline: true,

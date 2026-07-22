@@ -36,13 +36,15 @@ function RouteComponent() {
 	const navigate = Route.useNavigate();
 
 	return (
-		<ModuleDetailPage
-			courseId={courseId}
-			moduleId={moduleId}
-			tab={tab}
-			onTabChange={(next: ModuleDetailTab) =>
-				navigate({ search: { tab: next }, replace: true })
-			}
-		/>
+		<div className="flex h-full min-h-0 flex-col gap-4 py-4">
+			<ModuleDetailPage
+				courseId={courseId}
+				moduleId={moduleId}
+				tab={tab}
+				onTabChange={(next: ModuleDetailTab) =>
+					navigate({ search: { tab: next }, replace: true })
+				}
+			/>
+		</div>
 	);
 }

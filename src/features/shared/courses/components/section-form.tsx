@@ -66,10 +66,9 @@ export function SectionForm({
 		},
 		{
 			key: "description",
-			eyebrow: "Details",
+			eyebrow: "",
 			title: "Describe this section",
-			description:
-				"A short description helps students know what this part covers.",
+			description: "",
 			art: LessonContentArt,
 			canAdvance: () => true,
 			multiline: true,

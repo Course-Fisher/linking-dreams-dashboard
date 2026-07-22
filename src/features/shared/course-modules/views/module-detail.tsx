@@ -2,7 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
-	CalendarCheckIcon,
 	ChartColumnIcon,
 	ClipboardListIcon,
 	FolderIcon,
@@ -20,7 +19,6 @@ import { getCourseModuleOptions } from "#/features/shared/course-modules/queries
 import type { ModuleDetailTab } from "#/features/shared/course-modules/schema";
 import { ModuleAnnouncementsTab } from "#/features/shared/module-announcements/components/module-announcements-tab";
 import { ModuleAssignmentsTab } from "#/features/shared/module-assignments/components/module-assignments-tab";
-import { ModuleAttendanceTab } from "#/features/shared/module-attendance/components/module-attendance-tab";
 import { ModuleNotesTab } from "#/features/shared/module-notes/components/module-notes-tab";
 import { ModuleProgressTab } from "#/features/shared/module-progress/components/module-progress-tab";
 import { ModuleQueriesTab } from "#/features/shared/module-queries/components/module-queries-tab";
@@ -32,7 +30,6 @@ const TABS = [
 	{ value: "resources", label: "Resources", icon: FolderIcon },
 	{ value: "assignments", label: "Assignments", icon: ClipboardListIcon },
 	{ value: "discussion", label: "Discussion", icon: MessagesSquareIcon },
-	{ value: "attendance", label: "Attendance", icon: CalendarCheckIcon },
 	{ value: "progress", label: "Progress", icon: ChartColumnIcon },
 ] as const satisfies ReadonlyArray<{
 	value: ModuleDetailTab;
@@ -147,13 +144,6 @@ export function ModuleDetailPage({
 									className="mt-0 flex h-full min-h-[24rem] flex-col"
 								>
 									<ModuleQueriesTab moduleId={moduleId} />
-								</TabsContent>
-
-								<TabsContent
-									value="attendance"
-									className="mt-0 flex h-full min-h-[24rem] flex-col"
-								>
-									<ModuleAttendanceTab moduleId={moduleId} />
 								</TabsContent>
 
 								<TabsContent

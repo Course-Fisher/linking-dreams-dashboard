@@ -98,9 +98,9 @@ export function ModuleForm({
 		},
 		{
 			key: "description",
-			eyebrow: "Description",
+			eyebrow: "",
 			title: "What will this session cover?",
-			description: "Add details for enrolled students.",
+			description: "",
 			art: ScheduleArt,
 			fullWidth: true,
 			multiline: true,

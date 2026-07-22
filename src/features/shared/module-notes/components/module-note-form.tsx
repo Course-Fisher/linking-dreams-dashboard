@@ -118,9 +118,9 @@ export function ModuleNoteForm({
 		},
 		{
 			key: "content",
-			eyebrow: "Content",
+			eyebrow: "",
 			title: "Write the note",
-			description: "This is the content your students will see.",
+			description: "",
 			art: LessonContentArt,
 			canAdvance: (v) => v.content.trim().length > 0,
 			multiline: true,
