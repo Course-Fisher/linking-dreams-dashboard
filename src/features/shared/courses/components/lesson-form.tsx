@@ -88,9 +88,7 @@ export function LessonForm({
 			fullWidth: true,
 			render: () => (
 				<form.AppField name="content">
-					{(field) => (
-						<field.RichTextField label="Content" description="Optional" />
-					)}
+					{(field) => <field.RichTextField />}
 				</form.AppField>
 			),
 		},

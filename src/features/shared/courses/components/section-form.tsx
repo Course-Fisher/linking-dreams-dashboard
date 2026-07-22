@@ -76,12 +76,7 @@ export function SectionForm({
 			fullWidth: true,
 			render: () => (
 				<form.AppField name="description">
-					{(field) => (
-						<field.RichTextField
-							label="Description"
-							description="Optional, leave blank to skip."
-						/>
-					)}
+					{(field) => <field.RichTextField />}
 				</form.AppField>
 			),
 		},

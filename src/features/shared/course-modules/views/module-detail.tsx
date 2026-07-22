@@ -125,11 +125,17 @@ export function ModuleDetailPage({
 									/>
 								</TabsContent>
 
-								<TabsContent value="discussion" className="mt-0">
+								<TabsContent
+									value="discussion"
+									className="mt-0 flex h-full min-h-[24rem] flex-col"
+								>
 									<ModuleQueriesTab moduleId={moduleId} />
 								</TabsContent>
 
-								<TabsContent value="progress" className="mt-0">
+								<TabsContent
+									value="progress"
+									className="mt-0 flex h-full min-h-[24rem] flex-col"
+								>
 									<ModuleProgressTab moduleId={moduleId} />
 								</TabsContent>
 							</div>

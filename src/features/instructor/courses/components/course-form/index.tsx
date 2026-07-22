@@ -310,9 +310,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 								)}
 								{current.key === "description" && (
 									<form.AppField name="description">
-										{(field) => (
-											<field.RichTextField label="Course description" />
-										)}
+										{(field) => <field.RichTextField />}
 									</form.AppField>
 								)}
 								{current.key === "media" && (

@@ -1,3 +1,5 @@
+import type { IResourceFile } from "#/features/shared/resources/types";
+
 export interface IModuleNote {
 	id: string;
 	moduleId: string;
@@ -6,6 +8,7 @@ export interface IModuleNote {
 	recipientIds?: string[];
 	title: string;
 	content: string;
+	files: IResourceFile[];
 	isPublished: boolean;
 	createdAt: string;
 	updatedAt: string;

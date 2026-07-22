@@ -1,6 +1,7 @@
 import { useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { useAppForm } from "#/components/form";
+import { MultiFileUpload } from "#/components/shared/multi-file-upload";
 import { Checkbox } from "#/components/ui/checkbox";
 import { FieldLabel } from "#/components/ui/field";
 import {
@@ -11,6 +12,7 @@ import {
 	AudienceArt,
 	LessonContentArt,
 	MegaphoneArt,
+	ResourceArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 import {
 	type ICreateModuleNotePayload,
@@ -64,6 +66,9 @@ export function ModuleNoteForm({
 	const [studentIds, setStudentIds] = useState<string[]>(
 		() => initialValues?.recipientIds ?? [],
 	);
+	const [files, setFiles] = useState<string[]>(
+		() => initialValues?.files?.map((f) => f.url) ?? [],
+	);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -80,6 +85,7 @@ export function ModuleNoteForm({
 				title: value.title,
 				content: value.content,
 				isPublished: value.isPublished,
+				files: files.length > 0 ? files.map((url) => ({ url })) : undefined,
 				studentIds: isSpecificStudentsScope(value.scope) ? studentIds : [],
 			});
 		},
@@ -121,13 +127,23 @@ export function ModuleNoteForm({
 			fullWidth: true,
 			render: () => (
 				<form.AppField name="content">
-					{(field) => (
-						<field.RichTextField
-							label="Content"
-							description="Write your note here…"
-						/>
-					)}
+					{(field) => <field.RichTextField />}
 				</form.AppField>
+			),
+		},
+		{
+			key: "files",
+			eyebrow: "Files",
+			title: "Attach files (optional)",
+			description: "Add any files students should have alongside this note.",
+			art: ResourceArt,
+			canAdvance: () => true,
+			render: () => (
+				<MultiFileUpload
+					files={files}
+					onChange={setFiles}
+					folder="linking-dreams/module-notes"
+				/>
 			),
 		},
 		{

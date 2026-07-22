@@ -104,39 +104,19 @@ export function ModuleAnnouncementForm({
 			key: "title",
 			eyebrow: "Message",
 			title: "What do you want to say?",
-			description: "Give your announcement a clear, short title.",
+			description: "Give your announcement a clear, short title and link.",
 			art: MegaphoneArt,
-			canAdvance: (v) => v.title.trim().length > 0,
-			render: () => (
-				<form.AppField name="title">
-					{(field) => (
-						<field.TextField
-							label="Title"
-							placeholder="Announcement title"
-							autoFocus
-						/>
-					)}
-				</form.AppField>
-			),
-		},
-		{
-			key: "content",
-			eyebrow: "Content",
-			title: "Write the message",
-			description: "This is the content your students will see.",
-			art: LessonContentArt,
 			canAdvance: (v) =>
-				v.content.trim().length > 0 &&
+				v.title.trim().length > 0 &&
 				(v.url.trim() === "" || /^https?:\/\/\S+$/.test(v.url.trim())),
-			multiline: true,
-			fullWidth: true,
 			render: () => (
 				<>
-					<form.AppField name="content">
+					<form.AppField name="title">
 						{(field) => (
-							<field.RichTextField
-								label="Content"
-								description="Write your message here…"
+							<field.TextField
+								label="Title"
+								placeholder="Announcement title"
+								autoFocus
 							/>
 						)}
 					</form.AppField>
@@ -150,6 +130,21 @@ export function ModuleAnnouncementForm({
 						)}
 					</form.AppField>
 				</>
+			),
+		},
+		{
+			key: "content",
+			eyebrow: "Content",
+			title: "Write the message",
+			description: "This is the content your students will see.",
+			art: LessonContentArt,
+			canAdvance: (v) => v.content.trim().length > 0,
+			multiline: true,
+			fullWidth: true,
+			render: () => (
+				<form.AppField name="content">
+					{(field) => <field.RichTextField />}
+				</form.AppField>
 			),
 		},
 		{

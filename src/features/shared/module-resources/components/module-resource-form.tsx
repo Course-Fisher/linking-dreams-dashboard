@@ -2,7 +2,7 @@ import { useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
-import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
+import { MultiFileUpload } from "#/components/shared/multi-file-upload";
 import { Checkbox } from "#/components/ui/checkbox";
 import { FieldLabel } from "#/components/ui/field";
 import {
@@ -73,45 +73,6 @@ const ACCEPT_BY_TYPE: Partial<Record<ResourceType, string>> = {
 	video: "video/*",
 	pdf: "application/pdf",
 };
-
-function MultiFileUpload({
-	files,
-	onChange,
-	accept,
-}: {
-	files: string[];
-	onChange: (files: string[]) => void;
-	accept?: string;
-}) {
-	return (
-		<div className="flex flex-col gap-3">
-			{files.map((url, index) => (
-				<AttachmentImageUpload
-					// biome-ignore lint/suspicious/noArrayIndexKey: files are appended/removed by index, url can repeat
-					key={index}
-					value={url}
-					onChange={(newUrl) => {
-						const next = [...files];
-						next[index] = newUrl;
-						onChange(next);
-					}}
-					onRemove={() => onChange(files.filter((_, i) => i !== index))}
-					accept={accept}
-					folder="linking-dreams/module-resources"
-				/>
-			))}
-			<AttachmentImageUpload
-				key={files.length}
-				value={undefined}
-				onChange={(url) => onChange([...files, url])}
-				onRemove={() => {}}
-				accept={accept}
-				folder="linking-dreams/module-resources"
-				label="Add file"
-			/>
-		</div>
-	);
-}
 
 export function ModuleResourceForm({
 	initialValues,
@@ -223,12 +184,7 @@ export function ModuleResourceForm({
 						if (type === "text") {
 							return (
 								<form.AppField name="body">
-									{(field) => (
-										<field.RichTextField
-											label="Content"
-											description="Write the text content shown to students"
-										/>
-									)}
+									{(field) => <field.RichTextField />}
 								</form.AppField>
 							);
 						}
@@ -239,6 +195,7 @@ export function ModuleResourceForm({
 									files={files}
 									onChange={setFiles}
 									accept={ACCEPT_BY_TYPE[type]}
+									folder="linking-dreams/module-resources"
 								/>
 							</>
 						);

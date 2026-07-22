@@ -2,6 +2,7 @@ export type ResourceType = "text" | "image" | "video" | "pdf" | "link";
 
 export interface IResourceFile {
 	id: string;
+	name?: string | null;
 	url: string;
 	cloudinaryPublicId: string | null;
 }

@@ -108,10 +108,7 @@ export function ModuleForm({
 			render: () => (
 				<form.AppField name="description">
 					{(field) => (
-						<field.RichTextField
-							label="Description"
-							minHeightClassName="min-h-[160px]"
-						/>
+						<field.RichTextField minHeightClassName="min-h-[160px]" />
 					)}
 				</form.AppField>
 			),

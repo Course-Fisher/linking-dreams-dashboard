@@ -19,20 +19,14 @@ export function ModuleAttendanceTab({
 
 	return (
 		<div className="flex flex-col gap-3">
-			<div className="flex items-center justify-between gap-3">
-				<div>
-					<h3 className="text-sm font-bold leading-none">Attendance</h3>
-					<p className="mt-1 text-xs text-muted-foreground">
-						Each student's attendance status for this live class.
-					</p>
-				</div>
-				{canMark && (
+			{canMark && (
+				<div className="flex justify-end">
 					<Button size="sm" onClick={() => setIsMarkOpen(true)}>
 						<CalendarCheckIcon />
 						Mark attendance
 					</Button>
-				)}
-			</div>
+				</div>
+			)}
 			<ModuleAttendanceSummaryTable moduleId={moduleId} />
 			{isMarkOpen && (
 				<MarkAttendanceDialog
