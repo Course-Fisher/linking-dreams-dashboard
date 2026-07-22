@@ -83,35 +83,43 @@ export function ModuleAssignmentsTab({
 	);
 
 	return (
-		<div className="flex flex-col gap-3">
+		<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
 			{createDialog && <div className="flex justify-end">{createDialog}</div>}
 
-			{isLoading ? (
-				<LoadingState
-					art={<AssignmentsLoadingArt />}
-					text="Loading assignments…"
-				/>
-			) : isError ? (
-				<ErrorState text="Couldn't load assignments." reset={() => refetch()} />
-			) : assignments.length === 0 ? (
-				<EmptyState art={<AssignmentsEmptyArt />} title="No assignments yet" />
-			) : (
-				<DraggableList
-					items={assignments}
-					getItemId={(item) => item.id}
-					getItemLabel={(item) => item.title}
-					itemNoun="assignment"
-					renderItem={(item) => (
-						<ModuleAssignmentItem
-							item={item}
-							moduleId={moduleId}
-							courseId={courseId}
-						/>
-					)}
-					onReorder={handleReorder}
-					isPending={reorderMutation.isPending}
-				/>
-			)}
+			<div className="flex min-h-0 flex-1 flex-col">
+				{isLoading ? (
+					<LoadingState
+						art={<AssignmentsLoadingArt />}
+						text="Loading assignments…"
+					/>
+				) : isError ? (
+					<ErrorState
+						text="Couldn't load assignments."
+						reset={() => refetch()}
+					/>
+				) : assignments.length === 0 ? (
+					<EmptyState
+						art={<AssignmentsEmptyArt />}
+						title="No assignments yet"
+					/>
+				) : (
+					<DraggableList
+						items={assignments}
+						getItemId={(item) => item.id}
+						getItemLabel={(item) => item.title}
+						itemNoun="assignment"
+						renderItem={(item) => (
+							<ModuleAssignmentItem
+								item={item}
+								moduleId={moduleId}
+								courseId={courseId}
+							/>
+						)}
+						onReorder={handleReorder}
+						isPending={reorderMutation.isPending}
+					/>
+				)}
+			</div>
 		</div>
 	);
 }

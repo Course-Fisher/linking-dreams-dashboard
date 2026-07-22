@@ -83,34 +83,39 @@ export function ModuleResourcesTab({
 	);
 
 	return (
-		<div className="flex flex-col gap-3">
+		<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
 			{createDialog && <div className="flex justify-end">{createDialog}</div>}
 
-			{isLoading ? (
-				<LoadingState art={<ResourcesLoadingArt />} text="Loading resources…" />
-			) : isError ? (
-				<ErrorState text="Couldn't load resources." reset={() => refetch()} />
-			) : resources.length === 0 ? (
-				<EmptyState art={<ResourcesEmptyArt />} title="No resources yet" />
-			) : (
-				<DraggableList
-					items={resources}
-					getItemId={(item) => item.id}
-					getItemLabel={(item) => item.title}
-					itemNoun="resource"
-					renderItem={(item) => (
-						<ModuleResourceItem
-							item={item}
-							moduleId={moduleId}
-							courseId={courseId}
-							useUpdateModuleResource={useUpdateModuleResource}
-							useDeleteModuleResource={useDeleteModuleResource}
-						/>
-					)}
-					onReorder={handleReorder}
-					isPending={reorderMutation.isPending}
-				/>
-			)}
+			<div className="flex min-h-0 flex-1 flex-col">
+				{isLoading ? (
+					<LoadingState
+						art={<ResourcesLoadingArt />}
+						text="Loading resources…"
+					/>
+				) : isError ? (
+					<ErrorState text="Couldn't load resources." reset={() => refetch()} />
+				) : resources.length === 0 ? (
+					<EmptyState art={<ResourcesEmptyArt />} title="No resources yet" />
+				) : (
+					<DraggableList
+						items={resources}
+						getItemId={(item) => item.id}
+						getItemLabel={(item) => item.title}
+						itemNoun="resource"
+						renderItem={(item) => (
+							<ModuleResourceItem
+								item={item}
+								moduleId={moduleId}
+								courseId={courseId}
+								useUpdateModuleResource={useUpdateModuleResource}
+								useDeleteModuleResource={useDeleteModuleResource}
+							/>
+						)}
+						onReorder={handleReorder}
+						isPending={reorderMutation.isPending}
+					/>
+				)}
+			</div>
 		</div>
 	);
 }

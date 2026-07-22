@@ -61,29 +61,31 @@ export function ModuleNotesTab({
 	);
 
 	return (
-		<div className="flex flex-col gap-3">
+		<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
 			{createDialog && <div className="flex justify-end">{createDialog}</div>}
 
-			{isLoading ? (
-				<LoadingState art={<NotesLoadingArt />} text="Loading notes…" />
-			) : isError ? (
-				<ErrorState text="Couldn't load notes." reset={() => refetch()} />
-			) : notes.length === 0 ? (
-				<EmptyState art={<NotesEmptyArt />} title="No notes yet" />
-			) : (
-				<MessageGroup className="gap-3">
-					{notes.map((item) => (
-						<ModuleNoteItem
-							key={item.id}
-							item={item}
-							moduleId={moduleId}
-							courseId={courseId}
-							useUpdateModuleNote={useUpdateModuleNote}
-							useDeleteModuleNote={useDeleteModuleNote}
-						/>
-					))}
-				</MessageGroup>
-			)}
+			<div className="flex min-h-0 flex-1 flex-col">
+				{isLoading ? (
+					<LoadingState art={<NotesLoadingArt />} text="Loading notes…" />
+				) : isError ? (
+					<ErrorState text="Couldn't load notes." reset={() => refetch()} />
+				) : notes.length === 0 ? (
+					<EmptyState art={<NotesEmptyArt />} title="No notes yet" />
+				) : (
+					<MessageGroup className="gap-3">
+						{notes.map((item) => (
+							<ModuleNoteItem
+								key={item.id}
+								item={item}
+								moduleId={moduleId}
+								courseId={courseId}
+								useUpdateModuleNote={useUpdateModuleNote}
+								useDeleteModuleNote={useDeleteModuleNote}
+							/>
+						))}
+					</MessageGroup>
+				)}
+			</div>
 		</div>
 	);
 }

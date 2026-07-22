@@ -63,38 +63,40 @@ export function ModuleAnnouncementsTab({
 	);
 
 	return (
-		<div className="flex flex-col gap-3">
+		<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
 			{createDialog && <div className="flex justify-end">{createDialog}</div>}
 
-			{isLoading ? (
-				<LoadingState
-					art={<AnnouncementsLoadingArt />}
-					text="Loading announcements…"
-				/>
-			) : isError ? (
-				<ErrorState
-					text="Couldn't load announcements."
-					reset={() => refetch()}
-				/>
-			) : announcements.length === 0 ? (
-				<EmptyState
-					art={<AnnouncementsEmptyArt />}
-					title="No announcements yet"
-				/>
-			) : (
-				<MessageGroup className="gap-3">
-					{announcements.map((item) => (
-						<ModuleAnnouncementItem
-							key={item.id}
-							item={item}
-							moduleId={moduleId}
-							courseId={courseId}
-							useUpdateModuleAnnouncement={useUpdateModuleAnnouncement}
-							useDeleteModuleAnnouncement={useDeleteModuleAnnouncement}
-						/>
-					))}
-				</MessageGroup>
-			)}
+			<div className="flex min-h-0 flex-1 flex-col">
+				{isLoading ? (
+					<LoadingState
+						art={<AnnouncementsLoadingArt />}
+						text="Loading announcements…"
+					/>
+				) : isError ? (
+					<ErrorState
+						text="Couldn't load announcements."
+						reset={() => refetch()}
+					/>
+				) : announcements.length === 0 ? (
+					<EmptyState
+						art={<AnnouncementsEmptyArt />}
+						title="No announcements yet"
+					/>
+				) : (
+					<MessageGroup className="gap-3">
+						{announcements.map((item) => (
+							<ModuleAnnouncementItem
+								key={item.id}
+								item={item}
+								moduleId={moduleId}
+								courseId={courseId}
+								useUpdateModuleAnnouncement={useUpdateModuleAnnouncement}
+								useDeleteModuleAnnouncement={useDeleteModuleAnnouncement}
+							/>
+						))}
+					</MessageGroup>
+				)}
+			</div>
 		</div>
 	);
 }
