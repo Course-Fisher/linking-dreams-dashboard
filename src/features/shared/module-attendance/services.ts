@@ -29,11 +29,11 @@ export interface IMarkModuleAttendancePayload {
 
 export async function markModuleAttendance(
 	moduleId: string,
-	payload: IMarkModuleAttendancePayload,
+	records: IMarkModuleAttendancePayload[],
 ) {
 	const { data } = await axiosInstance.put<IModuleAttendanceRosterEntry[]>(
 		moduleAttendancePath(moduleId),
-		{ records: [payload] },
+		{ records },
 	);
 	return data;
 }

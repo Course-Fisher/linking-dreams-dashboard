@@ -6,7 +6,9 @@ import {
 	Bar,
 	BarChart,
 	CartesianGrid,
+	Cell,
 	XAxis,
+	YAxis,
 } from "recharts";
 import { EmptyState } from "#/components/shared/empty-state";
 import { GenericEmptyArt, ProgressEmptyArt } from "#/components/shared/empty-state-art";
@@ -178,6 +180,93 @@ export function TrendAreaChart({
 							animationDuration={800}
 						/>
 					</AreaChart>
+				</ChartContainer>
+			)}
+		</ChartFrame>
+	);
+}
+
+export interface StatusBarPoint {
+	label: string;
+	value: number;
+	colorVar: string;
+}
+
+export function StatusBarChart({
+	title,
+	description,
+	icon,
+	data,
+	valueFormat = defaultFormat,
+}: {
+	title: string;
+	description: string;
+	icon: LucideIcon;
+	data: StatusBarPoint[];
+	valueFormat?: (n: number) => string;
+}) {
+	const reduced = usePrefersReducedMotion();
+	const total = data.reduce((acc, d) => acc + d.value, 0);
+
+	const config = Object.fromEntries(
+		data.map((d) => [d.label, { label: d.label, color: `var(${d.colorVar})` }]),
+	) satisfies ChartConfig;
+
+	return (
+		<ChartFrame
+			title={title}
+			description={description}
+			icon={icon}
+			total={total}
+			valueFormat={valueFormat}
+			empty={total === 0}
+		>
+			{total === 0 ? (
+				<EmptyState
+					className="py-8"
+					art={<ProgressEmptyArt className="w-32" />}
+					title="No students enrolled in this live class yet."
+				/>
+			) : (
+				<ChartContainer
+					config={config}
+					className="aspect-auto min-h-60 w-full flex-1"
+					role="img"
+					aria-label={`${title}: ${valueFormat(total)} students across ${data.length} statuses`}
+				>
+					<BarChart
+						accessibilityLayer
+						data={data}
+						layout="vertical"
+						margin={{ left: 12, right: 12, top: 8 }}
+					>
+						<CartesianGrid horizontal={false} strokeDasharray="3 3" />
+						<XAxis type="number" tickLine={false} axisLine={false} allowDecimals={false} />
+						<YAxis
+							type="category"
+							dataKey="label"
+							tickLine={false}
+							axisLine={false}
+							width={96}
+						/>
+						<ChartTooltip
+							content={
+								<ChartTooltipContent
+									formatter={(value) => valueFormat(Number(value))}
+								/>
+							}
+						/>
+						<Bar
+							dataKey="value"
+							radius={[0, 6, 6, 0]}
+							isAnimationActive={!reduced}
+							animationDuration={800}
+						>
+							{data.map((d) => (
+								<Cell key={d.label} fill={`var(${d.colorVar})`} />
+							))}
+						</Bar>
+					</BarChart>
 				</ChartContainer>
 			)}
 		</ChartFrame>

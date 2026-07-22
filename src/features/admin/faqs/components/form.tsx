@@ -1,8 +1,16 @@
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
-import { FieldGroup } from "#/components/ui/field";
 import { useCreateFaq, useUpdateFaq } from "#/features/admin/faqs/mutations";
 import type { IFaq } from "#/features/admin/faqs/types";
+import {
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
+import {
+	LessonBasicsArt,
+	LessonContentArt,
+	VisibilityArt,
+} from "#/features/shared/courses/components/stepper/illustrations";
 
 const faqSchema = z.object({
 	question: z
@@ -20,14 +28,15 @@ const faqSchema = z.object({
 	isPublished: z.boolean(),
 });
 
-const FORM_ID = "faq-form";
+type FaqValues = z.infer<typeof faqSchema>;
 
 interface FaqFormProps {
 	initialValues?: IFaq;
 	onSuccess?: () => void;
+	onCancel?: () => void;
 }
 
-export function FaqForm({ initialValues, onSuccess }: FaqFormProps) {
+export function FaqForm({ initialValues, onSuccess, onCancel }: FaqFormProps) {
 	const isEdit = !!initialValues;
 	const createMutation = useCreateFaq(onSuccess);
 	const updateMutation = useUpdateFaq(onSuccess);
@@ -57,37 +66,58 @@ export function FaqForm({ initialValues, onSuccess }: FaqFormProps) {
 		},
 	});
 
-	return (
-		<div className="flex flex-col gap-6">
-			<form
-				id={FORM_ID}
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
-				<FieldGroup>
-					<form.AppField name="question">
-						{(field) => (
-							<field.TextField
-								label="Question"
-								placeholder="e.g. How do I get a refund?"
-							/>
-						)}
-					</form.AppField>
-
-					<form.AppField name="answer">
-						{(field) => <field.RichTextField label="Answer" />}
-					</form.AppField>
-
-					<div className="grid gap-4 sm:grid-cols-2">
+	const steps: StepDef<FaqValues>[] = [
+		{
+			key: "question",
+			eyebrow: "Question",
+			title: "What are students asking?",
+			description: "Give it a clear, short question.",
+			art: LessonBasicsArt,
+			canAdvance: (v) => v.question.trim().length > 0,
+			render: () => (
+				<form.AppField name="question">
+					{(field) => (
+						<field.TextField
+							label="Question"
+							placeholder="e.g. How do I get a refund?"
+							autoFocus
+						/>
+					)}
+				</form.AppField>
+			),
+		},
+		{
+			key: "answer",
+			eyebrow: "",
+			title: "Write the answer",
+			description: "",
+			art: LessonContentArt,
+			multiline: true,
+			fullWidth: true,
+			canAdvance: (v) => v.answer.replace(/<[^>]*>/g, "").trim().length > 0,
+			render: () => (
+				<form.AppField name="answer">
+					{(field) => <field.RichTextField />}
+				</form.AppField>
+			),
+		},
+		{
+			key: "details",
+			eyebrow: "Details",
+			title: "Group and publish it",
+			description:
+				"Optionally group related questions and set the display order.",
+			art: VisibilityArt,
+			canAdvance: () => true,
+			render: () => (
+				<>
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<form.AppField name="category">
 							{(field) => (
 								<field.TextField
 									label="Category"
 									placeholder="e.g. Payments"
-									description="Groups related questions together. Leave blank for ungrouped."
+									description="Leave blank for ungrouped."
 								/>
 							)}
 						</form.AppField>
@@ -101,7 +131,6 @@ export function FaqForm({ initialValues, onSuccess }: FaqFormProps) {
 							)}
 						</form.AppField>
 					</div>
-
 					<form.AppField name="isPublished">
 						{(field) => (
 							<field.SwitchField
@@ -110,16 +139,25 @@ export function FaqForm({ initialValues, onSuccess }: FaqFormProps) {
 							/>
 						)}
 					</form.AppField>
-				</FieldGroup>
-			</form>
+				</>
+			),
+		},
+	];
 
-			<form.AppForm>
-				<div className="flex justify-end gap-3">
-					<form.SubmitButton formId={FORM_ID} isPending={isPending}>
-						{isEdit ? "Save" : "Create"}
-					</form.SubmitButton>
-				</div>
-			</form.AppForm>
-		</div>
+	return (
+		<form.Subscribe selector={(s) => s.values}>
+			{(values) => (
+				<FormStepper<FaqValues>
+					steps={steps}
+					values={values}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
+					pendingLabel={isEdit ? "Saving…" : "Creating…"}
+					isPending={isPending}
+					onComplete={() => form.handleSubmit()}
+					onCancel={() => onCancel?.()}
+				/>
+			)}
+		</form.Subscribe>
 	);
 }

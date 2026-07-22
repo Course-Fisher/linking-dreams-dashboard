@@ -7,8 +7,8 @@ import { markModuleAttendance } from "./services";
 export function useMarkModuleAttendance(moduleId: string) {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (payload: IMarkModuleAttendancePayload) =>
-			markModuleAttendance(moduleId, payload),
+		mutationFn: (records: IMarkModuleAttendancePayload[]) =>
+			markModuleAttendance(moduleId, records),
 		onSuccess: () => {
 			toast.success("Attendance updated");
 			queryClient.invalidateQueries({

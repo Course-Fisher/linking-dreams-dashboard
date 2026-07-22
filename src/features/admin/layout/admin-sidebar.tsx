@@ -2,19 +2,17 @@
 
 import { Link } from "@tanstack/react-router";
 import {
+	BookOpenIcon,
+	CalendarDaysIcon,
 	CircleHelpIcon,
-	FileTextIcon,
 	FingerprintIcon,
 	GraduationCapIcon,
 	GroupIcon,
 	KeyRoundIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
-	MessageCircleQuestionIcon,
-	PhoneIcon,
 	ReceiptTextIcon,
 	SettingsIcon,
-	ShieldCheckIcon,
 	ShieldIcon,
 	TagIcon,
 	TicketPercentIcon,
@@ -64,10 +62,20 @@ const data = {
 	],
 	finance: [
 		{
-			title: "Finance",
+			title: "Balances",
 			url: "/admin/finance",
 			icon: <WalletIcon />,
 			tourId: "nav-finance",
+		},
+		{
+			title: "Daybook",
+			url: "/admin/finance/daybook",
+			icon: <CalendarDaysIcon />,
+		},
+		{
+			title: "Ledger",
+			url: "/admin/finance/ledger",
+			icon: <BookOpenIcon />,
 		},
 		{
 			title: "Transactions",
@@ -78,28 +86,6 @@ const data = {
 			title: "Coupons",
 			url: "/admin/coupons",
 			icon: <TicketPercentIcon />,
-		},
-	],
-	content: [
-		{
-			title: "FAQs",
-			url: "/admin/faqs",
-			icon: <MessageCircleQuestionIcon />,
-		},
-		{
-			title: "Contact info",
-			url: "/admin/contact",
-			icon: <PhoneIcon />,
-		},
-		{
-			title: "Terms of use",
-			url: "/admin/legal/terms",
-			icon: <FileTextIcon />,
-		},
-		{
-			title: "Privacy policy",
-			url: "/admin/legal/privacy",
-			icon: <ShieldCheckIcon />,
 		},
 	],
 	people: [
@@ -199,7 +185,6 @@ const AdminSidebar = ({
 					title="Learning"
 				/>
 				<NavSecondary items={data.finance} title="Finance" />
-				<NavSecondary items={data.content} title="Content" />
 				<NavSecondary items={data.people} title="People" />
 				<NavSecondary items={data.administration} title="Administration" />
 			</SidebarContent>

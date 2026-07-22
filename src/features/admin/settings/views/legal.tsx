@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
-import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { FieldGroup, FieldLegend, FieldSet } from "#/components/ui/field";
 import { SettingsLoadingArt } from "#/features/admin/settings/components/settings-illustrations";
@@ -139,19 +138,14 @@ function LegalForm({
 export function LegalView({ doc }: { doc: LegalDoc }) {
 	const { data: settings, isLoading } = useQuery(getSettingsOptions());
 
-	return (
-		<ListCard
-			title={DOCS[doc].title}
-			description={DOCS[doc].description}
-			isLoading={isLoading || !settings}
-			loading={
-				<LoadingState
-					art={<SettingsLoadingArt />}
-					text={`Loading ${DOCS[doc].title.toLowerCase()}…`}
-				/>
-			}
-		>
-			{settings && <LegalForm doc={doc} settings={settings} />}
-		</ListCard>
-	);
+	if (isLoading || !settings) {
+		return (
+			<LoadingState
+				art={<SettingsLoadingArt />}
+				text={`Loading ${DOCS[doc].title.toLowerCase()}…`}
+			/>
+		);
+	}
+
+	return <LegalForm doc={doc} settings={settings} />;
 }

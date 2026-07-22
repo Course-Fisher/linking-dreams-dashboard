@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { CheckIcon, XIcon } from "lucide-react";
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
@@ -71,27 +71,17 @@ function toPresentAbsent(
 
 function StudentRow({
 	student,
-	moduleId,
+	status,
 	canMark,
+	onChange,
 	onSelect,
 }: {
 	student: IModuleAttendanceRosterEntry;
-	moduleId: string;
+	status: PresentAbsent | null;
 	canMark: boolean;
+	onChange: (status: PresentAbsent) => void;
 	onSelect: () => void;
 }) {
-	const [localStatus, setLocalStatus] = useState(() =>
-		toPresentAbsent(student.status),
-	);
-	useEffect(() => {
-		setLocalStatus(toPresentAbsent(student.status));
-	}, [student.status]);
-
-	const markMutation = useMarkModuleAttendance(moduleId);
-	const debouncedMark = useDebouncedCallback((status: PresentAbsent) => {
-		markMutation.mutate({ studentId: student.studentId, status });
-	}, 400);
-
 	return (
 		<div className="flex items-center gap-2 py-2">
 			<Avatar className="size-7 shrink-0">
@@ -113,13 +103,7 @@ function StudentRow({
 				</p>
 			</div>
 			{canMark ? (
-				<AttendanceToggle
-					value={localStatus}
-					onChange={(status) => {
-						setLocalStatus(status);
-						debouncedMark(status);
-					}}
-				/>
+				<AttendanceToggle value={status} onChange={onChange} />
 			) : (
 				<span className="shrink-0 text-xs text-muted-foreground">
 					{student.status === "present"
@@ -144,10 +128,38 @@ export function ModuleStudentsPanel({
 		getModuleRosterOptions(moduleId),
 	);
 	const canMark = useHasPermission("courses", "update");
+	const markMutation = useMarkModuleAttendance(moduleId);
 	const [selectedStudent, setSelectedStudent] = useState<{
 		id: string;
 		name: string;
 	} | null>(null);
+
+	const [overrides, setOverrides] = useState<Record<string, PresentAbsent>>({});
+	const pendingRef = useRef<Map<string, PresentAbsent>>(new Map());
+
+	const flush = useDebouncedCallback(() => {
+		const records = Array.from(pendingRef.current, ([studentId, status]) => ({
+			studentId,
+			status,
+		}));
+		pendingRef.current.clear();
+		if (records.length === 0) return;
+		markMutation.mutate(records, {
+			onSuccess: () => {
+				setOverrides((prev) => {
+					const next = { ...prev };
+					for (const { studentId } of records) delete next[studentId];
+					return next;
+				});
+			},
+		});
+	}, 600);
+
+	function handleChange(studentId: string, status: PresentAbsent) {
+		setOverrides((prev) => ({ ...prev, [studentId]: status }));
+		pendingRef.current.set(studentId, status);
+		flush();
+	}
 
 	const students = data ?? [];
 
@@ -179,8 +191,11 @@ export function ModuleStudentsPanel({
 					<StudentRow
 						key={student.studentId}
 						student={student}
-						moduleId={moduleId}
+						status={
+							overrides[student.studentId] ?? toPresentAbsent(student.status)
+						}
 						canMark={canMark}
+						onChange={(status) => handleChange(student.studentId, status)}
 						onSelect={() =>
 							setSelectedStudent({ id: student.studentId, name: student.name })
 						}

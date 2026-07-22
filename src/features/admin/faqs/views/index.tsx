@@ -2,9 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { EditIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
-import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { EditDialog } from "#/components/shared/dialog/edit-dialog";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
@@ -207,29 +206,34 @@ export function FaqsView() {
 				/>
 			</ListCard>
 
-			{isCreateOpen && (
-				<CreateDialogV2
-					title="New FAQ"
-					description="Add a question to the public help page"
-					isOpen={isCreateOpen}
-					onOpenChange={setIsCreateOpen}
-				>
-					<FaqForm onSuccess={() => setIsCreateOpen(false)} />
-				</CreateDialogV2>
-			)}
+			<FormDialog
+				title="New FAQ"
+				description="Add a question to the public help page"
+				open={isCreateOpen}
+				onOpenChange={setIsCreateOpen}
+			>
+				<FaqForm
+					onSuccess={() => setIsCreateOpen(false)}
+					onCancel={() => setIsCreateOpen(false)}
+				/>
+			</FormDialog>
 
-			{editing && (
-				<EditDialog
-					title="Edit FAQ"
-					description="Update this question and answer"
-					isOpen={!!editing}
-					onOpenChange={(open) => {
-						if (!open) setEditing(null);
-					}}
-				>
-					<FaqForm initialValues={editing} onSuccess={() => setEditing(null)} />
-				</EditDialog>
-			)}
+			<FormDialog
+				title="Edit FAQ"
+				description="Update this question and answer"
+				open={!!editing}
+				onOpenChange={(open) => {
+					if (!open) setEditing(null);
+				}}
+			>
+				{editing && (
+					<FaqForm
+						initialValues={editing}
+						onSuccess={() => setEditing(null)}
+						onCancel={() => setEditing(null)}
+					/>
+				)}
+			</FormDialog>
 
 			{deleting && (
 				<DeleteDialog

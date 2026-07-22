@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
-import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { FieldGroup, FieldLegend, FieldSet } from "#/components/ui/field";
 import { SettingsLoadingArt } from "#/features/admin/settings/components/settings-illustrations";
@@ -143,19 +142,14 @@ function ContactForm({ settings }: { settings: IAppSettings }) {
 export function ContactView() {
 	const { data: settings, isLoading } = useQuery(getSettingsOptions());
 
-	return (
-		<ListCard
-			title="Contact information"
-			description="Shown on the public contact page and in the mobile app."
-			isLoading={isLoading || !settings}
-			loading={
-				<LoadingState
-					art={<SettingsLoadingArt />}
-					text="Loading contact information…"
-				/>
-			}
-		>
-			{settings && <ContactForm settings={settings} />}
-		</ListCard>
-	);
+	if (isLoading || !settings) {
+		return (
+			<LoadingState
+				art={<SettingsLoadingArt />}
+				text="Loading contact information…"
+			/>
+		);
+	}
+
+	return <ContactForm settings={settings} />;
 }

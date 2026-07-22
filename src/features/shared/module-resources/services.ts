@@ -24,9 +24,10 @@ export async function createModuleResource(
 	moduleId: string,
 	data: ICreateModuleResourcePayload,
 ) {
+	const { moduleId: _moduleId, ...body } = data;
 	const response = await axiosInstance.post<IModuleResource>(
 		moduleResourcesPath(moduleId),
-		data,
+		body,
 	);
 	return response.data;
 }

@@ -23,9 +23,10 @@ export async function createModuleAssignment(
 	moduleId: string,
 	data: ICreateModuleAssignmentPayload,
 ) {
+	const { moduleId: _moduleId, ...body } = data;
 	const response = await axiosInstance.post<IModuleAssignment>(
 		moduleAssignmentsPath(moduleId),
-		data,
+		body,
 	);
 	return response.data;
 }

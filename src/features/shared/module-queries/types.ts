@@ -9,8 +9,7 @@ export interface IModuleQueryMessage {
 	queryId: string;
 	authorId: string;
 	author?: IModuleQueryAuthor;
-	content: string;
-	files: { url: string }[];
+	body: string;
 	createdAt: string;
 }
 

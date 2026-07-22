@@ -23,9 +23,10 @@ export async function createModuleNote(
 	moduleId: string,
 	data: ICreateModuleNotePayload,
 ) {
+	const { moduleId: _moduleId, ...body } = data;
 	const response = await axiosInstance.post<IModuleNote>(
 		moduleNotesPath(moduleId),
-		data,
+		body,
 	);
 	return response.data;
 }

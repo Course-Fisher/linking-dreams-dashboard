@@ -25,10 +25,10 @@ import { ModuleQueriesTab } from "#/features/shared/module-queries/components/mo
 import { ModuleResourcesTab } from "#/features/shared/module-resources/components/module-resources-tab";
 
 const TABS = [
-	{ value: "announcements", label: "Announcements", icon: MegaphoneIcon },
 	{ value: "notes", label: "Notes", icon: StickyNoteIcon },
 	{ value: "resources", label: "Resources", icon: FolderIcon },
 	{ value: "assignments", label: "Assignments", icon: ClipboardListIcon },
+	{ value: "announcements", label: "Announcements", icon: MegaphoneIcon },
 	{ value: "discussion", label: "Discussion", icon: MessagesSquareIcon },
 	{ value: "progress", label: "Progress", icon: ChartColumnIcon },
 ] as const satisfies ReadonlyArray<{
@@ -106,16 +106,6 @@ export function ModuleDetailPage({
 
 							<div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
 								<TabsContent
-									value="announcements"
-									className="mt-0 flex h-full min-h-[24rem] flex-col"
-								>
-									<ModuleAnnouncementsTab
-										moduleId={moduleId}
-										courseId={courseId}
-									/>
-								</TabsContent>
-
-								<TabsContent
 									value="notes"
 									className="mt-0 flex h-full min-h-[24rem] flex-col"
 								>
@@ -134,6 +124,16 @@ export function ModuleDetailPage({
 									className="mt-0 flex h-full min-h-[24rem] flex-col"
 								>
 									<ModuleAssignmentsTab
+										moduleId={moduleId}
+										courseId={courseId}
+									/>
+								</TabsContent>
+
+								<TabsContent
+									value="announcements"
+									className="mt-0 flex h-full min-h-[24rem] flex-col"
+								>
+									<ModuleAnnouncementsTab
 										moduleId={moduleId}
 										courseId={courseId}
 									/>

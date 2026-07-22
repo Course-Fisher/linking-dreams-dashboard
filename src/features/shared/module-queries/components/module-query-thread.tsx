@@ -88,7 +88,7 @@ export function ModuleQueryThread({
 											<Bubble variant={isStudent ? "muted" : "default"}>
 												<BubbleContent>
 													<span className="whitespace-pre-wrap">
-														{message.content}
+														{message.body}
 													</span>
 												</BubbleContent>
 											</Bubble>
@@ -112,7 +112,7 @@ export function ModuleQueryThread({
 					className="self-end"
 					size="sm"
 					disabled={content.trim().length === 0 || replyMutation.isPending}
-					onClick={() => replyMutation.mutate({ content: content.trim() })}
+					onClick={() => replyMutation.mutate({ body: content.trim() })}
 				>
 					{replyMutation.isPending ? (
 						<Spinner className="size-4" />

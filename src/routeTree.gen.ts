@@ -52,19 +52,15 @@ import { Route as ProtectedAdminProfileIndexRouteImport } from './routes/_protec
 import { Route as ProtectedAdminPasskeysIndexRouteImport } from './routes/_protected/admin/passkeys/index'
 import { Route as ProtectedAdminInstructorsIndexRouteImport } from './routes/_protected/admin/instructors/index'
 import { Route as ProtectedAdminFinanceIndexRouteImport } from './routes/_protected/admin/finance/index'
-import { Route as ProtectedAdminFaqsIndexRouteImport } from './routes/_protected/admin/faqs/index'
 import { Route as ProtectedAdminEnrollmentsIndexRouteImport } from './routes/_protected/admin/enrollments/index'
 import { Route as ProtectedAdminCoursesIndexRouteImport } from './routes/_protected/admin/courses/index'
 import { Route as ProtectedAdminCouponsIndexRouteImport } from './routes/_protected/admin/coupons/index'
-import { Route as ProtectedAdminContactIndexRouteImport } from './routes/_protected/admin/contact/index'
 import { Route as ProtectedAdminChangePasswordIndexRouteImport } from './routes/_protected/admin/change-password/index'
 import { Route as ProtectedAdminCategoriesIndexRouteImport } from './routes/_protected/admin/categories/index'
 import { Route as ProtectedInstructorStudentsStudentIdRouteImport } from './routes/_protected/instructor/students/$studentId'
 import { Route as ProtectedInstructorCoursesCreateRouteImport } from './routes/_protected/instructor/courses/create'
 import { Route as ProtectedInstructorCategoriesCreateRouteImport } from './routes/_protected/instructor/categories/create'
 import { Route as ProtectedAdminStudentsStudentIdRouteImport } from './routes/_protected/admin/students/$studentId'
-import { Route as ProtectedAdminLegalTermsRouteImport } from './routes/_protected/admin/legal/terms'
-import { Route as ProtectedAdminLegalPrivacyRouteImport } from './routes/_protected/admin/legal/privacy'
 import { Route as ProtectedAdminFinanceLedgerRouteImport } from './routes/_protected/admin/finance/ledger'
 import { Route as ProtectedAdminFinanceDaybookRouteImport } from './routes/_protected/admin/finance/daybook'
 import { Route as ProtectedAdminCategoriesCreateRouteImport } from './routes/_protected/admin/categories/create'
@@ -327,11 +323,6 @@ const ProtectedAdminFinanceIndexRoute =
     path: '/',
     getParentRoute: () => ProtectedAdminFinanceRouteRoute,
   } as any)
-const ProtectedAdminFaqsIndexRoute = ProtectedAdminFaqsIndexRouteImport.update({
-  id: '/faqs/',
-  path: '/faqs/',
-  getParentRoute: () => ProtectedAdminRoute,
-} as any)
 const ProtectedAdminEnrollmentsIndexRoute =
   ProtectedAdminEnrollmentsIndexRouteImport.update({
     id: '/',
@@ -348,12 +339,6 @@ const ProtectedAdminCouponsIndexRoute =
   ProtectedAdminCouponsIndexRouteImport.update({
     id: '/coupons/',
     path: '/coupons/',
-    getParentRoute: () => ProtectedAdminRoute,
-  } as any)
-const ProtectedAdminContactIndexRoute =
-  ProtectedAdminContactIndexRouteImport.update({
-    id: '/contact/',
-    path: '/contact/',
     getParentRoute: () => ProtectedAdminRoute,
   } as any)
 const ProtectedAdminChangePasswordIndexRoute =
@@ -391,18 +376,6 @@ const ProtectedAdminStudentsStudentIdRoute =
     id: '/$studentId',
     path: '/$studentId',
     getParentRoute: () => ProtectedAdminStudentsRouteRoute,
-  } as any)
-const ProtectedAdminLegalTermsRoute =
-  ProtectedAdminLegalTermsRouteImport.update({
-    id: '/legal/terms',
-    path: '/legal/terms',
-    getParentRoute: () => ProtectedAdminRoute,
-  } as any)
-const ProtectedAdminLegalPrivacyRoute =
-  ProtectedAdminLegalPrivacyRouteImport.update({
-    id: '/legal/privacy',
-    path: '/legal/privacy',
-    getParentRoute: () => ProtectedAdminRoute,
   } as any)
 const ProtectedAdminFinanceLedgerRoute =
   ProtectedAdminFinanceLedgerRouteImport.update({
@@ -550,19 +523,15 @@ export interface FileRoutesByFullPath {
   '/admin/categories/create': typeof ProtectedAdminCategoriesCreateRoute
   '/admin/finance/daybook': typeof ProtectedAdminFinanceDaybookRoute
   '/admin/finance/ledger': typeof ProtectedAdminFinanceLedgerRoute
-  '/admin/legal/privacy': typeof ProtectedAdminLegalPrivacyRoute
-  '/admin/legal/terms': typeof ProtectedAdminLegalTermsRoute
   '/admin/students/$studentId': typeof ProtectedAdminStudentsStudentIdRoute
   '/instructor/categories/create': typeof ProtectedInstructorCategoriesCreateRoute
   '/instructor/courses/create': typeof ProtectedInstructorCoursesCreateRoute
   '/instructor/students/$studentId': typeof ProtectedInstructorStudentsStudentIdRoute
   '/admin/categories/': typeof ProtectedAdminCategoriesIndexRoute
   '/admin/change-password/': typeof ProtectedAdminChangePasswordIndexRoute
-  '/admin/contact/': typeof ProtectedAdminContactIndexRoute
   '/admin/coupons/': typeof ProtectedAdminCouponsIndexRoute
   '/admin/courses/': typeof ProtectedAdminCoursesIndexRoute
   '/admin/enrollments/': typeof ProtectedAdminEnrollmentsIndexRoute
-  '/admin/faqs/': typeof ProtectedAdminFaqsIndexRoute
   '/admin/finance/': typeof ProtectedAdminFinanceIndexRoute
   '/admin/instructors/': typeof ProtectedAdminInstructorsIndexRoute
   '/admin/passkeys/': typeof ProtectedAdminPasskeysIndexRoute
@@ -611,19 +580,15 @@ export interface FileRoutesByTo {
   '/admin/categories/create': typeof ProtectedAdminCategoriesCreateRoute
   '/admin/finance/daybook': typeof ProtectedAdminFinanceDaybookRoute
   '/admin/finance/ledger': typeof ProtectedAdminFinanceLedgerRoute
-  '/admin/legal/privacy': typeof ProtectedAdminLegalPrivacyRoute
-  '/admin/legal/terms': typeof ProtectedAdminLegalTermsRoute
   '/admin/students/$studentId': typeof ProtectedAdminStudentsStudentIdRoute
   '/instructor/categories/create': typeof ProtectedInstructorCategoriesCreateRoute
   '/instructor/courses/create': typeof ProtectedInstructorCoursesCreateRoute
   '/instructor/students/$studentId': typeof ProtectedInstructorStudentsStudentIdRoute
   '/admin/categories': typeof ProtectedAdminCategoriesIndexRoute
   '/admin/change-password': typeof ProtectedAdminChangePasswordIndexRoute
-  '/admin/contact': typeof ProtectedAdminContactIndexRoute
   '/admin/coupons': typeof ProtectedAdminCouponsIndexRoute
   '/admin/courses': typeof ProtectedAdminCoursesIndexRoute
   '/admin/enrollments': typeof ProtectedAdminEnrollmentsIndexRoute
-  '/admin/faqs': typeof ProtectedAdminFaqsIndexRoute
   '/admin/finance': typeof ProtectedAdminFinanceIndexRoute
   '/admin/instructors': typeof ProtectedAdminInstructorsIndexRoute
   '/admin/passkeys': typeof ProtectedAdminPasskeysIndexRoute
@@ -687,19 +652,15 @@ export interface FileRoutesById {
   '/_protected/admin/categories/create': typeof ProtectedAdminCategoriesCreateRoute
   '/_protected/admin/finance/daybook': typeof ProtectedAdminFinanceDaybookRoute
   '/_protected/admin/finance/ledger': typeof ProtectedAdminFinanceLedgerRoute
-  '/_protected/admin/legal/privacy': typeof ProtectedAdminLegalPrivacyRoute
-  '/_protected/admin/legal/terms': typeof ProtectedAdminLegalTermsRoute
   '/_protected/admin/students/$studentId': typeof ProtectedAdminStudentsStudentIdRoute
   '/_protected/instructor/categories/create': typeof ProtectedInstructorCategoriesCreateRoute
   '/_protected/instructor/courses/create': typeof ProtectedInstructorCoursesCreateRoute
   '/_protected/instructor/students/$studentId': typeof ProtectedInstructorStudentsStudentIdRoute
   '/_protected/admin/categories/': typeof ProtectedAdminCategoriesIndexRoute
   '/_protected/admin/change-password/': typeof ProtectedAdminChangePasswordIndexRoute
-  '/_protected/admin/contact/': typeof ProtectedAdminContactIndexRoute
   '/_protected/admin/coupons/': typeof ProtectedAdminCouponsIndexRoute
   '/_protected/admin/courses/': typeof ProtectedAdminCoursesIndexRoute
   '/_protected/admin/enrollments/': typeof ProtectedAdminEnrollmentsIndexRoute
-  '/_protected/admin/faqs/': typeof ProtectedAdminFaqsIndexRoute
   '/_protected/admin/finance/': typeof ProtectedAdminFinanceIndexRoute
   '/_protected/admin/instructors/': typeof ProtectedAdminInstructorsIndexRoute
   '/_protected/admin/passkeys/': typeof ProtectedAdminPasskeysIndexRoute
@@ -764,19 +725,15 @@ export interface FileRouteTypes {
     | '/admin/categories/create'
     | '/admin/finance/daybook'
     | '/admin/finance/ledger'
-    | '/admin/legal/privacy'
-    | '/admin/legal/terms'
     | '/admin/students/$studentId'
     | '/instructor/categories/create'
     | '/instructor/courses/create'
     | '/instructor/students/$studentId'
     | '/admin/categories/'
     | '/admin/change-password/'
-    | '/admin/contact/'
     | '/admin/coupons/'
     | '/admin/courses/'
     | '/admin/enrollments/'
-    | '/admin/faqs/'
     | '/admin/finance/'
     | '/admin/instructors/'
     | '/admin/passkeys/'
@@ -825,19 +782,15 @@ export interface FileRouteTypes {
     | '/admin/categories/create'
     | '/admin/finance/daybook'
     | '/admin/finance/ledger'
-    | '/admin/legal/privacy'
-    | '/admin/legal/terms'
     | '/admin/students/$studentId'
     | '/instructor/categories/create'
     | '/instructor/courses/create'
     | '/instructor/students/$studentId'
     | '/admin/categories'
     | '/admin/change-password'
-    | '/admin/contact'
     | '/admin/coupons'
     | '/admin/courses'
     | '/admin/enrollments'
-    | '/admin/faqs'
     | '/admin/finance'
     | '/admin/instructors'
     | '/admin/passkeys'
@@ -900,19 +853,15 @@ export interface FileRouteTypes {
     | '/_protected/admin/categories/create'
     | '/_protected/admin/finance/daybook'
     | '/_protected/admin/finance/ledger'
-    | '/_protected/admin/legal/privacy'
-    | '/_protected/admin/legal/terms'
     | '/_protected/admin/students/$studentId'
     | '/_protected/instructor/categories/create'
     | '/_protected/instructor/courses/create'
     | '/_protected/instructor/students/$studentId'
     | '/_protected/admin/categories/'
     | '/_protected/admin/change-password/'
-    | '/_protected/admin/contact/'
     | '/_protected/admin/coupons/'
     | '/_protected/admin/courses/'
     | '/_protected/admin/enrollments/'
-    | '/_protected/admin/faqs/'
     | '/_protected/admin/finance/'
     | '/_protected/admin/instructors/'
     | '/_protected/admin/passkeys/'
@@ -1257,13 +1206,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedAdminFinanceIndexRouteImport
       parentRoute: typeof ProtectedAdminFinanceRouteRoute
     }
-    '/_protected/admin/faqs/': {
-      id: '/_protected/admin/faqs/'
-      path: '/faqs'
-      fullPath: '/admin/faqs/'
-      preLoaderRoute: typeof ProtectedAdminFaqsIndexRouteImport
-      parentRoute: typeof ProtectedAdminRoute
-    }
     '/_protected/admin/enrollments/': {
       id: '/_protected/admin/enrollments/'
       path: '/'
@@ -1283,13 +1225,6 @@ declare module '@tanstack/react-router' {
       path: '/coupons'
       fullPath: '/admin/coupons/'
       preLoaderRoute: typeof ProtectedAdminCouponsIndexRouteImport
-      parentRoute: typeof ProtectedAdminRoute
-    }
-    '/_protected/admin/contact/': {
-      id: '/_protected/admin/contact/'
-      path: '/contact'
-      fullPath: '/admin/contact/'
-      preLoaderRoute: typeof ProtectedAdminContactIndexRouteImport
       parentRoute: typeof ProtectedAdminRoute
     }
     '/_protected/admin/change-password/': {
@@ -1333,20 +1268,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/students/$studentId'
       preLoaderRoute: typeof ProtectedAdminStudentsStudentIdRouteImport
       parentRoute: typeof ProtectedAdminStudentsRouteRoute
-    }
-    '/_protected/admin/legal/terms': {
-      id: '/_protected/admin/legal/terms'
-      path: '/legal/terms'
-      fullPath: '/admin/legal/terms'
-      preLoaderRoute: typeof ProtectedAdminLegalTermsRouteImport
-      parentRoute: typeof ProtectedAdminRoute
-    }
-    '/_protected/admin/legal/privacy': {
-      id: '/_protected/admin/legal/privacy'
-      path: '/legal/privacy'
-      fullPath: '/admin/legal/privacy'
-      preLoaderRoute: typeof ProtectedAdminLegalPrivacyRouteImport
-      parentRoute: typeof ProtectedAdminRoute
     }
     '/_protected/admin/finance/ledger': {
       id: '/_protected/admin/finance/ledger'
@@ -1666,13 +1587,9 @@ interface ProtectedAdminRouteChildren {
   ProtectedAdminStudentsRouteRoute: typeof ProtectedAdminStudentsRouteRouteWithChildren
   ProtectedAdminIndexRoute: typeof ProtectedAdminIndexRoute
   ProtectedAdminCategoriesCreateRoute: typeof ProtectedAdminCategoriesCreateRoute
-  ProtectedAdminLegalPrivacyRoute: typeof ProtectedAdminLegalPrivacyRoute
-  ProtectedAdminLegalTermsRoute: typeof ProtectedAdminLegalTermsRoute
   ProtectedAdminCategoriesIndexRoute: typeof ProtectedAdminCategoriesIndexRoute
   ProtectedAdminChangePasswordIndexRoute: typeof ProtectedAdminChangePasswordIndexRoute
-  ProtectedAdminContactIndexRoute: typeof ProtectedAdminContactIndexRoute
   ProtectedAdminCouponsIndexRoute: typeof ProtectedAdminCouponsIndexRoute
-  ProtectedAdminFaqsIndexRoute: typeof ProtectedAdminFaqsIndexRoute
   ProtectedAdminPasskeysIndexRoute: typeof ProtectedAdminPasskeysIndexRoute
   ProtectedAdminRefundsIndexRoute: typeof ProtectedAdminRefundsIndexRoute
   ProtectedAdminRolesIndexRoute: typeof ProtectedAdminRolesIndexRoute
@@ -1694,14 +1611,10 @@ const ProtectedAdminRouteChildren: ProtectedAdminRouteChildren = {
     ProtectedAdminStudentsRouteRouteWithChildren,
   ProtectedAdminIndexRoute: ProtectedAdminIndexRoute,
   ProtectedAdminCategoriesCreateRoute: ProtectedAdminCategoriesCreateRoute,
-  ProtectedAdminLegalPrivacyRoute: ProtectedAdminLegalPrivacyRoute,
-  ProtectedAdminLegalTermsRoute: ProtectedAdminLegalTermsRoute,
   ProtectedAdminCategoriesIndexRoute: ProtectedAdminCategoriesIndexRoute,
   ProtectedAdminChangePasswordIndexRoute:
     ProtectedAdminChangePasswordIndexRoute,
-  ProtectedAdminContactIndexRoute: ProtectedAdminContactIndexRoute,
   ProtectedAdminCouponsIndexRoute: ProtectedAdminCouponsIndexRoute,
-  ProtectedAdminFaqsIndexRoute: ProtectedAdminFaqsIndexRoute,
   ProtectedAdminPasskeysIndexRoute: ProtectedAdminPasskeysIndexRoute,
   ProtectedAdminRefundsIndexRoute: ProtectedAdminRefundsIndexRoute,
   ProtectedAdminRolesIndexRoute: ProtectedAdminRolesIndexRoute,

@@ -23,9 +23,10 @@ export async function createModuleAnnouncement(
 	moduleId: string,
 	data: ICreateModuleAnnouncementPayload,
 ) {
+	const { moduleId: _moduleId, ...body } = data;
 	const response = await axiosInstance.post<IModuleAnnouncement>(
 		moduleAnnouncementsPath(moduleId),
-		data,
+		body,
 	);
 	return response.data;
 }

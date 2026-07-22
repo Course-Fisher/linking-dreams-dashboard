@@ -1,8 +1,7 @@
 import { z } from "zod";
 
 export const moduleQueryMessageSchema = z.object({
-	content: z.string().min(1, "Message is required"),
-	files: z.array(z.object({ url: z.string() })).optional(),
+	body: z.string().min(1, "Message is required"),
 });
 
 export type ICreateModuleQueryPayload = z.infer<

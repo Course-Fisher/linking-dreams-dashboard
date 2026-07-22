@@ -33,7 +33,7 @@ export async function gradeModuleSubmission(
 ) {
 	const response = await axiosInstance.patch<IModuleAssignmentSubmission>(
 		`/module-assignment-submissions/${submissionId}`,
-		{ ...data, status: "graded" },
+		data,
 	);
 	return response.data;
 }
