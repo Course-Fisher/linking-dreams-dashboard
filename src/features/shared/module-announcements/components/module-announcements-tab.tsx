@@ -4,9 +4,15 @@ import { useQuery } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { InlineSection } from "#/components/shared/inline-section";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ErrorState } from "#/components/shared/error-state";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import { MessageGroup } from "#/components/ui/message";
+import {
+	AnnouncementsEmptyArt,
+	AnnouncementsLoadingArt,
+} from "#/features/shared/courses/components/course-illustrations";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import {
 	useCreateModuleAnnouncement,
@@ -26,13 +32,15 @@ export function ModuleAnnouncementsTab({
 }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const canCreate = useHasPermission("courses", "create");
-	const { data, isLoading } = useQuery(getModuleAnnouncementsOptions(moduleId));
+	const { data, isLoading, isError, refetch } = useQuery(
+		getModuleAnnouncementsOptions(moduleId),
+	);
 	const createMutation = useCreateModuleAnnouncement(moduleId, () =>
 		setIsOpen(false),
 	);
 	const announcements = data?.data ?? [];
 
-	const action = canCreate && (
+	const createDialog = canCreate && (
 		<FormDialog
 			title="Add announcement"
 			description="Post an announcement to this live class."
@@ -55,25 +63,38 @@ export function ModuleAnnouncementsTab({
 	);
 
 	return (
-		<InlineSection
-			title="Announcements"
-			description="Manage this live class's announcements."
-			action={action}
-			isLoading={isLoading}
-			isEmpty={announcements.length === 0}
-		>
-			<MessageGroup className="gap-3">
-				{announcements.map((item) => (
-					<ModuleAnnouncementItem
-						key={item.id}
-						item={item}
-						moduleId={moduleId}
-						courseId={courseId}
-						useUpdateModuleAnnouncement={useUpdateModuleAnnouncement}
-						useDeleteModuleAnnouncement={useDeleteModuleAnnouncement}
-					/>
-				))}
-			</MessageGroup>
-		</InlineSection>
+		<div className="flex flex-col gap-3">
+			{createDialog && <div className="flex justify-end">{createDialog}</div>}
+
+			{isLoading ? (
+				<LoadingState
+					art={<AnnouncementsLoadingArt />}
+					text="Loading announcements…"
+				/>
+			) : isError ? (
+				<ErrorState
+					text="Couldn't load announcements."
+					reset={() => refetch()}
+				/>
+			) : announcements.length === 0 ? (
+				<EmptyState
+					art={<AnnouncementsEmptyArt />}
+					title="No announcements yet"
+				/>
+			) : (
+				<MessageGroup className="gap-3">
+					{announcements.map((item) => (
+						<ModuleAnnouncementItem
+							key={item.id}
+							item={item}
+							moduleId={moduleId}
+							courseId={courseId}
+							useUpdateModuleAnnouncement={useUpdateModuleAnnouncement}
+							useDeleteModuleAnnouncement={useDeleteModuleAnnouncement}
+						/>
+					))}
+				</MessageGroup>
+			)}
+		</div>
 	);
 }

@@ -469,6 +469,140 @@ export function AnnouncementsEmptyArt({ className }: ArtProps) {
 	);
 }
 
+export function NotesEmptyArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>No notes</title>
+			<path
+				d="M42 26h94l22 22v76a6 6 0 01-6 6H42a6 6 0 01-6-6V32a6 6 0 016-6z"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+				strokeLinejoin="round"
+			/>
+			<path
+				d="M136 26l22 22h-16a6 6 0 01-6-6V26z"
+				className="fill-muted/60 stroke-muted-foreground/25"
+				strokeWidth="2"
+				strokeLinejoin="round"
+			/>
+			<g
+				className="stroke-muted-foreground/40"
+				strokeWidth="3"
+				strokeLinecap="round"
+			>
+				<line x1="56" y1="70" x2="128" y2="70" />
+				<line x1="56" y1="88" x2="128" y2="88" />
+				<line x1="56" y1="106" x2="100" y2="106" />
+			</g>
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
+				<path
+					d="M118 118l30-30 10 10-30 30-13 3z"
+					className="fill-primary/10 stroke-primary/40"
+					strokeWidth="2"
+					strokeLinejoin="round"
+				/>
+				<path d="M141 105l7 7" className="stroke-primary/40" strokeWidth="2" />
+			</g>
+		</svg>
+	);
+}
+
+export function AnnouncementsLoadingArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Loading announcements</title>
+			<path
+				d="M50 62v26a8 8 0 008 8h6l6 20h10l-4-20h4l50 20V42l-50 20H58a8 8 0 00-8 8z"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+				strokeLinejoin="round"
+			/>
+			<line
+				x1="130"
+				y1="42"
+				x2="130"
+				y2="96"
+				className="stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<g className="origin-[158px_34px] motion-safe:animate-spin [animation-duration:1.2s]">
+				<circle
+					cx="158"
+					cy="34"
+					r="16"
+					className="stroke-muted-foreground/20"
+					strokeWidth="3"
+				/>
+				<path
+					d="M158 18a16 16 0 0116 16"
+					className="stroke-primary"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+			</g>
+		</svg>
+	);
+}
+
+export function NotesLoadingArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Loading notes</title>
+			<path
+				d="M42 26h94l22 22v76a6 6 0 01-6 6H42a6 6 0 01-6-6V32a6 6 0 016-6z"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+				strokeLinejoin="round"
+			/>
+			<path
+				d="M136 26l22 22h-16a6 6 0 01-6-6V26z"
+				className="fill-muted/60 stroke-muted-foreground/25"
+				strokeWidth="2"
+				strokeLinejoin="round"
+			/>
+			<g
+				className="stroke-muted-foreground/40"
+				strokeWidth="3"
+				strokeLinecap="round"
+			>
+				<line x1="56" y1="70" x2="128" y2="70" />
+				<line x1="56" y1="88" x2="128" y2="88" />
+				<line x1="56" y1="106" x2="100" y2="106" />
+			</g>
+			<g className="origin-[140px_112px] motion-safe:animate-spin [animation-duration:1.2s]">
+				<circle
+					cx="140"
+					cy="112"
+					r="16"
+					className="stroke-muted-foreground/20"
+					strokeWidth="3"
+				/>
+				<path
+					d="M140 96a16 16 0 0116 16"
+					className="stroke-primary"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+			</g>
+		</svg>
+	);
+}
+
 export function QuizzesEmptyArt({ className }: ArtProps) {
 	return (
 		<svg
@@ -612,6 +746,54 @@ export function QaEmptyArt({ className }: ArtProps) {
 	);
 }
 
+export function QaLoadingArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Loading queries</title>
+			<path
+				d="M30 34a10 10 0 0110-10h70a10 10 0 0110 10v46a10 10 0 01-10 10H62l-18 16v-16H40a10 10 0 01-10-10z"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+				strokeLinejoin="round"
+			/>
+			<g
+				className="stroke-muted-foreground/40"
+				strokeWidth="3"
+				strokeLinecap="round"
+			>
+				<line x1="48" y1="46" x2="102" y2="46" />
+				<line x1="48" y1="62" x2="86" y2="62" />
+			</g>
+			<path
+				d="M96 78a9 9 0 019-9h48a9 9 0 019 9v30a9 9 0 01-9 9h-6v14l-16-14h-26a9 9 0 01-9-9z"
+				className="fill-primary/10 stroke-primary/40"
+				strokeWidth="2"
+				strokeLinejoin="round"
+			/>
+			<g className="origin-[136px_94px] motion-safe:animate-spin [animation-duration:1.2s]">
+				<circle
+					cx="136"
+					cy="94"
+					r="12"
+					className="stroke-muted-foreground/20"
+					strokeWidth="3"
+				/>
+				<path
+					d="M136 82a12 12 0 0112 12"
+					className="stroke-primary"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+			</g>
+		</svg>
+	);
+}
+
 export function ProgressEmptyArt({ className }: ArtProps) {
 	return (
 		<svg
@@ -644,6 +826,69 @@ export function ProgressEmptyArt({ className }: ArtProps) {
 				strokeLinejoin="round"
 			/>
 			<circle cx="140" cy="52" r="4" className="fill-primary" />
+		</svg>
+	);
+}
+
+export function ProgressLoadingArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Loading progress</title>
+			<rect
+				x="34"
+				y="30"
+				width="132"
+				height="94"
+				rx="12"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<g className="fill-primary/15 stroke-primary/40" strokeWidth="2">
+				<rect
+					x="56"
+					y="86"
+					width="16"
+					height="24"
+					rx="2"
+					className="motion-safe:animate-pulse [animation-duration:1.6s]"
+				/>
+				<rect
+					x="84"
+					y="70"
+					width="16"
+					height="40"
+					rx="2"
+					className="motion-safe:animate-pulse [animation-delay:0.2s] [animation-duration:1.6s]"
+				/>
+				<rect
+					x="112"
+					y="52"
+					width="16"
+					height="58"
+					rx="2"
+					className="motion-safe:animate-pulse [animation-delay:0.4s] [animation-duration:1.6s]"
+				/>
+			</g>
+			<g className="origin-[140px_52px] motion-safe:animate-spin [animation-duration:1.2s]">
+				<circle
+					cx="140"
+					cy="52"
+					r="12"
+					className="stroke-muted-foreground/20"
+					strokeWidth="3"
+				/>
+				<path
+					d="M140 40a12 12 0 0112 12"
+					className="stroke-primary"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+			</g>
 		</svg>
 	);
 }
@@ -981,6 +1226,54 @@ export function ResourcesEmptyArt({ className }: ArtProps) {
 	);
 }
 
+export function ResourcesLoadingArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Loading resources</title>
+			<path
+				d="M62 26h44l24 24v66a8 8 0 01-8 8H62a8 8 0 01-8-8V34a8 8 0 018-8z"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<path
+				d="M106 26v24h24"
+				className="stroke-muted-foreground/25"
+				strokeWidth="2"
+				fill="none"
+			/>
+			<g
+				className="stroke-muted-foreground/30"
+				strokeWidth="3"
+				strokeLinecap="round"
+			>
+				<line x1="70" y1="70" x2="118" y2="70" />
+				<line x1="70" y1="84" x2="118" y2="84" />
+				<line x1="70" y1="98" x2="100" y2="98" />
+			</g>
+			<g className="origin-[132px_104px] motion-safe:animate-spin [animation-duration:1.2s]">
+				<circle
+					cx="132"
+					cy="104"
+					r="18"
+					className="stroke-muted-foreground/20"
+					strokeWidth="3"
+				/>
+				<path
+					d="M132 86a18 18 0 0118 18"
+					className="stroke-primary"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+			</g>
+		</svg>
+	);
+}
+
 export function AssignmentsEmptyArt({ className }: ArtProps) {
 	return (
 		<svg
@@ -1042,6 +1335,76 @@ export function AssignmentsEmptyArt({ className }: ArtProps) {
 					strokeLinecap="round"
 					strokeLinejoin="round"
 					fill="none"
+				/>
+			</g>
+		</svg>
+	);
+}
+
+export function AssignmentsLoadingArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Loading assignments</title>
+			<rect
+				x="50"
+				y="28"
+				width="88"
+				height="100"
+				rx="10"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<rect
+				x="76"
+				y="20"
+				width="36"
+				height="16"
+				rx="5"
+				className="fill-primary/10 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<g strokeLinecap="round">
+				{[0, 1, 2, 3].map((row) => (
+					<g key={row}>
+						<rect
+							x="64"
+							y={54 + row * 18}
+							width="10"
+							height="10"
+							rx="2.5"
+							className="fill-card stroke-muted-foreground/35"
+							strokeWidth="2"
+						/>
+						<line
+							x1="82"
+							y1={59 + row * 18}
+							x2="122"
+							y2={59 + row * 18}
+							className="stroke-muted-foreground/30"
+							strokeWidth="3"
+							strokeLinecap="round"
+						/>
+					</g>
+				))}
+			</g>
+			<g className="origin-[140px_112px] motion-safe:animate-spin [animation-duration:1.2s]">
+				<circle
+					cx="140"
+					cy="112"
+					r="18"
+					className="stroke-muted-foreground/20"
+					strokeWidth="3"
+				/>
+				<path
+					d="M140 94a18 18 0 0118 18"
+					className="stroke-primary"
+					strokeWidth="3"
+					strokeLinecap="round"
 				/>
 			</g>
 		</svg>

@@ -6,7 +6,10 @@ import { CategoryBarChart } from "#/components/shared/charts";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
-import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import {
+	SessionsEmptyArt,
+	SessionsLoadingArt,
+} from "#/features/shared/courses/components/course-illustrations";
 import { getModuleRosterOptions } from "../queries";
 
 export function ModuleAttendanceSummaryTable({
@@ -20,7 +23,9 @@ export function ModuleAttendanceSummaryTable({
 	const rows = data ?? [];
 
 	if (isLoading) {
-		return <LoadingState text="Crunching attendance…" />;
+		return (
+			<LoadingState art={<SessionsLoadingArt />} text="Crunching attendance…" />
+		);
 	}
 
 	if (isError) {

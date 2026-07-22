@@ -5,8 +5,14 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { DraggableList } from "#/components/shared/draggable-list";
-import { InlineSection } from "#/components/shared/inline-section";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ErrorState } from "#/components/shared/error-state";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
+import {
+	AssignmentsEmptyArt,
+	AssignmentsLoadingArt,
+} from "#/features/shared/courses/components/course-illustrations";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { moduleAssignmentsKeys } from "../constants";
 import {
@@ -27,7 +33,9 @@ export function ModuleAssignmentsTab({
 	const [isOpen, setIsOpen] = useState(false);
 	const canCreate = useHasPermission("courses", "create");
 	const queryClient = useQueryClient();
-	const { data, isLoading } = useQuery(getModuleAssignmentsOptions(moduleId));
+	const { data, isLoading, isError, refetch } = useQuery(
+		getModuleAssignmentsOptions(moduleId),
+	);
 	const createMutation = useCreateModuleAssignment(moduleId, () =>
 		setIsOpen(false),
 	);
@@ -50,7 +58,7 @@ export function ModuleAssignmentsTab({
 		reorderMutation.mutate(orders);
 	}
 
-	const action = canCreate && (
+	const createDialog = canCreate && (
 		<FormDialog
 			title="Add assignment"
 			description="Create an assignment for students to submit."
@@ -75,28 +83,35 @@ export function ModuleAssignmentsTab({
 	);
 
 	return (
-		<InlineSection
-			title="Assignments"
-			description="Manage this live class's assignments."
-			action={action}
-			isLoading={isLoading}
-			isEmpty={assignments.length === 0}
-		>
-			<DraggableList
-				items={assignments}
-				getItemId={(item) => item.id}
-				getItemLabel={(item) => item.title}
-				itemNoun="assignment"
-				renderItem={(item) => (
-					<ModuleAssignmentItem
-						item={item}
-						moduleId={moduleId}
-						courseId={courseId}
-					/>
-				)}
-				onReorder={handleReorder}
-				isPending={reorderMutation.isPending}
-			/>
-		</InlineSection>
+		<div className="flex flex-col gap-3">
+			{createDialog && <div className="flex justify-end">{createDialog}</div>}
+
+			{isLoading ? (
+				<LoadingState
+					art={<AssignmentsLoadingArt />}
+					text="Loading assignments…"
+				/>
+			) : isError ? (
+				<ErrorState text="Couldn't load assignments." reset={() => refetch()} />
+			) : assignments.length === 0 ? (
+				<EmptyState art={<AssignmentsEmptyArt />} title="No assignments yet" />
+			) : (
+				<DraggableList
+					items={assignments}
+					getItemId={(item) => item.id}
+					getItemLabel={(item) => item.title}
+					itemNoun="assignment"
+					renderItem={(item) => (
+						<ModuleAssignmentItem
+							item={item}
+							moduleId={moduleId}
+							courseId={courseId}
+						/>
+					)}
+					onReorder={handleReorder}
+					isPending={reorderMutation.isPending}
+				/>
+			)}
+		</div>
 	);
 }

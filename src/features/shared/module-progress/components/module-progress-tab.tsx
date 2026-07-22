@@ -6,7 +6,10 @@ import { CategoryBarChart } from "#/components/shared/charts";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
-import { ProgressEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import {
+	ProgressEmptyArt,
+	ProgressLoadingArt,
+} from "#/features/shared/courses/components/course-illustrations";
 import { getModuleProgressSummaryOptions } from "../queries";
 
 export function ModuleProgressTab({ moduleId }: { moduleId: string }) {
@@ -17,7 +20,9 @@ export function ModuleProgressTab({ moduleId }: { moduleId: string }) {
 	const students = data?.students ?? [];
 
 	if (isLoading) {
-		return <LoadingState text="Loading progress…" />;
+		return (
+			<LoadingState art={<ProgressLoadingArt />} text="Loading progress…" />
+		);
 	}
 
 	if (isError) {

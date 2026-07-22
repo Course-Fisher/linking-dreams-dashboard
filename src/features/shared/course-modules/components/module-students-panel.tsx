@@ -1,13 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { UsersIcon } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
+import { EnrollmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { getModuleRosterOptions } from "#/features/shared/module-attendance/queries";
 import { StudentProgressDialog } from "#/features/shared/students/components/student-progress-dialog";
 
@@ -46,7 +46,7 @@ export function ModuleStudentsPanel({
 			}
 			empty={
 				<EmptyState
-					icon={<UsersIcon className="size-5" />}
+					art={<EnrollmentsEmptyArt />}
 					title="No students enrolled in this live class yet."
 				/>
 			}

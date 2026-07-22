@@ -4,8 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import {
 	CalendarCheckIcon,
 	ChartColumnIcon,
+	ClipboardListIcon,
 	FolderIcon,
+	MegaphoneIcon,
 	MessagesSquareIcon,
+	StickyNoteIcon,
 } from "lucide-react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { Card, CardContent } from "#/components/ui/card";
@@ -24,9 +27,12 @@ import { ModuleQueriesTab } from "#/features/shared/module-queries/components/mo
 import { ModuleResourcesTab } from "#/features/shared/module-resources/components/module-resources-tab";
 
 const TABS = [
-	{ value: "materials", label: "Materials", icon: FolderIcon },
-	{ value: "attendance", label: "Attendance", icon: CalendarCheckIcon },
+	{ value: "announcements", label: "Announcements", icon: MegaphoneIcon },
+	{ value: "notes", label: "Notes", icon: StickyNoteIcon },
+	{ value: "resources", label: "Resources", icon: FolderIcon },
+	{ value: "assignments", label: "Assignments", icon: ClipboardListIcon },
 	{ value: "discussion", label: "Discussion", icon: MessagesSquareIcon },
+	{ value: "attendance", label: "Attendance", icon: CalendarCheckIcon },
 	{ value: "progress", label: "Progress", icon: ChartColumnIcon },
 ] as const satisfies ReadonlyArray<{
 	value: ModuleDetailTab;
@@ -103,25 +109,36 @@ export function ModuleDetailPage({
 
 							<div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
 								<TabsContent
-									value="materials"
-									className="mt-0 flex flex-col gap-5"
+									value="announcements"
+									className="mt-0 flex h-full min-h-[24rem] flex-col"
 								>
 									<ModuleAnnouncementsTab
 										moduleId={moduleId}
 										courseId={courseId}
 									/>
+								</TabsContent>
+
+								<TabsContent
+									value="notes"
+									className="mt-0 flex h-full min-h-[24rem] flex-col"
+								>
 									<ModuleNotesTab moduleId={moduleId} courseId={courseId} />
+								</TabsContent>
+
+								<TabsContent
+									value="resources"
+									className="mt-0 flex h-full min-h-[24rem] flex-col"
+								>
 									<ModuleResourcesTab moduleId={moduleId} courseId={courseId} />
+								</TabsContent>
+
+								<TabsContent
+									value="assignments"
+									className="mt-0 flex h-full min-h-[24rem] flex-col"
+								>
 									<ModuleAssignmentsTab
 										moduleId={moduleId}
 										courseId={courseId}
-									/>
-								</TabsContent>
-
-								<TabsContent value="attendance" className="mt-0">
-									<ModuleAttendanceTab
-										moduleId={moduleId}
-										moduleTitle={courseModule.title}
 									/>
 								</TabsContent>
 
@@ -130,6 +147,16 @@ export function ModuleDetailPage({
 									className="mt-0 flex h-full min-h-[24rem] flex-col"
 								>
 									<ModuleQueriesTab moduleId={moduleId} />
+								</TabsContent>
+
+								<TabsContent
+									value="attendance"
+									className="mt-0 flex h-full min-h-[24rem] flex-col"
+								>
+									<ModuleAttendanceTab
+										moduleId={moduleId}
+										moduleTitle={courseModule.title}
+									/>
 								</TabsContent>
 
 								<TabsContent

@@ -5,8 +5,14 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { DraggableList } from "#/components/shared/draggable-list";
-import { InlineSection } from "#/components/shared/inline-section";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ErrorState } from "#/components/shared/error-state";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
+import {
+	ResourcesEmptyArt,
+	ResourcesLoadingArt,
+} from "#/features/shared/courses/components/course-illustrations";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { moduleResourcesKeys } from "../constants";
 import {
@@ -29,7 +35,9 @@ export function ModuleResourcesTab({
 	const [isOpen, setIsOpen] = useState(false);
 	const canCreate = useHasPermission("courses", "create");
 	const queryClient = useQueryClient();
-	const { data, isLoading } = useQuery(getModuleResourcesOptions(moduleId));
+	const { data, isLoading, isError, refetch } = useQuery(
+		getModuleResourcesOptions(moduleId),
+	);
 	const createMutation = useCreateModuleResource(moduleId, () =>
 		setIsOpen(false),
 	);
@@ -52,7 +60,7 @@ export function ModuleResourcesTab({
 		reorderMutation.mutate(orders);
 	}
 
-	const action = canCreate && (
+	const createDialog = canCreate && (
 		<FormDialog
 			title="Add resource"
 			description="Attach a downloadable file or an external link for students."
@@ -75,30 +83,34 @@ export function ModuleResourcesTab({
 	);
 
 	return (
-		<InlineSection
-			title="Resources"
-			description="Manage this live class's resources."
-			action={action}
-			isLoading={isLoading}
-			isEmpty={resources.length === 0}
-		>
-			<DraggableList
-				items={resources}
-				getItemId={(item) => item.id}
-				getItemLabel={(item) => item.title}
-				itemNoun="resource"
-				renderItem={(item) => (
-					<ModuleResourceItem
-						item={item}
-						moduleId={moduleId}
-						courseId={courseId}
-						useUpdateModuleResource={useUpdateModuleResource}
-						useDeleteModuleResource={useDeleteModuleResource}
-					/>
-				)}
-				onReorder={handleReorder}
-				isPending={reorderMutation.isPending}
-			/>
-		</InlineSection>
+		<div className="flex flex-col gap-3">
+			{createDialog && <div className="flex justify-end">{createDialog}</div>}
+
+			{isLoading ? (
+				<LoadingState art={<ResourcesLoadingArt />} text="Loading resources…" />
+			) : isError ? (
+				<ErrorState text="Couldn't load resources." reset={() => refetch()} />
+			) : resources.length === 0 ? (
+				<EmptyState art={<ResourcesEmptyArt />} title="No resources yet" />
+			) : (
+				<DraggableList
+					items={resources}
+					getItemId={(item) => item.id}
+					getItemLabel={(item) => item.title}
+					itemNoun="resource"
+					renderItem={(item) => (
+						<ModuleResourceItem
+							item={item}
+							moduleId={moduleId}
+							courseId={courseId}
+							useUpdateModuleResource={useUpdateModuleResource}
+							useDeleteModuleResource={useDeleteModuleResource}
+						/>
+					)}
+					onReorder={handleReorder}
+					isPending={reorderMutation.isPending}
+				/>
+			)}
+		</div>
 	);
 }

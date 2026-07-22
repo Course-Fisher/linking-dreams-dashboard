@@ -13,7 +13,10 @@ import {
 	MessageHeader,
 } from "#/components/ui/message";
 import { ScrollArea } from "#/components/ui/scroll-area";
-import { QaEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import {
+	QaEmptyArt,
+	QaLoadingArt,
+} from "#/features/shared/courses/components/course-illustrations";
 import { getModuleQueriesOptions } from "../queries";
 import type { IModuleQueryListItem } from "../types";
 import { ModuleQueryThread } from "./module-query-thread";
@@ -61,7 +64,7 @@ export function ModuleQueriesTab({ moduleId }: { moduleId: string }) {
 	const threads = data?.data ?? [];
 
 	if (isLoading) {
-		return <LoadingState text="Loading queries…" />;
+		return <LoadingState art={<QaLoadingArt />} text="Loading queries…" />;
 	}
 
 	if (threads.length === 0) {

@@ -18,7 +18,7 @@ export function ModuleAttendanceTab({
 	const canMark = useHasPermission("courses", "update");
 
 	return (
-		<div className="flex flex-col gap-3">
+		<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
 			{canMark && (
 				<div className="flex justify-end">
 					<Button size="sm" onClick={() => setIsMarkOpen(true)}>
@@ -27,7 +27,9 @@ export function ModuleAttendanceTab({
 					</Button>
 				</div>
 			)}
-			<ModuleAttendanceSummaryTable moduleId={moduleId} />
+			<div className="flex min-h-0 flex-1 flex-col">
+				<ModuleAttendanceSummaryTable moduleId={moduleId} />
+			</div>
 			{isMarkOpen && (
 				<MarkAttendanceDialog
 					moduleId={moduleId}

@@ -4,9 +4,15 @@ import { useQuery } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { InlineSection } from "#/components/shared/inline-section";
+import { EmptyState } from "#/components/shared/empty-state";
+import { ErrorState } from "#/components/shared/error-state";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import { MessageGroup } from "#/components/ui/message";
+import {
+	NotesEmptyArt,
+	NotesLoadingArt,
+} from "#/features/shared/courses/components/course-illustrations";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import {
 	useCreateModuleNote,
@@ -26,11 +32,13 @@ export function ModuleNotesTab({
 }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const canCreate = useHasPermission("courses", "create");
-	const { data, isLoading } = useQuery(getModuleNotesOptions(moduleId));
+	const { data, isLoading, isError, refetch } = useQuery(
+		getModuleNotesOptions(moduleId),
+	);
 	const createMutation = useCreateModuleNote(moduleId, () => setIsOpen(false));
 	const notes = data?.data ?? [];
 
-	const action = canCreate && (
+	const createDialog = canCreate && (
 		<FormDialog
 			title="Add note"
 			description="Share a note with everyone in this live class, or specific students."
@@ -53,25 +61,29 @@ export function ModuleNotesTab({
 	);
 
 	return (
-		<InlineSection
-			title="Notes"
-			description="Manage this live class's notes."
-			action={action}
-			isLoading={isLoading}
-			isEmpty={notes.length === 0}
-		>
-			<MessageGroup className="gap-3">
-				{notes.map((item) => (
-					<ModuleNoteItem
-						key={item.id}
-						item={item}
-						moduleId={moduleId}
-						courseId={courseId}
-						useUpdateModuleNote={useUpdateModuleNote}
-						useDeleteModuleNote={useDeleteModuleNote}
-					/>
-				))}
-			</MessageGroup>
-		</InlineSection>
+		<div className="flex flex-col gap-3">
+			{createDialog && <div className="flex justify-end">{createDialog}</div>}
+
+			{isLoading ? (
+				<LoadingState art={<NotesLoadingArt />} text="Loading notes…" />
+			) : isError ? (
+				<ErrorState text="Couldn't load notes." reset={() => refetch()} />
+			) : notes.length === 0 ? (
+				<EmptyState art={<NotesEmptyArt />} title="No notes yet" />
+			) : (
+				<MessageGroup className="gap-3">
+					{notes.map((item) => (
+						<ModuleNoteItem
+							key={item.id}
+							item={item}
+							moduleId={moduleId}
+							courseId={courseId}
+							useUpdateModuleNote={useUpdateModuleNote}
+							useDeleteModuleNote={useDeleteModuleNote}
+						/>
+					))}
+				</MessageGroup>
+			)}
+		</div>
 	);
 }
