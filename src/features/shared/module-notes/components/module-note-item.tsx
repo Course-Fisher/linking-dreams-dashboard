@@ -4,19 +4,14 @@ import { EditIcon, StickyNoteIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { ModuleItemCard } from "#/components/shared/module-item-card";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { RichTextContent } from "#/components/tiptap";
-import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import { Button } from "#/components/ui/button";
-import {
-	Message,
-	MessageContent,
-	MessageFooter,
-	MessageHeader,
-} from "#/components/ui/message";
 import { ModuleNoteForm } from "#/features/shared/module-notes/components/module-note-form";
 import type { IUpdateModuleNotePayload } from "#/features/shared/module-notes/schema";
 import type { IModuleNote } from "#/features/shared/module-notes/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 type UseUpdateModuleNote = (
 	moduleId: string,
@@ -46,6 +41,8 @@ export function ModuleNoteItem({
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const canUpdate = useHasPermission("courses", "update");
+	const canDelete = useHasPermission("courses", "delete");
 
 	const updateMutation = useUpdateModuleNote(moduleId, () =>
 		setIsEditOpen(false),
@@ -54,48 +51,57 @@ export function ModuleNoteItem({
 		setIsDeleteOpen(false),
 	);
 
+	const hasActions = canUpdate || canDelete;
+
 	return (
 		<>
-			<Message align="end">
-				<MessageContent>
-					<MessageHeader>
-						<StickyNoteIcon className="size-3" />
-						<span>{item.title}</span>
-					</MessageHeader>
-					<Bubble variant={item.isPublished ? "default" : "muted"}>
-						<BubbleContent>
-							<RichTextContent html={item.content} />
-						</BubbleContent>
-					</Bubble>
-					<MessageFooter className="gap-1">
-						<PublishToggleButton
-							isPublished={item.isPublished}
-							size="xs"
-							disabled={updateMutation.isPending}
-							onClick={() =>
-								updateMutation.mutate({
-									id: item.id,
-									data: { isPublished: !item.isPublished },
-								})
-							}
-						/>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							onClick={() => setIsEditOpen(true)}
-						>
-							<EditIcon />
-						</Button>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							onClick={() => setIsDeleteOpen(true)}
-						>
-							<TrashIcon />
-						</Button>
-					</MessageFooter>
-				</MessageContent>
-			</Message>
+			<ModuleItemCard
+				icon={<StickyNoteIcon className="size-4 shrink-0" />}
+				title={item.title}
+				actions={
+					hasActions ? (
+						<>
+							{canUpdate && (
+								<PublishToggleButton
+									isPublished={item.isPublished}
+									size="xs"
+									disabled={updateMutation.isPending}
+									onClick={() =>
+										updateMutation.mutate({
+											id: item.id,
+											data: { isPublished: !item.isPublished },
+										})
+									}
+								/>
+							)}
+							{canUpdate && (
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									onClick={() => setIsEditOpen(true)}
+								>
+									<EditIcon />
+								</Button>
+							)}
+							{canDelete && (
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									onClick={() => setIsDeleteOpen(true)}
+								>
+									<TrashIcon />
+								</Button>
+							)}
+						</>
+					) : (
+						<span className="text-xs text-muted-foreground">
+							{item.isPublished ? "Published" : "Draft"}
+						</span>
+					)
+				}
+			>
+				<RichTextContent html={item.content} />
+			</ModuleItemCard>
 
 			<FormDialog
 				title="Edit note"

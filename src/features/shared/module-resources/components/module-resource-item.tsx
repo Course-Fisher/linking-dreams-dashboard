@@ -2,17 +2,20 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { DownloadIcon, EditIcon, FileIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { ModuleItemCard } from "#/components/shared/module-item-card";
 import { stripHtml } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
 import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
 import { ModuleResourceForm } from "#/features/shared/module-resources/components/module-resource-form";
 import type { IUpdateModuleResourcePayload } from "#/features/shared/module-resources/schema";
 import type { IModuleResource } from "#/features/shared/module-resources/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
-import { AttachmentItem } from "#/features/shared/resources/components/attachment-item";
+import { downloadHref } from "#/features/shared/resources/components/attachment-item";
 
 type UseUpdateModuleResource = (
 	moduleId: string,
@@ -87,22 +90,59 @@ export function ModuleResourceItem({
 	};
 
 	const fileUrl = item.type === "link" ? undefined : item.files?.[0]?.url;
+	const hasActions = canUpdate || canDelete;
 
 	return (
 		<>
 			<div ref={setNodeRef} style={style}>
-				<AttachmentItem
+				<ModuleItemCard
+					className="cursor-grab active:cursor-grabbing"
+					icon={<FileIcon className="size-4 shrink-0" />}
 					title={item.title}
-					description={subtitle(item)}
 					badges={item.isFree && <Badge variant="outline">Free</Badge>}
-					onView={() => setIsPreviewOpen(true)}
-					fileUrl={fileUrl}
-					onEdit={canUpdate ? () => setIsEditOpen(true) : undefined}
-					onDelete={canDelete ? () => setIsDeleteOpen(true) : undefined}
+					onClick={() => setIsPreviewOpen(true)}
 					dragHandleProps={{ ...attributes, ...listeners }}
-					dragLabel="Drag to reorder resource"
-					noun="resource"
-				/>
+					actions={
+						hasActions || fileUrl ? (
+							<>
+								{fileUrl && (
+									<Button variant="ghost" size="icon-sm" asChild>
+										<a
+											href={downloadHref(fileUrl)}
+											target="_blank"
+											rel="noreferrer"
+											aria-label="Download resource"
+										>
+											<DownloadIcon />
+										</a>
+									</Button>
+								)}
+								{canUpdate && (
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										onClick={() => setIsEditOpen(true)}
+									>
+										<EditIcon />
+									</Button>
+								)}
+								{canDelete && (
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										onClick={() => setIsDeleteOpen(true)}
+									>
+										<TrashIcon />
+									</Button>
+								)}
+							</>
+						) : (
+							<span className="text-xs text-muted-foreground">View only</span>
+						)
+					}
+				>
+					{subtitle(item)}
+				</ModuleItemCard>
 			</div>
 
 			{canUpdate && (

@@ -2,13 +2,15 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { ClipboardListIcon, EditIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { ModuleItemCard } from "#/components/shared/module-item-card";
 import { stripHtml } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
-import { AttachmentItem } from "#/features/shared/resources/components/attachment-item";
 import { formatDateTime } from "#/lib/date";
 import {
 	useDeleteModuleAssignment,
@@ -58,26 +60,51 @@ export function ModuleAssignmentItem({
 	const description = item.dueAt
 		? `Due ${formatDateTime(item.dueAt)}`
 		: stripHtml(item.description) || "No description";
+	const hasActions = canUpdate || canDelete;
 
 	return (
 		<>
 			<div ref={setNodeRef} style={style}>
-				<AttachmentItem
+				<ModuleItemCard
+					className="cursor-grab active:cursor-grabbing"
+					icon={<ClipboardListIcon className="size-4 shrink-0" />}
 					title={item.title}
-					description={description}
 					badges={
 						item.maxScore != null && (
 							<Badge variant="outline">/{item.maxScore}</Badge>
 						)
 					}
-					onView={() => setIsSubmissionsOpen(true)}
-					fileUrl={item.files?.[0]?.url}
-					onEdit={canUpdate ? () => setIsEditOpen(true) : undefined}
-					onDelete={canDelete ? () => setIsDeleteOpen(true) : undefined}
+					onClick={() => setIsSubmissionsOpen(true)}
 					dragHandleProps={{ ...attributes, ...listeners }}
-					dragLabel="Drag to reorder assignment"
-					noun="assignment"
-				/>
+					actions={
+						hasActions ? (
+							<>
+								{canUpdate && (
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										onClick={() => setIsEditOpen(true)}
+									>
+										<EditIcon />
+									</Button>
+								)}
+								{canDelete && (
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										onClick={() => setIsDeleteOpen(true)}
+									>
+										<TrashIcon />
+									</Button>
+								)}
+							</>
+						) : (
+							<span className="text-xs text-muted-foreground">View only</span>
+						)
+					}
+				>
+					{description}
+				</ModuleItemCard>
 			</div>
 
 			{canUpdate && (

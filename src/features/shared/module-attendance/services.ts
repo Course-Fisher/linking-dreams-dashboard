@@ -31,7 +31,7 @@ export async function markModuleAttendance(
 	moduleId: string,
 	payload: IMarkModuleAttendancePayload,
 ) {
-	const { data } = await axiosInstance.patch<IModuleAttendanceRosterEntry>(
+	const { data } = await axiosInstance.put<IModuleAttendanceRosterEntry>(
 		moduleAttendancePath(moduleId),
 		payload,
 	);

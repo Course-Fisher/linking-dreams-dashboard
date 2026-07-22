@@ -153,10 +153,7 @@ export function ModuleDetailPage({
 									value="attendance"
 									className="mt-0 flex h-full min-h-[24rem] flex-col"
 								>
-									<ModuleAttendanceTab
-										moduleId={moduleId}
-										moduleTitle={courseModule.title}
-									/>
+									<ModuleAttendanceTab moduleId={moduleId} />
 								</TabsContent>
 
 								<TabsContent

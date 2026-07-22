@@ -8,7 +8,6 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import { MessageGroup } from "#/components/ui/message";
 import {
 	NotesEmptyArt,
 	NotesLoadingArt,
@@ -72,7 +71,7 @@ export function ModuleNotesTab({
 				) : notes.length === 0 ? (
 					<EmptyState art={<NotesEmptyArt />} title="No notes yet" />
 				) : (
-					<MessageGroup className="gap-3">
+					<div className="flex flex-col gap-3">
 						{notes.map((item) => (
 							<ModuleNoteItem
 								key={item.id}
@@ -83,7 +82,7 @@ export function ModuleNotesTab({
 								useDeleteModuleNote={useDeleteModuleNote}
 							/>
 						))}
-					</MessageGroup>
+					</div>
 				)}
 			</div>
 		</div>

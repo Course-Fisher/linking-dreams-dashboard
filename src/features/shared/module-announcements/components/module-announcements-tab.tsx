@@ -8,7 +8,6 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import { MessageGroup } from "#/components/ui/message";
 import {
 	AnnouncementsEmptyArt,
 	AnnouncementsLoadingArt,
@@ -83,7 +82,7 @@ export function ModuleAnnouncementsTab({
 						title="No announcements yet"
 					/>
 				) : (
-					<MessageGroup className="gap-3">
+					<div className="flex flex-col gap-3">
 						{announcements.map((item) => (
 							<ModuleAnnouncementItem
 								key={item.id}
@@ -94,7 +93,7 @@ export function ModuleAnnouncementsTab({
 								useDeleteModuleAnnouncement={useDeleteModuleAnnouncement}
 							/>
 						))}
-					</MessageGroup>
+					</div>
 				)}
 			</div>
 		</div>
