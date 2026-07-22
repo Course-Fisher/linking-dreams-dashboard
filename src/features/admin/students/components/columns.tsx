@@ -15,24 +15,46 @@ function StudentNameCell({ student }: { student: IStudent }) {
 			<span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-bold uppercase text-muted-foreground">
 				{student.name.charAt(0)}
 			</span>
-			{student.name}
+			<div className="flex flex-col items-start">
+				<p>{student.name}</p>
+				<p className="text-sm text-muted-foreground">{student.email}</p>
+			</div>
 		</Link>
 	);
 }
 
 export const studentColumns: ColumnDef<IStudent>[] = [
+ 	{
+		id: "name",
+		header: "NAME",
+		enableSorting: false,
+		cell: ({ row }) => (
+			<Link
+				to="/admin/instructors/$instructorId"
+				params={{ instructorId: String(row.original.id) }}
+				className="flex items-center gap-2 font-medium"
+			>
+				<img
+					src={row.original.profileImage}
+					alt={row.original.user.name}
+					className="size-8 rounded-full object-cover"
+				/>
+				<div className="flex flex-col items-start">
+					<p className="hover:underline">{row.original.user.name}</p>
+					<p className="text-sm text-muted-foreground">
+						{row.original.user.email}
+					</p>
+				</div>
+			</Link>
+		),
+	},
+
 	{
 		accessorKey: "name",
 		header: ({ column }) => (
 			<DataTableColumnHeader column={column} title="Name" />
 		),
 		cell: ({ row }) => <StudentNameCell student={row.original} />,
-	},
-	{
-		accessorKey: "email",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Email" />
-		),
 	},
 	{
 		accessorKey: "createdAt",

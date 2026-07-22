@@ -9,8 +9,7 @@ export const getRefundsOptions = (
 ) =>
 	infiniteQueryOptions({
 		queryKey: refundsKeys.lists({ viewerRole, ...filters }),
-		queryFn: ({ pageParam }) =>
-			fetchRefunds(viewerRole, filters, pageParam as number),
+		queryFn: ({ pageParam }) => fetchRefunds(filters, pageParam as number),
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, allPages) =>
 			lastPage.hasMore ? allPages.length + 1 : undefined,
