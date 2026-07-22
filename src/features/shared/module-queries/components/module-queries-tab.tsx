@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { InlineSection } from "#/components/shared/inline-section";
+import { EmptyState } from "#/components/shared/empty-state";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Badge } from "#/components/ui/badge";
 import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import {
@@ -12,6 +13,7 @@ import {
 	MessageHeader,
 } from "#/components/ui/message";
 import { ScrollArea } from "#/components/ui/scroll-area";
+import { QaEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { getModuleQueriesOptions } from "../queries";
 import type { IModuleQueryListItem } from "../types";
 import { ModuleQueryThread } from "./module-query-thread";
@@ -58,13 +60,27 @@ export function ModuleQueriesTab({ moduleId }: { moduleId: string }) {
 
 	const threads = data?.data ?? [];
 
+	if (isLoading) {
+		return <LoadingState text="Loading queries…" />;
+	}
+
+	if (threads.length === 0) {
+		return (
+			<EmptyState
+				art={<QaEmptyArt />}
+				title="No student queries for this live class yet."
+			/>
+		);
+	}
+
 	return (
-		<InlineSection
-			title="Private queries"
-			description="Reply to student questions and mark threads resolved."
-			isLoading={isLoading}
-			isEmpty={threads.length === 0}
-		>
+		<div className="flex flex-col gap-3">
+			<div>
+				<h3 className="text-sm font-bold leading-none">Private queries</h3>
+				<p className="mt-1 text-xs text-muted-foreground">
+					Reply to student questions and mark threads resolved.
+				</p>
+			</div>
 			<div className="grid h-96 grid-cols-1 gap-0 overflow-hidden rounded-lg border md:grid-cols-[20rem_1fr]">
 				<ScrollArea className="min-h-0 border-b px-4 md:border-b-0 md:border-r">
 					<MessageGroup className="gap-2 py-2">
@@ -94,6 +110,6 @@ export function ModuleQueriesTab({ moduleId }: { moduleId: string }) {
 					</div>
 				</ScrollArea>
 			</div>
-		</InlineSection>
+		</div>
 	);
 }

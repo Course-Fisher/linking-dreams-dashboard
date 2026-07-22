@@ -6,6 +6,7 @@ import { CategoryBarChart } from "#/components/shared/charts";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
+import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { getModuleRosterOptions } from "../queries";
 
 export function ModuleAttendanceSummaryTable({
@@ -32,7 +33,12 @@ export function ModuleAttendanceSummaryTable({
 	}
 
 	if (rows.length === 0) {
-		return <EmptyState title="No students enrolled in this live class yet." />;
+		return (
+			<EmptyState
+				art={<SessionsEmptyArt />}
+				title="No students enrolled in this live class yet."
+			/>
+		);
 	}
 
 	return (

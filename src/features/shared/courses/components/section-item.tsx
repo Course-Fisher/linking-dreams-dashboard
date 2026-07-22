@@ -79,6 +79,7 @@ export function SectionItem({
 					className={cn(
 						"group rounded-lg border bg-card transition-colors duration-200",
 						"hover:border-primary/30",
+						item.isPublished && "border-primary/40",
 						isDragging && "border-primary/50 ring-2 ring-primary/20",
 					)}
 				>

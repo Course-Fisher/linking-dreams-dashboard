@@ -17,6 +17,7 @@ import {
 import type { ICourseModule } from "#/features/shared/course-modules/types";
 import { formatModuleSchedule } from "#/features/shared/course-modules/utils";
 import { RowActions } from "#/features/shared/courses/components/row-actions";
+import { cn } from "#/lib/utils";
 
 export function ModuleItem({
 	item,
@@ -58,7 +59,10 @@ export function ModuleItem({
 			<div
 				ref={setNodeRef}
 				style={style}
-				className="flex items-center gap-2 rounded-lg border p-2.5"
+				className={cn(
+					"flex items-center gap-2 rounded-lg border p-2.5",
+					item.isPublished && "border-primary/40",
+				)}
 			>
 				<button
 					type="button"

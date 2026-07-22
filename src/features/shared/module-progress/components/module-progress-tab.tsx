@@ -3,8 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChartColumnIcon } from "lucide-react";
 import { CategoryBarChart } from "#/components/shared/charts";
+import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
-import { InlineSection } from "#/components/shared/inline-section";
+import { LoadingState } from "#/components/shared/loading-state";
+import { ProgressEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { getModuleProgressSummaryOptions } from "../queries";
 
 export function ModuleProgressTab({ moduleId }: { moduleId: string }) {
@@ -14,33 +16,35 @@ export function ModuleProgressTab({ moduleId }: { moduleId: string }) {
 
 	const students = data?.students ?? [];
 
+	if (isLoading) {
+		return <LoadingState text="Loading progress…" />;
+	}
+
+	if (isError) {
+		return <ErrorState text="Couldn't load progress." reset={refetch} />;
+	}
+
+	if (students.length === 0) {
+		return (
+			<EmptyState
+				art={<ProgressEmptyArt />}
+				title="No students enrolled in this live class yet."
+			/>
+		);
+	}
+
 	return (
-		<InlineSection
-			title="Progress"
-			description={
-				data
-					? `${data.completedCount} of ${data.totalStudents} students completed`
-					: "Completion across this live class."
-			}
-			isLoading={isLoading}
-			isEmpty={!isError && students.length === 0}
-		>
-			{isError ? (
-				<ErrorState text="Couldn't load progress." reset={refetch} />
-			) : (
-				<CategoryBarChart
-					title="Completion"
-					description="Each student's progress for this live class"
-					icon={ChartColumnIcon}
-					data={students.map((s) => ({
-						label: s.student?.name ?? s.studentId,
-						value: s.progressPercent,
-					}))}
-					valueFormat={(n) => `${n}%`}
-					aggregate="avg"
-					fill
-				/>
-			)}
-		</InlineSection>
+		<CategoryBarChart
+			title="Completion"
+			description={`${data?.completedCount ?? 0} of ${data?.totalStudents ?? 0} students completed`}
+			icon={ChartColumnIcon}
+			data={students.map((s) => ({
+				label: s.student?.name ?? s.studentId,
+				value: s.progressPercent,
+			}))}
+			valueFormat={(n) => `${n}%`}
+			aggregate="avg"
+			fill
+		/>
 	);
 }

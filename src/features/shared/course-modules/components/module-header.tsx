@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
@@ -53,9 +54,10 @@ export function ModuleHeader({
 					</div>
 
 					{courseModule.description && (
-						<p className="mt-1 max-w-prose text-sm text-muted-foreground">
-							{courseModule.description}
-						</p>
+						<RichTextContent
+							html={courseModule.description}
+							className="mt-1 max-w-prose text-sm text-muted-foreground"
+						/>
 					)}
 
 					<p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">

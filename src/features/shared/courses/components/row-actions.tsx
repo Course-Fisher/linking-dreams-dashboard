@@ -13,6 +13,7 @@ import { cn } from "#/lib/utils";
 
 function IconAction({
 	label,
+	tooltip,
 	onClick,
 	disabled,
 	isPending,
@@ -20,6 +21,7 @@ function IconAction({
 	children,
 }: {
 	label: string;
+	tooltip?: string;
 	onClick: () => void;
 	disabled?: boolean;
 	isPending?: boolean;
@@ -45,7 +47,7 @@ function IconAction({
 					{isPending ? <Spinner /> : children}
 				</Button>
 			</TooltipTrigger>
-			<TooltipContent>{label}</TooltipContent>
+			<TooltipContent>{tooltip ?? label}</TooltipContent>
 		</Tooltip>
 	);
 }
@@ -86,6 +88,13 @@ export function RowActions({
 								? `Unpublish ${noun}`
 								: `Publish ${noun}`
 					}
+					tooltip={
+						publishBlocked
+							? publishBlockedReason
+							: isPublished
+								? "Unpublish"
+								: "Publish"
+					}
 					onClick={onTogglePublish}
 					disabled={publishBlocked || isTogglePending}
 					isPending={isTogglePending}
@@ -99,13 +108,18 @@ export function RowActions({
 			)}
 
 			{canUpdate && (
-				<IconAction label={`Edit ${noun}`} onClick={onEdit}>
+				<IconAction label={`Edit ${noun}`} tooltip="Edit" onClick={onEdit}>
 					<PencilIcon />
 				</IconAction>
 			)}
 
 			{canDelete && (
-				<IconAction label={`Delete ${noun}`} onClick={onDelete} destructive>
+				<IconAction
+					label={`Delete ${noun}`}
+					tooltip="Delete"
+					onClick={onDelete}
+					destructive
+				>
 					<Trash2Icon />
 				</IconAction>
 			)}

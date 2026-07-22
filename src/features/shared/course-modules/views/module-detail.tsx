@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { Card, CardContent } from "#/components/ui/card";
-import { ScrollArea } from "#/components/ui/scroll-area";
 import { Skeleton } from "#/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { ModuleHeader } from "#/features/shared/course-modules/components/module-header";
@@ -102,52 +101,38 @@ export function ModuleDetailPage({
 								</TabsList>
 							</div>
 
-							<TabsContent value="materials" className="min-h-0 flex-1">
-								<ScrollArea className="h-full">
-									<div className="flex flex-col gap-5 px-4 pb-4">
-										<ModuleNotesTab moduleId={moduleId} courseId={courseId} />
-										<ModuleResourcesTab
-											moduleId={moduleId}
-											courseId={courseId}
-										/>
-										<ModuleAssignmentsTab
-											moduleId={moduleId}
-											courseId={courseId}
-										/>
-									</div>
-								</ScrollArea>
-							</TabsContent>
+							<div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+								<TabsContent
+									value="materials"
+									className="mt-0 flex flex-col gap-5"
+								>
+									<ModuleAnnouncementsTab
+										moduleId={moduleId}
+										courseId={courseId}
+									/>
+									<ModuleNotesTab moduleId={moduleId} courseId={courseId} />
+									<ModuleResourcesTab moduleId={moduleId} courseId={courseId} />
+									<ModuleAssignmentsTab
+										moduleId={moduleId}
+										courseId={courseId}
+									/>
+								</TabsContent>
 
-							<TabsContent value="attendance" className="min-h-0 flex-1">
-								<ScrollArea className="h-full">
-									<div className="px-4 pb-4">
-										<ModuleAttendanceTab
-											moduleId={moduleId}
-											moduleTitle={courseModule.title}
-										/>
-									</div>
-								</ScrollArea>
-							</TabsContent>
+								<TabsContent value="attendance" className="mt-0">
+									<ModuleAttendanceTab
+										moduleId={moduleId}
+										moduleTitle={courseModule.title}
+									/>
+								</TabsContent>
 
-							<TabsContent value="discussion" className="min-h-0 flex-1">
-								<ScrollArea className="h-full">
-									<div className="flex flex-col gap-5 px-4 pb-4">
-										<ModuleAnnouncementsTab
-											moduleId={moduleId}
-											courseId={courseId}
-										/>
-										<ModuleQueriesTab moduleId={moduleId} />
-									</div>
-								</ScrollArea>
-							</TabsContent>
+								<TabsContent value="discussion" className="mt-0">
+									<ModuleQueriesTab moduleId={moduleId} />
+								</TabsContent>
 
-							<TabsContent value="progress" className="min-h-0 flex-1">
-								<ScrollArea className="h-full">
-									<div className="px-4 pb-4">
-										<ModuleProgressTab moduleId={moduleId} />
-									</div>
-								</ScrollArea>
-							</TabsContent>
+								<TabsContent value="progress" className="mt-0">
+									<ModuleProgressTab moduleId={moduleId} />
+								</TabsContent>
+							</div>
 						</Tabs>
 					</CardContent>
 				</Card>

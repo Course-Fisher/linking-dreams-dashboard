@@ -31,6 +31,7 @@ export function ModuleStudentsPanel({
 	return (
 		<ListCard
 			fill
+			className="py-0"
 			title="Students"
 			description="Students enrolled in this live class."
 			isLoading={isLoading}

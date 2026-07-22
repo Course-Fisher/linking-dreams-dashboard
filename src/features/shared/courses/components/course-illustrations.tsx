@@ -612,6 +612,42 @@ export function QaEmptyArt({ className }: ArtProps) {
 	);
 }
 
+export function ProgressEmptyArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>No progress yet</title>
+			<rect
+				x="34"
+				y="30"
+				width="132"
+				height="94"
+				rx="12"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<g className="fill-primary/15 stroke-primary/40" strokeWidth="2">
+				<rect x="56" y="86" width="16" height="24" rx="2" />
+				<rect x="84" y="70" width="16" height="40" rx="2" />
+				<rect x="112" y="52" width="16" height="58" rx="2" />
+			</g>
+			<path
+				d="M56 92l28-18 28-22"
+				className="motion-safe:animate-pulse [animation-duration:2s]"
+				stroke="currentColor"
+				strokeWidth="2.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+			<circle cx="140" cy="52" r="4" className="fill-primary" />
+		</svg>
+	);
+}
+
 export function EnrollmentsEmptyArt({ className }: ArtProps) {
 	return (
 		<svg

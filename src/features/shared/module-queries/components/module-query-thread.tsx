@@ -74,25 +74,28 @@ export function ModuleQueryThread({
 				<MessageScroller className="h-96 rounded-lg border">
 					<MessageScrollerViewport>
 						<MessageScrollerContent className="p-3">
-							{(thread.messages ?? []).map((message) => (
-								<Message key={message.id}>
-									<MessageContent>
-										<MessageHeader>
-											<span>{message.author?.name ?? "User"}</span>
-											<span className="ml-auto font-normal">
-												{formatRelativeTime(message.createdAt)}
-											</span>
-										</MessageHeader>
-										<Bubble variant="muted">
-											<BubbleContent>
-												<span className="whitespace-pre-wrap">
-													{message.content}
+							{(thread.messages ?? []).map((message) => {
+								const isStudent = message.authorId === thread.studentId;
+								return (
+									<Message key={message.id} align={isStudent ? "start" : "end"}>
+										<MessageContent>
+											<MessageHeader>
+												<span>{message.author?.name ?? "User"}</span>
+												<span className="ml-auto font-normal">
+													{formatRelativeTime(message.createdAt)}
 												</span>
-											</BubbleContent>
-										</Bubble>
-									</MessageContent>
-								</Message>
-							))}
+											</MessageHeader>
+											<Bubble variant={isStudent ? "muted" : "default"}>
+												<BubbleContent>
+													<span className="whitespace-pre-wrap">
+														{message.content}
+													</span>
+												</BubbleContent>
+											</Bubble>
+										</MessageContent>
+									</Message>
+								);
+							})}
 						</MessageScrollerContent>
 					</MessageScrollerViewport>
 					<MessageScrollerButton />

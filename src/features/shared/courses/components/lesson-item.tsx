@@ -21,6 +21,7 @@ import {
 } from "#/components/ui/item";
 import type { ICreateLessonPayload } from "#/features/shared/lessons/schema";
 import type { ILesson } from "#/features/shared/lessons/types";
+import { cn } from "#/lib/utils";
 import { LessonForm } from "./lesson-form";
 import { RowActions } from "./row-actions";
 
@@ -85,7 +86,14 @@ export function LessonItem({
 
 	return (
 		<>
-			<div ref={setNodeRef} style={style} className="rounded-lg border">
+			<div
+				ref={setNodeRef}
+				style={style}
+				className={cn(
+					"rounded-lg border",
+					item.isPublished && "border-primary/40",
+				)}
+			>
 				<Item
 					variant={item.isPublished ? "default" : "muted"}
 					className="border-none"
