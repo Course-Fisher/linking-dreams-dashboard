@@ -59,6 +59,7 @@ import { Route as ProtectedAdminCouponsIndexRouteImport } from './routes/_protec
 import { Route as ProtectedAdminChangePasswordIndexRouteImport } from './routes/_protected/admin/change-password/index'
 import { Route as ProtectedAdminCategoriesIndexRouteImport } from './routes/_protected/admin/categories/index'
 import { Route as ProtectedAdminAdvertisementsIndexRouteImport } from './routes/_protected/admin/advertisements/index'
+import { Route as ProtectedAdminActivityIndexRouteImport } from './routes/_protected/admin/activity/index'
 import { Route as ProtectedInstructorStudentsStudentIdRouteImport } from './routes/_protected/instructor/students/$studentId'
 import { Route as ProtectedInstructorCoursesCreateRouteImport } from './routes/_protected/instructor/courses/create'
 import { Route as ProtectedInstructorCategoriesCreateRouteImport } from './routes/_protected/instructor/categories/create'
@@ -367,6 +368,12 @@ const ProtectedAdminAdvertisementsIndexRoute =
     path: '/advertisements/',
     getParentRoute: () => ProtectedAdminRoute,
   } as any)
+const ProtectedAdminActivityIndexRoute =
+  ProtectedAdminActivityIndexRouteImport.update({
+    id: '/activity/',
+    path: '/activity/',
+    getParentRoute: () => ProtectedAdminRoute,
+  } as any)
 const ProtectedInstructorStudentsStudentIdRoute =
   ProtectedInstructorStudentsStudentIdRouteImport.update({
     id: '/$studentId',
@@ -541,6 +548,7 @@ export interface FileRoutesByFullPath {
   '/instructor/categories/create': typeof ProtectedInstructorCategoriesCreateRoute
   '/instructor/courses/create': typeof ProtectedInstructorCoursesCreateRoute
   '/instructor/students/$studentId': typeof ProtectedInstructorStudentsStudentIdRoute
+  '/admin/activity/': typeof ProtectedAdminActivityIndexRoute
   '/admin/advertisements/': typeof ProtectedAdminAdvertisementsIndexRoute
   '/admin/categories/': typeof ProtectedAdminCategoriesIndexRoute
   '/admin/change-password/': typeof ProtectedAdminChangePasswordIndexRoute
@@ -600,6 +608,7 @@ export interface FileRoutesByTo {
   '/instructor/categories/create': typeof ProtectedInstructorCategoriesCreateRoute
   '/instructor/courses/create': typeof ProtectedInstructorCoursesCreateRoute
   '/instructor/students/$studentId': typeof ProtectedInstructorStudentsStudentIdRoute
+  '/admin/activity': typeof ProtectedAdminActivityIndexRoute
   '/admin/advertisements': typeof ProtectedAdminAdvertisementsIndexRoute
   '/admin/categories': typeof ProtectedAdminCategoriesIndexRoute
   '/admin/change-password': typeof ProtectedAdminChangePasswordIndexRoute
@@ -674,6 +683,7 @@ export interface FileRoutesById {
   '/_protected/instructor/categories/create': typeof ProtectedInstructorCategoriesCreateRoute
   '/_protected/instructor/courses/create': typeof ProtectedInstructorCoursesCreateRoute
   '/_protected/instructor/students/$studentId': typeof ProtectedInstructorStudentsStudentIdRoute
+  '/_protected/admin/activity/': typeof ProtectedAdminActivityIndexRoute
   '/_protected/admin/advertisements/': typeof ProtectedAdminAdvertisementsIndexRoute
   '/_protected/admin/categories/': typeof ProtectedAdminCategoriesIndexRoute
   '/_protected/admin/change-password/': typeof ProtectedAdminChangePasswordIndexRoute
@@ -749,6 +759,7 @@ export interface FileRouteTypes {
     | '/instructor/categories/create'
     | '/instructor/courses/create'
     | '/instructor/students/$studentId'
+    | '/admin/activity/'
     | '/admin/advertisements/'
     | '/admin/categories/'
     | '/admin/change-password/'
@@ -808,6 +819,7 @@ export interface FileRouteTypes {
     | '/instructor/categories/create'
     | '/instructor/courses/create'
     | '/instructor/students/$studentId'
+    | '/admin/activity'
     | '/admin/advertisements'
     | '/admin/categories'
     | '/admin/change-password'
@@ -881,6 +893,7 @@ export interface FileRouteTypes {
     | '/_protected/instructor/categories/create'
     | '/_protected/instructor/courses/create'
     | '/_protected/instructor/students/$studentId'
+    | '/_protected/admin/activity/'
     | '/_protected/admin/advertisements/'
     | '/_protected/admin/categories/'
     | '/_protected/admin/change-password/'
@@ -1281,6 +1294,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedAdminAdvertisementsIndexRouteImport
       parentRoute: typeof ProtectedAdminRoute
     }
+    '/_protected/admin/activity/': {
+      id: '/_protected/admin/activity/'
+      path: '/activity'
+      fullPath: '/admin/activity/'
+      preLoaderRoute: typeof ProtectedAdminActivityIndexRouteImport
+      parentRoute: typeof ProtectedAdminRoute
+    }
     '/_protected/instructor/students/$studentId': {
       id: '/_protected/instructor/students/$studentId'
       path: '/$studentId'
@@ -1627,6 +1647,7 @@ interface ProtectedAdminRouteChildren {
   ProtectedAdminStudentsRouteRoute: typeof ProtectedAdminStudentsRouteRouteWithChildren
   ProtectedAdminIndexRoute: typeof ProtectedAdminIndexRoute
   ProtectedAdminCategoriesCreateRoute: typeof ProtectedAdminCategoriesCreateRoute
+  ProtectedAdminActivityIndexRoute: typeof ProtectedAdminActivityIndexRoute
   ProtectedAdminAdvertisementsIndexRoute: typeof ProtectedAdminAdvertisementsIndexRoute
   ProtectedAdminCategoriesIndexRoute: typeof ProtectedAdminCategoriesIndexRoute
   ProtectedAdminChangePasswordIndexRoute: typeof ProtectedAdminChangePasswordIndexRoute
@@ -1652,6 +1673,7 @@ const ProtectedAdminRouteChildren: ProtectedAdminRouteChildren = {
     ProtectedAdminStudentsRouteRouteWithChildren,
   ProtectedAdminIndexRoute: ProtectedAdminIndexRoute,
   ProtectedAdminCategoriesCreateRoute: ProtectedAdminCategoriesCreateRoute,
+  ProtectedAdminActivityIndexRoute: ProtectedAdminActivityIndexRoute,
   ProtectedAdminAdvertisementsIndexRoute:
     ProtectedAdminAdvertisementsIndexRoute,
   ProtectedAdminCategoriesIndexRoute: ProtectedAdminCategoriesIndexRoute,

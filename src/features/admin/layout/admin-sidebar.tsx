@@ -13,6 +13,7 @@ import {
 	LibraryIcon,
 	MegaphoneIcon,
 	ReceiptTextIcon,
+	ScrollTextIcon,
 	SettingsIcon,
 	ShieldIcon,
 	TagIcon,
@@ -125,6 +126,11 @@ const data = {
 			title: "Roles",
 			url: "/admin/roles",
 			icon: <ShieldIcon />,
+		},
+		{
+			title: "Activity log",
+			url: "/admin/activity",
+			icon: <ScrollTextIcon />,
 		},
 	],
 	userLinks: [
