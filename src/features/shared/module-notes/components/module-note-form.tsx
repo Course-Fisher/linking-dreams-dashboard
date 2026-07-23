@@ -2,8 +2,7 @@ import { useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { useAppForm } from "#/components/form";
 import { MultiFileUpload } from "#/components/shared/multi-file-upload";
-import { Checkbox } from "#/components/ui/checkbox";
-import { FieldLabel } from "#/components/ui/field";
+import { StudentPickerField } from "#/components/shared/student-picker-field";
 import {
 	FormStepper,
 	type StepDef,
@@ -176,27 +175,12 @@ export function ModuleNoteForm({
 			art: AudienceArt,
 			canAdvance: () => studentIds.length > 0,
 			render: () => (
-				<div className="flex flex-col gap-2">
-					<FieldLabel>Target students</FieldLabel>
-					<div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded-md border p-2">
-						{students.map((student) => (
-							<label
-								key={student.id}
-								htmlFor={`module-note-student-${student.id}`}
-								className="flex items-center gap-2 text-sm"
-							>
-								<Checkbox
-									id={`module-note-student-${student.id}`}
-									checked={studentIds.includes(student.id)}
-									onCheckedChange={(checked) =>
-										toggleStudent(student.id, checked === true)
-									}
-								/>
-								{student.name}
-							</label>
-						))}
-					</div>
-				</div>
+				<StudentPickerField
+					students={students}
+					value={studentIds}
+					onToggle={toggleStudent}
+					onReplace={setStudentIds}
+				/>
 			),
 		});
 	}

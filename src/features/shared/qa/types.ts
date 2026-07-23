@@ -1,6 +1,7 @@
 interface IQaAuthor {
 	id: string;
 	name: string;
+	image?: string | null;
 }
 
 export interface IQaAnswer {

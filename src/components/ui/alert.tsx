@@ -11,6 +11,11 @@ const alertVariants = cva(
         default: "bg-card text-card-foreground",
         destructive:
           "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
+        warning:
+          "border-transparent bg-warning-soft text-warning-soft-foreground *:data-[slot=alert-description]:text-current",
+        success:
+          "border-transparent bg-success-soft text-success-soft-foreground *:data-[slot=alert-description]:text-current",
+        info: "border-transparent bg-info-soft text-info-soft-foreground *:data-[slot=alert-description]:text-current",
       },
     },
     defaultVariants: {

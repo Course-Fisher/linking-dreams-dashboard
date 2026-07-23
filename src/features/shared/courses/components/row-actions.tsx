@@ -99,11 +99,7 @@ export function RowActions({
 					disabled={publishBlocked || isTogglePending}
 					isPending={isTogglePending}
 				>
-					{isPublished ? (
-						<XIcon />
-					) : (
-						<CheckIcon className="text-emerald-600 dark:text-emerald-500" />
-					)}
+					{isPublished ? <XIcon /> : <CheckIcon className="text-success" />}
 				</IconAction>
 			)}
 

@@ -4,9 +4,11 @@ import { courseModulesKeys } from "./constants";
 import {
 	createCourseModule,
 	deleteCourseModule,
+	type IBundleGroupPayload,
 	type ICreateModulePayload,
 	type IUpdateModulePayload,
 	reorderCourseModules,
+	setModuleBundles,
 	setModulePriceSplit,
 	updateCourseModule,
 } from "./services";
@@ -109,6 +111,27 @@ export function useSetModulePriceSplit(
 				queryKey: courseModulesKeys.lists(courseId),
 			});
 			toast.success("Price split saved");
+			onSuccessCallback?.();
+		},
+	});
+}
+
+export function useSetModuleBundles(
+	courseId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (bundles: IBundleGroupPayload[]) =>
+			setModuleBundles(courseId, bundles),
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: courseModulesKeys.bundles(courseId),
+			});
+			queryClient.invalidateQueries({
+				queryKey: courseModulesKeys.lists(courseId),
+			});
+			toast.success("Price splits saved");
 			onSuccessCallback?.();
 		},
 	});

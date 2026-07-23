@@ -23,7 +23,7 @@ export function DocumentList({
 				<div key={category.value} className="flex flex-col gap-2.5">
 					<div className="flex items-center gap-2 text-muted-foreground">
 						<category.icon className="size-4" />
-						<h4 className="text-xs font-medium uppercase tracking-wide">
+						<h4 className="font-heading text-sm font-bold tracking-tight">
 							{category.label}
 						</h4>
 					</div>

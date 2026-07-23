@@ -16,6 +16,7 @@ import {
   TableRow,
 } from "#/components/ui/table";
 import { cn } from "#/lib/utils";
+import { TableShell } from "./table-shell";
 
 interface ServerDataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -59,7 +60,7 @@ export function ServerDataTable<TData, TValue>({
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-md border">
+      <TableShell>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -121,7 +122,7 @@ export function ServerDataTable<TData, TValue>({
             )}
           </TableBody>
         </Table>
-      </div>
+      </TableShell>
       <div className="flex items-center justify-end gap-2 py-4">
         <span className="mr-auto text-sm text-muted-foreground">
           Page {page}

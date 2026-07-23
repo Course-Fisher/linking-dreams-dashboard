@@ -2,21 +2,17 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { ChatConversationList } from "#/components/shared/chat/chat-conversation-list";
+import {
+	ChatEmptyPane,
+	ChatLayout,
+} from "#/components/shared/chat/chat-layout";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Badge } from "#/components/ui/badge";
-import { Bubble, BubbleContent } from "#/components/ui/bubble";
-import {
-	Message,
-	MessageContent,
-	MessageGroup,
-	MessageHeader,
-} from "#/components/ui/message";
-import { ScrollArea } from "#/components/ui/scroll-area";
 import { QaEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { getCourseQuestionsOptions } from "#/features/shared/qa/queries";
-import type { IQaQuestionListItem } from "#/features/shared/qa/types";
 import { SectionBadge } from "#/features/shared/sections/components/section-badge";
 import { SectionFilter } from "#/features/shared/sections/components/section-filter";
 import {
@@ -24,48 +20,6 @@ import {
 	toSectionFilterParam,
 } from "#/features/shared/sections/constants";
 import { QuestionThread } from "./question-thread";
-
-function QuestionRow({
-	item,
-	isActive,
-	onSelect,
-}: {
-	item: IQaQuestionListItem;
-	isActive: boolean;
-	onSelect: () => void;
-}) {
-	return (
-		<Message>
-			<MessageContent>
-				<MessageHeader>
-					<span className="line-clamp-1">{item.author?.name ?? "User"}</span>
-					<span className="ml-auto shrink-0">{item.answerCount} answer(s)</span>
-				</MessageHeader>
-				<Bubble variant={isActive ? "tinted" : "muted"} className="w-full">
-					<BubbleContent asChild className="w-full">
-						<button type="button" onClick={onSelect} className="text-left">
-							<div className="flex items-center justify-between gap-2">
-								<span className="line-clamp-1 text-sm font-medium">
-									{item.title}
-								</span>
-								<div className="flex shrink-0 items-center gap-1">
-									<SectionBadge
-										courseId={String(item.courseId)}
-										sectionId={item.sectionId}
-										scope={item.scope}
-									/>
-									<Badge variant={item.isResolved ? "default" : "outline"}>
-										{item.isResolved ? "Resolved" : "Open"}
-									</Badge>
-								</div>
-							</div>
-						</button>
-					</BubbleContent>
-				</Bubble>
-			</MessageContent>
-		</Message>
-	);
-}
 
 export function CourseQaTab({ courseId }: { courseId: string }) {
 	const [sectionFilter, setSectionFilter] = useState(ALL_SECTIONS_VALUE);
@@ -75,6 +29,8 @@ export function CourseQaTab({ courseId }: { courseId: string }) {
 		}),
 	);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
+
+	const questions = data?.data ?? [];
 
 	return (
 		<ListCard
@@ -87,37 +43,51 @@ export function CourseQaTab({ courseId }: { courseId: string }) {
 					onValueChange={setSectionFilter}
 				/>
 			}
-			contentClassName="p-0"
 			isLoading={isLoading}
-			isEmpty={!data || data.data.length === 0}
+			isEmpty={questions.length === 0}
 			loading={<LoadingState art={<QaEmptyArt />} text="Loading questions…" />}
 			empty={<EmptyState art={<QaEmptyArt />} title="No questions yet" />}
 		>
-			<div className="grid min-h-full grid-cols-1 gap-0 md:grid-cols-[20rem_1fr]">
-				<ScrollArea className="min-h-0 border-r px-4">
-					<MessageGroup className="gap-2 py-2">
-						{data?.data.map((item) => (
-							<QuestionRow
-								key={item.id}
-								item={item}
-								isActive={selectedId === String(item.id)}
-								onSelect={() => setSelectedId(String(item.id))}
-							/>
-						))}
-					</MessageGroup>
-				</ScrollArea>
-				<ScrollArea className="min-h-0 px-4">
-					<div className="py-2">
-						{selectedId ? (
-							<QuestionThread courseId={courseId} questionId={selectedId} />
-						) : (
-							<div className="flex h-full items-center justify-center py-12 text-center text-sm text-muted-foreground">
-								Select a question to view the thread
-							</div>
-						)}
-					</div>
-				</ScrollArea>
-			</div>
+			<ChatLayout
+				className="my-4 min-h-0 flex-1"
+				list={
+					<ChatConversationList
+						conversations={questions.map((item) => ({
+							id: String(item.id),
+							title: item.author?.name ?? "Learner",
+							subtitle: item.title,
+							timestamp: item.createdAt,
+							badge: (
+								<div className="flex shrink-0 items-center gap-1">
+									<SectionBadge
+										courseId={String(item.courseId)}
+										sectionId={item.sectionId}
+										scope={item.scope}
+									/>
+									<Badge variant={item.isResolved ? "success" : "warning"}>
+										{item.isResolved ? "Resolved" : "Open"}
+									</Badge>
+								</div>
+							),
+						}))}
+						selectedId={selectedId}
+						onSelect={setSelectedId}
+					/>
+				}
+			>
+				{selectedId ? (
+					<QuestionThread
+						key={selectedId}
+						courseId={courseId}
+						questionId={selectedId}
+					/>
+				) : (
+					<ChatEmptyPane
+						title="No question selected"
+						description="Pick a question on the left to read the thread and post an answer."
+					/>
+				)}
+			</ChatLayout>
 		</ListCard>
 	);
 }

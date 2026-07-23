@@ -41,9 +41,7 @@ export function SubmittedProfilePreview({
 			<Separator />
 
 			<div className="space-y-1.5">
-				<p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-					Bio
-				</p>
+				<p className="font-heading text-sm font-bold tracking-tight">Bio</p>
 				{bioText ? (
 					<p className="text-sm leading-relaxed line-clamp-5">{bioText}</p>
 				) : (
@@ -58,7 +56,7 @@ export function SubmittedProfilePreview({
 					<Separator />
 
 					<div className="space-y-2">
-						<p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+						<p className="font-heading text-sm font-bold tracking-tight">
 							Credentials
 						</p>
 						{!!profile.yearsOfExperience && profile.yearsOfExperience > 0 && (
@@ -102,11 +100,11 @@ export function SubmittedProfilePreview({
 
 			<div className="space-y-2">
 				<div className="flex items-center justify-between">
-					<p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+					<p className="font-heading text-sm font-bold tracking-tight">
 						Documents
 					</p>
 					{documents.length > 0 && (
-						<span className="text-[11px] text-muted-foreground tabular-nums">
+						<span className="text-xs text-muted-foreground tabular-nums">
 							{documents.length} file{documents.length !== 1 ? "s" : ""}
 						</span>
 					)}
@@ -138,9 +136,7 @@ export function SubmittedProfilePreview({
 										<p className="truncate text-sm font-medium leading-snug">
 											{doc.name}
 										</p>
-										<p className="text-[11px] uppercase tracking-wide text-muted-foreground">
-											{ext}
-										</p>
+										<p className="text-xs text-muted-foreground">{ext}</p>
 									</div>
 									<DownloadIcon className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
 								</a>

@@ -70,7 +70,7 @@ function NavButton<NavKey extends string>({
 				active
 					? animated
 						? "font-medium text-primary-foreground"
-						: "bg-primary font-medium text-primary-foreground shadow-sm"
+						: "bg-primary font-medium text-primary-foreground"
 					: "text-muted-foreground hover:bg-muted hover:text-foreground",
 			)}
 		>
@@ -198,7 +198,7 @@ export function CourseBuilderLayout<NavKey extends string>({
 					key={group.label}
 					className={cn("flex flex-col gap-1", i > 0 && "mt-4 border-t pt-4")}
 				>
-					<p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-widest text-muted-foreground/70">
+					<p className="px-3 pb-1 text-xs font-bold text-muted-foreground">
 						{group.label}
 					</p>
 					{group.items.map((item) => (

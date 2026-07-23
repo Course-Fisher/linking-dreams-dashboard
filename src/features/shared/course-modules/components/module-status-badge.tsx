@@ -1,15 +1,16 @@
+import type { ComponentProps } from "react";
 import { Badge } from "#/components/ui/badge";
 import type { ModuleStatus } from "#/features/shared/course-modules/types";
 
 const STATUS_VARIANT: Record<
 	ModuleStatus,
-	"default" | "outline" | "secondary" | "destructive"
+	ComponentProps<typeof Badge>["variant"]
 > = {
-	draft: "outline",
-	scheduled: "secondary",
-	live: "default",
-	completed: "secondary",
-	cancelled: "destructive",
+	draft: "neutral",
+	scheduled: "info",
+	live: "success",
+	completed: "neutral",
+	cancelled: "danger",
 };
 
 export function ModuleStatusBadge({ status }: { status: ModuleStatus }) {

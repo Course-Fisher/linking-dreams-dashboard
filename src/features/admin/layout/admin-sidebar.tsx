@@ -11,6 +11,7 @@ import {
 	KeyRoundIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
+	MegaphoneIcon,
 	ReceiptTextIcon,
 	SettingsIcon,
 	ShieldIcon,
@@ -58,6 +59,11 @@ const data = {
 			url: "/admin/categories",
 			icon: <TagIcon />,
 			tourId: "nav-categories",
+		},
+		{
+			title: "Advertisements",
+			url: "/admin/advertisements",
+			icon: <MegaphoneIcon />,
 		},
 	],
 	finance: [

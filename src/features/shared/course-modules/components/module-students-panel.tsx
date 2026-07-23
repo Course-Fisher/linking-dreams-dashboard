@@ -44,7 +44,7 @@ function AttendanceToggle({
 				aria-label="Mark present"
 				className={cn(
 					itemClass,
-					"data-[state=checked]:border-transparent data-[state=checked]:bg-emerald-600 data-[state=checked]:text-white",
+					"data-[state=checked]:border-transparent data-[state=checked]:bg-success data-[state=checked]:text-success-foreground",
 				)}
 			>
 				<CheckIcon className="size-3.5" />
@@ -54,7 +54,7 @@ function AttendanceToggle({
 				aria-label="Mark absent"
 				className={cn(
 					itemClass,
-					"data-[state=checked]:border-transparent data-[state=checked]:bg-destructive data-[state=checked]:text-white",
+					"data-[state=checked]:border-transparent data-[state=checked]:bg-destructive data-[state=checked]:text-destructive-foreground",
 				)}
 			>
 				<XIcon className="size-3.5" />

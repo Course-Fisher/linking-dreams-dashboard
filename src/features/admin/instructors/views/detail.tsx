@@ -10,6 +10,7 @@ import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
+import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -120,9 +121,7 @@ function Meta({ label, value }: { label: string; value: string }) {
 function Section({ label, children }: { label: string; children: string }) {
 	return (
 		<div className="flex flex-col gap-1">
-			<h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-				{label}
-			</h3>
+			<h3 className="font-heading text-sm font-bold tracking-tight">{label}</h3>
 			<p className="whitespace-pre-line text-sm leading-relaxed">{children}</p>
 		</div>
 	);
@@ -214,14 +213,11 @@ export function InstructorDetailView({
 					<CardContent className="min-h-0 flex-1 overflow-y-auto py-4">
 						<TabsContent value="about" className="mt-0 flex flex-col gap-5">
 							{profile.rejectionReason ? (
-								<div className="flex flex-col gap-1 rounded-lg border border-destructive/30 bg-destructive/10 p-3">
-									<span className="text-xs font-medium uppercase tracking-wide text-destructive">
-										Rejection reason
-									</span>
-									<p className="text-sm text-destructive">
-										{profile.rejectionReason}
-									</p>
-								</div>
+								<Alert variant="destructive">
+									<XCircleIcon />
+									<AlertTitle>Rejection reason</AlertTitle>
+									<AlertDescription>{profile.rejectionReason}</AlertDescription>
+								</Alert>
 							) : null}
 							{profile.bio ? (
 								<Section label="Bio">{profile.bio}</Section>

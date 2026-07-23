@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { authClient } from "#/lib/auth-client";
 import { courseReviewKeys } from "./constants";
 import {
 	postFeedback,
@@ -13,6 +14,8 @@ import type {
 	IPostFeedbackPayload,
 	IProposeSplitPayload,
 	IRespondSplitPayload,
+	IReviewEvent,
+	ReviewAuthorRole,
 } from "./types";
 
 function invalidateCourse(
@@ -72,12 +75,50 @@ export function useRequestChanges(
 	});
 }
 
-export function usePostFeedback(courseId: string) {
+export function usePostFeedback(
+	courseId: string,
+	authorRole: ReviewAuthorRole,
+) {
 	const queryClient = useQueryClient();
+	const { data: session } = authClient.useSession();
+
 	return useMutation({
 		mutationFn: (payload: IPostFeedbackPayload) =>
 			postFeedback(courseId, payload),
-		onSuccess: () => invalidateCourse(queryClient, courseId),
+		onMutate: async (payload) => {
+			const key = courseReviewKeys.thread(courseId);
+			await queryClient.cancelQueries({ queryKey: key });
+			const previous = queryClient.getQueryData<IReviewEvent[]>(key);
+
+			if (previous && session?.user) {
+				queryClient.setQueryData<IReviewEvent[]>(key, [
+					...previous,
+					{
+						id: -(previous.length + 1),
+						courseId: Number(courseId),
+						authorId: session.user.id,
+						authorRole,
+						author: { name: session.user.name, image: session.user.image },
+						message: payload.message,
+						percentage: null,
+						status: null,
+						respondedById: null,
+						respondedAt: null,
+						createdAt: new Date().toISOString(),
+					},
+				]);
+			}
+			return { previous };
+		},
+		onError: (_error, _payload, context) => {
+			if (context?.previous) {
+				queryClient.setQueryData(
+					courseReviewKeys.thread(courseId),
+					context.previous,
+				);
+			}
+		},
+		onSettled: () => invalidateCourse(queryClient, courseId),
 	});
 }
 

@@ -1,24 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
+import { MessagesSquareIcon } from "lucide-react";
 import { useState } from "react";
+import { ChatComposer } from "#/components/shared/chat/chat-composer";
+import { ChatThread } from "#/components/shared/chat/chat-thread";
+import type { IChatMessage } from "#/components/shared/chat/group-messages";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Badge } from "#/components/ui/badge";
-import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import { Button } from "#/components/ui/button";
-import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import {
-	Message,
-	MessageContent,
-	MessageHeader,
-} from "#/components/ui/message";
-import {
-	MessageScroller,
-	MessageScrollerButton,
-	MessageScrollerContent,
-	MessageScrollerProvider,
-	MessageScrollerViewport,
-} from "#/components/ui/message-scroller";
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "#/components/ui/empty";
 import { Spinner } from "#/components/ui/spinner";
-import { Textarea } from "#/components/ui/textarea";
 import {
 	usePostFeedback,
 	useProposeSplitOffer,
@@ -31,7 +27,6 @@ import { getReviewThreadOptions } from "#/features/shared/course-review/queries"
 import type { ReviewRole } from "#/features/shared/course-review/services";
 import type { IReviewEvent } from "#/features/shared/course-review/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
-import { formatDateTime } from "#/lib/date";
 import { ProposeSplitDialog } from "./propose-split-dialog";
 import { RequestChangesDialog } from "./request-changes-dialog";
 
@@ -43,55 +38,47 @@ const offerStatusBadge = (
 } => {
 	switch (status) {
 		case "accepted":
-			return { label: "Accepted", variant: "default" };
+			return { label: "Accepted", variant: "success" };
 		case "rejected":
-			return { label: "Rejected", variant: "destructive" };
+			return { label: "Rejected", variant: "danger" };
 		case "countered":
-			return { label: "Countered", variant: "secondary" };
+			return { label: "Countered", variant: "info" };
 		default:
-			return { label: "Pending", variant: "secondary" };
+			return { label: "Pending", variant: "warning" };
 	}
 };
 
-function EventItem({ event, role }: { event: IReviewEvent; role: ReviewRole }) {
+function toChatMessage(event: IReviewEvent, role: ReviewRole): IChatMessage {
 	const isOwn = event.authorRole === role;
-	const authorLabel = isOwn
-		? "You"
-		: (event.author?.name ??
-			(event.authorRole === "admin" ? "Admin" : "Instructor"));
+	const isOffer = event.percentage !== null;
 
-	return (
-		<Message align={isOwn ? "end" : "start"}>
-			<MessageContent>
-				<MessageHeader>
-					<span>{authorLabel}</span>
-					<span className="ml-auto font-normal">
-						{formatDateTime(event.createdAt)}
-					</span>
-				</MessageHeader>
-				<Bubble variant={isOwn ? "default" : "muted"}>
-					<BubbleContent>
-						{event.percentage !== null ? (
-							<div className="flex items-center gap-2">
-								<span>
-									Proposed{" "}
-									<span className="font-medium">{event.percentage}%</span>{" "}
-									revenue split
-								</span>
-								{event.status && (
-									<Badge variant={offerStatusBadge(event.status).variant}>
-										{offerStatusBadge(event.status).label}
-									</Badge>
-								)}
-							</div>
-						) : (
-							event.message
-						)}
-					</BubbleContent>
-				</Bubble>
-			</MessageContent>
-		</Message>
-	);
+	return {
+		id: String(event.id),
+		authorId: event.authorRole,
+		authorName: isOwn
+			? "You"
+			: (event.author?.name ??
+				(event.authorRole === "admin" ? "Admin" : "Instructor")),
+		createdAt: event.createdAt,
+		isOwn,
+		variant: isOffer ? "outline" : undefined,
+		body: isOffer ? (
+			<div className="flex flex-col gap-1">
+				<span className="font-bold">{event.percentage}% revenue split</span>
+				<span className="text-muted-foreground">
+					Proposed share of every enrollment on this course.
+				</span>
+			</div>
+		) : (
+			<span className="whitespace-pre-wrap">{event.message}</span>
+		),
+		headerExtra:
+			isOffer && event.status ? (
+				<Badge variant={offerStatusBadge(event.status).variant}>
+					{offerStatusBadge(event.status).label}
+				</Badge>
+			) : null,
+	};
 }
 
 export function ReviewThread({
@@ -110,7 +97,6 @@ export function ReviewThread({
 	const { data: events, isLoading } = useQuery(
 		getReviewThreadOptions(courseId),
 	);
-	const [feedback, setFeedback] = useState("");
 	const [isProposeOpen, setIsProposeOpen] = useState(false);
 	const [isAcceptOpen, setIsAcceptOpen] = useState(false);
 	const [isRejectOpen, setIsRejectOpen] = useState(false);
@@ -122,7 +108,7 @@ export function ReviewThread({
 	const requestChanges = useRequestChanges(courseId, {
 		onSuccess: () => setIsRequestChangesOpen(false),
 	});
-	const postFeedback = usePostFeedback(courseId);
+	const postFeedback = usePostFeedback(courseId, role);
 	const proposeOffer = useProposeSplitOffer(courseId, {
 		onSuccess: () => setIsProposeOpen(false),
 	});
@@ -224,50 +210,31 @@ export function ReviewThread({
 					)}
 			</div>
 
-			{thread.length === 0 ? (
-				<Empty>
-					<EmptyTitle>No review activity yet</EmptyTitle>
-					<EmptyDescription>
-						Feedback and revenue-split negotiation will appear here.
-					</EmptyDescription>
-				</Empty>
-			) : (
-				<MessageScrollerProvider>
-					<MessageScroller className="h-96 rounded-lg border">
-						<MessageScrollerViewport>
-							<MessageScrollerContent className="p-3">
-								{thread.map((event) => (
-									<EventItem key={event.id} event={event} role={role} />
-								))}
-							</MessageScrollerContent>
-						</MessageScrollerViewport>
-						<MessageScrollerButton />
-					</MessageScroller>
-				</MessageScrollerProvider>
-			)}
+			<ChatThread
+				className="h-96"
+				messages={thread.map((event) => toChatMessage(event, role))}
+				emptyState={
+					<Empty className="border-none">
+						<EmptyHeader>
+							<EmptyMedia variant="icon">
+								<MessagesSquareIcon />
+							</EmptyMedia>
+							<EmptyTitle>No review activity yet</EmptyTitle>
+							<EmptyDescription>
+								Feedback and revenue-split negotiation will appear here.
+							</EmptyDescription>
+						</EmptyHeader>
+					</Empty>
+				}
+			/>
 
 			{canUpdate && (
-				<div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-end">
-					<Textarea
-						placeholder="Leave feedback…"
-						value={feedback}
-						onChange={(e) => setFeedback(e.target.value)}
-						className="sm:flex-1"
-					/>
-					<Button
-						variant="outline"
-						className="shrink-0"
-						disabled={!feedback.trim() || postFeedback.isPending}
-						onClick={() =>
-							postFeedback.mutate(
-								{ message: feedback.trim() },
-								{ onSuccess: () => setFeedback("") },
-							)
-						}
-					>
-						{postFeedback.isPending && <Spinner />} Send feedback
-					</Button>
-				</div>
+				<ChatComposer
+					placeholder="Leave feedback…"
+					sendLabel="Send feedback"
+					isPending={postFeedback.isPending}
+					onSend={(message) => postFeedback.mutate({ message })}
+				/>
 			)}
 
 			{canUpdate && (

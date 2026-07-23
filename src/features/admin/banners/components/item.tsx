@@ -31,7 +31,7 @@ export function BannerItem({ item }: BannerItemProps) {
 
 	return (
 		<>
-			<div className="group relative overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-sm">
+			<div className="group relative overflow-hidden rounded-lg border bg-card transition-colors hover:border-primary/30">
 				<div className="relative aspect-[16/6] w-full overflow-hidden bg-muted">
 					<img
 						src={item.imageUrl}
@@ -41,7 +41,7 @@ export function BannerItem({ item }: BannerItemProps) {
 
 					<Badge
 						variant={item.isPublished ? "default" : "secondary"}
-						className="absolute top-2 left-2 shadow-sm"
+						className="absolute top-2 left-2"
 					>
 						{item.isPublished ? "Published" : "Draft"}
 					</Badge>

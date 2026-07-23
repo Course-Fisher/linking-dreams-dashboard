@@ -3,6 +3,7 @@ import { LockIcon } from "lucide-react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
+import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { FieldGroup } from "#/components/ui/field";
 import {
 	coursesKeys,
@@ -91,13 +92,13 @@ export function PricingTab({ course }: { course: ICourse }) {
 			>
 				<FieldGroup>
 					{locked && (
-						<div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-muted-foreground">
-							<LockIcon className="mt-0.5 size-4 shrink-0 text-amber-600" />
-							<span>
-								Pricing is locked because this course is published. Unpublish
-								the course to change its price.
-							</span>
-						</div>
+						<Alert variant="warning">
+							<LockIcon />
+							<AlertTitle>Pricing is locked</AlertTitle>
+							<AlertDescription>
+								This course is published. Unpublish it to change its price.
+							</AlertDescription>
+						</Alert>
 					)}
 
 					<form.AppField name="isFree">

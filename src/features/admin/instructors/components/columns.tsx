@@ -11,7 +11,6 @@ import { useReviewProfile } from "#/features/admin/instructors/mutations";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDateTime } from "#/lib/date";
-import { cn } from "#/lib/utils";
 
 export type TeacherStatus = "all" | "pending" | "approved" | "rejected";
 
@@ -86,11 +85,11 @@ function ActionsCell({ profile }: { profile: IAdminInstructorProfile }) {
 	);
 }
 
-const statusBadgeClasses = {
-	pending: "badge-warning",
-	approved: "badge-success",
-	rejected: "badge-danger",
-};
+const statusBadgeVariant = {
+	pending: "warning",
+	approved: "success",
+	rejected: "danger",
+} as const;
 
 const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 	{
@@ -130,10 +129,8 @@ const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 		),
 		cell: ({ row }) => (
 			<Badge
-				className={cn(
-					"uppercase",
-					statusBadgeClasses[row.original.verificationStatus],
-				)}
+				variant={statusBadgeVariant[row.original.verificationStatus]}
+				className="uppercase"
 			>
 				{row.original.verificationStatus}
 			</Badge>

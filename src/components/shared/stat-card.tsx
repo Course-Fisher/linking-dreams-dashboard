@@ -156,7 +156,7 @@ export function StatCard({
 			{...(link ?? {})}
 			style={style}
 			className={cn(
-				"group relative flex flex-col gap-3 overflow-hidden rounded-xl border bg-card p-5 transition-[color,box-shadow,border-color] hover:border-primary/30 hover:shadow-sm",
+				"group relative flex flex-col gap-3 overflow-hidden rounded-lg border bg-card p-5 transition-colors hover:border-primary/30",
 				link &&
 					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				isUrgent && "border-warning/40 bg-warning/[0.04] hover:border-warning/60",

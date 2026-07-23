@@ -195,7 +195,7 @@ export function RoleFormDialog({
 													key={action}
 													className="flex flex-col items-center gap-1.5 justify-self-center"
 												>
-													<span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+													<span className="text-xs capitalize text-muted-foreground">
 														{action}
 													</span>
 													<Checkbox

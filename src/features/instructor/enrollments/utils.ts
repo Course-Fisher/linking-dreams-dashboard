@@ -1,39 +1,30 @@
-import type { ITransaction } from "./types";
+import type { ComponentProps } from "react";
+import type { Badge } from "#/components/ui/badge";
 
-type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
+type BadgeVariant = ComponentProps<typeof Badge>["variant"];
 
 export const enrollmentStatusVariant = (status: string): BadgeVariant => {
 	switch (status) {
 		case "active":
-			return "default";
+			return "info";
 		case "completed":
-			return "secondary";
+			return "success";
 		case "refunded":
-			return "destructive";
+			return "neutral";
 		default:
-			return "outline";
+			return "neutral";
 	}
 };
 
 export const transactionStatusVariant = (status: string): BadgeVariant => {
 	switch (status) {
 		case "completed":
-			return "default";
+			return "success";
 		case "pending":
-			return "secondary";
+			return "warning";
 		case "failed":
-			return "destructive";
+			return "danger";
 		default:
-			return "outline";
+			return "neutral";
 	}
-};
-
-export const transactionStatusBadge: Record<
-	ITransaction["status"],
-	{ label: string; className: string }
-> = {
-	pending: { label: "Pending", className: "badge-warning" },
-	completed: { label: "Completed", className: "badge-success" },
-	failed: { label: "Failed", className: "badge-danger" },
-	refunded: { label: "Refunded", className: "badge-neutral" },
 };

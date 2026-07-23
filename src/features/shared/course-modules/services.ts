@@ -1,6 +1,6 @@
 import { axiosInstance } from "#/lib/api-client";
 import type { IPaginatedResponse } from "#/types";
-import type { ICourseModule, IModuleMatrix } from "./types";
+import type { ICourseModule, IModuleBundle, IModuleMatrix } from "./types";
 
 const modulesPath = (courseId: string) => `/courses/${courseId}/modules`;
 
@@ -84,6 +84,30 @@ export async function setModulePriceSplit(
 	const { data } = await axiosInstance.patch<{ success: boolean }>(
 		`${modulesPath(courseId)}/price-split`,
 		{ allocations },
+	);
+	return data;
+}
+
+export interface IBundleGroupPayload {
+	title?: string;
+	moduleIds: number[];
+	price: number;
+}
+
+export async function fetchModuleBundles(courseId: string) {
+	const { data } = await axiosInstance.get<IModuleBundle[]>(
+		`${modulesPath(courseId)}/bundles`,
+	);
+	return data;
+}
+
+export async function setModuleBundles(
+	courseId: string,
+	bundles: IBundleGroupPayload[],
+) {
+	const { data } = await axiosInstance.patch<{ success: boolean }>(
+		`${modulesPath(courseId)}/bundles`,
+		{ bundles },
 	);
 	return data;
 }

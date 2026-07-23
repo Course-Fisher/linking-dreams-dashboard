@@ -3,7 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { MultiFileUpload } from "#/components/shared/multi-file-upload";
-import { Checkbox } from "#/components/ui/checkbox";
+import { StudentPickerField } from "#/components/shared/student-picker-field";
 import { FieldLabel } from "#/components/ui/field";
 import {
 	type ICreateResourcePayload,
@@ -248,27 +248,12 @@ export function ResourceForm({
 			art: AudienceArt,
 			canAdvance: (_v) => studentIds.length > 0,
 			render: () => (
-				<div className="flex flex-col gap-2">
-					<FieldLabel>Target students</FieldLabel>
-					<div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded-md border p-2">
-						{students.map((student) => (
-							<label
-								key={student.id}
-								htmlFor={`resource-student-${student.id}`}
-								className="flex items-center gap-2 text-sm"
-							>
-								<Checkbox
-									id={`resource-student-${student.id}`}
-									checked={studentIds.includes(student.id)}
-									onCheckedChange={(checked) =>
-										toggleStudent(student.id, checked === true)
-									}
-								/>
-								{student.name}
-							</label>
-						))}
-					</div>
-				</div>
+				<StudentPickerField
+					students={students}
+					value={studentIds}
+					onToggle={toggleStudent}
+					onReplace={setStudentIds}
+				/>
 			),
 		});
 	}

@@ -116,7 +116,7 @@ export function LessonItem({
 								<span className="truncate">{item.title}</span>
 							</button>
 							{item.isFreePreview && (
-								<Badge variant="outline" className="badge-success shrink-0">
+								<Badge variant="success" className="shrink-0">
 									Free preview
 								</Badge>
 							)}

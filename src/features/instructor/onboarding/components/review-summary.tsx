@@ -5,9 +5,7 @@ import type { InstructorOnboardingFormSchema } from "../schema";
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
 	return (
 		<div className="flex flex-col gap-1 border-b py-3 last:border-b-0">
-			<span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-				{label}
-			</span>
+			<span className="text-xs text-muted-foreground">{label}</span>
 			<div className="text-sm text-foreground">{value}</div>
 		</div>
 	);

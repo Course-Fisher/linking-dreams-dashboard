@@ -5,6 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVerticalIcon } from "lucide-react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
 	Item,
@@ -109,14 +110,12 @@ export function SectionItem({
 									<ItemContent>
 										<ItemTitle>
 											<span className="truncate">{item.title}</span>
-											<span
-												className={cn(
-													"inline-flex shrink-0 items-center rounded-sm px-2 py-0.5 text-xs font-medium",
-													item.isPublished ? "badge-success" : "badge-warning",
-												)}
+											<Badge
+												variant={item.isPublished ? "success" : "warning"}
+												className="shrink-0"
 											>
 												{item.isPublished ? "Published" : "Draft"}
-											</span>
+											</Badge>
 										</ItemTitle>
 										<ItemDescription>
 											{item.lessonsCount}{" "}

@@ -7,7 +7,15 @@ import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Badge } from "#/components/ui/badge";
-import { ItemActions } from "#/components/ui/item";
+import { Button } from "#/components/ui/button";
+import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemMedia,
+	ItemTitle,
+} from "#/components/ui/item";
 import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
 import { ModuleStatusBadge } from "#/features/shared/course-modules/components/module-status-badge";
 import {
@@ -56,38 +64,47 @@ export function ModuleItem({
 
 	return (
 		<>
-			<div
+			<Item
 				ref={setNodeRef}
 				style={style}
+				variant="outline"
 				className={cn(
-					"flex items-center gap-2 rounded-lg border p-2.5",
+					"transition-colors duration-200 hover:border-primary/30",
 					item.isPublished && "border-primary/40",
 				)}
 			>
-				<button
-					type="button"
-					aria-label="Drag to reorder live class"
-					className="shrink-0 cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
-					{...attributes}
-					{...listeners}
-				>
-					<GripVerticalIcon className="size-4" />
-				</button>
+				<ItemMedia>
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon-sm"
+						aria-label={`Drag to reorder live class "${item.title}"`}
+						className="shrink-0 cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
+						{...attributes}
+						{...listeners}
+					>
+						<GripVerticalIcon />
+					</Button>
+				</ItemMedia>
 
 				<button
 					type="button"
-					className="flex min-w-0 flex-1 flex-col items-start gap-1 text-left"
 					onClick={() => onSelect(item)}
+					className="flex min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
 				>
-					<div className="flex min-w-0 items-center gap-1.5">
-						<span className="truncate text-sm font-medium">{item.title}</span>
-						<ModuleStatusBadge status={item.status} />
-						{!item.isPublished && <Badge variant="outline">Unpublished</Badge>}
-					</div>
-					<span className="truncate text-xs text-muted-foreground">
-						{formatModuleSchedule(item) ?? "No schedule set"}
-						{item.price != null && ` · Price: ${item.price}`}
-					</span>
+					<ItemContent>
+						<ItemTitle>
+							<span className="truncate">{item.title}</span>
+							<ModuleStatusBadge status={item.status} />
+							{!item.isPublished && (
+								<Badge variant="outline">Unpublished</Badge>
+							)}
+						</ItemTitle>
+						<ItemDescription>
+							{formatModuleSchedule(item) ?? "No schedule set"}
+							{item.price != null && ` · Price: ${item.price}`}
+						</ItemDescription>
+					</ItemContent>
 				</button>
 
 				<ItemActions>
@@ -105,7 +122,7 @@ export function ModuleItem({
 						onDelete={() => setIsDeleteOpen(true)}
 					/>
 				</ItemActions>
-			</div>
+			</Item>
 
 			<FormDialog
 				title="Edit live class"

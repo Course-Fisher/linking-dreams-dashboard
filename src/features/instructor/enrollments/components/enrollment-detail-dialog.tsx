@@ -20,9 +20,7 @@ function Fact({
 }) {
 	return (
 		<div className="flex flex-col gap-1">
-			<dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-				{label}
-			</dt>
+			<dt className="text-xs text-muted-foreground">{label}</dt>
 			<dd
 				className={cn(
 					"font-semibold tabular-nums",
@@ -166,7 +164,7 @@ export function EnrollmentDetailDialog({
 				</dl>
 
 				<section className="flex flex-col gap-3">
-					<h3 className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+					<h3 className="flex items-center gap-2 font-heading text-sm font-bold tracking-tight">
 						<ReceiptIcon className="size-3.5" />
 						Payment
 					</h3>

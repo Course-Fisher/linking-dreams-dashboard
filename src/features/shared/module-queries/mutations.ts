@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { authClient } from "#/lib/auth-client";
 import { moduleQueriesKeys } from "./constants";
 import type {
 	ICreateModuleQueryPayload,
@@ -10,6 +11,7 @@ import {
 	replyModuleQuery,
 	resolveModuleQuery,
 } from "./services";
+import type { IModuleQueryThread } from "./types";
 
 function useModuleQueryInvalidator(moduleId: string, queryId?: string) {
 	const queryClient = useQueryClient();
@@ -48,14 +50,50 @@ export function useReplyModuleQuery(
 	queryId: string,
 	onSuccessCallback?: () => void,
 ) {
+	const queryClient = useQueryClient();
 	const invalidate = useModuleQueryInvalidator(moduleId, queryId);
+	const { data: session } = authClient.useSession();
+
 	return useMutation({
 		mutationFn: (payload: IReplyModuleQueryPayload) =>
 			replyModuleQuery(queryId, payload),
-		onSuccess: () => {
-			invalidate();
-			onSuccessCallback?.();
+		onMutate: async (payload) => {
+			const key = moduleQueriesKeys.detail(queryId);
+			await queryClient.cancelQueries({ queryKey: key });
+			const previous = queryClient.getQueryData<IModuleQueryThread>(key);
+
+			if (previous && session?.user) {
+				queryClient.setQueryData<IModuleQueryThread>(key, {
+					...previous,
+					messages: [
+						...(previous.messages ?? []),
+						{
+							id: `optimistic-${previous.messages?.length ?? 0}`,
+							queryId,
+							authorId: session.user.id,
+							author: {
+								id: session.user.id,
+								name: session.user.name,
+								image: session.user.image,
+							},
+							body: payload.body,
+							createdAt: new Date().toISOString(),
+						},
+					],
+				});
+			}
+			return { previous };
 		},
+		onError: (_error, _payload, context) => {
+			if (context?.previous) {
+				queryClient.setQueryData(
+					moduleQueriesKeys.detail(queryId),
+					context.previous,
+				);
+			}
+		},
+		onSuccess: () => onSuccessCallback?.(),
+		onSettled: () => invalidate(),
 	});
 }
 

@@ -17,7 +17,7 @@ export interface IReviewEvent {
 	respondedById: string | null;
 	respondedAt: string | null;
 	createdAt: string;
-	author?: { name: string };
+	author?: { name: string; image?: string | null };
 }
 
 export interface IProposeSplitPayload {

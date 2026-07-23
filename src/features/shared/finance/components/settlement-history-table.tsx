@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { EmptyState } from "#/components/shared/empty-state";
 import { LoadingState } from "#/components/shared/loading-state";
+import { TableShell } from "#/components/shared/table/table-shell";
 import {
 	Table,
 	TableBody,
@@ -42,7 +43,7 @@ export function SettlementHistoryTable({
 	}
 
 	return (
-		<div className="overflow-x-auto rounded-md border">
+		<TableShell>
 			<Table>
 				<TableHeader>
 					<TableRow>
@@ -63,6 +64,6 @@ export function SettlementHistoryTable({
 					))}
 				</TableBody>
 			</Table>
-		</div>
+		</TableShell>
 	);
 }

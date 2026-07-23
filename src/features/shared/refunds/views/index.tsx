@@ -5,6 +5,7 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
+import { TableShell } from "#/components/shared/table/table-shell";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
@@ -99,7 +100,7 @@ export function RefundsView({
 					)
 				}
 			>
-				<div className="overflow-x-auto rounded-md border">
+				<TableShell>
 					<Table>
 						<TableHeader>
 							<TableRow>
@@ -155,7 +156,7 @@ export function RefundsView({
 							))}
 						</TableBody>
 					</Table>
-				</div>
+				</TableShell>
 			</ListCard>
 
 			{selected && (

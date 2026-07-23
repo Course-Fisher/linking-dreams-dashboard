@@ -179,9 +179,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 		<div className="-mx-4 flex h-[580px] flex-1 flex-col overflow-hidden">
 			<div className="flex flex-col gap-3 border-y bg-muted/30 px-5 py-4 sm:px-8">
 				<div className="flex items-center justify-between">
-					<span className="text-xs font-bold uppercase tracking-widest text-primary">
-						New course
-					</span>
+					<span className="text-xs text-muted-foreground">New course</span>
 					<span className="text-xs tabular-nums text-muted-foreground">
 						Step {index + 1} of {STEPS.length}
 					</span>
@@ -209,7 +207,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 			</div>
 
 			<div className="grid min-h-0 flex-1 lg:grid-cols-2">
-				<div className="relative hidden items-center justify-center overflow-hidden bg-gradient-to-br from-primary/5 via-transparent to-primary/10 p-8 lg:flex">
+				<div className="relative hidden items-center justify-center overflow-hidden border-l bg-muted/30 p-8 lg:flex">
 					<AnimatePresence mode="wait" custom={dir}>
 						<motion.div
 							key={current.key}
@@ -246,7 +244,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 							</div>
 
 							{current.eyebrow && (
-								<span className="text-xs font-bold uppercase tracking-widest text-primary">
+								<span className="text-xs text-muted-foreground">
 									{current.eyebrow}
 								</span>
 							)}

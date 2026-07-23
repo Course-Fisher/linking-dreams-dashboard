@@ -7,6 +7,13 @@ import {
 	TagIcon,
 } from "lucide-react";
 import { Card, CardContent } from "#/components/ui/card";
+import {
+	Item,
+	ItemContent,
+	ItemDescription,
+	ItemMedia,
+	ItemTitle,
+} from "#/components/ui/item";
 import { Separator } from "#/components/ui/separator";
 import type { ICourse } from "#/features/shared/courses/types";
 import { formatDate } from "#/lib/date";
@@ -27,15 +34,13 @@ function MetaTile({
 	value: string;
 }) {
 	return (
-		<div className="flex flex-1 items-center gap-2.5 rounded-lg border p-3">
-			<div className="text-muted-foreground">{icon}</div>
-			<div className="flex flex-col">
-				<span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-					{label}
-				</span>
-				<span className="text-sm font-bold">{value}</span>
-			</div>
-		</div>
+		<Item variant="outline" className="flex-1">
+			<ItemMedia variant="icon">{icon}</ItemMedia>
+			<ItemContent>
+				<ItemDescription>{label}</ItemDescription>
+				<ItemTitle className="text-sm">{value}</ItemTitle>
+			</ItemContent>
+		</Item>
 	);
 }
 

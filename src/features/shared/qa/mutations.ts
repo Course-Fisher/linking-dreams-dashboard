@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { authClient } from "#/lib/auth-client";
 import { qaKeys } from "./constants";
 import {
 	createAnswer,
@@ -8,6 +9,7 @@ import {
 	updateAnswer,
 	updateQuestion,
 } from "./services";
+import type { IQaQuestion } from "./types";
 
 function useQaInvalidator(courseId: string, questionId?: string) {
 	const queryClient = useQueryClient();
@@ -56,14 +58,52 @@ export function useCreateAnswer(
 	questionId: string,
 	onSuccessCallback?: () => void,
 ) {
+	const queryClient = useQueryClient();
 	const invalidate = useQaInvalidator(courseId, questionId);
+	const { data: session } = authClient.useSession();
+
 	return useMutation({
 		mutationFn: (body: string) => createAnswer(questionId, body),
+		onMutate: async (body) => {
+			const key = qaKeys.detail(questionId);
+			await queryClient.cancelQueries({ queryKey: key });
+			const previous = queryClient.getQueryData<IQaQuestion>(key);
+
+			if (previous && session?.user) {
+				const now = new Date().toISOString();
+				queryClient.setQueryData<IQaQuestion>(key, {
+					...previous,
+					answers: [
+						...previous.answers,
+						{
+							id: -(previous.answers.length + 1),
+							questionId: previous.id,
+							authorId: session.user.id,
+							author: {
+								id: session.user.id,
+								name: session.user.name,
+								image: session.user.image,
+							},
+							body,
+							isAccepted: false,
+							createdAt: now,
+							updatedAt: now,
+						},
+					],
+				});
+			}
+			return { previous };
+		},
+		onError: (_error, _body, context) => {
+			if (context?.previous) {
+				queryClient.setQueryData(qaKeys.detail(questionId), context.previous);
+			}
+		},
 		onSuccess: () => {
 			toast.success("Answer posted");
-			invalidate();
 			onSuccessCallback?.();
 		},
+		onSettled: () => invalidate(),
 	});
 }
 

@@ -10,12 +10,16 @@ import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
+import { ModuleBundleCanvas } from "#/features/admin/course-modules/components/module-bundle-canvas";
 import { PriceSplitPanel } from "#/features/admin/course-modules/components/price-split-panel";
 import { getCourseOptions } from "#/features/admin/courses/queries";
 import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
 import { ModuleList } from "#/features/shared/course-modules/components/module-list";
 import { useCreateCourseModule } from "#/features/shared/course-modules/mutations";
-import { getCourseModulesOptions } from "#/features/shared/course-modules/queries";
+import {
+	getCourseModulesOptions,
+	getModuleBundlesOptions,
+} from "#/features/shared/course-modules/queries";
 import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 export function ModulesPage({ courseId }: { courseId: string }) {
@@ -29,6 +33,10 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 		refetch,
 	} = useQuery(getCourseModulesOptions(courseId));
 	const modules = modulesPage?.data ?? [];
+	const { data: bundles } = useQuery({
+		...getModuleBundlesOptions(courseId),
+		enabled: modules.length > 1,
+	});
 	const createMutation = useCreateCourseModule(courseId, () =>
 		setIsCreateOpen(false),
 	);
@@ -77,6 +85,23 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 					}
 				/>
 			</ListCard>
+
+			{course && modules.length > 1 && (
+				<div className="shrink-0 rounded-lg border p-4">
+					<h2 className="mb-1 text-sm font-semibold">Price-split bundles</h2>
+					<p className="mb-4 text-xs text-muted-foreground">
+						Drag a split onto the canvas to group modules into a bundle students
+						can buy on its own; the rest of the course stays a separate
+						purchase.
+					</p>
+					<ModuleBundleCanvas
+						courseId={courseId}
+						modules={modules}
+						bundles={bundles ?? []}
+						coursePrice={course.price}
+					/>
+				</div>
+			)}
 
 			{course && modules.length > 0 && (
 				<div className="shrink-0 rounded-lg border p-4">

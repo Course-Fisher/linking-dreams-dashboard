@@ -5,6 +5,7 @@ import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
+import { TableShell } from "#/components/shared/table/table-shell";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import {
@@ -67,7 +68,7 @@ export function CouponsView() {
 					)
 				}
 			>
-				<div className="overflow-x-auto rounded-md border">
+				<TableShell>
 					<Table>
 						<TableHeader>
 							<TableRow>
@@ -85,7 +86,7 @@ export function CouponsView() {
 							))}
 						</TableBody>
 					</Table>
-				</div>
+				</TableShell>
 			</ListCard>
 
 			{isCreateOpen && (

@@ -1,14 +1,17 @@
-type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
+import type { ComponentProps } from "react";
+import type { Badge } from "#/components/ui/badge";
+
+type BadgeVariant = ComponentProps<typeof Badge>["variant"];
 
 export const refundStatusVariant = (status: string): BadgeVariant => {
 	switch (status) {
 		case "approved":
-			return "default";
+			return "success";
 		case "pending":
-			return "secondary";
+			return "warning";
 		case "rejected":
-			return "destructive";
+			return "danger";
 		default:
-			return "outline";
+			return "neutral";
 	}
 };

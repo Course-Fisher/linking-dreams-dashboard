@@ -22,6 +22,7 @@ import { Button } from "#/components/ui/button";
 import { SearchInput } from "#/components/shared/search-input";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { TableShell } from "./table-shell";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -100,7 +101,7 @@ export function DataTable<TData, TValue>({
           )}
         </div>
       )}
-      <div className="overflow-x-auto rounded-md border">
+      <TableShell>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -149,7 +150,7 @@ export function DataTable<TData, TValue>({
             )}
           </TableBody>
         </Table>
-      </div>
+      </TableShell>
       <div className="flex items-center justify-end gap-2 py-4">
         {serverPagination?.page !== undefined && (
           <span className="mr-auto text-sm text-muted-foreground">

@@ -33,7 +33,7 @@ export function CourseHero({
 				: "Draft";
 
 	const image = (
-		<div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-2xl bg-muted">
+		<div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-lg bg-muted">
 			{course.thumbnail ? (
 				<img
 					src={course.thumbnail}
@@ -45,13 +45,13 @@ export function CourseHero({
 			)}
 			{previewVideo && (
 				<div className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors group-hover:bg-black/20">
-					<div className="flex size-14 items-center justify-center rounded-full bg-white/90 shadow-md transition-transform group-hover:scale-105">
+					<div className="flex size-14 items-center justify-center rounded-full bg-background transition-transform group-hover:scale-105">
 						<PlayIcon className="size-6 fill-black text-black" />
 					</div>
 				</div>
 			)}
 			{reviewsCount > 0 && (
-				<div className="absolute right-4 bottom-4 flex items-center gap-2 rounded-xl bg-background/95 px-3 py-2 text-xs font-medium shadow-sm backdrop-blur">
+				<div className="absolute right-4 bottom-4 flex items-center gap-2 rounded-md border bg-background px-3 py-2 text-xs font-medium">
 					<span className="whitespace-nowrap">
 						{reviewsCount} {reviewsCount === 1 ? "review" : "reviews"}
 					</span>
@@ -94,7 +94,7 @@ export function CourseHero({
 				)}
 
 				{course.teacher?.name && (
-					<div className="absolute -bottom-5 left-4 flex items-center gap-2 rounded-full border bg-background py-1 pr-3 pl-1 shadow-sm">
+					<div className="absolute -bottom-5 left-4 flex items-center gap-2 rounded-full border bg-background py-1 pr-3 pl-1">
 						<div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
 							{course.teacher.name.charAt(0).toUpperCase()}
 						</div>

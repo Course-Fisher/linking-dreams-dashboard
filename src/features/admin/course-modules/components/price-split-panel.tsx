@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
+import { Item } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
 import { useSetModulePriceSplit } from "#/features/shared/course-modules/mutations";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
@@ -70,14 +71,14 @@ export function PriceSplitPanel({
 				))}
 			</div>
 
-			<div className="flex items-center justify-between rounded-lg border bg-muted/30 px-4 py-2.5">
+			<Item variant="muted" className="justify-between border-border">
 				<span className="text-sm text-muted-foreground">
 					Course price: {formatMoney(coursePrice)}
 				</span>
 				<span
 					className={cn(
 						"text-sm font-semibold tabular-nums",
-						isBalanced ? "text-emerald-600" : "text-destructive",
+						isBalanced ? "text-success" : "text-destructive",
 					)}
 				>
 					Allocated: {formatMoney(total)}
@@ -86,7 +87,7 @@ export function PriceSplitPanel({
 							? ` (${formatMoney(diff)} over)`
 							: ` (${formatMoney(-diff)} short)`)}
 				</span>
-			</div>
+			</Item>
 
 			<Button
 				className="self-end"

@@ -1,33 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import {
-	CheckCircle2Icon,
-	CircleIcon,
-	SendIcon,
-	TrashIcon,
-} from "lucide-react";
-import { useState } from "react";
+import { CheckCircle2Icon, CircleIcon, TrashIcon } from "lucide-react";
+import { ChatComposer } from "#/components/shared/chat/chat-composer";
+import { ChatThread } from "#/components/shared/chat/chat-thread";
+import type { IChatMessage } from "#/components/shared/chat/group-messages";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Badge } from "#/components/ui/badge";
-import { Bubble, BubbleContent } from "#/components/ui/bubble";
 import { Button } from "#/components/ui/button";
-import {
-	Message,
-	MessageContent,
-	MessageFooter,
-	MessageHeader,
-} from "#/components/ui/message";
-import {
-	MessageScroller,
-	MessageScrollerButton,
-	MessageScrollerContent,
-	MessageScrollerProvider,
-	MessageScrollerViewport,
-} from "#/components/ui/message-scroller";
 import { Separator } from "#/components/ui/separator";
-import { Spinner } from "#/components/ui/spinner";
-import { Textarea } from "#/components/ui/textarea";
 import {
 	useCreateAnswer,
 	useDeleteAnswer,
@@ -35,66 +16,7 @@ import {
 	useUpdateQuestion,
 } from "#/features/shared/qa/mutations";
 import { getQuestionOptions } from "#/features/shared/qa/queries";
-import type { IQaAnswer } from "#/features/shared/qa/types";
-import { formatRelativeTime } from "#/lib/date";
-
-function AnswerRow({
-	answer,
-	courseId,
-	questionId,
-}: {
-	answer: IQaAnswer;
-	courseId: string;
-	questionId: string;
-}) {
-	const acceptMutation = useUpdateAnswer(courseId, questionId);
-	const deleteMutation = useDeleteAnswer(courseId, questionId);
-
-	return (
-		<Message align="end">
-			<MessageContent>
-				<MessageHeader>
-					<span>{answer.author?.name ?? "User"}</span>
-					{answer.isAccepted && <Badge variant="default">Accepted</Badge>}
-				</MessageHeader>
-				<Bubble variant={answer.isAccepted ? "default" : "muted"}>
-					<BubbleContent>
-						<span className="whitespace-pre-wrap">{answer.body}</span>
-					</BubbleContent>
-				</Bubble>
-				<MessageFooter className="gap-2">
-					<span>{formatRelativeTime(answer.createdAt)}</span>
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						title={answer.isAccepted ? "Unaccept" : "Accept answer"}
-						disabled={acceptMutation.isPending}
-						onClick={() =>
-							acceptMutation.mutate({
-								id: String(answer.id),
-								payload: { isAccepted: !answer.isAccepted },
-							})
-						}
-					>
-						{answer.isAccepted ? (
-							<CheckCircle2Icon className="text-emerald-600" />
-						) : (
-							<CircleIcon />
-						)}
-					</Button>
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						disabled={deleteMutation.isPending}
-						onClick={() => deleteMutation.mutate(String(answer.id))}
-					>
-						<TrashIcon />
-					</Button>
-				</MessageFooter>
-			</MessageContent>
-		</Message>
-	);
-}
+import { authClient } from "#/lib/auth-client";
 
 export function QuestionThread({
 	courseId,
@@ -106,86 +28,107 @@ export function QuestionThread({
 	const { data: question, isLoading } = useQuery(
 		getQuestionOptions(questionId),
 	);
-	const [body, setBody] = useState("");
+	const { data: session } = authClient.useSession();
 
-	const createAnswer = useCreateAnswer(courseId, questionId, () => setBody(""));
+	const createAnswer = useCreateAnswer(courseId, questionId);
 	const resolveMutation = useUpdateQuestion(courseId, questionId);
+	const acceptMutation = useUpdateAnswer(courseId, questionId);
+	const deleteMutation = useDeleteAnswer(courseId, questionId);
 
 	if (isLoading || !question) return <LoadingState />;
 
+	const viewerId = session?.user?.id;
+
+	const messages: IChatMessage[] = [
+		{
+			id: `question-${question.id}`,
+			authorId: question.authorId,
+			authorName:
+				question.authorId === viewerId
+					? "You"
+					: (question.author?.name ?? "Learner"),
+			authorImage: question.author?.image,
+			createdAt: question.createdAt,
+			body: <span className="whitespace-pre-wrap">{question.body}</span>,
+			isOwn: question.authorId === viewerId,
+			variant: "outline",
+			headerExtra: <Badge variant="info">Question</Badge>,
+		},
+		...question.answers.map<IChatMessage>((answer) => ({
+			id: `answer-${answer.id}`,
+			authorId: answer.authorId,
+			authorName:
+				answer.authorId === viewerId ? "You" : (answer.author?.name ?? "User"),
+			authorImage: answer.author?.image,
+			createdAt: answer.createdAt,
+			body: <span className="whitespace-pre-wrap">{answer.body}</span>,
+			isOwn: answer.authorId === viewerId,
+			headerExtra: answer.isAccepted ? (
+				<Badge variant="success">Accepted</Badge>
+			) : null,
+			footer: (
+				<>
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						title={answer.isAccepted ? "Unaccept answer" : "Accept answer"}
+						disabled={acceptMutation.isPending}
+						onClick={() =>
+							acceptMutation.mutate({
+								id: String(answer.id),
+								payload: { isAccepted: !answer.isAccepted },
+							})
+						}
+					>
+						{answer.isAccepted ? (
+							<CheckCircle2Icon className="text-success" />
+						) : (
+							<CircleIcon />
+						)}
+					</Button>
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						title="Delete answer"
+						className="text-muted-foreground hover:text-destructive"
+						disabled={deleteMutation.isPending}
+						onClick={() => deleteMutation.mutate(String(answer.id))}
+					>
+						<TrashIcon />
+					</Button>
+				</>
+			),
+		})),
+	];
+
 	return (
-		<div className="flex flex-col gap-4">
+		<div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
 			<div className="flex items-start justify-between gap-2">
-				<h3 className="text-base font-bold">{question.title}</h3>
+				<h3 className="font-heading text-sm font-bold tracking-tight">
+					{question.title}
+				</h3>
 				<Button
-					variant={question.isResolved ? "default" : "outline"}
+					variant={question.isResolved ? "outline" : "default"}
 					size="sm"
 					disabled={resolveMutation.isPending}
 					onClick={() =>
 						resolveMutation.mutate({ isResolved: !question.isResolved })
 					}
 				>
-					{question.isResolved ? "Resolved" : "Mark resolved"}
+					{question.isResolved ? "Reopen" : "Mark resolved"}
 				</Button>
 			</div>
 
 			<Separator />
 
-			<MessageScrollerProvider>
-				<MessageScroller className="h-96 rounded-lg border">
-					<MessageScrollerViewport>
-						<MessageScrollerContent className="p-3">
-							<Message>
-								<MessageContent>
-									<MessageHeader>
-										<span>{question.author?.name ?? "User"}</span>
-										<span className="ml-auto font-normal">
-											{formatRelativeTime(question.createdAt)}
-										</span>
-									</MessageHeader>
-									<Bubble variant="muted">
-										<BubbleContent>
-											<span className="whitespace-pre-wrap">
-												{question.body}
-											</span>
-										</BubbleContent>
-									</Bubble>
-								</MessageContent>
-							</Message>
-							{question.answers.map((answer) => (
-								<AnswerRow
-									key={answer.id}
-									answer={answer}
-									courseId={courseId}
-									questionId={questionId}
-								/>
-							))}
-						</MessageScrollerContent>
-					</MessageScrollerViewport>
-					<MessageScrollerButton />
-				</MessageScroller>
-			</MessageScrollerProvider>
+			<ChatThread messages={messages} className="min-h-0 flex-1" />
 
-			<div className="flex flex-col gap-2">
-				<Textarea
-					value={body}
-					placeholder="Write an answer…"
-					onChange={(e) => setBody(e.target.value)}
-				/>
-				<Button
-					className="self-end"
-					size="sm"
-					disabled={body.trim().length === 0 || createAnswer.isPending}
-					onClick={() => createAnswer.mutate(body.trim())}
-				>
-					{createAnswer.isPending ? (
-						<Spinner className="size-4" />
-					) : (
-						<SendIcon />
-					)}
-					Post answer
-				</Button>
-			</div>
+			<ChatComposer
+				placeholder="Write an answer…"
+				sendLabel="Post answer"
+				isPending={createAnswer.isPending}
+				onSend={(body) => createAnswer.mutate(body)}
+			/>
 		</div>
 	);
 }

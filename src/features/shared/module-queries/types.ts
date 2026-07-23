@@ -2,6 +2,7 @@ interface IModuleQueryAuthor {
 	id: string;
 	name: string;
 	email?: string;
+	image?: string | null;
 }
 
 export interface IModuleQueryMessage {

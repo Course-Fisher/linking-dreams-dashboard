@@ -24,7 +24,7 @@ function StudentNameCell({ student }: { student: IStudent }) {
 }
 
 export const studentColumns: ColumnDef<IStudent>[] = [
- 	{
+	{
 		id: "name",
 		header: "NAME",
 		enableSorting: false,

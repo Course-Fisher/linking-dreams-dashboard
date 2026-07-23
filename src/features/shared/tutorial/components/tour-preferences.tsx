@@ -3,6 +3,13 @@
 import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { FieldGroup, FieldLegend, FieldSet } from "#/components/ui/field";
+import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemTitle,
+} from "#/components/ui/item";
 import { Switch } from "#/components/ui/switch";
 import { useTutorialPreferenceStore } from "../preference-store";
 import { useTutorialStore } from "../store";
@@ -22,12 +29,12 @@ function PreferenceRow({
 	action: { label: string; onClick: () => void };
 }) {
 	return (
-		<div className="flex items-center justify-between gap-4 rounded-lg border p-4">
-			<div>
-				<p className="text-sm font-medium">{title}</p>
-				<p className="text-sm text-muted-foreground">{description}</p>
-			</div>
-			<div className="flex items-center gap-3">
+		<Item variant="outline">
+			<ItemContent>
+				<ItemTitle>{title}</ItemTitle>
+				<ItemDescription>{description}</ItemDescription>
+			</ItemContent>
+			<ItemActions>
 				<Button
 					type="button"
 					variant="outline"
@@ -38,8 +45,8 @@ function PreferenceRow({
 					{action.label}
 				</Button>
 				<Switch checked={enabled} onCheckedChange={onEnabledChange} />
-			</div>
-		</div>
+			</ItemActions>
+		</Item>
 	);
 }
 

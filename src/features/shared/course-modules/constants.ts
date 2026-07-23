@@ -9,4 +9,6 @@ export const courseModulesKeys = {
 		[...courseModulesKeys.all, "detail", id(moduleId)] as const,
 	matrix: (courseId: Id) =>
 		[...courseModulesKeys.all, "matrix", id(courseId)] as const,
+	bundles: (courseId: Id) =>
+		[...courseModulesKeys.all, "bundles", id(courseId)] as const,
 };

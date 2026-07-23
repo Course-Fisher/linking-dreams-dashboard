@@ -9,6 +9,13 @@ import { stripHtml } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
 import { Empty, EmptyDescription, EmptyTitle } from "#/components/ui/empty";
 import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemTitle,
+} from "#/components/ui/item";
+import {
 	Select,
 	SelectContent,
 	SelectItem,
@@ -43,32 +50,32 @@ function StudentResourceRow({
 	);
 
 	return (
-		<div className="flex items-center gap-3 rounded-lg border bg-card px-3 py-2.5">
-			<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-				<span className="truncate text-sm font-medium">{item.title}</span>
+		<Item variant="outline">
+			<ItemContent>
+				<ItemTitle>{item.title}</ItemTitle>
 				{item.description && (
-					<span className="truncate text-xs text-muted-foreground">
-						{stripHtml(item.description)}
-					</span>
+					<ItemDescription>{stripHtml(item.description)}</ItemDescription>
 				)}
-			</div>
-			<Button
-				variant="ghost"
-				size="icon-sm"
-				aria-label="Edit resource"
-				onClick={() => setIsEditOpen(true)}
-			>
-				<PencilIcon />
-			</Button>
-			<Button
-				variant="ghost"
-				size="icon-sm"
-				aria-label="Delete resource"
-				className="text-muted-foreground hover:text-destructive"
-				onClick={() => setIsDeleteOpen(true)}
-			>
-				<Trash2Icon />
-			</Button>
+			</ItemContent>
+			<ItemActions>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label="Edit resource"
+					onClick={() => setIsEditOpen(true)}
+				>
+					<PencilIcon />
+				</Button>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label="Delete resource"
+					className="text-muted-foreground hover:text-destructive"
+					onClick={() => setIsDeleteOpen(true)}
+				>
+					<Trash2Icon />
+				</Button>
+			</ItemActions>
 
 			<FormDialog
 				title="Edit"
@@ -96,7 +103,7 @@ function StudentResourceRow({
 					onConfirm={() => deleteMutation.mutate(item.id)}
 				/>
 			)}
-		</div>
+		</Item>
 	);
 }
 

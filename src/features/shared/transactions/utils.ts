@@ -1,18 +1,20 @@
+import type { ComponentProps } from "react";
+import type { Badge } from "#/components/ui/badge";
 import type { ITransactionStatus } from "./types";
 
-type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
+type BadgeVariant = ComponentProps<typeof Badge>["variant"];
 
 export const transactionStatusVariant = (
 	status: ITransactionStatus,
 ): BadgeVariant => {
 	switch (status) {
 		case "completed":
-			return "default";
+			return "success";
 		case "pending":
-			return "secondary";
+			return "warning";
 		case "failed":
-			return "destructive";
+			return "danger";
 		default:
-			return "outline";
+			return "neutral";
 	}
 };

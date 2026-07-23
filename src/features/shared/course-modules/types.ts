@@ -64,3 +64,14 @@ export interface IModuleMatrix {
 	modules: IModuleMatrixModule[];
 	students: IModuleMatrixStudent[];
 }
+
+export interface IModuleBundle {
+	id: string;
+	courseId: string;
+	title?: string | null;
+	price: string;
+	order: number;
+	moduleIds: number[];
+	createdAt: string;
+	updatedAt?: string;
+}
