@@ -151,23 +151,24 @@ export function AuthFormPanel({
 	contentClassName?: string;
 }) {
 	return (
-		<div className="relative flex min-h-svh flex-1 flex-col overflow-hidden bg-background text-foreground">
+		<div className="relative flex min-h-svh flex-1 flex-col overflow-y-auto bg-background text-foreground">
 			<div
-				className="pointer-events-none absolute -top-40 -right-40 h-96 w-96 rounded-full bg-[#4fb8b2]/[0.08] blur-3xl dark:bg-[#4fb8b2]/20"
+				className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden"
 				aria-hidden
-			/>
-			<div
-				className="pointer-events-none absolute -bottom-48 -left-24 h-72 w-72 rounded-full bg-[#4fb8b2]/[0.05] blur-3xl dark:bg-[#4fb8b2]/[0.12]"
-				aria-hidden
-			/>
+			>
+				<div className="absolute -top-40 -right-40 h-96 w-96 transform-gpu rounded-full bg-[#4fb8b2]/[0.08] blur-3xl dark:bg-[#4fb8b2]/20" />
+				<div className="absolute -bottom-48 -left-24 h-72 w-72 transform-gpu rounded-full bg-[#4fb8b2]/[0.05] blur-3xl dark:bg-[#4fb8b2]/[0.12]" />
+			</div>
 
 			<div className="relative flex items-center gap-2 p-6 lg:hidden">
 				<span className="text-sm font-bold tracking-[0.04em]">
 					Linking Dreams
 				</span>
 			</div>
-			<div className="relative flex flex-1 items-center justify-center px-6 py-10">
-				<div className={cn("w-full max-w-sm", contentClassName)}>{children}</div>
+			<div className="relative flex w-full flex-1 justify-center px-6 py-10">
+				<div className={cn("my-auto w-full max-w-sm", contentClassName)}>
+					{children}
+				</div>
 			</div>
 		</div>
 	);

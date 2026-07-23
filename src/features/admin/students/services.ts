@@ -35,8 +35,3 @@ export const fetchAdminStudents = async (
 	);
 	return data;
 };
-
-export const fetchAdminStudent = async (id: string) => {
-	const { data } = await axiosInstance.get<IStudent>(`/students/${id}`);
-	return data;
-};

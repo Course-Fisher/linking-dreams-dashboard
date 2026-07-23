@@ -82,7 +82,7 @@ function VerifyEmailPage() {
 					? (redirect ?? "/instructor")
 					: (redirect ?? "/onboarding");
 
-		navigate({ to: destination, replace: true });
+		navigate({ href: destination, replace: true });
 	};
 
 	const handleResend = async () => {

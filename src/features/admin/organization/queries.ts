@@ -1,19 +1,9 @@
+export { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
+
 import { queryOptions } from "@tanstack/react-query";
 import { authClient } from "#/lib/auth-client";
 import { organizationKeys } from "./constants";
-import {
-	fetchCurrentOrganization,
-	fetchInvitations,
-	fetchMembers,
-	fetchRoles,
-} from "./services";
-
-export const getCurrentOrganizationOptions = () =>
-	queryOptions({
-		queryKey: organizationKeys.current(),
-		queryFn: fetchCurrentOrganization,
-		staleTime: 5 * 60 * 1000,
-	});
+import { fetchInvitations, fetchMembers, fetchRoles } from "./services";
 
 export const getMembersOptions = () =>
 	queryOptions({

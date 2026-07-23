@@ -52,7 +52,7 @@ function RouteComponent() {
 
 	useEffect(() => {
 		if (organization?.kind === "platform") {
-			navigate({ to: redirect ?? "/admin", replace: true });
+			navigate({ href: redirect ?? "/admin", replace: true });
 		}
 	}, [organization, navigate, redirect]);
 

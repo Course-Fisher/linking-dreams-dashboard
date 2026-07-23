@@ -10,7 +10,6 @@ import type {
 import { adminStudentsKeys } from "./constants";
 import {
 	fetchAdminDashboardStudents,
-	fetchAdminStudent,
 	fetchAdminStudents,
 	type StudentListParams,
 } from "./services";
@@ -43,12 +42,5 @@ export const getAdminStudentsPageOptions = (
 		queryKey: adminStudentsKeys.lists({ ...params, page }),
 		queryFn: () => fetchAdminStudents(params, page),
 		placeholderData: keepPreviousData,
-	});
-};
-
-export const getAdminStudentOptions = (id: string) => {
-	return queryOptions({
-		queryKey: adminStudentsKeys.detail(id),
-		queryFn: () => fetchAdminStudent(id),
 	});
 };

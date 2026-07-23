@@ -1,54 +1,44 @@
 import { Link } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
+import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import type { IStudent } from "#/features/admin/students/types";
 import { formatDate } from "#/lib/date";
 
 function StudentNameCell({ student }: { student: IStudent }) {
+	const initials =
+		(student.name ?? "")
+			.trim()
+			.split(/\s+/)
+			.slice(0, 2)
+			.map((part) => part[0] ?? "")
+			.join("")
+			.toUpperCase() || "?";
+
 	return (
 		<Link
 			to="/admin/students/$studentId"
 			params={{ studentId: student.id }}
 			className="flex items-center gap-2 font-medium hover:underline"
 		>
-			<span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-bold uppercase text-muted-foreground">
-				{student.name.charAt(0)}
-			</span>
+			<Avatar className="size-8">
+				{student.avatar && (
+					<AvatarImage src={student.avatar} alt={student.name} />
+				)}
+				<AvatarFallback className="text-xs font-bold">
+					{initials}
+				</AvatarFallback>
+			</Avatar>
 			<div className="flex flex-col items-start">
 				<p>{student.name}</p>
-				<p className="text-sm text-muted-foreground">{student.email}</p>
+				<p className="text-xs text-muted-foreground">{student.email}</p>
 			</div>
 		</Link>
 	);
 }
 
 export const studentColumns: ColumnDef<IStudent>[] = [
-	{
-		id: "name",
-		header: "NAME",
-		enableSorting: false,
-		cell: ({ row }) => (
-			<Link
-				to="/admin/instructors/$instructorId"
-				params={{ instructorId: String(row.original.id) }}
-				className="flex items-center gap-2 font-medium"
-			>
-				<img
-					src={row.original.profileImage}
-					alt={row.original.user.name}
-					className="size-8 rounded-full object-cover"
-				/>
-				<div className="flex flex-col items-start">
-					<p className="hover:underline">{row.original.user.name}</p>
-					<p className="text-sm text-muted-foreground">
-						{row.original.user.email}
-					</p>
-				</div>
-			</Link>
-		),
-	},
-
 	{
 		accessorKey: "name",
 		header: ({ column }) => (
@@ -69,9 +59,9 @@ export const studentColumns: ColumnDef<IStudent>[] = [
 		enableSorting: false,
 		cell: ({ row }) =>
 			row.original.isBlocked ? (
-				<Badge variant="destructive">Blocked</Badge>
+				<Badge variant="danger">Blocked</Badge>
 			) : (
-				<Badge variant="secondary">Active</Badge>
+				<Badge variant="success">Active</Badge>
 			),
 	},
 ];

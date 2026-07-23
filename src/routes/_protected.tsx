@@ -1,8 +1,8 @@
 import {
 	createFileRoute,
 	Outlet,
-	useLocation,
 	useNavigate,
+	useRouterState,
 } from "@tanstack/react-router";
 import { useEffect } from "react";
 import {
@@ -19,20 +19,21 @@ export const Route = createFileRoute("/_protected")({
 function RouteComponent() {
 	const { data: session, isPending } = authClient.useSession();
 	const navigate = useNavigate();
-	const location = useLocation();
+	const pathname = useRouterState({ select: (s) => s.location.pathname });
+	const href = useRouterState({ select: (s) => s.location.href });
+	const isAuthed = !!session?.user;
 
 	useEffect(() => {
-		if (!isPending && !session?.user) {
-			const isAdminRoute = location.pathname.startsWith("/admin");
-			const isLoginRoute =
-				location.pathname === "/login" || location.pathname === "/admin/login";
-			navigate({
-				to: isAdminRoute ? "/admin/login" : "/login",
-				search: isLoginRoute ? {} : { redirect: location.href },
-				replace: true,
-			});
-		}
-	}, [isPending, session, navigate, location]);
+		if (isPending || isAuthed) return;
+
+		const isAdminRoute = pathname.startsWith("/admin");
+		const isLoginRoute = pathname === "/login" || pathname === "/admin/login";
+		navigate({
+			to: isAdminRoute ? "/admin/login" : "/login",
+			search: isLoginRoute ? {} : { redirect: href },
+			replace: true,
+		});
+	}, [isPending, isAuthed, navigate, pathname, href]);
 
 	if (isPending || !session?.user) {
 		return (

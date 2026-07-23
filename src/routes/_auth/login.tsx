@@ -1,8 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import * as z from "zod";
 import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
+import { AuthRedirectGate } from "#/components/auth/auth-redirect-gate";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
 import { GoogleSignInButton } from "#/components/auth/google-sign-in-button";
 import { PasskeySignInButton } from "#/components/auth/passkey-sign-in-button";
@@ -14,8 +14,7 @@ import {
 	FieldGroup,
 	FieldLabel,
 } from "#/components/ui/field";
-import { Spinner } from "#/components/ui/spinner";
-import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
+import { useAuthDestination } from "#/features/shared/organization/use-auth-destination";
 import { authClient } from "#/lib/auth-client";
 
 const searchSchema = z.object({
@@ -42,32 +41,8 @@ function RouteComponent() {
 		rawRedirect?.startsWith("/login") || rawRedirect?.startsWith("/admin/login")
 			? undefined
 			: rawRedirect;
-	const { data: session } = authClient.useSession();
 	const [formError, setFormError] = useState<string | null>(null);
-
-	const {
-		data: organization,
-		isLoading: isOrgLoading,
-		isError: isOrgError,
-	} = useQuery({
-		...getCurrentOrganizationOptions(),
-		enabled: !!session?.user,
-		retry: false,
-	});
-
-	useEffect(() => {
-		if (!session?.user || isOrgLoading) return;
-
-		if (organization?.kind === "platform") {
-			navigate({ to: redirect ?? "/admin", replace: true });
-		} else if (organization?.kind === "instructor") {
-			navigate({ to: redirect ?? "/instructor", replace: true });
-		} else if (isOrgError || !organization) {
-			if (session.user.accountType === "instructor") {
-				navigate({ to: redirect ?? "/onboarding", replace: true });
-			}
-		}
-	}, [organization, isOrgLoading, isOrgError, session, navigate, redirect]);
+	const destination = useAuthDestination(redirect);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -107,11 +82,12 @@ function RouteComponent() {
 		},
 	});
 
-	if (session?.user) {
+	if (destination.status !== "unauthenticated") {
 		return (
-			<div className="flex min-h-[280px] items-center justify-center">
-				<Spinner className="size-6" />
-			</div>
+			<AuthRedirectGate
+				destination={destination}
+				loadingLabel="Signing you in"
+			/>
 		);
 	}
 

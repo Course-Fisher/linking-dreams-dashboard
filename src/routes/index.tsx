@@ -1,13 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
-import {
-	FeatureLoadingArt,
-	featureGlyphs,
-} from "#/components/shared/empty-state-art";
-import { LoadingState } from "#/components/shared/loading-state";
-import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
-import { authClient } from "#/lib/auth-client";
+import { useCallback } from "react";
+import { AuthRedirectGate } from "#/components/auth/auth-redirect-gate";
+import { useAuthDestination } from "#/features/shared/organization/use-auth-destination";
 
 export const Route = createFileRoute("/")({
 	component: RouteComponent,
@@ -15,44 +9,18 @@ export const Route = createFileRoute("/")({
 
 function RouteComponent() {
 	const navigate = useNavigate();
-	const { data: session, isPending } = authClient.useSession();
+	const destination = useAuthDestination();
 
-	const { data: organization, isLoading: isOrgLoading } = useQuery({
-		...getCurrentOrganizationOptions(),
-		enabled: !!session?.user,
-		retry: false,
-	});
-
-	useEffect(() => {
-		if (isPending) return;
-
-		if (!session?.user) {
-			navigate({ to: "/login", replace: true });
-			return;
-		}
-
-		if (isOrgLoading) return;
-
-		if (organization?.kind === "platform") {
-			navigate({ to: "/admin", replace: true });
-		} else if (organization?.kind === "instructor") {
-			navigate({ to: "/instructor", replace: true });
-		} else {
-			navigate({ to: "/login", replace: true });
-		}
-	}, [isPending, isOrgLoading, session, organization, navigate]);
+	const toLogin = useCallback(
+		() => navigate({ to: "/login", replace: true }),
+		[navigate],
+	);
 
 	return (
-		<div className="flex min-h-svh flex-col">
-			<LoadingState
-				art={
-					<FeatureLoadingArt
-						glyph={featureGlyphs.session}
-						label="Signing you in"
-					/>
-				}
-				text="Signing you in…"
-			/>
-		</div>
+		<AuthRedirectGate
+			destination={destination}
+			loadingLabel="Signing you in"
+			onUnauthenticated={toLogin}
+		/>
 	);
 }

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { getStudentPerformanceReportOptions } from "#/features/shared/students/queries";
 import {
 	createPerformanceRecord,
 	type ICreatePerformanceRecordPayload,
@@ -14,14 +15,10 @@ export function useCreatePerformanceRecord(
 			createPerformanceRecord(studentId, data),
 		onSuccess: (_result, variables) => {
 			queryClient.invalidateQueries({
-				queryKey: [
-					"instructor",
-					"students",
-					"detail",
+				queryKey: getStudentPerformanceReportOptions(
 					studentId,
-					"performance-report",
 					variables.courseId.toString(),
-				],
+				).queryKey,
 			});
 			onSuccessCallback?.();
 		},

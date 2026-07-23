@@ -17,43 +17,6 @@ export async function fetchInstructorStudentActivity(
 	return data;
 }
 
-export interface IPerformanceReport {
-	assignments: {
-		total: number;
-		submitted: number;
-		completionPercent: number;
-		averageScore: number | null;
-	};
-	performance: {
-		category: "presentation" | "participation" | "overall";
-		averageScore: number | null;
-		count: number;
-	}[];
-	attendance: {
-		total: number;
-		present: number;
-		late: number;
-		absent: number;
-		percentage: number;
-	};
-	overallProgress: {
-		totalLessons: number;
-		lessonsCompleted: number;
-		progressPercent: number;
-	};
-}
-
-export async function fetchStudentPerformanceReport(
-	studentId: string,
-	courseId: string,
-) {
-	const { data } = await axiosInstance.get<IPerformanceReport>(
-		`/students/${studentId}/performance-report`,
-		{ params: { courseId } },
-	);
-	return data;
-}
-
 export interface ICreatePerformanceRecordPayload {
 	courseId: number;
 	category: "presentation" | "participation" | "overall";
