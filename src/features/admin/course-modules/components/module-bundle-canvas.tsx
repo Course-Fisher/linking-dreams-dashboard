@@ -19,6 +19,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
+import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Item } from "#/components/ui/item";
@@ -39,8 +40,11 @@ import { formatMoney } from "#/lib/format";
 import { cn } from "#/lib/utils";
 
 const EPSILON = 0.01;
-const COL_WIDTH = 240;
-const ROW_Y = 80;
+
+const ROW_HEIGHT = 120;
+const COL_X = 80;
+const SPLIT_INSET_X = 32;
+const SPLIT_HALF_H = 26;
 
 interface SplitState {
 	id: string;
@@ -114,11 +118,14 @@ type GapEdgeData = { onAdd: () => void };
 function ModuleNodeView({ data }: NodeProps & { data: ModuleNodeData }) {
 	const { module } = data;
 	return (
-		<div className="w-52 rounded-lg border bg-card px-3 py-2.5">
-			<Handle type="target" position={Position.Left} className="opacity-0" />
-			<Handle type="source" position={Position.Right} className="opacity-0" />
-			<div className="flex items-center justify-between gap-2">
-				<span className="min-w-0 truncate text-sm font-medium">
+		<div className="w-52 rounded-md border bg-card px-3 py-2.5">
+			<Handle type="target" position={Position.Top} className="opacity-0" />
+			<Handle type="source" position={Position.Bottom} className="opacity-0" />
+			<div className="flex items-center gap-2">
+				<span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+					{module.order + 1}
+				</span>
+				<span className="min-w-0 flex-1 truncate text-xs font-bold">
 					{module.title}
 				</span>
 				<ModuleStatusBadge status={module.status} />
@@ -136,16 +143,20 @@ function SplitNodeView({ data }: NodeProps & { data: SplitNodeData }) {
 
 	return (
 		<div>
-			<Handle type="target" position={Position.Left} className="opacity-0" />
+			<Handle type="target" position={Position.Top} className="opacity-0" />
 			{!isTail && (
-				<Handle type="source" position={Position.Right} className="opacity-0" />
+				<Handle
+					type="source"
+					position={Position.Bottom}
+					className="opacity-0"
+				/>
 			)}
 			<Popover open={open} onOpenChange={setOpen}>
 				<PopoverTrigger asChild>
 					<button
 						type="button"
 						className={cn(
-							"flex w-36 flex-col items-center gap-0.5 rounded-full border-2 border-primary bg-primary/10 px-3 py-2 text-center",
+							"flex w-36 flex-col items-center gap-0.5 rounded-md border border-primary bg-primary/10 px-3 py-2 text-center transition-colors hover:bg-primary/15",
 							isTail && "border-dashed",
 						)}
 					>
@@ -235,7 +246,7 @@ function GapEdgeView({
 						transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
 						pointerEvents: "all",
 					}}
-					className="flex size-6 items-center justify-center rounded-full border bg-background text-muted-foreground hover:border-primary hover:text-primary"
+					className="flex size-6 items-center justify-center rounded-md border bg-background text-muted-foreground transition-colors hover:border-primary hover:text-primary"
 					title="Insert a price split here"
 				>
 					<PlusIcon className="size-3.5" />
@@ -307,7 +318,7 @@ function ModuleBundleCanvasInner({
 		const moduleNodes: Node[] = sortedModules.map((module, i) => ({
 			id: `module-${module.id}`,
 			type: "module",
-			position: { x: i * COL_WIDTH, y: ROW_Y },
+			position: { x: COL_X, y: i * ROW_HEIGHT },
 			data: { module },
 			draggable: false,
 		}));
@@ -316,8 +327,8 @@ function ModuleBundleCanvasInner({
 			id: `split-${split.id}`,
 			type: "split",
 			position: {
-				x: split.gapIndex * COL_WIDTH + COL_WIDTH / 2 - 72,
-				y: ROW_Y + 8,
+				x: COL_X + SPLIT_INSET_X,
+				y: split.gapIndex * ROW_HEIGHT + ROW_HEIGHT / 2 + 8,
 			},
 			data: {
 				split,
@@ -333,8 +344,8 @@ function ModuleBundleCanvasInner({
 							id: "split-tail",
 							type: "split",
 							position: {
-								x: sortedModules.length * COL_WIDTH,
-								y: ROW_Y + 8,
+								x: COL_X + SPLIT_INSET_X,
+								y: sortedModules.length * ROW_HEIGHT,
 							},
 							data: {
 								split: { id: "tail", gapIndex: -1, price: remainder },
@@ -407,8 +418,8 @@ function ModuleBundleCanvasInner({
 			if (node.type !== "split" || node.id === "split-tail") return;
 			const splitId = node.id.replace("split-", "");
 
-			const centerX = node.position.x + 72;
-			let targetGap = Math.round(centerX / COL_WIDTH - 0.5);
+			const centerY = node.position.y + SPLIT_HALF_H;
+			let targetGap = Math.round(centerY / ROW_HEIGHT - 0.5);
 			targetGap = Math.min(Math.max(targetGap, 0), gapCount - 1);
 
 			if (occupiedGaps.has(targetGap)) {
@@ -439,7 +450,7 @@ function ModuleBundleCanvasInner({
 
 	if (sortedModules.length < 2) {
 		return (
-			<p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+			<p className="rounded-md border border-dashed p-4 text-xs text-muted-foreground">
 				Add at least two live classes to arrange a price split.
 			</p>
 		);
@@ -447,7 +458,15 @@ function ModuleBundleCanvasInner({
 
 	return (
 		<div className="flex flex-col gap-3">
-			<div className="h-72 w-full overflow-hidden rounded-lg border">
+			<div
+				className="w-full overflow-hidden rounded-md border"
+				style={{
+					height: Math.min(
+						640,
+						Math.max(320, sortedModules.length * ROW_HEIGHT + 120),
+					),
+				}}
+			>
 				<ReactFlow
 					nodes={flowNodes}
 					edges={flowEdges}
@@ -459,7 +478,8 @@ function ModuleBundleCanvasInner({
 					nodesConnectable={false}
 					elementsSelectable={false}
 					fitView
-					fitViewOptions={{ padding: 0.2 }}
+					fitViewOptions={{ padding: 0.2, maxZoom: 1 }}
+					minZoom={0.4}
 					proOptions={{ hideAttribution: true }}
 				>
 					<Background gap={24} />
@@ -467,20 +487,26 @@ function ModuleBundleCanvasInner({
 			</div>
 
 			<Item variant="muted" className="justify-between border-border">
-				<span className="text-sm text-muted-foreground">
-					Course price: {formatMoney(coursePrice)}
+				<span className="text-xs text-muted-foreground">
+					Course price {formatMoney(coursePrice)}
 				</span>
-				<span
-					className={cn(
-						"text-sm font-semibold tabular-nums",
-						isBalanced ? "text-success" : "text-destructive",
+				<span className="flex items-center gap-2 text-xs tabular-nums">
+					{splits.length === 0 ? (
+						<span className="text-muted-foreground">
+							No splits, sells as a single purchase
+						</span>
+					) : (
+						<>
+							<span className="text-muted-foreground">
+								Allocated {formatMoney(allocated)}
+							</span>
+							<Badge variant={isBalanced ? "success" : "danger"}>
+								{isBalanced
+									? `${formatMoney(remainder)} remaining`
+									: "Over the course price"}
+							</Badge>
+						</>
 					)}
-				>
-					{splits.length === 0
-						? "No splits, course sells as a single purchase"
-						: isBalanced
-							? `Allocated: ${formatMoney(allocated)} + ${formatMoney(remainder)} remaining`
-							: `Splits total ${formatMoney(allocated)}, over the course price`}
 				</span>
 			</Item>
 

@@ -10,6 +10,13 @@ import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "#/components/ui/card";
 import { ModuleBundleCanvas } from "#/features/admin/course-modules/components/module-bundle-canvas";
 import { PriceSplitPanel } from "#/features/admin/course-modules/components/price-split-panel";
 import { getCourseOptions } from "#/features/admin/courses/queries";
@@ -87,31 +94,43 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 			</ListCard>
 
 			{course && modules.length > 1 && (
-				<div className="shrink-0 rounded-lg border p-4">
-					<h2 className="mb-1 text-sm font-semibold">Price-split bundles</h2>
-					<p className="mb-4 text-xs text-muted-foreground">
-						Drag a split onto the canvas to group modules into a bundle students
-						can buy on its own; the rest of the course stays a separate
-						purchase.
-					</p>
-					<ModuleBundleCanvas
-						courseId={courseId}
-						modules={modules}
-						bundles={bundles ?? []}
-						coursePrice={course.price}
-					/>
-				</div>
+				<Card className="shrink-0">
+					<CardHeader>
+						<CardTitle>Price-split bundles</CardTitle>
+						<CardDescription>
+							Drag a split onto the canvas to group modules into a bundle
+							students can buy on its own; the rest of the course stays a
+							separate purchase.
+						</CardDescription>
+					</CardHeader>
+					<CardContent>
+						<ModuleBundleCanvas
+							courseId={courseId}
+							modules={modules}
+							bundles={bundles ?? []}
+							coursePrice={course.price}
+						/>
+					</CardContent>
+				</Card>
 			)}
 
 			{course && modules.length > 0 && (
-				<div className="shrink-0 rounded-lg border p-4">
-					<h2 className="mb-4 text-sm font-semibold">Price split</h2>
-					<PriceSplitPanel
-						courseId={courseId}
-						modules={modules}
-						coursePrice={course.price}
-					/>
-				</div>
+				<Card className="shrink-0">
+					<CardHeader>
+						<CardTitle>Price split</CardTitle>
+						<CardDescription>
+							Divide the course price across its live classes so each can be
+							sold on its own.
+						</CardDescription>
+					</CardHeader>
+					<CardContent>
+						<PriceSplitPanel
+							courseId={courseId}
+							modules={modules}
+							coursePrice={course.price}
+						/>
+					</CardContent>
+				</Card>
 			)}
 
 			<FormDialog

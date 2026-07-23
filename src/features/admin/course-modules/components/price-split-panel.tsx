@@ -1,21 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { SplitIcon, WandSparklesIcon } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
-import { Item } from "#/components/ui/item";
+import {
+	Empty,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "#/components/ui/empty";
 import { Spinner } from "#/components/ui/spinner";
+import { TooltipProvider } from "#/components/ui/tooltip";
 import { useSetModulePriceSplit } from "#/features/shared/course-modules/mutations";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
-import { formatMoney } from "#/lib/format";
-import { cn } from "#/lib/utils";
-
-const EPSILON = 0.01;
+import { AllocationRow } from "./price-split/allocation-row";
+import { AllocationSummary } from "./price-split/allocation-summary";
+import { usePriceSplit } from "./price-split/use-price-split";
 
 interface PriceSplitPanelProps {
 	courseId: string;
 	modules: ICourseModule[];
-	coursePrice: number;
+	coursePrice: string | number | null;
 	onSaved?: () => void;
 }
 
@@ -25,74 +30,73 @@ export function PriceSplitPanel({
 	coursePrice,
 	onSaved,
 }: PriceSplitPanelProps) {
-	const [prices, setPrices] = useState<Record<string, string>>(() =>
-		Object.fromEntries(modules.map((m) => [m.id, m.price ?? "0"])),
-	);
+	const split = usePriceSplit(modules, coursePrice);
 	const mutation = useSetModulePriceSplit(courseId, onSaved);
 
-	const total = useMemo(
-		() => Object.values(prices).reduce((sum, v) => sum + (Number(v) || 0), 0),
-		[prices],
-	);
-	const diff = total - coursePrice;
-	const isBalanced = Math.abs(diff) < EPSILON;
+	if (!modules.length) {
+		return (
+			<Empty className="border border-dashed py-8">
+				<EmptyHeader>
+					<EmptyMedia variant="icon">
+						<SplitIcon />
+					</EmptyMedia>
+					<EmptyTitle>No live classes to price yet</EmptyTitle>
+				</EmptyHeader>
+			</Empty>
+		);
+	}
 
-	function handleSave() {
-		mutation.mutate(
-			modules.map((m) => ({
-				moduleId: Number(m.id),
-				price: Number(prices[m.id]) || 0,
-			})),
+	if (!split.hasTarget) {
+		return (
+			<Alert variant="warning">
+				<SplitIcon />
+				<AlertTitle>Set a course price first</AlertTitle>
+				<AlertDescription>
+					A split divides the course price across its live classes, so there's
+					nothing to divide until this course has a price.
+				</AlertDescription>
+			</Alert>
 		);
 	}
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="flex flex-col gap-2">
-				{modules.map((module) => (
-					<div
-						key={module.id}
-						className="flex items-center justify-between gap-4"
-					>
-						<span className="min-w-0 flex-1 truncate text-sm font-medium">
-							{module.title}
-						</span>
-						<Input
-							type="number"
-							min={0}
-							step="0.01"
-							className="w-32"
-							value={prices[module.id] ?? "0"}
-							onChange={(e) =>
-								setPrices((prev) => ({ ...prev, [module.id]: e.target.value }))
-							}
-						/>
-					</div>
-				))}
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<p className="text-xs text-muted-foreground">
+					Allocations must add up to the course price exactly.
+				</p>
+				<Button variant="outline" size="sm" onClick={split.distributeEvenly}>
+					<WandSparklesIcon />
+					Distribute evenly
+				</Button>
 			</div>
 
-			<Item variant="muted" className="justify-between border-border">
-				<span className="text-sm text-muted-foreground">
-					Course price: {formatMoney(coursePrice)}
-				</span>
-				<span
-					className={cn(
-						"text-sm font-semibold tabular-nums",
-						isBalanced ? "text-success" : "text-destructive",
-					)}
-				>
-					Allocated: {formatMoney(total)}
-					{!isBalanced &&
-						(diff > 0
-							? ` (${formatMoney(diff)} over)`
-							: ` (${formatMoney(-diff)} short)`)}
-				</span>
-			</Item>
+			<TooltipProvider delayDuration={150}>
+				<div className="flex flex-col gap-1.5">
+					{modules.map((module) => (
+						<AllocationRow
+							key={module.id}
+							title={module.title}
+							value={split.prices[module.id] ?? ""}
+							targetMinor={split.targetMinor}
+							diffMinor={split.diffMinor}
+							onChange={(raw) => split.setPrice(module.id, raw)}
+							onAbsorbRemainder={() => split.absorbRemainder(module.id)}
+						/>
+					))}
+				</div>
+			</TooltipProvider>
+
+			<AllocationSummary
+				targetMinor={split.targetMinor}
+				allocatedMinor={split.allocatedMinor}
+				diffMinor={split.diffMinor}
+			/>
 
 			<Button
 				className="self-end"
-				disabled={!isBalanced || mutation.isPending}
-				onClick={handleSave}
+				disabled={!split.isBalanced || mutation.isPending}
+				onClick={() => mutation.mutate(split.toPayload())}
 			>
 				{mutation.isPending && <Spinner />}
 				Save price split
