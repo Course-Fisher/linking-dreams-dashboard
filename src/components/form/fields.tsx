@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format, formatISO } from "date-fns";
 import { CalendarIcon, ClockIcon, InfoIcon, PlusIcon, XIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
@@ -371,7 +371,7 @@ export function DateTimeField({
 		const [hours, minutes] = (time || "09:00").split(":").map(Number);
 		const next = new Date(date);
 		next.setHours(hours, minutes, 0, 0);
-		field.handleChange(format(next, "yyyy-MM-dd'T'HH:mm"));
+		field.handleChange(formatISO(next));
 	}
 
 	return (

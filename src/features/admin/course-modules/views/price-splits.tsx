@@ -9,7 +9,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "#/components/ui/card";
-import { ModuleBundleCanvas } from "#/features/admin/course-modules/components/module-bundle-canvas";
+import { ModuleBundleBoard } from "#/features/admin/course-modules/components/module-bundle-board";
 import { PriceSplitPanel } from "#/features/admin/course-modules/components/price-split-panel";
 import { getCourseOptions } from "#/features/admin/courses/queries";
 import {
@@ -43,13 +43,12 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 					<CardHeader>
 						<CardTitle>Price-split bundles</CardTitle>
 						<CardDescription>
-							Drag a split onto the canvas to group modules into a bundle
-							students can buy on its own; the rest of the course stays a
-							separate purchase.
+							Drag live classes into a group to bundle them for a single price;
+							whatever's left over stays its own purchase.
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<ModuleBundleCanvas
+						<ModuleBundleBoard
 							courseId={courseId}
 							modules={modules}
 							bundles={bundles ?? []}
