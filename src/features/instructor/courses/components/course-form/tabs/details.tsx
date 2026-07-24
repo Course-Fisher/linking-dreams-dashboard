@@ -2,7 +2,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
-import { FieldGroup } from "#/components/ui/field";
+import {
+	FieldGroup,
+	FieldLegend,
+	FieldSeparator,
+	FieldSet,
+} from "#/components/ui/field";
 import { coursesKeys } from "#/features/instructor/courses/constants";
 import { useUpdateCourse } from "#/features/instructor/courses/mutations";
 import type { ICourse } from "#/features/instructor/courses/types";
@@ -18,7 +23,7 @@ const schema = z.object({
 	level: z.enum(["beginner", "intermediate", "advanced"]),
 	type: z.enum(["online", "offline", "private"]),
 	language: z.string(),
-	captions: z.string(),
+	captions: z.array(z.string()),
 	hasCertificate: z.boolean(),
 });
 
@@ -37,17 +42,12 @@ export function DetailsTab({ course }: { course: ICourse }) {
 			level: course.level ?? "beginner",
 			type: course.type ?? "online",
 			language: course.language ?? "English",
-			captions: course.captions?.join(", ") ?? "",
+			captions: course.captions ?? [],
 			hasCertificate: course.hasCertificate ?? false,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
-			const captions = value.captions
-				? value.captions
-						.split(",")
-						.map((c) => c.trim())
-						.filter(Boolean)
-				: [];
+			const captions = value.captions.map((c) => c.trim()).filter(Boolean);
 			updateMutation.mutate({
 				id: course.id,
 				data: { ...value, captions },
@@ -79,72 +79,92 @@ export function DetailsTab({ course }: { course: ICourse }) {
 					e.stopPropagation();
 					form.handleSubmit();
 				}}
+				className="flex flex-col gap-6"
 			>
-				<FieldGroup>
-					<form.AppField name="categoryId">
-						{(field) => (
-							<field.CategoryField label="Category" categories={categories} />
-						)}
-					</form.AppField>
-
-					<div className="grid gap-4 sm:grid-cols-2">
-						<form.AppField name="level">
+				<FieldSet>
+					<FieldLegend>Classification</FieldLegend>
+					<FieldGroup>
+						<form.AppField name="categoryId">
 							{(field) => (
-								<field.RadioGroupField
-									label="Level"
-									options={[
-										{ label: "Beginner", value: "beginner" },
-										{ label: "Intermediate", value: "intermediate" },
-										{ label: "Advanced", value: "advanced" },
-									]}
+								<field.CategoryField label="Category" categories={categories} />
+							)}
+						</form.AppField>
+
+						<div className="grid gap-4 sm:grid-cols-2">
+							<form.AppField name="level">
+								{(field) => (
+									<field.RadioGroupField
+										label="Level"
+										options={[
+											{ label: "Beginner", value: "beginner" },
+											{ label: "Intermediate", value: "intermediate" },
+											{ label: "Advanced", value: "advanced" },
+										]}
+									/>
+								)}
+							</form.AppField>
+
+							<form.AppField name="type">
+								{(field) => (
+									<field.RadioGroupField
+										label="Course type"
+										options={[
+											{ label: "Online", value: "online" },
+											{ label: "Offline", value: "offline" },
+											{ label: "Private", value: "private" },
+										]}
+									/>
+								)}
+							</form.AppField>
+						</div>
+					</FieldGroup>
+				</FieldSet>
+
+				<FieldSeparator />
+
+				<FieldSet>
+					<FieldLegend>Language &amp; accessibility</FieldLegend>
+					<FieldGroup>
+						<form.AppField name="language">
+							{(field) => (
+								<field.SelectField
+									label="Primary language"
+									options={LANGUAGES.map((l) => ({
+										label: l.label,
+										value: l.value,
+									}))}
 								/>
 							)}
 						</form.AppField>
 
-						<form.AppField name="type">
+						<form.AppField name="captions">
 							{(field) => (
-								<field.RadioGroupField
-									label="Course type"
-									options={[
-										{ label: "Online", value: "online" },
-										{ label: "Offline", value: "offline" },
-										{ label: "Private", value: "private" },
-									]}
+								<field.StringListField
+									label="Captions / subtitles"
+									placeholder="e.g. English"
+									addLabel="Add caption language"
+									description="Languages that subtitles are available in."
 								/>
 							)}
 						</form.AppField>
-					</div>
+					</FieldGroup>
+				</FieldSet>
 
-					<form.AppField name="language">
-						{(field) => (
-							<field.SelectField
-								label="Language"
-								options={LANGUAGES.map((l) => ({
-									label: l.label,
-									value: l.value,
-								}))}
-							/>
-						)}
-					</form.AppField>
+				<FieldSeparator />
 
-					<form.AppField name="captions">
-						{(field) => (
-							<field.TextField
-								label="Captions / Subtitles"
-								placeholder="English, Spanish, Hindi… (comma separated)"
-							/>
-						)}
-					</form.AppField>
-
-					<form.AppField name="hasCertificate">
-						{(field) => (
-							<field.SwitchField
-								title="Certificate of completion"
-								description="Students receive a certificate upon finishing the course"
-							/>
-						)}
-					</form.AppField>
-				</FieldGroup>
+				<FieldSet>
+					<FieldLegend>Certificate</FieldLegend>
+					<FieldGroup>
+						<form.AppField name="hasCertificate">
+							{(field) => (
+								<field.SwitchField
+									title="Certificate of completion"
+									description="Students receive a certificate upon finishing the course."
+								/>
+							)}
+						</form.AppField>
+					</FieldGroup>
+				</FieldSet>
 			</form>
 		</ListCard>
 	);

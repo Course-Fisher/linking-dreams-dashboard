@@ -1,12 +1,20 @@
 import { queryOptions } from "@tanstack/react-query";
 import { notificationsKeys } from "./constants";
-import { getNotifications, getUnreadNotificationsCount } from "./services";
+import {
+	getNotificationFilters,
+	getNotifications,
+	getUnreadNotificationsCount,
+} from "./services";
 
 export const getNotificationsOptions = (params?: {
-	cursor?: string;
+	page?: number;
 	limit?: number;
 	type?: string;
+	category?: string;
+	studentId?: string;
 	isRead?: boolean;
+	sortBy?: "createdAt" | "type" | "isRead";
+	sortOrder?: "asc" | "desc";
 }) => {
 	return queryOptions({
 		queryKey: notificationsKeys.list(params),
@@ -18,5 +26,13 @@ export const getUnreadNotificationsCountOptions = () => {
 	return queryOptions({
 		queryKey: notificationsKeys.unreadCount(),
 		queryFn: () => getUnreadNotificationsCount(),
+	});
+};
+
+export const getNotificationFiltersOptions = () => {
+	return queryOptions({
+		queryKey: notificationsKeys.filters(),
+		queryFn: getNotificationFilters,
+		staleTime: 5 * 60 * 1000,
 	});
 };

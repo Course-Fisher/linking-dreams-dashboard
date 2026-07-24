@@ -90,7 +90,7 @@ export function ReviewThread({
 }: {
 	role: ReviewRole;
 	courseId: string;
-	status: "draft" | "pending" | "reviewed";
+	status: "draft" | "pending" | "reviewed" | "rejected";
 	splitPercentage: string | null;
 	isPublished: boolean;
 }) {
@@ -136,12 +136,22 @@ export function ReviewThread({
 		<div className="flex flex-col gap-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<div className="flex items-center gap-2">
-					<Badge variant={status === "reviewed" ? "default" : "secondary"}>
+					<Badge
+						variant={
+							status === "reviewed"
+								? "default"
+								: status === "rejected"
+									? "destructive"
+									: "secondary"
+						}
+					>
 						{status === "draft"
 							? "Draft"
 							: status === "pending"
 								? "Pending review"
-								: "Reviewed"}
+								: status === "rejected"
+									? "Rejected"
+									: "Reviewed"}
 					</Badge>
 					{splitPercentage !== null && (
 						<Badge variant="outline">{splitPercentage}% split agreed</Badge>

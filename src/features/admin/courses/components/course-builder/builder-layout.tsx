@@ -9,12 +9,16 @@ import {
 	LightbulbIcon,
 	ListTodoIcon,
 	SlidersHorizontalIcon,
+	SplitIcon,
 	TagIcon,
 	VideoIcon,
 } from "lucide-react";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { ModuleMatrix } from "#/features/admin/course-modules/components/module-matrix";
-import { ModulesPage } from "#/features/admin/course-modules/views";
+import {
+	ModulesPage,
+	PriceSplitsPage,
+} from "#/features/admin/course-modules/views";
 import {
 	BasicInfoTab,
 	DetailsTab,
@@ -57,6 +61,7 @@ const NAV_GROUPS = [
 		items: [
 			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
 			{ key: "liveClasses", label: "Live Classes", icon: VideoIcon },
+			{ key: "priceSplits", label: "Price Splits", icon: SplitIcon },
 		],
 	},
 	{
@@ -123,6 +128,8 @@ export function CourseBuilderLayout({
 				);
 			case "liveClasses":
 				return <ModulesPage courseId={courseId} />;
+			case "priceSplits":
+				return <PriceSplitsPage courseId={courseId} />;
 			case "moduleMatrix":
 				return <ModuleMatrix courseId={courseId} />;
 			default:

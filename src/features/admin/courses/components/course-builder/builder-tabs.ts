@@ -7,6 +7,7 @@ export const COURSE_BUILDER_TABS = [
 	"pricing",
 	"curriculum",
 	"liveClasses",
+	"priceSplits",
 	"moduleMatrix",
 ] as const;
 

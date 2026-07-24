@@ -16,7 +16,8 @@ export interface IAdvertisement {
 
 export type IAdvertisementsResponse = {
 	data: IAdvertisement[];
-	nextCursor?: number;
+	page: number;
+	limit: number;
 	hasMore: boolean;
 };
 

@@ -6,20 +6,20 @@ import type {
 	IUpdateAdvertisementPayload,
 } from "./types";
 
-export const fetchAdvertisements = async (
-	filters?: {
-		type?: string;
-		placement?: string;
-		screen?: string;
-		courseId?: number;
-		isPublished?: boolean;
-		search?: string;
-	},
-	pageParam?: number,
-) => {
+export interface AdvertisementListParams {
+	type?: string;
+	placement?: string;
+	screen?: string;
+	courseId?: number;
+	isPublished?: boolean;
+	search?: string;
+	page?: number;
+}
+
+export const fetchAdvertisements = async (params?: AdvertisementListParams) => {
 	const { data } = await axiosInstance.get<IAdvertisementsResponse>(
 		"/advertisements",
-		{ params: { ...filters, page: pageParam, limit: 10 } },
+		{ params },
 	);
 	return data;
 };

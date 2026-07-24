@@ -24,4 +24,12 @@ export interface INotification {
 	message: string;
 	isRead: boolean;
 	createdAt: string;
+	user?: { id: string; name: string; email: string } | null;
+}
+
+export interface INotificationsPage {
+	data: INotification[];
+	page: number;
+	limit: number;
+	hasMore: boolean;
 }

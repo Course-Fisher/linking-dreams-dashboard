@@ -45,4 +45,6 @@ export interface IActivityParams extends Record<string, unknown> {
 	from?: string;
 	to?: string;
 	excludeSelf?: boolean;
+	sortBy?: "createdAt" | "action" | "resource";
+	sortOrder?: "asc" | "desc";
 }

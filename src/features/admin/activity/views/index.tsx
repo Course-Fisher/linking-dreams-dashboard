@@ -1,27 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
+import type { SortingState } from "@tanstack/react-table";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
+import { GenericEmptyArt } from "#/components/shared/empty-state-art";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
-import { TableShell } from "#/components/shared/table/table-shell";
-import { Badge } from "#/components/ui/badge";
+import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { Button } from "#/components/ui/button";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "#/components/ui/table";
-import { ACTION_VARIANT } from "#/features/admin/activity/constants";
 import {
 	getActivityFiltersOptions,
 	getActivityOptions,
 } from "#/features/admin/activity/queries";
 import type { IActivityLog } from "#/features/admin/activity/types";
-import { formatDateTime } from "#/lib/date";
+import { activityColumns } from "../components/columns";
 import { ActivityDetailDialog } from "../components/detail-dialog";
 
 const ALL = "all";
@@ -36,15 +28,21 @@ export function AdminActivityView() {
 	const [resource, setResource] = useState(ALL);
 	const [excludeSelf, setExcludeSelf] = useState(true);
 	const [page, setPage] = useState(1);
+	const [sorting, setSorting] = useState<SortingState>([
+		{ id: "createdAt", desc: true },
+	]);
 	const [selected, setSelected] = useState<IActivityLog | null>(null);
 
 	const { data: filters } = useQuery(getActivityFiltersOptions());
+	const sort = sorting[0];
 	const { data, isLoading, isFetching } = useQuery(
 		getActivityOptions({
 			page,
 			actorId: actorId === ALL ? undefined : actorId,
 			resource: resource === ALL ? undefined : resource,
 			excludeSelf: excludeSelf || undefined,
+			sortBy: sort?.id as "createdAt" | "action" | "resource" | undefined,
+			sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
 		}),
 	);
 
@@ -105,91 +103,32 @@ export function AdminActivityView() {
 				}
 				isLoading={isLoading}
 				isEmpty={entries.length === 0}
-				loading={<LoadingState text="Loading activity…" />}
-				empty={
-					<EmptyState title="No activity recorded yet, actions by members will appear here as they happen." />
+				loading={
+					<LoadingState art={<GenericEmptyArt />} text="Loading activity…" />
 				}
-				footer={
-					<div className="flex w-full items-center justify-between gap-2">
-						<span className="text-xs text-muted-foreground tabular-nums">
-							{data?.total ?? 0} {data?.total === 1 ? "entry" : "entries"}
-						</span>
-						<div className="flex items-center gap-2">
-							<Button
-								variant="outline"
-								size="sm"
-								disabled={page === 1 || isFetching}
-								onClick={() => setPage((p) => Math.max(1, p - 1))}
-							>
-								Previous
-							</Button>
-							<Button
-								variant="outline"
-								size="sm"
-								disabled={!data?.hasMore || isFetching}
-								onClick={() => setPage((p) => p + 1)}
-							>
-								Next
-							</Button>
-						</div>
-					</div>
+				empty={
+					<EmptyState
+						art={<GenericEmptyArt />}
+						title="No activity recorded yet, actions by members will appear here as they happen."
+					/>
 				}
 			>
-				<TableShell>
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead>Member</TableHead>
-								<TableHead>Action</TableHead>
-								<TableHead>Area</TableHead>
-								<TableHead>Record</TableHead>
-								<TableHead>When</TableHead>
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{entries.map((entry) => (
-								<TableRow
-									key={entry.id}
-									role="button"
-									tabIndex={0}
-									aria-label={`Inspect ${entry.action} on ${entry.resource}`}
-									className="cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
-									onClick={() => setSelected(entry)}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" || e.key === " ") {
-											e.preventDefault();
-											setSelected(entry);
-										}
-									}}
-								>
-									<TableCell>
-										<div className="flex flex-col">
-											<span className="font-medium">
-												{entry.actorName ?? "Deleted user"}
-											</span>
-											<span className="text-xs text-muted-foreground">
-												{entry.actorEmail ?? "-"}
-											</span>
-										</div>
-									</TableCell>
-									<TableCell>
-										<Badge
-											variant={ACTION_VARIANT[entry.action] ?? "neutral"}
-											className="capitalize"
-										>
-											{entry.action}
-										</Badge>
-									</TableCell>
-									<TableCell>{resourceLabel(entry.resource)}</TableCell>
-									<TableCell className="text-muted-foreground tabular-nums">
-										{entry.entityId ?? "-"}
-									</TableCell>
-									<TableCell>{formatDateTime(entry.createdAt)}</TableCell>
-								</TableRow>
-							))}
-						</TableBody>
-					</Table>
-				</TableShell>
+				<ServerDataTable
+					columns={activityColumns}
+					data={entries}
+					page={page}
+					hasMore={data?.hasMore ?? false}
+					onPageChange={setPage}
+					isFetching={isFetching}
+					sorting={sorting}
+					onSortingChange={(updater) => {
+						setSorting((prev) =>
+							typeof updater === "function" ? updater(prev) : updater,
+						);
+						setPage(1);
+					}}
+					onRowClick={setSelected}
+				/>
 			</ListCard>
 
 			{selected && (

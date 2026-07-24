@@ -1,21 +1,11 @@
-import { infiniteQueryOptions } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { advertisementsKeys } from "./constants";
-import { fetchAdvertisements } from "./services";
+import { type AdvertisementListParams, fetchAdvertisements } from "./services";
 
-export const getAdvertisementsOptions = (filters?: {
-	type?: string;
-	placement?: string;
-	screen?: string;
-	courseId?: number;
-	isPublished?: boolean;
-	search?: string;
-}) => {
-	return infiniteQueryOptions({
-		queryKey: advertisementsKeys.lists(filters),
-		queryFn: async ({ pageParam }) =>
-			fetchAdvertisements(filters, pageParam as number),
-		initialPageParam: 1,
-		getNextPageParam: (lastPage, allPages) =>
-			lastPage.hasMore ? allPages.length + 1 : undefined,
+export const getAdvertisementsOptions = (params?: AdvertisementListParams) => {
+	return queryOptions({
+		queryKey: advertisementsKeys.lists(params as Record<string, unknown>),
+		queryFn: () => fetchAdvertisements(params),
+		placeholderData: keepPreviousData,
 	});
 };

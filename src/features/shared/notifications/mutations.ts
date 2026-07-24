@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { IPaginatedResponse } from "#/types";
 import { notificationsKeys } from "./constants";
 import type {
 	ICreateNotificationPayload,
@@ -11,7 +10,7 @@ import {
 	markAllNotificationsRead,
 	updateNotification,
 } from "./services";
-import type { INotification } from "./types";
+import type { INotificationsPage } from "./types";
 
 export function useCreateNotification() {
 	const queryClient = useQueryClient();
@@ -56,7 +55,7 @@ export function useMarkAllNotificationsRead() {
 			queryClient.setQueryData(notificationsKeys.unreadCount(), {
 				unreadCount: 0,
 			});
-			queryClient.setQueriesData<IPaginatedResponse<INotification>>(
+			queryClient.setQueriesData<INotificationsPage>(
 				{ queryKey: notificationsKeys.lists() },
 				(old) =>
 					old

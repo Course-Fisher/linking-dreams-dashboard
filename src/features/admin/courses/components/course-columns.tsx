@@ -94,10 +94,16 @@ export function getCourseColumns(
 			cell: ({ row }) => (
 				<div className="flex flex-wrap gap-1">
 					<Badge variant={row.original.isPublished ? "default" : "secondary"}>
-						{row.original.isPublished ? "Published" : "Draft"}
+						{row.original.isPublished ? "Published" : "Unpublished"}
 					</Badge>
-					{!row.original.isPublished && row.original.status === "pending" && (
+					{row.original.status === "pending" && (
 						<Badge variant="outline">Pending review</Badge>
+					)}
+					{row.original.status === "reviewed" && (
+						<Badge variant="outline">Reviewed</Badge>
+					)}
+					{row.original.status === "rejected" && (
+						<Badge variant="destructive">Rejected</Badge>
 					)}
 				</div>
 			),

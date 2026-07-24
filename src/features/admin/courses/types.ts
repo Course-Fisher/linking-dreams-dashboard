@@ -13,7 +13,7 @@ export interface ICourse {
 	level?: "beginner" | "intermediate" | "advanced";
 	type?: "online" | "offline" | "private";
 	isPublished: boolean;
-	status: "draft" | "pending" | "reviewed";
+	status: "draft" | "pending" | "reviewed" | "rejected";
 	splitPercentage: string | null;
 	isFree: boolean;
 	isFeatured?: boolean;

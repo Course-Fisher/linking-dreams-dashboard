@@ -3,8 +3,17 @@ import { EditIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EditDialog } from "#/components/shared/dialog/edit-dialog";
+import { ImagePlaceholderArt } from "#/components/shared/empty-state-art";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemMedia,
+	ItemTitle,
+} from "#/components/ui/item";
 import { advertisementsKeys } from "#/features/shared/advertisements/constants";
 import { useDeleteAdvertisement } from "#/features/shared/advertisements/mutations";
 import type { IAdvertisement } from "#/features/shared/advertisements/types";
@@ -31,66 +40,56 @@ export function AdvertisementItem({ item }: AdvertisementItemProps) {
 
 	return (
 		<>
-			<div className="group relative overflow-hidden rounded-lg border bg-card transition-colors hover:border-primary/30">
-				<div className="relative aspect-[16/6] w-full overflow-hidden bg-muted">
+			<Item variant="outline">
+				<ItemMedia variant="image">
 					{item.imageUrl ? (
-						<img
-							src={item.imageUrl}
-							alt={item.title}
-							className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-						/>
+						<img src={item.imageUrl} alt={item.title} />
 					) : (
-						<div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-							No image
-						</div>
+						<ImagePlaceholderArt className="w-full" />
 					)}
-
-					<Badge
-						variant={item.isPublished ? "default" : "secondary"}
-						className="absolute top-2 left-2"
-					>
-						{item.isPublished ? "Published" : "Draft"}
-					</Badge>
-
-					{(canUpdate || canDelete) && (
-						<div className="absolute inset-0 flex items-start justify-end gap-1.5 bg-black/0 p-2 opacity-0 transition-all duration-200 group-hover:bg-black/30 group-hover:opacity-100 group-focus-within:bg-black/30 group-focus-within:opacity-100">
-							{canUpdate && (
-								<Button
-									variant="secondary"
-									size="icon-sm"
-									onClick={() => setIsEditOpen(true)}
-									aria-label="Edit advertisement"
-								>
-									<EditIcon className="size-4" />
-								</Button>
-							)}
-							{canDelete && (
-								<Button
-									variant="secondary"
-									size="icon-sm"
-									className="text-destructive"
-									onClick={() => setIsDeleteOpen(true)}
-									aria-label="Delete advertisement"
-								>
-									<TrashIcon className="size-4" />
-								</Button>
-							)}
-						</div>
-					)}
-				</div>
-
-				<div className="flex items-center justify-between gap-2 px-3 py-2.5">
-					<p className="min-w-0 truncate text-sm font-medium">{item.title}</p>
-					<div className="flex shrink-0 gap-1.5">
+				</ItemMedia>
+				<ItemContent>
+					<ItemTitle>
+						{item.title}
+						<Badge variant={item.isPublished ? "default" : "secondary"}>
+							{item.isPublished ? "Published" : "Draft"}
+						</Badge>
+					</ItemTitle>
+					<ItemDescription>
 						<Badge variant="outline" className="capitalize">
 							{item.type}
-						</Badge>
+						</Badge>{" "}
 						<Badge variant="outline" className="capitalize">
 							{item.placement}
 						</Badge>
-					</div>
-				</div>
-			</div>
+					</ItemDescription>
+				</ItemContent>
+				{(canUpdate || canDelete) && (
+					<ItemActions>
+						{canUpdate && (
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								onClick={() => setIsEditOpen(true)}
+								aria-label="Edit advertisement"
+							>
+								<EditIcon className="size-4" />
+							</Button>
+						)}
+						{canDelete && (
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								className="text-destructive"
+								onClick={() => setIsDeleteOpen(true)}
+								aria-label="Delete advertisement"
+							>
+								<TrashIcon className="size-4" />
+							</Button>
+						)}
+					</ItemActions>
+				)}
+			</Item>
 
 			{isEditOpen && (
 				<EditDialog

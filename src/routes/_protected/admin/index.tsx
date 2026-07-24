@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
 	BookOpen,
+	ClipboardCheck,
 	DollarSign,
 	GraduationCap,
 	ReceiptText,
@@ -66,6 +67,18 @@ const ACTION_CARDS: StatDef<IAdminDashboardOverview>[] = [
 			o.pendingRefunds > 0 ? "Awaiting decision" : "No open requests",
 		link: { to: "/admin/refunds", search: { status: "pending" } },
 		linkLabel: "Review refunds",
+	},
+	{
+		title: "Course Review Requests",
+		key: "pendingCourseReviews",
+		icon: ClipboardCheck,
+		urgent: true,
+		hint: (o) =>
+			o.pendingCourseReviews > 0
+				? "Submitted for review"
+				: "No courses awaiting review",
+		link: { to: "/admin/courses", search: { reviewStatus: "pending" } },
+		linkLabel: "Review courses",
 	},
 ];
 
@@ -138,7 +151,7 @@ function AdminDashboard() {
 				<StatCardGrid
 					stats={ACTION_CARDS}
 					overview={data}
-					className="sm:grid-cols-3 xl:grid-cols-3"
+					className="sm:grid-cols-3 xl:grid-cols-4"
 					tourId={null}
 				/>
 			</section>

@@ -16,11 +16,9 @@ import {
 	ReceiptTextIcon,
 	ScrollTextIcon,
 	SettingsIcon,
-	ShieldIcon,
 	TagIcon,
 	TicketPercentIcon,
 	UserCircleIcon,
-	UsersIcon,
 	WalletIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -117,17 +115,6 @@ const data = {
 		},
 	],
 	administration: [
-		{
-			title: "Members",
-			url: "/admin/users",
-			icon: <UsersIcon />,
-			tourId: "nav-users",
-		},
-		{
-			title: "Roles",
-			url: "/admin/roles",
-			icon: <ShieldIcon />,
-		},
 		{
 			title: "Notifications",
 			url: "/admin/notifications",

@@ -27,6 +27,7 @@ export const notificationsKeys = {
 		[...notificationsKeys.lists(), params] as const,
 	unreadCount: () => [...notificationsKeys.all, "unread"] as const,
 	detail: (id: string) => [...notificationsKeys.all, "detail", id] as const,
+	filters: () => [...notificationsKeys.all, "filters"] as const,
 };
 
 export interface NotificationTypeMeta {

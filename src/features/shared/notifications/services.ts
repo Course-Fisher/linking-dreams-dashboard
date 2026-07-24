@@ -1,20 +1,36 @@
-import type { IPaginatedResponse } from "#/types";
 import { axiosInstance } from "@/lib/api-client";
 import type {
 	ICreateNotificationPayload,
 	IUpdateNotificationPayload,
 } from "./schema";
-import type { INotification } from "./types";
+import type { INotification, INotificationsPage } from "./types";
 
 export async function getNotifications(params?: {
-	cursor?: string;
+	page?: number;
 	limit?: number;
 	type?: string;
+	category?: string;
+	studentId?: string;
 	isRead?: boolean;
-}): Promise<IPaginatedResponse<INotification>> {
-	const { data } = await axiosInstance.get<IPaginatedResponse<INotification>>(
+	sortBy?: "createdAt" | "type" | "isRead";
+	sortOrder?: "asc" | "desc";
+}): Promise<INotificationsPage> {
+	const { data } = await axiosInstance.get<INotificationsPage>(
 		"/notifications",
 		{ params },
+	);
+	return data;
+}
+
+export interface INotificationFilterOptions {
+	persona: "admin" | "instructor" | "student";
+	categories: { value: string; label: string; types: string[] }[];
+	types: { value: string; label: string }[];
+}
+
+export async function getNotificationFilters(): Promise<INotificationFilterOptions> {
+	const { data } = await axiosInstance.get<INotificationFilterOptions>(
+		"/notifications/filters",
 	);
 	return data;
 }

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { SortingState } from "@tanstack/react-table";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
@@ -22,9 +23,25 @@ import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { CoursesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 export function CoursesView() {
+	const navigate = useNavigate();
+	const { reviewStatus: reviewStatusParam } = useSearch({ strict: false }) as {
+		reviewStatus?: "draft" | "pending" | "reviewed" | "rejected";
+	};
 	const [search, setSearch] = useState("");
 	const [status, setStatus] = useState("all");
-	const [reviewStatus, setReviewStatus] = useState("all");
+	const reviewStatus = reviewStatusParam ?? "all";
+	const setReviewStatus = (value: string) => {
+		navigate({
+			to: "/admin/courses",
+			search: {
+				reviewStatus:
+					value === "all"
+						? undefined
+						: (value as "draft" | "pending" | "reviewed" | "rejected"),
+			},
+			replace: true,
+		});
+	};
 	const [categoryId, setCategoryId] = useState("all");
 	const [page, setPage] = useState(1);
 	const [sorting, setSorting] = useState<SortingState>([
@@ -41,7 +58,7 @@ export function CoursesView() {
 			status:
 				reviewStatus === "all"
 					? undefined
-					: (reviewStatus as "draft" | "pending" | "reviewed"),
+					: (reviewStatus as "draft" | "pending" | "reviewed" | "rejected"),
 			categoryId: categoryId === "all" ? undefined : Number(categoryId),
 			sortField: sort?.id as CourseSortField | undefined,
 			sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
@@ -92,12 +109,12 @@ export function CoursesView() {
 							/>
 							<Select value={status} onValueChange={applyFilter(setStatus)}>
 								<SelectTrigger className="w-full sm:w-36">
-									<SelectValue placeholder="Status" />
+									<SelectValue placeholder="Visibility" />
 								</SelectTrigger>
 								<SelectContent>
-									<SelectItem value="all">All statuses</SelectItem>
+									<SelectItem value="all">Any visibility</SelectItem>
 									<SelectItem value="published">Published</SelectItem>
-									<SelectItem value="draft">Draft</SelectItem>
+									<SelectItem value="draft">Unpublished</SelectItem>
 								</SelectContent>
 							</Select>
 							<Select
@@ -108,10 +125,11 @@ export function CoursesView() {
 									<SelectValue placeholder="Review status" />
 								</SelectTrigger>
 								<SelectContent>
-									<SelectItem value="all">All review statuses</SelectItem>
+									<SelectItem value="all">Any review status</SelectItem>
 									<SelectItem value="draft">Draft</SelectItem>
 									<SelectItem value="pending">Pending review</SelectItem>
 									<SelectItem value="reviewed">Reviewed</SelectItem>
+									<SelectItem value="rejected">Rejected</SelectItem>
 								</SelectContent>
 							</Select>
 							<Select
