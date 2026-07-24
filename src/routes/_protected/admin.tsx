@@ -6,6 +6,7 @@ import {
 	FeatureLoadingArt,
 	featureGlyphs,
 } from "#/components/shared/empty-state-art";
+import { LanguageToggle } from "#/components/shared/language-toggle";
 import { LoadingState } from "#/components/shared/loading-state";
 import { NotFoundView } from "#/components/shared/not-found";
 import { Separator } from "#/components/ui/separator";
@@ -114,6 +115,7 @@ function RouteComponent() {
 						<HeaderBreadCrumb />
 					</div>
 					<div data-tour="header-tools" className="flex items-center gap-2">
+						<LanguageToggle />
 						<ModeToggle />
 						<NotificationBell userRole="admin" />
 					</div>

@@ -354,7 +354,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 																<field.NumberField
 																	label="Price"
 																	min={0}
-																	prefix="$"
+																	prefix="NPR"
 																/>
 															)}
 														</form.AppField>
@@ -363,7 +363,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 																<field.NumberField
 																	label="Discounted price"
 																	min={0}
-																	prefix="$"
+																	prefix="NPR"
 																/>
 															)}
 														</form.AppField>

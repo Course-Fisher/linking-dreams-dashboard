@@ -8,6 +8,9 @@ export interface IAdminInstructorDocument {
 	createdAt: string;
 	updatedAt: string;
 	downloadUrl: string;
+	documentType?: string;
+	files?: { url: string; downloadUrl?: string }[];
+	metadata?: Record<string, unknown> | null;
 }
 
 export interface IAdminInstructorProfile {
@@ -23,6 +26,15 @@ export interface IAdminInstructorProfile {
 	profileImage: string;
 	documents: IAdminInstructorDocument[];
 	verificationStatus: "pending" | "approved" | "rejected";
+
+	legalName?: string | null;
+	dateOfBirth?: string | null;
+	addressLine?: string | null;
+	city?: string | null;
+	state?: string | null;
+	postalCode?: string | null;
+	country?: string | null;
+	kycStatus?: "unsubmitted" | "pending" | "approved" | "rejected";
 	rejectionReason: string | null;
 	verifiedAt: string | null;
 	createdAt: string;

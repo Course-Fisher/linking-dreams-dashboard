@@ -45,7 +45,7 @@ export function AllocationRow({
 			</ItemContent>
 
 			<InputGroup className="w-36 shrink-0">
-				<InputGroupAddon>$</InputGroupAddon>
+				<InputGroupAddon>NPR</InputGroupAddon>
 				<InputGroupInput
 					inputMode="decimal"
 					aria-label={`Price for ${title}`}

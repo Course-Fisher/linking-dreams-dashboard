@@ -13,7 +13,9 @@ import { useHasPermission } from "#/features/shared/organization/use-permission"
 import { CouponForm } from "./form";
 
 function formatValue(coupon: ICoupon) {
-	return coupon.type === "percentage" ? `${coupon.value}%` : `$${coupon.value}`;
+	return coupon.type === "percentage"
+		? `${coupon.value}%`
+		: `NPR ${coupon.value}`;
 }
 
 export function CouponRow({ item }: { item: ICoupon }) {

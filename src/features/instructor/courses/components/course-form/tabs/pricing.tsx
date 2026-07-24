@@ -121,7 +121,7 @@ export function PricingTab({ course }: { course: ICourse }) {
 												<field.NumberField
 													label="Price"
 													min={0}
-													prefix="$"
+													prefix="NPR"
 													disabled={locked}
 												/>
 											)}
@@ -132,7 +132,7 @@ export function PricingTab({ course }: { course: ICourse }) {
 												<field.NumberField
 													label="Discounted Price"
 													min={0}
-													prefix="$"
+													prefix="NPR"
 													disabled={locked}
 												/>
 											)}
@@ -141,9 +141,10 @@ export function PricingTab({ course }: { course: ICourse }) {
 
 									<form.AppField name="discountEndsAt">
 										{(field) => (
-											<field.TextField
+											<field.DateTimeField
 												label="Discount ends at"
-												type="datetime-local"
+												placeholder="No deadline"
+												description="When the promotional price expires. Leave empty for no deadline."
 												disabled={locked}
 											/>
 										)}

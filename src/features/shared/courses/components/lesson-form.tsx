@@ -88,7 +88,7 @@ export function LessonForm({
 			fullWidth: true,
 			render: () => (
 				<form.AppField name="content">
-					{(field) => <field.RichTextField />}
+					{(field) => <field.RichTextField minHeightClassName="min-h-[160px]" />}
 				</form.AppField>
 			),
 		},

@@ -24,6 +24,8 @@ export interface IDocument {
 	updatedAt: string;
 }
 
+export type IKycStatus = "unsubmitted" | "pending" | "approved" | "rejected";
+
 export interface IInstructorProfile {
 	id: number;
 	userId: string;
@@ -36,6 +38,18 @@ export interface IInstructorProfile {
 	socialLinks: string | null;
 	phoneNumber: string | null;
 	profileImage: string | null;
+
+	legalName: string | null;
+	dateOfBirth: string | null;
+	addressLine: string | null;
+	city: string | null;
+	state: string | null;
+	postalCode: string | null;
+	country: string | null;
+	kycStatus: IKycStatus;
+	kycRejectionReason: string | null;
+	kycVerifiedAt: string | null;
+
 	documents: IDocument[];
 	verificationStatus: IVerificationStatus;
 	onboardingStep: number;
@@ -56,6 +70,13 @@ export interface ICreateProfilePayload {
 	socialLinks?: string;
 	phoneNumber?: string;
 	profileImage?: string;
+	legalName?: string;
+	dateOfBirth?: string;
+	addressLine?: string;
+	city?: string;
+	state?: string;
+	postalCode?: string;
+	country?: string;
 	onboardingStep?: number;
 }
 

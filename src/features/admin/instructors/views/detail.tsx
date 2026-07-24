@@ -17,9 +17,11 @@ import { Button } from "#/components/ui/button";
 import { Card, CardContent, CardHeader } from "#/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
+import { VerificationThread } from "#/features/shared/instructor-review/components/verification-thread";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDate } from "#/lib/date";
 import { InstructorsEmptyArt } from "../components/instructor-illustrations";
+import { KycReview } from "../components/kyc-review";
 import { RejectInstructorDialog } from "../components/reject-dialog";
 import { useReviewProfile } from "../mutations";
 import { getAdminInstructorProfileOptions } from "../queries";
@@ -204,6 +206,7 @@ export function InstructorDetailView({
 
 						<TabsList>
 							<TabsTrigger value="about">About</TabsTrigger>
+							<TabsTrigger value="conversation">Conversation</TabsTrigger>
 							<TabsTrigger value="documents">
 								Documents ({docs.length})
 							</TabsTrigger>
@@ -225,6 +228,20 @@ export function InstructorDetailView({
 							{profile.expertiseAreas ? (
 								<Section label="Expertise">{profile.expertiseAreas}</Section>
 							) : null}
+							<KycReview
+								legalName={profile.legalName ?? null}
+								dateOfBirth={profile.dateOfBirth ?? null}
+								identityDocument={
+									docs.find((d) => d.documentType === "personal") ?? null
+								}
+								addressLine={profile.addressLine ?? null}
+								city={profile.city ?? null}
+								state={profile.state ?? null}
+								postalCode={profile.postalCode ?? null}
+								country={profile.country ?? null}
+								kycStatus={profile.kycStatus ?? "unsubmitted"}
+							/>
+
 							{profile.qualifications ? (
 								<Section label="Qualifications">
 									{profile.qualifications}
@@ -238,6 +255,16 @@ export function InstructorDetailView({
 									No additional profile information provided.
 								</p>
 							) : null}
+						</TabsContent>
+
+						<TabsContent
+							value="conversation"
+							className="mt-0 flex min-h-0 flex-1 flex-col"
+						>
+							<VerificationThread
+								viewerRole="admin"
+								profileId={String(profile.id)}
+							/>
 						</TabsContent>
 
 						<TabsContent value="documents" className="mt-0">

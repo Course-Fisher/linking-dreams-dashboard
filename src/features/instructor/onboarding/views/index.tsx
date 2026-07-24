@@ -6,7 +6,12 @@ import { LogOutIcon, SendIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AuthBrandPanel } from "#/components/auth/auth-split-layout";
 import { useAppForm } from "#/components/form";
-import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
+import {
+	Alert,
+	AlertAction,
+	AlertDescription,
+	AlertTitle,
+} from "#/components/ui/alert";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import { AwaitingReviewState } from "#/features/instructor/onboarding/components/awaiting-review-state";
@@ -32,10 +37,19 @@ import {
 	AudienceArt,
 	LinkArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
+import { useResubmitApplication } from "#/features/shared/instructor-review/mutations";
 import { useSignOut } from "#/hooks/use-sign-out";
 import { DocumentList } from "../components/document-list";
+import { KycStep } from "../components/kyc-step";
 import { ReviewSummary } from "../components/review-summary";
 import { UploadDocumentDialog } from "../components/upload-dialog";
+import {
+	EMPTY_KYC_DOCUMENT,
+	EMPTY_KYC_VALUES,
+	type IKycDocument,
+	type IKycValues,
+	missingKycFields,
+} from "../kyc-fields";
 import {
 	BIO_MAX_LENGTH,
 	BIO_MIN_LENGTH,
@@ -51,7 +65,15 @@ type WizardValues = InstructorOnboardingFormSchema;
 const toPayload = (
 	values: WizardValues,
 	onboardingStep: number,
+	kyc: IKycValues,
 ): ICreateProfilePayload => ({
+	legalName: kyc.legalName,
+	dateOfBirth: kyc.dateOfBirth || undefined,
+	addressLine: kyc.addressLine,
+	city: kyc.city,
+	state: kyc.state,
+	postalCode: kyc.postalCode,
+	country: kyc.country,
 	profileImage: values.profileImage,
 	headline: values.headline,
 	bio: values.bio,
@@ -73,12 +95,44 @@ function OnboardingWizard({
 }) {
 	const handleSignOut = useSignOut();
 	const isRejected = profile?.verificationStatus === "rejected";
+	const resubmit = useResubmitApplication();
 	const needsSubmit = profile?.verificationStatus !== "pending";
 
 	const { data: documents = [] } = useQuery({
 		...getDocumentsOptions(),
 		enabled: !!profile,
 	});
+
+	const [kyc, setKyc] = useState<IKycValues>(() => ({
+		...EMPTY_KYC_VALUES,
+		legalName: profile?.legalName ?? "",
+		dateOfBirth: profile?.dateOfBirth ?? "",
+		addressLine: profile?.addressLine ?? "",
+		city: profile?.city ?? "",
+		state: profile?.state ?? "",
+		postalCode: profile?.postalCode ?? "",
+		country: profile?.country ?? "",
+	}));
+
+	const identityDocument = documents.find((d) => d.documentType === "personal");
+	const [kycDocument, setKycDocument] =
+		useState<IKycDocument>(EMPTY_KYC_DOCUMENT);
+	const identityDocumentId = identityDocument?.id;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: keyed on the row id so re-seeding happens once per document, not on every files/metadata render.
+	useEffect(() => {
+		if (!identityDocument) return;
+		const meta = (identityDocument.metadata ?? {}) as Record<string, string>;
+		const { idType = "", idNumber = "", ...rest } = meta;
+		setKycDocument({
+			idType,
+			idNumber,
+			frontUrl: identityDocument.files[0]?.url ?? "",
+			backUrl: identityDocument.files[1]?.url ?? "",
+			metadata: rest,
+		});
+	}, [identityDocumentId]);
+
+	const kycMissing = missingKycFields(kyc, kycDocument);
 
 	const createMutation = useCreateProfile();
 	const updateMutation = useUpdateProfile({ silent: true });
@@ -89,7 +143,7 @@ function OnboardingWizard({
 
 	const persist = (values: WizardValues, step: number) => {
 		saveChain.current = saveChain.current.then(async () => {
-			const payload = toPayload(values, step);
+			const payload = toPayload(values, step, kyc);
 			if (hasDraft.current) {
 				await updateMutation.mutateAsync({ payload });
 				return;
@@ -244,8 +298,27 @@ function OnboardingWizard({
 			),
 		},
 		{
+			key: "kyc",
+			eyebrow: "Identity",
+			title: "Verify your identity",
+			description:
+				"Required before you can be approved or receive payouts. Which details we need depends on the document you choose.",
+			art: DocumentUploadArt,
+			canAdvance: () => kycMissing.length === 0,
+			render: () => (
+				<KycStep
+					values={kyc}
+					document={kycDocument}
+					onChange={(patch) => setKyc((prev) => ({ ...prev, ...patch }))}
+					onDocumentChange={(patch) =>
+						setKycDocument((prev) => ({ ...prev, ...patch }))
+					}
+				/>
+			),
+		},
+		{
 			key: "documents",
-			eyebrow: "Verification",
+			eyebrow: "Supporting documents",
 			title: "Back up your credentials",
 			description:
 				"Optional, but applications with supporting documents are reviewed faster. Degrees, certifications, or an ID all help.",
@@ -325,10 +398,22 @@ function OnboardingWizard({
 					</Button>
 				</header>
 
-				{isRejected && profile?.rejectionReason && (
+				{isRejected && (
 					<Alert variant="destructive" className="mx-4 mb-3 w-auto sm:mx-6">
 						<AlertTitle>Application needs changes</AlertTitle>
-						<AlertDescription>{profile.rejectionReason}</AlertDescription>
+						{profile?.rejectionReason && (
+							<AlertDescription>{profile.rejectionReason}</AlertDescription>
+						)}
+						<AlertAction>
+							<Button
+								size="sm"
+								disabled={resubmit.isPending}
+								onClick={() => resubmit.mutate(undefined)}
+							>
+								{resubmit.isPending && <Spinner />}
+								Re-apply
+							</Button>
+						</AlertAction>
 					</Alert>
 				)}
 

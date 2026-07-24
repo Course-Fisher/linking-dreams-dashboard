@@ -1,0 +1,234 @@
+import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
+import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
+import {
+	Field,
+	FieldDescription,
+	FieldGroup,
+	FieldLabel,
+} from "#/components/ui/field";
+import { Input } from "#/components/ui/input";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
+import {
+	findKycIdType,
+	type IKycDocument,
+	type IKycField,
+	type IKycValues,
+	KYC_ID_TYPES,
+} from "../kyc-fields";
+
+export function KycStep({
+	values,
+	document,
+	onChange,
+	onDocumentChange,
+}: {
+	values: IKycValues;
+	document: IKycDocument;
+	onChange: (patch: Partial<IKycValues>) => void;
+	onDocumentChange: (patch: Partial<IKycDocument>) => void;
+}) {
+	const idType = findKycIdType(document.idType);
+
+	function setMeta(key: string, value: string) {
+		onDocumentChange({ metadata: { ...document.metadata, [key]: value } });
+	}
+
+	function renderDynamicField(field: IKycField) {
+		const value = document.metadata[field.key] ?? "";
+		const id = `kyc-${field.key}`;
+
+		return (
+			<Field key={field.key}>
+				<FieldLabel htmlFor={id}>
+					{field.label}
+					{!field.required && (
+						<span className="ml-1 font-normal text-muted-foreground">
+							(optional)
+						</span>
+					)}
+				</FieldLabel>
+				{field.type === "select" ? (
+					<Select value={value} onValueChange={(v) => setMeta(field.key, v)}>
+						<SelectTrigger id={id}>
+							<SelectValue
+								placeholder={`Select ${field.label.toLowerCase()}`}
+							/>
+						</SelectTrigger>
+						<SelectContent>
+							{(field.options ?? []).map((option) => (
+								<SelectItem key={option} value={option}>
+									{option}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+				) : (
+					<Input
+						id={id}
+						type={field.type === "date" ? "date" : "text"}
+						value={value}
+						onChange={(e) => setMeta(field.key, e.target.value)}
+					/>
+				)}
+			</Field>
+		);
+	}
+
+	return (
+		<FieldGroup>
+			<Alert variant="info">
+				<AlertTitle>Why we ask for this</AlertTitle>
+				<AlertDescription>
+					Identity details are used to verify you and to release payouts. They
+					are visible only to reviewers, never on your public profile.
+				</AlertDescription>
+			</Alert>
+
+			<Field>
+				<FieldLabel htmlFor="kyc-legal-name">Legal name</FieldLabel>
+				<Input
+					id="kyc-legal-name"
+					value={values.legalName}
+					placeholder="As printed on your ID"
+					onChange={(e) => onChange({ legalName: e.target.value })}
+				/>
+				<FieldDescription>
+					Must match your document exactly, this is what payouts are issued to.
+				</FieldDescription>
+			</Field>
+
+			<Field>
+				<FieldLabel htmlFor="kyc-dob">Date of birth</FieldLabel>
+				<Input
+					id="kyc-dob"
+					type="date"
+					value={values.dateOfBirth}
+					onChange={(e) => onChange({ dateOfBirth: e.target.value })}
+				/>
+			</Field>
+
+			<Field>
+				<FieldLabel htmlFor="kyc-id-type">Document type</FieldLabel>
+				<Select
+					value={document.idType}
+					onValueChange={(value) =>
+						onDocumentChange({ idType: value, metadata: {}, backUrl: "" })
+					}
+				>
+					<SelectTrigger id="kyc-id-type">
+						<SelectValue placeholder="Choose a government document" />
+					</SelectTrigger>
+					<SelectContent>
+						{KYC_ID_TYPES.map((type) => (
+							<SelectItem key={type.value} value={type.value}>
+								{type.label}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
+			</Field>
+
+			{idType && (
+				<>
+					<Field>
+						<FieldLabel htmlFor="kyc-id-number">
+							{idType.label} number
+						</FieldLabel>
+						<Input
+							id="kyc-id-number"
+							value={document.idNumber}
+							onChange={(e) => onDocumentChange({ idNumber: e.target.value })}
+						/>
+					</Field>
+
+					{idType.fields.map(renderDynamicField)}
+
+					<Field>
+						<FieldLabel>Front of document</FieldLabel>
+						<AttachmentImageUpload
+							value={document.frontUrl}
+							label="Upload the front of your document"
+							folder="linking-dreams/kyc"
+							onChange={(url) => onDocumentChange({ frontUrl: url })}
+							onRemove={() => onDocumentChange({ frontUrl: "" })}
+						/>
+					</Field>
+
+					{idType.requiresBackImage && (
+						<Field>
+							<FieldLabel>Back of document</FieldLabel>
+							<AttachmentImageUpload
+								value={document.backUrl}
+								label="Upload the back of your document"
+								folder="linking-dreams/kyc"
+								onChange={(url) => onDocumentChange({ backUrl: url })}
+								onRemove={() => onDocumentChange({ backUrl: "" })}
+							/>
+						</Field>
+					)}
+				</>
+			)}
+
+			<Field>
+				<FieldLabel htmlFor="kyc-address">Address</FieldLabel>
+				<Input
+					id="kyc-address"
+					value={values.addressLine}
+					placeholder="Street and house number"
+					onChange={(e) => onChange({ addressLine: e.target.value })}
+				/>
+			</Field>
+
+			<div className="grid gap-4 sm:grid-cols-2">
+				<Field>
+					<FieldLabel htmlFor="kyc-city">City</FieldLabel>
+					<Input
+						id="kyc-city"
+						value={values.city}
+						onChange={(e) => onChange({ city: e.target.value })}
+					/>
+				</Field>
+				<Field>
+					<FieldLabel htmlFor="kyc-state">
+						State / province
+						<span className="ml-1 font-normal text-muted-foreground">
+							(optional)
+						</span>
+					</FieldLabel>
+					<Input
+						id="kyc-state"
+						value={values.state}
+						onChange={(e) => onChange({ state: e.target.value })}
+					/>
+				</Field>
+				<Field>
+					<FieldLabel htmlFor="kyc-postal">
+						Postal code
+						<span className="ml-1 font-normal text-muted-foreground">
+							(optional)
+						</span>
+					</FieldLabel>
+					<Input
+						id="kyc-postal"
+						value={values.postalCode}
+						onChange={(e) => onChange({ postalCode: e.target.value })}
+					/>
+				</Field>
+				<Field>
+					<FieldLabel htmlFor="kyc-country">Country</FieldLabel>
+					<Input
+						id="kyc-country"
+						value={values.country}
+						onChange={(e) => onChange({ country: e.target.value })}
+					/>
+				</Field>
+			</div>
+		</FieldGroup>
+	);
+}

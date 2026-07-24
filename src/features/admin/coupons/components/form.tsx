@@ -143,7 +143,7 @@ export function CouponForm({ initialValues, onSuccess }: CouponFormProps) {
 								label="Minimum purchase amount"
 								description="Leave blank for no minimum"
 								min={0}
-								prefix="$"
+								prefix="NPR"
 							/>
 						)}
 					</form.AppField>

@@ -8,7 +8,6 @@ import {
 	KeyRoundIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
-	MegaphoneIcon,
 	SettingsIcon,
 	TagIcon,
 	UserCircleIcon,
@@ -52,11 +51,6 @@ const data = {
 			url: "/instructor/categories",
 			icon: <TagIcon />,
 			tourId: "nav-categories",
-		},
-		{
-			title: "Advertisements",
-			url: "/instructor/advertisements",
-			icon: <MegaphoneIcon />,
 		},
 	],
 	people: [

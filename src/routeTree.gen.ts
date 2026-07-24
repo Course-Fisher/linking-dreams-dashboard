@@ -51,6 +51,7 @@ import { Route as ProtectedAdminRolesIndexRouteImport } from './routes/_protecte
 import { Route as ProtectedAdminRefundsIndexRouteImport } from './routes/_protected/admin/refunds/index'
 import { Route as ProtectedAdminProfileIndexRouteImport } from './routes/_protected/admin/profile/index'
 import { Route as ProtectedAdminPasskeysIndexRouteImport } from './routes/_protected/admin/passkeys/index'
+import { Route as ProtectedAdminNotificationsIndexRouteImport } from './routes/_protected/admin/notifications/index'
 import { Route as ProtectedAdminInstructorsIndexRouteImport } from './routes/_protected/admin/instructors/index'
 import { Route as ProtectedAdminFinanceIndexRouteImport } from './routes/_protected/admin/finance/index'
 import { Route as ProtectedAdminEnrollmentsIndexRouteImport } from './routes/_protected/admin/enrollments/index'
@@ -320,6 +321,12 @@ const ProtectedAdminPasskeysIndexRoute =
     path: '/passkeys/',
     getParentRoute: () => ProtectedAdminRoute,
   } as any)
+const ProtectedAdminNotificationsIndexRoute =
+  ProtectedAdminNotificationsIndexRouteImport.update({
+    id: '/notifications/',
+    path: '/notifications/',
+    getParentRoute: () => ProtectedAdminRoute,
+  } as any)
 const ProtectedAdminInstructorsIndexRoute =
   ProtectedAdminInstructorsIndexRouteImport.update({
     id: '/',
@@ -557,6 +564,7 @@ export interface FileRoutesByFullPath {
   '/admin/enrollments/': typeof ProtectedAdminEnrollmentsIndexRoute
   '/admin/finance/': typeof ProtectedAdminFinanceIndexRoute
   '/admin/instructors/': typeof ProtectedAdminInstructorsIndexRoute
+  '/admin/notifications/': typeof ProtectedAdminNotificationsIndexRoute
   '/admin/passkeys/': typeof ProtectedAdminPasskeysIndexRoute
   '/admin/profile/': typeof ProtectedAdminProfileIndexRoute
   '/admin/refunds/': typeof ProtectedAdminRefundsIndexRoute
@@ -617,6 +625,7 @@ export interface FileRoutesByTo {
   '/admin/enrollments': typeof ProtectedAdminEnrollmentsIndexRoute
   '/admin/finance': typeof ProtectedAdminFinanceIndexRoute
   '/admin/instructors': typeof ProtectedAdminInstructorsIndexRoute
+  '/admin/notifications': typeof ProtectedAdminNotificationsIndexRoute
   '/admin/passkeys': typeof ProtectedAdminPasskeysIndexRoute
   '/admin/profile': typeof ProtectedAdminProfileIndexRoute
   '/admin/refunds': typeof ProtectedAdminRefundsIndexRoute
@@ -692,6 +701,7 @@ export interface FileRoutesById {
   '/_protected/admin/enrollments/': typeof ProtectedAdminEnrollmentsIndexRoute
   '/_protected/admin/finance/': typeof ProtectedAdminFinanceIndexRoute
   '/_protected/admin/instructors/': typeof ProtectedAdminInstructorsIndexRoute
+  '/_protected/admin/notifications/': typeof ProtectedAdminNotificationsIndexRoute
   '/_protected/admin/passkeys/': typeof ProtectedAdminPasskeysIndexRoute
   '/_protected/admin/profile/': typeof ProtectedAdminProfileIndexRoute
   '/_protected/admin/refunds/': typeof ProtectedAdminRefundsIndexRoute
@@ -768,6 +778,7 @@ export interface FileRouteTypes {
     | '/admin/enrollments/'
     | '/admin/finance/'
     | '/admin/instructors/'
+    | '/admin/notifications/'
     | '/admin/passkeys/'
     | '/admin/profile/'
     | '/admin/refunds/'
@@ -828,6 +839,7 @@ export interface FileRouteTypes {
     | '/admin/enrollments'
     | '/admin/finance'
     | '/admin/instructors'
+    | '/admin/notifications'
     | '/admin/passkeys'
     | '/admin/profile'
     | '/admin/refunds'
@@ -902,6 +914,7 @@ export interface FileRouteTypes {
     | '/_protected/admin/enrollments/'
     | '/_protected/admin/finance/'
     | '/_protected/admin/instructors/'
+    | '/_protected/admin/notifications/'
     | '/_protected/admin/passkeys/'
     | '/_protected/admin/profile/'
     | '/_protected/admin/refunds/'
@@ -1236,6 +1249,13 @@ declare module '@tanstack/react-router' {
       path: '/passkeys'
       fullPath: '/admin/passkeys/'
       preLoaderRoute: typeof ProtectedAdminPasskeysIndexRouteImport
+      parentRoute: typeof ProtectedAdminRoute
+    }
+    '/_protected/admin/notifications/': {
+      id: '/_protected/admin/notifications/'
+      path: '/notifications'
+      fullPath: '/admin/notifications/'
+      preLoaderRoute: typeof ProtectedAdminNotificationsIndexRouteImport
       parentRoute: typeof ProtectedAdminRoute
     }
     '/_protected/admin/instructors/': {
@@ -1652,6 +1672,7 @@ interface ProtectedAdminRouteChildren {
   ProtectedAdminCategoriesIndexRoute: typeof ProtectedAdminCategoriesIndexRoute
   ProtectedAdminChangePasswordIndexRoute: typeof ProtectedAdminChangePasswordIndexRoute
   ProtectedAdminCouponsIndexRoute: typeof ProtectedAdminCouponsIndexRoute
+  ProtectedAdminNotificationsIndexRoute: typeof ProtectedAdminNotificationsIndexRoute
   ProtectedAdminPasskeysIndexRoute: typeof ProtectedAdminPasskeysIndexRoute
   ProtectedAdminRefundsIndexRoute: typeof ProtectedAdminRefundsIndexRoute
   ProtectedAdminRolesIndexRoute: typeof ProtectedAdminRolesIndexRoute
@@ -1680,6 +1701,7 @@ const ProtectedAdminRouteChildren: ProtectedAdminRouteChildren = {
   ProtectedAdminChangePasswordIndexRoute:
     ProtectedAdminChangePasswordIndexRoute,
   ProtectedAdminCouponsIndexRoute: ProtectedAdminCouponsIndexRoute,
+  ProtectedAdminNotificationsIndexRoute: ProtectedAdminNotificationsIndexRoute,
   ProtectedAdminPasskeysIndexRoute: ProtectedAdminPasskeysIndexRoute,
   ProtectedAdminRefundsIndexRoute: ProtectedAdminRefundsIndexRoute,
   ProtectedAdminRolesIndexRoute: ProtectedAdminRolesIndexRoute,

@@ -2,6 +2,7 @@
 
 import { Link } from "@tanstack/react-router";
 import {
+	BellIcon,
 	BookOpenIcon,
 	CalendarDaysIcon,
 	CircleHelpIcon,
@@ -126,6 +127,11 @@ const data = {
 			title: "Roles",
 			url: "/admin/roles",
 			icon: <ShieldIcon />,
+		},
+		{
+			title: "Notifications",
+			url: "/admin/notifications",
+			icon: <BellIcon />,
 		},
 		{
 			title: "Activity log",

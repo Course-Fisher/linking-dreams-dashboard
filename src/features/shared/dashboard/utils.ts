@@ -9,5 +9,4 @@ export const EMPTY_DASHBOARD_OVERVIEW: DashboardOverviewBase = {
 	draftCourses: 0,
 	activeEnrollments: 0,
 	completedEnrollments: 0,
-	pendingTransactions: 0,
 };

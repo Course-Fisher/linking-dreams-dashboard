@@ -75,7 +75,7 @@ export function SectionForm({
 			fullWidth: true,
 			render: () => (
 				<form.AppField name="description">
-					{(field) => <field.RichTextField />}
+					{(field) => <field.RichTextField minHeightClassName="min-h-[160px]" />}
 				</form.AppField>
 			),
 		},
@@ -101,7 +101,7 @@ export function SectionForm({
 									: "Optional, leave blank for whole-course only."
 							}
 							min={0}
-							prefix="$"
+							prefix="NPR"
 							disabled={priceLocked}
 						/>
 					)}

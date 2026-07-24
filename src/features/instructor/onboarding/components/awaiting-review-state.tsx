@@ -15,6 +15,7 @@ import {
 } from "#/components/ui/dialog";
 import { ReviewPendingArt } from "#/features/instructor/onboarding/components/onboarding-illustrations";
 import type { IInstructorProfile } from "#/features/instructor/onboarding/types";
+import { VerificationThread } from "#/features/shared/instructor-review/components/verification-thread";
 import { SubmittedProfilePreview } from "./submitted-profile-preview";
 
 export function AwaitingReviewState({
@@ -77,9 +78,18 @@ export function AwaitingReviewState({
 						</Button>
 					</div>
 
-					<div className="w-full rounded-xl border bg-muted/30 p-5 text-left text-sm">
-						<p className="mb-3 font-medium text-sm">What happens next?</p>
-						<ol className="space-y-2 text-muted-foreground list-decimal list-inside">
+					<div className="flex w-full flex-col gap-2 text-left">
+						<p className="font-heading text-sm font-bold tracking-tight">
+							Conversation with your reviewer
+						</p>
+						<VerificationThread viewerRole="instructor" />
+					</div>
+
+					<div className="w-full rounded-lg border bg-muted/30 p-5 text-left text-xs">
+						<p className="mb-3 font-heading text-sm font-bold tracking-tight">
+							What happens next?
+						</p>
+						<ol className="list-inside list-decimal space-y-2 text-muted-foreground">
 							<li>Our team reviews your profile and documents</li>
 							<li>Once approved, you can start creating courses</li>
 							<li>

@@ -10,7 +10,6 @@ export interface DashboardOverviewBase {
 	draftCourses: number;
 	activeEnrollments: number;
 	completedEnrollments: number;
-	pendingTransactions: number;
 }
 
 export interface StatDef<T> {

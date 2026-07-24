@@ -1,12 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-	BookOpen,
-	Clock,
-	DollarSign,
-	GraduationCap,
-	Users,
-} from "lucide-react";
+import { BookOpen, DollarSign, GraduationCap, Users } from "lucide-react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { Button } from "#/components/ui/button";
@@ -66,12 +60,6 @@ const STAT_CARDS: StatDef<IInstructorDashboardOverview>[] = [
 		format: formatMoney,
 		hint: () => "All time",
 		revenueTrend: true,
-	},
-	{
-		title: "Pending Transactions",
-		key: "pendingTransactions",
-		icon: Clock,
-		hint: () => "Awaiting your review",
 	},
 ];
 
@@ -153,6 +141,7 @@ function InstructorDashboard() {
 				stats={STAT_CARDS}
 				overview={overview ?? EMPTY_OVERVIEW}
 				revenueSeries={revenue?.byMonth}
+				className="xl:grid-cols-4"
 			/>
 
 			<AnalyticsSection
