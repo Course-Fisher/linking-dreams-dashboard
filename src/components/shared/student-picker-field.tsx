@@ -1,5 +1,6 @@
 import { UsersIcon } from "lucide-react";
-import { useId } from "react";
+import { useId, useState } from "react";
+import { SearchInput } from "#/components/shared/search-input";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import {
@@ -30,6 +31,12 @@ export function StudentPickerField({
 }: StudentPickerFieldProps) {
 	const idPrefix = useId();
 	const allSelected = students.length > 0 && value.length === students.length;
+	const [search, setSearch] = useState("");
+	const filtered = search.trim()
+		? students.filter((s) =>
+				s.name.toLowerCase().includes(search.trim().toLowerCase()),
+			)
+		: students;
 
 	if (students.length === 0) {
 		return (
@@ -67,9 +74,19 @@ export function StudentPickerField({
 					</Button>
 				)}
 			</div>
+			<SearchInput
+				placeholder="Search students..."
+				onSearch={setSearch}
+				className="w-full"
+			/>
 			<ScrollArea className="max-h-40 rounded-md border">
 				<ItemGroup className="gap-0.5 p-1.5">
-					{students.map((student) => {
+					{filtered.length === 0 && (
+						<p className="p-3 text-center text-xs text-muted-foreground">
+							No students match "{search}".
+						</p>
+					)}
+					{filtered.map((student) => {
 						const id = `${idPrefix}-${student.id}`;
 						return (
 							<Item

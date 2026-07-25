@@ -1,10 +1,5 @@
 import { axiosInstance } from "#/lib/api-client";
-import type {
-	IPostFeedbackPayload,
-	IProposeSplitPayload,
-	IRespondSplitPayload,
-	IReviewEvent,
-} from "./types";
+import type { IPostFeedbackPayload, IReviewEvent } from "./types";
 
 export type ReviewRole = "admin" | "instructor";
 
@@ -40,6 +35,17 @@ export const requestChanges = async (
 	return data;
 };
 
+export const rejectCourse = async (
+	courseId: string,
+	payload: IPostFeedbackPayload,
+) => {
+	const { data } = await axiosInstance.post<{ message: string }>(
+		`${basePath(courseId)}/reject`,
+		payload,
+	);
+	return data;
+};
+
 export const postFeedback = async (
 	courseId: string,
 	payload: IPostFeedbackPayload,
@@ -51,25 +57,9 @@ export const postFeedback = async (
 	return data;
 };
 
-export const proposeSplitOffer = async (
-	courseId: string,
-	payload: IProposeSplitPayload,
-) => {
-	const { data } = await axiosInstance.post<IReviewEvent>(
-		`${basePath(courseId)}/review-events/split-offers`,
-		payload,
-	);
-	return data;
-};
-
-export const respondSplitOffer = async (
-	courseId: string,
-	offerId: number,
-	payload: IRespondSplitPayload,
-) => {
-	const { data } = await axiosInstance.patch<IReviewEvent>(
-		`${basePath(courseId)}/review-events/split-offers/${offerId}`,
-		payload,
-	);
+export const setSplit = async (courseId: string, percentage: number) => {
+	const { data } = await axiosInstance.patch(`${basePath(courseId)}/split`, {
+		percentage,
+	});
 	return data;
 };

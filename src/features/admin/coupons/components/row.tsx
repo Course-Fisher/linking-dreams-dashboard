@@ -10,12 +10,13 @@ import { couponsKeys } from "#/features/admin/coupons/constants";
 import { useDeleteCoupon } from "#/features/admin/coupons/mutations";
 import type { ICoupon } from "#/features/admin/coupons/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
+import { formatMoney } from "#/lib/format";
 import { CouponForm } from "./form";
 
 function formatValue(coupon: ICoupon) {
 	return coupon.type === "percentage"
 		? `${coupon.value}%`
-		: `NPR ${coupon.value}`;
+		: formatMoney(coupon.value);
 }
 
 export function CouponRow({ item }: { item: ICoupon }) {

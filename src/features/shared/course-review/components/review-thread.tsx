@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ChatComposer } from "#/components/shared/chat/chat-composer";
 import { ChatThread } from "#/components/shared/chat/chat-thread";
 import type { IChatMessage } from "#/components/shared/chat/group-messages";
-import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -17,18 +16,19 @@ import {
 import { Spinner } from "#/components/ui/spinner";
 import {
 	usePostFeedback,
-	useProposeSplitOffer,
 	usePublishCourse,
+	useRejectCourse,
 	useRequestChanges,
-	useRespondSplitOffer,
+	useSetSplit,
 	useSubmitForReview,
 } from "#/features/shared/course-review/mutations";
 import { getReviewThreadOptions } from "#/features/shared/course-review/queries";
 import type { ReviewRole } from "#/features/shared/course-review/services";
 import type { IReviewEvent } from "#/features/shared/course-review/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
-import { ProposeSplitDialog } from "./propose-split-dialog";
+import { RejectCourseDialog } from "./reject-course-dialog";
 import { RequestChangesDialog } from "./request-changes-dialog";
+import { SetSplitDialog } from "./set-split-dialog";
 
 const offerStatusBadge = (
 	status: NonNullable<IReviewEvent["status"]>,
@@ -97,10 +97,9 @@ export function ReviewThread({
 	const { data: events, isLoading } = useQuery(
 		getReviewThreadOptions(courseId),
 	);
-	const [isProposeOpen, setIsProposeOpen] = useState(false);
-	const [isAcceptOpen, setIsAcceptOpen] = useState(false);
-	const [isRejectOpen, setIsRejectOpen] = useState(false);
 	const [isRequestChangesOpen, setIsRequestChangesOpen] = useState(false);
+	const [isRejectCourseOpen, setIsRejectCourseOpen] = useState(false);
+	const [isSetSplitOpen, setIsSetSplitOpen] = useState(false);
 	const canUpdate = useHasPermission("courses", "update");
 
 	const submitForReview = useSubmitForReview(courseId);
@@ -108,15 +107,12 @@ export function ReviewThread({
 	const requestChanges = useRequestChanges(courseId, {
 		onSuccess: () => setIsRequestChangesOpen(false),
 	});
-	const postFeedback = usePostFeedback(courseId, role);
-	const proposeOffer = useProposeSplitOffer(courseId, {
-		onSuccess: () => setIsProposeOpen(false),
+	const rejectCourse = useRejectCourse(courseId, {
+		onSuccess: () => setIsRejectCourseOpen(false),
 	});
-	const respondOffer = useRespondSplitOffer(courseId, {
-		onSuccess: () => {
-			setIsAcceptOpen(false);
-			setIsRejectOpen(false);
-		},
+	const postFeedback = usePostFeedback(courseId, role);
+	const setSplit = useSetSplit(courseId, {
+		onSuccess: () => setIsSetSplitOpen(false),
 	});
 
 	if (isLoading) {
@@ -128,9 +124,6 @@ export function ReviewThread({
 	}
 
 	const thread = events ?? [];
-	const latestOffer = thread.find((e) => e.percentage !== null) ?? null;
-	const canRespond =
-		latestOffer?.status === "pending" && latestOffer.authorRole !== role;
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -156,6 +149,15 @@ export function ReviewThread({
 					{splitPercentage !== null && (
 						<Badge variant="outline">{splitPercentage}% split agreed</Badge>
 					)}
+					{role === "admin" && canUpdate && (
+						<Button
+							size="sm"
+							variant="ghost"
+							onClick={() => setIsSetSplitOpen(true)}
+						>
+							{splitPercentage === null ? "Set split" : "Edit split"}
+						</Button>
+					)}
 				</div>
 
 				{role === "instructor" && status !== "pending" && canUpdate && (
@@ -179,6 +181,13 @@ export function ReviewThread({
 
 				{role === "admin" && status === "pending" && canUpdate && (
 					<div className="flex items-center gap-2">
+						<Button
+							size="sm"
+							variant="destructive"
+							onClick={() => setIsRejectCourseOpen(true)}
+						>
+							Reject
+						</Button>
 						<Button
 							size="sm"
 							variant="outline"
@@ -231,7 +240,7 @@ export function ReviewThread({
 							</EmptyMedia>
 							<EmptyTitle>No review activity yet</EmptyTitle>
 							<EmptyDescription>
-								Feedback and revenue-split negotiation will appear here.
+								Feedback on this course will appear here.
 							</EmptyDescription>
 						</EmptyHeader>
 					</Empty>
@@ -247,82 +256,26 @@ export function ReviewThread({
 				/>
 			)}
 
-			{canUpdate && (
-				<div className="flex flex-wrap items-center gap-2">
-					{canRespond && (
-						<>
-							<Button size="sm" onClick={() => setIsAcceptOpen(true)}>
-								Accept split
-							</Button>
-							<Button
-								size="sm"
-								variant="destructive"
-								onClick={() => setIsRejectOpen(true)}
-							>
-								Reject split
-							</Button>
-						</>
-					)}
-					<Button
-						size="sm"
-						variant="outline"
-						onClick={() => setIsProposeOpen(true)}
-					>
-						{latestOffer ? "Counter offer" : "Propose split"}
-					</Button>
-				</div>
-			)}
-
-			<ProposeSplitDialog
-				isOpen={isProposeOpen}
-				onOpenChange={setIsProposeOpen}
-				isPending={proposeOffer.isPending}
-				title={latestOffer ? "Counter offer" : "Propose a revenue split"}
-				description="This is the percentage of every enrollment on this course the instructor keeps."
-				onConfirm={(percentage) => proposeOffer.mutate({ percentage })}
-			/>
-
-			{isAcceptOpen && latestOffer && (
-				<DeleteDialog
-					isOpen={isAcceptOpen}
-					onOpenChange={setIsAcceptOpen}
-					isPending={respondOffer.isPending}
-					title="Accept this split?"
-					description={`${latestOffer.percentage}% will be set as this course's revenue split.`}
-					confirmLabel="Accept"
-					confirmVariant="default"
-					onConfirm={() =>
-						respondOffer.mutate({
-							offerId: latestOffer.id,
-							payload: { action: "accept" },
-						})
-					}
-				/>
-			)}
-
-			{isRejectOpen && latestOffer && (
-				<DeleteDialog
-					isOpen={isRejectOpen}
-					onOpenChange={setIsRejectOpen}
-					isPending={respondOffer.isPending}
-					title="Reject this offer?"
-					description="You can counter with a different percentage instead."
-					confirmLabel="Reject"
-					confirmVariant="destructive"
-					onConfirm={() =>
-						respondOffer.mutate({
-							offerId: latestOffer.id,
-							payload: { action: "reject" },
-						})
-					}
-				/>
-			)}
-
 			<RequestChangesDialog
 				isOpen={isRequestChangesOpen}
 				onOpenChange={setIsRequestChangesOpen}
 				isPending={requestChanges.isPending}
 				onConfirm={(message) => requestChanges.mutate({ message })}
+			/>
+
+			<RejectCourseDialog
+				isOpen={isRejectCourseOpen}
+				onOpenChange={setIsRejectCourseOpen}
+				isPending={rejectCourse.isPending}
+				onConfirm={(message) => rejectCourse.mutate({ message })}
+			/>
+
+			<SetSplitDialog
+				isOpen={isSetSplitOpen}
+				onOpenChange={setIsSetSplitOpen}
+				isPending={setSplit.isPending}
+				currentPercentage={splitPercentage}
+				onConfirm={(percentage) => setSplit.mutate(percentage)}
 			/>
 		</div>
 	);

@@ -3,26 +3,24 @@ import { useAppForm } from "#/components/form";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FieldGroup } from "#/components/ui/field";
 
-const offerSchema = z.object({ percentage: z.number().min(0).max(100) });
+const splitSchema = z.object({ percentage: z.number().min(0).max(100) });
 
-export function ProposeSplitDialog({
+export function SetSplitDialog({
 	isOpen,
 	onOpenChange,
 	isPending,
-	title,
-	description,
+	currentPercentage,
 	onConfirm,
 }: {
 	isOpen: boolean;
 	onOpenChange: (open: boolean) => void;
 	isPending: boolean;
-	title: string;
-	description: string;
+	currentPercentage: string | null;
 	onConfirm: (percentage: number) => void;
 }) {
 	const form = useAppForm({
-		defaultValues: { percentage: 0 },
-		validators: { onSubmit: offerSchema },
+		defaultValues: { percentage: Number(currentPercentage ?? 0) },
+		validators: { onSubmit: splitSchema },
 		onSubmit: ({ value }) => onConfirm(value.percentage),
 	});
 
@@ -34,9 +32,11 @@ export function ProposeSplitDialog({
 				onOpenChange(open);
 			}}
 			isPending={isPending}
-			title={title}
-			description={description}
-			confirmLabel="Submit"
+			title={
+				currentPercentage === null ? "Set revenue split" : "Edit revenue split"
+			}
+			description="The percentage of every enrollment on this course the instructor keeps, as agreed outside the app."
+			confirmLabel="Save"
 			confirmVariant="default"
 			onConfirm={() => form.handleSubmit()}
 		>

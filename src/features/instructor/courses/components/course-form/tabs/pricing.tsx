@@ -121,7 +121,6 @@ export function PricingTab({ course }: { course: ICourse }) {
 												<field.NumberField
 													label="Price"
 													min={0}
-													prefix="NPR"
 													disabled={locked}
 												/>
 											)}
@@ -132,7 +131,6 @@ export function PricingTab({ course }: { course: ICourse }) {
 												<field.NumberField
 													label="Discounted Price"
 													min={0}
-													prefix="NPR"
 													disabled={locked}
 												/>
 											)}

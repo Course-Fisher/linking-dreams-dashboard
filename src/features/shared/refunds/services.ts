@@ -12,6 +12,14 @@ export const fetchRefunds = async (
 	return data;
 };
 
+export const fetchRefund = async (id: string) => {
+	const { data } = await axiosInstance.get<IPagedResponse<IRefundRequest>>(
+		"/refunds",
+		{ params: { id, limit: 1 } },
+	);
+	return data.data[0] ?? null;
+};
+
 export const reviewRefund = async ({
 	id,
 	status,

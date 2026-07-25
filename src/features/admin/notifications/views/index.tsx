@@ -3,6 +3,7 @@ import type { SortingState } from "@tanstack/react-table";
 import { SendIcon } from "lucide-react";
 import { useState } from "react";
 import { Combobox } from "#/components/shared/combobox";
+import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
@@ -38,6 +39,7 @@ export function AdminNotificationsView() {
 		{ id: "createdAt", desc: true },
 	]);
 	const [isSendOpen, setIsSendOpen] = useState(false);
+	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const canCreate = useHasPermission("notifications", "create");
 	const canDelete = useHasPermission("notifications", "delete");
 
@@ -81,65 +83,16 @@ export function AdminNotificationsView() {
 		}),
 	);
 
-	const deleteMutation = useDeleteNotification();
+	const deleteMutation = useDeleteNotification(() => setDeletingId(null));
 
 	const notifications = data?.data ?? [];
-	const columns = getNotificationColumns(
-		canDelete ? (id) => deleteMutation.mutate(id) : undefined,
-	);
+	const columns = getNotificationColumns(canDelete ? setDeletingId : undefined);
 
 	return (
 		<>
 			<ListCard
 				title="Notifications"
 				description="Everything the platform has sent, and a way to send one directly."
-				action={
-					<div className="flex flex-wrap items-center gap-2">
-						<Combobox
-							items={recipientItems}
-							value={recipientId}
-							onSelect={(value) => {
-								setRecipientId(value);
-								setPage(1);
-							}}
-							placeholder="Recipient"
-							className="w-44"
-						/>
-						<SelectFilter
-							value={category}
-							onValueChange={(value) => {
-								setCategory(value);
-								setType(ALL);
-								setPage(1);
-							}}
-							placeholder="Category"
-							items={categoryItems}
-						/>
-						<SelectFilter
-							value={type}
-							onValueChange={(value) => {
-								setType(value);
-								setPage(1);
-							}}
-							placeholder="Type"
-							items={typeItems}
-						/>
-						<SelectFilter
-							value={read}
-							onValueChange={(value) => {
-								setRead(value);
-								setPage(1);
-							}}
-							placeholder="Status"
-							items={READ_ITEMS}
-						/>
-						{canCreate && (
-							<Button onClick={() => setIsSendOpen(true)}>
-								<SendIcon /> Send
-							</Button>
-						)}
-					</div>
-				}
 				isLoading={isLoading}
 				isEmpty={notifications.length === 0}
 				loading={
@@ -169,6 +122,55 @@ export function AdminNotificationsView() {
 						);
 						setPage(1);
 					}}
+					toolbar={
+						<>
+							<Combobox
+								items={recipientItems}
+								value={recipientId}
+								onSelect={(value) => {
+									setRecipientId(value);
+									setPage(1);
+								}}
+								placeholder="Recipient"
+								className="w-44"
+							/>
+							<SelectFilter
+								value={category}
+								onValueChange={(value) => {
+									setCategory(value);
+									setType(ALL);
+									setPage(1);
+								}}
+								placeholder="Category"
+								items={categoryItems}
+							/>
+							<SelectFilter
+								value={type}
+								onValueChange={(value) => {
+									setType(value);
+									setPage(1);
+								}}
+								placeholder="Type"
+								items={typeItems}
+							/>
+							<SelectFilter
+								value={read}
+								onValueChange={(value) => {
+									setRead(value);
+									setPage(1);
+								}}
+								placeholder="Status"
+								items={READ_ITEMS}
+							/>
+						</>
+					}
+					actions={
+						canCreate && (
+							<Button onClick={() => setIsSendOpen(true)}>
+								<SendIcon /> Send
+							</Button>
+						)
+					}
 				/>
 			</ListCard>
 
@@ -178,6 +180,19 @@ export function AdminNotificationsView() {
 					onOpenChange={setIsSendOpen}
 				/>
 			)}
+
+			<DeleteDialog
+				title="Delete this notification?"
+				description="This removes it from the recipient's notification bell. This action cannot be undone."
+				isOpen={!!deletingId}
+				onOpenChange={(open) => {
+					if (!open) setDeletingId(null);
+				}}
+				isPending={deleteMutation.isPending}
+				onConfirm={() => {
+					if (deletingId) deleteMutation.mutate(deletingId);
+				}}
+			/>
 		</>
 	);
 }

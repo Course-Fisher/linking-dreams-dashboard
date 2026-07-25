@@ -31,6 +31,7 @@ interface ModuleAnnouncementFormProps {
 	isPending: boolean;
 	courseId: string;
 	onCancel?: () => void;
+	presetStudentId?: string;
 }
 
 const AUDIENCE_OPTIONS = [
@@ -60,6 +61,7 @@ export function ModuleAnnouncementForm({
 	isPending,
 	courseId,
 	onCancel,
+	presetStudentId,
 }: ModuleAnnouncementFormProps) {
 	const isEdit = !!initialValues;
 	const students = useTargetableStudents({ courseId });
@@ -84,13 +86,17 @@ export function ModuleAnnouncementForm({
 				content: value.content,
 				url: value.url.trim(),
 				isPublished: value.isPublished,
-				studentIds: isSpecificStudentsScope(value.scope) ? studentIds : [],
+				studentIds: presetStudentId
+					? [presetStudentId]
+					: isSpecificStudentsScope(value.scope)
+						? studentIds
+						: [],
 			});
 		},
 	});
 
 	const scopeValue = useStore(form.store, (s) => s.values.scope);
-	const showAudience = isSpecificStudentsScope(scopeValue);
+	const showAudience = !presetStudentId && isSpecificStudentsScope(scopeValue);
 
 	function toggleStudent(id: string, checked: boolean) {
 		setStudentIds((prev) =>
@@ -146,7 +152,10 @@ export function ModuleAnnouncementForm({
 				</form.AppField>
 			),
 		},
-		{
+	];
+
+	if (!presetStudentId) {
+		steps.push({
 			key: "audience-choice",
 			eyebrow: "Audience",
 			title: "Who is this for?",
@@ -164,8 +173,8 @@ export function ModuleAnnouncementForm({
 					)}
 				</form.AppField>
 			),
-		},
-	];
+		});
+	}
 
 	if (showAudience) {
 		steps.push({

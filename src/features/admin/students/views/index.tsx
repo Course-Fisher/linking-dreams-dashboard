@@ -37,16 +37,6 @@ const AdminStudentsView = () => {
 		<ListCard
 			title="Student Directory"
 			description="View and manage students registered on the platform."
-			action={
-				<SearchInput
-					placeholder="Search students..."
-					onSearch={(value) => {
-						setSearch(value);
-						setPage(1);
-					}}
-					className="w-full sm:w-64"
-				/>
-			}
 			isLoading={isLoading}
 			isEmpty={!isError && !search && students.length === 0}
 			loading={
@@ -79,6 +69,16 @@ const AdminStudentsView = () => {
 						);
 						setPage(1);
 					}}
+					toolbar={
+						<SearchInput
+							placeholder="Search students..."
+							onSearch={(value) => {
+								setSearch(value);
+								setPage(1);
+							}}
+							className="w-full sm:w-64"
+						/>
+					}
 				/>
 			)}
 		</ListCard>

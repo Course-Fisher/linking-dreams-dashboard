@@ -1,80 +1,128 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useState } from "react";
+import type { SortingState } from "@tanstack/react-table";
+import { useEffect, useState } from "react";
+import { Combobox } from "#/components/shared/combobox";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
-import { TableShell } from "#/components/shared/table/table-shell";
-import { Badge } from "#/components/ui/badge";
-import { Button } from "#/components/ui/button";
-import { Spinner } from "#/components/ui/spinner";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "#/components/ui/table";
+import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-illustrations";
+import { getCategoriesOptions } from "#/features/shared/categories/queries";
+import { transactionColumns } from "#/features/shared/transactions/components/columns";
 import { TransactionReviewDialog } from "#/features/shared/transactions/components/review-dialog";
-import { getTransactionsOptions } from "#/features/shared/transactions/queries";
+import {
+	getTransactionCourseOptions,
+	getTransactionInstructorOptions,
+	getTransactionOptions,
+	getTransactionsOptions,
+} from "#/features/shared/transactions/queries";
 import type {
 	ITransaction,
+	ITransactionPurchaseType,
 	ITransactionStatus,
+	TransactionSortBy,
 } from "#/features/shared/transactions/types";
-import { transactionStatusVariant } from "#/features/shared/transactions/utils";
-import { formatDateTime } from "#/lib/date";
-import { formatMoney } from "#/lib/format";
+
+const ALL = "all";
 
 const STATUS_ITEMS = [
-	{ value: "all", label: "All Status" },
+	{ value: ALL, label: "All Status" },
 	{ value: "pending", label: "Pending" },
 	{ value: "completed", label: "Completed" },
 	{ value: "failed", label: "Failed" },
 	{ value: "refunded", label: "Refunded" },
 ];
 
+const PURCHASE_TYPE_ITEMS = [
+	{ value: ALL, label: "All Types" },
+	{ value: "full", label: "Full" },
+	{ value: "partial", label: "Partial" },
+];
+
+const DEFAULT_SORTING: SortingState = [{ id: "createdAt", desc: true }];
+
 export function TransactionsView() {
 	const navigate = useNavigate();
-	const { status } = useSearch({ strict: false }) as {
+	const { status, transactionId } = useSearch({ strict: false }) as {
 		status?: ITransactionStatus;
+		transactionId?: string;
 	};
+	const [courseId, setCourseId] = useState("");
+	const [categoryId, setCategoryId] = useState("");
+	const [instructorId, setInstructorId] = useState("");
+	const [purchaseType, setPurchaseType] = useState(ALL);
+	const [page, setPage] = useState(1);
+	const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
 	const [selected, setSelected] = useState<ITransaction | null>(null);
 
-	const statusFilter = status ?? "all";
+	const { data: linkedTransaction } = useQuery({
+		...getTransactionOptions(transactionId ?? ""),
+		enabled: !!transactionId,
+	});
+	useEffect(() => {
+		if (linkedTransaction) setSelected(linkedTransaction);
+	}, [linkedTransaction]);
+
+	const statusFilter = status ?? ALL;
 
 	const setStatusFilter = (value: string) => {
 		navigate({
 			to: "/admin/transactions",
 			search: {
-				status: value === "all" ? undefined : (value as ITransactionStatus),
+				status: value === ALL ? undefined : (value as ITransactionStatus),
 			},
 			replace: true,
 		});
+		setPage(1);
 	};
 
-	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
-		useInfiniteQuery(getTransactionsOptions({ status }));
+	const { data: courseOptions = [], isLoading: courseOptionsLoading } =
+		useQuery(getTransactionCourseOptions());
+	const { data: instructorOptions = [], isLoading: instructorOptionsLoading } =
+		useQuery(getTransactionInstructorOptions());
+	const { data: categories = [] } = useQuery(getCategoriesOptions());
+	const categoryOptions = categories.map((category) => ({
+		label: category.title,
+		value: String(category.id),
+	}));
 
-	const transactions = data?.pages.flatMap((page) => page.data) ?? [];
+	const sort = sorting[0];
+
+	const { data, isLoading, isFetching } = useQuery(
+		getTransactionsOptions({
+			status,
+			courseId: courseId || undefined,
+			categoryId: categoryId || undefined,
+			instructorId: instructorId || undefined,
+			purchaseType:
+				purchaseType === ALL
+					? undefined
+					: (purchaseType as ITransactionPurchaseType),
+			sortBy: sort?.id as TransactionSortBy | undefined,
+			sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
+			page,
+		}),
+	);
+
+	const transactions = data?.data ?? [];
+	const hasFilters =
+		!!status ||
+		!!courseId ||
+		!!categoryId ||
+		!!instructorId ||
+		purchaseType !== ALL;
+
+	const resetPage = () => setPage(1);
 
 	return (
 		<>
 			<ListCard
 				title="Transactions"
 				description="Course purchases, including manual QR payments awaiting review"
-				action={
-					<SelectFilter
-						value={statusFilter}
-						onValueChange={setStatusFilter}
-						placeholder="Filter by status"
-						items={STATUS_ITEMS}
-					/>
-				}
 				isLoading={isLoading}
-				isEmpty={transactions.length === 0}
+				isEmpty={!hasFilters && transactions.length === 0}
 				loading={
 					<LoadingState
 						art={<FinanceEmptyArt />}
@@ -87,82 +135,79 @@ export function TransactionsView() {
 						title="No transactions yet, they'll show up here once students check out."
 					/>
 				}
-				footer={
-					hasNextPage && (
-						<div className="flex w-full justify-center">
-							<Button
-								variant="outline"
-								onClick={() => fetchNextPage()}
-								disabled={isFetchingNextPage}
-							>
-								{isFetchingNextPage ? <Spinner className="mr-2" /> : null}
-								Load More
-							</Button>
-						</div>
-					)
-				}
 			>
-				<TableShell>
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead>Student</TableHead>
-								<TableHead>Course</TableHead>
-								<TableHead className="text-right">Amount</TableHead>
-								<TableHead>Status</TableHead>
-								<TableHead>Requested</TableHead>
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{transactions.map((transaction) => (
-								<TableRow
-									key={transaction.id}
-									role="button"
-									tabIndex={0}
-									aria-label={`Review transaction for ${transaction.student.name}`}
-									className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-									onClick={() => setSelected(transaction)}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" || e.key === " ") {
-											e.preventDefault();
-											setSelected(transaction);
-										}
-									}}
-								>
-									<TableCell>
-										<div className="flex flex-col">
-											<span className="font-medium">
-												{transaction.student.name}
-											</span>
-											<span className="text-xs text-muted-foreground">
-												{transaction.student.email}
-											</span>
-										</div>
-									</TableCell>
-									<TableCell>{transaction.course.title}</TableCell>
-									<TableCell className="text-right">
-										{formatMoney(transaction.amount)}
-									</TableCell>
-									<TableCell>
-										<Badge
-											variant={transactionStatusVariant(transaction.status)}
-											className="capitalize"
-										>
-											{transaction.status}
-										</Badge>
-										{transaction.paymentProofUrl &&
-											transaction.status === "pending" && (
-												<Badge variant="outline" className="ml-1.5">
-													Proof submitted
-												</Badge>
-											)}
-									</TableCell>
-									<TableCell>{formatDateTime(transaction.createdAt)}</TableCell>
-								</TableRow>
-							))}
-						</TableBody>
-					</Table>
-				</TableShell>
+				<ServerDataTable
+					columns={transactionColumns}
+					data={transactions}
+					page={page}
+					hasMore={data?.hasMore ?? false}
+					onPageChange={setPage}
+					isFetching={isFetching}
+					sorting={sorting}
+					onSortingChange={(updater) => {
+						setSorting((prev) =>
+							typeof updater === "function" ? updater(prev) : updater,
+						);
+						resetPage();
+					}}
+					onRowClick={setSelected}
+					toolbar={
+						<>
+							<Combobox
+								items={courseOptions}
+								value={courseId}
+								onSelect={(value) => {
+									setCourseId(value);
+									resetPage();
+								}}
+								placeholder="Filter by course"
+								emptyText="No courses found"
+								isLoading={courseOptionsLoading}
+								className="w-full sm:w-48"
+							/>
+							<Combobox
+								items={categoryOptions}
+								value={categoryId}
+								onSelect={(value) => {
+									setCategoryId(value);
+									resetPage();
+								}}
+								placeholder="Filter by category"
+								emptyText="No categories found"
+								className="w-full sm:w-48"
+							/>
+							<Combobox
+								items={instructorOptions}
+								value={instructorId}
+								onSelect={(value) => {
+									setInstructorId(value);
+									resetPage();
+								}}
+								placeholder="Filter by instructor"
+								emptyText="No instructors found"
+								isLoading={instructorOptionsLoading}
+								className="w-full sm:w-48"
+							/>
+							<SelectFilter
+								value={purchaseType}
+								onValueChange={(value) => {
+									setPurchaseType(value);
+									resetPage();
+								}}
+								placeholder="Filter by type"
+								className="w-full sm:w-36"
+								items={PURCHASE_TYPE_ITEMS}
+							/>
+							<SelectFilter
+								value={statusFilter}
+								onValueChange={setStatusFilter}
+								placeholder="Filter by status"
+								className="w-full sm:w-40"
+								items={STATUS_ITEMS}
+							/>
+						</>
+					}
+				/>
 			</ListCard>
 
 			{selected && (
@@ -171,7 +216,16 @@ export function TransactionsView() {
 					transaction={selected}
 					isOpen={!!selected}
 					onOpenChange={(open) => {
-						if (!open) setSelected(null);
+						if (!open) {
+							setSelected(null);
+							if (transactionId) {
+								navigate({
+									to: "/admin/transactions",
+									search: (prev) => ({ ...prev, transactionId: undefined }),
+									replace: true,
+								});
+							}
+						}
 					}}
 				/>
 			)}

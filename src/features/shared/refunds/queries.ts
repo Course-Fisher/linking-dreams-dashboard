@@ -1,16 +1,20 @@
-import { infiniteQueryOptions } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { refundsKeys } from "./constants";
-import { fetchRefunds } from "./services";
+import { fetchRefund, fetchRefunds } from "./services";
 import type { IRefundStatus } from "./types";
 
-export const getRefundsOptions = (
+export const getRefundsPageOptions = (
 	viewerRole: "admin" | "instructor",
-	filters?: { status?: IRefundStatus },
+	params: { status?: IRefundStatus; page?: number },
 ) =>
-	infiniteQueryOptions({
-		queryKey: refundsKeys.lists({ viewerRole, ...filters }),
-		queryFn: ({ pageParam }) => fetchRefunds(filters, pageParam as number),
-		initialPageParam: 1,
-		getNextPageParam: (lastPage, allPages) =>
-			lastPage.hasMore ? allPages.length + 1 : undefined,
+	queryOptions({
+		queryKey: refundsKeys.lists({ viewerRole, ...params }),
+		queryFn: () => fetchRefunds({ status: params.status }, params.page ?? 1),
+		placeholderData: keepPreviousData,
+	});
+
+export const getRefundOptions = (id: string) =>
+	queryOptions({
+		queryKey: refundsKeys.detail(Number(id)),
+		queryFn: () => fetchRefund(id),
 	});

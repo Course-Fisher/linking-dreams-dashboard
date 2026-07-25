@@ -15,10 +15,16 @@ export type IEnrollmentTransaction = {
 	updatedAt: string;
 };
 
+export type EnrollmentAccessType = "free" | "partial" | "full";
+
 export interface IEnrollment {
 	id: string;
 	status: string;
+	accessType: EnrollmentAccessType;
 	pricePaid: string;
+	totalPaid: string;
+	attendance: { present: number; total: number };
+	modulesCompleted: { completed: number; total: number };
 	crn?: number;
 	student: { id: string; name: string; email: string };
 	course?: { title: string };
@@ -27,6 +33,20 @@ export interface IEnrollment {
 	enrolledAt: string;
 	completedAt: string | null;
 	transaction?: IEnrollmentTransaction | null;
+}
+
+export interface IEnrollmentTimelineModule {
+	id: number;
+	title: string;
+	date: string | null;
+	attendance: "present" | "late" | "absent" | null;
+	markedAt: string | null;
+	isCompleted: boolean;
+	completedAt: string | null;
+}
+
+export interface IEnrollmentTimeline {
+	modules: IEnrollmentTimelineModule[];
 }
 
 export interface IPagedResponse<T> {
@@ -44,8 +64,11 @@ export type EnrollmentSortBy =
 	| "crn";
 
 export interface EnrollmentsListParams {
+	id?: string;
 	status?: string;
 	courseId?: string;
+	categoryId?: string;
+	instructorId?: string;
 	sortBy?: EnrollmentSortBy;
 	sortOrder?: "asc" | "desc";
 	page?: number;

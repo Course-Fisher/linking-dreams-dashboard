@@ -1,32 +1,22 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
-import { TableShell } from "#/components/shared/table/table-shell";
-import { Badge } from "#/components/ui/badge";
-import { Button } from "#/components/ui/button";
-import { Spinner } from "#/components/ui/spinner";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "#/components/ui/table";
+import { ServerDataTable } from "#/components/shared/table/server-data-table";
+import { refundColumns } from "#/features/shared/refunds/components/columns";
 import { RefundEmptyArt } from "#/features/shared/refunds/components/refund-illustrations";
 import { RefundReviewDialog } from "#/features/shared/refunds/components/review-dialog";
-import { getRefundsOptions } from "#/features/shared/refunds/queries";
+import {
+	getRefundOptions,
+	getRefundsPageOptions,
+} from "#/features/shared/refunds/queries";
 import type {
 	IRefundRequest,
 	IRefundStatus,
 } from "#/features/shared/refunds/types";
-import { refundStatusVariant } from "#/features/shared/refunds/utils";
-import { formatDateTime } from "#/lib/date";
-import { formatMoney } from "#/lib/format";
 
 const STATUS_ITEMS = [
 	{ value: "all", label: "All Status" },
@@ -41,8 +31,20 @@ export function RefundsView({
 	viewerRole: "admin" | "instructor";
 }) {
 	const navigate = useNavigate();
-	const { status } = useSearch({ strict: false }) as { status?: IRefundStatus };
+	const { status, refundId } = useSearch({ strict: false }) as {
+		status?: IRefundStatus;
+		refundId?: string;
+	};
+	const [page, setPage] = useState(1);
 	const [selected, setSelected] = useState<IRefundRequest | null>(null);
+
+	const { data: linkedRefund } = useQuery({
+		...getRefundOptions(refundId ?? ""),
+		enabled: !!refundId,
+	});
+	useEffect(() => {
+		if (linkedRefund) setSelected(linkedRefund);
+	}, [linkedRefund]);
 
 	const statusFilter = status ?? "all";
 
@@ -54,28 +56,23 @@ export function RefundsView({
 			},
 			replace: true,
 		});
+		setPage(1);
 	};
 
-	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
-		useInfiniteQuery(getRefundsOptions(viewerRole, { status }));
+	const { data, isLoading, isFetching } = useQuery(
+		getRefundsPageOptions(viewerRole, { status, page }),
+	);
 
-	const refunds = data?.pages.flatMap((page) => page.data) ?? [];
+	const refunds = data?.data ?? [];
+	const hasFilters = !!status;
 
 	return (
 		<>
 			<ListCard
 				title="Refunds"
 				description="Student refund requests to review"
-				action={
-					<SelectFilter
-						value={statusFilter}
-						onValueChange={setStatusFilter}
-						placeholder="Filter by status"
-						items={STATUS_ITEMS}
-					/>
-				}
 				isLoading={isLoading}
-				isEmpty={refunds.length === 0}
+				isEmpty={!hasFilters && refunds.length === 0}
 				loading={
 					<LoadingState art={<RefundEmptyArt />} text="Loading refunds…" />
 				}
@@ -85,78 +82,24 @@ export function RefundsView({
 						title="No refund requests, they'll show up here once students submit one."
 					/>
 				}
-				footer={
-					hasNextPage && (
-						<div className="flex w-full justify-center">
-							<Button
-								variant="outline"
-								onClick={() => fetchNextPage()}
-								disabled={isFetchingNextPage}
-							>
-								{isFetchingNextPage ? <Spinner className="mr-2" /> : null}
-								Load More
-							</Button>
-						</div>
-					)
-				}
 			>
-				<TableShell>
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead>Student</TableHead>
-								<TableHead>Course</TableHead>
-								<TableHead className="text-right">Amount</TableHead>
-								<TableHead>Status</TableHead>
-								<TableHead>Requested</TableHead>
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{refunds.map((refund) => (
-								<TableRow
-									key={refund.id}
-									role="button"
-									tabIndex={0}
-									aria-label={`Review refund for ${refund.student.name}`}
-									className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-									onClick={() => setSelected(refund)}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" || e.key === " ") {
-											e.preventDefault();
-											setSelected(refund);
-										}
-									}}
-								>
-									<TableCell>
-										<div className="flex flex-col">
-											<span className="font-medium">{refund.student.name}</span>
-											<span className="text-xs text-muted-foreground">
-												{refund.student.email}
-											</span>
-										</div>
-									</TableCell>
-									<TableCell>
-										{refund.transaction.course?.title ??
-											refund.transaction.courseTitle ??
-											"-"}
-									</TableCell>
-									<TableCell className="text-right">
-										{formatMoney(refund.transaction.amount)}
-									</TableCell>
-									<TableCell>
-										<Badge
-											variant={refundStatusVariant(refund.status)}
-											className="capitalize"
-										>
-											{refund.status}
-										</Badge>
-									</TableCell>
-									<TableCell>{formatDateTime(refund.createdAt)}</TableCell>
-								</TableRow>
-							))}
-						</TableBody>
-					</Table>
-				</TableShell>
+				<ServerDataTable
+					columns={refundColumns}
+					data={refunds}
+					page={page}
+					hasMore={data?.hasMore ?? false}
+					onPageChange={setPage}
+					isFetching={isFetching}
+					onRowClick={setSelected}
+					toolbar={
+						<SelectFilter
+							value={statusFilter}
+							onValueChange={setStatusFilter}
+							placeholder="Filter by status"
+							items={STATUS_ITEMS}
+						/>
+					}
+				/>
 			</ListCard>
 
 			{selected && (
@@ -166,7 +109,16 @@ export function RefundsView({
 					refund={selected}
 					isOpen={!!selected}
 					onOpenChange={(open) => {
-						if (!open) setSelected(null);
+						if (!open) {
+							setSelected(null);
+							if (refundId) {
+								navigate({
+									to: "/admin/refunds",
+									search: (prev) => ({ ...prev, refundId: undefined }),
+									replace: true,
+								});
+							}
+						}
 					}}
 				/>
 			)}

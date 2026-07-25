@@ -69,38 +69,6 @@ export function AdminActivityView() {
 			<ListCard
 				title="Activity log"
 				description="Every change made by members of this organization, newest first."
-				action={
-					<div className="flex flex-wrap items-center gap-2">
-						<Button
-							variant={excludeSelf ? "default" : "outline"}
-							size="sm"
-							onClick={() => {
-								setExcludeSelf((v) => !v);
-								setPage(1);
-							}}
-						>
-							{excludeSelf ? "Others only" : "Everyone"}
-						</Button>
-						<SelectFilter
-							value={actorId}
-							onValueChange={(value) => {
-								setActorId(value);
-								setPage(1);
-							}}
-							placeholder="Member"
-							items={actorItems}
-						/>
-						<SelectFilter
-							value={resource}
-							onValueChange={(value) => {
-								setResource(value);
-								setPage(1);
-							}}
-							placeholder="Area"
-							items={resourceItems}
-						/>
-					</div>
-				}
 				isLoading={isLoading}
 				isEmpty={entries.length === 0}
 				loading={
@@ -128,6 +96,38 @@ export function AdminActivityView() {
 						setPage(1);
 					}}
 					onRowClick={setSelected}
+					toolbar={
+						<>
+							<Button
+								variant={excludeSelf ? "default" : "outline"}
+								size="sm"
+								onClick={() => {
+									setExcludeSelf((v) => !v);
+									setPage(1);
+								}}
+							>
+								{excludeSelf ? "Others only" : "Everyone"}
+							</Button>
+							<SelectFilter
+								value={actorId}
+								onValueChange={(value) => {
+									setActorId(value);
+									setPage(1);
+								}}
+								placeholder="Member"
+								items={actorItems}
+							/>
+							<SelectFilter
+								value={resource}
+								onValueChange={(value) => {
+									setResource(value);
+									setPage(1);
+								}}
+								placeholder="Area"
+								items={resourceItems}
+							/>
+						</>
+					}
 				/>
 			</ListCard>
 

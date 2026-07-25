@@ -3,6 +3,11 @@ import { TrashIcon } from "lucide-react";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/components/ui/tooltip";
 import type { INotification } from "#/features/shared/notifications/types";
 import { formatDateTime } from "#/lib/date";
 
@@ -77,15 +82,20 @@ export function getNotificationColumns(
 						enableSorting: false,
 						cell: ({ row }: { row: { original: INotification } }) => (
 							<div className="flex justify-end">
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									className="text-destructive"
-									aria-label="Delete notification"
-									onClick={() => onDelete(String(row.original.id))}
-								>
-									<TrashIcon className="size-4" />
-								</Button>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											className="text-destructive"
+											aria-label="Delete notification"
+											onClick={() => onDelete(String(row.original.id))}
+										>
+											<TrashIcon className="size-4" />
+										</Button>
+									</TooltipTrigger>
+									<TooltipContent>Delete notification</TooltipContent>
+								</Tooltip>
 							</div>
 						),
 					} satisfies ColumnDef<INotification>,

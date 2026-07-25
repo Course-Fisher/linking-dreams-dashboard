@@ -55,6 +55,7 @@ interface ModuleAssignmentFormProps {
 	isPending: boolean;
 	onCancel?: () => void;
 	courseId: string;
+	presetStudentId?: string;
 }
 
 export function ModuleAssignmentForm({
@@ -63,6 +64,7 @@ export function ModuleAssignmentForm({
 	isPending,
 	onCancel,
 	courseId,
+	presetStudentId,
 }: ModuleAssignmentFormProps) {
 	const isEdit = !!initialValues;
 	const students = useTargetableStudents({ courseId });
@@ -92,13 +94,18 @@ export function ModuleAssignmentForm({
 				dueAt: dueAt || undefined,
 				maxScore: maxScore && maxScore > 0 ? maxScore : undefined,
 				files: files.length > 0 ? files.map((url) => ({ url })) : undefined,
-				studentIds: isSpecificStudentsScope(scope) ? studentIds : [],
+				studentIds: presetStudentId
+					? [presetStudentId]
+					: isSpecificStudentsScope(scope)
+						? studentIds
+						: [],
 			});
 		},
 	});
 
 	const scopeValue = useStore(form.store, (s) => s.values.scope);
-	const showStudentPicker = isSpecificStudentsScope(scopeValue);
+	const showStudentPicker =
+		!presetStudentId && isSpecificStudentsScope(scopeValue);
 
 	function toggleStudent(id: string, checked: boolean) {
 		setStudentIds((prev) =>
@@ -172,7 +179,10 @@ export function ModuleAssignmentForm({
 				/>
 			),
 		},
-		{
+	];
+
+	if (!presetStudentId) {
+		steps.push({
 			key: "audience-choice",
 			eyebrow: "Audience",
 			title: "Who is this for?",
@@ -190,8 +200,8 @@ export function ModuleAssignmentForm({
 					)}
 				</form.AppField>
 			),
-		},
-	];
+		});
+	}
 
 	if (showStudentPicker) {
 		steps.push({

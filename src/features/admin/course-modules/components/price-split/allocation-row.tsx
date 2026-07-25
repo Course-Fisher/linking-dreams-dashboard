@@ -1,11 +1,7 @@
 import { SplitIcon } from "lucide-react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import {
-	InputGroup,
-	InputGroupAddon,
-	InputGroupInput,
-} from "#/components/ui/input-group";
+import { InputGroup, InputGroupInput } from "#/components/ui/input-group";
 import { Item, ItemContent, ItemTitle } from "#/components/ui/item";
 import {
 	Tooltip,
@@ -45,7 +41,6 @@ export function AllocationRow({
 			</ItemContent>
 
 			<InputGroup className="w-36 shrink-0">
-				<InputGroupAddon>NPR</InputGroupAddon>
 				<InputGroupInput
 					inputMode="decimal"
 					aria-label={`Price for ${title}`}

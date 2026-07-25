@@ -5,11 +5,7 @@ import {
 } from "#/features/shared/sections/schema";
 import type { ISection } from "#/features/shared/sections/types";
 import { FormStepper, type StepDef } from "./stepper/form-stepper";
-import {
-	LessonContentArt,
-	SectionAccessArt,
-	SectionDetailsArt,
-} from "./stepper/illustrations";
+import { SectionAccessArt, SectionDetailsArt } from "./stepper/illustrations";
 
 interface SectionFormProps {
 	initialValues?: ISection;
@@ -64,21 +60,6 @@ export function SectionForm({
 				</form.AppField>
 			),
 		},
-		{
-			key: "description",
-			eyebrow: "",
-			title: "Describe this section",
-			description: "",
-			art: LessonContentArt,
-			canAdvance: () => true,
-			multiline: true,
-			fullWidth: true,
-			render: () => (
-				<form.AppField name="description">
-					{(field) => <field.RichTextField minHeightClassName="min-h-[160px]" />}
-				</form.AppField>
-			),
-		},
 	];
 
 	if (!courseIsFree) {
@@ -101,7 +82,6 @@ export function SectionForm({
 									: "Optional, leave blank for whole-course only."
 							}
 							min={0}
-							prefix="NPR"
 							disabled={priceLocked}
 						/>
 					)}

@@ -154,38 +154,6 @@ export function FaqsView() {
 			<ListCard
 				title="FAQs"
 				description="Questions and answers shown on the public help page"
-				action={
-					<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-						<SearchInput
-							placeholder="Search FAQs..."
-							onSearch={resetTo(setSearch)}
-							className="w-full sm:w-56"
-						/>
-						<SelectFilter
-							value={category}
-							onValueChange={resetTo(setCategory)}
-							className="w-full sm:w-44"
-							items={[
-								{ value: ALL, label: "All categories" },
-								...(categories ?? []).map((item) => ({
-									value: item,
-									label: item,
-								})),
-							]}
-						/>
-						<SelectFilter
-							value={status}
-							onValueChange={resetTo(setStatus)}
-							className="w-full sm:w-40"
-							items={STATUS_ITEMS}
-						/>
-						{canCreate && (
-							<Button onClick={() => setIsCreateOpen(true)}>
-								<PlusIcon /> Create
-							</Button>
-						)}
-					</div>
-				}
 				isLoading={isLoading}
 				isEmpty={!isFiltered && faqs.length === 0}
 				loading={<LoadingState art={<FaqEmptyArt />} text="Loading FAQs…" />}
@@ -203,6 +171,40 @@ export function FaqsView() {
 					hasMore={data?.hasMore ?? false}
 					onPageChange={setPage}
 					isFetching={isFetching}
+					toolbar={
+						<>
+							<SearchInput
+								placeholder="Search FAQs..."
+								onSearch={resetTo(setSearch)}
+								className="w-full sm:w-56"
+							/>
+							<SelectFilter
+								value={category}
+								onValueChange={resetTo(setCategory)}
+								className="w-full sm:w-44"
+								items={[
+									{ value: ALL, label: "All categories" },
+									...(categories ?? []).map((item) => ({
+										value: item,
+										label: item,
+									})),
+								]}
+							/>
+							<SelectFilter
+								value={status}
+								onValueChange={resetTo(setStatus)}
+								className="w-full sm:w-40"
+								items={STATUS_ITEMS}
+							/>
+						</>
+					}
+					actions={
+						canCreate && (
+							<Button onClick={() => setIsCreateOpen(true)}>
+								<PlusIcon /> Create
+							</Button>
+						)
+					}
 				/>
 			</ListCard>
 

@@ -3,6 +3,7 @@ import type { StatusPaginationParams } from "#/types";
 import type {
 	EnrollmentsListParams,
 	IEnrollment,
+	IEnrollmentTimeline,
 	IPagedResponse,
 	ITransactionsResponse,
 } from "./types";
@@ -15,6 +16,23 @@ export async function getAdminDashboardEnrollments(
 	const { data } = await axiosInstance.get<IPagedResponse<IEnrollment>>(
 		"/dashboard/enrollments",
 		{ params },
+	);
+	return data;
+}
+
+export async function fetchEnrollment(id: string): Promise<IEnrollment | null> {
+	const { data } = await axiosInstance.get<IPagedResponse<IEnrollment>>(
+		"/dashboard/enrollments",
+		{ params: { id, limit: 1 } },
+	);
+	return data.data[0] ?? null;
+}
+
+export async function fetchEnrollmentTimeline(
+	id: string,
+): Promise<IEnrollmentTimeline> {
+	const { data } = await axiosInstance.get<IEnrollmentTimeline>(
+		`/enrollments/${id}/timeline`,
 	);
 	return data;
 }

@@ -1,7 +1,6 @@
 import { useStore } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppForm } from "#/components/form";
-import { FieldGroup } from "#/components/ui/field";
 import { fetchCourses } from "#/features/admin/courses/services";
 import { advertisementsKeys } from "#/features/shared/advertisements/constants";
 import {
@@ -10,22 +9,36 @@ import {
 } from "#/features/shared/advertisements/mutations";
 import {
 	AD_PLACEMENTS,
+	AD_SCREENS,
 	AD_TYPES,
+	ANY_SCREEN,
 	advertisementSchema,
 } from "#/features/shared/advertisements/schema";
 import type {
 	IAdvertisement,
 	ICreateAdvertisementPayload,
 } from "#/features/shared/advertisements/types";
+import {
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
+import {
+	AudienceArt,
+	LessonBasicsArt,
+} from "#/features/shared/courses/components/stepper/illustrations";
 
 interface AdvertisementFormProps {
 	initialValues?: IAdvertisement;
 	onSuccess?: () => void;
+	onCancel?: () => void;
 }
+
+type AdvertisementValues = ReturnType<typeof advertisementSchema.parse>;
 
 export function AdvertisementForm({
 	initialValues,
 	onSuccess,
+	onCancel,
 }: AdvertisementFormProps) {
 	const queryClient = useQueryClient();
 	const isEdit = !!initialValues;
@@ -55,36 +68,26 @@ export function AdvertisementForm({
 	const form = useAppForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
-			type: initialValues?.type ?? AD_TYPES[0],
-			placement: initialValues?.placement ?? AD_PLACEMENTS[0],
-			screen: initialValues?.screen ?? "",
+			type: (initialValues?.type as (typeof AD_TYPES)[number]) ?? AD_TYPES[0],
+			placement:
+				(initialValues?.placement as (typeof AD_PLACEMENTS)[number]) ??
+				AD_PLACEMENTS[0],
+			screen: initialValues?.screen ?? ANY_SCREEN,
 			courseId: initialValues?.courseId ? String(initialValues.courseId) : "",
-			imageUrl: initialValues?.imageUrl ?? "",
 			linkUrl: initialValues?.linkUrl ?? "",
-			metadata: initialValues?.metadata
-				? JSON.stringify(initialValues.metadata, null, 2)
-				: "",
-			isPublished: initialValues?.isPublished ?? false,
 		},
 		validators: { onSubmit: advertisementSchema },
 		onSubmit: async ({ value }) => {
-			const metadata = value.metadata?.trim()
-				? JSON.parse(value.metadata)
-				: undefined;
-
 			mutation.mutate({
 				title: value.title,
 				type: value.type,
 				placement: value.placement,
-				screen: value.screen || undefined,
+				screen: value.screen === ANY_SCREEN ? undefined : value.screen,
 				courseId:
 					value.placement === "course" && value.courseId
 						? Number(value.courseId)
 						: undefined,
-				imageUrl: value.imageUrl || undefined,
 				linkUrl: value.linkUrl || undefined,
-				metadata,
-				isPublished: value.isPublished,
 				order: initialValues?.order ?? 0,
 			});
 		},
@@ -92,36 +95,35 @@ export function AdvertisementForm({
 
 	const placement = useStore(form.store, (s) => s.values.placement);
 
-	return (
-		<div className="flex flex-col gap-6">
-			<form
-				id="advertisement-form"
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
-				<FieldGroup>
-					<form.AppField name="imageUrl">
-						{(field) => (
-							<field.AttachmentImageField
-								label="Image (optional)"
-								folder="advertisements"
-								uploadLabel="Upload Image"
-							/>
-						)}
-					</form.AppField>
-
-					<form.AppField name="title">
-						{(field) => (
-							<field.TextField
-								label="Title"
-								placeholder="Advertisement title"
-							/>
-						)}
-					</form.AppField>
-
+	const steps: StepDef<AdvertisementValues>[] = [
+		{
+			key: "basics",
+			eyebrow: "Basics",
+			title: "Name this ad",
+			description: "Give the advertisement a title.",
+			art: LessonBasicsArt,
+			canAdvance: (v) => v.title.trim().length > 0,
+			render: () => (
+				<form.AppField name="title">
+					{(field) => (
+						<field.TextField
+							label="Title"
+							placeholder="Advertisement title"
+							autoFocus
+						/>
+					)}
+				</form.AppField>
+			),
+		},
+		{
+			key: "targeting",
+			eyebrow: "Placement",
+			title: "Where should it appear?",
+			description: "Choose the ad type, placement, and screen.",
+			art: AudienceArt,
+			canAdvance: () => true,
+			render: () => (
+				<>
 					<div className="grid gap-4 sm:grid-cols-2">
 						<form.AppField name="type">
 							{(field) => (
@@ -131,7 +133,6 @@ export function AdvertisementForm({
 								/>
 							)}
 						</form.AppField>
-
 						<form.AppField name="placement">
 							{(field) => (
 								<field.SelectField
@@ -144,10 +145,13 @@ export function AdvertisementForm({
 
 					<form.AppField name="screen">
 						{(field) => (
-							<field.TextField
+							<field.SelectField
 								label="Screen"
-								placeholder="e.g. home, course-detail, checkout"
 								description="Which screen this ad is shown on"
+								options={[
+									{ label: "Any screen", value: ANY_SCREEN },
+									...AD_SCREENS.map((s) => ({ label: s, value: s })),
+								]}
 							/>
 						)}
 					</form.AppField>
@@ -172,39 +176,25 @@ export function AdvertisementForm({
 							/>
 						)}
 					</form.AppField>
+				</>
+			),
+		},
+	];
 
-					<form.AppField name="metadata">
-						{(field) => (
-							<field.TextareaField
-								label="Metadata (optional)"
-								placeholder='{"ctaText": "Enroll now"}'
-								description="Raw JSON, extra display fields specific to this ad type"
-								rows={4}
-							/>
-						)}
-					</form.AppField>
-
-					<form.AppField name="isPublished">
-						{(field) => (
-							<field.SwitchField
-								title="Published"
-								description="Draft or Published"
-							/>
-						)}
-					</form.AppField>
-				</FieldGroup>
-			</form>
-
-			<form.AppForm>
-				<div className="flex justify-end gap-3">
-					<form.SubmitButton
-						formId="advertisement-form"
-						isPending={mutation.isPending}
-					>
-						{isEdit ? "Save" : "Create"}
-					</form.SubmitButton>
-				</div>
-			</form.AppForm>
-		</div>
+	return (
+		<form.Subscribe selector={(s) => s.values}>
+			{(values) => (
+				<FormStepper<AdvertisementValues>
+					steps={steps}
+					values={values}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
+					pendingLabel={isEdit ? "Saving…" : "Creating…"}
+					isPending={mutation.isPending}
+					onComplete={() => form.handleSubmit()}
+					onCancel={() => onCancel?.()}
+				/>
+			)}
+		</form.Subscribe>
 	);
 }

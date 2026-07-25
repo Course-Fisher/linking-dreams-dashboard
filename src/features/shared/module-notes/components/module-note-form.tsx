@@ -31,6 +31,7 @@ interface ModuleNoteFormProps {
 	isPending: boolean;
 	courseId: string;
 	onCancel?: () => void;
+	presetStudentId?: string;
 }
 
 const AUDIENCE_OPTIONS = [
@@ -59,6 +60,7 @@ export function ModuleNoteForm({
 	isPending,
 	courseId,
 	onCancel,
+	presetStudentId,
 }: ModuleNoteFormProps) {
 	const isEdit = !!initialValues;
 	const students = useTargetableStudents({ courseId });
@@ -85,13 +87,17 @@ export function ModuleNoteForm({
 				content: value.content,
 				isPublished: value.isPublished,
 				files: files.length > 0 ? files.map((url) => ({ url })) : undefined,
-				studentIds: isSpecificStudentsScope(value.scope) ? studentIds : [],
+				studentIds: presetStudentId
+					? [presetStudentId]
+					: isSpecificStudentsScope(value.scope)
+						? studentIds
+						: [],
 			});
 		},
 	});
 
 	const scopeValue = useStore(form.store, (s) => s.values.scope);
-	const showAudience = isSpecificStudentsScope(scopeValue);
+	const showAudience = !presetStudentId && isSpecificStudentsScope(scopeValue);
 
 	function toggleStudent(id: string, checked: boolean) {
 		setStudentIds((prev) =>
@@ -145,7 +151,10 @@ export function ModuleNoteForm({
 				/>
 			),
 		},
-		{
+	];
+
+	if (!presetStudentId) {
+		steps.push({
 			key: "audience-choice",
 			eyebrow: "Audience",
 			title: "Who is this for?",
@@ -163,8 +172,8 @@ export function ModuleNoteForm({
 					)}
 				</form.AppField>
 			),
-		},
-	];
+		});
+	}
 
 	if (showAudience) {
 		steps.push({

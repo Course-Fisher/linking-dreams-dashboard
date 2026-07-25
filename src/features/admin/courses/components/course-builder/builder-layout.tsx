@@ -61,7 +61,7 @@ const NAV_GROUPS = [
 		items: [
 			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
 			{ key: "liveClasses", label: "Live Classes", icon: VideoIcon },
-			{ key: "priceSplits", label: "Price Splits", icon: SplitIcon },
+			{ key: "priceSplits", label: "Price Settlements", icon: SplitIcon },
 		],
 	},
 	{

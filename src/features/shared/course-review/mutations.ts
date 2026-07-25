@@ -4,16 +4,14 @@ import { authClient } from "#/lib/auth-client";
 import { courseReviewKeys } from "./constants";
 import {
 	postFeedback,
-	proposeSplitOffer,
 	publishCourse,
+	rejectCourse,
 	requestChanges,
-	respondSplitOffer,
+	setSplit,
 	submitForReview,
 } from "./services";
 import type {
 	IPostFeedbackPayload,
-	IProposeSplitPayload,
-	IRespondSplitPayload,
 	IReviewEvent,
 	ReviewAuthorRole,
 } from "./types";
@@ -75,6 +73,22 @@ export function useRequestChanges(
 	});
 }
 
+export function useRejectCourse(
+	courseId: string,
+	options?: { onSuccess?: () => void },
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (payload: IPostFeedbackPayload) =>
+			rejectCourse(courseId, payload),
+		onSuccess: ({ message }) => {
+			toast.success(message);
+			invalidateCourse(queryClient, courseId);
+			options?.onSuccess?.();
+		},
+	});
+}
+
 export function usePostFeedback(
 	courseId: string,
 	authorRole: ReviewAuthorRole,
@@ -122,35 +136,15 @@ export function usePostFeedback(
 	});
 }
 
-export function useProposeSplitOffer(
+export function useSetSplit(
 	courseId: string,
 	options?: { onSuccess?: () => void },
 ) {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (payload: IProposeSplitPayload) =>
-			proposeSplitOffer(courseId, payload),
+		mutationFn: (percentage: number) => setSplit(courseId, percentage),
 		onSuccess: () => {
-			invalidateCourse(queryClient, courseId);
-			options?.onSuccess?.();
-		},
-	});
-}
-
-export function useRespondSplitOffer(
-	courseId: string,
-	options?: { onSuccess?: () => void },
-) {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: ({
-			offerId,
-			payload,
-		}: {
-			offerId: number;
-			payload: IRespondSplitPayload;
-		}) => respondSplitOffer(courseId, offerId, payload),
-		onSuccess: () => {
+			toast.success("Revenue split saved");
 			invalidateCourse(queryClient, courseId);
 			options?.onSuccess?.();
 		},

@@ -4,8 +4,17 @@ import { Avatar, AvatarFallback } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { formatDateTime } from "#/lib/date";
 import { formatMoney } from "#/lib/format";
-import type { IEnrollment } from "../types";
+import type { EnrollmentAccessType, IEnrollment } from "../types";
 import { enrollmentStatusVariant, transactionStatusVariant } from "../utils";
+
+const ACCESS_TYPE_VARIANT: Record<
+	EnrollmentAccessType,
+	"default" | "outline" | "secondary"
+> = {
+	full: "default",
+	partial: "secondary",
+	free: "outline",
+};
 
 function initials(name: string) {
 	return name
@@ -74,6 +83,19 @@ export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 		),
 	},
 	{
+		id: "accessType",
+		header: "Type",
+		enableSorting: false,
+		cell: ({ row }) => (
+			<Badge
+				variant={ACCESS_TYPE_VARIANT[row.original.accessType]}
+				className="capitalize"
+			>
+				{row.original.accessType}
+			</Badge>
+		),
+	},
+	{
 		id: "payment",
 		header: "Payment",
 		enableSorting: false,
@@ -114,5 +136,45 @@ export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 		cell: ({ row }) => (
 			<div className="text-right">{formatMoney(row.original.pricePaid)}</div>
 		),
+	},
+	{
+		id: "totalPaid",
+		header: "Total Paid",
+		enableSorting: false,
+		cell: ({ row }) => (
+			<div className="text-right tabular-nums">
+				{formatMoney(row.original.totalPaid)}
+			</div>
+		),
+	},
+	{
+		id: "attendance",
+		header: "Attendance",
+		enableSorting: false,
+		cell: ({ row }) => {
+			const { present, total } = row.original.attendance;
+			return total === 0 ? (
+				<span className="text-xs text-muted-foreground">-</span>
+			) : (
+				<span className="text-sm tabular-nums">
+					{present}/{total}
+				</span>
+			);
+		},
+	},
+	{
+		id: "modulesCompleted",
+		header: "Modules",
+		enableSorting: false,
+		cell: ({ row }) => {
+			const { completed, total } = row.original.modulesCompleted;
+			return total === 0 ? (
+				<span className="text-xs text-muted-foreground">-</span>
+			) : (
+				<span className="text-sm tabular-nums">
+					{completed}/{total}
+				</span>
+			);
+		},
 	},
 ];

@@ -1,15 +1,14 @@
-import { infiniteQueryOptions } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { couponsKeys } from "./constants";
 import { fetchCoupons } from "./services";
 
-export const getCouponsOptions = (filters?: {
+export const getCouponsPageOptions = (params?: {
 	isActive?: boolean;
 	search?: string;
+	page?: number;
 }) =>
-	infiniteQueryOptions({
-		queryKey: couponsKeys.lists(filters),
-		queryFn: ({ pageParam }) => fetchCoupons(filters, pageParam as number),
-		initialPageParam: 1,
-		getNextPageParam: (lastPage, allPages) =>
-			lastPage.hasMore ? allPages.length + 1 : undefined,
+	queryOptions({
+		queryKey: couponsKeys.lists(params as Record<string, unknown>),
+		queryFn: () => fetchCoupons(params, params?.page ?? 1),
+		placeholderData: keepPreviousData,
 	});

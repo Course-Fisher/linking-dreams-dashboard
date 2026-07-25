@@ -1410,3 +1410,92 @@ export function AssignmentsLoadingArt({ className }: ArtProps) {
 		</svg>
 	);
 }
+
+export function PriceSplitEmptyArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>No price settlement yet</title>
+			<circle
+				cx="92"
+				cy="76"
+				r="46"
+				className="fill-muted/40 stroke-muted-foreground/25"
+				strokeWidth="2"
+			/>
+			<g className="stroke-muted-foreground/30" strokeWidth="2">
+				<path d="M92 30v46h46" fill="none" />
+				<path d="M92 76L58 106" fill="none" />
+				<path d="M92 76L60 50" fill="none" />
+			</g>
+			<path d="M92 30a46 46 0 0140 68l-40-22z" className="fill-primary/15" />
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
+				<circle cx="146" cy="112" r="18" className="fill-primary" />
+				<path
+					d="M140 112h12M146 106v12"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="2.4"
+					strokeLinecap="round"
+				/>
+			</g>
+		</svg>
+	);
+}
+
+export function BundleEmptyArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>No bundles yet</title>
+			<g className="stroke-muted-foreground/25" strokeWidth="2">
+				<rect
+					x="34"
+					y="52"
+					width="52"
+					height="40"
+					rx="8"
+					className="fill-muted/40"
+				/>
+				<rect
+					x="98"
+					y="52"
+					width="52"
+					height="40"
+					rx="8"
+					className="fill-muted/40"
+				/>
+			</g>
+			<path
+				d="M86 72h12"
+				className="stroke-muted-foreground/30"
+				strokeWidth="2"
+				strokeDasharray="3 3"
+			/>
+			<g className="stroke-muted-foreground/30" strokeWidth="2.5">
+				<line x1="52" y1="66" x2="68" y2="66" strokeLinecap="round" />
+				<line x1="52" y1="78" x2="60" y2="78" strokeLinecap="round" />
+				<line x1="116" y1="66" x2="132" y2="66" strokeLinecap="round" />
+				<line x1="116" y1="78" x2="124" y2="78" strokeLinecap="round" />
+			</g>
+			<g className="motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]">
+				<circle cx="150" cy="100" r="18" className="fill-primary" />
+				<path
+					d="M144 100h12M150 94v12"
+					stroke="currentColor"
+					className="text-primary-foreground"
+					strokeWidth="2.4"
+					strokeLinecap="round"
+				/>
+			</g>
+		</svg>
+	);
+}

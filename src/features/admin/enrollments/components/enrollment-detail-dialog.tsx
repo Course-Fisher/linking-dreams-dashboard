@@ -1,13 +1,23 @@
-import { BookOpenIcon, HashIcon, ReceiptIcon } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import {
+	BookOpenIcon,
+	CalendarCheckIcon,
+	HashIcon,
+	ReceiptIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { Avatar, AvatarFallback } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
+import { Spinner } from "#/components/ui/spinner";
 import { formatDateTime } from "#/lib/date";
 import { formatMoney } from "#/lib/format";
 import { cn } from "#/lib/utils";
+import { getEnrollmentTimelineOptions } from "../queries";
 import type { IEnrollment } from "../types";
 import { enrollmentStatusVariant, transactionStatusVariant } from "../utils";
+import { AttendanceHeatmap } from "./attendance-heatmap";
+import { ModuleProgressChart } from "./module-progress-chart";
 
 function Fact({
 	label,
@@ -83,6 +93,11 @@ export function EnrollmentDetailDialog({
 		transaction?.originalAmount != null &&
 		transaction.originalAmount !== transaction.amount;
 
+	const { data: timeline, isLoading: isTimelineLoading } = useQuery({
+		...getEnrollmentTimelineOptions(enrollment.id),
+		enabled: enrollment.accessType !== "free",
+	});
+
 	return (
 		<ViewDialog
 			title={student.name}
@@ -134,8 +149,16 @@ export function EnrollmentDetailDialog({
 
 				<dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-lg border bg-muted/30 p-4 sm:grid-cols-3">
 					<Fact
-						label="Price paid"
-						value={formatMoney(enrollment.pricePaid)}
+						label="Type"
+						value={
+							<Badge variant="outline" className="capitalize">
+								{enrollment.accessType}
+							</Badge>
+						}
+					/>
+					<Fact
+						label="Total paid"
+						value={formatMoney(enrollment.totalPaid)}
 						emphasis
 					/>
 					<Fact
@@ -161,7 +184,34 @@ export function EnrollmentDetailDialog({
 						label="Completed"
 						value={formatDateTime(enrollment.completedAt, "In progress")}
 					/>
+					<Fact
+						label="Attendance"
+						value={
+							enrollment.attendance.total === 0
+								? "-"
+								: `${enrollment.attendance.present}/${enrollment.attendance.total}`
+						}
+					/>
 				</dl>
+
+				{enrollment.accessType !== "free" && (
+					<section className="flex flex-col gap-3">
+						<h3 className="flex items-center gap-2 font-heading text-sm font-bold tracking-tight">
+							<CalendarCheckIcon className="size-3.5" />
+							Attendance & progress
+						</h3>
+						{isTimelineLoading ? (
+							<div className="flex min-h-24 items-center justify-center">
+								<Spinner className="size-6" />
+							</div>
+						) : (
+							<div className="flex flex-col gap-4">
+								<AttendanceHeatmap modules={timeline?.modules ?? []} />
+								<ModuleProgressChart modules={timeline?.modules ?? []} />
+							</div>
+						)}
+					</section>
+				)}
 
 				<section className="flex flex-col gap-3">
 					<h3 className="flex items-center gap-2 font-heading text-sm font-bold tracking-tight">

@@ -4,12 +4,15 @@ export type ITransactionStatus =
 	| "failed"
 	| "refunded";
 
+export type ITransactionPurchaseType = "full" | "partial";
+
 export interface ITransaction {
 	id: number;
 	studentId: string;
 	courseId: number;
 	amount: string;
 	status: ITransactionStatus;
+	purchaseType?: ITransactionPurchaseType;
 	remarks: string | null;
 	adminRemarks: string | null;
 	reviewedById: string | null;
@@ -32,4 +35,19 @@ export interface IPagedResponse<T> {
 	page: number;
 	limit: number;
 	hasMore: boolean;
+}
+
+export type TransactionSortBy = "createdAt" | "amount" | "status";
+
+export interface TransactionsListParams {
+	id?: number;
+	status?: ITransactionStatus;
+	courseId?: string;
+	categoryId?: string;
+	instructorId?: string;
+	purchaseType?: ITransactionPurchaseType;
+	sortBy?: TransactionSortBy;
+	sortOrder?: "asc" | "desc";
+	page?: number;
+	limit?: number;
 }

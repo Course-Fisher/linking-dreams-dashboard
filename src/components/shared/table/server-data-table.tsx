@@ -6,6 +6,7 @@ import {
   type SortingState,
   useReactTable,
 } from "@tanstack/react-table";
+import type { ReactNode } from "react";
 import { Button } from "#/components/ui/button";
 import {
   Table,
@@ -28,6 +29,8 @@ interface ServerDataTableProps<TData, TValue> {
   sorting?: SortingState;
   onSortingChange?: OnChangeFn<SortingState>;
   onRowClick?: (row: TData) => void;
+  toolbar?: ReactNode;
+  actions?: ReactNode;
 }
 
 export function ServerDataTable<TData, TValue>({
@@ -40,6 +43,8 @@ export function ServerDataTable<TData, TValue>({
   sorting,
   onSortingChange,
   onRowClick,
+  toolbar,
+  actions,
 }: ServerDataTableProps<TData, TValue>) {
   const manualSorting = !!sorting && !!onSortingChange;
 
@@ -60,6 +65,18 @@ export function ServerDataTable<TData, TValue>({
 
   return (
     <div>
+      {(toolbar || actions) && (
+        <div className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
+          {toolbar && (
+            <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+              {toolbar}
+            </div>
+          )}
+          {actions && (
+            <div className="flex flex-wrap items-center gap-2">{actions}</div>
+          )}
+        </div>
+      )}
       <TableShell>
         <Table>
           <TableHeader>

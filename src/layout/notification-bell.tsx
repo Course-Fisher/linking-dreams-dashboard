@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { BellIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { BellIcon, CheckCheckIcon } from "lucide-react";
+import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -10,6 +11,11 @@ import {
 } from "#/components/ui/dropdown-menu";
 import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/components/ui/tooltip";
 import { NotificationsEmptyArt } from "#/features/shared/notifications/components/notification-illustrations";
 import { NotificationItem } from "#/features/shared/notifications/components/notification-item";
 import { useMarkAllNotificationsRead } from "#/features/shared/notifications/mutations";
@@ -18,66 +24,36 @@ import {
 	getUnreadNotificationsCountOptions,
 } from "#/features/shared/notifications/queries";
 
-const SCROLL_SETTLE_MS = 500;
+const READ_FILTERS = [
+	{ value: "all", label: "All" },
+	{ value: "unread", label: "Unread" },
+] as const;
+
+type ReadFilter = (typeof READ_FILTERS)[number]["value"];
 
 export function NotificationBell({
-	userRole: _userRole,
+	userRole,
 }: {
 	userRole: "admin" | "instructor" | "student";
 }) {
 	const [open, setOpen] = useState(false);
+	const [readFilter, setReadFilter] = useState<ReadFilter>("all");
 
 	const { data: unreadData } = useQuery(getUnreadNotificationsCountOptions());
 	const { data: notificationsData, isLoading } = useQuery(
-		getNotificationsOptions({ limit: 20 }),
+		getNotificationsOptions({
+			limit: 20,
+			isRead: readFilter === "unread" ? false : undefined,
+		}),
 	);
 
 	const markAllRead = useMarkAllNotificationsRead();
 
 	const unreadCount = unreadData?.unreadCount ?? 0;
 	const notifications = notificationsData?.data ?? [];
-	const hasUnread = notifications.some((n) => !n.isRead);
-
-	const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-	const hasMarkedRef = useRef(false);
-
-	const markRead = () => {
-		if (hasMarkedRef.current || !hasUnread) return;
-		hasMarkedRef.current = true;
-		markAllRead.mutate();
-	};
-
-	const clearScrollTimer = () => {
-		if (scrollTimer.current) {
-			clearTimeout(scrollTimer.current);
-			scrollTimer.current = null;
-		}
-	};
-
-	const handleScroll = () => {
-		if (hasMarkedRef.current || !hasUnread) return;
-		clearScrollTimer();
-		scrollTimer.current = setTimeout(markRead, SCROLL_SETTLE_MS);
-	};
-
-	const handleOpenChange = (isOpen: boolean) => {
-		setOpen(isOpen);
-		if (isOpen) {
-			hasMarkedRef.current = false;
-		} else {
-			clearScrollTimer();
-			markRead();
-		}
-	};
-
-	useEffect(() => {
-		return () => {
-			if (scrollTimer.current) clearTimeout(scrollTimer.current);
-		};
-	}, []);
 
 	return (
-		<DropdownMenu open={open} onOpenChange={handleOpenChange}>
+		<DropdownMenu open={open} onOpenChange={setOpen}>
 			<DropdownMenuTrigger asChild>
 				<Button variant="ghost" size="icon" className="relative">
 					<BellIcon />
@@ -89,12 +65,40 @@ export function NotificationBell({
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-80 p-0" sideOffset={8}>
-				<div className="flex items-center justify-between px-3 py-2.5 border-b">
+				<div className="flex items-center justify-between gap-2 border-b px-3 py-2.5">
 					<span className="text-sm font-bold">Notifications</span>
-					<span className="text-xs text-muted-foreground">
-						{unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}
-					</span>
+					{unreadCount > 0 && (
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									disabled={markAllRead.isPending}
+									onClick={() => markAllRead.mutate()}
+								>
+									<CheckCheckIcon />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>Mark all as read</TooltipContent>
+						</Tooltip>
+					)}
 				</div>
+
+				<div className="flex items-center gap-1 border-b px-2 py-1.5">
+					{READ_FILTERS.map((f) => (
+						<Button
+							key={f.value}
+							variant={readFilter === f.value ? "secondary" : "ghost"}
+							size="sm"
+							className="h-7 px-2.5 text-xs"
+							onClick={() => setReadFilter(f.value)}
+						>
+							{f.label}
+							{f.value === "unread" && unreadCount > 0 && ` (${unreadCount})`}
+						</Button>
+					))}
+				</div>
+
 				{isLoading ? (
 					<div className="flex items-center justify-center py-8">
 						<Spinner />
@@ -102,23 +106,43 @@ export function NotificationBell({
 				) : notifications.length === 0 ? (
 					<div className="flex flex-col items-center gap-1 py-6 text-center">
 						<NotificationsEmptyArt className="w-28" />
-						<p className="text-sm font-medium">You're all caught up</p>
+						<p className="text-sm font-medium">
+							{readFilter === "unread"
+								? "No unread notifications"
+								: "You're all caught up"}
+						</p>
 						<p className="text-xs text-muted-foreground">
-							No notifications yet
+							{readFilter === "unread"
+								? 'Switch to "All" to see read ones.'
+								: "No notifications yet"}
 						</p>
 					</div>
 				) : (
-					<ItemGroup
-						className="max-h-80 gap-0 overflow-y-auto has-data-[size=sm]:gap-0"
-						onScroll={handleScroll}
-					>
+					<ItemGroup className="max-h-80 gap-0 overflow-y-auto has-data-[size=sm]:gap-0">
 						{notifications.map((notification) => (
 							<NotificationItem
 								key={notification.id}
 								notification={notification}
+								role={userRole}
+								onNavigate={() => setOpen(false)}
 							/>
 						))}
 					</ItemGroup>
+				)}
+
+				{userRole === "admin" && (
+					<div className="border-t p-1.5">
+						<Button
+							variant="ghost"
+							size="sm"
+							className="w-full justify-center text-xs"
+							asChild
+						>
+							<Link to="/admin/notifications" onClick={() => setOpen(false)}>
+								View all notifications
+							</Link>
+						</Button>
+					</div>
 				)}
 			</DropdownMenuContent>
 		</DropdownMenu>

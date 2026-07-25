@@ -1,18 +1,28 @@
+import { useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
-import { FieldGroup } from "#/components/ui/field";
-import { useCreateNotification } from "#/features/shared/notifications/mutations";
-import type { ICreateNotificationPayload } from "#/features/shared/notifications/schema";
+import { StudentPickerField } from "#/components/shared/student-picker-field";
+import { fetchCourses } from "#/features/admin/courses/services";
+import { getCategoriesOptions } from "#/features/shared/categories/queries";
+import {
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
+import {
+	AudienceArt,
+	LessonContentArt,
+} from "#/features/shared/courses/components/stepper/illustrations";
+import { useBroadcastNotification } from "#/features/shared/notifications/mutations";
+import type {
+	ICreateNotificationPayload,
+	NOTIFICATION_AUDIENCES,
+} from "#/features/shared/notifications/schema";
 import { getUsersOptions } from "#/features/shared/organization/queries";
 
-const schema = z.object({
-	userId: z.string().min(1, "Pick a recipient"),
-	type: z.string().min(1),
-	message: z.string().min(1, "Message is required").max(500),
-});
+type Audience = (typeof NOTIFICATION_AUDIENCES)[number];
 
 const TYPE_OPTIONS = [
 	{ value: "announcement", label: "Announcement" },
@@ -20,6 +30,52 @@ const TYPE_OPTIONS = [
 	{ value: "review", label: "Review" },
 	{ value: "enrollment", label: "Enrollment" },
 ];
+
+const AUDIENCE_OPTIONS: {
+	value: Audience;
+	label: string;
+	description: string;
+}[] = [
+	{
+		value: "students",
+		label: "Specific students",
+		description: "Pick individual people",
+	},
+	{
+		value: "course",
+		label: "Enrolled in a course",
+		description: "Everyone enrolled in one course",
+	},
+	{
+		value: "category",
+		label: "Enrolled in a category",
+		description: "Everyone enrolled in any course under a category",
+	},
+	{
+		value: "unenrolled",
+		label: "Not enrolled anywhere",
+		description: "Students with no enrollments at all",
+	},
+];
+
+const schema = z
+	.object({
+		type: z.string().min(1),
+		audience: z.enum(["students", "course", "category", "unenrolled"]),
+		courseId: z.string(),
+		categoryId: z.string(),
+		message: z.string().min(1, "Message is required").max(500),
+	})
+	.refine((v) => v.audience !== "course" || v.courseId.length > 0, {
+		message: "Pick a course",
+		path: ["courseId"],
+	})
+	.refine((v) => v.audience !== "category" || v.categoryId.length > 0, {
+		message: "Pick a category",
+		path: ["categoryId"],
+	});
+
+type SendNotificationValues = z.infer<typeof schema>;
 
 export function SendNotificationDialog({
 	isOpen,
@@ -29,80 +85,168 @@ export function SendNotificationDialog({
 	onOpenChange: (open: boolean) => void;
 }) {
 	const { data: users = [] } = useQuery(getUsersOptions());
-	const mutation = useCreateNotification();
+	const { data: categories = [] } = useQuery(getCategoriesOptions());
+	const { data: courses } = useQuery({
+		queryKey: ["admin", "notifications", "course-options"] as const,
+		queryFn: () => fetchCourses({ limit: 100 }),
+	});
+	const mutation = useBroadcastNotification();
+
+	const [studentIds, setStudentIds] = useState<string[]>([]);
+
+	function toggleStudent(id: string, checked: boolean) {
+		setStudentIds((prev) =>
+			checked ? [...prev, id] : prev.filter((s) => s !== id),
+		);
+	}
 
 	const form = useAppForm({
-		defaultValues: { userId: "", type: "announcement", message: "" },
+		defaultValues: {
+			type: "announcement",
+			audience: "students" as Audience,
+			courseId: "",
+			categoryId: "",
+			message: "",
+		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
 			await mutation.mutateAsync({
-				userId: value.userId,
 				type: value.type as ICreateNotificationPayload["type"],
 				message: value.message,
+				audience: value.audience,
+				studentIds: value.audience === "students" ? studentIds : undefined,
+				courseId:
+					value.audience === "course" ? Number(value.courseId) : undefined,
+				categoryId:
+					value.audience === "category" ? Number(value.categoryId) : undefined,
 			});
 			onOpenChange(false);
+			form.reset();
+			setStudentIds([]);
 		},
 	});
 
-	const userOptions = users.map((user) => ({
-		value: user.id,
-		label: user.email ? `${user.name} · ${user.email}` : user.name,
+	const audience = useStore(form.store, (s) => s.values.audience);
+
+	const studentOptions = users.map((user) => ({
+		id: user.id,
+		name: user.name,
+	}));
+	const courseOptions = (courses?.data ?? []).map((course) => ({
+		label: course.title,
+		value: String(course.id),
+	}));
+	const categoryOptions = categories.map((category) => ({
+		label: category.title,
+		value: String(category.id),
 	}));
 
-	return (
-		<FormDialog
-			title="Send a notification"
-			description="Delivered immediately to one person's notification bell."
-			open={isOpen}
-			onOpenChange={onOpenChange}
-		>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
-				<FieldGroup>
-					<Alert variant="info">
-						<AlertTitle>One recipient at a time</AlertTitle>
-						<AlertDescription>
-							Broadcasting to a whole course or the whole platform needs a
-							backend endpoint that doesn't exist yet.
-						</AlertDescription>
-					</Alert>
-
-					<form.AppField name="userId">
-						{(field) => (
-							<field.ComboboxField
-								label="Recipient"
-								placeholder="Search people…"
-								items={userOptions}
-							/>
-						)}
-					</form.AppField>
-
+	const steps: StepDef<SendNotificationValues>[] = [
+		{
+			key: "audience",
+			eyebrow: "Recipients",
+			title: "Who is this for?",
+			description: "Pick a notification type and who should receive it.",
+			art: AudienceArt,
+			canAdvance: (v) => {
+				if (v.audience === "students") return studentIds.length > 0;
+				if (v.audience === "course") return v.courseId.length > 0;
+				if (v.audience === "category") return v.categoryId.length > 0;
+				return true;
+			},
+			render: () => (
+				<>
 					<form.AppField name="type">
 						{(field) => (
 							<field.SelectField label="Type" options={TYPE_OPTIONS} />
 						)}
 					</form.AppField>
-
-					<form.AppField name="message">
+					<form.AppField name="audience">
 						{(field) => (
-							<field.TextareaField
-								label="Message"
-								rows={4}
-								placeholder="What should they see?"
+							<field.RadioGroupField
+								label="Audience"
+								options={AUDIENCE_OPTIONS}
 							/>
 						)}
 					</form.AppField>
+					{audience === "students" && (
+						<StudentPickerField
+							label="Recipients"
+							students={studentOptions}
+							value={studentIds}
+							onToggle={toggleStudent}
+							onReplace={setStudentIds}
+						/>
+					)}
+					{audience === "course" && (
+						<form.AppField name="courseId">
+							{(field) => (
+								<field.ComboboxField
+									label="Course"
+									placeholder="Search courses…"
+									items={courseOptions}
+								/>
+							)}
+						</form.AppField>
+					)}
+					{audience === "category" && (
+						<form.AppField name="categoryId">
+							{(field) => (
+								<field.ComboboxField
+									label="Category"
+									placeholder="Search categories…"
+									items={categoryOptions}
+								/>
+							)}
+						</form.AppField>
+					)}
+				</>
+			),
+		},
+		{
+			key: "message",
+			eyebrow: "Message",
+			title: "Write the message",
+			description: "",
+			art: LessonContentArt,
+			canAdvance: (v) => v.message.trim().length > 0,
+			multiline: true,
+			fullWidth: true,
+			render: () => (
+				<form.AppField name="message">
+					{(field) => (
+						<field.TextareaField
+							label="Message"
+							rows={6}
+							placeholder="What should they see?"
+						/>
+					)}
+				</form.AppField>
+			),
+		},
+	];
 
-					<form.AppForm>
-						<form.SubmitButton className="w-full">Send</form.SubmitButton>
-					</form.AppForm>
-				</FieldGroup>
-			</form>
+	return (
+		<FormDialog
+			title="Send a notification"
+			description="Delivered immediately to everyone in the chosen audience."
+			open={isOpen}
+			onOpenChange={onOpenChange}
+		>
+			<form.Subscribe selector={(s) => s.values}>
+				{(values) => (
+					<FormStepper<SendNotificationValues>
+						steps={steps}
+						values={values}
+						eyebrow="Send"
+						submitLabel="Send"
+						pendingLabel="Sending…"
+						isPending={mutation.isPending}
+						onComplete={() => form.handleSubmit()}
+						onCancel={() => onOpenChange(false)}
+					/>
+				)}
+			</form.Subscribe>
 		</FormDialog>
 	);
 }

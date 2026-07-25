@@ -10,7 +10,7 @@ function toNumber(value: NumericInput): number | null {
 
 export function formatMoney(value: NumericInput, fallback = NO_VALUE): string {
 	const n = toNumber(value);
-	return n == null ? fallback : `NPR ${n.toLocaleString()}`;
+	return n == null ? fallback : n.toLocaleString();
 }
 
 export function formatNumber(value: NumericInput, fallback = NO_VALUE): string {

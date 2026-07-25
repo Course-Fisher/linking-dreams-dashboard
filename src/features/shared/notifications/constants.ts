@@ -1,6 +1,7 @@
 import {
 	AwardIcon,
 	BadgeCheckIcon,
+	BanIcon,
 	BellIcon,
 	BookOpenCheckIcon,
 	CalendarCheckIcon,
@@ -15,6 +16,7 @@ import {
 	SparklesIcon,
 	StarIcon,
 	TrophyIcon,
+	Undo2Icon,
 	UserCheckIcon,
 	UserPlusIcon,
 } from "lucide-react";
@@ -44,9 +46,14 @@ export const NOTIFICATION_TYPE_META: Record<
 	enrollment: { label: "Enrollment", icon: GraduationCapIcon },
 	course_published: { label: "Course Published", icon: BookOpenCheckIcon },
 	course_unpublished: { label: "Course Unpublished", icon: EyeOffIcon },
+	course_rejected: { label: "Course Rejected", icon: BanIcon },
+	course_review_reply: { label: "Review Reply", icon: MessageCircleReplyIcon },
 	course_completed: { label: "Course Completed", icon: TrophyIcon },
 	transaction_initiated: { label: "Payment Requested", icon: ReceiptIcon },
 	transaction_completed: { label: "Payment Verified", icon: BadgeCheckIcon },
+	refund_requested: { label: "Refund Requested", icon: Undo2Icon },
+	refund_approved: { label: "Refund Approved", icon: BadgeCheckIcon },
+	refund_rejected: { label: "Refund Rejected", icon: BanIcon },
 	welcome: { label: "Welcome", icon: SparklesIcon },
 	instructor_application: {
 		label: "Instructor Application",

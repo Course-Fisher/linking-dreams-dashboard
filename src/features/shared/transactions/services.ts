@@ -1,15 +1,24 @@
 import { axiosInstance } from "#/lib/api-client";
-import type { IPagedResponse, ITransaction, ITransactionStatus } from "./types";
+import type {
+	IPagedResponse,
+	ITransaction,
+	TransactionsListParams,
+} from "./types";
 
-export const fetchTransactions = async (
-	filters: { status?: ITransactionStatus } | undefined,
-	pageParam: number,
-) => {
+export const fetchTransactions = async (params?: TransactionsListParams) => {
 	const { data } = await axiosInstance.get<IPagedResponse<ITransaction>>(
 		"/transactions",
-		{ params: { ...filters, page: pageParam, limit: 10 } },
+		{ params },
 	);
 	return data;
+};
+
+export const fetchTransaction = async (id: string) => {
+	const { data } = await axiosInstance.get<IPagedResponse<ITransaction>>(
+		"/transactions",
+		{ params: { id, limit: 1 } },
+	);
+	return data.data[0] ?? null;
 };
 
 export const reviewTransaction = async ({

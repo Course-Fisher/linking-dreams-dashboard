@@ -28,6 +28,7 @@ export function AdminFinanceView() {
 		<>
 			<ListCard
 				title="Finance"
+				description="Each instructor's balance, earned, settled, and due."
 				isLoading={isLoading}
 				isEmpty={balances.length === 0}
 				loading={

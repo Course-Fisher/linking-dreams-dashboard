@@ -5,11 +5,7 @@ import {
 } from "#/features/shared/lessons/schema";
 import type { ILesson } from "#/features/shared/lessons/types";
 import { FormStepper, type StepDef } from "./stepper/form-stepper";
-import {
-	LessonBasicsArt,
-	LessonContentArt,
-	VisibilityArt,
-} from "./stepper/illustrations";
+import { LessonBasicsArt, LessonContentArt } from "./stepper/illustrations";
 
 interface LessonFormProps {
 	initialValues?: ILesson;
@@ -47,48 +43,18 @@ export function LessonForm({
 			key: "basics",
 			eyebrow: "Basics",
 			title: "What's this lesson?",
-			description:
-				"Give the lesson a title and choose whether it's a video or a written article.",
+			description: "Give the lesson a title.",
 			art: LessonBasicsArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
-				<>
-					<form.AppField name="title">
-						{(field) => (
-							<field.TextField
-								label="Title"
-								placeholder="e.g. Setting up your environment"
-								autoFocus
-							/>
-						)}
-					</form.AppField>
-					<form.AppField name="type">
-						{(field) => (
-							<field.SelectField
-								label="Lesson type"
-								placeholder="Select type"
-								options={[
-									{ label: "Video", value: "video" },
-									{ label: "Article", value: "article" },
-								]}
-							/>
-						)}
-					</form.AppField>
-				</>
-			),
-		},
-		{
-			key: "content",
-			eyebrow: "",
-			title: "Write the lesson content",
-			description: "",
-			art: LessonContentArt,
-			canAdvance: () => true,
-			multiline: true,
-			fullWidth: true,
-			render: () => (
-				<form.AppField name="content">
-					{(field) => <field.RichTextField minHeightClassName="min-h-[160px]" />}
+				<form.AppField name="title">
+					{(field) => (
+						<field.TextField
+							label="Title"
+							placeholder="e.g. Setting up your environment"
+							autoFocus
+						/>
+					)}
 				</form.AppField>
 			),
 		},
@@ -106,25 +72,6 @@ export function LessonForm({
 							label="Video URL"
 							description="Optional"
 							placeholder="https://..."
-						/>
-					)}
-				</form.AppField>
-			),
-		},
-		{
-			key: "visibility",
-			eyebrow: "Access",
-			title: "Free preview access",
-			description:
-				"Offer this lesson as a free preview to attract learners, even before they enroll.",
-			art: VisibilityArt,
-			canAdvance: () => true,
-			render: () => (
-				<form.AppField name="isFreePreview">
-					{(field) => (
-						<field.SwitchField
-							title="Free preview"
-							description="Make this lesson available as a free preview"
 						/>
 					)}
 				</form.AppField>

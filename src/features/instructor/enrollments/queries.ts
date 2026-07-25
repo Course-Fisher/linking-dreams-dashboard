@@ -8,6 +8,7 @@ import type { StatusPaginationParams } from "#/types";
 import { enrollmentsKeys, transactionsKeys } from "./constants";
 import {
 	type EnrollmentsPageParams,
+	fetchInstructorEnrollment,
 	fetchInstructorTransactions,
 	getInstructorDashboardEnrollments,
 } from "./services";
@@ -19,6 +20,12 @@ export const getInstructorEnrollmentsPageOptions = (
 		queryKey: enrollmentsKeys.dashboard(params as Record<string, unknown>),
 		queryFn: () => getInstructorDashboardEnrollments(params),
 		placeholderData: keepPreviousData,
+	});
+
+export const getInstructorEnrollmentOptions = (id: string) =>
+	queryOptions({
+		queryKey: enrollmentsKeys.detail(id),
+		queryFn: () => fetchInstructorEnrollment(id),
 	});
 
 export const getInstructorEnrollmentCourseOptions = () =>

@@ -23,17 +23,23 @@ export const notificationSchema = z.object({
 	relatedId: z.number().optional(),
 });
 
-export const sendNotificationSchema = z.object({
-	title: z.string().min(1, "Title is required"),
-	message: z.string().min(1, "Message is required"),
-	type: z.enum(["info", "success", "warning", "error"]),
-	recipientType: z.enum(["all", "course", "student"]),
-	courseId: z.string(),
-	studentId: z.string(),
-});
-
 export type ICreateNotificationPayload = z.infer<typeof notificationSchema>;
-export type ISendNotificationPayload = z.infer<typeof sendNotificationSchema>;
 export type IUpdateNotificationPayload = Partial<ICreateNotificationPayload> & {
 	isRead?: boolean;
 };
+
+export const NOTIFICATION_AUDIENCES = [
+	"students",
+	"course",
+	"category",
+	"unenrolled",
+] as const;
+
+export interface IBroadcastNotificationPayload {
+	type: ICreateNotificationPayload["type"];
+	message: string;
+	audience: (typeof NOTIFICATION_AUDIENCES)[number];
+	studentIds?: string[];
+	courseId?: number;
+	categoryId?: number;
+}

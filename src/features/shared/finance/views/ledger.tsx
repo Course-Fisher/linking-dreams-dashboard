@@ -40,12 +40,6 @@ export function LedgerView({ filters, onFiltersChange }: LedgerViewProps) {
 		<ListCard
 			title="Ledger"
 			description="Instructor balances, opening to closing, over the selected period."
-			action={
-				<FinanceFilters
-					value={filters}
-					onChange={(next) => onFiltersChange({ ...filters, ...next, page: 1 })}
-				/>
-			}
 			isLoading={isLoading}
 			isEmpty={accounts.length === 0}
 			loading={
@@ -69,6 +63,12 @@ export function LedgerView({ filters, onFiltersChange }: LedgerViewProps) {
 				hasMore={data?.hasMore ?? false}
 				onPageChange={(next) => onFiltersChange({ ...filters, page: next })}
 				isFetching={isFetching}
+				toolbar={
+					<FinanceFilters
+						value={filters}
+						onChange={(next) => onFiltersChange({ ...filters, ...next, page: 1 })}
+					/>
+				}
 			/>
 		</ListCard>
 	);

@@ -23,6 +23,8 @@ export type IAdvertisementsResponse = {
 
 export type ICreateAdvertisementPayload = Omit<
 	IAdvertisement,
-	"id" | "createdAt" | "updatedAt"
->;
+	"id" | "createdAt" | "updatedAt" | "isPublished"
+> & {
+	isPublished?: boolean;
+};
 export type IUpdateAdvertisementPayload = Partial<ICreateAdvertisementPayload>;

@@ -45,6 +45,7 @@ interface ModuleResourceFormProps {
 	isPending: boolean;
 	onCancel?: () => void;
 	courseId: string;
+	presetStudentId?: string;
 }
 
 const AUDIENCE_OPTIONS = [
@@ -80,6 +81,7 @@ export function ModuleResourceForm({
 	isPending,
 	onCancel,
 	courseId,
+	presetStudentId,
 }: ModuleResourceFormProps) {
 	const isEdit = !!initialValues;
 	const metadata = initialValues?.metadata ?? {};
@@ -113,13 +115,18 @@ export function ModuleResourceForm({
 				...rest,
 				metadata: nextMetadata,
 				files: files.length > 0 ? files.map((url) => ({ url })) : undefined,
-				studentIds: isSpecificStudentsScope(scope) ? studentIds : [],
+				studentIds: presetStudentId
+					? [presetStudentId]
+					: isSpecificStudentsScope(scope)
+						? studentIds
+						: [],
 			});
 		},
 	});
 
 	const scopeValue = useStore(form.store, (s) => s.values.scope);
-	const showStudentPicker = isSpecificStudentsScope(scopeValue);
+	const showStudentPicker =
+		!presetStudentId && isSpecificStudentsScope(scopeValue);
 
 	function toggleStudent(id: string, checked: boolean) {
 		setStudentIds((prev) =>
@@ -222,14 +229,16 @@ export function ModuleResourceForm({
 						)}
 					</form.AppField>
 
-					<form.AppField name="scope">
-						{(field) => (
-							<field.RadioGroupField
-								label="Audience"
-								options={AUDIENCE_OPTIONS}
-							/>
-						)}
-					</form.AppField>
+					{!presetStudentId && (
+						<form.AppField name="scope">
+							{(field) => (
+								<field.RadioGroupField
+									label="Audience"
+									options={AUDIENCE_OPTIONS}
+								/>
+							)}
+						</form.AppField>
+					)}
 				</>
 			),
 		},

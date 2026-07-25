@@ -351,11 +351,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 													<div className="grid gap-4 sm:grid-cols-2">
 														<form.AppField name="price">
 															{(field) => (
-																<field.NumberField
-																	label="Price"
-																	min={0}
-																	prefix="NPR"
-																/>
+																<field.NumberField label="Price" min={0} />
 															)}
 														</form.AppField>
 														<form.AppField name="discountedPrice">
@@ -363,7 +359,6 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 																<field.NumberField
 																	label="Discounted price"
 																	min={0}
-																	prefix="NPR"
 																/>
 															)}
 														</form.AppField>

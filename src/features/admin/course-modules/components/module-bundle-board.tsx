@@ -10,13 +10,16 @@ import {
 	useSensor,
 	useSensors,
 } from "@dnd-kit/core";
+import { useStore } from "@tanstack/react-form";
 import { GripVerticalIcon, PlusIcon, XIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { useMemo } from "react";
+import { z } from "zod";
+import { useAppForm } from "#/components/form";
+import { EmptyState } from "#/components/shared/empty-state";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
 import { Item } from "#/components/ui/item";
-import { Label } from "#/components/ui/label";
 import { Spinner } from "#/components/ui/spinner";
 import { ModuleStatusBadge } from "#/features/shared/course-modules/components/module-status-badge";
 import { useSetModuleBundles } from "#/features/shared/course-modules/mutations";
@@ -25,17 +28,25 @@ import type {
 	ICourseModule,
 	IModuleBundle,
 } from "#/features/shared/course-modules/types";
+import { BundleEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { formatMoney } from "#/lib/format";
 import { cn } from "#/lib/utils";
 
 const EPSILON = 0.01;
 const UNASSIGNED = "unassigned";
 
-interface Group {
-	id: string;
-	title: string;
-	price: number;
-}
+const groupSchema = z.object({
+	id: z.string(),
+	title: z.string().min(1, "Group title is required"),
+	price: z.number().min(0, "Price can't be negative"),
+});
+
+const boardSchema = z.object({
+	groups: z.array(groupSchema),
+	assignment: z.record(z.string(), z.string()),
+});
+
+type Group = z.infer<typeof groupSchema>;
 
 function groupsFromBundles(bundles: IModuleBundle[]) {
 	const ordered = [...bundles].sort((a, b) => a.order - b.order);
@@ -88,20 +99,16 @@ function ModuleChip({ module }: { module: ICourseModule }) {
 
 function GroupColumn({
 	id,
-	title,
 	isPool,
-	price,
-	onTitleChange,
-	onPriceChange,
+	titleInput,
+	priceInput,
 	onRemove,
 	modules,
 }: {
 	id: string;
-	title: string;
 	isPool?: boolean;
-	price?: number;
-	onTitleChange?: (value: string) => void;
-	onPriceChange?: (value: number) => void;
+	titleInput?: ReactNode;
+	priceInput?: ReactNode;
 	onRemove?: () => void;
 	modules: ICourseModule[];
 }) {
@@ -111,22 +118,17 @@ function GroupColumn({
 		<div
 			ref={setNodeRef}
 			className={cn(
-				"flex w-64 shrink-0 flex-col gap-2 rounded-md border bg-muted/20 p-3 transition-colors",
+				"flex h-full min-w-0 flex-col gap-2 rounded-md border bg-muted/20 p-3 transition-colors",
 				isOver && "border-primary bg-primary/5",
 			)}
 		>
-			<div className="flex items-center justify-between gap-2">
-				{isPool ? (
-					<span className="text-xs font-bold text-muted-foreground">
-						{title}
+			<div className="flex items-start justify-between gap-2">
+				{isPool || !titleInput ? (
+					<span className="py-1 text-xs font-bold text-muted-foreground">
+						Unassigned
 					</span>
 				) : (
-					<Input
-						value={title}
-						onChange={(e) => onTitleChange?.(e.target.value)}
-						placeholder="Group title"
-						className="h-7 text-xs font-bold"
-					/>
+					<div className="min-w-0 flex-1">{titleInput}</div>
 				)}
 				{onRemove && (
 					<Button
@@ -134,27 +136,16 @@ function GroupColumn({
 						size="icon-sm"
 						onClick={onRemove}
 						aria-label="Remove group"
+						className="shrink-0"
 					>
 						<XIcon className="size-3.5" />
 					</Button>
 				)}
 			</div>
 
-			{!isPool && (
-				<div className="flex items-center gap-1.5">
-					<Label className="text-xs text-muted-foreground">Price</Label>
-					<Input
-						type="number"
-						min={0}
-						step="0.01"
-						value={price}
-						onChange={(e) => onPriceChange?.(Number(e.target.value) || 0)}
-						className="h-7 text-xs"
-					/>
-				</div>
-			)}
+			{!isPool && priceInput}
 
-			<div className="flex min-h-16 flex-col gap-1.5">
+			<div className="flex min-h-16 flex-1 flex-col gap-1.5">
 				{modules.length === 0 ? (
 					<p className="rounded-md border border-dashed p-2 text-center text-[0.65rem] text-muted-foreground">
 						Drop live classes here
@@ -187,11 +178,41 @@ export function ModuleBundleBoard({
 		[modules],
 	);
 	const initial = useMemo(() => groupsFromBundles(bundles), [bundles]);
-	const [groups, setGroups] = useState<Group[]>(initial.groups);
-	const [assignment, setAssignment] = useState<Record<string, string>>(
-		initial.assignment,
-	);
 	const mutation = useSetModuleBundles(courseId);
+
+	const form = useAppForm({
+		defaultValues: { groups: initial.groups, assignment: initial.assignment },
+		validators: { onChange: boardSchema },
+		onSubmit: ({ value }) => {
+			const byGroup = new Map<string, ICourseModule[]>();
+			byGroup.set(UNASSIGNED, []);
+			for (const g of value.groups) byGroup.set(g.id, []);
+			for (const module of sortedModules) {
+				const groupId = value.assignment[module.id] ?? UNASSIGNED;
+				(byGroup.get(groupId) ?? byGroup.get(UNASSIGNED))?.push(module);
+			}
+
+			const allocated = value.groups.reduce((sum, g) => sum + g.price, 0);
+			const remainder = Math.round((coursePrice - allocated) * 100) / 100;
+			const pool = byGroup.get(UNASSIGNED) ?? [];
+
+			const payload: IBundleGroupPayload[] = value.groups.map((group) => ({
+				title: group.title,
+				price: group.price,
+				moduleIds: (byGroup.get(group.id) ?? []).map((m) => Number(m.id)),
+			}));
+			if (pool.length > 0) {
+				payload.push({
+					price: remainder,
+					moduleIds: pool.map((m) => Number(m.id)),
+				});
+			}
+			mutation.mutate(value.groups.length === 0 ? [] : payload);
+		},
+	});
+
+	const groups = useStore(form.store, (s) => s.values.groups);
+	const assignment = useStore(form.store, (s) => s.values.assignment);
 
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -220,7 +241,7 @@ export function ModuleBundleBoard({
 		const moduleId = String(active.id);
 		const targetGroup = String(over.id);
 
-		setAssignment((prev) => {
+		form.setFieldValue("assignment", (prev) => {
 			const next = { ...prev };
 			if (targetGroup === UNASSIGNED) delete next[moduleId];
 			else next[moduleId] = targetGroup;
@@ -229,7 +250,7 @@ export function ModuleBundleBoard({
 	}
 
 	function addGroup() {
-		setGroups((prev) => [
+		form.setFieldValue("groups", (prev) => [
 			...prev,
 			{
 				id: `new-${crypto.randomUUID()}`,
@@ -240,8 +261,8 @@ export function ModuleBundleBoard({
 	}
 
 	function removeGroup(id: string) {
-		setGroups((prev) => prev.filter((group) => group.id !== id));
-		setAssignment((prev) => {
+		form.setFieldValue("groups", (prev) => prev.filter((g) => g.id !== id));
+		form.setFieldValue("assignment", (prev) => {
 			const next = { ...prev };
 			for (const moduleId of Object.keys(next)) {
 				if (next[moduleId] === id) delete next[moduleId];
@@ -250,106 +271,99 @@ export function ModuleBundleBoard({
 		});
 	}
 
-	function handleSave() {
-		const payload: IBundleGroupPayload[] = groups.map((group) => ({
-			title: group.title,
-			price: group.price,
-			moduleIds: (byGroup.get(group.id) ?? []).map((m) => Number(m.id)),
-		}));
-		if (pool.length > 0) {
-			payload.push({
-				price: remainder,
-				moduleIds: pool.map((m) => Number(m.id)),
-			});
-		}
-		mutation.mutate(groups.length === 0 ? [] : payload);
-	}
-
 	if (sortedModules.length < 2) {
 		return (
-			<p className="rounded-md border border-dashed p-4 text-xs text-muted-foreground">
-				Add at least two live classes to arrange a price split.
-			</p>
+			<EmptyState
+				className="flex-1"
+				art={<BundleEmptyArt />}
+				title="Add at least two live classes to arrange a price-split bundle."
+			/>
 		);
 	}
 
 	return (
-		<div className="flex flex-col gap-3">
-			<DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-				<div className="flex gap-3 overflow-x-auto pb-2">
-					<GroupColumn
-						id={UNASSIGNED}
-						title="Unassigned"
-						isPool
-						modules={pool}
-					/>
-					{groups.map((group) => (
-						<GroupColumn
-							key={group.id}
-							id={group.id}
-							title={group.title}
-							price={group.price}
-							onTitleChange={(value) =>
-								setGroups((prev) =>
-									prev.map((g) =>
-										g.id === group.id ? { ...g, title: value } : g,
-									),
-								)
-							}
-							onPriceChange={(value) =>
-								setGroups((prev) =>
-									prev.map((g) =>
-										g.id === group.id ? { ...g, price: value } : g,
-									),
-								)
-							}
-							onRemove={() => removeGroup(group.id)}
-							modules={byGroup.get(group.id) ?? []}
-						/>
-					))}
-					<Button
-						variant="outline"
-						className="h-auto w-32 shrink-0 flex-col gap-1 border-dashed py-6"
-						onClick={addGroup}
-					>
-						<PlusIcon className="size-4" />
-						Add group
-					</Button>
-				</div>
-			</DndContext>
+		<form.AppForm>
+			<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
+				<DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+					<div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 overflow-y-auto pb-1">
+						<GroupColumn id={UNASSIGNED} isPool modules={pool} />
+						{groups.map((group, index) => (
+							<GroupColumn
+								key={group.id}
+								id={group.id}
+								titleInput={
+									<form.AppField name={`groups[${index}].title`}>
+										{(field) => (
+											<field.TextField
+												label="Group title"
+												placeholder="Group title"
+											/>
+										)}
+									</form.AppField>
+								}
+								priceInput={
+									<form.AppField name={`groups[${index}].price`}>
+										{(field) => (
+											<field.NumberField
+												label="Price"
+												min={0}
+												step={0.01}
+												prefix="NPR"
+											/>
+										)}
+									</form.AppField>
+								}
+								onRemove={() => removeGroup(group.id)}
+								modules={byGroup.get(group.id) ?? []}
+							/>
+						))}
+						<Button
+							variant="outline"
+							className="h-full min-h-24 w-full flex-col gap-1 border-dashed"
+							onClick={addGroup}
+						>
+							<PlusIcon className="size-4" />
+							Add group
+						</Button>
+					</div>
+				</DndContext>
 
-			<Item variant="muted" className="justify-between border-border">
-				<span className="text-xs text-muted-foreground">
-					Course price {formatMoney(coursePrice)}
-				</span>
-				<span className="flex items-center gap-2 text-xs tabular-nums">
-					{groups.length === 0 ? (
-						<span className="text-muted-foreground">
-							No splits, sells as a single purchase
-						</span>
-					) : (
-						<>
+				<Item
+					variant="muted"
+					className="shrink-0 justify-between border-border"
+				>
+					<span className="text-xs text-muted-foreground">
+						Course price {formatMoney(coursePrice)}
+					</span>
+					<span className="flex items-center gap-2 text-xs tabular-nums">
+						{groups.length === 0 ? (
 							<span className="text-muted-foreground">
-								Allocated {formatMoney(allocated)}
+								No splits, sells as a single purchase
 							</span>
-							<Badge variant={isBalanced ? "success" : "danger"}>
-								{isBalanced
-									? `${formatMoney(remainder)} remaining`
-									: "Over the course price"}
-							</Badge>
-						</>
-					)}
-				</span>
-			</Item>
+						) : (
+							<>
+								<span className="text-muted-foreground">
+									Allocated {formatMoney(allocated)}
+								</span>
+								<Badge variant={isBalanced ? "success" : "danger"}>
+									{isBalanced
+										? `${formatMoney(remainder)} remaining`
+										: "Over the course price"}
+								</Badge>
+							</>
+						)}
+					</span>
+				</Item>
 
-			<Button
-				className="self-end"
-				disabled={!isBalanced || mutation.isPending}
-				onClick={handleSave}
-			>
-				{mutation.isPending && <Spinner />}
-				Save price splits
-			</Button>
-		</div>
+				<Button
+					className="shrink-0 self-end"
+					disabled={!isBalanced || mutation.isPending}
+					onClick={() => form.handleSubmit()}
+				>
+					{mutation.isPending && <Spinner />}
+					Save price splits
+				</Button>
+			</div>
+		</form.AppForm>
 	);
 }

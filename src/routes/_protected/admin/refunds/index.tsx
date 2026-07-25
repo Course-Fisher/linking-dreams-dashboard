@@ -7,6 +7,7 @@ const searchSchema = z.object({
 		.enum(["pending", "approved", "rejected"])
 		.optional()
 		.catch(undefined),
+	refundId: z.string().optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/_protected/admin/refunds/")({

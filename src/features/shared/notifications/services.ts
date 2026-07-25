@@ -1,5 +1,6 @@
 import { axiosInstance } from "@/lib/api-client";
 import type {
+	IBroadcastNotificationPayload,
 	ICreateNotificationPayload,
 	IUpdateNotificationPayload,
 } from "./schema";
@@ -54,6 +55,16 @@ export async function createNotification(
 	return data;
 }
 
+export async function broadcastNotification(
+	payload: IBroadcastNotificationPayload,
+): Promise<{ count: number }> {
+	const { data } = await axiosInstance.post<{ count: number }>(
+		"/notifications/broadcast",
+		payload,
+	);
+	return data;
+}
+
 export async function updateNotification(
 	id: string,
 	payload: IUpdateNotificationPayload,
@@ -71,4 +82,8 @@ export async function deleteNotification(id: string): Promise<void> {
 
 export async function markAllNotificationsRead(): Promise<void> {
 	await axiosInstance.patch("/notifications/read-all");
+}
+
+export async function markNotificationRead(id: number): Promise<void> {
+	await axiosInstance.patch(`/notifications/${id}/read`);
 }

@@ -7,6 +7,7 @@ const searchSchema = z.object({
 		.enum(["pending", "completed", "failed", "refunded"])
 		.optional()
 		.catch(undefined),
+	transactionId: z.string().optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/_protected/admin/transactions/")({

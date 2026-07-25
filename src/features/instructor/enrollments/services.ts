@@ -8,6 +8,7 @@ import type {
 } from "./types";
 
 export interface EnrollmentsPageParams {
+	id?: string;
 	status?: string;
 	courseId?: string;
 	sortBy?: EnrollmentSortBy;
@@ -24,6 +25,16 @@ export async function getInstructorDashboardEnrollments(
 		{ params },
 	);
 	return data;
+}
+
+export async function fetchInstructorEnrollment(
+	id: string,
+): Promise<IEnrollment | null> {
+	const { data } = await axiosInstance.get<IPagedResponse<IEnrollment>>(
+		"/dashboard/enrollments",
+		{ params: { id, limit: 1 } },
+	);
+	return data.data[0] ?? null;
 }
 
 export const fetchInstructorTransactions = async ({

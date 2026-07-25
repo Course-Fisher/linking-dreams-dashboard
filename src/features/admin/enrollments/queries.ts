@@ -9,6 +9,8 @@ import { enrollmentsKeys, transactionsKeys } from "./constants";
 import {
 	type EnrollmentsPageParams,
 	fetchAdminTransactions,
+	fetchEnrollment,
+	fetchEnrollmentTimeline,
 	getAdminDashboardEnrollments,
 } from "./services";
 
@@ -19,15 +21,50 @@ export const getAdminEnrollmentsPageOptions = (params: EnrollmentsPageParams) =>
 		placeholderData: keepPreviousData,
 	});
 
-export const getEnrollmentCourseOptions = () =>
+const enrollmentCourseListOptions = () =>
 	queryOptions({
 		queryKey: [...enrollmentsKeys.all, "course-options"] as const,
 		queryFn: () => fetchCourses({ limit: 100 }),
-		select: (page) =>
-			page.data.map((course) => ({
-				label: course.title,
-				value: String(course.id),
-			})),
+	});
+
+export const getEnrollmentCourseOptions = () => ({
+	...enrollmentCourseListOptions(),
+	select: (page: Awaited<ReturnType<typeof fetchCourses>>) =>
+		page.data.map((course) => ({
+			label: course.title,
+			value: String(course.id),
+		})),
+});
+
+export const getEnrollmentInstructorOptions = () => ({
+	...enrollmentCourseListOptions(),
+	select: (page: Awaited<ReturnType<typeof fetchCourses>>) => {
+		const byId = new Map(
+			page.data.flatMap((course) =>
+				course.teacher
+					? [
+							[
+								course.teacher.id,
+								{ label: course.teacher.name, value: course.teacher.id },
+							] as const,
+						]
+					: [],
+			),
+		);
+		return [...byId.values()].sort((a, b) => a.label.localeCompare(b.label));
+	},
+});
+
+export const getEnrollmentOptions = (id: string) =>
+	queryOptions({
+		queryKey: enrollmentsKeys.detail(id),
+		queryFn: () => fetchEnrollment(id),
+	});
+
+export const getEnrollmentTimelineOptions = (id: string) =>
+	queryOptions({
+		queryKey: enrollmentsKeys.timeline(id),
+		queryFn: () => fetchEnrollmentTimeline(id),
 	});
 
 export const getAdminTransactionsOptions = (params?: StatusPaginationParams) =>

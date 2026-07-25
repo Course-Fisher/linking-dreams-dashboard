@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
@@ -7,7 +7,6 @@ import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { TableShell } from "#/components/shared/table/table-shell";
 import { Button } from "#/components/ui/button";
-import { Spinner } from "#/components/ui/spinner";
 import {
 	Table,
 	TableBody,
@@ -18,17 +17,19 @@ import {
 import { CouponEmptyArt } from "#/features/admin/coupons/components/coupon-illustrations";
 import { CouponForm } from "#/features/admin/coupons/components/form";
 import { CouponRow } from "#/features/admin/coupons/components/row";
-import { getCouponsOptions } from "#/features/admin/coupons/queries";
+import { getCouponsPageOptions } from "#/features/admin/coupons/queries";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 export function CouponsView() {
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
+	const [page, setPage] = useState(1);
 	const canCreate = useHasPermission("coupons", "create");
 
-	const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
-		useInfiniteQuery(getCouponsOptions());
+	const { data, isLoading, isFetching } = useQuery(
+		getCouponsPageOptions({ page }),
+	);
 
-	const coupons = data?.pages.flatMap((page) => page.data) ?? [];
+	const coupons = data?.data ?? [];
 
 	return (
 		<>
@@ -53,20 +54,6 @@ export function CouponsView() {
 						title="No coupons yet, create one to run a promotion."
 					/>
 				}
-				footer={
-					hasNextPage && (
-						<div className="flex w-full justify-center">
-							<Button
-								variant="outline"
-								onClick={() => fetchNextPage()}
-								disabled={isFetchingNextPage}
-							>
-								{isFetchingNextPage ? <Spinner className="mr-2" /> : null}
-								Load More
-							</Button>
-						</div>
-					)
-				}
 			>
 				<TableShell>
 					<Table>
@@ -87,6 +74,27 @@ export function CouponsView() {
 						</TableBody>
 					</Table>
 				</TableShell>
+				<div className="flex items-center justify-end gap-2 pt-4">
+					<span className="mr-auto text-sm text-muted-foreground">
+						Page {page}
+					</span>
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => setPage((p) => p - 1)}
+						disabled={page <= 1 || isFetching}
+					>
+						Previous
+					</Button>
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => setPage((p) => p + 1)}
+						disabled={!data?.hasMore || isFetching}
+					>
+						Next
+					</Button>
+				</div>
 			</ListCard>
 
 			{isCreateOpen && (

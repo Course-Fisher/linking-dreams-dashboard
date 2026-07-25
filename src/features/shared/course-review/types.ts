@@ -20,14 +20,6 @@ export interface IReviewEvent {
 	author?: { name: string; image?: string | null };
 }
 
-export interface IProposeSplitPayload {
-	percentage: number;
-}
-
-export interface IRespondSplitPayload {
-	action: "accept" | "reject";
-}
-
 export interface IPostFeedbackPayload {
 	message: string;
 }

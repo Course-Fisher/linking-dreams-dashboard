@@ -54,26 +54,6 @@ export function DaybookView({ filters, onFiltersChange }: DaybookViewProps) {
 		<ListCard
 			title="Daybook"
 			description="Every sale, refund and payout in date order."
-			action={
-				<FinanceFilters
-					value={filters}
-					onChange={(next) => applyFilters({ ...filters, ...next })}
-				>
-					<SelectFilter
-						value={filters.type ?? "all"}
-						onValueChange={(value) =>
-							applyFilters({
-								...filters,
-								type:
-									value === "all" ? undefined : (value as IDaybookEntryType),
-							})
-						}
-						placeholder="Entry type"
-						items={TYPE_ITEMS}
-						className="w-full sm:w-40"
-					/>
-				</FinanceFilters>
-			}
 			isLoading={isLoading}
 			isEmpty={entries.length === 0}
 			loading={
@@ -97,6 +77,26 @@ export function DaybookView({ filters, onFiltersChange }: DaybookViewProps) {
 				hasMore={data?.hasMore ?? false}
 				onPageChange={(next) => onFiltersChange({ ...filters, page: next })}
 				isFetching={isFetching}
+				toolbar={
+					<FinanceFilters
+						value={filters}
+						onChange={(next) => applyFilters({ ...filters, ...next })}
+					>
+						<SelectFilter
+							value={filters.type ?? "all"}
+							onValueChange={(value) =>
+								applyFilters({
+									...filters,
+									type:
+										value === "all" ? undefined : (value as IDaybookEntryType),
+								})
+							}
+							placeholder="Entry type"
+							items={TYPE_ITEMS}
+							className="w-full sm:w-40"
+						/>
+					</FinanceFilters>
+				}
 			/>
 		</ListCard>
 	);
