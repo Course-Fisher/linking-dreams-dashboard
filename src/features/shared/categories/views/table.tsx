@@ -141,23 +141,13 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 				title="Categories"
 				description="Manage the categories courses can be organized under"
 				action={
-					<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-						<SearchInput
-							placeholder="Search categories..."
-							onSearch={(value) => {
-								setSearch(value);
-								setPage(1);
-							}}
-							className="w-full sm:w-64"
-						/>
-						{canCreate && (
-							<Button asChild>
-								<Link to={createTo}>
-									<PlusIcon /> Create
-								</Link>
-							</Button>
-						)}
-					</div>
+					canCreate && (
+						<Button asChild>
+							<Link to={createTo}>
+								<PlusIcon /> Create
+							</Link>
+						</Button>
+					)
 				}
 				isLoading={isLoading}
 				isEmpty={!search && categories.length === 0}
@@ -174,6 +164,14 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 					/>
 				}
 			>
+				<SearchInput
+					placeholder="Search categories..."
+					onSearch={(value) => {
+						setSearch(value);
+						setPage(1);
+					}}
+					className="mb-4 w-full sm:w-64"
+				/>
 				<ItemGroup>
 					{categories.map((category) => (
 						<CategoryCard

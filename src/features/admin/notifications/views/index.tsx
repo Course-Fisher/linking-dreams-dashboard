@@ -16,9 +16,11 @@ import {
 	getNotificationFiltersOptions,
 	getNotificationsOptions,
 } from "#/features/shared/notifications/queries";
+import type { INotification } from "#/features/shared/notifications/types";
 import { getUsersOptions } from "#/features/shared/organization/queries";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
-import { getNotificationColumns } from "../components/columns";
+import { notificationColumns } from "../components/columns";
+import { NotificationDetailDialog } from "../components/detail-dialog";
 import { SendNotificationDialog } from "../components/send-dialog";
 
 const ALL = "all";
@@ -39,6 +41,7 @@ export function AdminNotificationsView() {
 		{ id: "createdAt", desc: true },
 	]);
 	const [isSendOpen, setIsSendOpen] = useState(false);
+	const [selected, setSelected] = useState<INotification | null>(null);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const canCreate = useHasPermission("notifications", "create");
 	const canDelete = useHasPermission("notifications", "delete");
@@ -67,7 +70,9 @@ export function AdminNotificationsView() {
 	];
 	const recipientItems = users.map((user) => ({
 		value: user.id,
-		label: user.email ? `${user.name} · ${user.email}` : user.name,
+		label: user.name,
+		description: user.email,
+		image: user.image,
 	}));
 
 	const sort = sorting[0];
@@ -83,10 +88,12 @@ export function AdminNotificationsView() {
 		}),
 	);
 
-	const deleteMutation = useDeleteNotification(() => setDeletingId(null));
+	const deleteMutation = useDeleteNotification(() => {
+		setDeletingId(null);
+		setSelected(null);
+	});
 
 	const notifications = data?.data ?? [];
-	const columns = getNotificationColumns(canDelete ? setDeletingId : undefined);
 
 	return (
 		<>
@@ -109,7 +116,7 @@ export function AdminNotificationsView() {
 				}
 			>
 				<ServerDataTable
-					columns={columns}
+					columns={notificationColumns}
 					data={notifications}
 					page={page}
 					hasMore={data?.hasMore ?? false}
@@ -122,6 +129,7 @@ export function AdminNotificationsView() {
 						);
 						setPage(1);
 					}}
+					onRowClick={setSelected}
 					toolbar={
 						<>
 							<Combobox
@@ -178,6 +186,18 @@ export function AdminNotificationsView() {
 				<SendNotificationDialog
 					isOpen={isSendOpen}
 					onOpenChange={setIsSendOpen}
+				/>
+			)}
+
+			{selected && (
+				<NotificationDetailDialog
+					key={selected.id}
+					notification={selected}
+					isOpen={!!selected}
+					onOpenChange={(open) => {
+						if (!open) setSelected(null);
+					}}
+					onDelete={canDelete ? setDeletingId : undefined}
 				/>
 			)}
 

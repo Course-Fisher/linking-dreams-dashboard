@@ -8,6 +8,7 @@ import {
 	ImageIcon,
 	LightbulbIcon,
 	ListTodoIcon,
+	MessagesSquareIcon,
 	SlidersHorizontalIcon,
 	TagIcon,
 	VideoIcon,
@@ -27,6 +28,7 @@ import {
 	WhatYouWillLearnTab,
 } from "#/features/instructor/courses/components/course-form/tab-forms";
 import type { ICourse } from "#/features/instructor/courses/types";
+import { CourseReviewTab } from "#/features/instructor/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
 import { useSubmitForReview } from "#/features/shared/course-review/mutations";
 import {
@@ -53,6 +55,7 @@ const NAV_GROUPS = [
 			{ key: "requirements", label: "Requirements", icon: ListTodoIcon },
 			{ key: "media", label: "Media", icon: ImageIcon },
 			{ key: "pricing", label: "Pricing", icon: TagIcon },
+			{ key: "review", label: "Review", icon: MessagesSquareIcon },
 		],
 	},
 	{
@@ -140,6 +143,8 @@ export function CourseBuilderLayout({
 				return <MediaTab course={course} />;
 			case "pricing":
 				return <PricingTab course={course} />;
+			case "review":
+				return <CourseReviewTab course={course} courseId={courseId} />;
 			case "curriculum":
 				return (
 					<CourseSectionTab

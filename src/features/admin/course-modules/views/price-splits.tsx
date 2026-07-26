@@ -8,6 +8,7 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { Button } from "#/components/ui/button";
 import {
 	Card,
+	CardAction,
 	CardContent,
 	CardDescription,
 	CardHeader,
@@ -54,35 +55,24 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 						Drag live classes into a group to bundle them for a single price;
 						whatever's left over stays its own purchase.
 					</CardDescription>
+					<CardAction>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => setIsSettlementOpen(true)}
+						>
+							<EyeIcon />
+							View price settlement
+						</Button>
+					</CardAction>
 				</CardHeader>
-				<CardContent className="flex min-h-0 flex-1 flex-col">
+				<CardContent className="flex min-h-0 flex-1 flex-col gap-6">
 					<ModuleBundleBoard
 						courseId={courseId}
 						modules={modules}
 						bundles={bundles ?? []}
 						coursePrice={course.price}
 					/>
-				</CardContent>
-			</Card>
-
-			<Card className="shrink-0">
-				<CardHeader className="flex-row items-start justify-between gap-4 space-y-0">
-					<div className="flex flex-col gap-1.5">
-						<CardTitle>Price settlement</CardTitle>
-						<CardDescription>
-							How the course price divides across its live classes.
-						</CardDescription>
-					</div>
-					<Button
-						variant="outline"
-						size="sm"
-						onClick={() => setIsSettlementOpen(true)}
-					>
-						<EyeIcon />
-						View price settlement
-					</Button>
-				</CardHeader>
-				<CardContent>
 					<PriceSplitBar
 						segments={modules.map((module) => ({
 							id: module.id,

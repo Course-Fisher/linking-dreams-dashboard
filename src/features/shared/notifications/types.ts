@@ -27,9 +27,15 @@ export interface INotification {
 	type: NotificationType;
 	relatedId: number | null;
 	message: string;
+	imageUrl?: string | null;
 	isRead: boolean;
 	createdAt: string;
-	user?: { id: string; name: string; email: string } | null;
+	user?: {
+		id: string;
+		name: string;
+		email: string;
+		image?: string | null;
+	} | null;
 }
 
 export interface INotificationsPage {

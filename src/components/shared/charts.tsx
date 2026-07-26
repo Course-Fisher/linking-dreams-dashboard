@@ -73,16 +73,16 @@ function ChartFrame({
 	empty?: boolean;
 }) {
 	return (
-		<Card className="h-full">
+		<Card className="h-full gap-3 py-4">
 			<CardHeader>
-				<CardTitle className="flex items-center gap-2">
+				<CardTitle className="flex items-center gap-2 text-sm">
 					<Icon className="size-4 text-muted-foreground" />
 					{title}
 				</CardTitle>
-				<CardDescription>{description}</CardDescription>
+				<CardDescription className="text-xs">{description}</CardDescription>
 				{!empty && (
 					<CardAction className="text-right">
-						<div className="text-xl font-bold tracking-tight tabular-nums">
+						<div className="text-lg font-bold tracking-tight tabular-nums">
 							{valueFormat(total)}
 						</div>
 						{delta && <TrendBadge trend={delta} className="mt-1" />}
@@ -130,7 +130,7 @@ export function TrendAreaChart({
 			) : (
 				<ChartContainer
 						config={config}
-						className="aspect-auto min-h-60 w-full flex-1"
+						className="aspect-auto min-h-40 w-full flex-1"
 						role="img"
 						aria-label={`${title}: ${valueFormat(total)} total across ${data.length} points`}
 					>
@@ -230,7 +230,7 @@ export function StatusBarChart({
 			) : (
 				<ChartContainer
 					config={config}
-					className="aspect-auto min-h-60 w-full flex-1"
+					className="aspect-auto min-h-40 w-full flex-1"
 					role="img"
 					aria-label={`${title}: ${valueFormat(total)} students across ${data.length} statuses`}
 				>
@@ -316,7 +316,7 @@ export function CategoryBarChart({
 						config={config}
 						className={cn(
 							"aspect-auto w-full",
-							fill ? "h-[60vh]" : "min-h-60 flex-1",
+							fill ? "h-[60vh]" : "min-h-40 flex-1",
 						)}
 						role="img"
 						aria-label={`${title}: ${valueFormat(total)} total across ${data.length} points`}

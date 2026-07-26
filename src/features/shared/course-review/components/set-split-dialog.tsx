@@ -1,9 +1,14 @@
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
-import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { FieldGroup } from "#/components/ui/field";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import {
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
+import { RevenueSplitArt } from "#/features/shared/courses/components/stepper/illustrations";
 
 const splitSchema = z.object({ percentage: z.number().min(0).max(100) });
+type SplitValues = z.infer<typeof splitSchema>;
 
 export function SetSplitDialog({
 	isOpen,
@@ -18,29 +23,24 @@ export function SetSplitDialog({
 	currentPercentage: string | null;
 	onConfirm: (percentage: number) => void;
 }) {
+	const isEdit = currentPercentage !== null;
+
 	const form = useAppForm({
 		defaultValues: { percentage: Number(currentPercentage ?? 0) },
 		validators: { onSubmit: splitSchema },
 		onSubmit: ({ value }) => onConfirm(value.percentage),
 	});
 
-	return (
-		<DeleteDialog
-			isOpen={isOpen}
-			onOpenChange={(open) => {
-				if (!open) form.reset();
-				onOpenChange(open);
-			}}
-			isPending={isPending}
-			title={
-				currentPercentage === null ? "Set revenue split" : "Edit revenue split"
-			}
-			description="The percentage of every enrollment on this course the instructor keeps, as agreed outside the app."
-			confirmLabel="Save"
-			confirmVariant="default"
-			onConfirm={() => form.handleSubmit()}
-		>
-			<FieldGroup>
+	const steps: StepDef<SplitValues>[] = [
+		{
+			key: "percentage",
+			eyebrow: "Revenue split",
+			title: isEdit ? "Edit the agreed split" : "Set the agreed split",
+			description:
+				"The percentage of every enrollment on this course the instructor keeps, as agreed outside the app.",
+			art: RevenueSplitArt,
+			canAdvance: () => true,
+			render: () => (
 				<form.AppField name="percentage">
 					{(field) => (
 						<field.NumberField
@@ -51,7 +51,34 @@ export function SetSplitDialog({
 						/>
 					)}
 				</form.AppField>
-			</FieldGroup>
-		</DeleteDialog>
+			),
+		},
+	];
+
+	return (
+		<FormDialog
+			title={isEdit ? "Edit revenue split" : "Set revenue split"}
+			description="The percentage of every enrollment on this course the instructor keeps."
+			open={isOpen}
+			onOpenChange={(open) => {
+				if (!open) form.reset();
+				onOpenChange(open);
+			}}
+		>
+			<form.Subscribe selector={(s) => s.values}>
+				{(values) => (
+					<FormStepper<SplitValues>
+						steps={steps}
+						values={values}
+						eyebrow={isEdit ? "Edit" : "Create"}
+						submitLabel="Save"
+						pendingLabel="Saving…"
+						isPending={isPending}
+						onComplete={() => form.handleSubmit()}
+						onCancel={() => onOpenChange(false)}
+					/>
+				)}
+			</form.Subscribe>
+		</FormDialog>
 	);
 }

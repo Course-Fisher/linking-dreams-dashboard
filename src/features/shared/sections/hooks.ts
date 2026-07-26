@@ -27,6 +27,8 @@ export function useSectionOptions(courseId: string) {
 export interface TargetableStudent {
 	id: string;
 	name: string;
+	email: string;
+	image?: string | null;
 }
 
 export function useTargetableStudents({
@@ -43,6 +45,8 @@ export function useTargetableStudents({
 	return (data?.data ?? []).map((student) => ({
 		id: student.id,
 		name: student.name,
+		email: student.email,
+		image: student.image,
 	}));
 }
 

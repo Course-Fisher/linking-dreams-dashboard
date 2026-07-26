@@ -399,6 +399,84 @@ export function VisibilityArt({ className }: ArtProps) {
 	);
 }
 
+export function RevenueSplitArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Revenue split" className={className}>
+			<defs>
+				<radialGradient id="split-glow" cx="50%" cy="50%" r="50%">
+					<stop
+						offset="0%"
+						className="[stop-color:var(--primary)]"
+						stopOpacity="0.16"
+					/>
+					<stop
+						offset="70%"
+						className="[stop-color:var(--primary)]"
+						stopOpacity="0"
+					/>
+				</radialGradient>
+			</defs>
+			<Breathe duration={7} min={0.7}>
+				<circle cx="120" cy="96" r="80" fill="url(#split-glow)" />
+			</Breathe>
+
+			<motion.g variants={popIn}>
+				<rect
+					x="40"
+					y="128"
+					width="160"
+					height="30"
+					rx="15"
+					className="fill-muted stroke-primary/30"
+					strokeWidth="2"
+				/>
+				<rect
+					x="40"
+					y="128"
+					width="96"
+					height="30"
+					rx="15"
+					className="fill-primary"
+				/>
+				<rect
+					x="136"
+					y="128"
+					width="64"
+					height="30"
+					rx="15"
+					className="fill-primary/25"
+				/>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<circle
+						cx="136"
+						cy="66"
+						r="32"
+						className="fill-card stroke-primary/50"
+						strokeWidth="2.5"
+					/>
+					<Breathe duration={2.8} min={0.6}>
+						<text
+							x="136"
+							y="74"
+							textAnchor="middle"
+							className="fill-primary text-[20px] font-bold"
+						>
+							%
+						</text>
+					</Breathe>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={54} y={54} r={5} duration={3} />
+			<Spark x={198} y={72} r={4.5} duration={2.8} delay={0.6} />
+			<Spark x={186} y={158} r={5} duration={3.4} delay={0.9} />
+		</ArtSvg>
+	);
+}
+
 export function MegaphoneArt({ className }: ArtProps) {
 	return (
 		<ArtSvg label="Write your announcement" className={className}>

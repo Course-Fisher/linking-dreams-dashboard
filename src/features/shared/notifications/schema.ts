@@ -38,6 +38,7 @@ export const NOTIFICATION_AUDIENCES = [
 export interface IBroadcastNotificationPayload {
 	type: ICreateNotificationPayload["type"];
 	message: string;
+	imageUrl?: string;
 	audience: (typeof NOTIFICATION_AUDIENCES)[number];
 	studentIds?: string[];
 	courseId?: number;

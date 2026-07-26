@@ -1,3 +1,4 @@
+import { StudentItemContent } from "#/components/shared/student-item";
 import {
 	Combobox as ComboboxPrimitive,
 	ComboboxContent,
@@ -12,6 +13,8 @@ import { cn } from "#/lib/utils";
 interface ComboboxOption {
 	label: string;
 	value: string;
+	image?: string | null;
+	description?: string | null;
 }
 
 interface ComboboxProps {
@@ -34,6 +37,7 @@ export function Combobox({
 	className,
 }: ComboboxProps) {
 	const selected = items.find((item) => item.value === value) ?? null;
+	const isPersonList = items.some((item) => item.image !== undefined);
 
 	return (
 		<ComboboxPrimitive
@@ -50,11 +54,22 @@ export function Combobox({
 			/>
 			<ComboboxContent>
 				<ComboboxList>
-					{(item: ComboboxOption) => (
-						<ComboboxItem key={item.value} value={item}>
-							{item.label}
-						</ComboboxItem>
-					)}
+					{(item: ComboboxOption) =>
+						isPersonList ? (
+							<ComboboxItem key={item.value} value={item} className="gap-2">
+								<StudentItemContent
+									name={item.label}
+									email={item.description}
+									image={item.image}
+									avatarClassName="size-6"
+								/>
+							</ComboboxItem>
+						) : (
+							<ComboboxItem key={item.value} value={item}>
+								{item.label}
+							</ComboboxItem>
+						)
+					}
 				</ComboboxList>
 				{isLoading ? (
 					<div className="flex items-center justify-center py-4">

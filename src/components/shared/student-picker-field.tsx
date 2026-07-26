@@ -1,6 +1,7 @@
 import { UsersIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { SearchInput } from "#/components/shared/search-input";
+import { StudentItemContent } from "#/components/shared/student-item";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import {
@@ -11,11 +12,11 @@ import {
 	EmptyTitle,
 } from "#/components/ui/empty";
 import { Field, FieldDescription, FieldLabel } from "#/components/ui/field";
-import { Item, ItemContent, ItemGroup, ItemMedia } from "#/components/ui/item";
+import { Item, ItemGroup, ItemMedia } from "#/components/ui/item";
 import { ScrollArea } from "#/components/ui/scroll-area";
 
 interface StudentPickerFieldProps {
-	students: { id: string; name: string }[];
+	students: { id: string; name: string; email?: string; image?: string | null }[];
 	value: string[];
 	onToggle: (studentId: string, checked: boolean) => void;
 	onReplace?: (studentIds: string[]) => void;
@@ -33,9 +34,13 @@ export function StudentPickerField({
 	const allSelected = students.length > 0 && value.length === students.length;
 	const [search, setSearch] = useState("");
 	const filtered = search.trim()
-		? students.filter((s) =>
-				s.name.toLowerCase().includes(search.trim().toLowerCase()),
-			)
+		? students.filter((s) => {
+				const q = search.trim().toLowerCase();
+				return (
+					s.name.toLowerCase().includes(q) ||
+					s.email?.toLowerCase().includes(q)
+				);
+			})
 		: students;
 
 	if (students.length === 0) {
@@ -92,7 +97,7 @@ export function StudentPickerField({
 							<Item
 								key={student.id}
 								asChild
-								size="xs"
+								size="sm"
 								variant={value.includes(student.id) ? "muted" : "default"}
 								className="cursor-pointer hover:bg-muted/50"
 							>
@@ -106,7 +111,11 @@ export function StudentPickerField({
 											}
 										/>
 									</ItemMedia>
-									<ItemContent>{student.name}</ItemContent>
+									<StudentItemContent
+										name={student.name}
+										email={student.email}
+										image={student.image}
+									/>
 								</label>
 							</Item>
 						);

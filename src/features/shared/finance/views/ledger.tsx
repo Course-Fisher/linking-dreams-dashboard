@@ -66,7 +66,9 @@ export function LedgerView({ filters, onFiltersChange }: LedgerViewProps) {
 				toolbar={
 					<FinanceFilters
 						value={filters}
-						onChange={(next) => onFiltersChange({ ...filters, ...next, page: 1 })}
+						onChange={(next) =>
+							onFiltersChange({ ...filters, ...next, page: 1 })
+						}
 					/>
 				}
 			/>

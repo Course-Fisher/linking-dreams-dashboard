@@ -156,7 +156,7 @@ export function StatCard({
 			{...(link ?? {})}
 			style={style}
 			className={cn(
-				"group relative flex flex-col gap-3 overflow-hidden rounded-lg border bg-card p-5 transition-colors hover:border-primary/30",
+				"group relative flex flex-col gap-2 overflow-hidden rounded-lg border bg-card p-4 transition-colors hover:border-primary/30",
 				link &&
 					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				isUrgent && "border-warning/40 bg-warning/[0.04] hover:border-warning/60",
@@ -164,27 +164,27 @@ export function StatCard({
 			)}
 		>
 			{series && series.length > 1 && (
-				<div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 text-primary opacity-[0.16]">
+				<div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 text-primary opacity-[0.16]">
 					<Sparkline data={series} />
 				</div>
 			)}
 
 			<div className="relative z-10 flex items-center justify-between gap-2">
-				<span className="text-sm font-medium text-muted-foreground">
+				<span className="text-xs font-medium text-muted-foreground">
 					{label}
 				</span>
 				<span
 					className={cn(
-						"flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary",
+						"flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary",
 						isUrgent &&
 							"bg-warning/15 text-warning group-hover:bg-warning/20 group-hover:text-warning",
 					)}
 				>
-					<Icon className="size-4" />
+					<Icon className="size-3.5" />
 				</span>
 			</div>
 
-			<span className="relative z-10 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
+			<span className="relative z-10 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">
 				{format ? format(shown) : formatNumber(shown)}
 			</span>
 
@@ -223,13 +223,13 @@ export function StatCard({
 
 export function StatCardSkeleton() {
 	return (
-		<div className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+		<div className="flex flex-col gap-2 rounded-lg border bg-card p-4">
 			<div className="flex items-center justify-between">
-				<Skeleton className="h-4 w-24" />
-				<Skeleton className="size-9 rounded-lg" />
+				<Skeleton className="h-3.5 w-20" />
+				<Skeleton className="size-7 rounded-lg" />
 			</div>
-			<Skeleton className="h-8 w-20" />
-			<Skeleton className="h-4 w-28" />
+			<Skeleton className="h-7 w-16" />
+			<Skeleton className="h-3.5 w-24" />
 		</div>
 	);
 }

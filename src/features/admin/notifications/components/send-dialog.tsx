@@ -65,6 +65,7 @@ const schema = z
 		courseId: z.string(),
 		categoryId: z.string(),
 		message: z.string().min(1, "Message is required").max(500),
+		imageUrl: z.string(),
 	})
 	.refine((v) => v.audience !== "course" || v.courseId.length > 0, {
 		message: "Pick a course",
@@ -107,12 +108,14 @@ export function SendNotificationDialog({
 			courseId: "",
 			categoryId: "",
 			message: "",
+			imageUrl: "",
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
 			await mutation.mutateAsync({
 				type: value.type as ICreateNotificationPayload["type"],
 				message: value.message,
+				imageUrl: value.imageUrl || undefined,
 				audience: value.audience,
 				studentIds: value.audience === "students" ? studentIds : undefined,
 				courseId:
@@ -131,6 +134,8 @@ export function SendNotificationDialog({
 	const studentOptions = users.map((user) => ({
 		id: user.id,
 		name: user.name,
+		email: user.email,
+		image: user.image,
 	}));
 	const courseOptions = (courses?.data ?? []).map((course) => ({
 		label: course.title,
@@ -143,17 +148,12 @@ export function SendNotificationDialog({
 
 	const steps: StepDef<SendNotificationValues>[] = [
 		{
-			key: "audience",
-			eyebrow: "Recipients",
-			title: "Who is this for?",
-			description: "Pick a notification type and who should receive it.",
+			key: "type-audience",
+			eyebrow: "Type",
+			title: "What is this, and who's it for?",
+			description: "Sets the badge shown in their notification bell.",
 			art: AudienceArt,
-			canAdvance: (v) => {
-				if (v.audience === "students") return studentIds.length > 0;
-				if (v.audience === "course") return v.courseId.length > 0;
-				if (v.audience === "category") return v.categoryId.length > 0;
-				return true;
-			},
+			canAdvance: (v) => v.type.length > 0,
 			render: () => (
 				<>
 					<form.AppField name="type">
@@ -169,7 +169,24 @@ export function SendNotificationDialog({
 							/>
 						)}
 					</form.AppField>
-					{audience === "students" && (
+				</>
+			),
+		},
+		{
+			key: "recipients",
+			eyebrow: "Recipients",
+			title: "Who exactly?",
+			description: "Narrow the audience you just picked down to the people.",
+			art: AudienceArt,
+			canAdvance: (v) => {
+				if (v.audience === "students") return studentIds.length > 0;
+				if (v.audience === "course") return v.courseId.length > 0;
+				if (v.audience === "category") return v.categoryId.length > 0;
+				return true;
+			},
+			render: () => {
+				if (audience === "students") {
+					return (
 						<StudentPickerField
 							label="Recipients"
 							students={studentOptions}
@@ -177,8 +194,10 @@ export function SendNotificationDialog({
 							onToggle={toggleStudent}
 							onReplace={setStudentIds}
 						/>
-					)}
-					{audience === "course" && (
+					);
+				}
+				if (audience === "course") {
+					return (
 						<form.AppField name="courseId">
 							{(field) => (
 								<field.ComboboxField
@@ -188,8 +207,10 @@ export function SendNotificationDialog({
 								/>
 							)}
 						</form.AppField>
-					)}
-					{audience === "category" && (
+					);
+				}
+				if (audience === "category") {
+					return (
 						<form.AppField name="categoryId">
 							{(field) => (
 								<field.ComboboxField
@@ -199,29 +220,47 @@ export function SendNotificationDialog({
 								/>
 							)}
 						</form.AppField>
-					)}
-				</>
-			),
+					);
+				}
+				return (
+					<p className="text-sm text-muted-foreground">
+						Every student with zero enrollments, nothing to pick, this resolves
+						automatically when it's sent.
+					</p>
+				);
+			},
 		},
 		{
 			key: "message",
 			eyebrow: "Message",
 			title: "Write the message",
-			description: "",
+			description:
+				"An image is optional, a plain text notification works too.",
 			art: LessonContentArt,
 			canAdvance: (v) => v.message.trim().length > 0,
 			multiline: true,
 			fullWidth: true,
 			render: () => (
-				<form.AppField name="message">
-					{(field) => (
-						<field.TextareaField
-							label="Message"
-							rows={6}
-							placeholder="What should they see?"
-						/>
-					)}
-				</form.AppField>
+				<>
+					<form.AppField name="message">
+						{(field) => (
+							<field.TextareaField
+								label="Message"
+								rows={6}
+								placeholder="What should they see?"
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="imageUrl">
+						{(field) => (
+							<field.AttachmentImageField
+								label="Image (optional)"
+								folder="linking-dreams/notifications"
+								uploadLabel="Attach an image"
+							/>
+						)}
+					</form.AppField>
+				</>
 			),
 		},
 	];

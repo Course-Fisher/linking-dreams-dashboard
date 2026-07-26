@@ -8,12 +8,15 @@ import {
 	ImageIcon,
 	LightbulbIcon,
 	ListTodoIcon,
+	MessagesSquareIcon,
 	SlidersHorizontalIcon,
 	SplitIcon,
 	TagIcon,
 	VideoIcon,
 } from "lucide-react";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
+import { Button } from "#/components/ui/button";
+import { Spinner } from "#/components/ui/spinner";
 import { ModuleMatrix } from "#/features/admin/course-modules/components/module-matrix";
 import {
 	ModulesPage,
@@ -29,7 +32,9 @@ import {
 } from "#/features/admin/courses/components/course-form/tab-forms";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
+import { CourseReviewTab } from "#/features/admin/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
+import { usePublishCourse } from "#/features/shared/course-review/mutations";
 import {
 	type CourseBuilderNavGroup,
 	CourseBuilderLayout as SharedCourseBuilderLayout,
@@ -54,6 +59,7 @@ const NAV_GROUPS = [
 			{ key: "requirements", label: "Requirements", icon: ListTodoIcon },
 			{ key: "media", label: "Media", icon: ImageIcon },
 			{ key: "pricing", label: "Pricing", icon: TagIcon },
+			{ key: "review", label: "Review", icon: MessagesSquareIcon },
 		],
 	},
 	{
@@ -87,6 +93,7 @@ export function CourseBuilderLayout({
 	const activeNav: NavKey = (tab as NavKey) ?? DEFAULT_COURSE_BUILDER_TAB;
 
 	const updateMutation = useUpdateCourse();
+	const publishCourse = usePublishCourse(courseId);
 	const canUpdate = useHasPermission("courses", "update");
 
 	const setActiveNav = (key: NavKey) => {
@@ -118,6 +125,8 @@ export function CourseBuilderLayout({
 				return <MediaTab course={course} />;
 			case "pricing":
 				return <PricingTab course={course} />;
+			case "review":
+				return <CourseReviewTab course={course} courseId={courseId} />;
 			case "curriculum":
 				return (
 					<CourseSectionTab
@@ -149,20 +158,54 @@ export function CourseBuilderLayout({
 			renderContent={renderContent}
 			variant="card"
 			headerActions={
-				canUpdate && (
+				canUpdate &&
+				(course.isPublished ? (
 					<PublishToggleButton
-						isPublished={course.isPublished}
+						isPublished
 						isPending={updateMutation.isPending}
 						disabled={updateMutation.isPending}
 						onClick={() =>
 							updateMutation.mutate({
 								id: courseId,
-								data: { isPublished: !course.isPublished },
+								data: { isPublished: false },
 							})
 						}
 						className="w-full shrink-0 sm:w-auto"
 					/>
-				)
+				) : course.status === "pending" ? (
+					<div className="flex w-full items-center gap-2 sm:w-auto">
+						<Button
+							disabled
+							title="Awaiting review, resolve it in the Review tab first"
+							className="w-full sm:w-auto"
+						>
+							Publish
+						</Button>
+						<Button
+							variant="outline"
+							onClick={() => setActiveNav("review")}
+							className="w-full sm:w-auto"
+						>
+							Go to review
+						</Button>
+					</div>
+				) : (
+					<Button
+						onClick={() => publishCourse.mutate()}
+						disabled={
+							publishCourse.isPending || course.splitPercentage === null
+						}
+						title={
+							course.splitPercentage === null
+								? "Agree on a revenue split before publishing"
+								: undefined
+						}
+						className="w-full shrink-0 sm:w-auto"
+					>
+						{publishCourse.isPending && <Spinner data-icon="inline-start" />}
+						Publish
+					</Button>
+				))
 			}
 		/>
 	);

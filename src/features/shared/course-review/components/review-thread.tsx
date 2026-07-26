@@ -1,25 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { MessagesSquareIcon } from "lucide-react";
 import { useState } from "react";
 import { ChatComposer } from "#/components/shared/chat/chat-composer";
 import { ChatThread } from "#/components/shared/chat/chat-thread";
 import type { IChatMessage } from "#/components/shared/chat/group-messages";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "#/components/ui/empty";
 import { Spinner } from "#/components/ui/spinner";
 import {
 	usePostFeedback,
 	usePublishCourse,
 	useRejectCourse,
 	useRequestChanges,
-	useSetSplit,
 	useSubmitForReview,
 } from "#/features/shared/course-review/mutations";
 import { getReviewThreadOptions } from "#/features/shared/course-review/queries";
@@ -28,7 +19,6 @@ import type { IReviewEvent } from "#/features/shared/course-review/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { RejectCourseDialog } from "./reject-course-dialog";
 import { RequestChangesDialog } from "./request-changes-dialog";
-import { SetSplitDialog } from "./set-split-dialog";
 
 const offerStatusBadge = (
 	status: NonNullable<IReviewEvent["status"]>,
@@ -99,7 +89,6 @@ export function ReviewThread({
 	);
 	const [isRequestChangesOpen, setIsRequestChangesOpen] = useState(false);
 	const [isRejectCourseOpen, setIsRejectCourseOpen] = useState(false);
-	const [isSetSplitOpen, setIsSetSplitOpen] = useState(false);
 	const canUpdate = useHasPermission("courses", "update");
 
 	const submitForReview = useSubmitForReview(courseId);
@@ -111,9 +100,6 @@ export function ReviewThread({
 		onSuccess: () => setIsRejectCourseOpen(false),
 	});
 	const postFeedback = usePostFeedback(courseId, role);
-	const setSplit = useSetSplit(courseId, {
-		onSuccess: () => setIsSetSplitOpen(false),
-	});
 
 	if (isLoading) {
 		return (
@@ -146,18 +132,6 @@ export function ReviewThread({
 									? "Rejected"
 									: "Reviewed"}
 					</Badge>
-					{splitPercentage !== null && (
-						<Badge variant="outline">{splitPercentage}% split agreed</Badge>
-					)}
-					{role === "admin" && canUpdate && (
-						<Button
-							size="sm"
-							variant="ghost"
-							onClick={() => setIsSetSplitOpen(true)}
-						>
-							{splitPercentage === null ? "Set split" : "Edit split"}
-						</Button>
-					)}
 				</div>
 
 				{role === "instructor" && status !== "pending" && canUpdate && (
@@ -232,19 +206,6 @@ export function ReviewThread({
 			<ChatThread
 				className="h-96"
 				messages={thread.map((event) => toChatMessage(event, role))}
-				emptyState={
-					<Empty className="border-none">
-						<EmptyHeader>
-							<EmptyMedia variant="icon">
-								<MessagesSquareIcon />
-							</EmptyMedia>
-							<EmptyTitle>No review activity yet</EmptyTitle>
-							<EmptyDescription>
-								Feedback on this course will appear here.
-							</EmptyDescription>
-						</EmptyHeader>
-					</Empty>
-				}
 			/>
 
 			{canUpdate && (
@@ -268,14 +229,6 @@ export function ReviewThread({
 				onOpenChange={setIsRejectCourseOpen}
 				isPending={rejectCourse.isPending}
 				onConfirm={(message) => rejectCourse.mutate({ message })}
-			/>
-
-			<SetSplitDialog
-				isOpen={isSetSplitOpen}
-				onOpenChange={setIsSetSplitOpen}
-				isPending={setSplit.isPending}
-				currentPercentage={splitPercentage}
-				onConfirm={(percentage) => setSplit.mutate(percentage)}
 			/>
 		</div>
 	);
