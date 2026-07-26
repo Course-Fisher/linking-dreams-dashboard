@@ -17,6 +17,7 @@ import {
 	FieldLabel,
 } from "#/components/ui/field";
 import { authClient } from "#/lib/auth-client";
+import { translate, useTranslation } from "#/lib/i18n";
 
 export const Route = createFileRoute("/_auth/signup")({
 	component: SignupPage,
@@ -30,18 +31,19 @@ const passwordSchema = PASSWORD_REQUIREMENTS.reduce(
 
 const formSchema = z
 	.object({
-		name: z.string().min(2, "Name must be at least 2 characters"),
-		email: z.email("Invalid email address"),
+		name: z.string().min(2, translate("validation.nameMin")),
+		email: z.email(translate("validation.email")),
 		password: passwordSchema,
 		confirmPassword: z.string(),
 	})
 	.refine((data) => data.password === data.confirmPassword, {
-		message: "Passwords do not match",
+		message: translate("validation.passwordsMismatch"),
 		path: ["confirmPassword"],
 	});
 
 function SignupPage() {
 	const navigate = useNavigate();
+	const { t } = useTranslation();
 	const [formError, setFormError] = useState<string | null>(null);
 
 	const form = useAppForm({
@@ -65,7 +67,7 @@ function SignupPage() {
 			});
 
 			if (error) {
-				setFormError(error.message ?? "Error while signing up");
+				setFormError(error.message ?? t("auth.signup.genericError"));
 				return;
 			}
 
@@ -79,16 +81,13 @@ function SignupPage() {
 	return (
 		<>
 			<AuthFormHeader
-				kicker="Become an instructor"
-				title="Create your account"
-				description="Start building courses and teaching on Linking Dreams."
+				kicker={t("auth.signup.kicker")}
+				title={t("auth.signup.title")}
+				description={t("auth.signup.description")}
 			/>
 
 			{formError && (
-				<AuthErrorAlert
-					title="Couldn't create your account"
-					message={formError}
-				/>
+				<AuthErrorAlert title={t("auth.signup.failed")} message={formError} />
 			)}
 
 			<form
@@ -102,16 +101,19 @@ function SignupPage() {
 				<FieldGroup>
 					<form.AppField name="name">
 						{(field) => (
-							<field.TextField label="Full name" placeholder="John Doe" />
+							<field.TextField
+								label={t("auth.field.fullName")}
+								placeholder={t("auth.field.fullNamePlaceholder")}
+							/>
 						)}
 					</form.AppField>
 
 					<form.AppField name="email">
 						{(field) => (
 							<field.TextField
-								label="Email"
+								label={t("auth.field.email")}
 								type="email"
-								placeholder="you@example.com"
+								placeholder={t("auth.field.emailPlaceholder")}
 							/>
 						)}
 					</form.AppField>
@@ -122,14 +124,16 @@ function SignupPage() {
 								field.state.meta.isTouched && !field.state.meta.isValid;
 							return (
 								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>Password</FieldLabel>
+									<FieldLabel htmlFor={field.name}>
+										{t("auth.field.password")}
+									</FieldLabel>
 									<PasswordInput
 										id={field.name}
 										name={field.name}
 										value={field.state.value}
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="Create a password"
+										placeholder={t("auth.field.createPasswordPlaceholder")}
 										autoComplete="new-password"
 										aria-invalid={isInvalid}
 									/>
@@ -146,14 +150,16 @@ function SignupPage() {
 								field.state.meta.isTouched && !field.state.meta.isValid;
 							return (
 								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>Confirm password</FieldLabel>
+									<FieldLabel htmlFor={field.name}>
+										{t("auth.field.confirmPassword")}
+									</FieldLabel>
 									<PasswordInput
 										id={field.name}
 										name={field.name}
 										value={field.state.value}
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="Re-enter your password"
+										placeholder={t("auth.field.confirmPasswordPlaceholder")}
 										autoComplete="new-password"
 										aria-invalid={isInvalid}
 									/>
@@ -165,19 +171,19 @@ function SignupPage() {
 
 					<form.AppForm>
 						<form.SubmitButton className="w-full">
-							Create account
+							{t("auth.signup.submit")}
 						</form.SubmitButton>
 					</form.AppForm>
 				</FieldGroup>
 			</form>
 
 			<p className="mt-6 text-center text-sm text-muted-foreground">
-				Already have an account?{" "}
+				{t("auth.signup.haveAccount")}{" "}
 				<Link
 					to="/login"
 					className="font-medium text-primary underline-offset-4 hover:underline"
 				>
-					Sign in
+					{t("auth.login.submit")}
 				</Link>
 			</p>
 		</>

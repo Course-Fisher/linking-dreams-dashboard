@@ -2,6 +2,7 @@
 
 import { Link } from "@tanstack/react-router";
 import {
+	BookOpenIcon,
 	CircleHelpIcon,
 	FingerprintIcon,
 	GraduationCapIcon,
@@ -28,12 +29,20 @@ import { HowItWorksDialog } from "#/features/shared/tutorial/components/how-it-w
 import { BrandLogo } from "#/layout/brand-logo";
 import { NavSecondary } from "#/layout/nav-secondary";
 import { NavUser } from "#/layout/nav-user.tsx";
+import type { MessageKey } from "#/lib/i18n";
 import type { IUser } from "#/routes/__root";
+
+type SidebarLink = {
+	titleKey: MessageKey;
+	url: string;
+	icon: React.ReactNode;
+	tourId?: string;
+};
 
 const data = {
 	overview: [
 		{
-			title: "Dashboard",
+			titleKey: "nav.dashboard",
 			url: "/instructor",
 			icon: <LayoutDashboardIcon />,
 			tourId: "nav-dashboard",
@@ -41,13 +50,13 @@ const data = {
 	],
 	teaching: [
 		{
-			title: "Courses",
+			titleKey: "nav.courses",
 			url: "/instructor/courses",
 			icon: <LibraryIcon />,
 			tourId: "nav-courses",
 		},
 		{
-			title: "Categories",
+			titleKey: "nav.categories",
 			url: "/instructor/categories",
 			icon: <TagIcon />,
 			tourId: "nav-categories",
@@ -55,7 +64,7 @@ const data = {
 	],
 	people: [
 		{
-			title: "Enrollments",
+			titleKey: "nav.enrollments",
 			url: "/instructor/enrollments",
 			icon: <GraduationCapIcon />,
 			tourId: "nav-enrollments",
@@ -63,13 +72,18 @@ const data = {
 	],
 	finance: [
 		{
-			title: "Finance",
+			titleKey: "nav.finance",
 			url: "/instructor/finance",
 			icon: <WalletIcon />,
 			tourId: "nav-finance",
 		},
+		{
+			titleKey: "nav.statement",
+			url: "/instructor/finance/statement",
+			icon: <BookOpenIcon />,
+		},
 	],
-};
+} satisfies Record<string, SidebarLink[]>;
 
 const InstructorSidebar = ({
 	user,
@@ -102,7 +116,7 @@ const InstructorSidebar = ({
 			<SidebarContent>
 				<NavSecondary
 					items={data.overview}
-					title="Overview"
+					titleKey="nav.group.overview"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
@@ -111,24 +125,24 @@ const InstructorSidebar = ({
 						...(howItWorksEnabled && !howItWorksSeen
 							? [
 									{
-										title: "How it works",
+										titleKey: "nav.howItWorks" as const,
 										icon: <CircleHelpIcon />,
 										onClick: () => setTutorialOpen(true),
 									},
 								]
 							: []),
 					]}
-					title="Courses"
+					titleKey="nav.group.teaching"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
 					items={data.people}
-					title="Enrollments"
+					titleKey="nav.group.enrollments"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
 					items={data.finance}
-					title="Finance"
+					titleKey="nav.group.finance"
 					disabled={!isOnboarded}
 				/>
 			</SidebarContent>
@@ -138,22 +152,22 @@ const InstructorSidebar = ({
 					image={profileImage}
 					links={[
 						{
-							title: "Profile",
+							titleKey: "nav.profile",
 							url: "/instructor/profile",
 							icon: <UserCircleIcon />,
 						},
 						{
-							title: "Passkeys",
+							titleKey: "nav.passkeys",
 							url: "/instructor/passkeys",
 							icon: <FingerprintIcon />,
 						},
 						{
-							title: "Change password",
+							titleKey: "nav.changePassword",
 							url: "/instructor/change-password",
 							icon: <KeyRoundIcon />,
 						},
 						{
-							title: "Settings",
+							titleKey: "nav.settings",
 							url: "/instructor/settings",
 							icon: <SettingsIcon />,
 						},

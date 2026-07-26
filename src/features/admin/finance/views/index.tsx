@@ -13,9 +13,14 @@ import {
 } from "#/components/ui/sheet";
 import { getFinanceColumns } from "#/features/admin/finance/components/balance-columns";
 import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-illustrations";
+import { PayoutBreakdown } from "#/features/shared/finance/components/payout-breakdown";
 import { SettlementHistoryTable } from "#/features/shared/finance/components/settlement-history-table";
-import { getInstructorBalancesOptions } from "#/features/shared/finance/queries";
+import {
+	getInstructorBalancesOptions,
+	getPayoutPreviewOptions,
+} from "#/features/shared/finance/queries";
 import type { IInstructorBalance } from "#/features/shared/finance/types";
+import { formatMoney } from "#/lib/format";
 
 export function AdminFinanceView() {
 	const { data, isLoading } = useQuery(getInstructorBalancesOptions());
@@ -24,11 +29,27 @@ export function AdminFinanceView() {
 	const balances = data?.data ?? [];
 	const columns = getFinanceColumns((balance) => setSelected(balance));
 
+	const totalDue = balances.reduce(
+		(sum, balance) => sum + Math.max(Number(balance.balanceDue), 0),
+		0,
+	);
+	const dueCount = balances.filter(
+		(balance) => Number(balance.balanceDue) > 0,
+	).length;
+
 	return (
 		<>
 			<ListCard
 				title="Finance"
-				description="Each instructor's balance, earned, settled, and due."
+				description="Each instructor's account, earned, paid out, and due."
+				meta={
+					balances.length > 0 && (
+						<span className="text-muted-foreground text-xs">
+							{formatMoney(totalDue)} outstanding across {dueCount}{" "}
+							{dueCount === 1 ? "account" : "accounts"}
+						</span>
+					)
+				}
 				isLoading={isLoading}
 				isEmpty={balances.length === 0}
 				loading={
@@ -59,19 +80,37 @@ export function AdminFinanceView() {
 				<SheetContent className="sm:max-w-lg">
 					<SheetHeader>
 						<SheetTitle>{selected?.name}</SheetTitle>
-						<SheetDescription>Settlement history</SheetDescription>
+						<SheetDescription>
+							Outstanding balance and payout history
+						</SheetDescription>
 					</SheetHeader>
-					<div className="px-4">
-						{selected && (
-							<SettlementHistoryTable
-								viewerRole="admin"
-								instructorId={selected.instructorId}
-							/>
-						)}
-					</div>
+					{selected && <AccountSheet balance={selected} />}
 				</SheetContent>
 			</Sheet>
 		</>
+	);
+}
+
+function AccountSheet({ balance }: { balance: IInstructorBalance }) {
+	const { data: preview, isLoading } = useQuery(
+		getPayoutPreviewOptions("admin", balance.instructorId),
+	);
+
+	return (
+		<div className="flex flex-col gap-6 overflow-y-auto px-4 pb-4">
+			<section className="flex flex-col gap-2">
+				<h3 className="font-medium text-sm">Next payout</h3>
+				<PayoutBreakdown preview={preview} isLoading={isLoading} />
+			</section>
+
+			<section className="flex flex-col gap-2">
+				<h3 className="font-medium text-sm">Payout history</h3>
+				<SettlementHistoryTable
+					viewerRole="admin"
+					instructorId={balance.instructorId}
+				/>
+			</section>
+		</div>
 	);
 }
 

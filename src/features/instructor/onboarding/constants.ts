@@ -65,6 +65,41 @@ export const DOCUMENT_TYPE_CATEGORIES: DocumentTypeMeta[] = [
 	},
 ];
 
+export const DOCUMENT_EXTENSIONS = [
+	".pdf",
+	".jpg",
+	".jpeg",
+	".png",
+	".webp",
+	".gif",
+	".heic",
+	".heif",
+	".tif",
+	".tiff",
+	".bmp",
+	".doc",
+	".docx",
+	".xls",
+	".xlsx",
+	".csv",
+] as const;
+
+export const DOCUMENT_ACCEPT = [
+	"image/*",
+	"application/pdf",
+	...DOCUMENT_EXTENSIONS,
+].join(",");
+
+export const DOCUMENT_ACCEPT_LABEL = "Image, PDF, Word, Excel, or CSV";
+
+export const MAX_DOCUMENT_SIZE_MB = 10;
+
+export function isAcceptedDocumentFile(file: File) {
+	if (file.type.startsWith("image/")) return true;
+	const name = file.name.toLowerCase();
+	return DOCUMENT_EXTENSIONS.some((ext) => name.endsWith(ext));
+}
+
 export const DOCUMENT_TYPE_MAP: Record<DocumentType, DocumentTypeMeta> =
 	Object.fromEntries(
 		DOCUMENT_TYPE_CATEGORIES.map((c) => [c.value, c]),

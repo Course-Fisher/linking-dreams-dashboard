@@ -2,9 +2,11 @@ import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { financeKeys } from "./constants";
 import {
 	fetchDaybook,
+	fetchDaybookSummary,
 	fetchInstructorBalances,
 	fetchInstructorOverview,
 	fetchLedger,
+	fetchPayoutPreview,
 	fetchSettlements,
 } from "./services";
 import type { IDaybookParams, IFinanceRangeParams } from "./types";
@@ -21,10 +23,39 @@ export const getInstructorOverviewOptions = () =>
 		queryFn: fetchInstructorOverview,
 	});
 
-export const getDaybookOptions = (params: IDaybookParams) =>
+export const getPayoutPreviewOptions = (
+	viewerRole: "admin" | "instructor",
+	instructorId?: string,
+) =>
 	queryOptions({
-		queryKey: financeKeys.daybook(params),
-		queryFn: () => fetchDaybook(params),
+		queryKey: financeKeys.payoutPreview(instructorId),
+		queryFn: () => fetchPayoutPreview(viewerRole, instructorId),
+		enabled: viewerRole === "instructor" || Boolean(instructorId),
+	});
+
+export const getDaybookOptions = (
+	params: IDaybookParams,
+	viewerRole: "admin" | "instructor" = "admin",
+) =>
+	queryOptions({
+		queryKey:
+			viewerRole === "admin"
+				? financeKeys.daybook(params)
+				: financeKeys.statement(params),
+		queryFn: () => fetchDaybook(params, viewerRole),
+		placeholderData: keepPreviousData,
+	});
+
+export const getDaybookSummaryOptions = (
+	params: IDaybookParams,
+	viewerRole: "admin" | "instructor" = "admin",
+) =>
+	queryOptions({
+		queryKey:
+			viewerRole === "admin"
+				? financeKeys.daybookSummary(params)
+				: financeKeys.statementSummary(params),
+		queryFn: () => fetchDaybookSummary(params, viewerRole),
 		placeholderData: keepPreviousData,
 	});
 

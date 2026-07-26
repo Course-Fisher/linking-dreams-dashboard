@@ -7,6 +7,7 @@ import {
 	InputGroupButton,
 	InputGroupInput,
 } from "#/components/ui/input-group";
+import { useTranslation } from "#/lib/i18n";
 
 interface SearchInputProps {
 	defaultValue?: string;
@@ -19,10 +20,11 @@ interface SearchInputProps {
 export function SearchInput({
 	defaultValue = "",
 	onSearch,
-	placeholder = "Search...",
+	placeholder,
 	delay = 300,
 	className,
 }: SearchInputProps) {
+	const { t } = useTranslation();
 	const [value, setValue] = useState(defaultValue);
 	const debouncedSearch = useDebouncedCallback(onSearch, delay);
 
@@ -32,7 +34,7 @@ export function SearchInput({
 				<SearchIcon />
 			</InputGroupAddon>
 			<InputGroupInput
-				placeholder={placeholder}
+				placeholder={placeholder ?? t("common.search")}
 				value={value}
 				onChange={(e) => {
 					setValue(e.target.value);
@@ -44,6 +46,7 @@ export function SearchInput({
 					<InputGroupButton
 						variant="ghost"
 						size="icon-xs"
+						aria-label={t("common.clearSearch")}
 						onClick={() => {
 							setValue("");
 							debouncedSearch.cancel();

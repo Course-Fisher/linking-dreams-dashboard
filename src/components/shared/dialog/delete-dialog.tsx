@@ -20,6 +20,7 @@ interface DeleteDialogProps {
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
   isPending: boolean;
+  confirmDisabled?: boolean;
   children?: ReactNode;
 }
 
@@ -32,6 +33,7 @@ export function DeleteDialog({
   onOpenChange,
   onConfirm,
   isPending,
+  confirmDisabled = false,
   children,
 }: DeleteDialogProps) {
   return (
@@ -50,7 +52,7 @@ export function DeleteDialog({
               e.preventDefault();
               onConfirm();
             }}
-            disabled={isPending}
+            disabled={isPending || confirmDisabled}
           >
             {isPending && <Spinner />} {confirmLabel}
           </AlertDialogAction>

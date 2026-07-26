@@ -5,6 +5,7 @@ export const COURSE_BUILDER_TABS = [
 	"requirements",
 	"media",
 	"pricing",
+	"revenueSplit",
 	"review",
 	"curriculum",
 	"liveClasses",

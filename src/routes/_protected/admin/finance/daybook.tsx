@@ -6,7 +6,10 @@ const searchSchema = z.object({
 	from: z.string().optional().catch(undefined),
 	to: z.string().optional().catch(undefined),
 	instructorId: z.string().optional().catch(undefined),
-	type: z.enum(["sale", "refund", "payout"]).optional().catch(undefined),
+	type: z
+		.enum(["sale", "refund", "payout", "adjustment"])
+		.optional()
+		.catch(undefined),
 	page: z.number().int().min(1).optional().catch(undefined),
 });
 

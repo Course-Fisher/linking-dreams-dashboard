@@ -8,16 +8,18 @@ import { useAppForm } from "#/components/form";
 import { Button } from "#/components/ui/button";
 import { FieldGroup } from "#/components/ui/field";
 import { authClient } from "#/lib/auth-client";
+import { translate, useTranslation } from "#/lib/i18n";
 
 export const Route = createFileRoute("/_auth/forgot-password")({
 	component: ForgotPasswordPage,
 });
 
 const formSchema = z.object({
-	email: z.email("Please enter a valid email address."),
+	email: z.email(translate("validation.email")),
 });
 
 function ForgotPasswordPage() {
+	const { t } = useTranslation();
 	const [sentTo, setSentTo] = useState<string | null>(null);
 	const [formError, setFormError] = useState<string | null>(null);
 
@@ -37,7 +39,7 @@ function ForgotPasswordPage() {
 			});
 
 			if (error) {
-				setFormError(error.message ?? "Could not send reset email");
+				setFormError(error.message ?? t("auth.forgot.genericError"));
 				return;
 			}
 
@@ -49,9 +51,9 @@ function ForgotPasswordPage() {
 		return (
 			<>
 				<AuthFormHeader
-					kicker="Check your inbox"
-					title="Reset link sent"
-					description={`We sent a password reset link to ${sentTo}. The link will expire shortly, so use it soon.`}
+					kicker={t("auth.forgot.sentKicker")}
+					title={t("auth.forgot.sentTitle")}
+					description={t("auth.forgot.sentDescription", { email: sentTo })}
 				/>
 				<Button
 					type="button"
@@ -59,14 +61,14 @@ function ForgotPasswordPage() {
 					className="w-full"
 					onClick={() => setSentTo(null)}
 				>
-					Use a different email
+					{t("auth.forgot.useDifferentEmail")}
 				</Button>
 				<p className="mt-6 text-center text-sm text-muted-foreground">
 					<Link
 						to="/login"
 						className="font-medium text-primary underline-offset-4 hover:underline"
 					>
-						Back to sign in
+						{t("auth.backToSignIn")}
 					</Link>
 				</p>
 			</>
@@ -76,13 +78,13 @@ function ForgotPasswordPage() {
 	return (
 		<>
 			<AuthFormHeader
-				kicker="Reset your password"
-				title="Forgot your password?"
-				description="Enter your email and we'll send you a link to reset it."
+				kicker={t("auth.forgot.kicker")}
+				title={t("auth.forgot.title")}
+				description={t("auth.forgot.description")}
 			/>
 
 			{formError && (
-				<AuthErrorAlert title="Couldn't send reset email" message={formError} />
+				<AuthErrorAlert title={t("auth.forgot.failed")} message={formError} />
 			)}
 
 			<form
@@ -97,16 +99,16 @@ function ForgotPasswordPage() {
 					<form.AppField name="email">
 						{(field) => (
 							<field.TextField
-								label="Email"
+								label={t("auth.field.email")}
 								type="email"
-								placeholder="you@example.com"
+								placeholder={t("auth.field.emailPlaceholder")}
 							/>
 						)}
 					</form.AppField>
 
 					<form.AppForm>
 						<form.SubmitButton className="w-full">
-							Send reset link
+							{t("auth.forgot.submit")}
 						</form.SubmitButton>
 					</form.AppForm>
 				</FieldGroup>
@@ -117,7 +119,7 @@ function ForgotPasswordPage() {
 					to="/login"
 					className="font-medium text-primary underline-offset-4 hover:underline"
 				>
-					Back to sign in
+					{t("auth.backToSignIn")}
 				</Link>
 			</p>
 		</>

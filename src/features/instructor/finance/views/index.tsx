@@ -1,57 +1,110 @@
 import { useQuery } from "@tanstack/react-query";
-import { DollarSign, HandCoins, Wallet } from "lucide-react";
+import { CoinsIcon, HandCoinsIcon, WalletIcon } from "lucide-react";
 import { ListCard } from "#/components/shared/list-card";
 import { StatCard, StatCardSkeleton } from "#/components/shared/stat-card";
+import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
+import { PayoutBreakdown } from "#/features/shared/finance/components/payout-breakdown";
 import { SettlementHistoryTable } from "#/features/shared/finance/components/settlement-history-table";
-import { getInstructorOverviewOptions } from "#/features/shared/finance/queries";
+import {
+	getInstructorOverviewOptions,
+	getPayoutPreviewOptions,
+} from "#/features/shared/finance/queries";
 import { formatMoney } from "#/lib/format";
 
 export function InstructorFinanceView() {
 	const { data: overview, isLoading } = useQuery(
 		getInstructorOverviewOptions(),
 	);
+	const { data: preview, isLoading: isPreviewLoading } = useQuery(
+		getPayoutPreviewOptions("instructor"),
+	);
+
+	const balanceDue = Number(overview?.balanceDue ?? 0);
+	const refunded = Number(overview?.totalRefunded ?? 0);
 
 	return (
 		<ListCard
 			title="Finance"
-			description="Your earnings and settlement history"
+			description="Your earnings, what's owed to you, and every payment released."
 		>
-			<div className="grid grid-cols-1 gap-4 py-4 sm:grid-cols-3">
-				{isLoading ? (
-					<>
-						<StatCardSkeleton />
-						<StatCardSkeleton />
-						<StatCardSkeleton />
-					</>
-				) : (
-					<>
-						<StatCard
-							label="Total Earned"
-							value={Number(overview?.totalEarned ?? 0)}
-							icon={DollarSign}
-							format={formatMoney}
-							hint="All time, from your split"
-						/>
-						<StatCard
-							label="Settled"
-							value={Number(overview?.totalSettled ?? 0)}
-							icon={HandCoins}
-							format={formatMoney}
-							hint="Already released to you"
-						/>
-						<StatCard
-							label="Balance Due"
-							value={Number(overview?.balanceDue ?? 0)}
-							icon={Wallet}
-							format={formatMoney}
-							hint="Awaiting release by admin"
-						/>
-					</>
-				)}
-			</div>
+			<div className="flex flex-col gap-6 py-4">
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+					{isLoading ? (
+						<>
+							<StatCardSkeleton />
+							<StatCardSkeleton />
+							<StatCardSkeleton />
+						</>
+					) : (
+						<>
+							<StatCard
+								label="Net earned"
+								value={Number(overview?.netEarned ?? 0)}
+								icon={CoinsIcon}
+								format={formatMoney}
+								hint={
+									refunded > 0
+										? `${formatMoney(overview?.totalEarned ?? 0)} earned less ${formatMoney(refunded)} refunded`
+										: "All time, after your course split"
+								}
+							/>
+							<StatCard
+								label="Received"
+								value={Number(overview?.totalSettled ?? 0)}
+								icon={HandCoinsIcon}
+								format={formatMoney}
+								hint="Already released to you"
+							/>
+							<StatCard
+								label="Balance"
+								value={balanceDue}
+								icon={WalletIcon}
+								format={formatMoney}
+								hint={
+									balanceDue < 0
+										? "Carried forward against your next payout"
+										: "Awaiting release by admin"
+								}
+							/>
+						</>
+					)}
+				</div>
 
-			<h2 className="mb-3 font-medium text-sm">Settlement History</h2>
-			<SettlementHistoryTable viewerRole="instructor" />
+				{balanceDue < 0 && (
+					<Alert variant="warning">
+						<AlertTitle>Your balance is carrying a shortfall</AlertTitle>
+						<AlertDescription>
+							A refund was approved on a sale that had already been paid out to
+							you. Nothing is owed back directly, the amount is deducted from
+							your next payout automatically.
+						</AlertDescription>
+					</Alert>
+				)}
+
+				<section className="flex flex-col gap-3">
+					<div>
+						<h2 className="font-medium text-sm">Next payout</h2>
+						<p className="text-muted-foreground text-xs">
+							What you'll receive when an admin next releases payment.
+						</p>
+					</div>
+					<PayoutBreakdown
+						preview={preview}
+						isLoading={isPreviewLoading}
+						className="max-w-md"
+					/>
+				</section>
+
+				<section className="flex flex-col gap-3">
+					<div>
+						<h2 className="font-medium text-sm">Payments received</h2>
+						<p className="text-muted-foreground text-xs">
+							Every settlement released to you, and what each one covered.
+						</p>
+					</div>
+					<SettlementHistoryTable viewerRole="instructor" />
+				</section>
+			</div>
 		</ListCard>
 	);
 }

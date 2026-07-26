@@ -39,15 +39,18 @@ import {
 import { Spinner } from "#/components/ui/spinner";
 import { DocumentUploadArt } from "#/features/instructor/onboarding/components/onboarding-illustrations";
 import {
+	DOCUMENT_ACCEPT,
+	DOCUMENT_ACCEPT_LABEL,
 	DOCUMENT_TYPE_CATEGORIES,
 	instructorDocumentsKeys,
+	isAcceptedDocumentFile,
+	MAX_DOCUMENT_SIZE_MB,
 } from "../constants";
 import { uploadDocument } from "../services";
 import type { DocumentType } from "../types";
 
-const ACCEPT = ".pdf,.doc,.docx,.jpg,.jpeg,.png";
 const MAX_FILES = 4;
-const MAX_SIZE_MB = 10;
+const MAX_SIZE_MB = MAX_DOCUMENT_SIZE_MB;
 
 type UploadStatus = "idle" | "uploading" | "done" | "error";
 
@@ -97,6 +100,10 @@ export function UploadDocumentDialog() {
 		const accepted: PendingFile[] = [];
 		for (const file of Array.from(fileList)) {
 			if (accepted.length >= remaining) break;
+			if (!isAcceptedDocumentFile(file)) {
+				setFilesError("Only image, PDF, Word, Excel, or CSV files are allowed");
+				continue;
+			}
 			if (file.size > MAX_SIZE_MB * 1024 * 1024) {
 				setFilesError(`Each file must be smaller than ${MAX_SIZE_MB}MB`);
 				continue;
@@ -295,7 +302,7 @@ export function UploadDocumentDialog() {
 										Drag &amp; drop or click to browse
 									</p>
 									<p className="mt-0.5 text-xs text-muted-foreground">
-										PDF, DOC, or image · max {MAX_SIZE_MB}MB each
+										{DOCUMENT_ACCEPT_LABEL} · max {MAX_SIZE_MB}MB each
 									</p>
 								</div>
 							</button>
@@ -362,7 +369,7 @@ export function UploadDocumentDialog() {
 							ref={inputRef}
 							type="file"
 							multiple
-							accept={ACCEPT}
+							accept={DOCUMENT_ACCEPT}
 							className="hidden"
 							disabled={isUploading}
 							onChange={(e) => {

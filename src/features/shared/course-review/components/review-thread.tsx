@@ -8,7 +8,6 @@ import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import {
 	usePostFeedback,
-	usePublishCourse,
 	useRejectCourse,
 	useRequestChanges,
 	useSubmitForReview,
@@ -75,13 +74,11 @@ export function ReviewThread({
 	role,
 	courseId,
 	status,
-	splitPercentage,
 	isPublished,
 }: {
 	role: ReviewRole;
 	courseId: string;
 	status: "draft" | "pending" | "reviewed" | "rejected";
-	splitPercentage: string | null;
 	isPublished: boolean;
 }) {
 	const { data: events, isLoading } = useQuery(
@@ -92,7 +89,6 @@ export function ReviewThread({
 	const canUpdate = useHasPermission("courses", "update");
 
 	const submitForReview = useSubmitForReview(courseId);
-	const publishCourse = usePublishCourse(courseId);
 	const requestChanges = useRequestChanges(courseId, {
 		onSuccess: () => setIsRequestChangesOpen(false),
 	});
@@ -169,38 +165,8 @@ export function ReviewThread({
 						>
 							Request changes
 						</Button>
-						<Button
-							size="sm"
-							onClick={() => publishCourse.mutate()}
-							disabled={publishCourse.isPending || splitPercentage === null}
-							title={
-								splitPercentage === null
-									? "Agree on a revenue split before publishing"
-									: undefined
-							}
-						>
-							{publishCourse.isPending && <Spinner />} Publish course
-						</Button>
 					</div>
 				)}
-
-				{role === "admin" &&
-					status === "reviewed" &&
-					!isPublished &&
-					canUpdate && (
-						<Button
-							size="sm"
-							onClick={() => publishCourse.mutate()}
-							disabled={publishCourse.isPending || splitPercentage === null}
-							title={
-								splitPercentage === null
-									? "Agree on a revenue split before publishing"
-									: undefined
-							}
-						>
-							{publishCourse.isPending && <Spinner />} Publish course
-						</Button>
-					)}
 			</div>
 
 			<ChatThread

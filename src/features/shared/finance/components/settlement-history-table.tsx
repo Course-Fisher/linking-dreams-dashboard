@@ -47,21 +47,43 @@ export function SettlementHistoryTable({
 			<Table>
 				<TableHeader>
 					<TableRow>
-						<TableHead>Amount</TableHead>
-						<TableHead>Enrollments covered</TableHead>
+						<TableHead>Settlement</TableHead>
+						<TableHead>Covered</TableHead>
+						<TableHead className="text-right">Paid</TableHead>
 						<TableHead>Released by</TableHead>
 						<TableHead>Date</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
-					{settlements.map((settlement) => (
-						<TableRow key={settlement.id}>
-							<TableCell>{formatMoney(settlement.amount)}</TableCell>
-							<TableCell>{settlement.enrollmentCount}</TableCell>
-							<TableCell>{settlement.releasedBy?.name ?? "-"}</TableCell>
-							<TableCell>{formatDateTime(settlement.createdAt)}</TableCell>
-						</TableRow>
-					))}
+					{settlements.map((settlement) => {
+						const clawback = Number(settlement.clawback);
+						return (
+							<TableRow key={settlement.id}>
+								<TableCell className="font-medium">#{settlement.id}</TableCell>
+								<TableCell>
+									<div className="flex flex-col">
+										<span>
+											{settlement.saleCount}{" "}
+											{settlement.saleCount === 1 ? "sale" : "sales"} ·{" "}
+											{formatMoney(settlement.sales)}
+										</span>
+										{clawback > 0 && (
+											<span className="text-destructive text-xs">
+												less {formatMoney(settlement.clawback)} refunded
+											</span>
+										)}
+									</div>
+								</TableCell>
+								<TableCell className="text-right font-medium tabular-nums">
+									{formatMoney(settlement.amount)}
+								</TableCell>
+								<TableCell>{settlement.releasedBy?.name ?? "-"}</TableCell>
+								<TableCell className="whitespace-nowrap">
+									{formatDateTime(settlement.createdAt)}
+								</TableCell>
+							</TableRow>
+						);
+					})}
 				</TableBody>
 			</Table>
 		</TableShell>

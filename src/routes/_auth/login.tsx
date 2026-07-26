@@ -16,6 +16,7 @@ import {
 } from "#/components/ui/field";
 import { useAuthDestination } from "#/features/shared/organization/use-auth-destination";
 import { authClient } from "#/lib/auth-client";
+import { translate, useTranslation } from "#/lib/i18n";
 
 const searchSchema = z.object({
 	redirect: z.string().optional(),
@@ -27,15 +28,16 @@ export const Route = createFileRoute("/_auth/login")({
 });
 
 const formSchema = z.object({
-	email: z.email("Please enter a valid email address."),
+	email: z.email(translate("validation.email")),
 	password: z
 		.string()
-		.min(6, "Password must be at least 6 characters.")
-		.max(25, "Password must be at most 25 characters."),
+		.min(6, translate("validation.passwordMin"))
+		.max(25, translate("validation.passwordMax")),
 });
 
 function RouteComponent() {
 	const navigate = useNavigate();
+	const { t } = useTranslation();
 	const { redirect: rawRedirect } = Route.useSearch();
 	const redirect =
 		rawRedirect?.startsWith("/login") || rawRedirect?.startsWith("/admin/login")
@@ -76,7 +78,7 @@ function RouteComponent() {
 					return;
 				}
 
-				setFormError(error.message ?? "Error while login");
+				setFormError(error.message ?? t("auth.login.genericError"));
 				return;
 			}
 		},
@@ -86,7 +88,7 @@ function RouteComponent() {
 		return (
 			<AuthRedirectGate
 				destination={destination}
-				loadingLabel="Signing you in"
+				loadingLabel={t("session.signingIn")}
 			/>
 		);
 	}
@@ -94,13 +96,13 @@ function RouteComponent() {
 	return (
 		<>
 			<AuthFormHeader
-				kicker="Instructor sign in"
-				title="Welcome back"
-				description="Sign in to manage your courses and students."
+				kicker={t("auth.login.kicker")}
+				title={t("auth.login.title")}
+				description={t("auth.login.description")}
 			/>
 
 			{formError && (
-				<AuthErrorAlert title="Couldn't sign in" message={formError} />
+				<AuthErrorAlert title={t("auth.login.failed")} message={formError} />
 			)}
 
 			<form
@@ -115,9 +117,9 @@ function RouteComponent() {
 					<form.AppField name="email">
 						{(field) => (
 							<field.TextField
-								label="Email"
+								label={t("auth.field.email")}
 								type="email"
-								placeholder="you@example.com"
+								placeholder={t("auth.field.emailPlaceholder")}
 							/>
 						)}
 					</form.AppField>
@@ -129,12 +131,14 @@ function RouteComponent() {
 							return (
 								<Field data-invalid={isInvalid}>
 									<div className="flex items-center justify-between">
-										<FieldLabel htmlFor={field.name}>Password</FieldLabel>
+										<FieldLabel htmlFor={field.name}>
+											{t("auth.field.password")}
+										</FieldLabel>
 										<Link
 											to="/forgot-password"
 											className="text-xs text-primary underline-offset-4 hover:underline"
 										>
-											Forgot password?
+											{t("auth.field.forgotPassword")}
 										</Link>
 									</div>
 									<PasswordInput
@@ -144,7 +148,7 @@ function RouteComponent() {
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}
 										aria-invalid={isInvalid}
-										placeholder="Enter your password"
+										placeholder={t("auth.field.passwordPlaceholder")}
 										autoComplete="current-password"
 									/>
 									{isInvalid && <FieldError errors={field.state.meta.errors} />}
@@ -154,7 +158,9 @@ function RouteComponent() {
 					</form.AppField>
 
 					<form.AppForm>
-						<form.SubmitButton className="w-full">Sign in</form.SubmitButton>
+						<form.SubmitButton className="w-full">
+							{t("auth.login.submit")}
+						</form.SubmitButton>
 					</form.AppForm>
 				</FieldGroup>
 			</form>
@@ -165,7 +171,7 @@ function RouteComponent() {
 				</div>
 				<div className="relative flex justify-center text-xs uppercase">
 					<span className="bg-background px-2 text-muted-foreground">
-						Or continue with
+						{t("auth.login.orContinueWith")}
 					</span>
 				</div>
 			</div>
@@ -179,12 +185,12 @@ function RouteComponent() {
 			</div>
 
 			<p className="mt-6 text-center text-sm text-muted-foreground">
-				New here?{" "}
+				{t("auth.login.newHere")}{" "}
 				<Link
 					to="/signup"
 					className="font-medium text-primary underline-offset-4 hover:underline"
 				>
-					Create an instructor account
+					{t("auth.login.createInstructorAccount")}
 				</Link>
 			</p>
 		</>

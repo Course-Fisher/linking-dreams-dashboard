@@ -1,4 +1,4 @@
-import { LanguagesIcon } from "lucide-react";
+import { CheckIcon, LanguagesIcon } from "lucide-react";
 import { Button } from "#/components/ui/button";
 import {
 	DropdownMenu,
@@ -6,33 +6,32 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
-import { useQuery } from "@tanstack/react-query";
-import {
-	getLocalesOptions,
-	LOCALE_LABELS,
-	useTranslation,
-} from "#/lib/i18n";
+import { LOCALE_LABELS, LOCALES, useTranslation } from "#/lib/i18n";
 
 export function LanguageToggle() {
 	const { locale, setLocale, t } = useTranslation();
-	const { data: locales = [] } = useQuery(getLocalesOptions());
 
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<Button variant="ghost" size="icon-sm" aria-label={t("common.language", "Language")}>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label={t("common.language")}
+				>
 					<LanguagesIcon />
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">
-				{locales.map((value) => (
+				{LOCALES.map((value) => (
 					<DropdownMenuItem
 						key={value}
 						onClick={() => setLocale(value)}
 						aria-current={value === locale ? "true" : undefined}
-						className={value === locale ? "bg-accent" : undefined}
+						className="justify-between gap-6"
 					>
-						{LOCALE_LABELS[value] ?? value}
+						{LOCALE_LABELS[value]}
+						{value === locale && <CheckIcon className="size-4" />}
 					</DropdownMenuItem>
 				))}
 			</DropdownMenuContent>

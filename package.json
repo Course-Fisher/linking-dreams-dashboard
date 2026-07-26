@@ -15,7 +15,9 @@
     "lint": "biome lint .",
     "check": "biome check --write .",
     "fix": "biome check --write --unsafe .",
-    "knip": "knip"
+    "knip": "knip",
+    "i18n:sync": "bun scripts/sync-i18n-fallback.ts",
+    "i18n:check": "bun scripts/sync-i18n-fallback.ts --check"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",

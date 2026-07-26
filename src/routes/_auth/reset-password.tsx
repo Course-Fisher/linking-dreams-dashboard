@@ -15,6 +15,7 @@ import {
 	FieldLabel,
 } from "#/components/ui/field";
 import { authClient } from "#/lib/auth-client";
+import { translate, useTranslation } from "#/lib/i18n";
 
 const searchSchema = z.object({
 	token: z.string().optional(),
@@ -27,16 +28,17 @@ export const Route = createFileRoute("/_auth/reset-password")({
 
 const formSchema = z
 	.object({
-		password: z.string().min(8, "Password must be at least 8 characters"),
+		password: z.string().min(8, translate("validation.passwordMin8")),
 		confirmPassword: z.string(),
 	})
 	.refine((data) => data.password === data.confirmPassword, {
-		message: "Passwords do not match",
+		message: translate("validation.passwordsMismatch"),
 		path: ["confirmPassword"],
 	});
 
 function ResetPasswordPage() {
 	const navigate = useNavigate();
+	const { t } = useTranslation();
 	const { token } = Route.useSearch();
 	const [formError, setFormError] = useState<string | null>(null);
 
@@ -57,11 +59,11 @@ function ResetPasswordPage() {
 			});
 
 			if (error) {
-				setFormError(error.message ?? "Could not reset password");
+				setFormError(error.message ?? t("auth.reset.genericError"));
 				return;
 			}
 
-			toast.success("Password updated. You can now sign in.");
+			toast.success(t("auth.reset.success"));
 			await navigate({ to: "/login" });
 		},
 	});
@@ -70,12 +72,12 @@ function ResetPasswordPage() {
 		return (
 			<>
 				<AuthFormHeader
-					kicker="Reset link"
-					title="Reset link invalid"
-					description="This password reset link is missing or has expired. Request a new one to continue."
+					kicker={t("auth.reset.invalidKicker")}
+					title={t("auth.reset.invalidTitle")}
+					description={t("auth.reset.invalidDescription")}
 				/>
 				<Button asChild className="w-full">
-					<Link to="/forgot-password">Request a new link</Link>
+					<Link to="/forgot-password">{t("auth.reset.requestNewLink")}</Link>
 				</Button>
 			</>
 		);
@@ -84,13 +86,13 @@ function ResetPasswordPage() {
 	return (
 		<>
 			<AuthFormHeader
-				kicker="Set a new password"
-				title="Choose a new password"
-				description="Pick a strong password for your instructor account."
+				kicker={t("auth.reset.kicker")}
+				title={t("auth.reset.title")}
+				description={t("auth.reset.description")}
 			/>
 
 			{formError && (
-				<AuthErrorAlert title="Couldn't reset password" message={formError} />
+				<AuthErrorAlert title={t("auth.reset.failed")} message={formError} />
 			)}
 
 			<form
@@ -108,14 +110,16 @@ function ResetPasswordPage() {
 								field.state.meta.isTouched && !field.state.meta.isValid;
 							return (
 								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>New password</FieldLabel>
+									<FieldLabel htmlFor={field.name}>
+										{t("auth.field.newPassword")}
+									</FieldLabel>
 									<PasswordInput
 										id={field.name}
 										name={field.name}
 										value={field.state.value}
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="Min. 8 characters"
+										placeholder={t("auth.field.newPasswordPlaceholder")}
 										autoComplete="new-password"
 										aria-invalid={isInvalid}
 									/>
@@ -131,14 +135,16 @@ function ResetPasswordPage() {
 								field.state.meta.isTouched && !field.state.meta.isValid;
 							return (
 								<Field data-invalid={isInvalid}>
-									<FieldLabel htmlFor={field.name}>Confirm password</FieldLabel>
+									<FieldLabel htmlFor={field.name}>
+										{t("auth.field.confirmPassword")}
+									</FieldLabel>
 									<PasswordInput
 										id={field.name}
 										name={field.name}
 										value={field.state.value}
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}
-										placeholder="Re-enter your password"
+										placeholder={t("auth.field.confirmPasswordPlaceholder")}
 										autoComplete="new-password"
 										aria-invalid={isInvalid}
 									/>
@@ -150,7 +156,7 @@ function ResetPasswordPage() {
 
 					<form.AppForm>
 						<form.SubmitButton className="w-full">
-							Update password
+							{t("auth.reset.submit")}
 						</form.SubmitButton>
 					</form.AppForm>
 				</FieldGroup>

@@ -1,13 +1,20 @@
 import { axiosInstance } from "#/lib/api-client";
 import type {
+	ICreateAdjustmentPayload,
 	IDaybookEntry,
 	IDaybookParams,
+	IDaybookSummary,
 	IFinanceRangeParams,
 	IInstructorBalance,
 	ILedgerAccount,
 	IPagedResponse,
+	IPayoutPreview,
 	ISettlement,
 } from "./types";
+
+type ViewerRole = "admin" | "instructor";
+
+const PAGE_SIZE = 20;
 
 export const fetchInstructorBalances = async () => {
 	const { data } = await axiosInstance.get<IPagedResponse<IInstructorBalance>>(
@@ -23,8 +30,20 @@ export const fetchInstructorOverview = async () => {
 	return data;
 };
 
+export const fetchPayoutPreview = async (
+	viewerRole: ViewerRole,
+	instructorId?: string,
+) => {
+	const url =
+		viewerRole === "admin"
+			? `finance/instructors/${instructorId}/next-payout`
+			: "finance/overview/next-payout";
+	const { data } = await axiosInstance.get<IPayoutPreview>(url);
+	return data;
+};
+
 export const fetchSettlements = async (
-	viewerRole: "admin" | "instructor",
+	viewerRole: ViewerRole,
 	instructorId?: string,
 ) => {
 	const url =
@@ -37,12 +56,26 @@ export const fetchSettlements = async (
 	return data;
 };
 
-const PAGE_SIZE = 20;
-
-export const fetchDaybook = async (params: IDaybookParams) => {
+export const fetchDaybook = async (
+	params: IDaybookParams,
+	viewerRole: ViewerRole = "admin",
+) => {
 	const { data } = await axiosInstance.get<IPagedResponse<IDaybookEntry>>(
-		"finance/daybook",
+		viewerRole === "admin" ? "finance/daybook" : "finance/statement",
 		{ params: { ...params, limit: PAGE_SIZE } },
+	);
+	return data;
+};
+
+export const fetchDaybookSummary = async (
+	params: IDaybookParams,
+	viewerRole: ViewerRole = "admin",
+) => {
+	const { data } = await axiosInstance.get<IDaybookSummary>(
+		viewerRole === "admin"
+			? "finance/daybook/summary"
+			: "finance/statement/summary",
+		{ params },
 	);
 	return data;
 };
@@ -55,9 +88,36 @@ export const fetchLedger = async (params: IFinanceRangeParams) => {
 	return data;
 };
 
+export const downloadDaybookCsv = async (
+	params: IDaybookParams,
+	viewerRole: ViewerRole = "admin",
+) => {
+	const { data } = await axiosInstance.get<Blob>(
+		viewerRole === "admin"
+			? "finance/daybook/export"
+			: "finance/statement/export",
+		{ params, responseType: "blob" },
+	);
+
+	const url = URL.createObjectURL(data);
+	const link = document.createElement("a");
+	link.href = url;
+	link.download =
+		viewerRole === "admin"
+			? `daybook-${params.from ?? "all"}-${params.to ?? "now"}.csv`
+			: `statement-${params.from ?? "all"}-${params.to ?? "now"}.csv`;
+	link.click();
+	URL.revokeObjectURL(url);
+};
+
 export const releasePayment = async (instructorId: string) => {
 	const { data } = await axiosInstance.post(
 		`finance/instructors/${instructorId}/release`,
 	);
+	return data;
+};
+
+export const createAdjustment = async (payload: ICreateAdjustmentPayload) => {
+	const { data } = await axiosInstance.post("finance/adjustments", payload);
 	return data;
 };

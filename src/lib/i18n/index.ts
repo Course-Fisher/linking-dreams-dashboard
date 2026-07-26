@@ -1,60 +1,61 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
 import { axiosInstance } from "#/lib/api-client";
+import { LOCALES, type Locale, useLocaleStore } from "./locale";
+import { fallbackMessages, type MessageKey } from "./messages.generated";
 
-export const DEFAULT_LOCALE = "en";
+export {
+	DEFAULT_LOCALE,
+	getInitialLocale,
+	getLocale,
+	INTL_LOCALES,
+	isLocale,
+	LOCALE_COOKIE,
+	LOCALE_LABELS,
+	LOCALES,
+	type Locale,
+	normalizeLocale,
+	useLocaleStore,
+} from "./locale";
+export type { MessageKey } from "./messages.generated";
 
-export const LOCALE_LABELS: Record<string, string> = {
-	en: "English",
-	ne: "नेपाली",
+export type TranslationValues = Record<string, string | number>;
+
+type Dictionary = Record<string, string>;
+
+async function fetchDictionary(locale: Locale): Promise<Dictionary> {
+	const { data } = await axiosInstance.get<Dictionary>(`/i18n/${locale}`);
+	return data;
+}
+
+export const dictionaryKeys = {
+	all: ["i18n"] as const,
+	dictionary: (locale: Locale) => ["i18n", "dictionary", locale] as const,
 };
 
-interface LocaleState {
-	locale: string;
-	setLocale: (locale: string) => void;
-}
-
-export const useLocaleStore = create<LocaleState>()(
-	persist(
-		(set) => ({
-			locale: DEFAULT_LOCALE,
-			setLocale: (locale) => {
-				set({ locale });
-				if (typeof document !== "undefined") {
-					document.documentElement.lang = locale;
-				}
-			},
-		}),
-		{ name: "linking-dreams-locale" },
-	),
-);
-
-async function fetchDictionary(locale: string) {
-	const { data } = await axiosInstance.get<Record<string, string>>(
-		`/i18n/${locale}`,
-	);
-	return data;
-}
-
-async function fetchLocales() {
-	const { data } = await axiosInstance.get<string[]>("/i18n/locales");
-	return data;
-}
-
-export const getDictionaryOptions = (locale: string) =>
+export const getDictionaryOptions = (locale: Locale) =>
 	queryOptions({
-		queryKey: ["i18n", "dictionary", locale] as const,
+		queryKey: dictionaryKeys.dictionary(locale),
 		queryFn: () => fetchDictionary(locale),
 		staleTime: 10 * 60 * 1000,
+		gcTime: 60 * 60 * 1000,
+		retry: 1,
 	});
 
-export const getLocalesOptions = () =>
-	queryOptions({
-		queryKey: ["i18n", "locales"] as const,
-		queryFn: fetchLocales,
-		staleTime: 60 * 60 * 1000,
-	});
+function interpolate(template: string, values?: TranslationValues): string {
+	if (!values) return template;
+	return template.replace(/\{(\w+)\}/g, (whole, name: string) =>
+		name in values ? String(values[name]) : whole,
+	);
+}
+
+export function resolveMessage(
+	dictionary: Dictionary | undefined,
+	key: MessageKey,
+	values?: TranslationValues,
+): string {
+	const template = dictionary?.[key] ?? fallbackMessages[key] ?? key;
+	return interpolate(template, values);
+}
 
 export function useTranslation() {
 	const locale = useLocaleStore((state) => state.locale);
@@ -64,6 +65,12 @@ export function useTranslation() {
 	return {
 		locale,
 		setLocale,
-		t: (key: string, fallback: string) => dictionary?.[key] ?? fallback,
+		locales: LOCALES,
+		t: (key: MessageKey, values?: TranslationValues) =>
+			resolveMessage(dictionary, key, values),
 	};
+}
+
+export function translate(key: MessageKey, values?: TranslationValues): string {
+	return interpolate(fallbackMessages[key] ?? key, values);
 }

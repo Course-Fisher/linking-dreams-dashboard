@@ -36,12 +36,20 @@ import { HowItWorksDialog } from "#/features/shared/tutorial/components/how-it-w
 import { BrandLogo } from "#/layout/brand-logo";
 import { NavSecondary } from "#/layout/nav-secondary";
 import { NavUser } from "#/layout/nav-user.tsx";
+import type { MessageKey } from "#/lib/i18n";
 import type { IUser } from "#/routes/__root";
+
+type SidebarLink = {
+	titleKey: MessageKey;
+	url: string;
+	icon: React.ReactNode;
+	tourId?: string;
+};
 
 const data = {
 	overview: [
 		{
-			title: "Dashboard",
+			titleKey: "nav.dashboard",
 			url: "/admin",
 			icon: <LayoutDashboardIcon />,
 			tourId: "nav-dashboard",
@@ -49,66 +57,66 @@ const data = {
 	],
 	learning: [
 		{
-			title: "Courses",
+			titleKey: "nav.courses",
 			url: "/admin/courses",
 			icon: <LibraryIcon />,
 			tourId: "nav-courses",
 		},
 		{
-			title: "Categories",
+			titleKey: "nav.categories",
 			url: "/admin/categories",
 			icon: <TagIcon />,
 			tourId: "nav-categories",
 		},
 		{
-			title: "Advertisements",
+			titleKey: "nav.advertisements",
 			url: "/admin/advertisements",
 			icon: <MegaphoneIcon />,
 		},
 	],
 	finance: [
 		{
-			title: "Balances",
+			titleKey: "nav.balances",
 			url: "/admin/finance",
 			icon: <WalletIcon />,
 			tourId: "nav-finance",
 		},
 		{
-			title: "Daybook",
+			titleKey: "nav.daybook",
 			url: "/admin/finance/daybook",
 			icon: <CalendarDaysIcon />,
 		},
 		{
-			title: "Ledger",
+			titleKey: "nav.ledger",
 			url: "/admin/finance/ledger",
 			icon: <BookOpenIcon />,
 		},
 		{
-			title: "Transactions",
+			titleKey: "nav.transactions",
 			url: "/admin/transactions",
 			icon: <ReceiptTextIcon />,
 		},
 		{
-			title: "Coupons",
+			titleKey: "nav.coupons",
 			url: "/admin/coupons",
 			icon: <TicketPercentIcon />,
 		},
 	],
 	people: [
 		{
-			title: "Users",
+			titleKey: "nav.users",
 			url: "/admin/students",
 			icon: <GroupIcon />,
 			tourId: "nav-students",
 		},
 		{
-			title: "Enrollments",
+			titleKey: "nav.enrollments",
 			url: "/admin/enrollments",
 			icon: <GraduationCapIcon />,
 			tourId: "nav-enrollments",
 		},
 		{
-			title: "Teachers",
+			titleKey: "nav.instructors",
 			url: "/admin/instructors",
 			icon: <GraduationCapIcon />,
 			tourId: "nav-instructors",
@@ -116,39 +124,39 @@ const data = {
 	],
 	administration: [
 		{
-			title: "Notifications",
+			titleKey: "nav.notifications",
 			url: "/admin/notifications",
 			icon: <BellIcon />,
 		},
 		{
-			title: "Activity log",
+			titleKey: "nav.activity",
 			url: "/admin/activity",
 			icon: <ScrollTextIcon />,
 		},
 	],
 	userLinks: [
 		{
-			title: "Profile",
+			titleKey: "nav.profile",
 			url: "/admin/profile",
 			icon: <UserCircleIcon />,
 		},
 		{
-			title: "Passkeys",
+			titleKey: "nav.passkeys",
 			url: "/admin/passkeys",
 			icon: <FingerprintIcon />,
 		},
 		{
-			title: "Change password",
+			titleKey: "nav.changePassword",
 			url: "/admin/change-password",
 			icon: <KeyRoundIcon />,
 		},
 		{
-			title: "Settings",
+			titleKey: "nav.settings",
 			url: "/admin/settings",
 			icon: <SettingsIcon />,
 		},
 	],
-};
+} satisfies Record<string, SidebarLink[]>;
 
 const AdminSidebar = ({
 	user,
@@ -173,25 +181,28 @@ const AdminSidebar = ({
 				</SidebarMenu>
 			</SidebarHeader>
 			<SidebarContent>
-				<NavSecondary items={data.overview} title="Overview" />
+				<NavSecondary items={data.overview} titleKey="nav.group.overview" />
 				<NavSecondary
 					items={[
 						...data.learning,
 						...(howItWorksEnabled && !howItWorksSeen
 							? [
 									{
-										title: "How it works",
+										titleKey: "nav.howItWorks" as const,
 										icon: <CircleHelpIcon />,
 										onClick: () => setTutorialOpen(true),
 									},
 								]
 							: []),
 					]}
-					title="Learning"
+					titleKey="nav.group.learning"
 				/>
-				<NavSecondary items={data.finance} title="Finance" />
-				<NavSecondary items={data.people} title="People" />
-				<NavSecondary items={data.administration} title="Administration" />
+				<NavSecondary items={data.finance} titleKey="nav.group.finance" />
+				<NavSecondary items={data.people} titleKey="nav.group.people" />
+				<NavSecondary
+					items={data.administration}
+					titleKey="nav.group.administration"
+				/>
 			</SidebarContent>
 			<SidebarFooter>
 				<NavUser

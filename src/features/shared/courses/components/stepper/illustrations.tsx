@@ -477,6 +477,142 @@ export function RevenueSplitArt({ className }: ArtProps) {
 	);
 }
 
+export function RejectCourseArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Reject this course" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={6}>
+					<rect
+						x="56"
+						y="46"
+						width="128"
+						height="98"
+						rx="12"
+						className="fill-card stroke-primary/50"
+						strokeWidth="2.5"
+					/>
+					<rect
+						x="74"
+						y="64"
+						width="62"
+						height="9"
+						rx="4.5"
+						className="fill-primary/30"
+					/>
+					<rect
+						x="74"
+						y="78"
+						width="44"
+						height="7"
+						rx="3.5"
+						className="fill-muted-foreground/25"
+					/>
+					<g
+						className="stroke-muted-foreground/30"
+						strokeWidth="3"
+						strokeLinecap="round"
+					>
+						<DrawPath d="M74 104h96" fill="none" />
+						<DrawPath d="M74 118h64" fill="none" />
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<Breathe duration={2.6} min={0.7}>
+					<g transform="rotate(-12 150 108)">
+						<circle
+							cx="150"
+							cy="108"
+							r="30"
+							className="fill-card stroke-primary"
+							strokeWidth="3"
+						/>
+						<path
+							d="M138 96l24 24M162 96l-24 24"
+							className="stroke-primary"
+							strokeWidth="4"
+							strokeLinecap="round"
+						/>
+					</g>
+				</Breathe>
+			</motion.g>
+
+			<Spark x={48} y={40} r={5} duration={3} />
+			<Spark x={196} y={60} r={4.5} duration={2.8} delay={0.5} />
+			<Spark x={186} y={158} r={5} duration={3.4} delay={0.9} />
+		</ArtSvg>
+	);
+}
+
+export function RequestChangesArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Request changes" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={6}>
+					<rect
+						x="56"
+						y="46"
+						width="128"
+						height="98"
+						rx="12"
+						className="fill-card stroke-primary/50"
+						strokeWidth="2.5"
+					/>
+					<rect
+						x="74"
+						y="64"
+						width="62"
+						height="9"
+						rx="4.5"
+						className="fill-primary/30"
+					/>
+					<g
+						className="stroke-muted-foreground/30"
+						strokeWidth="3"
+						strokeLinecap="round"
+					>
+						<DrawPath d="M74 90h96" fill="none" />
+						<DrawPath d="M74 104h84" fill="none" />
+					</g>
+					<DrawPath
+						d="M74 118h64"
+						className="stroke-primary/60"
+						strokeWidth="3"
+						strokeLinecap="round"
+						fill="none"
+					/>
+				</Floaty>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<Floaty amount={7} duration={5} delay={0.2}>
+					<g transform="rotate(45 168 128)">
+						<rect
+							x="160"
+							y="96"
+							width="16"
+							height="56"
+							rx="4"
+							className="fill-primary/20 stroke-primary/60"
+							strokeWidth="2"
+						/>
+						<path
+							d="M160 96l8-14 8 14z"
+							className="fill-primary stroke-primary/60"
+							strokeWidth="2"
+						/>
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={48} y={40} r={5} duration={3} />
+			<Spark x={196} y={60} r={4.5} duration={2.8} delay={0.5} />
+			<Spark x={186} y={158} r={5} duration={3.4} delay={0.9} />
+		</ArtSvg>
+	);
+}
+
 export function MegaphoneArt({ className }: ArtProps) {
 	return (
 		<ArtSvg label="Write your announcement" className={className}>

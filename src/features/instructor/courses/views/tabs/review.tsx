@@ -17,13 +17,12 @@ export function CourseReviewTab({
 	return (
 		<ListCard
 			title="Review"
-			description="Feedback and revenue-split negotiation for this course."
+			description="Feedback and the approve/reject decision for this course."
 		>
 			<ReviewThread
 				role={role}
 				courseId={courseId}
 				status={course.status}
-				splitPercentage={course.splitPercentage}
 				isPublished={course.isPublished}
 			/>
 		</ListCard>

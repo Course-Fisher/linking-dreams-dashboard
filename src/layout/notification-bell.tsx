@@ -23,11 +23,13 @@ import {
 	getNotificationsOptions,
 	getUnreadNotificationsCountOptions,
 } from "#/features/shared/notifications/queries";
+import { formatNumber } from "#/lib/format";
+import { type MessageKey, useTranslation } from "#/lib/i18n";
 
 const READ_FILTERS = [
-	{ value: "all", label: "All" },
-	{ value: "unread", label: "Unread" },
-] as const;
+	{ value: "all", labelKey: "common.all" },
+	{ value: "unread", labelKey: "common.unread" },
+] as const satisfies ReadonlyArray<{ value: string; labelKey: MessageKey }>;
 
 type ReadFilter = (typeof READ_FILTERS)[number]["value"];
 
@@ -36,6 +38,7 @@ export function NotificationBell({
 }: {
 	userRole: "admin" | "instructor" | "student";
 }) {
+	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
 	const [readFilter, setReadFilter] = useState<ReadFilter>("all");
 
@@ -59,14 +62,14 @@ export function NotificationBell({
 					<BellIcon />
 					{unreadCount > 0 && (
 						<Badge className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-destructive p-0 px-1 text-[11px] font-bold text-white">
-							{unreadCount > 99 ? "99+" : unreadCount}
+							{unreadCount > 99 ? "99+" : formatNumber(unreadCount)}
 						</Badge>
 					)}
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-80 p-0" sideOffset={8}>
 				<div className="flex items-center justify-between gap-2 border-b px-3 py-2.5">
-					<span className="text-sm font-bold">Notifications</span>
+					<span className="text-sm font-bold">{t("notifications.title")}</span>
 					{unreadCount > 0 && (
 						<Tooltip>
 							<TooltipTrigger asChild>
@@ -79,7 +82,7 @@ export function NotificationBell({
 									<CheckCheckIcon />
 								</Button>
 							</TooltipTrigger>
-							<TooltipContent>Mark all as read</TooltipContent>
+							<TooltipContent>{t("notifications.markAllRead")}</TooltipContent>
 						</Tooltip>
 					)}
 				</div>
@@ -93,8 +96,10 @@ export function NotificationBell({
 							className="h-7 px-2.5 text-xs"
 							onClick={() => setReadFilter(f.value)}
 						>
-							{f.label}
-							{f.value === "unread" && unreadCount > 0 && ` (${unreadCount})`}
+							{t(f.labelKey)}
+							{f.value === "unread" &&
+								unreadCount > 0 &&
+								` (${formatNumber(unreadCount)})`}
 						</Button>
 					))}
 				</div>
@@ -108,13 +113,13 @@ export function NotificationBell({
 						<NotificationsEmptyArt className="w-28" />
 						<p className="text-sm font-medium">
 							{readFilter === "unread"
-								? "No unread notifications"
-								: "You're all caught up"}
+								? t("notifications.emptyUnread")
+								: t("notifications.emptyAll")}
 						</p>
 						<p className="text-xs text-muted-foreground">
 							{readFilter === "unread"
-								? 'Switch to "All" to see read ones.'
-								: "No notifications yet"}
+								? t("notifications.emptyUnreadHint")
+								: t("notifications.emptyAllHint")}
 						</p>
 					</div>
 				) : (
@@ -139,7 +144,7 @@ export function NotificationBell({
 							asChild
 						>
 							<Link to="/admin/notifications" onClick={() => setOpen(false)}>
-								View all notifications
+								{t("notifications.viewAll")}
 							</Link>
 						</Button>
 					</div>

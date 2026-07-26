@@ -24,10 +24,11 @@ import {
 	useSidebar,
 } from "#/components/ui/sidebar.tsx";
 import { useSignOut } from "#/hooks/use-sign-out";
+import { type MessageKey, useTranslation } from "#/lib/i18n";
 import type { IUser } from "#/routes/__root";
 
 type NavLink = {
-	title: string;
+	titleKey: MessageKey;
 	url: string;
 	icon: React.ReactNode;
 };
@@ -45,6 +46,7 @@ export function NavUser({
 }) {
 	const { isMobile } = useSidebar();
 	const handleSignOut = useSignOut(loginPath);
+	const { t } = useTranslation();
 	const initials = user.name
 		.split(" ")
 		.map((part) => part[0])
@@ -102,7 +104,7 @@ export function NavUser({
 										<DropdownMenuItem key={link.url} asChild>
 											<Link to={link.url}>
 												{link.icon}
-												{link.title}
+												{t(link.titleKey)}
 											</Link>
 										</DropdownMenuItem>
 									))}
@@ -112,7 +114,7 @@ export function NavUser({
 						)}
 						<DropdownMenuItem variant="destructive" onClick={handleSignOut}>
 							<LogOutIcon />
-							Log out
+							{t("common.logOut")}
 						</DropdownMenuItem>
 					</DropdownMenuContent>
 				</DropdownMenu>

@@ -13,6 +13,12 @@ import { NotFoundView } from "#/components/shared/not-found";
 import { Button } from "#/components/ui/button";
 import { Toaster } from "#/components/ui/sonner";
 import { TooltipProvider } from "#/components/ui/tooltip";
+import {
+	getDictionaryOptions,
+	getInitialLocale,
+	useTranslation,
+} from "#/lib/i18n";
+import { LocaleProvider } from "#/lib/i18n/provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
@@ -70,20 +76,34 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			},
 		],
 	}),
+	loader: async ({ context }) => {
+		await context.queryClient
+			.ensureQueryData(getDictionaryOptions(getInitialLocale()))
+			.catch(() => undefined);
+	},
 	shellComponent: RootDocument,
 	notFoundComponent: () => (
 		<div className="flex min-h-svh items-center justify-center">
 			<NotFoundView />
 		</div>
 	),
-	errorComponent: ({ error, reset }) => (
+	errorComponent: RootErrorComponent,
+});
+
+function RootErrorComponent({
+	error,
+	reset,
+}: {
+	error?: Error;
+	reset: () => void;
+}) {
+	const { t } = useTranslation();
+
+	return (
 		<div className="flex min-h-svh items-center justify-center p-4">
 			<EmptyState
 				art={<ErrorArt />}
-				title={
-					error?.message ||
-					"Something went wrong. Please check your connection and try again."
-				}
+				title={error?.message || t("common.errorWithConnection")}
 				action={
 					<Button
 						onClick={() => {
@@ -91,17 +111,19 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 							window.location.reload();
 						}}
 					>
-						Retry
+						{t("common.retry")}
 					</Button>
 				}
 			/>
 		</div>
-	),
-});
+	);
+}
 
 function RootDocument() {
+	const locale = getInitialLocale();
+
 	return (
-		<html lang="en" suppressHydrationWarning>
+		<html lang={locale} suppressHydrationWarning>
 			<head>
 				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: intentional inline theme init script */}
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
@@ -110,7 +132,9 @@ function RootDocument() {
 			<body className="font-sans antialiased">
 				<TooltipProvider>
 					<ThemeProvider defaultTheme="system" storageKey="theme">
-						<Outlet />
+						<LocaleProvider>
+							<Outlet />
+						</LocaleProvider>
 					</ThemeProvider>
 				</TooltipProvider>
 				<TanStackDevtools

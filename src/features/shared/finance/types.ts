@@ -3,8 +3,23 @@ export interface IInstructorBalance {
 	name: string;
 	email: string;
 	totalEarned: string;
+	totalRefunded: string;
+	totalAdjustments: string;
+	netEarned: string;
 	totalSettled: string;
 	balanceDue: string;
+	grossSales?: string;
+}
+
+export interface IPayoutPreview {
+	instructorId: string;
+	entryCount: number;
+	saleCount: number;
+	sales: string;
+	clawback: string;
+	adjustments: string;
+	payable: string;
+	canRelease: boolean;
 }
 
 export interface ISettlement {
@@ -13,22 +28,42 @@ export interface ISettlement {
 	amount: string;
 	releasedBy: { name: string } | null;
 	createdAt: string;
-	enrollmentCount: number;
+	saleCount: number;
+	sales: string;
+	clawback: string;
 }
 
-export type IDaybookEntryType = "sale" | "refund" | "payout";
+export type IDaybookEntryType = "sale" | "refund" | "payout" | "adjustment";
 
 export interface IDaybookEntry {
-	id: string;
+	id: number;
 	type: IDaybookEntryType;
+	direction: "credit" | "debit";
 	occurredAt: string;
 	instructorId: string;
 	instructorName: string;
 	courseTitle: string | null;
+	moduleTitle: string | null;
 	studentName: string | null;
 	grossAmount: string;
-	instructorAmount: string;
-	direction: "credit" | "debit";
+	splitPercentage: string;
+	amount: string;
+	note: string | null;
+	settlementId: number | null;
+	transactionId: number | null;
+	runningBalance: string | null;
+	isSettled: boolean;
+}
+
+export interface IDaybookSummary {
+	entryCount: number;
+	grossSales: string;
+	earned: string;
+	refunds: string;
+	payouts: string;
+	adjustments: string;
+	platformShare: string;
+	netMovement: string;
 }
 
 export interface ILedgerAccount {
@@ -41,6 +76,13 @@ export interface ILedgerAccount {
 	closingBalance: string;
 }
 
+export interface ICreateAdjustmentPayload {
+	instructorId: string;
+	direction: "credit" | "debit";
+	amount: number;
+	note: string;
+}
+
 export interface IFinanceRangeParams extends Record<string, unknown> {
 	from?: string;
 	to?: string;
@@ -50,6 +92,7 @@ export interface IFinanceRangeParams extends Record<string, unknown> {
 
 export interface IDaybookParams extends IFinanceRangeParams {
 	type?: IDaybookEntryType;
+	courseId?: number;
 }
 
 export interface IPagedResponse<T> {

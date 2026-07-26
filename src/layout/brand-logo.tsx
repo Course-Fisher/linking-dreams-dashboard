@@ -1,3 +1,5 @@
+import { useTranslation } from "#/lib/i18n";
+
 export function BrandMark({ className }: { className?: string }) {
 	return (
 		<svg
@@ -23,6 +25,8 @@ export function BrandMark({ className }: { className?: string }) {
 }
 
 export function BrandLogo() {
+	const { t } = useTranslation();
+
 	return (
 		<>
 			<div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
@@ -33,7 +37,7 @@ export function BrandLogo() {
 					Linking <span className="text-sidebar-primary">Dreams</span>
 				</span>
 				<span className="truncate text-[11px] text-sidebar-foreground/60">
-					Nepal's Leading Education Platform
+					{t("brand.tagline")}
 				</span>
 			</div>
 		</>

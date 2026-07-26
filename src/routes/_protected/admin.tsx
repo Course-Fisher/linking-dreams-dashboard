@@ -21,6 +21,7 @@ import { TourOverlay, useTourAutostart } from "#/features/shared/tutorial";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
 import { NotificationBell } from "#/layout/notification-bell";
+import { useTranslation } from "#/lib/i18n";
 import { authClient } from "../../lib/auth-client";
 import type { IUser } from "../__root";
 
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/_protected/admin")({
 function RouteComponent() {
 	const { data: session, isPending } = authClient.useSession();
 	const navigate = useNavigate();
+	const { t } = useTranslation();
 	useNotificationsStream();
 
 	const { data: organization, isLoading: isOrgLoading } = useQuery({
@@ -92,10 +94,10 @@ function RouteComponent() {
 					art={
 						<FeatureLoadingArt
 							glyph={featureGlyphs.session}
-							label="Verifying session"
+							label={t("session.verifying")}
 						/>
 					}
-					text="Verifying your session…"
+					text={t("session.verifyingLong")}
 				/>
 			</div>
 		);
