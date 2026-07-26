@@ -114,7 +114,7 @@ export function RefundsView({
 							if (refundId) {
 								navigate({
 									to: "/admin/refunds",
-									search: (prev) => ({ ...prev, refundId: undefined }),
+									search: { status, refundId: undefined },
 									replace: true,
 								});
 							}

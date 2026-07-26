@@ -17,11 +17,13 @@ export interface IChatMessage {
 export type ChatGroupItem =
 	| { kind: "day"; key: string; label: string }
 	| {
-			kind: "message";
+			kind: "run";
 			key: string;
-			message: IChatMessage;
-			isFirstOfRun: boolean;
-			isLastOfRun: boolean;
+			authorId: string;
+			authorName: string;
+			authorImage?: string | null;
+			isOwn: boolean;
+			messages: IChatMessage[];
 	  };
 
 function dayLabel(value: string): string {
@@ -34,42 +36,40 @@ function dayLabel(value: string): string {
 
 export function groupMessages(messages: IChatMessage[]): ChatGroupItem[] {
 	const items: ChatGroupItem[] = [];
+	let run: Extract<ChatGroupItem, { kind: "run" }> | null = null;
+	let prevDate: Date | null = null;
 
-	messages.forEach((message, i) => {
-		const prev = messages[i - 1];
-		const next = messages[i + 1];
-
-		const prevDate = prev ? new Date(prev.createdAt) : null;
+	for (const message of messages) {
 		const date = new Date(message.createdAt);
-		const nextDate = next ? new Date(next.createdAt) : null;
+		const sameDay =
+			prevDate &&
+			!Number.isNaN(prevDate.getTime()) &&
+			!Number.isNaN(date.getTime()) &&
+			isSameDay(prevDate, date);
 
-		const startsDay =
-			!prevDate ||
-			Number.isNaN(prevDate.getTime()) ||
-			Number.isNaN(date.getTime()) ||
-			!isSameDay(prevDate, date);
-
-		if (startsDay) {
+		if (!sameDay) {
 			const label = dayLabel(message.createdAt);
-			if (label) {
-				items.push({ kind: "day", key: `day-${message.id}`, label });
-			}
+			if (label) items.push({ kind: "day", key: `day-${message.id}`, label });
+			run = null;
 		}
 
-		const endsDay =
-			!nextDate ||
-			Number.isNaN(nextDate.getTime()) ||
-			Number.isNaN(date.getTime()) ||
-			!isSameDay(date, nextDate);
+		if (run && run.authorId === message.authorId) {
+			run.messages.push(message);
+		} else {
+			run = {
+				kind: "run",
+				key: `run-${message.id}`,
+				authorId: message.authorId,
+				authorName: message.authorName,
+				authorImage: message.authorImage,
+				isOwn: message.isOwn,
+				messages: [message],
+			};
+			items.push(run);
+		}
 
-		items.push({
-			kind: "message",
-			key: `message-${message.id}`,
-			message,
-			isFirstOfRun: startsDay || prev?.authorId !== message.authorId,
-			isLastOfRun: endsDay || next?.authorId !== message.authorId,
-		});
-	});
+		prevDate = date;
+	}
 
 	return items;
 }

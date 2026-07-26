@@ -74,56 +74,67 @@ export function ChatThread({
 								);
 							}
 
-							const { message, isFirstOfRun, isLastOfRun } = item;
+							const lastMessage = item.messages.at(-1) as IChatMessage;
+
 							return (
 								<MessageScrollerItem
 									key={item.key}
 									scrollAnchor={item.key === lastKey}
 								>
 									<Message
-										align={message.isOwn ? "end" : "start"}
-										className={cn(isFirstOfRun && "mt-3 first:mt-0")}
+										align={item.isOwn ? "end" : "start"}
+										className="mt-3 first:mt-0"
 									>
-										<MessageAvatar
-											className={cn(!isLastOfRun && "invisible")}
-										>
+										<MessageAvatar>
 											<Avatar className="size-8">
-												{message.authorImage && (
+												{item.authorImage && (
 													<AvatarImage
-														src={message.authorImage}
-														alt={message.authorName}
+														src={item.authorImage}
+														alt={item.authorName}
 													/>
 												)}
 												<AvatarFallback className="text-xs font-bold">
-													{initials(message.authorName)}
+													{initials(item.authorName)}
 												</AvatarFallback>
 											</Avatar>
 										</MessageAvatar>
 
 										<MessageContent>
-											{isFirstOfRun && (
-												<MessageHeader className="gap-1.5">
-													<span className="truncate">{message.authorName}</span>
-													{message.headerExtra}
-												</MessageHeader>
-											)}
+											<MessageHeader className="gap-1.5">
+												<span className="truncate">{item.authorName}</span>
+											</MessageHeader>
+
 											<BubbleGroup>
-												<Bubble
-													variant={
-														message.variant ??
-														(message.isOwn ? "tinted" : "muted")
-													}
-													align={message.isOwn ? "end" : "start"}
-												>
-													<BubbleContent>{message.body}</BubbleContent>
-												</Bubble>
+												{item.messages.map((message) => (
+													<div key={message.id} className="flex flex-col gap-1">
+														<Bubble
+															variant={
+																message.variant ??
+																(item.isOwn ? "tinted" : "muted")
+															}
+															align={item.isOwn ? "end" : "start"}
+														>
+															<BubbleContent>
+																{message.headerExtra && (
+																	<div className="mb-1 flex">
+																		{message.headerExtra}
+																	</div>
+																)}
+																{message.body}
+															</BubbleContent>
+														</Bubble>
+														{message.footer && (
+															<MessageFooter className="gap-2">
+																{message.footer}
+															</MessageFooter>
+														)}
+													</div>
+												))}
 											</BubbleGroup>
-											{isLastOfRun && (
-												<MessageFooter className="gap-2">
-													<span>{formatTime(message.createdAt)}</span>
-													{message.footer}
-												</MessageFooter>
-											)}
+
+											<MessageFooter className="gap-2">
+												<span>{formatTime(lastMessage.createdAt)}</span>
+											</MessageFooter>
 										</MessageContent>
 									</Message>
 								</MessageScrollerItem>

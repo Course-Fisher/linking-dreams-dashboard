@@ -69,8 +69,9 @@ export const getLedgerOptions = (params: IFinanceRangeParams) =>
 export const getSettlementsOptions = (
 	viewerRole: "admin" | "instructor",
 	instructorId?: string,
+	page = 1,
 ) =>
 	queryOptions({
-		queryKey: financeKeys.settlements(instructorId),
-		queryFn: () => fetchSettlements(viewerRole, instructorId),
+		queryKey: financeKeys.settlements(instructorId, page),
+		queryFn: () => fetchSettlements(viewerRole, instructorId, page),
 	});

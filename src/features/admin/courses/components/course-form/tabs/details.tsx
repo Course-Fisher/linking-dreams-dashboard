@@ -24,8 +24,6 @@ const schema = z.object({
 	level: z.enum(["beginner", "intermediate", "advanced"]),
 	type: z.enum(["online", "offline", "private"]),
 	language: z.string(),
-	captions: z.array(z.string()),
-	hasCertificate: z.boolean(),
 });
 
 const FORM_ID = "course-details-form";
@@ -44,15 +42,12 @@ export function DetailsTab({ course }: { course: ICourse }) {
 			level: course.level ?? "beginner",
 			type: course.type ?? "online",
 			language: course.language ?? "English",
-			captions: course.captions ?? [],
-			hasCertificate: course.hasCertificate ?? false,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
-			const captions = value.captions.map((c) => c.trim()).filter(Boolean);
 			updateMutation.mutate({
 				id: course.id,
-				data: { ...value, captions },
+				data: value,
 			});
 		},
 	});
@@ -60,7 +55,7 @@ export function DetailsTab({ course }: { course: ICourse }) {
 	return (
 		<ListCard
 			title="Details"
-			description="Category, level, course type, language, and certificate."
+			description="Category, level, course type, and language."
 			footer={
 				canUpdate && (
 					<div className="flex w-full justify-end">
@@ -131,7 +126,7 @@ export function DetailsTab({ course }: { course: ICourse }) {
 					<FieldSeparator />
 
 					<FieldSet>
-						<FieldLegend>Language &amp; accessibility</FieldLegend>
+						<FieldLegend>Language</FieldLegend>
 						<FieldGroup>
 							<form.AppField name="language">
 								{(field) => (
@@ -141,33 +136,6 @@ export function DetailsTab({ course }: { course: ICourse }) {
 											label: l.label,
 											value: l.value,
 										}))}
-									/>
-								)}
-							</form.AppField>
-
-							<form.AppField name="captions">
-								{(field) => (
-									<field.StringListField
-										label="Captions / subtitles"
-										placeholder="e.g. English"
-										addLabel="Add caption language"
-										description="Languages that subtitles are available in."
-									/>
-								)}
-							</form.AppField>
-						</FieldGroup>
-					</FieldSet>
-
-					<FieldSeparator />
-
-					<FieldSet>
-						<FieldLegend>Certificate</FieldLegend>
-						<FieldGroup>
-							<form.AppField name="hasCertificate">
-								{(field) => (
-									<field.SwitchField
-										title="Certificate of completion"
-										description="Students receive a certificate upon finishing the course."
 									/>
 								)}
 							</form.AppField>

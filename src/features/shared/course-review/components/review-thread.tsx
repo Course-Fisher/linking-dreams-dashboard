@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ChatComposer } from "#/components/shared/chat/chat-composer";
 import { ChatThread } from "#/components/shared/chat/chat-thread";
 import type { IChatMessage } from "#/components/shared/chat/group-messages";
+import { EmptyState } from "#/components/shared/empty-state";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
@@ -99,7 +100,7 @@ export function ReviewThread({
 
 	if (isLoading) {
 		return (
-			<div className="flex min-h-[160px] items-center justify-center">
+			<div className="flex min-h-0 flex-1 items-center justify-center">
 				<Spinner className="size-8" />
 			</div>
 		);
@@ -108,7 +109,7 @@ export function ReviewThread({
 	const thread = events ?? [];
 
 	return (
-		<div className="flex flex-col gap-4">
+		<div className="flex min-h-0 flex-1 flex-col gap-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<div className="flex items-center gap-2">
 					<Badge
@@ -170,8 +171,11 @@ export function ReviewThread({
 			</div>
 
 			<ChatThread
-				className="h-96"
+				className="min-h-64 flex-1"
 				messages={thread.map((event) => toChatMessage(event, role))}
+				emptyState={
+					<EmptyState title="No feedback yet, messages will appear here once the conversation starts." />
+				}
 			/>
 
 			{canUpdate && (

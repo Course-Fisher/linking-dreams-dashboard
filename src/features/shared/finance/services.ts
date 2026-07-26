@@ -45,13 +45,14 @@ export const fetchPayoutPreview = async (
 export const fetchSettlements = async (
 	viewerRole: ViewerRole,
 	instructorId?: string,
+	page = 1,
 ) => {
 	const url =
 		viewerRole === "admin"
 			? `finance/instructors/${instructorId}/settlements`
 			: "finance/settlements";
 	const { data } = await axiosInstance.get<IPagedResponse<ISettlement>>(url, {
-		params: { limit: 20 },
+		params: { page, limit: 20 },
 	});
 	return data;
 };

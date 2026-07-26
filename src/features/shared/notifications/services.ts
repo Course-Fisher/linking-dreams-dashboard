@@ -9,7 +9,7 @@ import type { INotification, INotificationsPage } from "./types";
 export async function getNotifications(params?: {
 	page?: number;
 	limit?: number;
-	type?: string;
+	type?: string | string[];
 	category?: string;
 	studentId?: string;
 	isRead?: boolean;

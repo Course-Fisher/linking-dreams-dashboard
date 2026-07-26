@@ -1,19 +1,66 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { LoadingState } from "#/components/shared/loading-state";
-import { TableShell } from "#/components/shared/table/table-shell";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "#/components/ui/table";
+import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-illustrations";
 import { getSettlementsOptions } from "#/features/shared/finance/queries";
+import type { ISettlement } from "#/features/shared/finance/types";
 import { formatDateTime } from "#/lib/date";
 import { formatMoney } from "#/lib/format";
+
+const columns: ColumnDef<ISettlement>[] = [
+	{
+		id: "id",
+		header: "Settlement",
+		cell: ({ row }) => <span className="font-medium">#{row.original.id}</span>,
+	},
+	{
+		id: "covered",
+		header: "Covered",
+		cell: ({ row }) => {
+			const clawback = Number(row.original.clawback);
+			return (
+				<div className="flex flex-col">
+					<span>
+						{row.original.saleCount}{" "}
+						{row.original.saleCount === 1 ? "sale" : "sales"} ·{" "}
+						{formatMoney(row.original.sales)}
+					</span>
+					{clawback > 0 && (
+						<span className="text-destructive text-xs">
+							less {formatMoney(row.original.clawback)} refunded
+						</span>
+					)}
+				</div>
+			);
+		},
+	},
+	{
+		id: "amount",
+		header: () => <div className="text-right">Paid</div>,
+		cell: ({ row }) => (
+			<div className="text-right font-medium tabular-nums">
+				{formatMoney(row.original.amount)}
+			</div>
+		),
+	},
+	{
+		id: "releasedBy",
+		header: "Released by",
+		cell: ({ row }) => <span>{row.original.releasedBy?.name ?? "-"}</span>,
+	},
+	{
+		id: "createdAt",
+		header: "Date",
+		cell: ({ row }) => (
+			<span className="whitespace-nowrap">
+				{formatDateTime(row.original.createdAt)}
+			</span>
+		),
+	},
+];
 
 export function SettlementHistoryTable({
 	viewerRole,
@@ -22,8 +69,9 @@ export function SettlementHistoryTable({
 	viewerRole: "admin" | "instructor";
 	instructorId?: string;
 }) {
-	const { data, isLoading } = useQuery(
-		getSettlementsOptions(viewerRole, instructorId),
+	const [page, setPage] = useState(1);
+	const { data, isLoading, isFetching } = useQuery(
+		getSettlementsOptions(viewerRole, instructorId, page),
 	);
 	const settlements = data?.data ?? [];
 
@@ -43,49 +91,13 @@ export function SettlementHistoryTable({
 	}
 
 	return (
-		<TableShell>
-			<Table>
-				<TableHeader>
-					<TableRow>
-						<TableHead>Settlement</TableHead>
-						<TableHead>Covered</TableHead>
-						<TableHead className="text-right">Paid</TableHead>
-						<TableHead>Released by</TableHead>
-						<TableHead>Date</TableHead>
-					</TableRow>
-				</TableHeader>
-				<TableBody>
-					{settlements.map((settlement) => {
-						const clawback = Number(settlement.clawback);
-						return (
-							<TableRow key={settlement.id}>
-								<TableCell className="font-medium">#{settlement.id}</TableCell>
-								<TableCell>
-									<div className="flex flex-col">
-										<span>
-											{settlement.saleCount}{" "}
-											{settlement.saleCount === 1 ? "sale" : "sales"} ·{" "}
-											{formatMoney(settlement.sales)}
-										</span>
-										{clawback > 0 && (
-											<span className="text-destructive text-xs">
-												less {formatMoney(settlement.clawback)} refunded
-											</span>
-										)}
-									</div>
-								</TableCell>
-								<TableCell className="text-right font-medium tabular-nums">
-									{formatMoney(settlement.amount)}
-								</TableCell>
-								<TableCell>{settlement.releasedBy?.name ?? "-"}</TableCell>
-								<TableCell className="whitespace-nowrap">
-									{formatDateTime(settlement.createdAt)}
-								</TableCell>
-							</TableRow>
-						);
-					})}
-				</TableBody>
-			</Table>
-		</TableShell>
+		<ServerDataTable
+			columns={columns}
+			data={settlements}
+			page={page}
+			hasMore={data?.hasMore ?? false}
+			onPageChange={setPage}
+			isFetching={isFetching}
+		/>
 	);
 }

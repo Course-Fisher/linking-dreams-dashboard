@@ -1,16 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { BellIcon, CheckCheckIcon } from "lucide-react";
+import { BellIcon, CheckCheckIcon, ListFilterIcon } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
 	DropdownMenu,
+	DropdownMenuCheckboxItem,
 	DropdownMenuContent,
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
 import { ItemGroup } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
+import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
 import {
 	Tooltip,
 	TooltipContent,
@@ -20,6 +22,7 @@ import { NotificationsEmptyArt } from "#/features/shared/notifications/component
 import { NotificationItem } from "#/features/shared/notifications/components/notification-item";
 import { useMarkAllNotificationsRead } from "#/features/shared/notifications/mutations";
 import {
+	getNotificationFiltersOptions,
 	getNotificationsOptions,
 	getUnreadNotificationsCountOptions,
 } from "#/features/shared/notifications/queries";
@@ -41,12 +44,15 @@ export function NotificationBell({
 	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
 	const [readFilter, setReadFilter] = useState<ReadFilter>("all");
+	const [typeFilter, setTypeFilter] = useState<string[]>([]);
 
 	const { data: unreadData } = useQuery(getUnreadNotificationsCountOptions());
+	const { data: filterOptions } = useQuery(getNotificationFiltersOptions());
 	const { data: notificationsData, isLoading } = useQuery(
 		getNotificationsOptions({
 			limit: 20,
 			isRead: readFilter === "unread" ? false : undefined,
+			type: typeFilter.length > 0 ? typeFilter : undefined,
 		}),
 	);
 
@@ -87,21 +93,68 @@ export function NotificationBell({
 					)}
 				</div>
 
-				<div className="flex items-center gap-1 border-b px-2 py-1.5">
-					{READ_FILTERS.map((f) => (
-						<Button
-							key={f.value}
-							variant={readFilter === f.value ? "secondary" : "ghost"}
-							size="sm"
-							className="h-7 px-2.5 text-xs"
-							onClick={() => setReadFilter(f.value)}
+				<div className="flex items-center justify-between gap-2 border-b px-2 py-1.5">
+					<ToggleGroup
+						type="single"
+						variant="outline"
+						size="sm"
+						value={readFilter}
+						onValueChange={(value) => {
+							if (value) setReadFilter(value as ReadFilter);
+						}}
+					>
+						{READ_FILTERS.map((f) => (
+							<ToggleGroupItem
+								key={f.value}
+								value={f.value}
+								className="h-7 px-2.5 text-xs"
+							>
+								{t(f.labelKey)}
+								{f.value === "unread" &&
+									unreadCount > 0 &&
+									` (${formatNumber(unreadCount)})`}
+							</ToggleGroupItem>
+						))}
+					</ToggleGroup>
+
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								className="relative shrink-0"
+							>
+								<ListFilterIcon />
+								{typeFilter.length > 0 && (
+									<Badge className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-primary p-0 px-1 text-[10px] font-bold">
+										{typeFilter.length}
+									</Badge>
+								)}
+								<span className="sr-only">Filter by notification type</span>
+							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent
+							align="end"
+							className="max-h-72 overflow-y-auto"
 						>
-							{t(f.labelKey)}
-							{f.value === "unread" &&
-								unreadCount > 0 &&
-								` (${formatNumber(unreadCount)})`}
-						</Button>
-					))}
+							{(filterOptions?.types ?? []).map((item) => (
+								<DropdownMenuCheckboxItem
+									key={item.value}
+									checked={typeFilter.includes(item.value)}
+									onSelect={(e) => e.preventDefault()}
+									onCheckedChange={(checked) =>
+										setTypeFilter((prev) =>
+											checked
+												? [...prev, item.value]
+												: prev.filter((value) => value !== item.value),
+										)
+									}
+								>
+									{item.label}
+								</DropdownMenuCheckboxItem>
+							))}
+						</DropdownMenuContent>
+					</DropdownMenu>
 				</div>
 
 				{isLoading ? (

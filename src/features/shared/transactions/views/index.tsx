@@ -221,7 +221,7 @@ export function TransactionsView() {
 							if (transactionId) {
 								navigate({
 									to: "/admin/transactions",
-									search: (prev) => ({ ...prev, transactionId: undefined }),
+									search: { status, transactionId: undefined },
 									replace: true,
 								});
 							}

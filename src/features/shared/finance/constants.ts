@@ -15,8 +15,8 @@ export const financeKeys = {
 	overview: () => [...financeKeys.all, "overview"] as const,
 	payoutPreview: (instructorId?: string) =>
 		[...financeKeys.all, "next-payout", instructorId] as const,
-	settlements: (instructorId?: string) =>
-		[...financeKeys.all, "settlements", instructorId] as const,
+	settlements: (instructorId?: string, page?: number) =>
+		[...financeKeys.all, "settlements", instructorId, page] as const,
 	daybook: (params?: Record<string, unknown>) =>
 		[...financeKeys.all, "daybook", params] as const,
 	daybookSummary: (params?: Record<string, unknown>) =>

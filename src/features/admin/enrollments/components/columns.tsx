@@ -49,19 +49,6 @@ export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 		),
 	},
 	{
-		id: "crn",
-		accessorKey: "crn",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="CRN" />
-		),
-		cell: ({ row }) =>
-			row.original.crn !== undefined ? (
-				<span className="font-mono text-xs">#{row.original.crn}</span>
-			) : (
-				"-"
-			),
-	},
-	{
 		id: "course",
 		header: "Course",
 		enableSorting: false,
@@ -142,9 +129,7 @@ export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 		header: "Total Paid",
 		enableSorting: false,
 		cell: ({ row }) => (
-			<div className="text-right tabular-nums">
-				{formatMoney(row.original.totalPaid)}
-			</div>
+			<div className="text-sm">{formatMoney(row.original.totalPaid)}</div>
 		),
 	},
 	{
@@ -156,7 +141,7 @@ export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 			return total === 0 ? (
 				<span className="text-xs text-muted-foreground">-</span>
 			) : (
-				<span className="text-sm tabular-nums">
+				<span className="text-sm">
 					{present}/{total}
 				</span>
 			);
@@ -171,7 +156,7 @@ export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 			return total === 0 ? (
 				<span className="text-xs text-muted-foreground">-</span>
 			) : (
-				<span className="text-sm tabular-nums">
+				<span className="text-sm">
 					{completed}/{total}
 				</span>
 			);

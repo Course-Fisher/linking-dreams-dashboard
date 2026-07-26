@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { notificationsKeys } from "./constants";
 import {
 	getNotificationFilters,
@@ -9,7 +9,7 @@ import {
 export const getNotificationsOptions = (params?: {
 	page?: number;
 	limit?: number;
-	type?: string;
+	type?: string | string[];
 	category?: string;
 	studentId?: string;
 	isRead?: boolean;
@@ -19,6 +19,7 @@ export const getNotificationsOptions = (params?: {
 	return queryOptions({
 		queryKey: notificationsKeys.list(params),
 		queryFn: () => getNotifications(params),
+		placeholderData: keepPreviousData,
 	});
 };
 
