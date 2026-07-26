@@ -1,5 +1,4 @@
 import { axiosInstance } from "#/lib/api-client";
-import type { CursorPaginationParams, IPaginatedResponse } from "#/types";
 import type {
 	ICreateModuleQueryPayload,
 	IReplyModuleQueryPayload,
@@ -26,13 +25,10 @@ export async function getMyModuleQuery(moduleId: string) {
 	return data;
 }
 
-export async function getModuleQueries(
-	moduleId: string,
-	params?: CursorPaginationParams,
-) {
-	const { data } = await axiosInstance.get<
-		IPaginatedResponse<IModuleQueryListItem>
-	>(moduleQueriesPath(moduleId), { params });
+export async function getModuleQueries(moduleId: string) {
+	const { data } = await axiosInstance.get<IModuleQueryListItem[]>(
+		moduleQueriesPath(moduleId),
+	);
 	return data;
 }
 

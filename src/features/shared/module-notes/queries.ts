@@ -1,14 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { CursorPaginationParams } from "#/types";
 import { moduleNotesKeys } from "./constants";
 import { fetchModuleNotes } from "./services";
 
-export const getModuleNotesOptions = (
-	moduleId: string,
-	params?: CursorPaginationParams,
-) =>
+export const getModuleNotesOptions = (moduleId: string) =>
 	queryOptions({
-		queryKey: moduleNotesKeys.moduleLists(moduleId, params),
-		queryFn: () => fetchModuleNotes(moduleId, params),
+		queryKey: moduleNotesKeys.moduleLists(moduleId),
+		queryFn: () => fetchModuleNotes(moduleId),
 		enabled: !!moduleId,
 	});

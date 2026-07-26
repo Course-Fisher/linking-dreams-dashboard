@@ -26,21 +26,6 @@ export function usePriceSplit(
 		setPrices((prev) => ({ ...prev, [moduleId]: sanitizeAmount(raw) }));
 	}
 
-	function distributeEvenly() {
-		if (!modules.length || targetMinor <= 0) return;
-		const base = Math.floor(targetMinor / modules.length);
-		let remainder = targetMinor - base * modules.length;
-		setPrices(
-			Object.fromEntries(
-				modules.map((m) => {
-					const extra = remainder > 0 ? 1 : 0;
-					remainder -= extra;
-					return [m.id, toInputValue(base + extra)];
-				}),
-			),
-		);
-	}
-
 	function absorbRemainder(moduleId: string) {
 		const nextMinor = Math.max(0, toMinor(prices[moduleId] ?? "0") - diffMinor);
 		setPrices((prev) => ({ ...prev, [moduleId]: toInputValue(nextMinor) }));
@@ -54,7 +39,6 @@ export function usePriceSplit(
 		isBalanced: diffMinor === 0,
 		hasTarget: targetMinor > 0,
 		setPrice,
-		distributeEvenly,
 		absorbRemainder,
 		toPayload: () =>
 			modules.map((m) => ({

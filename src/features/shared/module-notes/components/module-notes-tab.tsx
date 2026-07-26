@@ -35,7 +35,7 @@ export function ModuleNotesTab({
 		getModuleNotesOptions(moduleId),
 	);
 	const createMutation = useCreateModuleNote(moduleId, () => setIsOpen(false));
-	const notes = data?.data ?? [];
+	const notes = data ?? [];
 
 	const createDialog = canCreate && (
 		<FormDialog

@@ -42,7 +42,7 @@ export function ModuleResourcesTab({
 		setIsOpen(false),
 	);
 	const reorderMutation = useReorderModuleResources(moduleId);
-	const resources = data?.data ?? [];
+	const resources = data ?? [];
 
 	function handleReorder(orders: { id: number; order: number }[]) {
 		const orderMap = new Map(orders.map((o) => [o.id, o.order]));

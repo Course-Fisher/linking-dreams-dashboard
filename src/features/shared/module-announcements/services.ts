@@ -1,5 +1,4 @@
 import { axiosInstance } from "#/lib/api-client";
-import type { CursorPaginationParams, IPaginatedResponse } from "#/types";
 import type {
 	ICreateModuleAnnouncementPayload,
 	IUpdateModuleAnnouncementPayload,
@@ -9,13 +8,10 @@ import type { IModuleAnnouncement } from "./types";
 const moduleAnnouncementsPath = (moduleId: string) =>
 	`/modules/${moduleId}/announcements`;
 
-export async function fetchModuleAnnouncements(
-	moduleId: string,
-	params?: CursorPaginationParams,
-) {
-	const { data } = await axiosInstance.get<
-		IPaginatedResponse<IModuleAnnouncement>
-	>(moduleAnnouncementsPath(moduleId), { params });
+export async function fetchModuleAnnouncements(moduleId: string) {
+	const { data } = await axiosInstance.get<IModuleAnnouncement[]>(
+		moduleAnnouncementsPath(moduleId),
+	);
 	return data;
 }
 

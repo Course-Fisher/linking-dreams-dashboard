@@ -1,15 +1,11 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { CursorPaginationParams } from "#/types";
 import { moduleQueriesKeys } from "./constants";
 import { getModuleQueries, getModuleQuery, getMyModuleQuery } from "./services";
 
-export const getModuleQueriesOptions = (
-	moduleId: string,
-	params?: CursorPaginationParams,
-) =>
+export const getModuleQueriesOptions = (moduleId: string) =>
 	queryOptions({
-		queryKey: moduleQueriesKeys.moduleLists(moduleId, params),
-		queryFn: () => getModuleQueries(moduleId, params),
+		queryKey: moduleQueriesKeys.moduleLists(moduleId),
+		queryFn: () => getModuleQueries(moduleId),
 		enabled: !!moduleId,
 	});
 

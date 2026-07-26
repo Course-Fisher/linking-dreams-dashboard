@@ -37,7 +37,7 @@ export function ModuleAnnouncementsTab({
 	const createMutation = useCreateModuleAnnouncement(moduleId, () =>
 		setIsOpen(false),
 	);
-	const announcements = data?.data ?? [];
+	const announcements = data ?? [];
 
 	const createDialog = canCreate && (
 		<FormDialog

@@ -1,6 +1,5 @@
 "use client";
 
-import { WandSparklesIcon } from "lucide-react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { Button } from "#/components/ui/button";
@@ -64,15 +63,9 @@ export function PriceSplitPanel({
 				targetMinor={split.targetMinor}
 			/>
 
-			<div className="flex flex-wrap items-center justify-between gap-2">
-				<p className="text-xs text-muted-foreground">
-					Allocations must add up to the course price exactly.
-				</p>
-				<Button variant="outline" size="sm" onClick={split.distributeEvenly}>
-					<WandSparklesIcon />
-					Distribute evenly
-				</Button>
-			</div>
+			<p className="text-xs text-muted-foreground">
+				Allocations must add up to the course price exactly.
+			</p>
 
 			<TooltipProvider delayDuration={150}>
 				<div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto">

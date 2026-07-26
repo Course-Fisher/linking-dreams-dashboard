@@ -21,7 +21,7 @@ export function ModuleQueriesTab({ moduleId }: { moduleId: string }) {
 	const { data, isLoading } = useQuery(getModuleQueriesOptions(moduleId));
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 
-	const threads = data?.data ?? [];
+	const threads = data ?? [];
 
 	if (isLoading) {
 		return <LoadingState art={<QaLoadingArt />} text="Loading queries…" />;

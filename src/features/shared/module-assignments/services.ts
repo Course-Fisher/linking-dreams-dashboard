@@ -1,5 +1,4 @@
 import { axiosInstance } from "#/lib/api-client";
-import type { CursorPaginationParams, IPaginatedResponse } from "#/types";
 import type {
 	ICreateModuleAssignmentPayload,
 	IUpdateModuleAssignmentPayload,
@@ -9,13 +8,10 @@ import type { IModuleAssignment } from "./types";
 const moduleAssignmentsPath = (moduleId: string) =>
 	`/modules/${moduleId}/assignments`;
 
-export async function fetchModuleAssignments(
-	moduleId: string,
-	params?: CursorPaginationParams,
-) {
-	const { data } = await axiosInstance.get<
-		IPaginatedResponse<IModuleAssignment>
-	>(moduleAssignmentsPath(moduleId), { params });
+export async function fetchModuleAssignments(moduleId: string) {
+	const { data } = await axiosInstance.get<IModuleAssignment[]>(
+		moduleAssignmentsPath(moduleId),
+	);
 	return data;
 }
 

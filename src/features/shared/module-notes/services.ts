@@ -1,5 +1,4 @@
 import { axiosInstance } from "#/lib/api-client";
-import type { CursorPaginationParams, IPaginatedResponse } from "#/types";
 import type {
 	ICreateModuleNotePayload,
 	IUpdateModuleNotePayload,
@@ -8,13 +7,9 @@ import type { IModuleNote } from "./types";
 
 const moduleNotesPath = (moduleId: string) => `/modules/${moduleId}/notes`;
 
-export async function fetchModuleNotes(
-	moduleId: string,
-	params?: CursorPaginationParams,
-) {
-	const { data } = await axiosInstance.get<IPaginatedResponse<IModuleNote>>(
+export async function fetchModuleNotes(moduleId: string) {
+	const { data } = await axiosInstance.get<IModuleNote[]>(
 		moduleNotesPath(moduleId),
-		{ params },
 	);
 	return data;
 }

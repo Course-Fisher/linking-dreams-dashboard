@@ -40,7 +40,7 @@ export function ModuleAssignmentsTab({
 		setIsOpen(false),
 	);
 	const reorderMutation = useReorderModuleAssignments(moduleId);
-	const assignments = data?.data ?? [];
+	const assignments = data ?? [];
 
 	function handleReorder(orders: { id: number; order: number }[]) {
 		const orderMap = new Map(orders.map((o) => [o.id, o.order]));

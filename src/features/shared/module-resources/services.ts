@@ -1,5 +1,4 @@
 import { axiosInstance } from "#/lib/api-client";
-import type { CursorPaginationParams, IPaginatedResponse } from "#/types";
 import type {
 	ICreateModuleResourcePayload,
 	IUpdateModuleResourcePayload,
@@ -9,13 +8,9 @@ import type { IModuleResource } from "./types";
 const moduleResourcesPath = (moduleId: string) =>
 	`/modules/${moduleId}/resources`;
 
-export async function fetchModuleResources(
-	moduleId: string,
-	params?: CursorPaginationParams,
-) {
-	const { data } = await axiosInstance.get<IPaginatedResponse<IModuleResource>>(
+export async function fetchModuleResources(moduleId: string) {
+	const { data } = await axiosInstance.get<IModuleResource[]>(
 		moduleResourcesPath(moduleId),
-		{ params },
 	);
 	return data;
 }
