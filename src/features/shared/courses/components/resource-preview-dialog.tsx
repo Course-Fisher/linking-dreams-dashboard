@@ -9,7 +9,7 @@ interface ResourcePreviewItem {
 	type: string;
 	description?: string;
 	url?: string;
-	isFree: boolean;
+	isFree?: boolean;
 	files?: { id: string; url: string }[];
 }
 
