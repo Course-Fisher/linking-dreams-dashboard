@@ -16,7 +16,6 @@ export interface IModuleResource {
 	metadata?: Record<string, unknown>;
 	files: IResourceFile[];
 	order: number;
-	isFree: boolean;
 	createdAt: string;
 	updatedAt: string;
 }

@@ -20,22 +20,50 @@ export const fetchBanners = async (
 	return data;
 };
 
-export const createBanner = async (payload: ICreateBannerPayload) => {
-	const { data } = await axiosInstance.post<IBanner>("/banners", payload);
+function toRequestBody(
+	payload: ICreateBannerPayload | IUpdateBannerPayload,
+	image?: File | null,
+) {
+	if (!image) {
+		return { body: payload, headers: undefined };
+	}
+	const formData = new FormData();
+	for (const [key, value] of Object.entries(payload)) {
+		if (value !== undefined && value !== null && value !== "") {
+			formData.append(key, String(value));
+		}
+	}
+	formData.append("image", image);
+	return {
+		body: formData,
+		headers: { "Content-Type": "multipart/form-data" } as const,
+	};
+}
+
+export const createBanner = async (
+	payload: ICreateBannerPayload,
+	image?: File | null,
+) => {
+	const { body, headers } = toRequestBody(payload, image);
+	const { data } = await axiosInstance.post<IBanner>("/banners", body, {
+		headers,
+	});
 	return data;
 };
 
 export const updateBanner = async ({
 	id,
 	payload,
+	image,
 }: {
 	id: number;
 	payload: IUpdateBannerPayload;
+	image?: File | null;
 }) => {
-	const { data } = await axiosInstance.patch<IBanner>(
-		`/banners/${id}`,
-		payload,
-	);
+	const { body, headers } = toRequestBody(payload, image);
+	const { data } = await axiosInstance.patch<IBanner>(`/banners/${id}`, body, {
+		headers,
+	});
 	return data;
 };
 

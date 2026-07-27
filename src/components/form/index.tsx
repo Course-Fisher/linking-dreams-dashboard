@@ -8,6 +8,7 @@ import {
 	ComboboxField,
 	DateTimeField,
 	FileField,
+	ImageFileField,
 	NumberField,
 	RadioGroupField,
 	RichTextField,
@@ -36,6 +37,7 @@ export const { useAppForm, withForm } = createFormHook({
 		CheckboxField,
 		AttachmentImageField,
 		FileField,
+		ImageFileField,
 		StringListField,
 	},
 	formComponents: {

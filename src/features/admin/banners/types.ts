@@ -18,6 +18,8 @@ export type IBannersResponse = {
 
 export type ICreateBannerPayload = Omit<
 	IBanner,
-	"id" | "createdAt" | "updatedAt"
->;
+	"id" | "createdAt" | "updatedAt" | "imageUrl"
+> & {
+	imageUrl?: string;
+};
 export type IUpdateBannerPayload = Partial<ICreateBannerPayload>;

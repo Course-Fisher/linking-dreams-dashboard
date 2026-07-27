@@ -7,6 +7,7 @@ import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { DraggableList } from "#/components/shared/draggable-list";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
+import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import {
@@ -50,10 +51,7 @@ export function ModuleAssignmentsTab({
 		);
 		queryClient.setQueryData(
 			moduleAssignmentsKeys.moduleLists(moduleId),
-			(old: unknown) => {
-				if (!old || typeof old !== "object") return old;
-				return { ...(old as object), data: reordered };
-			},
+			() => reordered,
 		);
 		reorderMutation.mutate(orders);
 	}
@@ -83,43 +81,40 @@ export function ModuleAssignmentsTab({
 	);
 
 	return (
-		<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
-			{createDialog && <div className="flex justify-end">{createDialog}</div>}
-
-			<div className="flex min-h-0 flex-1 flex-col">
-				{isLoading ? (
-					<LoadingState
-						art={<AssignmentsLoadingArt />}
-						text="Loading assignments…"
-					/>
-				) : isError ? (
-					<ErrorState
-						text="Couldn't load assignments."
-						reset={() => refetch()}
-					/>
-				) : assignments.length === 0 ? (
-					<EmptyState
-						art={<AssignmentsEmptyArt />}
-						title="No assignments yet"
-					/>
-				) : (
-					<DraggableList
-						items={assignments}
-						getItemId={(item) => item.id}
-						getItemLabel={(item) => item.title}
-						itemNoun="assignment"
-						renderItem={(item) => (
-							<ModuleAssignmentItem
-								item={item}
-								moduleId={moduleId}
-								courseId={courseId}
-							/>
-						)}
-						onReorder={handleReorder}
-						isPending={reorderMutation.isPending}
+		<ListCard
+			title="Assignments"
+			action={createDialog}
+			isLoading={isLoading}
+			isError={isError}
+			isEmpty={assignments.length === 0}
+			loading={
+				<LoadingState
+					art={<AssignmentsLoadingArt />}
+					text="Loading assignments…"
+				/>
+			}
+			error={
+				<ErrorState text="Couldn't load assignments." reset={() => refetch()} />
+			}
+			empty={
+				<EmptyState art={<AssignmentsEmptyArt />} title="No assignments yet" />
+			}
+		>
+			<DraggableList
+				items={assignments}
+				getItemId={(item) => item.id}
+				getItemLabel={(item) => item.title}
+				itemNoun="assignment"
+				renderItem={(item) => (
+					<ModuleAssignmentItem
+						item={item}
+						moduleId={moduleId}
+						courseId={courseId}
 					/>
 				)}
-			</div>
-		</div>
+				onReorder={handleReorder}
+				isPending={reorderMutation.isPending}
+			/>
+		</ListCard>
 	);
 }

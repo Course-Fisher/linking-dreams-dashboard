@@ -9,7 +9,7 @@ import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
 import { stripHtml } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
-import { Button } from "#/components/ui/button";
+import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDateTime } from "#/lib/date";
 import {
@@ -74,37 +74,37 @@ export function ModuleAssignmentItem({
 							<Badge variant="outline">/{item.maxScore}</Badge>
 						)
 					}
+					description={description}
 					onClick={() => setIsSubmissionsOpen(true)}
 					dragHandleProps={{ ...attributes, ...listeners }}
 					actions={
 						hasActions ? (
 							<>
 								{canUpdate && (
-									<Button
-										variant="ghost"
-										size="icon-sm"
+									<IconAction
+										label="Edit assignment"
+										tooltip="Edit"
 										onClick={() => setIsEditOpen(true)}
 									>
 										<EditIcon />
-									</Button>
+									</IconAction>
 								)}
 								{canDelete && (
-									<Button
-										variant="ghost"
-										size="icon-sm"
+									<IconAction
+										label="Delete assignment"
+										tooltip="Delete"
 										onClick={() => setIsDeleteOpen(true)}
+										destructive
 									>
 										<TrashIcon />
-									</Button>
+									</IconAction>
 								)}
 							</>
 						) : (
 							<span className="text-xs text-muted-foreground">View only</span>
 						)
 					}
-				>
-					{description}
-				</ModuleItemCard>
+				/>
 			</div>
 
 			{canUpdate && (

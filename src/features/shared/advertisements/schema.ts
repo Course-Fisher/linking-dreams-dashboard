@@ -18,6 +18,7 @@ export const advertisementSchema = z.object({
 	placement: z.enum(AD_PLACEMENTS),
 	screen: z.string(),
 	courseId: z.string(),
+	imageFile: z.instanceof(File).nullable(),
 	linkUrl: z.string(),
 });
 

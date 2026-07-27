@@ -6,6 +6,7 @@ import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
+import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import {
@@ -60,31 +61,28 @@ export function ModuleNotesTab({
 	);
 
 	return (
-		<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
-			{createDialog && <div className="flex justify-end">{createDialog}</div>}
-
-			<div className="flex min-h-0 flex-1 flex-col">
-				{isLoading ? (
-					<LoadingState art={<NotesLoadingArt />} text="Loading notes…" />
-				) : isError ? (
-					<ErrorState text="Couldn't load notes." reset={() => refetch()} />
-				) : notes.length === 0 ? (
-					<EmptyState art={<NotesEmptyArt />} title="No notes yet" />
-				) : (
-					<div className="flex flex-col gap-3">
-						{notes.map((item) => (
-							<ModuleNoteItem
-								key={item.id}
-								item={item}
-								moduleId={moduleId}
-								courseId={courseId}
-								useUpdateModuleNote={useUpdateModuleNote}
-								useDeleteModuleNote={useDeleteModuleNote}
-							/>
-						))}
-					</div>
-				)}
+		<ListCard
+			title="Notes"
+			action={createDialog}
+			isLoading={isLoading}
+			isError={isError}
+			isEmpty={notes.length === 0}
+			loading={<LoadingState art={<NotesLoadingArt />} text="Loading notes…" />}
+			error={<ErrorState text="Couldn't load notes." reset={() => refetch()} />}
+			empty={<EmptyState art={<NotesEmptyArt />} title="No notes yet" />}
+		>
+			<div className="flex flex-col gap-3">
+				{notes.map((item) => (
+					<ModuleNoteItem
+						key={item.id}
+						item={item}
+						moduleId={moduleId}
+						courseId={courseId}
+						useUpdateModuleNote={useUpdateModuleNote}
+						useDeleteModuleNote={useDeleteModuleNote}
+					/>
+				))}
 			</div>
-		</div>
+		</ListCard>
 	);
 }

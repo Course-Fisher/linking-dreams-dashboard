@@ -8,6 +8,7 @@ import {
 	ChatLayout,
 } from "#/components/shared/chat/chat-layout";
 import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Badge } from "#/components/ui/badge";
 import {
@@ -23,31 +24,22 @@ export function ModuleQueriesTab({ moduleId }: { moduleId: string }) {
 
 	const threads = data ?? [];
 
-	if (isLoading) {
-		return <LoadingState art={<QaLoadingArt />} text="Loading queries…" />;
-	}
-
-	if (threads.length === 0) {
-		return (
-			<EmptyState
-				art={<QaEmptyArt />}
-				title="No student queries for this live class yet."
-			/>
-		);
-	}
-
 	return (
-		<div className="flex flex-col gap-3">
-			<div>
-				<h3 className="font-heading text-sm font-bold tracking-tight">
-					Private queries
-				</h3>
-				<p className="mt-1 text-xs text-muted-foreground">
-					Reply to student questions and mark threads resolved.
-				</p>
-			</div>
+		<ListCard
+			title="Discussion"
+			description="Reply to student questions and mark threads resolved."
+			isLoading={isLoading}
+			isEmpty={threads.length === 0}
+			loading={<LoadingState art={<QaLoadingArt />} text="Loading queries…" />}
+			empty={
+				<EmptyState
+					art={<QaEmptyArt />}
+					title="No student queries for this live class yet."
+				/>
+			}
+		>
 			<ChatLayout
-				className="h-[32rem]"
+				className="min-h-0 flex-1"
 				list={
 					<ChatConversationList
 						conversations={threads.map((item) => ({
@@ -80,6 +72,6 @@ export function ModuleQueriesTab({ moduleId }: { moduleId: string }) {
 					/>
 				)}
 			</ChatLayout>
-		</div>
+		</ListCard>
 	);
 }

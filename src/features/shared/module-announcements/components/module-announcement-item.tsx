@@ -1,19 +1,21 @@
 "use client";
 
 import {
+	CheckIcon,
 	EditIcon,
 	ExternalLinkIcon,
 	MegaphoneIcon,
 	TrashIcon,
+	XIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
-import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { RichTextContent } from "#/components/tiptap";
-import { Button } from "#/components/ui/button";
+import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { ModuleAnnouncementForm } from "#/features/shared/module-announcements/components/module-announcement-form";
+import { ModuleAnnouncementPreviewDialog } from "#/features/shared/module-announcements/components/module-announcement-preview-dialog";
 import type { IUpdateModuleAnnouncementPayload } from "#/features/shared/module-announcements/schema";
 import type { IModuleAnnouncement } from "#/features/shared/module-announcements/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
@@ -49,6 +51,7 @@ export function ModuleAnnouncementItem({
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const canUpdate = useHasPermission("courses", "update");
 	const canDelete = useHasPermission("courses", "delete");
 
@@ -66,39 +69,51 @@ export function ModuleAnnouncementItem({
 			<ModuleItemCard
 				icon={<MegaphoneIcon className="size-4 shrink-0" />}
 				title={item.title}
+				onClick={() => setIsPreviewOpen(true)}
 				actions={
 					hasActions ? (
 						<>
 							{canUpdate && (
-								<PublishToggleButton
-									isPublished={item.isPublished}
-									size="xs"
-									disabled={updateMutation.isPending}
+								<IconAction
+									label={
+										item.isPublished
+											? "Unpublish announcement"
+											: "Publish announcement"
+									}
+									tooltip={item.isPublished ? "Unpublish" : "Publish"}
 									onClick={() =>
 										updateMutation.mutate({
 											id: item.id,
 											data: { isPublished: !item.isPublished },
 										})
 									}
-								/>
+									isPending={updateMutation.isPending}
+								>
+									{item.isPublished ? (
+										<XIcon />
+									) : (
+										<CheckIcon className="text-success" />
+									)}
+								</IconAction>
 							)}
 							{canUpdate && (
-								<Button
-									variant="ghost"
-									size="icon-sm"
+								<IconAction
+									label="Edit announcement"
+									tooltip="Edit"
 									onClick={() => setIsEditOpen(true)}
 								>
 									<EditIcon />
-								</Button>
+								</IconAction>
 							)}
 							{canDelete && (
-								<Button
-									variant="ghost"
-									size="icon-sm"
+								<IconAction
+									label="Delete announcement"
+									tooltip="Delete"
 									onClick={() => setIsDeleteOpen(true)}
+									destructive
 								>
 									<TrashIcon />
-								</Button>
+								</IconAction>
 							)}
 						</>
 					) : (
@@ -121,6 +136,12 @@ export function ModuleAnnouncementItem({
 					</a>
 				)}
 			</ModuleItemCard>
+
+			<ModuleAnnouncementPreviewDialog
+				item={item}
+				open={isPreviewOpen}
+				onOpenChange={setIsPreviewOpen}
+			/>
 
 			<FormDialog
 				title="Edit announcement"

@@ -32,7 +32,6 @@ const moduleResourceFormSchema = z.object({
 	title: z.string().min(1, "Title is required"),
 	type: z.enum(RESOURCE_TYPES),
 	url: z.string(),
-	isFree: z.boolean(),
 	body: z.string(),
 	scope: z.string(),
 });
@@ -99,7 +98,6 @@ export function ModuleResourceForm({
 			title: initialValues?.title ?? "",
 			type: initialValues?.type ?? "link",
 			url: initialValues?.url ?? "",
-			isFree: initialValues?.isFree ?? false,
 			body: typeof metadata.body === "string" ? metadata.body : "",
 			scope: initialValues?.recipientIds?.length
 				? SPECIFIC_STUDENTS_VALUE
@@ -210,39 +208,28 @@ export function ModuleResourceForm({
 				</form.Subscribe>
 			),
 		},
-		{
+	];
+
+	if (!presetStudentId) {
+		steps.push({
 			key: "access",
-			eyebrow: "Access",
+			eyebrow: "Audience",
 			title: "Who can see this?",
-			description:
-				"Free resources are visible to everyone; otherwise students must be enrolled.",
+			description: "Share with everyone in the module, or pick students.",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
-				<>
-					<form.AppField name="isFree">
-						{(field) => (
-							<field.SwitchField
-								title="Free Resource"
-								description="Visible to students without enrollment"
-							/>
-						)}
-					</form.AppField>
-
-					{!presetStudentId && (
-						<form.AppField name="scope">
-							{(field) => (
-								<field.RadioGroupField
-									label="Audience"
-									options={AUDIENCE_OPTIONS}
-								/>
-							)}
-						</form.AppField>
+				<form.AppField name="scope">
+					{(field) => (
+						<field.RadioGroupField
+							label="Audience"
+							options={AUDIENCE_OPTIONS}
+						/>
 					)}
-				</>
+				</form.AppField>
 			),
-		},
-	];
+		});
+	}
 
 	if (showStudentPicker) {
 		steps.push({

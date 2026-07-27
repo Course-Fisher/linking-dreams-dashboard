@@ -8,9 +8,14 @@ import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
 import { stripHtml } from "#/components/tiptap";
-import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/components/ui/tooltip";
 import { ResourcePreviewDialog } from "#/features/shared/courses/components/resource-preview-dialog";
+import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { ModuleResourceForm } from "#/features/shared/module-resources/components/module-resource-form";
 import type { IUpdateModuleResourcePayload } from "#/features/shared/module-resources/schema";
 import type { IModuleResource } from "#/features/shared/module-resources/types";
@@ -99,50 +104,59 @@ export function ModuleResourceItem({
 					className="cursor-grab active:cursor-grabbing"
 					icon={<FileIcon className="size-4 shrink-0" />}
 					title={item.title}
-					badges={item.isFree && <Badge variant="outline">Free</Badge>}
+					description={subtitle(item)}
 					onClick={() => setIsPreviewOpen(true)}
 					dragHandleProps={{ ...attributes, ...listeners }}
 					actions={
 						hasActions || fileUrl ? (
 							<>
 								{fileUrl && (
-									<Button variant="ghost" size="icon-sm" asChild>
-										<a
-											href={downloadHref(fileUrl)}
-											target="_blank"
-											rel="noreferrer"
-											aria-label="Download resource"
-										>
-											<DownloadIcon />
-										</a>
-									</Button>
+									<Tooltip>
+										<TooltipTrigger asChild>
+											<Button
+												variant="ghost"
+												size="icon-sm"
+												className="shrink-0"
+												asChild
+											>
+												<a
+													href={downloadHref(fileUrl)}
+													target="_blank"
+													rel="noreferrer"
+													aria-label="Download resource"
+												>
+													<DownloadIcon />
+												</a>
+											</Button>
+										</TooltipTrigger>
+										<TooltipContent>Download</TooltipContent>
+									</Tooltip>
 								)}
 								{canUpdate && (
-									<Button
-										variant="ghost"
-										size="icon-sm"
+									<IconAction
+										label="Edit resource"
+										tooltip="Edit"
 										onClick={() => setIsEditOpen(true)}
 									>
 										<EditIcon />
-									</Button>
+									</IconAction>
 								)}
 								{canDelete && (
-									<Button
-										variant="ghost"
-										size="icon-sm"
+									<IconAction
+										label="Delete resource"
+										tooltip="Delete"
 										onClick={() => setIsDeleteOpen(true)}
+										destructive
 									>
 										<TrashIcon />
-									</Button>
+									</IconAction>
 								)}
 							</>
 						) : (
 							<span className="text-xs text-muted-foreground">View only</span>
 						)
 					}
-				>
-					{subtitle(item)}
-				</ModuleItemCard>
+				/>
 			</div>
 
 			{canUpdate && (

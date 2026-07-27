@@ -55,10 +55,16 @@ export function AdvertisementForm({
 	const updateConfig = useUpdateAdvertisement();
 
 	const mutation = useMutation({
-		mutationFn: (values: ICreateAdvertisementPayload) =>
+		mutationFn: ({
+			payload,
+			image,
+		}: {
+			payload: ICreateAdvertisementPayload;
+			image: File | null;
+		}) =>
 			isEdit
-				? updateConfig.mutationFn({ id: initialValues.id, payload: values })
-				: createConfig.mutationFn(values),
+				? updateConfig.mutationFn({ id: initialValues.id, payload, image })
+				: createConfig.mutationFn({ payload, image }),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: advertisementsKeys.all });
 			onSuccess?.();
@@ -74,21 +80,25 @@ export function AdvertisementForm({
 				AD_PLACEMENTS[0],
 			screen: initialValues?.screen ?? ANY_SCREEN,
 			courseId: initialValues?.courseId ? String(initialValues.courseId) : "",
+			imageFile: null as File | null,
 			linkUrl: initialValues?.linkUrl ?? "",
 		},
 		validators: { onSubmit: advertisementSchema },
 		onSubmit: async ({ value }) => {
 			mutation.mutate({
-				title: value.title,
-				type: value.type,
-				placement: value.placement,
-				screen: value.screen === ANY_SCREEN ? undefined : value.screen,
-				courseId:
-					value.placement === "course" && value.courseId
-						? Number(value.courseId)
-						: undefined,
-				linkUrl: value.linkUrl || undefined,
-				order: initialValues?.order ?? 0,
+				payload: {
+					title: value.title,
+					type: value.type,
+					placement: value.placement,
+					screen: value.screen === ANY_SCREEN ? undefined : value.screen,
+					courseId:
+						value.placement === "course" && value.courseId
+							? Number(value.courseId)
+							: undefined,
+					linkUrl: value.linkUrl || undefined,
+					order: initialValues?.order ?? 0,
+				},
+				image: value.imageFile,
 			});
 		},
 	});
@@ -104,15 +114,27 @@ export function AdvertisementForm({
 			art: LessonBasicsArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
-				<form.AppField name="title">
-					{(field) => (
-						<field.TextField
-							label="Title"
-							placeholder="Advertisement title"
-							autoFocus
-						/>
-					)}
-				</form.AppField>
+				<>
+					<form.AppField name="imageFile">
+						{(field) => (
+							<field.ImageFileField
+								label="Advertisement Image"
+								existingUrl={initialValues?.imageUrl}
+								uploadLabel="Upload Image"
+							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="title">
+						{(field) => (
+							<field.TextField
+								label="Title"
+								placeholder="Advertisement title"
+								autoFocus
+							/>
+						)}
+					</form.AppField>
+				</>
 			),
 		},
 		{

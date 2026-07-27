@@ -1,14 +1,20 @@
 "use client";
 
-import { EditIcon, StickyNoteIcon, TrashIcon } from "lucide-react";
+import {
+	CheckIcon,
+	EditIcon,
+	StickyNoteIcon,
+	TrashIcon,
+	XIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
-import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { RichTextContent } from "#/components/tiptap";
-import { Button } from "#/components/ui/button";
+import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { ModuleNoteForm } from "#/features/shared/module-notes/components/module-note-form";
+import { ModuleNotePreviewDialog } from "#/features/shared/module-notes/components/module-note-preview-dialog";
 import type { IUpdateModuleNotePayload } from "#/features/shared/module-notes/schema";
 import type { IModuleNote } from "#/features/shared/module-notes/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
@@ -41,6 +47,7 @@ export function ModuleNoteItem({
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 	const canUpdate = useHasPermission("courses", "update");
 	const canDelete = useHasPermission("courses", "delete");
 
@@ -58,39 +65,47 @@ export function ModuleNoteItem({
 			<ModuleItemCard
 				icon={<StickyNoteIcon className="size-4 shrink-0" />}
 				title={item.title}
+				onClick={() => setIsPreviewOpen(true)}
 				actions={
 					hasActions ? (
 						<>
 							{canUpdate && (
-								<PublishToggleButton
-									isPublished={item.isPublished}
-									size="xs"
-									disabled={updateMutation.isPending}
+								<IconAction
+									label={item.isPublished ? "Unpublish note" : "Publish note"}
+									tooltip={item.isPublished ? "Unpublish" : "Publish"}
 									onClick={() =>
 										updateMutation.mutate({
 											id: item.id,
 											data: { isPublished: !item.isPublished },
 										})
 									}
-								/>
+									isPending={updateMutation.isPending}
+								>
+									{item.isPublished ? (
+										<XIcon />
+									) : (
+										<CheckIcon className="text-success" />
+									)}
+								</IconAction>
 							)}
 							{canUpdate && (
-								<Button
-									variant="ghost"
-									size="icon-sm"
+								<IconAction
+									label="Edit note"
+									tooltip="Edit"
 									onClick={() => setIsEditOpen(true)}
 								>
 									<EditIcon />
-								</Button>
+								</IconAction>
 							)}
 							{canDelete && (
-								<Button
-									variant="ghost"
-									size="icon-sm"
+								<IconAction
+									label="Delete note"
+									tooltip="Delete"
 									onClick={() => setIsDeleteOpen(true)}
+									destructive
 								>
 									<TrashIcon />
-								</Button>
+								</IconAction>
 							)}
 						</>
 					) : (
@@ -102,6 +117,12 @@ export function ModuleNoteItem({
 			>
 				<RichTextContent html={item.content} />
 			</ModuleItemCard>
+
+			<ModuleNotePreviewDialog
+				item={item}
+				open={isPreviewOpen}
+				onOpenChange={setIsPreviewOpen}
+			/>
 
 			<FormDialog
 				title="Edit note"

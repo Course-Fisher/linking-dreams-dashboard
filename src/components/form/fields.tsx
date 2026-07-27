@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
 import { Combobox } from "#/components/shared/combobox";
 import { Dropzone } from "#/components/shared/dropzone";
+import { ImageFileUpload } from "#/components/shared/image-file-upload";
 import { RichTextEditor } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
 import { Calendar } from "#/components/ui/calendar";
@@ -774,6 +775,42 @@ export function FileField({
 				accept={accept}
 				maxSizeMb={maxSizeMb}
 				disabled={disabled}
+			/>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+interface ImageFileFieldProps extends BaseFieldProps {
+	existingUrl?: string | null;
+	accept?: string;
+	maxSizeMb?: number;
+	uploadLabel?: string;
+}
+
+export function ImageFileField({
+	label,
+	description,
+	className,
+	existingUrl,
+	accept,
+	maxSizeMb,
+	uploadLabel,
+}: ImageFileFieldProps) {
+	const field = useFieldContext<File | null>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel>{label}</FieldLabel>}
+			<ImageFileUpload
+				value={field.state.value ?? null}
+				existingUrl={existingUrl}
+				onSelect={(file) => field.handleChange(file)}
+				accept={accept}
+				maxSizeMb={maxSizeMb}
+				label={uploadLabel}
 			/>
 			{description && <FieldDescription>{description}</FieldDescription>}
 			{isInvalid && <FieldError errors={field.state.meta.errors} />}

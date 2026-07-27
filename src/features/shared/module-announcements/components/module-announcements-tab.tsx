@@ -6,6 +6,7 @@ import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
+import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import {
@@ -62,40 +63,43 @@ export function ModuleAnnouncementsTab({
 	);
 
 	return (
-		<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
-			{createDialog && <div className="flex justify-end">{createDialog}</div>}
-
-			<div className="flex min-h-0 flex-1 flex-col">
-				{isLoading ? (
-					<LoadingState
-						art={<AnnouncementsLoadingArt />}
-						text="Loading announcements…"
+		<ListCard
+			title="Announcements"
+			action={createDialog}
+			isLoading={isLoading}
+			isError={isError}
+			isEmpty={announcements.length === 0}
+			loading={
+				<LoadingState
+					art={<AnnouncementsLoadingArt />}
+					text="Loading announcements…"
+				/>
+			}
+			error={
+				<ErrorState
+					text="Couldn't load announcements."
+					reset={() => refetch()}
+				/>
+			}
+			empty={
+				<EmptyState
+					art={<AnnouncementsEmptyArt />}
+					title="No announcements yet"
+				/>
+			}
+		>
+			<div className="flex flex-col gap-3">
+				{announcements.map((item) => (
+					<ModuleAnnouncementItem
+						key={item.id}
+						item={item}
+						moduleId={moduleId}
+						courseId={courseId}
+						useUpdateModuleAnnouncement={useUpdateModuleAnnouncement}
+						useDeleteModuleAnnouncement={useDeleteModuleAnnouncement}
 					/>
-				) : isError ? (
-					<ErrorState
-						text="Couldn't load announcements."
-						reset={() => refetch()}
-					/>
-				) : announcements.length === 0 ? (
-					<EmptyState
-						art={<AnnouncementsEmptyArt />}
-						title="No announcements yet"
-					/>
-				) : (
-					<div className="flex flex-col gap-3">
-						{announcements.map((item) => (
-							<ModuleAnnouncementItem
-								key={item.id}
-								item={item}
-								moduleId={moduleId}
-								courseId={courseId}
-								useUpdateModuleAnnouncement={useUpdateModuleAnnouncement}
-								useDeleteModuleAnnouncement={useDeleteModuleAnnouncement}
-							/>
-						))}
-					</div>
-				)}
+				))}
 			</div>
-		</div>
+		</ListCard>
 	);
 }

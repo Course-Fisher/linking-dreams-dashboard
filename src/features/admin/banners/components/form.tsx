@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { FieldGroup } from "#/components/ui/field";
@@ -14,7 +15,7 @@ import type {
 
 const bannerSchema = z.object({
 	title: z.string().min(1, "Title is required"),
-	imageUrl: z.string().min(1, "Image is required"),
+	imageFile: z.instanceof(File).nullable(),
 	isPublished: z.boolean(),
 });
 
@@ -31,10 +32,16 @@ export function BannerForm({ initialValues, onSuccess }: BannerFormProps) {
 	const updateConfig = useUpdateBanner();
 
 	const mutation = useMutation({
-		mutationFn: isEdit
-			? (values: ICreateBannerPayload) =>
-					updateConfig.mutationFn({ id: initialValues.id, payload: values })
-			: createConfig.mutationFn,
+		mutationFn: ({
+			payload,
+			image,
+		}: {
+			payload: ICreateBannerPayload;
+			image: File | null;
+		}) =>
+			isEdit
+				? updateConfig.mutationFn({ id: initialValues.id, payload, image })
+				: createConfig.mutationFn({ payload, image }),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: bannersKeys.all });
 			onSuccess?.();
@@ -44,12 +51,23 @@ export function BannerForm({ initialValues, onSuccess }: BannerFormProps) {
 	const form = useAppForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
-			imageUrl: initialValues?.imageUrl ?? "",
+			imageFile: null as File | null,
 			isPublished: initialValues?.isPublished ?? false,
 		},
 		validators: { onSubmit: bannerSchema },
 		onSubmit: async ({ value }) => {
-			mutation.mutate(value as ICreateBannerPayload);
+			if (!isEdit && !value.imageFile) {
+				toast.error("A banner image is required");
+				return;
+			}
+			mutation.mutate({
+				payload: {
+					title: value.title,
+					isPublished: value.isPublished,
+					order: initialValues?.order ?? 0,
+				},
+				image: value.imageFile,
+			});
 		},
 	});
 
@@ -64,11 +82,11 @@ export function BannerForm({ initialValues, onSuccess }: BannerFormProps) {
 				}}
 			>
 				<FieldGroup>
-					<form.AppField name="imageUrl">
+					<form.AppField name="imageFile">
 						{(field) => (
-							<field.AttachmentImageField
+							<field.ImageFileField
 								label="Banner Image"
-								folder="banners"
+								existingUrl={initialValues?.imageUrl}
 								uploadLabel="Upload Banner"
 							/>
 						)}

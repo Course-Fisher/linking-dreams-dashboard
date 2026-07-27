@@ -11,7 +11,7 @@ import {
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { cn } from "#/lib/utils";
 
-function IconAction({
+export function IconAction({
 	label,
 	tooltip,
 	onClick,

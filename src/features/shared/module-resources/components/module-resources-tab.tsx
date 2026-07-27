@@ -7,6 +7,7 @@ import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { DraggableList } from "#/components/shared/draggable-list";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
+import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import {
@@ -52,10 +53,7 @@ export function ModuleResourcesTab({
 		);
 		queryClient.setQueryData(
 			moduleResourcesKeys.moduleLists(moduleId),
-			(old: unknown) => {
-				if (!old || typeof old !== "object") return old;
-				return { ...(old as object), data: reordered };
-			},
+			() => reordered,
 		);
 		reorderMutation.mutate(orders);
 	}
@@ -83,39 +81,39 @@ export function ModuleResourcesTab({
 	);
 
 	return (
-		<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
-			{createDialog && <div className="flex justify-end">{createDialog}</div>}
-
-			<div className="flex min-h-0 flex-1 flex-col">
-				{isLoading ? (
-					<LoadingState
-						art={<ResourcesLoadingArt />}
-						text="Loading resources…"
-					/>
-				) : isError ? (
-					<ErrorState text="Couldn't load resources." reset={() => refetch()} />
-				) : resources.length === 0 ? (
-					<EmptyState art={<ResourcesEmptyArt />} title="No resources yet" />
-				) : (
-					<DraggableList
-						items={resources}
-						getItemId={(item) => item.id}
-						getItemLabel={(item) => item.title}
-						itemNoun="resource"
-						renderItem={(item) => (
-							<ModuleResourceItem
-								item={item}
-								moduleId={moduleId}
-								courseId={courseId}
-								useUpdateModuleResource={useUpdateModuleResource}
-								useDeleteModuleResource={useDeleteModuleResource}
-							/>
-						)}
-						onReorder={handleReorder}
-						isPending={reorderMutation.isPending}
+		<ListCard
+			title="Resources"
+			action={createDialog}
+			isLoading={isLoading}
+			isError={isError}
+			isEmpty={resources.length === 0}
+			loading={
+				<LoadingState art={<ResourcesLoadingArt />} text="Loading resources…" />
+			}
+			error={
+				<ErrorState text="Couldn't load resources." reset={() => refetch()} />
+			}
+			empty={
+				<EmptyState art={<ResourcesEmptyArt />} title="No resources yet" />
+			}
+		>
+			<DraggableList
+				items={resources}
+				getItemId={(item) => item.id}
+				getItemLabel={(item) => item.title}
+				itemNoun="resource"
+				renderItem={(item) => (
+					<ModuleResourceItem
+						item={item}
+						moduleId={moduleId}
+						courseId={courseId}
+						useUpdateModuleResource={useUpdateModuleResource}
+						useDeleteModuleResource={useDeleteModuleResource}
 					/>
 				)}
-			</div>
-		</div>
+				onReorder={handleReorder}
+				isPending={reorderMutation.isPending}
+			/>
+		</ListCard>
 	);
 }
