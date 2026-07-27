@@ -10,6 +10,7 @@ import {
 	LightbulbIcon,
 	ListTodoIcon,
 	MessagesSquareIcon,
+	PercentIcon,
 	SlidersHorizontalIcon,
 	TagIcon,
 	VideoIcon,
@@ -26,6 +27,7 @@ import {
 	MediaTab,
 	PricingTab,
 	RequirementsTab,
+	RevenueSplitTab,
 	WhatYouWillLearnTab,
 } from "#/features/instructor/courses/components/course-form/tab-forms";
 import type { ICourse } from "#/features/instructor/courses/types";
@@ -57,6 +59,7 @@ const NAV_GROUPS = [
 			{ key: "requirements", label: "Requirements", icon: ListTodoIcon },
 			{ key: "media", label: "Media", icon: ImageIcon },
 			{ key: "pricing", label: "Pricing", icon: TagIcon },
+			{ key: "revenueSplit", label: "Revenue Split", icon: PercentIcon },
 			{ key: "review", label: "Review", icon: MessagesSquareIcon },
 		],
 	},
@@ -146,6 +149,8 @@ export function CourseBuilderLayout({
 				return <MediaTab course={course} />;
 			case "pricing":
 				return <PricingTab course={course} />;
+			case "revenueSplit":
+				return <RevenueSplitTab course={course} />;
 			case "review":
 				return <CourseReviewTab course={course} courseId={courseId} />;
 			case "curriculum":

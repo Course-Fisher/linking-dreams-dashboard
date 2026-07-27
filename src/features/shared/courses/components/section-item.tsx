@@ -109,7 +109,9 @@ export function SectionItem({
 								>
 									<ItemContent>
 										<ItemTitle>
-											<span className="truncate">{item.title}</span>
+											<span className="truncate">
+												{item.order}. {item.title}
+											</span>
 											<Badge
 												variant={item.isPublished ? "success" : "warning"}
 												className="shrink-0"

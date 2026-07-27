@@ -113,7 +113,9 @@ export function LessonItem({
 								onClick={() => onEditOpenChange(true)}
 								className="flex min-w-0 items-center gap-1.5 truncate text-left hover:underline"
 							>
-								<span className="truncate">{item.title}</span>
+								<span className="truncate">
+									{item.order}. {item.title}
+								</span>
 							</button>
 							{item.isFreePreview && (
 								<Badge variant="success" className="shrink-0">

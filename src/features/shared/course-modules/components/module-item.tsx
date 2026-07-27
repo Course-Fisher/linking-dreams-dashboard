@@ -94,7 +94,9 @@ export function ModuleItem({
 				>
 					<ItemContent>
 						<ItemTitle>
-							<span className="truncate">{item.title}</span>
+							<span className="truncate">
+								{item.order}. {item.title}
+							</span>
 							<ModuleStatusBadge status={item.status} />
 							{!item.isPublished && (
 								<Badge variant="outline">Unpublished</Badge>
