@@ -2,6 +2,7 @@
 
 import { getRouteApi } from "@tanstack/react-router";
 import {
+	AwardIcon,
 	BookOpenIcon,
 	ChevronRightIcon,
 	FileTextIcon,
@@ -30,6 +31,7 @@ import {
 import type { ICourse } from "#/features/instructor/courses/types";
 import { CourseReviewTab } from "#/features/instructor/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
+import { CertificatesView } from "#/features/shared/certificates/views";
 import { useSubmitForReview } from "#/features/shared/course-review/mutations";
 import {
 	type CourseBuilderCheck,
@@ -63,6 +65,7 @@ const NAV_GROUPS = [
 		items: [
 			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
 			{ key: "liveClasses", label: "Live Classes", icon: VideoIcon },
+			{ key: "certificates", label: "Certificates", icon: AwardIcon },
 		],
 	},
 ] as const satisfies readonly CourseBuilderNavGroup<string>[];
@@ -155,6 +158,8 @@ export function CourseBuilderLayout({
 				);
 			case "liveClasses":
 				return <ModulesPage courseId={courseId} />;
+			case "certificates":
+				return <CertificatesView courseId={courseId} />;
 			default:
 				return null;
 		}

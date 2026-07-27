@@ -2,7 +2,9 @@ import { queryOptions } from "@tanstack/react-query";
 import { certificatesKeys } from "./constants";
 import {
 	getAllCertificates,
+	getCertificateTemplate,
 	getCourseCertificates,
+	getEligibleStudents,
 	verifyCertificate,
 } from "./services";
 
@@ -16,6 +18,20 @@ export const getAllCertificatesOptions = () =>
 	queryOptions({
 		queryKey: certificatesKeys.listAll(),
 		queryFn: () => getAllCertificates(),
+	});
+
+export const getCertificateTemplateOptions = (courseId: string) =>
+	queryOptions({
+		queryKey: certificatesKeys.template(courseId),
+		queryFn: () => getCertificateTemplate(courseId),
+		enabled: courseId.length > 0,
+	});
+
+export const getEligibleStudentsOptions = (courseId: string) =>
+	queryOptions({
+		queryKey: certificatesKeys.eligible(courseId),
+		queryFn: () => getEligibleStudents(courseId),
+		enabled: courseId.length > 0,
 	});
 
 export const verifyCertificateOptions = (uid: string) =>
