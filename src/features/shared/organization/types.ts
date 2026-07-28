@@ -6,8 +6,15 @@ export interface IOrganization {
 	kind: "platform" | "instructor";
 	metadata?: Record<string, unknown>;
 	resources?: string[];
+	permissions?: Record<string, string[]>;
 	createdAt: string;
 	updatedAt?: string;
+}
+
+export interface IResourceScope {
+	categoryIds: number[];
+	courseIds: number[];
+	instructorIds: string[];
 }
 
 export interface IMember {
@@ -16,6 +23,10 @@ export interface IMember {
 	userId: string;
 	role: string;
 	createdAt: string;
+	designation: string | null;
+	department: string | null;
+	lineManagerId: string | null;
+	scopes: Record<string, IResourceScope>;
 	user: {
 		id: string;
 		email: string;
@@ -23,6 +34,14 @@ export interface IMember {
 		image?: string;
 	};
 }
+
+export type IUpdateMemberProfilePayload = {
+	designation?: string;
+	department?: string;
+	lineManagerId?: string | null;
+	role?: string;
+	scopes?: Record<string, IResourceScope>;
+};
 
 export interface IOrganizationRole {
 	id: string;
@@ -32,8 +51,6 @@ export interface IOrganizationRole {
 	createdAt: string;
 	updatedAt?: string;
 }
-
-export const ACTIONS = ["create", "read", "update", "delete"] as const;
 
 export type IAddMemberPayload = { email: string; role?: string };
 export type ICreateRolePayload = {
@@ -53,4 +70,11 @@ export interface IInvitation {
 	inviterId: string;
 }
 
-export type IInviteMemberPayload = { email: string; role?: string };
+export type IInviteMemberPayload = {
+	email: string;
+	role?: string;
+	designation?: string;
+	department?: string;
+	lineManagerId?: string;
+	scopes?: Record<string, IResourceScope>;
+};

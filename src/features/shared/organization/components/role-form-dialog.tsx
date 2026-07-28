@@ -15,8 +15,12 @@ import {
 	FormStepper,
 	type StepDef,
 } from "#/features/shared/courses/components/stepper/form-stepper";
+import {
+	actionColumns,
+	actionsFor,
+} from "#/features/shared/organization/menus";
 import { cn } from "#/lib/utils";
-import { ACTIONS, type IOrganizationRole } from "../types";
+import type { IOrganizationRole } from "../types";
 import {
 	RoleIdentityArt,
 	RolePermissionsArt,
@@ -29,8 +33,10 @@ const roleSchema = z.object({
 
 type RoleFormValues = z.infer<typeof roleSchema>;
 
-const PERMISSION_GRID =
-	"grid grid-cols-[minmax(6rem,1fr)_repeat(4,3.75rem)] items-center gap-x-2";
+const PERMISSION_GRID = "grid items-center gap-x-2";
+const gridStyle = (columnCount: number) => ({
+	gridTemplateColumns: `minmax(6rem,1fr) repeat(${columnCount}, 3.75rem)`,
+});
 
 interface RoleFormDialogProps {
 	isOpen: boolean;
@@ -50,6 +56,7 @@ export function RoleFormDialog({
 	isPending,
 }: RoleFormDialogProps) {
 	const isEdit = !!initialValues;
+	const columns = actionColumns(resources);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -120,20 +127,32 @@ export function RoleFormDialog({
 							});
 						};
 
-						const rowState = (resource: string) =>
-							triState((value[resource] ?? []).length, ACTIONS.length);
-						const toggleRow = (resource: string, checked: boolean) =>
-							commit({ ...value, [resource]: checked ? [...ACTIONS] : [] });
+						const selectedCount = (resource: string) =>
+							actionsFor(resource).filter((a) =>
+								(value[resource] ?? []).includes(a),
+							).length;
 
-						const columnState = (action: string) =>
-							triState(
-								resources.filter((r) => (value[r] ?? []).includes(action))
+						const rowState = (resource: string) =>
+							triState(selectedCount(resource), actionsFor(resource).length);
+						const toggleRow = (resource: string, checked: boolean) =>
+							commit({
+								...value,
+								[resource]: checked ? [...actionsFor(resource)] : [],
+							});
+
+						const supporting = (action: string) =>
+							resources.filter((r) => actionsFor(r).includes(action));
+						const columnState = (action: string) => {
+							const applicable = supporting(action);
+							return triState(
+								applicable.filter((r) => (value[r] ?? []).includes(action))
 									.length,
-								resources.length,
+								applicable.length,
 							);
+						};
 						const toggleColumn = (action: string, checked: boolean) => {
 							const next = { ...value };
-							for (const r of resources) {
+							for (const r of supporting(action)) {
 								const current = next[r] ?? [];
 								next[r] = checked
 									? Array.from(new Set([...current, action]))
@@ -144,13 +163,13 @@ export function RoleFormDialog({
 
 						const allState = () =>
 							triState(
-								resources.reduce((sum, r) => sum + (value[r] ?? []).length, 0),
-								resources.length * ACTIONS.length,
+								resources.reduce((sum, r) => sum + selectedCount(r), 0),
+								resources.reduce((sum, r) => sum + actionsFor(r).length, 0),
 							);
 						const toggleAll = (checked: boolean) =>
 							commit(
 								Object.fromEntries(
-									resources.map((r) => [r, checked ? [...ACTIONS] : []]),
+									resources.map((r) => [r, checked ? [...actionsFor(r)] : []]),
 								),
 							);
 
@@ -181,6 +200,7 @@ export function RoleFormDialog({
 												PERMISSION_GRID,
 												"border-b bg-muted/40 px-3 py-2",
 											)}
+											style={gridStyle(columns.length)}
 										>
 											<span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
 												<Checkbox
@@ -190,7 +210,7 @@ export function RoleFormDialog({
 												/>
 												Resource
 											</span>
-											{ACTIONS.map((action) => (
+											{columns.map((action) => (
 												<div
 													key={action}
 													className="flex flex-col items-center gap-1.5 justify-self-center"
@@ -219,7 +239,10 @@ export function RoleFormDialog({
 															PERMISSION_GRID,
 															"fade-in slide-in-from-bottom-1 animate-in px-3 py-2.5 transition-colors hover:bg-muted/40",
 														)}
-														style={{ animationDelay: `${index * 40}ms` }}
+														style={{
+															...gridStyle(columns.length),
+															animationDelay: `${index * 40}ms`,
+														}}
 													>
 														<span className="flex items-center gap-2 text-sm font-medium capitalize">
 															<Checkbox
@@ -231,19 +254,21 @@ export function RoleFormDialog({
 															/>
 															{resource}
 														</span>
-														{ACTIONS.map((action) => (
+														{columns.map((action) => (
 															<div key={action} className="justify-self-center">
-																<Checkbox
-																	checked={current.includes(action)}
-																	aria-label={`${action} ${resource}`}
-																	onCheckedChange={(checked) =>
-																		toggleCell(
-																			resource,
-																			action,
-																			checked === true,
-																		)
-																	}
-																/>
+																{actionsFor(resource).includes(action) ? (
+																	<Checkbox
+																		checked={current.includes(action)}
+																		aria-label={`${action} ${resource}`}
+																		onCheckedChange={(checked) =>
+																			toggleCell(
+																				resource,
+																				action,
+																				checked === true,
+																			)
+																		}
+																	/>
+																) : null}
 															</div>
 														))}
 													</div>

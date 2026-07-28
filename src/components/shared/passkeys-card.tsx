@@ -107,6 +107,7 @@ export function PasskeysCard() {
 							size="icon"
 							disabled={deletingId === passkey.id}
 							onClick={() => handleDelete(passkey.id)}
+							aria-label={`Delete ${passkey.name || "passkey"}`}
 						>
 							<TrashIcon />
 						</Button>

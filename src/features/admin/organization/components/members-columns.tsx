@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontalIcon } from "lucide-react";
+import { useState } from "react";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -19,16 +20,29 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { organizationKeys } from "../constants";
 import { useRemoveMember, useUpdateMemberRole } from "../mutations";
-import { getCurrentOrganizationOptions, getRolesOptions } from "../queries";
+import { getRolesOptions } from "../queries";
 import type { IMember } from "../types";
+import { MemberProfileDialog } from "./member-profile-dialog";
 
 const isManageable = (role: string) => role !== "owner";
 
+function scopeSummary(member: IMember): string {
+	const counts = Object.values(member.scopes ?? {}).reduce(
+		(total, scope) =>
+			total +
+			scope.categoryIds.length +
+			scope.courseIds.length +
+			scope.instructorIds.length,
+		0,
+	);
+	return counts === 0 ? "All courses" : `${counts} restriction(s)`;
+}
+
 function useCanManageOrg() {
-	const { data: organization } = useQuery(getCurrentOrganizationOptions());
-	return organization?.resources?.includes("organization") ?? false;
+	return useHasPermission("organization", "manage");
 }
 
 const roleBadgeVariant = (
@@ -86,6 +100,7 @@ function MemberRoleCell({ member }: { member: IMember }) {
 }
 
 function MemberActionsCell({ member }: { member: IMember }) {
+	const [isEditOpen, setIsEditOpen] = useState(false);
 	const queryClient = useQueryClient();
 	const canManage = useCanManageOrg();
 	const removeMemberConfig = useRemoveMember();
@@ -98,29 +113,41 @@ function MemberActionsCell({ member }: { member: IMember }) {
 	if (!canManage || !isManageable(member.role)) return null;
 
 	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger asChild>
-				<Button
-					variant="ghost"
-					size="icon"
-					disabled={removeMemberMutation.isPending}
-				>
-					<span className="sr-only">Open menu</span>
-					<MoreHorizontalIcon />
-				</Button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end">
-				<DropdownMenuLabel>Actions</DropdownMenuLabel>
-				<DropdownMenuGroup>
-					<DropdownMenuItem
-						variant="destructive"
-						onClick={() => removeMemberMutation.mutate(member.id)}
+		<>
+			<DropdownMenu>
+				<DropdownMenuTrigger asChild>
+					<Button
+						variant="ghost"
+						size="icon"
+						disabled={removeMemberMutation.isPending}
 					>
-						Remove from team
-					</DropdownMenuItem>
-				</DropdownMenuGroup>
-			</DropdownMenuContent>
-		</DropdownMenu>
+						<span className="sr-only">Open menu</span>
+						<MoreHorizontalIcon />
+					</Button>
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align="end">
+					<DropdownMenuLabel>Actions</DropdownMenuLabel>
+					<DropdownMenuGroup>
+						<DropdownMenuItem onClick={() => setIsEditOpen(true)}>
+							Edit details & access
+						</DropdownMenuItem>
+						<DropdownMenuItem
+							variant="destructive"
+							onClick={() => removeMemberMutation.mutate(member.id)}
+						>
+							Remove from team
+						</DropdownMenuItem>
+					</DropdownMenuGroup>
+				</DropdownMenuContent>
+			</DropdownMenu>
+			{isEditOpen && (
+				<MemberProfileDialog
+					isOpen={isEditOpen}
+					onOpenChange={setIsEditOpen}
+					member={member}
+				/>
+			)}
+		</>
 	);
 }
 
@@ -137,6 +164,26 @@ export const memberColumns: ColumnDef<IMember>[] = [
 		accessorFn: (member) => member.user.email,
 		header: ({ column }) => (
 			<DataTableColumnHeader column={column} title="Email" />
+		),
+	},
+	{
+		id: "designation",
+		accessorFn: (member) => member.designation ?? "-",
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="Designation" />
+		),
+	},
+	{
+		id: "access",
+		accessorFn: (member) => scopeSummary(member),
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="Course access" />
+		),
+		enableSorting: false,
+		cell: ({ row }) => (
+			<span className="text-sm text-muted-foreground">
+				{scopeSummary(row.original)}
+			</span>
 		),
 	},
 	{

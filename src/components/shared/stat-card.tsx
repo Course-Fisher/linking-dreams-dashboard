@@ -1,7 +1,6 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
 import {
 	ArrowDownRight,
-	ArrowRight,
 	ArrowUpRight,
 	type LucideIcon,
 } from "lucide-react";
@@ -155,41 +154,59 @@ export function StatCard({
 		<Wrapper
 			{...(link ?? {})}
 			style={style}
+			aria-label={link ? `${label}: ${linkLabel ?? "show all"}` : undefined}
 			className={cn(
-				"group relative flex flex-col gap-2 overflow-hidden rounded-lg border bg-card p-4 transition-colors hover:border-primary/30",
+				"group relative flex flex-col gap-1 overflow-hidden rounded-xl border bg-card p-4 pl-5 transition-all",
 				link &&
-					"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+					"hover:-translate-y-px hover:border-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
 				isUrgent && "border-warning/40 bg-warning/[0.04] hover:border-warning/60",
 				className,
 			)}
 		>
+			<span
+				aria-hidden="true"
+				className={cn(
+					"absolute inset-y-0 left-0 w-1 transition-colors",
+					isUrgent
+						? "bg-warning"
+						: "bg-transparent group-hover:bg-primary/40",
+				)}
+			/>
+
 			{series && series.length > 1 && (
-				<div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 text-primary opacity-[0.16]">
+				<div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 text-primary opacity-[0.14]">
 					<Sparkline data={series} />
 				</div>
 			)}
 
-			<div className="relative z-10 flex items-center justify-between gap-2">
-				<span className="text-xs font-medium text-muted-foreground">
-					{label}
-				</span>
+			<div className="relative z-10 mb-1 flex items-start justify-between gap-2">
 				<span
 					className={cn(
-						"flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary",
+						"flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary",
 						isUrgent &&
 							"bg-warning/15 text-warning group-hover:bg-warning/20 group-hover:text-warning",
 					)}
 				>
-					<Icon className="size-3.5" />
+					<Icon className="size-4" />
 				</span>
+				{link && (
+					<ArrowUpRight
+						aria-hidden="true"
+						className="size-4 shrink-0 text-muted-foreground/50 transition-all group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-primary"
+					/>
+				)}
 			</div>
 
-			<span className="relative z-10 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">
+			<span className="relative z-10 truncate text-xl font-bold leading-none tracking-tight tabular-nums sm:text-2xl lg:text-3xl">
 				{format ? format(shown) : formatNumber(shown)}
 			</span>
 
+			<span className="relative z-10 text-[11px] font-medium uppercase tracking-wide text-muted-foreground sm:text-xs">
+				{label}
+			</span>
+
 			{(trend || hint) && (
-				<div className="relative z-10 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+				<div className="relative z-10 mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-2 text-xs">
 					{trend && <TrendBadge trend={trend} />}
 					{(trend?.label ?? hint) && (
 						<span
@@ -203,33 +220,17 @@ export function StatCard({
 					)}
 				</div>
 			)}
-
-			{link && (
-				<span
-					className={cn(
-						"relative z-10 mt-auto inline-flex items-center gap-1 pt-1 text-xs font-medium transition-colors",
-						isUrgent
-							? "text-warning-soft-foreground"
-							: "text-muted-foreground group-hover:text-primary",
-					)}
-				>
-					{linkLabel ?? "Show all"}
-					<ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
-				</span>
-			)}
 		</Wrapper>
 	);
 }
 
 export function StatCardSkeleton() {
 	return (
-		<div className="flex flex-col gap-2 rounded-lg border bg-card p-4">
-			<div className="flex items-center justify-between">
-				<Skeleton className="h-3.5 w-20" />
-				<Skeleton className="size-7 rounded-lg" />
-			</div>
-			<Skeleton className="h-7 w-16" />
+		<div className="flex flex-col gap-1 rounded-xl border bg-card p-4 pl-5">
+			<Skeleton className="mb-1 size-8 rounded-lg" />
+			<Skeleton className="h-8 w-20" />
 			<Skeleton className="h-3.5 w-24" />
+			<Skeleton className="mt-2 h-3.5 w-28" />
 		</div>
 	);
 }

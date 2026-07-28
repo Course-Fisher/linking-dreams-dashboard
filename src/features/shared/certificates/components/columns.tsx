@@ -1,5 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { AwardIcon, DownloadIcon } from "lucide-react";
+import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -35,8 +36,9 @@ function StudentCell({
 export function getIssuedCertificateColumns(): ColumnDef<ICertificate>[] {
 	return [
 		{
-			accessorKey: "student",
+			id: "student",
 			header: "Student",
+			enableSorting: false,
 			cell: ({ row }) => (
 				<StudentCell
 					name={row.original.student?.name}
@@ -45,12 +47,16 @@ export function getIssuedCertificateColumns(): ColumnDef<ICertificate>[] {
 			),
 		},
 		{
+			id: "issuedAt",
 			accessorKey: "issuedAt",
-			header: "Issued",
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Issued" />
+			),
 			cell: ({ row }) => formatDate(row.original.issuedAt),
 		},
 		{
 			id: "actions",
+			enableSorting: false,
 			cell: ({ row }) => {
 				const cert = row.original;
 				const base = `certificate-${cert.student?.name ?? cert.uid}`;

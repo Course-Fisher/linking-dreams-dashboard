@@ -23,46 +23,89 @@ export function SettingsView() {
 				<LoadingState art={<SettingsLoadingArt />} text="Loading settings…" />
 			}
 		>
-			<Tabs defaultValue="general">
-				<TabsList>
-					<TabsTrigger value="general">General</TabsTrigger>
-					<TabsTrigger value="branding">Branding</TabsTrigger>
-					<TabsTrigger value="social">Social links</TabsTrigger>
-					<TabsTrigger value="seo">SEO & Legal</TabsTrigger>
-					<TabsTrigger value="maintenance">Maintenance</TabsTrigger>
-					<TabsTrigger value="banners">Banners</TabsTrigger>
-					<TabsTrigger value="faqs">FAQs</TabsTrigger>
-					<TabsTrigger value="contact">Contact</TabsTrigger>
-					<TabsTrigger value="terms">Terms of use</TabsTrigger>
-					<TabsTrigger value="privacy">Privacy policy</TabsTrigger>
-					<TabsTrigger value="preferences">Preferences</TabsTrigger>
+			<Tabs
+				defaultValue="general"
+				orientation="vertical"
+				className="flex-row gap-6"
+			>
+				<TabsList className="h-fit w-44 shrink-0 flex-col items-stretch gap-1 bg-transparent p-0">
+					<p className="px-2 pt-1 pb-1 text-xs font-bold text-muted-foreground">
+						Site
+					</p>
+					<TabsTrigger value="general" className="justify-start">
+						General
+					</TabsTrigger>
+					<TabsTrigger value="branding" className="justify-start">
+						Branding
+					</TabsTrigger>
+					<TabsTrigger value="social" className="justify-start">
+						Social links
+					</TabsTrigger>
+					<TabsTrigger value="seo" className="justify-start">
+						SEO
+					</TabsTrigger>
+
+					<p className="px-2 pt-3 pb-1 text-xs font-bold text-muted-foreground">
+						Content
+					</p>
+					<TabsTrigger value="banners" className="justify-start">
+						Banners
+					</TabsTrigger>
+					<TabsTrigger value="faqs" className="justify-start">
+						FAQs
+					</TabsTrigger>
+					<TabsTrigger value="contact" className="justify-start">
+						Contact
+					</TabsTrigger>
+
+					<p className="px-2 pt-3 pb-1 text-xs font-bold text-muted-foreground">
+						Legal
+					</p>
+					<TabsTrigger value="terms" className="justify-start">
+						Terms of use
+					</TabsTrigger>
+					<TabsTrigger value="privacy" className="justify-start">
+						Privacy policy
+					</TabsTrigger>
+
+					<p className="px-2 pt-3 pb-1 text-xs font-bold text-muted-foreground">
+						System
+					</p>
+					<TabsTrigger value="maintenance" className="justify-start">
+						Maintenance
+					</TabsTrigger>
+					<TabsTrigger value="preferences" className="justify-start">
+						Preferences
+					</TabsTrigger>
 				</TabsList>
 
-				{settings && <SettingsForm settings={settings} />}
+				<div className="min-w-0 flex-1">
+					{settings && <SettingsForm settings={settings} />}
 
-				<TabsContent value="banners" className="pt-4">
-					<BannersTab />
-				</TabsContent>
+					<TabsContent value="banners">
+						<BannersTab />
+					</TabsContent>
 
-				<TabsContent value="faqs" className="pt-4">
-					<FaqsView />
-				</TabsContent>
+					<TabsContent value="faqs">
+						<FaqsView />
+					</TabsContent>
 
-				<TabsContent value="contact" className="pt-4">
-					<ContactView />
-				</TabsContent>
+					<TabsContent value="contact">
+						<ContactView />
+					</TabsContent>
 
-				<TabsContent value="terms" className="pt-4">
-					<LegalView doc="terms" />
-				</TabsContent>
+					<TabsContent value="terms">
+						<LegalView doc="terms" />
+					</TabsContent>
 
-				<TabsContent value="privacy" className="pt-4">
-					<LegalView doc="privacy" />
-				</TabsContent>
+					<TabsContent value="privacy">
+						<LegalView doc="privacy" />
+					</TabsContent>
 
-				<TabsContent value="preferences" className="pt-4">
-					<TourPreferences tourId="admin" />
-				</TabsContent>
+					<TabsContent value="preferences">
+						<TourPreferences tourId="admin" />
+					</TabsContent>
+				</div>
 			</Tabs>
 		</ListCard>
 	);

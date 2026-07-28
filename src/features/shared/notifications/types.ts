@@ -19,7 +19,11 @@ export type NotificationType =
 	| "quiz_passed"
 	| "qa_question"
 	| "qa_answer"
-	| "student_checked_in";
+	| "student_checked_in"
+	| "payout_released"
+	| "module_published"
+	| "module_assignment_submitted"
+	| "module_query";
 
 export interface INotification {
 	id: number;

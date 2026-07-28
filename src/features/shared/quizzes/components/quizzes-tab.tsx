@@ -209,13 +209,19 @@ function QuizItem({
 								updateMutation.mutate({ isPublished: !item.isPublished })
 							}
 						/>
-						<Button variant="outline" size="icon-sm" onClick={onEdit}>
+						<Button
+							variant="outline"
+							size="icon-sm"
+							onClick={onEdit}
+							aria-label="Edit quiz"
+						>
 							<PencilIcon />
 						</Button>
 						<Button
 							variant="destructive"
 							size="icon-sm"
 							onClick={() => setIsDeleteOpen(true)}
+							aria-label="Delete quiz"
 						>
 							<TrashIcon />
 						</Button>

@@ -64,7 +64,12 @@ export function NotificationBell({
 	return (
 		<DropdownMenu open={open} onOpenChange={setOpen}>
 			<DropdownMenuTrigger asChild>
-				<Button variant="ghost" size="icon" className="relative">
+				<Button
+					variant="ghost"
+					size="icon"
+					className="relative"
+					aria-label={t("notifications.title")}
+				>
 					<BellIcon />
 					{unreadCount > 0 && (
 						<Badge className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-background bg-destructive p-0 px-1 text-[11px] font-bold text-white">
@@ -84,6 +89,7 @@ export function NotificationBell({
 									size="icon-sm"
 									disabled={markAllRead.isPending}
 									onClick={() => markAllRead.mutate()}
+									aria-label={t("notifications.markAllRead")}
 								>
 									<CheckCheckIcon />
 								</Button>
@@ -123,6 +129,7 @@ export function NotificationBell({
 								variant="ghost"
 								size="icon-sm"
 								className="relative shrink-0"
+								aria-label={t("notifications.allTypes")}
 							>
 								<ListFilterIcon />
 								{typeFilter.length > 0 && (
@@ -188,7 +195,7 @@ export function NotificationBell({
 					</ItemGroup>
 				)}
 
-				{userRole === "admin" && (
+				{(userRole === "admin" || userRole === "instructor") && (
 					<div className="border-t p-1.5">
 						<Button
 							variant="ghost"
@@ -196,7 +203,14 @@ export function NotificationBell({
 							className="w-full justify-center text-xs"
 							asChild
 						>
-							<Link to="/admin/notifications" onClick={() => setOpen(false)}>
+							<Link
+								to={
+									userRole === "admin"
+										? "/admin/notifications"
+										: "/instructor/notifications"
+								}
+								onClick={() => setOpen(false)}
+							>
 								{t("notifications.viewAll")}
 							</Link>
 						</Button>

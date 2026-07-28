@@ -29,7 +29,7 @@ export function RichTextEditor({
 		],
 		editorProps: {
 			attributes: {
-				class: `${minHeightClassName} p-4 focus:outline-none prose prose-sm sm:prose dark:prose-invert !w-full !max-w-none`,
+				class: `${minHeightClassName} p-4 focus:outline-none prose prose-sm dark:prose-invert !w-full !max-w-none`,
 			},
 		},
 		content: value || "",
@@ -45,7 +45,7 @@ export function RichTextEditor({
 	}, [value, editor]);
 
 	return (
-		<div className="w-full overflow-hidden rounded-lg border border-input dark:bg-input/30">
+		<div className="w-full overflow-hidden rounded-lg border border-input focus-within:ring-2 focus-within:ring-ring/50 dark:bg-input/30">
 			<Menubar editor={editor} />
 			<EditorContent editor={editor} />
 		</div>

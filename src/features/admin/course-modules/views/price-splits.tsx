@@ -1,9 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { EyeIcon, PencilIcon } from "lucide-react";
+import { EyeIcon } from "lucide-react";
 import { useState } from "react";
-import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { Button } from "#/components/ui/button";
@@ -19,7 +18,6 @@ import { ModuleBundleBoard } from "#/features/admin/course-modules/components/mo
 import { toMinor } from "#/features/admin/course-modules/components/price-split/money";
 import { PriceSplitBar } from "#/features/admin/course-modules/components/price-split/price-split-bar";
 import { PriceSplitDonut } from "#/features/admin/course-modules/components/price-split/price-split-donut";
-import { PriceSplitPanel } from "#/features/admin/course-modules/components/price-split-panel";
 import { getCourseOptions } from "#/features/admin/courses/queries";
 import {
 	getCourseModulesOptions,
@@ -29,7 +27,6 @@ import { SessionsEmptyArt } from "#/features/shared/courses/components/course-il
 
 export function PriceSplitsPage({ courseId }: { courseId: string }) {
 	const [isSettlementOpen, setIsSettlementOpen] = useState(false);
-	const [isEditOpen, setIsEditOpen] = useState(false);
 	const { data: course } = useQuery(getCourseOptions(courseId));
 	const { data: modulesPage } = useQuery(getCourseModulesOptions(courseId));
 	const modules = modulesPage?.data ?? [];
@@ -58,18 +55,14 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 						Drag live classes into a group to bundle them for a single price;
 						whatever's left over stays its own purchase.
 					</CardDescription>
-					<CardAction className="flex gap-2">
+					<CardAction>
 						<Button
 							variant="outline"
 							size="sm"
 							onClick={() => setIsSettlementOpen(true)}
 						>
 							<EyeIcon />
-							View price settlement
-						</Button>
-						<Button size="sm" onClick={() => setIsEditOpen(true)}>
-							<PencilIcon />
-							Edit split
+							View
 						</Button>
 					</CardAction>
 				</CardHeader>
@@ -106,21 +99,6 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 					targetMinor={targetMinor}
 				/>
 			</ViewDialog>
-
-			<FormDialog
-				title="Edit price split"
-				description="Divide the course price across its live classes so each can be sold on its own."
-				open={isEditOpen}
-				onOpenChange={setIsEditOpen}
-				contentClassName="p-4"
-			>
-				<PriceSplitPanel
-					courseId={courseId}
-					modules={modules}
-					coursePrice={course.price}
-					onSaved={() => setIsEditOpen(false)}
-				/>
-			</FormDialog>
 		</div>
 	);
 }

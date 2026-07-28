@@ -1,6 +1,7 @@
-import { queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { certificatesKeys } from "./constants";
 import {
+	type CourseCertificatesParams,
 	getAllCertificates,
 	getCertificateTemplate,
 	getCourseCertificates,
@@ -12,6 +13,19 @@ export const getCourseCertificatesOptions = (courseId: string) =>
 	queryOptions({
 		queryKey: certificatesKeys.listByCourse(courseId),
 		queryFn: () => getCourseCertificates(courseId),
+	});
+
+export const getCourseCertificatesPageOptions = (
+	courseId: string,
+	params: CourseCertificatesParams,
+) =>
+	queryOptions({
+		queryKey: certificatesKeys.listByCoursePaginated(
+			courseId,
+			params as Record<string, unknown>,
+		),
+		queryFn: () => getCourseCertificates(courseId, params),
+		placeholderData: keepPreviousData,
 	});
 
 export const getAllCertificatesOptions = () =>

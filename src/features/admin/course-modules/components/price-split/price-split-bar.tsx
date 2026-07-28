@@ -7,7 +7,7 @@ import {
 import { formatMoney } from "#/lib/format";
 import { cn } from "#/lib/utils";
 import { fromMinor, percentOfTarget } from "./money";
-import { priceSplitBg, priceSplitFill } from "./palette";
+import { priceSplitFill } from "./palette";
 
 export interface PriceSplitSegment {
 	id: string;
@@ -68,17 +68,6 @@ export function PriceSplitBar({
 						</Tooltip>
 					))}
 				</svg>
-
-				<div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-					{segments.map((segment, i) => (
-						<span key={segment.id} className="flex items-center gap-1.5">
-							<span
-								className={cn("size-2 shrink-0 rounded-full", priceSplitBg(i))}
-							/>
-							<span className="truncate">{segment.label}</span>
-						</span>
-					))}
-				</div>
 			</div>
 		</TooltipProvider>
 	);

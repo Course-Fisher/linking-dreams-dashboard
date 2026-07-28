@@ -8,6 +8,7 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
+import { usePermissions } from "#/features/shared/organization/use-permission";
 import { type MessageKey, useTranslation } from "#/lib/i18n";
 
 const menuButtonClass =
@@ -20,6 +21,8 @@ type NavItem = {
 	titleKey: MessageKey;
 	icon: React.ReactNode;
 	tourId?: string;
+	resource?: string;
+	navAction?: string;
 } & ({ url: string; onClick?: never } | { url?: never; onClick: () => void });
 
 export function NavSecondary({
@@ -33,13 +36,20 @@ export function NavSecondary({
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
 	const location = useLocation();
 	const { t } = useTranslation();
+	const { can, isReady } = usePermissions();
+
+	const visible = items.filter(
+		(item) => !item.resource || can(item.resource, item.navAction ?? "read"),
+	);
+
+	if (!isReady || visible.length === 0) return null;
 
 	const isActive = (url: string) => {
 		const pathname = location.pathname;
 		if (pathname === url) return true;
 		if (url === "/admin" || url === "/instructor") return false;
 		if (!pathname.startsWith(`${url}/`)) return false;
-		return !items.some(
+		return !visible.some(
 			(item) =>
 				item.url &&
 				item.url.length > url.length &&
@@ -54,7 +64,7 @@ export function NavSecondary({
 			</SidebarGroupLabel>
 			<SidebarGroupContent>
 				<SidebarMenu>
-					{items.map((item) => {
+					{visible.map((item) => {
 						const title = t(item.titleKey);
 						return (
 							<SidebarMenuItem key={item.titleKey} data-tour={item.tourId}>

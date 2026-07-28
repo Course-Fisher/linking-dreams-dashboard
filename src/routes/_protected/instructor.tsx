@@ -1,12 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { ModeToggle } from "#/components/mode-toggle";
 import {
 	FeatureLoadingArt,
 	featureGlyphs,
 } from "#/components/shared/empty-state-art";
-import { LanguageToggle } from "#/components/shared/language-toggle";
 import { LoadingState } from "#/components/shared/loading-state";
 import { NotFoundView } from "#/components/shared/not-found";
 import { Separator } from "#/components/ui/separator";
@@ -21,7 +19,7 @@ import { getCurrentOrganizationOptions } from "#/features/instructor/organizatio
 import { TourOverlay, useTourAutostart } from "#/features/shared/tutorial";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
-import { NotificationBell } from "#/layout/notification-bell";
+import { HeaderTools } from "#/layout/header-tools";
 import { authClient } from "#/lib/auth-client";
 import { useTranslation } from "#/lib/i18n";
 import type { IUser } from "../__root";
@@ -134,13 +132,9 @@ function RouteComponent() {
 						/>
 						<HeaderBreadCrumb />
 					</div>
-					<div data-tour="header-tools" className="flex items-center gap-2">
-						<LanguageToggle />
-						<ModeToggle />
-						<NotificationBell userRole="instructor" />
-					</div>
+					<HeaderTools userRole="instructor" />
 				</header>
-				<div className="flex h-[calc(100svh-6rem)] min-h-0 flex-col gap-4 overflow-y-auto p-4 pt-0 *:h-full *:min-h-0">
+				<div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 pt-0 *:min-h-0 md:h-[calc(100svh-6rem)] md:*:h-full">
 					<Outlet />
 				</div>
 			</SidebarInset>

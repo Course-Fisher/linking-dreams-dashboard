@@ -1,12 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Outlet,
+	useLocation,
+	useNavigate,
+} from "@tanstack/react-router";
 import { useEffect } from "react";
-import { ModeToggle } from "#/components/mode-toggle";
 import {
 	FeatureLoadingArt,
 	featureGlyphs,
 } from "#/components/shared/empty-state-art";
-import { LanguageToggle } from "#/components/shared/language-toggle";
 import { LoadingState } from "#/components/shared/loading-state";
 import { NotFoundView } from "#/components/shared/not-found";
 import { Separator } from "#/components/ui/separator";
@@ -17,10 +20,12 @@ import {
 } from "#/components/ui/sidebar";
 import AdminSidebar from "#/features/admin/layout/admin-sidebar";
 import { getCurrentOrganizationOptions } from "#/features/admin/organization/queries";
+import { menuForPath } from "#/features/shared/organization/menus";
+import { usePermissions } from "#/features/shared/organization/use-permission";
 import { TourOverlay, useTourAutostart } from "#/features/shared/tutorial";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import HeaderBreadCrumb from "#/layout/header-breadcrumb";
-import { NotificationBell } from "#/layout/notification-bell";
+import { HeaderTools } from "#/layout/header-tools";
 import { useTranslation } from "#/lib/i18n";
 import { authClient } from "../../lib/auth-client";
 import type { IUser } from "../__root";
@@ -38,6 +43,14 @@ function RouteComponent() {
 	const navigate = useNavigate();
 	const { t } = useTranslation();
 	useNotificationsStream();
+
+	const location = useLocation();
+	const { can, isReady } = usePermissions();
+	const menu = menuForPath(location.pathname);
+	const isForbidden =
+		isReady &&
+		!!menu?.resource &&
+		!can(menu.resource, menu.navAction ?? "read");
 
 	const { data: organization, isLoading: isOrgLoading } = useQuery({
 		...getCurrentOrganizationOptions(),
@@ -116,14 +129,10 @@ function RouteComponent() {
 						/>
 						<HeaderBreadCrumb />
 					</div>
-					<div data-tour="header-tools" className="flex items-center gap-2">
-						<LanguageToggle />
-						<ModeToggle />
-						<NotificationBell userRole="admin" />
-					</div>
+					<HeaderTools userRole="admin" />
 				</header>
-				<div className="flex h-[calc(100svh-6rem)] min-h-0 flex-col gap-4 overflow-y-auto p-4 pt-0 *:h-full *:min-h-0">
-					<Outlet />
+				<div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 pt-0 *:min-h-0 md:h-[calc(100svh-6rem)] md:*:h-full">
+					{isForbidden ? <NotFoundView homeHref="/admin" /> : <Outlet />}
 				</div>
 			</SidebarInset>
 			<TourOverlay />

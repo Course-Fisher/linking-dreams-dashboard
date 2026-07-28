@@ -50,10 +50,16 @@ function resolveLink(
 					to: "/admin/refunds",
 					search: { refundId: String(id) },
 				} as const;
-			case "course_published":
-			case "course_unpublished":
 			case "course_rejected":
 			case "course_review_reply":
+				return {
+					to: "/admin/courses/$courseId/edit",
+					params: { courseId: String(id) },
+					search: { tab: "review" },
+				} as const;
+			case "course_published":
+			case "course_unpublished":
+			case "review":
 				return {
 					to: "/admin/courses/$courseId",
 					params: { courseId: String(id) },
@@ -77,14 +83,24 @@ function resolveLink(
 					to: "/instructor/enrollments",
 					search: { enrollmentId: String(id) },
 				} as const;
-			case "course_published":
-			case "course_unpublished":
 			case "course_rejected":
 			case "course_review_reply":
+				return {
+					to: "/instructor/courses/$courseId/edit",
+					params: { courseId: String(id) },
+					search: { tab: "review" },
+				} as const;
+			case "course_published":
+			case "course_unpublished":
+			case "review":
 				return {
 					to: "/instructor/courses/$courseId",
 					params: { courseId: String(id) },
 				} as const;
+			case "transaction_initiated":
+			case "transaction_completed":
+			case "refund_requested":
+				return { to: "/instructor/finance" } as const;
 			default:
 				return null;
 		}

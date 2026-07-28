@@ -5,6 +5,7 @@ import {
 	deleteRole,
 	inviteMember,
 	removeMember,
+	updateMemberProfile,
 	updateMemberRole,
 	updateRole,
 } from "./services";
@@ -26,6 +27,11 @@ export const useCancelInvitation = (onSuccess?: () => void) => ({
 
 export const useUpdateMemberRole = (onSuccess?: () => void) => ({
 	mutationFn: updateMemberRole,
+	onSuccess,
+});
+
+export const useUpdateMemberProfile = (onSuccess?: () => void) => ({
+	mutationFn: updateMemberProfile,
 	onSuccess,
 });
 

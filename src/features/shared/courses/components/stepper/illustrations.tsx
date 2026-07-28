@@ -887,6 +887,134 @@ export function LinkArt({ className }: ArtProps) {
 	);
 }
 
+export function CertificateBrandArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Add your logo and color" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6.5}>
+					<rect
+						x="60"
+						y="40"
+						width="120"
+						height="90"
+						rx="12"
+						className="fill-card stroke-primary/45"
+						strokeWidth="2.5"
+					/>
+					<rect
+						x="80"
+						y="58"
+						width="40"
+						height="40"
+						rx="8"
+						className="fill-primary/15 stroke-primary/50"
+						strokeWidth="2"
+					/>
+					<circle cx="92" cy="70" r="5" className="fill-primary/60" />
+					<path
+						d="M84 92l10-12 8 8 10-14 8 18H84z"
+						className="fill-primary/40"
+					/>
+				</Floaty>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<Floaty amount={4} duration={5} delay={0.3}>
+					<Breathe duration={2.8} min={0.6}>
+						<circle cx="150" cy="112" r="14" className="fill-primary" />
+					</Breathe>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={50} y={44} r={5} duration={3} />
+			<Spark x={196} y={60} r={4.5} duration={2.8} delay={0.5} />
+		</ArtSvg>
+	);
+}
+
+export function CertificateTextArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Write the certificate text" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={6}>
+					<rect
+						x="52"
+						y="34"
+						width="136"
+						height="112"
+						rx="12"
+						className="fill-card stroke-primary/45"
+						strokeWidth="2.5"
+					/>
+					<rect
+						x="52"
+						y="34"
+						width="136"
+						height="30"
+						rx="12"
+						className="fill-primary/10"
+					/>
+					<Breathe duration={2.8} min={0.6}>
+						<circle cx="120" cy="49" r="10" className="fill-primary" />
+					</Breathe>
+					<g
+						className="stroke-muted-foreground/30"
+						strokeWidth="3"
+						strokeLinecap="round"
+					>
+						<DrawPath d="M72 86h96" fill="none" />
+						<DrawPath d="M72 102h96" fill="none" />
+						<DrawPath d="M72 118h60" fill="none" />
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={44} y={38} r={5} duration={3} />
+			<Spark x={196} y={126} r={4.5} duration={3.2} delay={0.6} />
+		</ArtSvg>
+	);
+}
+
+export function CertificateSignatureArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Sign it" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={6}>
+					<DrawPath
+						d="M64 96c10-18 18-18 26-4 8 14 16 14 24-2 8-16 16-16 24 0 6 12 12 12 18 2"
+						className="stroke-primary"
+						strokeWidth="3.5"
+						strokeLinecap="round"
+						fill="none"
+					/>
+					<line
+						x1="56"
+						y1="112"
+						x2="184"
+						y2="112"
+						className="stroke-muted-foreground/30"
+						strokeWidth="2.5"
+						strokeLinecap="round"
+					/>
+				</Floaty>
+			</motion.g>
+
+			<line
+				x1="88"
+				y1="132"
+				x2="152"
+				y2="132"
+				className="stroke-muted-foreground/25"
+				strokeWidth="3"
+				strokeLinecap="round"
+			/>
+
+			<Spark x={50} y={70} r={5} duration={3} />
+			<Spark x={190} y={90} r={4.5} duration={2.8} delay={0.5} />
+		</ArtSvg>
+	);
+}
+
 export function QuizArt({ className }: ArtProps) {
 	return (
 		<ArtSvg label="Build your quiz" className={className}>

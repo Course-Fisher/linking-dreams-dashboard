@@ -23,6 +23,7 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from "#/components/ui/sidebar.tsx";
+import { usePermissions } from "#/features/shared/organization/use-permission";
 import { useSignOut } from "#/hooks/use-sign-out";
 import { type MessageKey, useTranslation } from "#/lib/i18n";
 import type { IUser } from "#/routes/__root";
@@ -31,6 +32,8 @@ type NavLink = {
 	titleKey: MessageKey;
 	url: string;
 	icon: React.ReactNode;
+	resource?: string;
+	navAction?: string;
 };
 
 export function NavUser({
@@ -47,6 +50,12 @@ export function NavUser({
 	const { isMobile } = useSidebar();
 	const handleSignOut = useSignOut(loginPath);
 	const { t } = useTranslation();
+	const { can, isReady } = usePermissions();
+	const visibleLinks = (links ?? []).filter(
+		(link) =>
+			!link.resource ||
+			(isReady && can(link.resource, link.navAction ?? "read")),
+	);
 	const initials = user.name
 		.split(" ")
 		.map((part) => part[0])
@@ -97,10 +106,10 @@ export function NavUser({
 							</div>
 						</DropdownMenuLabel>
 						<DropdownMenuSeparator />
-						{links && links.length > 0 && (
+						{visibleLinks.length > 0 && (
 							<>
 								<DropdownMenuGroup>
-									{links.map((link) => (
+									{visibleLinks.map((link) => (
 										<DropdownMenuItem key={link.url} asChild>
 											<Link to={link.url}>
 												{link.icon}

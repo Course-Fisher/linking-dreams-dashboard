@@ -6,8 +6,10 @@ import {
 	BookOpenCheckIcon,
 	CalendarCheckIcon,
 	CircleCheckIcon,
+	ClipboardCheckIcon,
 	EyeOffIcon,
 	GraduationCapIcon,
+	HandCoinsIcon,
 	type LucideIcon,
 	MegaphoneIcon,
 	MessageCircleQuestionIcon,
@@ -19,6 +21,7 @@ import {
 	Undo2Icon,
 	UserCheckIcon,
 	UserPlusIcon,
+	VideoIcon,
 } from "lucide-react";
 import type { NotificationType } from "./types";
 
@@ -65,6 +68,16 @@ export const NOTIFICATION_TYPE_META: Record<
 	qa_question: { label: "New Question", icon: MessageCircleQuestionIcon },
 	qa_answer: { label: "New Answer", icon: MessageCircleReplyIcon },
 	student_checked_in: { label: "Student Checked In", icon: CalendarCheckIcon },
+	payout_released: { label: "Payout Released", icon: HandCoinsIcon },
+	module_published: { label: "Live Class Published", icon: VideoIcon },
+	module_assignment_submitted: {
+		label: "Assignment Submitted",
+		icon: ClipboardCheckIcon,
+	},
+	module_query: {
+		label: "Live Class Question",
+		icon: MessageCircleQuestionIcon,
+	},
 };
 
 export const NOTIFICATION_TYPES = Object.keys(

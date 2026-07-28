@@ -123,6 +123,7 @@ export const fallbackMessages = {
 	"nav.notifications": "Notifications",
 	"nav.passkeys": "Passkeys",
 	"nav.profile": "Profile",
+	"nav.refunds": "Refunds",
 	"nav.roles": "Roles",
 	"nav.settings": "Settings",
 	"nav.statement": "Statement",

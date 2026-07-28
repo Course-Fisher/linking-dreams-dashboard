@@ -5,11 +5,23 @@ import type {
 	ICertificateTemplate,
 	ICertificateVerification,
 	IEligibleStudent,
+	IPagedResponse,
 } from "./types";
 
-export async function getCourseCertificates(courseId: string) {
-	const { data } = await axiosInstance.get<ICertificate[]>(
+export interface CourseCertificatesParams {
+	page?: number;
+	limit?: number;
+	sortBy?: string;
+	sortOrder?: "asc" | "desc";
+}
+
+export async function getCourseCertificates(
+	courseId: string,
+	params?: CourseCertificatesParams,
+) {
+	const { data } = await axiosInstance.get<IPagedResponse<ICertificate>>(
 		`/certificates/course/${courseId}`,
+		{ params },
 	);
 	return data;
 }

@@ -39,12 +39,14 @@ const STAT_CARDS: StatDef<IInstructorDashboardOverview>[] = [
 		key: "totalCourses",
 		icon: BookOpen,
 		hint: (o) => `${o.publishedCourses} published · ${o.draftCourses} draft`,
+		link: { to: "/instructor/courses" },
 	},
 	{
 		title: "My Students",
 		key: "totalStudents",
 		icon: Users,
 		hint: () => "Enrolled in your courses",
+		link: { to: "/instructor/students" },
 	},
 	{
 		title: "Enrollments",
@@ -52,6 +54,7 @@ const STAT_CARDS: StatDef<IInstructorDashboardOverview>[] = [
 		icon: GraduationCap,
 		hint: (o) =>
 			`${o.activeEnrollments} active · ${o.completedEnrollments} completed`,
+		link: { to: "/instructor/enrollments" },
 	},
 	{
 		title: "My Revenue",
@@ -60,6 +63,7 @@ const STAT_CARDS: StatDef<IInstructorDashboardOverview>[] = [
 		format: formatMoney,
 		hint: () => "All time",
 		revenueTrend: true,
+		link: { to: "/instructor/finance" },
 	},
 ];
 

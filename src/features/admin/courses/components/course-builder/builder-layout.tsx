@@ -37,7 +37,7 @@ import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 import { CourseReviewTab } from "#/features/admin/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
-import { CertificatesView } from "#/features/shared/certificates/views";
+import { CertificateDesignView } from "#/features/shared/certificates/views";
 import { usePublishCourse } from "#/features/shared/course-review/mutations";
 import {
 	type CourseBuilderNavGroup,
@@ -83,7 +83,13 @@ const NAV_GROUPS = [
 	},
 	{
 		label: "Completion",
-		items: [{ key: "certificates", label: "Certificates", icon: AwardIcon }],
+		items: [
+			{
+				key: "certificateDesign",
+				label: "Certificate",
+				icon: AwardIcon,
+			},
+		],
 	},
 ] as const satisfies readonly CourseBuilderNavGroup<string>[];
 
@@ -152,8 +158,8 @@ export function CourseBuilderLayout({
 				return <PriceSplitsPage courseId={courseId} />;
 			case "moduleMatrix":
 				return <ModuleMatrix courseId={courseId} />;
-			case "certificates":
-				return <CertificatesView courseId={courseId} />;
+			case "certificateDesign":
+				return <CertificateDesignView courseId={courseId} />;
 			default:
 				return null;
 		}

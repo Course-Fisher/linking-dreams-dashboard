@@ -37,6 +37,7 @@ export function PendingInvitations({
 							size="icon"
 							disabled={isCancelling}
 							onClick={() => onCancel(invitation.id)}
+							aria-label={`Cancel invitation for ${invitation.email}`}
 						>
 							<XIcon className="size-4" />
 						</Button>

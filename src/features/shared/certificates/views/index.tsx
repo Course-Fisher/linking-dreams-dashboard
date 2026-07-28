@@ -1,121 +1,136 @@
 import { useQuery } from "@tanstack/react-query";
-import { AwardIcon } from "lucide-react";
-import { toast } from "sonner";
+import type { SortingState } from "@tanstack/react-table";
+import { AwardIcon, EyeIcon, PenSquareIcon } from "lucide-react";
+import { useState } from "react";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
-import { GenericEmptyArt } from "#/components/shared/empty-state-art";
-import { DataTable } from "#/components/shared/table/data-table";
+import { ListCard } from "#/components/shared/list-card";
+import { ServerDataTable } from "#/components/shared/table/server-data-table";
+import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import {
-	getEligibleStudentColumns,
-	getIssuedCertificateColumns,
-} from "#/features/shared/certificates/components/columns";
+import { CertificatePreview } from "#/features/shared/certificates/components/certificate-preview";
+import { getIssuedCertificateColumns } from "#/features/shared/certificates/components/columns";
 import { CertificateTemplateForm } from "#/features/shared/certificates/components/template-form";
-import { useIssueCertificate } from "#/features/shared/certificates/mutations";
 import {
 	getCertificateTemplateOptions,
-	getCourseCertificatesOptions,
-	getEligibleStudentsOptions,
+	getCourseCertificatesPageOptions,
 } from "#/features/shared/certificates/queries";
 
 interface CertificatesViewProps {
 	courseId: string;
 }
 
-export function CertificatesView({ courseId }: CertificatesViewProps) {
-	const templateQuery = useQuery(getCertificateTemplateOptions(courseId));
-	const eligibleQuery = useQuery(getEligibleStudentsOptions(courseId));
-	const issuedQuery = useQuery(getCourseCertificatesOptions(courseId));
+const DEFAULT_SORTING: SortingState = [{ id: "issuedAt", desc: true }];
 
-	const issueMutation = useIssueCertificate(courseId, () =>
-		toast.success("Certificate issued"),
-	);
+export function CertificateDesignView({ courseId }: CertificatesViewProps) {
+	const templateQuery = useQuery(getCertificateTemplateOptions(courseId));
 
 	const template = templateQuery.data ?? null;
 
+	const [designOpen, setDesignOpen] = useState(false);
+	const [viewOpen, setViewOpen] = useState(false);
+	const [page, setPage] = useState(1);
+	const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
+
+	const sort = sorting[0];
+
+	const { data, isLoading, isFetching } = useQuery(
+		getCourseCertificatesPageOptions(courseId, {
+			page,
+			sortBy: sort?.id,
+			sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
+		}),
+	);
+
+	const certificates = data?.data ?? [];
+
+	const resetPage = () => setPage(1);
+
 	return (
 		<div className="flex flex-col gap-6">
-			<div>
-				<h2 className="font-semibold text-lg">Certificates</h2>
-				<p className="text-muted-foreground text-sm">
-					Design the certificate for this course, then issue it to students who
-					complete it.
-				</p>
-			</div>
+			<ListCard
+				title="Certificate"
+				description="Design the certificate awarded when a student completes this course."
+				action={
+					<div className="flex gap-2">
+						<Button size="sm" onClick={() => setDesignOpen(true)}>
+							<PenSquareIcon className="size-4" /> Design
+						</Button>
+						<Button
+							size="sm"
+							variant="outline"
+							onClick={() => setViewOpen(true)}
+						>
+							<EyeIcon className="size-4" /> View
+						</Button>
+					</div>
+				}
+				fill={false}
+				isLoading={isLoading}
+				isEmpty={!isLoading && certificates.length === 0}
+				empty={
+					<EmptyState
+						icon={<AwardIcon className="size-6" />}
+						title="No certificates issued yet"
+					/>
+				}
+			>
+				<ServerDataTable
+					columns={getIssuedCertificateColumns()}
+					data={certificates}
+					page={page}
+					hasMore={data?.hasMore ?? false}
+					onPageChange={setPage}
+					isFetching={isFetching}
+					sorting={sorting}
+					onSortingChange={(updater) => {
+						setSorting((prev) =>
+							typeof updater === "function" ? updater(prev) : updater,
+						);
+						resetPage();
+					}}
+				/>
+			</ListCard>
 
-			<Tabs defaultValue="design">
-				<TabsList>
-					<TabsTrigger value="design">Design</TabsTrigger>
-					<TabsTrigger value="recipients">Recipients</TabsTrigger>
-				</TabsList>
+			<FormDialog
+				title="Certificate design"
+				description="Design the certificate template"
+				open={designOpen}
+				onOpenChange={setDesignOpen}
+				contentClassName="sm:max-w-5xl lg:max-w-6xl"
+			>
+				<CertificateTemplateForm
+					courseId={courseId}
+					template={template}
+					onSuccess={() => setDesignOpen(false)}
+				/>
+			</FormDialog>
 
-				<TabsContent value="design" className="pt-4">
-					{templateQuery.isLoading ? (
-						<div className="flex justify-center py-10">
-							<Spinner />
-						</div>
-					) : (
-						<div className="flex flex-col gap-4">
-							{!template?.isActive && (
-								<p className="rounded-md border border-dashed p-3 text-muted-foreground text-sm">
-									{template
-										? "This template is inactive, turn on “Active” to issue certificates for this course."
-										: "No certificate template yet. Create one below to enable issuing certificates."}
-								</p>
-							)}
-							<CertificateTemplateForm
-								courseId={courseId}
-								template={template}
-							/>
-						</div>
-					)}
-				</TabsContent>
-
-				<TabsContent value="recipients" className="flex flex-col gap-8 pt-4">
-					<section className="flex flex-col gap-3">
-						<h3 className="font-medium text-sm">Completed students</h3>
-						{eligibleQuery.isLoading ? (
-							<div className="flex justify-center py-8">
-								<Spinner />
-							</div>
-						) : (eligibleQuery.data?.length ?? 0) === 0 ? (
-							<EmptyState
-								art={<GenericEmptyArt />}
-								title="No completed students yet"
-							/>
-						) : (
-							<DataTable
-								columns={getEligibleStudentColumns({
-									onIssue: (studentId) => issueMutation.mutate(studentId),
-									issuingStudentId: issueMutation.isPending
-										? issueMutation.variables
-										: undefined,
-								})}
-								data={eligibleQuery.data ?? []}
-							/>
-						)}
-					</section>
-
-					<section className="flex flex-col gap-3">
-						<h3 className="font-medium text-sm">Issued certificates</h3>
-						{issuedQuery.isLoading ? (
-							<div className="flex justify-center py-8">
-								<Spinner />
-							</div>
-						) : (issuedQuery.data?.length ?? 0) === 0 ? (
-							<EmptyState
-								icon={<AwardIcon className="size-6" />}
-								title="No certificates issued yet"
-							/>
-						) : (
-							<DataTable
-								columns={getIssuedCertificateColumns()}
-								data={issuedQuery.data ?? []}
-							/>
-						)}
-					</section>
-				</TabsContent>
-			</Tabs>
+			<ViewDialog
+				title="Certificate preview"
+				description="How the certificate looks to students"
+				open={viewOpen}
+				onOpenChange={setViewOpen}
+			>
+				<div className="py-4">
+					<CertificatePreview
+						values={{
+							title: template?.title ?? "Certificate of Completion",
+							body:
+								template?.body ??
+								"This is to certify that {studentName} has successfully completed the course {courseName}.",
+							signatureName: template?.signatureName ?? "",
+							signatureTitle: template?.signatureTitle ?? "",
+							accentColor: template?.accentColor ?? "#4f46e5",
+							logoFile: null,
+							signatureFile: null,
+						}}
+						template={template}
+						cardless
+					/>
+				</div>
+			</ViewDialog>
 		</div>
 	);
 }

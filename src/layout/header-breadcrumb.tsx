@@ -53,16 +53,18 @@ const HeaderBreadCrumb = () => {
 
 					return (
 						<Fragment key={crumb.path}>
-							<BreadcrumbItem>
+							<BreadcrumbItem className={isLast ? undefined : "hidden md:flex"}>
 								{isLast ? (
-									<BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+									<BreadcrumbPage className="max-w-[45vw] truncate md:max-w-none">
+										{crumb.label}
+									</BreadcrumbPage>
 								) : (
 									<BreadcrumbLink asChild>
 										<Link to={crumb.path}>{crumb.label}</Link>
 									</BreadcrumbLink>
 								)}
 							</BreadcrumbItem>
-							{!isLast && <BreadcrumbSeparator />}
+							{!isLast && <BreadcrumbSeparator className="hidden md:block" />}
 						</Fragment>
 					);
 				})}

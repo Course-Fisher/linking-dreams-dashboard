@@ -50,14 +50,14 @@ export function ListCard({
 		<div
 			className={cn(
 				"flex flex-col py-4",
-				fill && "h-full min-h-0 flex-1",
+				fill && "md:h-full md:min-h-0 md:flex-1",
 				className,
 			)}
 		>
 			<Card
 				className={cn(
 					"flex flex-col overflow-hidden",
-					fill && "min-h-0 flex-1",
+					fill && "md:min-h-0 md:flex-1",
 				)}
 			>
 				<CardHeader>
@@ -69,7 +69,7 @@ export function ListCard({
 				<CardContent
 					className={cn(
 						"flex flex-col p-0",
-						fill && "min-h-0 flex-1",
+						fill && "md:min-h-0 md:flex-1",
 						contentClassName,
 					)}
 				>

@@ -37,6 +37,7 @@ export function ChatComposer({
 				value={value}
 				disabled={disabled}
 				placeholder={placeholder}
+				aria-label={placeholder}
 				className="min-h-16"
 				onChange={(e) => setValue(e.target.value)}
 				onKeyDown={(e) => {

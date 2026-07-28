@@ -75,7 +75,7 @@ function GeneralTab({ settings }: { settings: IAppSettings }) {
 	});
 
 	return (
-		<TabsContent value="general" className="pt-4">
+		<TabsContent value="general">
 			<SectionForm
 				formId={formId}
 				canUpdate={canUpdate}
@@ -146,7 +146,7 @@ function BrandingTab({ settings }: { settings: IAppSettings }) {
 	if (!canUpdate) return null;
 
 	return (
-		<TabsContent value="branding" className="pt-4">
+		<TabsContent value="branding">
 			<FieldSet>
 				<FieldLegend>Branding</FieldLegend>
 				<FieldGroup>
@@ -220,7 +220,7 @@ function SocialTab({ settings }: { settings: IAppSettings }) {
 	});
 
 	return (
-		<TabsContent value="social" className="pt-4">
+		<TabsContent value="social">
 			<SectionForm
 				formId={formId}
 				canUpdate={canUpdate}
@@ -320,7 +320,7 @@ function SeoTab({ settings }: { settings: IAppSettings }) {
 	});
 
 	return (
-		<TabsContent value="seo" className="flex flex-col gap-8 pt-4">
+		<TabsContent value="seo" className="flex flex-col gap-8">
 			<SectionForm
 				formId={formId}
 				canUpdate={canUpdate}
@@ -411,7 +411,7 @@ function MaintenanceTab({ settings }: { settings: IAppSettings }) {
 	});
 
 	return (
-		<TabsContent value="maintenance" className="pt-4">
+		<TabsContent value="maintenance">
 			<SectionForm
 				formId={formId}
 				canUpdate={canUpdate}

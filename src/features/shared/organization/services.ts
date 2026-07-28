@@ -7,6 +7,7 @@ import type {
 	IMember,
 	IOrganization,
 	IOrganizationRole,
+	IUpdateMemberProfilePayload,
 	IUpdateRolePayload,
 } from "./types";
 
@@ -40,6 +41,20 @@ export const updateMemberRole = async ({
 	const { data } = await axiosInstance.patch<IMember>(
 		`/organization/members/${memberId}`,
 		{ role },
+	);
+	return data;
+};
+
+export const updateMemberProfile = async ({
+	memberId,
+	payload,
+}: {
+	memberId: string;
+	payload: IUpdateMemberProfilePayload;
+}) => {
+	const { data } = await axiosInstance.patch<{ success: boolean }>(
+		`/organization/members/${memberId}/profile`,
+		payload,
 	);
 	return data;
 };

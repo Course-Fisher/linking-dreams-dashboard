@@ -77,17 +77,6 @@ export async function reorderCourseModules(
 	return data;
 }
 
-export async function setModulePriceSplit(
-	courseId: string,
-	allocations: { moduleId: number; price: number }[],
-) {
-	const { data } = await axiosInstance.patch<{ success: boolean }>(
-		`${modulesPath(courseId)}/price-split`,
-		{ allocations },
-	);
-	return data;
-}
-
 export interface IBundleGroupPayload {
 	title?: string;
 	moduleIds: number[];

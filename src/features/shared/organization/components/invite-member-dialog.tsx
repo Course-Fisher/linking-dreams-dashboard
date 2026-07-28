@@ -1,15 +1,19 @@
+import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
-import { FieldGroup } from "#/components/ui/field";
+import { FieldGroup, FieldLegend, FieldSet } from "#/components/ui/field";
+import type { IResourceScope } from "../types";
+import { ScopeFields, type ScopeOptionSources } from "./scope-fields";
 
 const inviteMemberSchema = z.object({
 	email: z.string().email("Enter a valid email"),
 	role: z.string().min(1, "Select a role"),
+	designation: z.string(),
+	department: z.string(),
+	lineManagerId: z.string(),
 });
-
-type InviteMemberValues = z.infer<typeof inviteMemberSchema>;
 
 type ComboboxOption = { label: string; value: string };
 
@@ -19,7 +23,16 @@ interface InviteMemberDialogProps {
 	isOpen: boolean;
 	onOpenChange: (open: boolean) => void;
 	roleOptions: ComboboxOption[];
-	onSubmit: (value: InviteMemberValues) => void;
+	memberOptions: ComboboxOption[];
+	scopeOptions: ScopeOptionSources;
+	onSubmit: (value: {
+		email: string;
+		role: string;
+		designation?: string;
+		department?: string;
+		lineManagerId?: string;
+		scopes: Record<string, IResourceScope>;
+	}) => void;
 	isPending?: boolean;
 }
 
@@ -27,14 +40,31 @@ export function InviteMemberDialog({
 	isOpen,
 	onOpenChange,
 	roleOptions,
+	memberOptions,
+	scopeOptions,
 	onSubmit,
 	isPending,
 }: InviteMemberDialogProps) {
+	const [scopes, setScopes] = useState<Record<string, IResourceScope>>({});
+
 	const form = useAppForm({
-		defaultValues: { email: "", role: "member" },
+		defaultValues: {
+			email: "",
+			role: "member",
+			designation: "",
+			department: "",
+			lineManagerId: "",
+		},
 		validators: { onSubmit: inviteMemberSchema },
 		onSubmit: async ({ value }) => {
-			onSubmit(value);
+			onSubmit({
+				email: value.email,
+				role: value.role,
+				designation: value.designation || undefined,
+				department: value.department || undefined,
+				lineManagerId: value.lineManagerId || undefined,
+				scopes,
+			});
 		},
 	});
 
@@ -58,16 +88,45 @@ export function InviteMemberDialog({
 					}}
 					className="flex flex-col gap-6"
 				>
-					<FieldGroup>
-						<form.AppField name="email">
-							{(field) => (
-								<field.TextField
-									label="Email address"
-									placeholder="teammate@example.com"
-								/>
-							)}
-						</form.AppField>
+					<FieldSet>
+						<FieldLegend variant="label">Basic info</FieldLegend>
+						<FieldGroup>
+							<form.AppField name="email">
+								{(field) => (
+									<field.TextField
+										label="Email address"
+										placeholder="teammate@example.com"
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="designation">
+								{(field) => (
+									<field.TextField
+										label="Designation"
+										placeholder="Course Coordinator"
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="department">
+								{(field) => (
+									<field.TextField label="Department" placeholder="Academics" />
+								)}
+							</form.AppField>
+							<form.AppField name="lineManagerId">
+								{(field) => (
+									<field.ComboboxField
+										label="Line manager"
+										items={memberOptions}
+										placeholder="Search a team member"
+										emptyText="No members yet"
+									/>
+								)}
+							</form.AppField>
+						</FieldGroup>
+					</FieldSet>
 
+					<FieldSet>
+						<FieldLegend variant="label">Role</FieldLegend>
 						<form.AppField name="role">
 							{(field) => (
 								<field.ComboboxField
@@ -78,7 +137,9 @@ export function InviteMemberDialog({
 								/>
 							)}
 						</form.AppField>
-					</FieldGroup>
+					</FieldSet>
+
+					<ScopeFields onChange={setScopes} options={scopeOptions} />
 
 					<form.AppForm>
 						<div className="flex justify-end gap-3">

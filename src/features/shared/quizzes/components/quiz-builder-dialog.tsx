@@ -248,6 +248,7 @@ export function QuizBuilderDialog({
 											questions: draft.questions.filter((_, i) => i !== qi),
 										})
 									}
+									aria-label={`Remove question ${qi + 1}`}
 								>
 									<Trash2Icon />
 								</Button>
@@ -304,6 +305,7 @@ export function QuizBuilderDialog({
 													options: question.options.filter((_, j) => j !== oi),
 												})
 											}
+											aria-label={`Remove option ${oi + 1} of question ${qi + 1}`}
 										>
 											<Trash2Icon />
 										</Button>

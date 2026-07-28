@@ -1,276 +1,175 @@
-import { cn } from "#/lib/utils";
 import type { Editor } from "@tiptap/react";
 import {
-  AlignCenterIcon,
-  AlignLeftIcon,
-  AlignRightIcon,
-  BoldIcon,
-  Heading1Icon,
-  Heading2Icon,
-  Heading3Icon,
-  ItalicIcon,
-  ListIcon,
-  ListOrderedIcon,
-  RedoIcon,
-  StrikethroughIcon,
-  UndoIcon,
+	AlignCenterIcon,
+	AlignLeftIcon,
+	AlignRightIcon,
+	BoldIcon,
+	Heading1Icon,
+	Heading2Icon,
+	Heading3Icon,
+	ItalicIcon,
+	type LucideIcon,
+	ListIcon,
+	ListOrderedIcon,
+	RedoIcon,
+	StrikethroughIcon,
+	UndoIcon,
 } from "lucide-react";
 import { Button } from "../ui/button";
+import { Separator } from "../ui/separator";
 import { Toggle } from "../ui/toggle";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
 } from "../ui/tooltip";
 
+interface ToggleSpec {
+	icon: LucideIcon;
+	label: string;
+	isActive: (editor: Editor) => boolean;
+	run: (editor: Editor) => void;
+}
+
+const TOGGLE_GROUPS: ToggleSpec[][] = [
+	[
+		{
+			icon: BoldIcon,
+			label: "Bold",
+			isActive: (e) => e.isActive("bold"),
+			run: (e) => e.chain().focus().toggleBold().run(),
+		},
+		{
+			icon: ItalicIcon,
+			label: "Italic",
+			isActive: (e) => e.isActive("italic"),
+			run: (e) => e.chain().focus().toggleItalic().run(),
+		},
+		{
+			icon: StrikethroughIcon,
+			label: "Strikethrough",
+			isActive: (e) => e.isActive("strike"),
+			run: (e) => e.chain().focus().toggleStrike().run(),
+		},
+		{
+			icon: Heading1Icon,
+			label: "Heading 1",
+			isActive: (e) => e.isActive("heading", { level: 1 }),
+			run: (e) => e.chain().focus().toggleHeading({ level: 1 }).run(),
+		},
+		{
+			icon: Heading2Icon,
+			label: "Heading 2",
+			isActive: (e) => e.isActive("heading", { level: 2 }),
+			run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run(),
+		},
+		{
+			icon: Heading3Icon,
+			label: "Heading 3",
+			isActive: (e) => e.isActive("heading", { level: 3 }),
+			run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run(),
+		},
+		{
+			icon: ListIcon,
+			label: "Bullet list",
+			isActive: (e) => e.isActive("bulletList"),
+			run: (e) => e.chain().focus().toggleBulletList().run(),
+		},
+		{
+			icon: ListOrderedIcon,
+			label: "Ordered list",
+			isActive: (e) => e.isActive("orderedList"),
+			run: (e) => e.chain().focus().toggleOrderedList().run(),
+		},
+	],
+	[
+		{
+			icon: AlignLeftIcon,
+			label: "Align left",
+			isActive: (e) => e.isActive({ textAlign: "left" }),
+			run: (e) => e.chain().focus().setTextAlign("left").run(),
+		},
+		{
+			icon: AlignCenterIcon,
+			label: "Align center",
+			isActive: (e) => e.isActive({ textAlign: "center" }),
+			run: (e) => e.chain().focus().setTextAlign("center").run(),
+		},
+		{
+			icon: AlignRightIcon,
+			label: "Align right",
+			isActive: (e) => e.isActive({ textAlign: "right" }),
+			run: (e) => e.chain().focus().setTextAlign("right").run(),
+		},
+	],
+];
+
 export function Menubar({ editor }: { editor: Editor | null }) {
-  if (!editor) return null;
+	if (!editor) return null;
 
-  return (
-    <div className="border border-input border-t-0 border-x-0 rounded-t-lg p-2 bg-card flex flex-wrap gap-1 items-center">
-      <TooltipProvider>
-        <div className="flex flex-wrap gap-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                pressed={editor.isActive("bold")}
-                onPressedChange={() =>
-                  editor.chain().focus().toggleBold().run()
-                }
-                className={cn(
-                  editor.isActive("bold") && "bg-muted text-muted-foreground",
-                )}
-              >
-                <BoldIcon />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Bold</TooltipContent>
-          </Tooltip>
+	const history = [
+		{
+			icon: UndoIcon,
+			label: "Undo",
+			disabled: !editor.can().undo(),
+			run: () => editor.chain().focus().undo().run(),
+		},
+		{
+			icon: RedoIcon,
+			label: "Redo",
+			disabled: !editor.can().redo(),
+			run: () => editor.chain().focus().redo().run(),
+		},
+	];
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                pressed={editor.isActive("italic")}
-                onPressedChange={() =>
-                  editor.chain().focus().toggleItalic().run()
-                }
-                className={cn(
-                  editor.isActive("italic") && "bg-muted text-muted-foreground",
-                )}
-              >
-                <ItalicIcon />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Italic</TooltipContent>
-          </Tooltip>
+	return (
+		<div className="flex flex-wrap items-center gap-1 border-b border-input bg-card p-2">
+			<TooltipProvider delayDuration={300}>
+				{TOGGLE_GROUPS.map((group, groupIndex) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: static, never reordered
+					<div key={groupIndex} className="flex flex-wrap items-center gap-1">
+						{groupIndex > 0 && (
+							<Separator orientation="vertical" className="mx-1 h-6" />
+						)}
+						{group.map(({ icon: Icon, label, isActive, run }) => (
+							<Tooltip key={label}>
+								<TooltipTrigger asChild>
+									<Toggle
+										aria-label={label}
+										pressed={isActive(editor)}
+										onPressedChange={() => run(editor)}
+									>
+										<Icon />
+									</Toggle>
+								</TooltipTrigger>
+								<TooltipContent side="bottom">{label}</TooltipContent>
+							</Tooltip>
+						))}
+					</div>
+				))}
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                pressed={editor.isActive("strike")}
-                onPressedChange={() =>
-                  editor.chain().focus().toggleStrike().run()
-                }
-                className={cn(
-                  editor.isActive("strike") && "bg-muted text-muted-foreground",
-                )}
-              >
-                <StrikethroughIcon />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Strike</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                pressed={editor.isActive("heading", { level: 1 })}
-                onPressedChange={() =>
-                  editor.chain().focus().toggleHeading({ level: 1 }).run()
-                }
-                className={cn(
-                  editor.isActive("heading", { level: 1 }) &&
-                    "bg-muted text-muted-foreground",
-                )}
-              >
-                <Heading1Icon />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Heading 1</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                pressed={editor.isActive("heading", { level: 2 })}
-                onPressedChange={() =>
-                  editor.chain().focus().toggleHeading({ level: 2 }).run()
-                }
-                className={cn(
-                  editor.isActive("heading", { level: 2 }) &&
-                    "bg-muted text-muted-foreground",
-                )}
-              >
-                <Heading2Icon />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Heading 2</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                pressed={editor.isActive("heading", { level: 3 })}
-                onPressedChange={() =>
-                  editor.chain().focus().toggleHeading({ level: 3 }).run()
-                }
-                className={cn(
-                  editor.isActive("heading", { level: 3 }) &&
-                    "bg-muted text-muted-foreground",
-                )}
-              >
-                <Heading3Icon />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Heading 3</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                pressed={editor.isActive("bulletList")}
-                onPressedChange={() =>
-                  editor.chain().focus().toggleBulletList().run()
-                }
-                className={cn(
-                  editor.isActive("bulletList") &&
-                    "bg-muted text-muted-foreground",
-                )}
-              >
-                <ListIcon />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Bullet List</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                pressed={editor.isActive("orderedList")}
-                onPressedChange={() =>
-                  editor.chain().focus().toggleOrderedList().run()
-                }
-                className={cn(
-                  editor.isActive("orderedList") &&
-                    "bg-muted text-muted-foreground",
-                )}
-              >
-                <ListOrderedIcon />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Orderd List</TooltipContent>
-          </Tooltip>
-        </div>
-
-        <div className="w-px h-6 bg-border mx-2"></div>
-        <div className="flex flex-wrap gap-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                pressed={editor.isActive({ textAlign: "left" })}
-                onPressedChange={() =>
-                  editor.chain().focus().setTextAlign("left").run()
-                }
-                className={cn(
-                  editor.isActive({ textAlign: "left" }) &&
-                    "bg-muted text-muted-foreground",
-                )}
-              >
-                <AlignLeftIcon />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Align Left</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                pressed={editor.isActive({ textAlign: "center" })}
-                onPressedChange={() =>
-                  editor.chain().focus().setTextAlign("center").run()
-                }
-                className={cn(
-                  editor.isActive({ textAlign: "center" }) &&
-                    "bg-muted text-muted-foreground",
-                )}
-              >
-                <AlignCenterIcon />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Align Center</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                pressed={editor.isActive({ textAlign: "right" })}
-                onPressedChange={() =>
-                  editor.chain().focus().setTextAlign("right").run()
-                }
-                className={cn(
-                  editor.isActive({ textAlign: "right" }) &&
-                    "bg-muted text-muted-foreground",
-                )}
-              >
-                <AlignRightIcon />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Align Right</TooltipContent>
-          </Tooltip>
-        </div>
-
-        <div className="w-px h-6 bg-border mx-2"></div>
-        <div className="flex flex-wrap gap-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="sm"
-                variant="ghost"
-                type="button"
-                onClick={() => editor.chain().focus().undo().run()}
-                disabled={!editor.can().undo()}
-              >
-                <UndoIcon />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Undo</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="sm"
-                variant="ghost"
-                type="button"
-                onClick={() => editor.chain().focus().redo().run()}
-                disabled={!editor.can().redo()}
-              >
-                <RedoIcon />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Redo</TooltipContent>
-          </Tooltip>
-        </div>
-      </TooltipProvider>
-    </div>
-  );
+				<Separator orientation="vertical" className="mx-1 h-6" />
+				<div className="flex flex-wrap items-center gap-1">
+					{history.map(({ icon: Icon, label, disabled, run }) => (
+						<Tooltip key={label}>
+							<TooltipTrigger asChild>
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon"
+									aria-label={label}
+									disabled={disabled}
+									onClick={run}
+								>
+									<Icon />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent side="bottom">{label}</TooltipContent>
+						</Tooltip>
+					))}
+				</div>
+			</TooltipProvider>
+		</div>
+	);
 }

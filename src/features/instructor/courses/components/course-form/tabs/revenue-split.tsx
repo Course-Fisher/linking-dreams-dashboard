@@ -25,8 +25,7 @@ export function RevenueSplitTab({ course }: { course: ICourse }) {
 				</p>
 			) : !hasSplit ? (
 				<p className="text-sm text-muted-foreground">
-					No split agreed yet, the admin team will set one before
-					publishing.
+					No split agreed yet, the admin team will set one before publishing.
 				</p>
 			) : (
 				<div className="flex flex-col gap-4">

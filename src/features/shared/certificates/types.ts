@@ -52,5 +52,14 @@ export interface IEligibleStudent {
 	};
 }
 
+export interface IPagedResponse<T> {
+	data: T[];
+	page: number;
+	limit: number;
+	hasMore: boolean;
+}
+
+export type CertificateSortBy = "issuedAt" | "studentName";
+
 export const CERTIFICATE_FORMATS = ["pdf", "png", "svg", "docx"] as const;
 export type CertificateFormat = (typeof CERTIFICATE_FORMATS)[number];

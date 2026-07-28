@@ -9,7 +9,6 @@ import {
 	type IUpdateModulePayload,
 	reorderCourseModules,
 	setModuleBundles,
-	setModulePriceSplit,
 	updateCourseModule,
 } from "./services";
 
@@ -94,24 +93,6 @@ export function useReorderCourseModules(
 			queryClient.invalidateQueries({
 				queryKey: courseModulesKeys.lists(courseId),
 			});
-		},
-	});
-}
-
-export function useSetModulePriceSplit(
-	courseId: string,
-	onSuccessCallback?: () => void,
-) {
-	const queryClient = useQueryClient();
-	return useMutation({
-		mutationFn: (allocations: { moduleId: number; price: number }[]) =>
-			setModulePriceSplit(courseId, allocations),
-		onSuccess: () => {
-			queryClient.invalidateQueries({
-				queryKey: courseModulesKeys.lists(courseId),
-			});
-			toast.success("Price split saved");
-			onSuccessCallback?.();
 		},
 	});
 }

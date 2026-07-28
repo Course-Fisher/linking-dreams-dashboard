@@ -34,7 +34,9 @@ export function SearchInput({
 				<SearchIcon />
 			</InputGroupAddon>
 			<InputGroupInput
+				type="search"
 				placeholder={placeholder ?? t("common.search")}
+				aria-label={placeholder ?? t("common.search")}
 				value={value}
 				onChange={(e) => {
 					setValue(e.target.value);
