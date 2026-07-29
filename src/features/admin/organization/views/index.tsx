@@ -1,25 +1,26 @@
 import { useQuery } from "@tanstack/react-query";
-import { MailPlusIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { DataTable } from "#/components/shared/table/data-table";
 import { Button } from "#/components/ui/button";
-import { RolesEmptyArt } from "#/features/shared/organization/components/organization-illustrations";
+import {
+	MembersArt,
+	RolesEmptyArt,
+} from "#/features/shared/organization/components/organization-illustrations";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
-import { AddMemberDialog } from "../components/add-member-dialog";
-import { InviteMemberDialog } from "../components/invite-member-dialog";
+import { MemberFormDialog } from "../components/member-form-dialog";
 import { MembersTable } from "../components/members-table";
-import { PendingInvitationsSection } from "../components/pending-invitations-section";
 import { RoleFormDialog } from "../components/role-form-dialog";
 import { roleColumns, SEED_ROLES } from "../components/roles-columns";
-import { getRolesOptions } from "../queries";
+import { getMembersOptions, getRolesOptions } from "../queries";
 
 export function UsersView() {
-	const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
-	const [isInviteOpen, setIsInviteOpen] = useState(false);
+	const [isCreateMemberOpen, setIsCreateMemberOpen] = useState(false);
 	const { data: roles } = useQuery(getRolesOptions());
+	const { isLoading: isMembersLoading } = useQuery(getMembersOptions());
 	const canManage = useHasPermission("organization", "manage");
 	const hasNoRoles = !roles || roles.length === 0;
 
@@ -28,45 +29,28 @@ export function UsersView() {
 			<ListCard
 				title="Members"
 				description="Manage the members of your organization."
+				isLoading={isMembersLoading}
+				loading={<LoadingState art={<MembersArt />} text="Loading members…" />}
 			>
-				<div className="flex flex-col gap-4">
-					<MembersTable
-						actions={
-							canManage && (
-								<>
-									<Button
-										size="sm"
-										variant="outline"
-										disabled={hasNoRoles}
-										onClick={() => setIsInviteOpen(true)}
-									>
-										<MailPlusIcon /> Invite
-									</Button>
-									<Button
-										size="sm"
-										disabled={hasNoRoles}
-										onClick={() => setIsAddMemberOpen(true)}
-									>
-										<PlusIcon /> Add
-									</Button>
-								</>
-							)
-						}
-					/>
-					<PendingInvitationsSection />
-				</div>
+				<MembersTable
+					actions={
+						canManage && (
+							<Button
+								size="sm"
+								disabled={hasNoRoles}
+								onClick={() => setIsCreateMemberOpen(true)}
+							>
+								<PlusIcon /> Add member
+							</Button>
+						)
+					}
+				/>
 			</ListCard>
 
-			{isAddMemberOpen && (
-				<AddMemberDialog
-					isOpen={isAddMemberOpen}
-					onOpenChange={setIsAddMemberOpen}
-				/>
-			)}
-			{isInviteOpen && (
-				<InviteMemberDialog
-					isOpen={isInviteOpen}
-					onOpenChange={setIsInviteOpen}
+			{isCreateMemberOpen && (
+				<MemberFormDialog
+					isOpen={isCreateMemberOpen}
+					onOpenChange={setIsCreateMemberOpen}
 				/>
 			)}
 		</>

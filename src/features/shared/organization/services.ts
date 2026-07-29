@@ -1,9 +1,8 @@
 import { axiosInstance } from "#/lib/api-client";
 import type {
-	IAddMemberPayload,
+	ICreateMemberPayload,
 	ICreateRolePayload,
 	IInvitation,
-	IInviteMemberPayload,
 	IMember,
 	IOrganization,
 	IOrganizationRole,
@@ -21,14 +20,6 @@ export const fetchMembers = async () => {
 		"/organization/members",
 	);
 	return data.members;
-};
-
-export const addMember = async (payload: IAddMemberPayload) => {
-	const { data } = await axiosInstance.post<IMember>(
-		"/organization/members",
-		payload,
-	);
-	return data;
 };
 
 export const updateMemberRole = async ({
@@ -96,9 +87,9 @@ export const deleteRole = async (roleId: string) => {
 	await axiosInstance.delete(`/organization/roles/${roleId}`);
 };
 
-export const inviteMember = async (payload: IInviteMemberPayload) => {
-	const { data } = await axiosInstance.post(
-		"/organization/invitations",
+export const createMember = async (payload: ICreateMemberPayload) => {
+	const { data } = await axiosInstance.post<IMember>(
+		"/organization/members",
 		payload,
 	);
 	return data;

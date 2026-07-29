@@ -1,4 +1,5 @@
 import { ShieldCheckIcon } from "lucide-react";
+import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
@@ -20,11 +21,12 @@ import {
 	actionsFor,
 } from "#/features/shared/organization/menus";
 import { cn } from "#/lib/utils";
-import type { IOrganizationRole } from "../types";
+import type { IOrganizationRole, IResourceScope } from "../types";
 import {
 	RoleIdentityArt,
 	RolePermissionsArt,
 } from "./organization-illustrations";
+import { ScopeFields, type ScopeOptionSources } from "./scope-fields";
 
 const roleSchema = z.object({
 	name: z.string().min(1, "Role name is required"),
@@ -43,7 +45,10 @@ interface RoleFormDialogProps {
 	onOpenChange: (open: boolean) => void;
 	resources: string[];
 	initialValues?: IOrganizationRole;
-	onSubmit: (value: RoleFormValues) => void;
+	scopeOptions: ScopeOptionSources;
+	onSubmit: (
+		value: RoleFormValues & { scopes: Record<string, IResourceScope> },
+	) => void;
 	isPending?: boolean;
 }
 
@@ -52,10 +57,14 @@ export function RoleFormDialog({
 	onOpenChange,
 	resources,
 	initialValues,
+	scopeOptions,
 	onSubmit,
 	isPending,
 }: RoleFormDialogProps) {
 	const isEdit = !!initialValues;
+	const [scopes, setScopes] = useState<Record<string, IResourceScope>>(
+		() => initialValues?.scopes ?? {},
+	);
 	const columns = actionColumns(resources);
 
 	const form = useAppForm({
@@ -65,7 +74,7 @@ export function RoleFormDialog({
 		},
 		validators: { onSubmit: roleSchema },
 		onSubmit: async ({ value }) => {
-			onSubmit(value);
+			onSubmit({ ...value, scopes });
 		},
 	});
 
@@ -283,12 +292,29 @@ export function RoleFormDialog({
 				</form.AppField>
 			),
 		},
+		{
+			key: "scope",
+			eyebrow: "Scope",
+			title: "Narrow to specific courses",
+			description:
+				"Which courses these permissions apply to. Leave a module on All unless this role should only cover part of the catalogue.",
+			art: RolePermissionsArt,
+			canAdvance: () => true,
+			render: () => (
+				<ScopeFields
+					initialScopes={initialValues?.scopes}
+					onChange={setScopes}
+					options={scopeOptions}
+					legend="Course access"
+				/>
+			),
+		},
 	];
 
 	return (
 		<FormDialog
 			title={isEdit ? "Edit" : "Create"}
-			description="Choose which actions this role can perform on each resource"
+			description="Choose what this role can do, and which courses it applies to"
 			open={isOpen}
 			onOpenChange={onOpenChange}
 		>

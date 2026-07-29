@@ -40,22 +40,21 @@ export function RevenueSplitTab({ course }: { course: ICourse }) {
 		<ListCard
 			title="Revenue split"
 			description="The share of every full-price enrollment you keep, as agreed with the platform. Set by the admin team."
-			fill={false}
 		>
 			{course.isFree ? (
-				<p className="text-sm text-muted-foreground">
+				<p className="flex flex-1 items-center justify-center py-8 text-sm text-muted-foreground">
 					This course is free, there's no revenue to split.
 				</p>
 			) : !hasSplit ? (
-				<p className="text-sm text-muted-foreground">
+				<p className="flex flex-1 items-center justify-center py-8 text-sm text-muted-foreground">
 					No split agreed yet, the admin team will set one before publishing.
 				</p>
 			) : (
-				<div className="flex flex-col items-center gap-6 py-6">
+				<div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 py-6">
 					<div className="relative">
 						<ChartContainer
 							config={chartConfig}
-							className="mx-auto aspect-square w-full max-w-[300px]"
+							className="mx-auto aspect-square w-full max-w-[340px]"
 						>
 							<PieChart>
 								<ChartTooltip

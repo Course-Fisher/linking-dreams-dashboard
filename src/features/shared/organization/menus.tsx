@@ -18,6 +18,7 @@ import {
 	TagIcon,
 	TicketPercentIcon,
 	UserCircleIcon,
+	UsersRoundIcon,
 	WalletIcon,
 } from "lucide-react";
 import type * as React from "react";
@@ -31,6 +32,7 @@ export type MenuGroup =
 	| "learning"
 	| "finance"
 	| "people"
+	| "communication"
 	| "administration"
 	| "user";
 
@@ -169,17 +171,18 @@ export const MENUS: readonly MenuModule[] = [
 		titleKey: "nav.notifications",
 		url: "/admin/notifications",
 		icon: <BellIcon />,
-		group: "administration",
+		group: "communication",
 		actions: CRUD,
 		navAction: "create",
 	},
 	{
-		resource: "activity",
-		titleKey: "nav.activity",
-		url: "/admin/activity",
-		icon: <ScrollTextIcon />,
+		resource: "organization",
+		titleKey: "nav.members",
+		url: "/admin/users",
+		icon: <UsersRoundIcon />,
 		group: "administration",
-		actions: ["read"],
+		actions: ["read", "manage"],
+		navAction: "manage",
 	},
 	{
 		resource: "organization",
@@ -189,6 +192,14 @@ export const MENUS: readonly MenuModule[] = [
 		group: "administration",
 		actions: ["read", "manage"],
 		navAction: "manage",
+	},
+	{
+		resource: "activity",
+		titleKey: "nav.activity",
+		url: "/admin/activity",
+		icon: <ScrollTextIcon />,
+		group: "administration",
+		actions: ["read"],
 	},
 
 	{

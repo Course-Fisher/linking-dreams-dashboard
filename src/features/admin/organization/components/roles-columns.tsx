@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
+import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { RoleViewDialog } from "#/features/shared/organization/components/role-view-dialog";
@@ -16,13 +17,16 @@ export const SEED_ROLES = ["owner", "member", "instructor-owner"];
 function RoleActionsCell({ role }: { role: IOrganizationRole }) {
 	const queryClient = useQueryClient();
 	const [isEditOpen, setIsEditOpen] = useState(false);
+	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	const canManage = useHasPermission("organization", "manage");
 
 	const deleteRoleConfig = useDeleteRole();
 	const deleteMutation = useMutation({
 		mutationFn: deleteRoleConfig.mutationFn,
-		onSuccess: () =>
-			queryClient.invalidateQueries({ queryKey: organizationKeys.roles() }),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: organizationKeys.roles() });
+			setIsDeleteOpen(false);
+		},
 	});
 
 	if (!canManage || SEED_ROLES.includes(role.role)) return null;
@@ -40,9 +44,7 @@ function RoleActionsCell({ role }: { role: IOrganizationRole }) {
 				label={`Delete ${role.role}`}
 				tooltip="Delete"
 				destructive
-				isPending={deleteMutation.isPending}
-				disabled={deleteMutation.isPending}
-				onClick={() => deleteMutation.mutate(role.id)}
+				onClick={() => setIsDeleteOpen(true)}
 			>
 				<Trash2Icon />
 			</IconAction>
@@ -51,6 +53,16 @@ function RoleActionsCell({ role }: { role: IOrganizationRole }) {
 					isOpen={isEditOpen}
 					onOpenChange={setIsEditOpen}
 					initialValues={role}
+				/>
+			)}
+			{isDeleteOpen && (
+				<DeleteDialog
+					title={`Delete the “${role.role}” role?`}
+					description="Members holding this role lose every permission it granted, immediately. This cannot be undone."
+					isOpen={isDeleteOpen}
+					onOpenChange={setIsDeleteOpen}
+					isPending={deleteMutation.isPending}
+					onConfirm={() => deleteMutation.mutate(role.id)}
 				/>
 			)}
 		</div>

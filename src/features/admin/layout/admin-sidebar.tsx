@@ -24,6 +24,7 @@ const overview = menusForGroup("overview");
 const learning = menusForGroup("learning");
 const finance = menusForGroup("finance");
 const people = menusForGroup("people");
+const communication = menusForGroup("communication");
 const administration = menusForGroup("administration");
 const userLinks = menusForGroup("user");
 
@@ -68,6 +69,10 @@ const AdminSidebar = ({
 				/>
 				<NavSecondary items={finance} titleKey="nav.group.finance" />
 				<NavSecondary items={people} titleKey="nav.group.people" />
+				<NavSecondary
+					items={communication}
+					titleKey="nav.group.communication"
+				/>
 				<NavSecondary
 					items={administration}
 					titleKey="nav.group.administration"

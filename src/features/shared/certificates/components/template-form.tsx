@@ -1,5 +1,4 @@
 import { useAppForm } from "#/components/form";
-import { CertificatePreview } from "#/features/shared/certificates/components/certificate-preview";
 import { useUpsertCertificateTemplate } from "#/features/shared/certificates/mutations";
 import { certificateTemplateSchema } from "#/features/shared/certificates/schema";
 import type { ICertificateTemplate } from "#/features/shared/certificates/types";
@@ -191,21 +190,18 @@ export function CertificateTemplateForm({
 	return (
 		<form.Subscribe selector={(s) => s.values}>
 			{(values) => (
-				<div className="grid gap-6 lg:grid-cols-2">
-					<FormStepper<CertificateValues>
-						steps={steps}
-						values={values}
-						eyebrow={isEdit ? "Edit" : "Create"}
-						submitLabel={isEdit ? "Save" : "Create"}
-						pendingLabel={isEdit ? "Saving…" : "Creating…"}
-						isPending={mutation.isPending}
-						onComplete={() => form.handleSubmit()}
-						onCancel={() => form.reset()}
-						cancelLabel="Reset"
-						className="h-[560px] rounded-xl border bg-card"
-					/>
-					<CertificatePreview values={values} template={template} />
-				</div>
+				<FormStepper<CertificateValues>
+					steps={steps}
+					values={values}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
+					pendingLabel={isEdit ? "Saving…" : "Creating…"}
+					isPending={mutation.isPending}
+					onComplete={() => form.handleSubmit()}
+					onCancel={() => form.reset()}
+					cancelLabel="Reset"
+					className="h-[560px] rounded-xl border bg-card"
+				/>
 			)}
 		</form.Subscribe>
 	);

@@ -110,6 +110,7 @@ export const fallbackMessages = {
 	"nav.enrollments": "Enrollments",
 	"nav.finance": "Finance",
 	"nav.group.administration": "Administration",
+	"nav.group.communication": "Communication",
 	"nav.group.enrollments": "Enrollments",
 	"nav.group.finance": "Finance",
 	"nav.group.learning": "Learning",

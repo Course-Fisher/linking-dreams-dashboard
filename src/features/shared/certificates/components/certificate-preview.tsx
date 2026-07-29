@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { ListCard } from "#/components/shared/list-card";
 import type { ICertificateTemplate } from "#/features/shared/certificates/types";
 
 interface CertificatePreviewValues {
@@ -44,18 +43,16 @@ function fillPlaceholders(body: string) {
 export function CertificatePreview({
 	values,
 	template,
-	cardless,
 }: {
 	values: CertificatePreviewValues;
 	template?: ICertificateTemplate | null;
-	cardless?: boolean;
 }) {
 	const pickedLogo = useObjectUrl(values.logoFile);
 	const pickedSignature = useObjectUrl(values.signatureFile);
 	const logoUrl = pickedLogo ?? template?.logoImageUrl;
 	const signatureUrl = pickedSignature ?? template?.signatureImageUrl;
 
-	const content = (
+	return (
 		<div
 			className="flex flex-col items-center gap-4 rounded-lg border-4 bg-card p-8 text-center"
 			style={{ borderColor: values.accentColor }}
@@ -91,17 +88,5 @@ export function CertificatePreview({
 				</div>
 			)}
 		</div>
-	);
-
-	if (cardless) return content;
-
-	return (
-		<ListCard
-			title="Preview"
-			description="Sample data, this is what a student sees."
-			fill={false}
-		>
-			{content}
-		</ListCard>
 	);
 }

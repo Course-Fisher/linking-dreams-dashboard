@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontalIcon } from "lucide-react";
 import { useState } from "react";
+import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -25,21 +26,9 @@ import { organizationKeys } from "../constants";
 import { useRemoveMember, useUpdateMemberRole } from "../mutations";
 import { getRolesOptions } from "../queries";
 import type { IMember } from "../types";
-import { MemberProfileDialog } from "./member-profile-dialog";
+import { MemberFormDialog } from "./member-form-dialog";
 
 const isManageable = (role: string) => role !== "owner";
-
-function scopeSummary(member: IMember): string {
-	const counts = Object.values(member.scopes ?? {}).reduce(
-		(total, scope) =>
-			total +
-			scope.categoryIds.length +
-			scope.courseIds.length +
-			scope.instructorIds.length,
-		0,
-	);
-	return counts === 0 ? "All courses" : `${counts} restriction(s)`;
-}
 
 function useCanManageOrg() {
 	return useHasPermission("organization", "manage");
@@ -101,13 +90,16 @@ function MemberRoleCell({ member }: { member: IMember }) {
 
 function MemberActionsCell({ member }: { member: IMember }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
+	const [isRemoveOpen, setIsRemoveOpen] = useState(false);
 	const queryClient = useQueryClient();
 	const canManage = useCanManageOrg();
 	const removeMemberConfig = useRemoveMember();
 	const removeMemberMutation = useMutation({
 		mutationFn: removeMemberConfig.mutationFn,
-		onSuccess: () =>
-			queryClient.invalidateQueries({ queryKey: organizationKeys.members() }),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: organizationKeys.members() });
+			setIsRemoveOpen(false);
+		},
 	});
 
 	if (!canManage || !isManageable(member.role)) return null;
@@ -133,7 +125,7 @@ function MemberActionsCell({ member }: { member: IMember }) {
 						</DropdownMenuItem>
 						<DropdownMenuItem
 							variant="destructive"
-							onClick={() => removeMemberMutation.mutate(member.id)}
+							onClick={() => setIsRemoveOpen(true)}
 						>
 							Remove from team
 						</DropdownMenuItem>
@@ -141,10 +133,21 @@ function MemberActionsCell({ member }: { member: IMember }) {
 				</DropdownMenuContent>
 			</DropdownMenu>
 			{isEditOpen && (
-				<MemberProfileDialog
+				<MemberFormDialog
 					isOpen={isEditOpen}
 					onOpenChange={setIsEditOpen}
 					member={member}
+				/>
+			)}
+			{isRemoveOpen && (
+				<DeleteDialog
+					title={`Remove ${member.user.name || member.user.email}?`}
+					description="They lose access to this organization immediately, along with their staff profile and course scope. Their user account is not deleted."
+					confirmLabel="Remove"
+					isOpen={isRemoveOpen}
+					onOpenChange={setIsRemoveOpen}
+					isPending={removeMemberMutation.isPending}
+					onConfirm={() => removeMemberMutation.mutate(member.id)}
 				/>
 			)}
 		</>
@@ -171,19 +174,6 @@ export const memberColumns: ColumnDef<IMember>[] = [
 		accessorFn: (member) => member.designation ?? "-",
 		header: ({ column }) => (
 			<DataTableColumnHeader column={column} title="Designation" />
-		),
-	},
-	{
-		id: "access",
-		accessorFn: (member) => scopeSummary(member),
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Course access" />
-		),
-		enableSorting: false,
-		cell: ({ row }) => (
-			<span className="text-sm text-muted-foreground">
-				{scopeSummary(row.original)}
-			</span>
 		),
 	},
 	{

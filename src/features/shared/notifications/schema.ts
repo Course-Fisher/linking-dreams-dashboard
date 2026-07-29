@@ -32,7 +32,10 @@ export const NOTIFICATION_AUDIENCES = [
 	"students",
 	"course",
 	"category",
+	"instructor",
 	"unenrolled",
+	"all_students",
+	"all_instructors",
 ] as const;
 
 export interface IBroadcastNotificationPayload {
@@ -43,4 +46,5 @@ export interface IBroadcastNotificationPayload {
 	studentIds?: string[];
 	courseId?: number;
 	categoryId?: number;
+	instructorId?: string;
 }

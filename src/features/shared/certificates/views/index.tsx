@@ -8,7 +8,6 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { Button } from "#/components/ui/button";
-import { Spinner } from "#/components/ui/spinner";
 import { CertificatePreview } from "#/features/shared/certificates/components/certificate-preview";
 import { getIssuedCertificateColumns } from "#/features/shared/certificates/components/columns";
 import { CertificateTemplateForm } from "#/features/shared/certificates/components/template-form";
@@ -48,7 +47,7 @@ export function CertificateDesignView({ courseId }: CertificatesViewProps) {
 	const resetPage = () => setPage(1);
 
 	return (
-		<div className="flex flex-col gap-6">
+		<>
 			<ListCard
 				title="Certificate"
 				description="Design the certificate awarded when a student completes this course."
@@ -66,7 +65,6 @@ export function CertificateDesignView({ courseId }: CertificatesViewProps) {
 						</Button>
 					</div>
 				}
-				fill={false}
 				isLoading={isLoading}
 				isEmpty={!isLoading && certificates.length === 0}
 				empty={
@@ -98,7 +96,7 @@ export function CertificateDesignView({ courseId }: CertificatesViewProps) {
 				description="Design the certificate template"
 				open={designOpen}
 				onOpenChange={setDesignOpen}
-				contentClassName="sm:max-w-5xl lg:max-w-6xl"
+				contentClassName="sm:max-w-3xl"
 			>
 				<CertificateTemplateForm
 					courseId={courseId}
@@ -127,10 +125,9 @@ export function CertificateDesignView({ courseId }: CertificatesViewProps) {
 							signatureFile: null,
 						}}
 						template={template}
-						cardless
 					/>
 				</div>
 			</ViewDialog>
-		</div>
+		</>
 	);
 }

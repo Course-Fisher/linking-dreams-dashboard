@@ -26,7 +26,6 @@ export interface IMember {
 	designation: string | null;
 	department: string | null;
 	lineManagerId: string | null;
-	scopes: Record<string, IResourceScope>;
 	user: {
 		id: string;
 		email: string;
@@ -40,7 +39,6 @@ export type IUpdateMemberProfilePayload = {
 	department?: string;
 	lineManagerId?: string | null;
 	role?: string;
-	scopes?: Record<string, IResourceScope>;
 };
 
 export interface IOrganizationRole {
@@ -48,16 +46,20 @@ export interface IOrganizationRole {
 	organizationId: string;
 	role: string;
 	permission: Record<string, string[]>;
+	scopes?: Record<string, IResourceScope>;
 	createdAt: string;
 	updatedAt?: string;
 }
 
-export type IAddMemberPayload = { email: string; role?: string };
 export type ICreateRolePayload = {
 	name: string;
 	permission: Record<string, string[]>;
+	scopes?: Record<string, IResourceScope>;
 };
-export type IUpdateRolePayload = { permission: Record<string, string[]> };
+export type IUpdateRolePayload = {
+	permission: Record<string, string[]>;
+	scopes?: Record<string, IResourceScope>;
+};
 
 export interface IInvitation {
 	id: string;
@@ -70,11 +72,12 @@ export interface IInvitation {
 	inviterId: string;
 }
 
-export type IInviteMemberPayload = {
+export type ICreateMemberPayload = {
+	name: string;
 	email: string;
+	password: string;
 	role?: string;
 	designation?: string;
 	department?: string;
 	lineManagerId?: string;
-	scopes?: Record<string, IResourceScope>;
 };

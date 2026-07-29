@@ -6,6 +6,7 @@ import { useAppForm } from "#/components/form";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { StudentPickerField } from "#/components/shared/student-picker-field";
 import { fetchCourses } from "#/features/admin/courses/services";
+import { getEnrollmentInstructorOptions } from "#/features/admin/enrollments/queries";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import {
 	FormStepper,
@@ -16,8 +17,8 @@ import {
 	LessonContentArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 import { useBroadcastNotification } from "#/features/shared/notifications/mutations";
-import type {
-	ICreateNotificationPayload,
+import {
+	type ICreateNotificationPayload,
 	NOTIFICATION_AUDIENCES,
 } from "#/features/shared/notifications/schema";
 import { getUsersOptions } from "#/features/shared/organization/queries";
@@ -52,18 +53,34 @@ const AUDIENCE_OPTIONS: {
 		description: "Everyone enrolled in any course under a category",
 	},
 	{
+		value: "instructor",
+		label: "Enrolled with an instructor",
+		description: "Everyone enrolled in any course this instructor teaches",
+	},
+	{
 		value: "unenrolled",
 		label: "Not enrolled anywhere",
 		description: "Students with no enrollments at all",
+	},
+	{
+		value: "all_students",
+		label: "All students",
+		description: "Every student account on the platform",
+	},
+	{
+		value: "all_instructors",
+		label: "All instructors",
+		description: "Every instructor account on the platform",
 	},
 ];
 
 const schema = z
 	.object({
 		type: z.string().min(1),
-		audience: z.enum(["students", "course", "category", "unenrolled"]),
+		audience: z.enum(NOTIFICATION_AUDIENCES),
 		courseId: z.string(),
 		categoryId: z.string(),
+		instructorId: z.string(),
 		message: z.string().min(1, "Message is required").max(500),
 		imageUrl: z.string(),
 	})
@@ -74,6 +91,10 @@ const schema = z
 	.refine((v) => v.audience !== "category" || v.categoryId.length > 0, {
 		message: "Pick a category",
 		path: ["categoryId"],
+	})
+	.refine((v) => v.audience !== "instructor" || v.instructorId.length > 0, {
+		message: "Pick an instructor",
+		path: ["instructorId"],
 	});
 
 type SendNotificationValues = z.infer<typeof schema>;
@@ -91,6 +112,9 @@ export function SendNotificationDialog({
 		queryKey: ["admin", "notifications", "course-options"] as const,
 		queryFn: () => fetchCourses({ limit: 100 }),
 	});
+	const { data: instructorOptions = [] } = useQuery(
+		getEnrollmentInstructorOptions(),
+	);
 	const mutation = useBroadcastNotification();
 
 	const [studentIds, setStudentIds] = useState<string[]>([]);
@@ -107,6 +131,7 @@ export function SendNotificationDialog({
 			audience: "students" as Audience,
 			courseId: "",
 			categoryId: "",
+			instructorId: "",
 			message: "",
 			imageUrl: "",
 		},
@@ -122,6 +147,8 @@ export function SendNotificationDialog({
 					value.audience === "course" ? Number(value.courseId) : undefined,
 				categoryId:
 					value.audience === "category" ? Number(value.categoryId) : undefined,
+				instructorId:
+					value.audience === "instructor" ? value.instructorId : undefined,
 			});
 			onOpenChange(false);
 			form.reset();
@@ -163,9 +190,13 @@ export function SendNotificationDialog({
 					</form.AppField>
 					<form.AppField name="audience">
 						{(field) => (
-							<field.RadioGroupField
+							<field.SelectField
 								label="Audience"
 								options={AUDIENCE_OPTIONS}
+								description={
+									AUDIENCE_OPTIONS.find((o) => o.value === audience)
+										?.description
+								}
 							/>
 						)}
 					</form.AppField>
@@ -182,6 +213,7 @@ export function SendNotificationDialog({
 				if (v.audience === "students") return studentIds.length > 0;
 				if (v.audience === "course") return v.courseId.length > 0;
 				if (v.audience === "category") return v.categoryId.length > 0;
+				if (v.audience === "instructor") return v.instructorId.length > 0;
 				return true;
 			},
 			render: () => {
@@ -222,10 +254,23 @@ export function SendNotificationDialog({
 						</form.AppField>
 					);
 				}
+				if (audience === "instructor") {
+					return (
+						<form.AppField name="instructorId">
+							{(field) => (
+								<field.ComboboxField
+									label="Instructor"
+									placeholder="Search instructors…"
+									items={instructorOptions}
+								/>
+							)}
+						</form.AppField>
+					);
+				}
 				return (
 					<p className="text-sm text-muted-foreground">
-						Every student with zero enrollments, nothing to pick, this resolves
-						automatically when it's sent.
+						{AUDIENCE_OPTIONS.find((o) => o.value === audience)?.description}:
+						nothing to pick, this resolves automatically when it's sent.
 					</p>
 				);
 			},
