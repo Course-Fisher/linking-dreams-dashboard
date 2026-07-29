@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Cell, Pie, PieChart } from "recharts";
+import { Pie, PieChart } from "recharts";
 import { ListCard } from "#/components/shared/list-card";
 import { Button } from "#/components/ui/button";
 import {
@@ -39,11 +39,15 @@ export function RevenueSplitTab({ course }: { course: ICourse }) {
 	} satisfies ChartConfig;
 
 	const chartData = [
-		{ name: "teacher", value: percentage, amount: fromMinor(teacherMinor) },
+		{
+			name: "teacher",
+			value: percentage,
+			fill: "var(--color-teacher)",
+		},
 		{
 			name: "company",
 			value: 100 - percentage,
-			amount: fromMinor(companyMinor),
+			fill: "var(--color-company)",
 		},
 	];
 
@@ -69,50 +73,27 @@ export function RevenueSplitTab({ course }: { course: ICourse }) {
 				</p>
 			) : (
 				<div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 py-6">
-					<div className="relative">
-						<ChartContainer
-							config={chartConfig}
-							className="mx-auto aspect-square w-full max-w-[340px]"
-						>
-							<PieChart>
-								<ChartTooltip
-									content={
-										<ChartTooltipContent
-											formatter={(value, name) => [`${value}%`, name]}
-										/>
-									}
-								/>
-								<Pie
-									data={chartData}
-									dataKey="value"
-									nameKey="name"
-									innerRadius={90}
-									outerRadius={130}
-									paddingAngle={2}
-									strokeWidth={0}
-								>
-									{chartData.map((entry) => (
-										<Cell
-											key={entry.name}
-											fill={`var(--color-${entry.name})`}
-										/>
-									))}
-								</Pie>
-								<ChartLegend
-									content={<ChartLegendContent />}
-									verticalAlign="bottom"
-								/>
-							</PieChart>
-						</ChartContainer>
-						<div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-							<span className="text-3xl font-bold tabular-nums">
-								{formatMoney(fromMinor(teacherMinor))}
-							</span>
-							<span className="mt-0.5 text-xs text-muted-foreground">
-								Teacher keeps per sale
-							</span>
-						</div>
-					</div>
+					<ChartContainer
+						config={chartConfig}
+						className="mx-auto aspect-square max-h-[300px] w-full"
+					>
+						<PieChart>
+							<ChartTooltip
+								cursor={false}
+								content={
+									<ChartTooltipContent
+										hideLabel
+										formatter={(value, name) => [`${value}% `, name]}
+									/>
+								}
+							/>
+							<Pie data={chartData} dataKey="value" nameKey="name" />
+							<ChartLegend
+								content={<ChartLegendContent />}
+								verticalAlign="bottom"
+							/>
+						</PieChart>
+					</ChartContainer>
 					<div className="grid w-full max-w-xs grid-cols-2 gap-4 rounded-lg border bg-muted/30 p-4">
 						<div className="flex flex-col items-center gap-0.5">
 							<span className="text-xs text-muted-foreground">
