@@ -56,10 +56,11 @@ export function FormStepper<TValues>({
 }: FormStepperProps<TValues>) {
 	const reduce = useReducedMotion();
 	const startIndex = Math.min(Math.max(initialIndex, 0), steps.length - 1);
-	const [{ index, direction }, setStep] = useState({
+	const [{ index: rawIndex, direction }, setStep] = useState({
 		index: startIndex,
 		direction: 1,
 	});
+	const index = Math.min(rawIndex, steps.length - 1);
 	const [layoutIndex, setLayoutIndex] = useState(startIndex);
 
 	const isFirst = index === 0;

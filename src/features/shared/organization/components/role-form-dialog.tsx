@@ -90,93 +90,99 @@ export function RoleFormDialog({
 		},
 	});
 
-	const steps: StepDef<RoleFormValues>[] = [
-		{
-			key: "identity",
-			eyebrow: "Identity",
-			title: "Name this role",
-			description: isEdit
-				? "The role's identifier, locked once created."
-				: "A short, lowercase identifier for this role. It can't be changed later.",
-			art: RoleIdentityArt,
-			canAdvance: (v) => v.name.trim().length > 0,
-			render: () => (
-				<form.AppField name="name">
-					{(field) => (
-						<field.TextField
-							label="Role name"
-							placeholder="finance-admin"
-							disabled={isEdit}
-							autoFocus
-						/>
-					)}
-				</form.AppField>
-			),
-		},
-	];
-
-	for (const { group, titleKey } of MENU_GROUPS) {
-		const groupResources = resources.filter(
-			(resource) => groupForResource(resource) === group,
-		);
-		if (groupResources.length === 0) continue;
-
-		steps.push({
-			key: `permissions:${group}`,
-			eyebrow: "Access",
-			title: t(titleKey),
-			description: "Tick the actions this role can perform in this module.",
-			art: RolePermissionsArt,
-			canAdvance: () => true,
-			render: () => (
-				<form.AppField name="permission">
-					{(field) => (
-						<FieldSet>
-							<FieldLegend variant="label">{t(titleKey)}</FieldLegend>
-							<FieldDescription>
-								Only the modules in this group, the rest have their own steps.
-							</FieldDescription>
-							<PermissionMatrix
-								resources={groupResources}
-								value={field.state.value}
-								onChange={(next) => field.handleChange(next)}
+	const buildSteps = (values: RoleFormValues): StepDef<RoleFormValues>[] => {
+		const steps: StepDef<RoleFormValues>[] = [
+			{
+				key: "identity",
+				eyebrow: "Identity",
+				title: "Name this role",
+				description: isEdit
+					? "The role's identifier, locked once created."
+					: "A short, lowercase identifier for this role. It can't be changed later.",
+				art: RoleIdentityArt,
+				canAdvance: (v) => v.name.trim().length > 0,
+				render: () => (
+					<form.AppField name="name">
+						{(field) => (
+							<field.TextField
+								label="Role name"
+								placeholder="finance-admin"
+								disabled={isEdit}
+								autoFocus
 							/>
-						</FieldSet>
-					)}
-				</form.AppField>
-			),
-		});
-	}
+						)}
+					</form.AppField>
+				),
+			},
+		];
 
-	for (const resource of SCOPED_RESOURCES) {
-		if (!resources.includes(resource)) continue;
+		for (const { group, titleKey } of MENU_GROUPS) {
+			const groupResources = resources.filter(
+				(resource) => groupForResource(resource) === group,
+			);
+			if (groupResources.length === 0) continue;
 
-		steps.push({
-			key: `scope:${resource}`,
-			eyebrow: "Scope",
-			title: `${resource.charAt(0).toUpperCase()}${resource.slice(1)} access`,
-			description:
-				"Which courses this applies to. Leave on All unless the role should only cover part of the catalogue.",
-			art: RolePermissionsArt,
-			canAdvance: () => true,
-			render: () => (
-				<FieldSet>
-					<FieldLegend variant="label">Course access</FieldLegend>
-					<ScopeStep
-						resource={resource}
-						value={scopes[resource] ?? EMPTY_SCOPE}
-						restricted={!!restricted[resource]}
-						onRestrictedChange={(next) =>
-							setRestricted((current) => ({ ...current, [resource]: next }))
-						}
-						onChange={(scope) =>
-							setScopes((current) => ({ ...current, [resource]: scope }))
-						}
-					/>
-				</FieldSet>
-			),
-		});
-	}
+			steps.push({
+				key: `permissions:${group}`,
+				eyebrow: "Access",
+				title: t(titleKey),
+				description: "Tick the actions this role can perform in this module.",
+				art: RolePermissionsArt,
+				canAdvance: () => true,
+				render: () => (
+					<form.AppField name="permission">
+						{(field) => (
+							<FieldSet>
+								<FieldLegend variant="label">{t(titleKey)}</FieldLegend>
+								<FieldDescription>
+									Only the modules in this group, the rest have their own
+									steps.
+								</FieldDescription>
+								<PermissionMatrix
+									resources={groupResources}
+									value={field.state.value}
+									onChange={(next) => field.handleChange(next)}
+								/>
+							</FieldSet>
+						)}
+					</form.AppField>
+				),
+			});
+		}
+
+		for (const resource of SCOPED_RESOURCES) {
+			if (!resources.includes(resource)) continue;
+			if ((values.permission?.[resource] ?? []).length === 0) continue;
+
+			steps.push({
+				key: `scope:${resource}`,
+				eyebrow: "Scope",
+				title: `${resource.charAt(0).toUpperCase()}${resource.slice(1)} access`,
+				description:
+					"Which courses this applies to. Leave on All unless the role should only cover part of the catalogue.",
+				art: RolePermissionsArt,
+				canAdvance: () => true,
+				render: () => (
+					<FieldSet>
+						<FieldLegend variant="label">Course access</FieldLegend>
+						<ScopeStep
+							resource={resource}
+							value={scopes[resource] ?? EMPTY_SCOPE}
+							restricted={!!restricted[resource]}
+							onRestrictedChange={(next) =>
+								setRestricted((current) => ({ ...current, [resource]: next }))
+							}
+							onChange={(scope) =>
+								setScopes((current) => ({ ...current, [resource]: scope }))
+							}
+						/>
+					</FieldSet>
+				),
+			});
+		}
+
+		return steps;
+	};
 
 	return (
 		<FormDialog
@@ -188,7 +194,7 @@ export function RoleFormDialog({
 			<form.Subscribe selector={(s) => s.values}>
 				{(values) => (
 					<FormStepper<RoleFormValues>
-						steps={steps}
+						steps={buildSteps(values)}
 						values={values}
 						eyebrow={isEdit ? "Edit" : "Create"}
 						submitLabel={isEdit ? "Save" : "Create"}

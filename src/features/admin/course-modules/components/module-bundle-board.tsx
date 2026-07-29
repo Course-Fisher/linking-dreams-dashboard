@@ -5,15 +5,12 @@ import {
 	type DragEndEvent,
 	KeyboardSensor,
 	PointerSensor,
-	useDraggable,
-	useDroppable,
 	useSensor,
 	useSensors,
 } from "@dnd-kit/core";
 import { useStore } from "@tanstack/react-form";
-import { GripVerticalIcon, PlusIcon, XIcon } from "lucide-react";
-import type { ReactNode } from "react";
-import { useMemo } from "react";
+import { PlusIcon } from "lucide-react";
+import { useEffect, useMemo, useRef } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { EmptyState } from "#/components/shared/empty-state";
@@ -21,7 +18,6 @@ import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Item } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
-import { ModuleStatusBadge } from "#/features/shared/course-modules/components/module-status-badge";
 import { useSetModuleBundles } from "#/features/shared/course-modules/mutations";
 import type { IBundleGroupPayload } from "#/features/shared/course-modules/services";
 import type {
@@ -30,7 +26,8 @@ import type {
 } from "#/features/shared/course-modules/types";
 import { BundleEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { formatMoney } from "#/lib/format";
-import { cn } from "#/lib/utils";
+import { BundleLegend } from "./module-bundle-board/legend";
+import { GroupColumn } from "./module-bundle-board/group-column";
 
 const EPSILON = 0.01;
 const UNASSIGNED = "unassigned";
@@ -60,104 +57,6 @@ function groupsFromBundles(bundles: IModuleBundle[]) {
 		for (const id of bundle.moduleIds) assignment[String(id)] = bundle.id;
 	});
 	return { groups, assignment };
-}
-
-function ModuleChip({ module }: { module: ICourseModule }) {
-	const { attributes, listeners, setNodeRef, transform, isDragging } =
-		useDraggable({ id: module.id });
-
-	return (
-		<div
-			ref={setNodeRef}
-			{...listeners}
-			{...attributes}
-			style={
-				transform
-					? {
-							transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-							zIndex: 10,
-						}
-					: undefined
-			}
-			className={cn(
-				"flex touch-none items-center gap-2 rounded-md border bg-card px-2.5 py-2 text-xs",
-				isDragging ? "opacity-40" : "cursor-grab active:cursor-grabbing",
-			)}
-		>
-			<GripVerticalIcon className="size-3.5 shrink-0 text-muted-foreground" />
-			<span className="shrink-0 text-muted-foreground tabular-nums">
-				{module.order + 1}
-			</span>
-			<span className="min-w-0 flex-1 truncate font-bold">{module.title}</span>
-			<ModuleStatusBadge status={module.status} />
-			<span className="shrink-0 text-muted-foreground">
-				{module.price ? formatMoney(module.price) : "Unpriced"}
-			</span>
-		</div>
-	);
-}
-
-function GroupColumn({
-	id,
-	isPool,
-	titleInput,
-	priceInput,
-	onRemove,
-	modules,
-}: {
-	id: string;
-	isPool?: boolean;
-	titleInput?: ReactNode;
-	priceInput?: ReactNode;
-	onRemove?: () => void;
-	modules: ICourseModule[];
-}) {
-	const { setNodeRef, isOver } = useDroppable({ id });
-
-	return (
-		<div
-			ref={setNodeRef}
-			className={cn(
-				"flex h-full min-w-0 flex-col gap-2 rounded-md border bg-muted/20 p-3 transition-colors",
-				isOver && "border-primary bg-primary/5",
-			)}
-		>
-			<div className="flex items-start justify-between gap-2">
-				{isPool || !titleInput ? (
-					<span className="py-1 text-xs font-bold text-muted-foreground">
-						Unassigned
-					</span>
-				) : (
-					<div className="min-w-0 flex-1">{titleInput}</div>
-				)}
-				{onRemove && (
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						onClick={onRemove}
-						aria-label="Remove group"
-						className="shrink-0"
-					>
-						<XIcon className="size-3.5" />
-					</Button>
-				)}
-			</div>
-
-			{!isPool && priceInput}
-
-			<div className="flex min-h-16 flex-1 flex-col gap-1.5">
-				{modules.length === 0 ? (
-					<p className="rounded-md border border-dashed p-2 text-center text-[0.65rem] text-muted-foreground">
-						Drop live classes here
-					</p>
-				) : (
-					modules.map((module) => (
-						<ModuleChip key={module.id} module={module} />
-					))
-				)}
-			</div>
-		</div>
-	);
 }
 
 interface ModuleBundleBoardProps {
@@ -234,6 +133,21 @@ export function ModuleBundleBoard({
 	const remainder = Math.round((coursePrice - allocated) * 100) / 100;
 	const isBalanced = groups.length === 0 || remainder >= -EPSILON;
 	const pool = byGroup.get(UNASSIGNED) ?? [];
+	const hasInitialized = useRef(false);
+
+	useEffect(() => {
+		if (!hasInitialized.current) {
+			hasInitialized.current = true;
+			return;
+		}
+		if (mutation.isPending) return;
+
+		const timeout = window.setTimeout(() => {
+			form.handleSubmit();
+		}, 450);
+
+		return () => window.clearTimeout(timeout);
+	}, [assignment, groups, form, mutation.isPending]);
 
 	function handleDragEnd(event: DragEndEvent) {
 		const { active, over } = event;
@@ -285,12 +199,13 @@ export function ModuleBundleBoard({
 		<form.AppForm>
 			<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
 				<DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-					<div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 overflow-y-auto pb-1">
+					<div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2 overflow-y-auto pb-1">
 						<GroupColumn id={UNASSIGNED} isPool modules={pool} />
 						{groups.map((group, index) => (
 							<GroupColumn
 								key={group.id}
 								id={group.id}
+								accentIndex={index}
 								titleInput={
 									<form.AppField name={`groups[${index}].title`}>
 										{(field) => (
@@ -328,6 +243,8 @@ export function ModuleBundleBoard({
 					</div>
 				</DndContext>
 
+				<BundleLegend groups={groups} />
+
 				<Item
 					variant="muted"
 					className="shrink-0 justify-between border-border"
@@ -355,14 +272,16 @@ export function ModuleBundleBoard({
 					</span>
 				</Item>
 
-				<Button
-					className="shrink-0 self-end"
-					disabled={!isBalanced || mutation.isPending}
-					onClick={() => form.handleSubmit()}
-				>
-					{mutation.isPending && <Spinner />}
-					Save price splits
-				</Button>
+				<div className="flex items-center justify-end gap-2 text-xs text-muted-foreground">
+					{mutation.isPending ? (
+						<span className="flex items-center gap-1 text-primary">
+							<Spinner />
+							Saving…
+						</span>
+					) : (
+						<span>Changes save automatically after edits or drag drops.</span>
+					)}
+				</div>
 			</div>
 		</form.AppForm>
 	);
