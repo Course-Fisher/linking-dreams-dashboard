@@ -1,32 +1,24 @@
-import { ShieldCheckIcon } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { Checkbox } from "#/components/ui/checkbox";
-import {
-	Empty,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "#/components/ui/empty";
 import { FieldDescription, FieldLegend, FieldSet } from "#/components/ui/field";
 import {
 	FormStepper,
 	type StepDef,
 } from "#/features/shared/courses/components/stepper/form-stepper";
 import {
-	actionColumns,
-	actionsFor,
+	groupForResource,
+	MENU_GROUPS,
 } from "#/features/shared/organization/menus";
-import { cn } from "#/lib/utils";
+import { useTranslation } from "#/lib/i18n";
 import type { IOrganizationRole, IResourceScope } from "../types";
 import {
 	RoleIdentityArt,
 	RolePermissionsArt,
 } from "./organization-illustrations";
-import { ScopeFields, type ScopeOptionSources } from "./scope-fields";
+import { PermissionMatrix } from "./permission-matrix";
+import { EMPTY_SCOPE, isNarrowed, SCOPED_RESOURCES } from "./scope-fields";
 
 const roleSchema = z.object({
 	name: z.string().min(1, "Role name is required"),
@@ -35,17 +27,18 @@ const roleSchema = z.object({
 
 type RoleFormValues = z.infer<typeof roleSchema>;
 
-const PERMISSION_GRID = "grid items-center gap-x-2";
-const gridStyle = (columnCount: number) => ({
-	gridTemplateColumns: `minmax(6rem,1fr) repeat(${columnCount}, 3.75rem)`,
-});
-
 interface RoleFormDialogProps {
 	isOpen: boolean;
 	onOpenChange: (open: boolean) => void;
 	resources: string[];
 	initialValues?: IOrganizationRole;
-	scopeOptions: ScopeOptionSources;
+	scopeStep: React.ComponentType<{
+		resource: string;
+		value: IResourceScope;
+		restricted: boolean;
+		onRestrictedChange: (restricted: boolean) => void;
+		onChange: (scope: IResourceScope) => void;
+	}>;
 	onSubmit: (
 		value: RoleFormValues & { scopes: Record<string, IResourceScope> },
 	) => void;
@@ -57,15 +50,24 @@ export function RoleFormDialog({
 	onOpenChange,
 	resources,
 	initialValues,
-	scopeOptions,
+	scopeStep: ScopeStep,
 	onSubmit,
 	isPending,
 }: RoleFormDialogProps) {
 	const isEdit = !!initialValues;
+	const { t } = useTranslation();
+
 	const [scopes, setScopes] = useState<Record<string, IResourceScope>>(
 		() => initialValues?.scopes ?? {},
 	);
-	const columns = actionColumns(resources);
+	const [restricted, setRestricted] = useState<Record<string, boolean>>(() =>
+		Object.fromEntries(
+			SCOPED_RESOURCES.map((resource) => [
+				resource,
+				isNarrowed(initialValues?.scopes?.[resource]),
+			]),
+		),
+	);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -74,7 +76,17 @@ export function RoleFormDialog({
 		},
 		validators: { onSubmit: roleSchema },
 		onSubmit: async ({ value }) => {
-			onSubmit({ ...value, scopes });
+			onSubmit({
+				...value,
+				scopes: Object.fromEntries(
+					SCOPED_RESOURCES.map((resource) => [
+						resource,
+						restricted[resource]
+							? (scopes[resource] ?? EMPTY_SCOPE)
+							: EMPTY_SCOPE,
+					]),
+				),
+			});
 		},
 	});
 
@@ -101,215 +113,70 @@ export function RoleFormDialog({
 				</form.AppField>
 			),
 		},
-		{
-			key: "permissions",
+	];
+
+	for (const { group, titleKey } of MENU_GROUPS) {
+		const groupResources = resources.filter(
+			(resource) => groupForResource(resource) === group,
+		);
+		if (groupResources.length === 0) continue;
+
+		steps.push({
+			key: `permissions:${group}`,
 			eyebrow: "Access",
-			title: "Choose permissions",
-			description: "Pick which actions this role can perform on each resource.",
+			title: t(titleKey),
+			description: "Tick the actions this role can perform in this module.",
 			art: RolePermissionsArt,
 			canAdvance: () => true,
 			render: () => (
 				<form.AppField name="permission">
-					{(field) => {
-						const value = field.state.value;
-						const commit = (next: Record<string, string[]>) =>
-							field.handleChange(next);
-
-						const triState = (selected: number, total: number) =>
-							selected === 0
-								? false
-								: selected === total
-									? true
-									: ("indeterminate" as const);
-
-						const toggleCell = (
-							resource: string,
-							action: string,
-							checked: boolean,
-						) => {
-							const current = value[resource] ?? [];
-							commit({
-								...value,
-								[resource]: checked
-									? [...current, action]
-									: current.filter((a) => a !== action),
-							});
-						};
-
-						const selectedCount = (resource: string) =>
-							actionsFor(resource).filter((a) =>
-								(value[resource] ?? []).includes(a),
-							).length;
-
-						const rowState = (resource: string) =>
-							triState(selectedCount(resource), actionsFor(resource).length);
-						const toggleRow = (resource: string, checked: boolean) =>
-							commit({
-								...value,
-								[resource]: checked ? [...actionsFor(resource)] : [],
-							});
-
-						const supporting = (action: string) =>
-							resources.filter((r) => actionsFor(r).includes(action));
-						const columnState = (action: string) => {
-							const applicable = supporting(action);
-							return triState(
-								applicable.filter((r) => (value[r] ?? []).includes(action))
-									.length,
-								applicable.length,
-							);
-						};
-						const toggleColumn = (action: string, checked: boolean) => {
-							const next = { ...value };
-							for (const r of supporting(action)) {
-								const current = next[r] ?? [];
-								next[r] = checked
-									? Array.from(new Set([...current, action]))
-									: current.filter((a) => a !== action);
-							}
-							commit(next);
-						};
-
-						const allState = () =>
-							triState(
-								resources.reduce((sum, r) => sum + selectedCount(r), 0),
-								resources.reduce((sum, r) => sum + actionsFor(r).length, 0),
-							);
-						const toggleAll = (checked: boolean) =>
-							commit(
-								Object.fromEntries(
-									resources.map((r) => [r, checked ? [...actionsFor(r)] : []]),
-								),
-							);
-
-						return (
-							<FieldSet>
-								<FieldLegend variant="label">Permissions</FieldLegend>
-								<FieldDescription>
-									Choose which actions this role can perform on each resource.
-								</FieldDescription>
-
-								{resources.length === 0 ? (
-									<Empty className="rounded-lg border border-dashed py-8">
-										<EmptyHeader>
-											<EmptyMedia variant="icon">
-												<ShieldCheckIcon />
-											</EmptyMedia>
-											<EmptyTitle>No resources</EmptyTitle>
-											<EmptyDescription>
-												This organization has no resources to grant access to
-												yet.
-											</EmptyDescription>
-										</EmptyHeader>
-									</Empty>
-								) : (
-									<div className="overflow-hidden rounded-lg border">
-										<div
-											className={cn(
-												PERMISSION_GRID,
-												"border-b bg-muted/40 px-3 py-2",
-											)}
-											style={gridStyle(columns.length)}
-										>
-											<span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-												<Checkbox
-													checked={allState()}
-													aria-label="Select all permissions"
-													onCheckedChange={(v) => toggleAll(v === true)}
-												/>
-												Resource
-											</span>
-											{columns.map((action) => (
-												<div
-													key={action}
-													className="flex flex-col items-center gap-1.5 justify-self-center"
-												>
-													<span className="text-xs capitalize text-muted-foreground">
-														{action}
-													</span>
-													<Checkbox
-														checked={columnState(action)}
-														aria-label={`Select ${action} for all resources`}
-														onCheckedChange={(v) =>
-															toggleColumn(action, v === true)
-														}
-													/>
-												</div>
-											))}
-										</div>
-
-										<div className="divide-y">
-											{resources.map((resource, index) => {
-												const current = value[resource] ?? [];
-												return (
-													<div
-														key={resource}
-														className={cn(
-															PERMISSION_GRID,
-															"fade-in slide-in-from-bottom-1 animate-in px-3 py-2.5 transition-colors hover:bg-muted/40",
-														)}
-														style={{
-															...gridStyle(columns.length),
-															animationDelay: `${index * 40}ms`,
-														}}
-													>
-														<span className="flex items-center gap-2 text-sm font-medium capitalize">
-															<Checkbox
-																checked={rowState(resource)}
-																aria-label={`Select all ${resource} permissions`}
-																onCheckedChange={(v) =>
-																	toggleRow(resource, v === true)
-																}
-															/>
-															{resource}
-														</span>
-														{columns.map((action) => (
-															<div key={action} className="justify-self-center">
-																{actionsFor(resource).includes(action) ? (
-																	<Checkbox
-																		checked={current.includes(action)}
-																		aria-label={`${action} ${resource}`}
-																		onCheckedChange={(checked) =>
-																			toggleCell(
-																				resource,
-																				action,
-																				checked === true,
-																			)
-																		}
-																	/>
-																) : null}
-															</div>
-														))}
-													</div>
-												);
-											})}
-										</div>
-									</div>
-								)}
-							</FieldSet>
-						);
-					}}
+					{(field) => (
+						<FieldSet>
+							<FieldLegend variant="label">{t(titleKey)}</FieldLegend>
+							<FieldDescription>
+								Only the modules in this group, the rest have their own steps.
+							</FieldDescription>
+							<PermissionMatrix
+								resources={groupResources}
+								value={field.state.value}
+								onChange={(next) => field.handleChange(next)}
+							/>
+						</FieldSet>
+					)}
 				</form.AppField>
 			),
-		},
-		{
-			key: "scope",
+		});
+	}
+
+	for (const resource of SCOPED_RESOURCES) {
+		if (!resources.includes(resource)) continue;
+
+		steps.push({
+			key: `scope:${resource}`,
 			eyebrow: "Scope",
-			title: "Narrow to specific courses",
+			title: `${resource.charAt(0).toUpperCase()}${resource.slice(1)} access`,
 			description:
-				"Which courses these permissions apply to. Leave a module on All unless this role should only cover part of the catalogue.",
+				"Which courses this applies to. Leave on All unless the role should only cover part of the catalogue.",
 			art: RolePermissionsArt,
 			canAdvance: () => true,
 			render: () => (
-				<ScopeFields
-					initialScopes={initialValues?.scopes}
-					onChange={setScopes}
-					options={scopeOptions}
-					legend="Course access"
-				/>
+				<FieldSet>
+					<FieldLegend variant="label">Course access</FieldLegend>
+					<ScopeStep
+						resource={resource}
+						value={scopes[resource] ?? EMPTY_SCOPE}
+						restricted={!!restricted[resource]}
+						onRestrictedChange={(next) =>
+							setRestricted((current) => ({ ...current, [resource]: next }))
+						}
+						onChange={(scope) =>
+							setScopes((current) => ({ ...current, [resource]: scope }))
+						}
+					/>
+				</FieldSet>
 			),
-		},
-	];
+		});
+	}
 
 	return (
 		<FormDialog

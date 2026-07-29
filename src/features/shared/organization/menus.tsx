@@ -248,6 +248,24 @@ export function actionColumns(resources: readonly string[]): string[] {
 	return ACTION_ORDER.filter((action) => used.has(action));
 }
 
+export const MENU_GROUPS: {
+	group: MenuGroup | "other";
+	titleKey: MessageKey;
+}[] = [
+	{ group: "overview", titleKey: "nav.group.overview" },
+	{ group: "learning", titleKey: "nav.group.learning" },
+	{ group: "finance", titleKey: "nav.group.finance" },
+	{ group: "people", titleKey: "nav.group.people" },
+	{ group: "communication", titleKey: "nav.group.communication" },
+	{ group: "administration", titleKey: "nav.group.administration" },
+	{ group: "user", titleKey: "nav.group.account" },
+	{ group: "other", titleKey: "nav.group.other" },
+];
+
+export function groupForResource(resource: string): MenuGroup | "other" {
+	return MENUS.find((menu) => menu.resource === resource)?.group ?? "other";
+}
+
 export type NavigableMenu = MenuModule & {
 	url: string;
 	titleKey: MessageKey;

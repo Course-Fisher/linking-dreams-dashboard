@@ -4,9 +4,9 @@ import { getAdminOnboardingProfilesPageOptions } from "#/features/admin/instruct
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import type { ScopeOptionSources } from "#/features/shared/organization/components/scope-fields";
 
-const PICKER_LIMIT = 200;
+const PICKER_LIMIT = 100;
 
-export function useScopeOptions(enabled: boolean): ScopeOptionSources {
+export function useScopeOptions(enabled = true): ScopeOptionSources {
 	const { data: categories, isLoading: categoriesLoading } = useQuery({
 		...getCategoriesOptions(),
 		enabled,

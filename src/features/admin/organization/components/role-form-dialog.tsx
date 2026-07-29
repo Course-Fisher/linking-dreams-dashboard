@@ -4,7 +4,7 @@ import { organizationKeys } from "../constants";
 import { useCreateRole, useUpdateRole } from "../mutations";
 import { getCurrentOrganizationOptions } from "../queries";
 import type { IOrganizationRole, IResourceScope } from "../types";
-import { useScopeOptions } from "../use-scope-options";
+import { RoleScopeStep } from "./role-scope-step";
 
 interface RoleFormDialogProps {
 	isOpen: boolean;
@@ -21,7 +21,6 @@ export function RoleFormDialog({
 	const isEdit = !!initialValues;
 	const { data: organization } = useQuery(getCurrentOrganizationOptions());
 	const resources = organization?.resources ?? [];
-	const scopeOptions = useScopeOptions(isOpen);
 
 	const createConfig = useCreateRole();
 	const updateConfig = useUpdateRole();
@@ -53,7 +52,7 @@ export function RoleFormDialog({
 			onOpenChange={onOpenChange}
 			resources={resources}
 			initialValues={initialValues}
-			scopeOptions={scopeOptions}
+			scopeStep={RoleScopeStep}
 			isPending={mutation.isPending}
 			onSubmit={(value) => mutation.mutate(value)}
 		/>

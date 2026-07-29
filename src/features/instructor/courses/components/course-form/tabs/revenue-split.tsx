@@ -16,7 +16,7 @@ import type { ICourse } from "#/features/instructor/courses/types";
 import { formatMoney } from "#/lib/format";
 
 export function RevenueSplitTab({ course }: { course: ICourse }) {
-	const hasSplit = course.splitPercentage !== null;
+	const hasSplit = course.splitPercentage != null;
 	const percentage = Number(course.splitPercentage ?? 0);
 	const coursePriceMinor = toMinor(course.price);
 	const teacherMinor = Math.round(coursePriceMinor * (percentage / 100));

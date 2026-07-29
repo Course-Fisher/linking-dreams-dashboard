@@ -27,7 +27,7 @@ export function RevenueSplitTab({ course }: { course: ICourse }) {
 		onSuccess: () => setIsOpen(false),
 	});
 
-	const hasSplit = course.splitPercentage !== null;
+	const hasSplit = course.splitPercentage != null;
 	const percentage = Number(course.splitPercentage ?? 0);
 	const coursePriceMinor = toMinor(course.price);
 	const teacherMinor = Math.round(coursePriceMinor * (percentage / 100));
