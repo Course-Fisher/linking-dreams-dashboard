@@ -7,20 +7,20 @@ import { LoadingState } from "#/components/shared/loading-state";
 import { DataTable } from "#/components/shared/table/data-table";
 import { Button } from "#/components/ui/button";
 import { RolesEmptyArt } from "#/features/shared/organization/components/organization-illustrations";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { AddMemberDialog } from "../components/add-member-dialog";
 import { InviteMemberDialog } from "../components/invite-member-dialog";
 import { MembersTable } from "../components/members-table";
 import { PendingInvitationsSection } from "../components/pending-invitations-section";
 import { RoleFormDialog } from "../components/role-form-dialog";
-import { roleColumns } from "../components/roles-columns";
-import { getCurrentOrganizationOptions, getRolesOptions } from "../queries";
+import { roleColumns, SEED_ROLES } from "../components/roles-columns";
+import { getRolesOptions } from "../queries";
 
 export function UsersView() {
 	const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
 	const [isInviteOpen, setIsInviteOpen] = useState(false);
 	const { data: roles } = useQuery(getRolesOptions());
-	const { data: organization } = useQuery(getCurrentOrganizationOptions());
-	const canManage = organization?.resources?.includes("organization") ?? false;
+	const canManage = useHasPermission("organization", "manage");
 	const hasNoRoles = !roles || roles.length === 0;
 
 	return (
@@ -75,9 +75,12 @@ export function UsersView() {
 
 export function RolesView() {
 	const { data: roles, isLoading } = useQuery(getRolesOptions());
-	const { data: organization } = useQuery(getCurrentOrganizationOptions());
-	const canManage = organization?.resources?.includes("organization") ?? false;
+	const canManage = useHasPermission("organization", "manage");
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
+
+	const customRoles = (roles ?? []).filter(
+		(role) => !SEED_ROLES.includes(role.role),
+	);
 
 	return (
 		<>
@@ -92,18 +95,18 @@ export function RolesView() {
 					)
 				}
 				isLoading={isLoading}
-				isEmpty={!isLoading && (!roles || roles.length === 0)}
+				isEmpty={!isLoading && customRoles.length === 0}
 				loading={<LoadingState art={<RolesEmptyArt />} text="Loading roles…" />}
 				empty={
 					<EmptyState
 						art={<RolesEmptyArt />}
-						title="No roles yet, create one to start inviting team members."
+						title="No custom roles yet, create one to grant scoped access."
 					/>
 				}
 			>
 				<DataTable
 					columns={roleColumns}
-					data={roles ?? []}
+					data={customRoles}
 					searchKey="role"
 					searchPlaceholder="Search roles..."
 				/>

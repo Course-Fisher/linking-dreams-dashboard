@@ -1,9 +1,17 @@
+import { Cell, Pie, PieChart } from "recharts";
 import { ListCard } from "#/components/shared/list-card";
+import {
+	type ChartConfig,
+	ChartContainer,
+	ChartLegend,
+	ChartLegendContent,
+	ChartTooltip,
+	ChartTooltipContent,
+} from "#/components/ui/chart";
 import {
 	fromMinor,
 	toMinor,
 } from "#/features/admin/course-modules/components/price-split/money";
-import { PriceSplitBar } from "#/features/admin/course-modules/components/price-split/price-split-bar";
 import type { ICourse } from "#/features/instructor/courses/types";
 import { formatMoney } from "#/lib/format";
 
@@ -14,10 +22,25 @@ export function RevenueSplitTab({ course }: { course: ICourse }) {
 	const teacherMinor = Math.round(coursePriceMinor * (percentage / 100));
 	const companyMinor = coursePriceMinor - teacherMinor;
 
+	const chartConfig = {
+		teacher: { label: "Teacher", color: "var(--price-split-1)" },
+		company: { label: "Company", color: "var(--price-split-2)" },
+	} satisfies ChartConfig;
+
+	const chartData = [
+		{ name: "teacher", value: percentage, amount: fromMinor(teacherMinor) },
+		{
+			name: "company",
+			value: 100 - percentage,
+			amount: fromMinor(companyMinor),
+		},
+	];
+
 	return (
 		<ListCard
 			title="Revenue split"
 			description="The share of every full-price enrollment you keep, as agreed with the platform. Set by the admin team."
+			fill={false}
 		>
 			{course.isFree ? (
 				<p className="text-sm text-muted-foreground">
@@ -28,37 +51,70 @@ export function RevenueSplitTab({ course }: { course: ICourse }) {
 					No split agreed yet, the admin team will set one before publishing.
 				</p>
 			) : (
-				<div className="flex flex-col gap-4">
-					<PriceSplitBar
-						segments={[
-							{
-								id: "teacher",
-								label: `You (${percentage}%)`,
-								minor: teacherMinor,
-							},
-							{
-								id: "company",
-								label: `Company (${100 - percentage}%)`,
-								minor: companyMinor,
-							},
-						]}
-						targetMinor={coursePriceMinor}
-					/>
-					<div className="grid grid-cols-2 gap-4 rounded-lg border bg-muted/30 p-4">
-						<div className="flex flex-col gap-1">
-							<span className="text-xs text-muted-foreground">
+				<div className="flex flex-col items-center gap-6 py-6">
+					<div className="relative">
+						<ChartContainer
+							config={chartConfig}
+							className="mx-auto aspect-square w-full max-w-[300px]"
+						>
+							<PieChart>
+								<ChartTooltip
+									content={
+										<ChartTooltipContent
+											formatter={(value, name) => [`${value}%`, name]}
+										/>
+									}
+								/>
+								<Pie
+									data={chartData}
+									dataKey="value"
+									nameKey="name"
+									innerRadius={90}
+									outerRadius={130}
+									paddingAngle={2}
+									strokeWidth={0}
+								>
+									{chartData.map((entry) => (
+										<Cell
+											key={entry.name}
+											fill={`var(--color-${entry.name})`}
+										/>
+									))}
+								</Pie>
+								<ChartLegend
+									content={<ChartLegendContent />}
+									verticalAlign="bottom"
+								/>
+							</PieChart>
+						</ChartContainer>
+						<div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+							<span className="text-3xl font-bold tabular-nums">
+								{formatMoney(fromMinor(teacherMinor))}
+							</span>
+							<span className="mt-0.5 text-xs text-muted-foreground">
 								You keep per sale
 							</span>
+						</div>
+					</div>
+					<div className="grid w-full max-w-xs grid-cols-2 gap-4 rounded-lg border bg-muted/30 p-4">
+						<div className="flex flex-col items-center gap-0.5">
+							<span className="text-xs text-muted-foreground">Your share</span>
 							<span className="text-lg font-bold tabular-nums">
 								{formatMoney(fromMinor(teacherMinor))}
 							</span>
-						</div>
-						<div className="flex flex-col gap-1">
 							<span className="text-xs text-muted-foreground">
-								Company keeps per sale
+								({percentage}%)
+							</span>
+						</div>
+						<div className="flex flex-col items-center gap-0.5">
+							<span className="text-xs text-muted-foreground">
+								Company share
 							</span>
 							<span className="text-lg font-bold tabular-nums">
 								{formatMoney(fromMinor(companyMinor))}
+							</span>
+							<span className="text-xs text-muted-foreground">
+								({100 - percentage}%)
 							</span>
 						</div>
 					</div>
