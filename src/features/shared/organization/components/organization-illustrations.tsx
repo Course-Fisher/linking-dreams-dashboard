@@ -248,3 +248,109 @@ export function RolesEmptyArt({ className }: ArtProps) {
 		</svg>
 	);
 }
+
+export function MemberCredentialsArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Account credentials</title>
+			<g className="motion-safe:animate-[onboard-float_4s_ease-in-out_infinite]">
+				<rect
+					x="40"
+					y="38"
+					width="120"
+					height="78"
+					rx="14"
+					className="fill-muted/30 stroke-muted-foreground/20"
+					strokeWidth="2"
+				/>
+				<rect
+					x="58"
+					y="60"
+					width="84"
+					height="9"
+					rx="4.5"
+					className="fill-muted-foreground/20"
+				/>
+				<rect
+					x="58"
+					y="80"
+					width="56"
+					height="9"
+					rx="4.5"
+					className="fill-muted-foreground/15"
+				/>
+				<circle
+					cx="132"
+					cy="92"
+					r="13"
+					className="fill-primary/15 stroke-primary"
+					strokeWidth="2.5"
+				/>
+				<path
+					d="M132 92v14m0-4h6"
+					className="stroke-primary"
+					strokeWidth="2.5"
+					strokeLinecap="round"
+				/>
+			</g>
+		</svg>
+	);
+}
+
+export function MemberProfileArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Staff profile</title>
+			<g className="motion-safe:animate-[onboard-float_4s_ease-in-out_infinite]">
+				<path
+					d="M84 14l16 20 16-20"
+					className="stroke-muted-foreground/30"
+					strokeWidth="2.5"
+					strokeLinecap="round"
+				/>
+				<rect
+					x="58"
+					y="34"
+					width="84"
+					height="100"
+					rx="14"
+					className="fill-muted/30 stroke-muted-foreground/20"
+					strokeWidth="2"
+				/>
+				<circle
+					cx="100"
+					cy="66"
+					r="16"
+					className="fill-primary/15 stroke-primary"
+					strokeWidth="2.5"
+				/>
+				<rect
+					x="72"
+					y="94"
+					width="56"
+					height="9"
+					rx="4.5"
+					className="fill-muted-foreground/20"
+				/>
+				<rect
+					x="82"
+					y="111"
+					width="36"
+					height="8"
+					rx="4"
+					className="fill-muted-foreground/15"
+				/>
+			</g>
+		</svg>
+	);
+}

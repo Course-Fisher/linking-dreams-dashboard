@@ -50,6 +50,20 @@ export const updateMemberProfile = async ({
 	return data;
 };
 
+export const setMemberSuspended = async ({
+	memberId,
+	suspended,
+}: {
+	memberId: string;
+	suspended: boolean;
+}) => {
+	const { data } = await axiosInstance.patch<{ success: boolean }>(
+		`/organization/members/${memberId}/suspend`,
+		{ suspended },
+	);
+	return data;
+};
+
 export const removeMember = async (memberId: string) => {
 	await axiosInstance.delete(`/organization/members/${memberId}`);
 };

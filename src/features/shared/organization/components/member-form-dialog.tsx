@@ -1,14 +1,18 @@
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
-import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
+import { FieldGroup } from "#/components/ui/field";
 import {
-	FieldDescription,
-	FieldGroup,
-	FieldLegend,
-	FieldSet,
-} from "#/components/ui/field";
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
 import type { IMember } from "../types";
+import {
+	MemberCredentialsArt,
+	MemberProfileArt,
+	RolePermissionsArt,
+} from "./organization-illustrations";
 
 const editSchema = z.object({
 	name: z.string(),
@@ -32,6 +36,8 @@ const createSchema = editSchema
 		path: ["confirmPassword"],
 	});
 
+type MemberFormShape = z.infer<typeof editSchema>;
+
 export type MemberFormValues = {
 	name: string;
 	email: string;
@@ -43,8 +49,6 @@ export type MemberFormValues = {
 };
 
 type Option = { label: string; value: string };
-
-const FORM_ID = "member-form";
 
 interface MemberFormDialogProps {
 	isOpen: boolean;
@@ -92,138 +96,146 @@ export function MemberFormDialog({
 		},
 	});
 
+	const steps: StepDef<MemberFormShape>[] = [];
+
+	if (!isEdit) {
+		steps.push({
+			key: "credentials",
+			eyebrow: "Account",
+			title: "Create the sign-in",
+			description:
+				"No email is sent. Give these to the member yourself, they can sign in straight away.",
+			art: MemberCredentialsArt,
+			canAdvance: (v) =>
+				v.name.trim().length > 0 &&
+				/^\S+@\S+\.\S+$/.test(v.email) &&
+				v.password.length >= 8 &&
+				v.password === v.confirmPassword,
+			render: () => (
+				<FieldGroup>
+					<form.AppField name="name">
+						{(field) => (
+							<field.TextField
+								label="Full name"
+								placeholder="Jane Sharma"
+								autoFocus
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="email">
+						{(field) => (
+							<field.TextField
+								label="Email address"
+								placeholder="teammate@example.com"
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="password">
+						{(field) => (
+							<field.TextField
+								label="Password"
+								type="password"
+								placeholder="At least 8 characters"
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="confirmPassword">
+						{(field) => (
+							<field.TextField
+								label="Confirm password"
+								type="password"
+								placeholder="Re-enter the password"
+							/>
+						)}
+					</form.AppField>
+				</FieldGroup>
+			),
+		});
+	}
+
+	steps.push({
+		key: "profile",
+		eyebrow: "Profile",
+		title: "Where they sit",
+		description: "Job title, department, and who they report to. All optional.",
+		art: MemberProfileArt,
+		canAdvance: () => true,
+		render: () => (
+			<FieldGroup>
+				<form.AppField name="designation">
+					{(field) => (
+						<field.TextField
+							label="Designation"
+							placeholder="Course Coordinator"
+						/>
+					)}
+				</form.AppField>
+				<form.AppField name="department">
+					{(field) => (
+						<field.TextField label="Department" placeholder="Academics" />
+					)}
+				</form.AppField>
+				<form.AppField name="lineManagerId">
+					{(field) => (
+						<field.ComboboxField
+							label="Line manager"
+							items={memberOptions}
+							placeholder="Search a team member"
+							emptyText="No other members"
+						/>
+					)}
+				</form.AppField>
+			</FieldGroup>
+		),
+	});
+
+	steps.push({
+		key: "role",
+		eyebrow: "Access",
+		title: "Pick their role",
+		description:
+			"The role carries both the permissions and the course access, edit the role itself to change either.",
+		art: RolePermissionsArt,
+		canAdvance: (v) => v.role.trim().length > 0,
+		render: () => (
+			<form.AppField name="role">
+				{(field) => (
+					<field.ComboboxField
+						label="Role"
+						items={roleOptions}
+						placeholder="Search a role"
+						emptyText="No roles found"
+					/>
+				)}
+			</form.AppField>
+		),
+	});
+
 	return (
-		<CreateDialogV2
-			title={
-				isEdit
-					? `Edit ${member.user.name || member.user.email}`
-					: "Add team member"
-			}
-			description={
-				isEdit
-					? "Staff details and role, course access comes from the role"
-					: "Create the account and pass the credentials on yourself"
-			}
-			isOpen={isOpen}
+		<FormDialog
+			title={isEdit ? "Edit member" : "Add member"}
+			description="Staff details and role"
+			open={isOpen}
 			onOpenChange={onOpenChange}
-			modal={false}
 		>
 			{roleOptions.length === 0 ? (
 				<EmptyState title="No roles yet, create one before adding a member." />
 			) : (
-				<form
-					id={FORM_ID}
-					onSubmit={(e) => {
-						e.preventDefault();
-						e.stopPropagation();
-						form.handleSubmit();
-					}}
-					className="flex flex-col gap-6"
-				>
-					<FieldSet>
-						<FieldLegend variant="label">Basic info</FieldLegend>
-						<FieldGroup>
-							{!isEdit && (
-								<form.AppField name="name">
-									{(field) => (
-										<field.TextField
-											label="Full name"
-											placeholder="Jane Sharma"
-										/>
-									)}
-								</form.AppField>
-							)}
-							<form.AppField name="designation">
-								{(field) => (
-									<field.TextField
-										label="Designation"
-										placeholder="Course Coordinator"
-									/>
-								)}
-							</form.AppField>
-							<form.AppField name="department">
-								{(field) => (
-									<field.TextField label="Department" placeholder="Academics" />
-								)}
-							</form.AppField>
-							<form.AppField name="lineManagerId">
-								{(field) => (
-									<field.ComboboxField
-										label="Line manager"
-										items={memberOptions}
-										placeholder="Search a team member"
-										emptyText="No other members"
-									/>
-								)}
-							</form.AppField>
-						</FieldGroup>
-					</FieldSet>
-
-					{!isEdit && (
-						<FieldSet>
-							<FieldLegend variant="label">Account credentials</FieldLegend>
-							<FieldDescription>
-								No email is sent. Give these to the member yourself, they sign
-								in with them straight away.
-							</FieldDescription>
-							<FieldGroup>
-								<form.AppField name="email">
-									{(field) => (
-										<field.TextField
-											label="Email address"
-											placeholder="teammate@example.com"
-										/>
-									)}
-								</form.AppField>
-								<form.AppField name="password">
-									{(field) => (
-										<field.TextField
-											label="Password"
-											type="password"
-											placeholder="At least 8 characters"
-										/>
-									)}
-								</form.AppField>
-								<form.AppField name="confirmPassword">
-									{(field) => (
-										<field.TextField
-											label="Confirm password"
-											type="password"
-											placeholder="Re-enter the password"
-										/>
-									)}
-								</form.AppField>
-							</FieldGroup>
-						</FieldSet>
+				<form.Subscribe selector={(s) => s.values}>
+					{(values) => (
+						<FormStepper<MemberFormShape>
+							steps={steps}
+							values={values}
+							eyebrow={isEdit ? "Edit" : "Add"}
+							submitLabel={isEdit ? "Save" : "Create member"}
+							pendingLabel={isEdit ? "Saving…" : "Creating…"}
+							isPending={!!isPending}
+							onComplete={() => form.handleSubmit()}
+							onCancel={() => onOpenChange(false)}
+						/>
 					)}
-
-					<FieldSet>
-						<FieldLegend variant="label">Role</FieldLegend>
-						<FieldDescription>
-							The role carries both the permissions and the course access, edit
-							the role itself to change either.
-						</FieldDescription>
-						<form.AppField name="role">
-							{(field) => (
-								<field.ComboboxField
-									label="Role"
-									items={roleOptions}
-									placeholder="Search a role"
-									emptyText="No roles found"
-								/>
-							)}
-						</form.AppField>
-					</FieldSet>
-
-					<form.AppForm>
-						<div className="flex justify-end gap-3">
-							<form.SubmitButton formId={FORM_ID} isPending={isPending}>
-								{isEdit ? "Save member" : "Create member"}
-							</form.SubmitButton>
-						</div>
-					</form.AppForm>
-				</form>
+				</form.Subscribe>
 			)}
-		</CreateDialogV2>
+		</FormDialog>
 	);
 }

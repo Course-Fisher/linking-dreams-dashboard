@@ -30,7 +30,7 @@ export function UsersView() {
 				title="Members"
 				description="Manage the members of your organization."
 				isLoading={isMembersLoading}
-				loading={<LoadingState art={<MembersArt />} text="Loading members…" />}
+				loading={<LoadingState art={<MembersArt />} text="Loading team…" />}
 			>
 				<MembersTable
 					actions={

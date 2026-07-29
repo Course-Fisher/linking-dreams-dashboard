@@ -3,6 +3,7 @@ import {
 	createRole,
 	deleteRole,
 	removeMember,
+	setMemberSuspended,
 	updateMemberProfile,
 	updateMemberRole,
 	updateRole,
@@ -20,6 +21,11 @@ export const useUpdateMemberRole = (onSuccess?: () => void) => ({
 
 export const useUpdateMemberProfile = (onSuccess?: () => void) => ({
 	mutationFn: updateMemberProfile,
+	onSuccess,
+});
+
+export const useSetMemberSuspended = (onSuccess?: () => void) => ({
+	mutationFn: setMemberSuspended,
 	onSuccess,
 });
 

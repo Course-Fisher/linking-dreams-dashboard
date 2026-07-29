@@ -122,6 +122,7 @@ export const fallbackMessages = {
 	"nav.roles": "Roles",
 	"nav.settings": "Settings",
 	"nav.statement": "Statement",
+	"nav.team": "Team",
 	"nav.transactions": "Transactions",
 	"nav.users": "Users",
 	"notifications.allTypes": "All types",

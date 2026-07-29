@@ -26,6 +26,7 @@ export interface IMember {
 	designation: string | null;
 	department: string | null;
 	lineManagerId: string | null;
+	suspended: boolean;
 	user: {
 		id: string;
 		email: string;

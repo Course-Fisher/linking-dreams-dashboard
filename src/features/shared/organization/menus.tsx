@@ -177,7 +177,7 @@ export const MENUS: readonly MenuModule[] = [
 	},
 	{
 		resource: "organization",
-		titleKey: "nav.members",
+		titleKey: "nav.team",
 		url: "/admin/users",
 		icon: <UsersRoundIcon />,
 		group: "administration",
