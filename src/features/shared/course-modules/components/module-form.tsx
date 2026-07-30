@@ -1,6 +1,11 @@
 import { GiftIcon } from "lucide-react";
 import { useAppForm } from "#/components/form";
 import { stripHtml } from "#/components/tiptap";
+import {
+	useCreateCourseModule,
+	useCreateOfferModule,
+	useUpdateCourseModule,
+} from "#/features/shared/course-modules/mutations";
 import { moduleSchema } from "#/features/shared/course-modules/schema";
 import type { ICreateModulePayload } from "#/features/shared/course-modules/services";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
@@ -38,23 +43,31 @@ const LAYOUT_OPTIONS = [
 ];
 
 interface ModuleFormProps {
+	courseId: string;
 	initialValues?: ICourseModule;
-	onSubmit: (values: ICreateModulePayload) => void;
-	isPending: boolean;
+	onSubmit?: (values: ICreateModulePayload) => void;
+	isPending?: boolean;
 	onCancel?: () => void;
+	onSuccess?: () => void;
 	canManageOffers?: boolean;
 }
 
 type ModuleValues = ICreateModulePayload;
 
 export function ModuleForm({
+	courseId,
 	initialValues,
-	onSubmit,
-	isPending,
+	onSubmit: externalSubmit,
+	isPending: externalPending,
 	onCancel,
+	onSuccess,
 	canManageOffers = false,
 }: ModuleFormProps) {
 	const isEdit = !!initialValues;
+
+	const createCourseMutation = useCreateCourseModule(courseId, onSuccess);
+	const createOfferMutation = useCreateOfferModule(courseId, onSuccess);
+	const updateMutation = useUpdateCourseModule(courseId, onSuccess);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -70,14 +83,27 @@ export function ModuleForm({
 			offerData: initialValues?.offerData ?? undefined,
 		},
 		validators: { onSubmit: moduleSchema },
-		onSubmit: async ({ value }) => onSubmit(value),
+		onSubmit: async ({ value }) => {
+			if (externalSubmit) {
+				externalSubmit(value);
+				return;
+			}
+
+			if (initialValues) {
+				updateMutation.mutate({ id: initialValues.id, data: value });
+			} else if (value.type === "offer" && canManageOffers) {
+				createOfferMutation.mutate(value);
+			} else {
+				createCourseMutation.mutate(value);
+			}
+		},
 	});
 
 	const steps: StepDef<ModuleValues>[] = [
 		{
 			key: "details",
-			eyebrow: "Live class",
-			title: "Name this live class",
+			eyebrow: isEdit ? "Edit" : "New",
+			title: isEdit ? "Edit this class" : "Name this live class",
 			description: "Give it a title, schedule, and status.",
 			art: LessonBasicsArt,
 			canAdvance: (v) =>
@@ -232,14 +258,30 @@ export function ModuleForm({
 						]
 					: steps;
 
+				const isMutationPending = externalPending
+					? externalPending
+					: isEdit
+						? updateMutation.isPending
+						: values.type === "offer"
+							? createOfferMutation.isPending
+							: createCourseMutation.isPending;
+
 				return (
 					<FormStepper<ModuleValues>
 						steps={dynamicSteps}
 						values={values}
-						eyebrow={isEdit ? "Edit" : "Schedule"}
-						submitLabel={isEdit ? "Save" : "Create"}
+						eyebrow={
+							isEdit ? "Edit" : values.type === "offer" ? "Offer" : "Schedule"
+						}
+						submitLabel={
+							isEdit
+								? "Save"
+								: values.type === "offer"
+									? "Create offer"
+									: "Create"
+						}
 						pendingLabel={isEdit ? "Saving…" : "Creating…"}
-						isPending={isPending}
+						isPending={isMutationPending}
 						onComplete={() => form.handleSubmit()}
 						onCancel={() => onCancel?.()}
 					/>

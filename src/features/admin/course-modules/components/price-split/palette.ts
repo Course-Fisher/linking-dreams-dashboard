@@ -35,6 +35,18 @@ export const PRICE_SPLIT_OTHER_FILL = "fill-price-split-other";
 export const PRICE_SPLIT_OTHER_BG = "bg-price-split-other";
 export const PRICE_SPLIT_OTHER_STROKE = "stroke-price-split-other";
 
+const PRICE_SPLIT_COLOR_VAR = [
+	"var(--price-split-1)",
+	"var(--price-split-2)",
+	"var(--price-split-3)",
+	"var(--price-split-4)",
+	"var(--price-split-5)",
+	"var(--price-split-6)",
+	"var(--price-split-7)",
+	"var(--price-split-8)",
+] as const;
+const PRICE_SPLIT_OTHER_COLOR_VAR = "var(--price-split-other)";
+
 export function priceSplitFill(index: number): string {
 	return PRICE_SPLIT_FILL[index] ?? PRICE_SPLIT_OTHER_FILL;
 }
@@ -45,4 +57,8 @@ export function priceSplitBg(index: number): string {
 
 export function priceSplitStroke(index: number): string {
 	return PRICE_SPLIT_STROKE[index] ?? PRICE_SPLIT_OTHER_STROKE;
+}
+
+export function priceSplitColorVar(index: number): string {
+	return PRICE_SPLIT_COLOR_VAR[index] ?? PRICE_SPLIT_OTHER_COLOR_VAR;
 }

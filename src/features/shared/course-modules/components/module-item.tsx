@@ -39,9 +39,6 @@ export function ModuleItem({
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-	const updateMutation = useUpdateCourseModule(courseId, () =>
-		setIsEditOpen(false),
-	);
 	const toggleMutation = useUpdateCourseModule(courseId);
 	const deleteMutation = useDeleteCourseModule(courseId, () =>
 		setIsDeleteOpen(false),
@@ -141,12 +138,10 @@ export function ModuleItem({
 				onOpenChange={setIsEditOpen}
 			>
 				<ModuleForm
+					courseId={courseId}
 					initialValues={item}
-					onSubmit={(values) =>
-						updateMutation.mutate({ id: item.id, data: values })
-					}
-					isPending={updateMutation.isPending}
 					onCancel={() => setIsEditOpen(false)}
+					onSuccess={() => setIsEditOpen(false)}
 				/>
 			</FormDialog>
 

@@ -12,7 +12,6 @@ import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
 import { ModuleList } from "#/features/shared/course-modules/components/module-list";
-import { useCreateCourseModule } from "#/features/shared/course-modules/mutations";
 import { getCourseModulesOptions } from "#/features/shared/course-modules/queries";
 import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
@@ -26,9 +25,6 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 		refetch,
 	} = useQuery(getCourseModulesOptions(courseId));
 	const modules = modulesPage?.data ?? [];
-	const createMutation = useCreateCourseModule(courseId, () =>
-		setIsCreateOpen(false),
-	);
 
 	return (
 		<>
@@ -82,9 +78,9 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 				onOpenChange={setIsCreateOpen}
 			>
 				<ModuleForm
-					onSubmit={(values) => createMutation.mutate(values)}
-					isPending={createMutation.isPending}
+					courseId={courseId}
 					onCancel={() => setIsCreateOpen(false)}
+					onSuccess={() => setIsCreateOpen(false)}
 				/>
 			</FormDialog>
 		</>

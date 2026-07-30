@@ -13,7 +13,6 @@ import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
 import { ModuleStatusBadge } from "#/features/shared/course-modules/components/module-status-badge";
-import { useUpdateCourseModule } from "#/features/shared/course-modules/mutations";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
 import { formatModuleSchedule } from "#/features/shared/course-modules/utils";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
@@ -27,9 +26,6 @@ export function ModuleHeader({
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const canUpdate = useHasPermission("courses", "update");
-	const updateMutation = useUpdateCourseModule(courseId, () =>
-		setIsEditOpen(false),
-	);
 
 	const schedule = formatModuleSchedule(courseModule);
 	const canJoin =
@@ -119,12 +115,10 @@ export function ModuleHeader({
 				onOpenChange={setIsEditOpen}
 			>
 				<ModuleForm
+					courseId={courseId}
 					initialValues={courseModule}
-					onSubmit={(values) =>
-						updateMutation.mutate({ id: courseModule.id, data: values })
-					}
-					isPending={updateMutation.isPending}
 					onCancel={() => setIsEditOpen(false)}
+					onSuccess={() => setIsEditOpen(false)}
 				/>
 			</FormDialog>
 		</div>

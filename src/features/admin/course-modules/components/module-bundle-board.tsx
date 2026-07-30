@@ -1,6 +1,7 @@
 "use client";
 
 import {
+	closestCenter,
 	DndContext,
 	type DragEndEvent,
 	KeyboardSensor,
@@ -27,7 +28,6 @@ import type {
 import { BundleEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { formatMoney } from "#/lib/format";
 import { GroupColumn } from "./module-bundle-board/group-column";
-import { BundleLegend } from "./module-bundle-board/legend";
 
 const EPSILON = 0.01;
 const UNASSIGNED = "unassigned";
@@ -198,7 +198,11 @@ export function ModuleBundleBoard({
 	return (
 		<form.AppForm>
 			<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
-				<DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+				<DndContext
+					sensors={sensors}
+					collisionDetection={closestCenter}
+					onDragEnd={handleDragEnd}
+				>
 					<div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2 overflow-y-auto pb-1">
 						<GroupColumn id={UNASSIGNED} isPool modules={pool} />
 						{groups.map((group, index) => (
@@ -242,8 +246,6 @@ export function ModuleBundleBoard({
 						</Button>
 					</div>
 				</DndContext>
-
-				<BundleLegend groups={groups} />
 
 				<Item
 					variant="muted"
