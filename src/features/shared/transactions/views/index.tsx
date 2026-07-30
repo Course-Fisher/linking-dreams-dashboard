@@ -8,10 +8,11 @@ import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
-import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-illustrations";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
-import { transactionColumns } from "#/features/shared/transactions/components/columns";
+import { getTransactionColumns } from "#/features/shared/transactions/components/columns";
+import { TransactionEditDialog } from "#/features/shared/transactions/components/edit-dialog";
 import { TransactionReviewDialog } from "#/features/shared/transactions/components/review-dialog";
+import { TransactionsEmptyArt } from "#/features/shared/transactions/components/transaction-illustrations";
 import {
 	getTransactionCourseOptions,
 	getTransactionInstructorOptions,
@@ -56,6 +57,9 @@ export function TransactionsView() {
 	const [page, setPage] = useState(1);
 	const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
 	const [selected, setSelected] = useState<ITransaction | null>(null);
+	const [editTransaction, setEditTransaction] = useState<ITransaction | null>(
+		null,
+	);
 
 	const { data: linkedTransaction } = useQuery({
 		...getTransactionOptions(transactionId ?? ""),
@@ -125,19 +129,19 @@ export function TransactionsView() {
 				isEmpty={!hasFilters && transactions.length === 0}
 				loading={
 					<LoadingState
-						art={<FinanceEmptyArt />}
+						art={<TransactionsEmptyArt />}
 						text="Loading transactions…"
 					/>
 				}
 				empty={
 					<EmptyState
-						art={<FinanceEmptyArt />}
+						art={<TransactionsEmptyArt />}
 						title="No transactions yet, they'll show up here once students check out."
 					/>
 				}
 			>
 				<ServerDataTable
-					columns={transactionColumns}
+					columns={getTransactionColumns({ onEdit: setEditTransaction })}
 					data={transactions}
 					page={page}
 					hasMore={data?.hasMore ?? false}
@@ -226,6 +230,17 @@ export function TransactionsView() {
 								});
 							}
 						}
+					}}
+				/>
+			)}
+
+			{editTransaction && (
+				<TransactionEditDialog
+					key={editTransaction.id}
+					transaction={editTransaction}
+					isOpen={!!editTransaction}
+					onOpenChange={(open) => {
+						if (!open) setEditTransaction(null);
 					}}
 				/>
 			)}

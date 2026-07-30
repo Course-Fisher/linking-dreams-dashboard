@@ -18,6 +18,10 @@ export interface ITransaction {
 	reviewedById: string | null;
 	reviewedAt: string | null;
 	paymentProofUrl: string | null;
+	billImage: string | null;
+	billImagePublicId: string | null;
+	systemImage: string | null;
+	systemImagePublicId: string | null;
 	contactPhone: string | null;
 	createdAt: string;
 	updatedAt: string;

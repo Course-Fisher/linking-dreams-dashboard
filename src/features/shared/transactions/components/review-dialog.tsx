@@ -115,6 +115,44 @@ export function TransactionReviewDialog({
 						</>
 					)}
 
+					{(transaction.billImage || transaction.systemImage) && <Separator />}
+
+					{transaction.billImage && (
+						<div className="flex flex-col gap-1.5">
+							<span className="text-sm text-muted-foreground">Bill image</span>
+							<a
+								href={transaction.billImage}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								<img
+									src={transaction.billImage}
+									alt="Bill"
+									className="max-h-64 w-full rounded-lg border object-contain"
+								/>
+							</a>
+						</div>
+					)}
+
+					{transaction.systemImage && canUpdate && (
+						<div className="flex flex-col gap-1.5">
+							<span className="text-sm text-muted-foreground">
+								System proof
+							</span>
+							<a
+								href={transaction.systemImage}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								<img
+									src={transaction.systemImage}
+									alt="System proof"
+									className="max-h-64 w-full rounded-lg border object-contain"
+								/>
+							</a>
+						</div>
+					)}
+
 					{transaction.status !== "pending" && transaction.adminRemarks && (
 						<div className="flex flex-col gap-1.5">
 							<span className="text-sm text-muted-foreground">
