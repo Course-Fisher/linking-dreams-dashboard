@@ -101,6 +101,14 @@ export function ModuleItem({
 							{!item.isPublished && (
 								<Badge variant="outline">Unpublished</Badge>
 							)}
+							{item.type === "offer" && (
+								<Badge
+									variant="secondary"
+									className="bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+								>
+									Offer
+								</Badge>
+							)}
 						</ItemTitle>
 						<ItemDescription>
 							{formatModuleSchedule(item) ?? "No schedule set"}

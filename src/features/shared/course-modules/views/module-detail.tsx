@@ -6,16 +6,28 @@ import {
 	ClipboardListIcon,
 	FolderIcon,
 	MegaphoneIcon,
+	MessageSquareIcon,
 	MessagesSquareIcon,
 	StickyNoteIcon,
 } from "lucide-react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { Card, CardContent } from "#/components/ui/card";
 import { Skeleton } from "#/components/ui/skeleton";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "#/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { ModuleHeader } from "#/features/shared/course-modules/components/module-header";
 import { ModuleStudentsPanel } from "#/features/shared/course-modules/components/module-students-panel";
-import { getCourseModuleOptions } from "#/features/shared/course-modules/queries";
+import {
+	getCourseModuleOptions,
+	getOfferResponsesOptions,
+} from "#/features/shared/course-modules/queries";
 import type { ModuleDetailTab } from "#/features/shared/course-modules/schema";
 import { ModuleAnnouncementsTab } from "#/features/shared/module-announcements/components/module-announcements-tab";
 import { ModuleAssignmentsTab } from "#/features/shared/module-assignments/components/module-assignments-tab";
@@ -23,19 +35,56 @@ import { ModuleNotesTab } from "#/features/shared/module-notes/components/module
 import { ModuleProgressTab } from "#/features/shared/module-progress/components/module-progress-tab";
 import { ModuleQueriesTab } from "#/features/shared/module-queries/components/module-queries-tab";
 import { ModuleResourcesTab } from "#/features/shared/module-resources/components/module-resources-tab";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
-const TABS = [
-	{ value: "notes", label: "Notes", icon: StickyNoteIcon },
-	{ value: "resources", label: "Resources", icon: FolderIcon },
-	{ value: "assignments", label: "Assignments", icon: ClipboardListIcon },
-	{ value: "announcements", label: "Announcements", icon: MegaphoneIcon },
-	{ value: "discussion", label: "Discussion", icon: MessagesSquareIcon },
-	{ value: "progress", label: "Progress", icon: ChartColumnIcon },
-] as const satisfies ReadonlyArray<{
-	value: ModuleDetailTab;
-	label: string;
-	icon: typeof FolderIcon;
-}>;
+function OfferResponsesTab({
+	courseId,
+	moduleId,
+}: {
+	courseId: string;
+	moduleId: string;
+}) {
+	const { data: responses } = useQuery(
+		getOfferResponsesOptions(courseId, moduleId),
+	);
+
+	return (
+		<div className="flex flex-col gap-3">
+			<Table>
+				<TableHeader>
+					<TableRow>
+						<TableHead>Student</TableHead>
+						<TableHead>Choice</TableHead>
+						<TableHead>Responded at</TableHead>
+					</TableRow>
+				</TableHeader>
+				<TableBody>
+					{responses?.length === 0 && (
+						<TableRow>
+							<TableCell
+								colSpan={3}
+								className="text-center text-muted-foreground"
+							>
+								No responses yet
+							</TableCell>
+						</TableRow>
+					)}
+					{responses?.map((response) => (
+						<TableRow key={response.id}>
+							<TableCell>
+								{response.student?.name ?? response.studentId}
+							</TableCell>
+							<TableCell>{response.choiceId ?? "CTA click"}</TableCell>
+							<TableCell>
+								{new Date(response.createdAt).toLocaleString()}
+							</TableCell>
+						</TableRow>
+					))}
+				</TableBody>
+			</Table>
+		</div>
+	);
+}
 
 function ModuleDetailSkeleton() {
 	return (
@@ -52,6 +101,15 @@ function ModuleDetailSkeleton() {
 	);
 }
 
+const BASE_TABS = [
+	{ value: "notes", label: "Notes", icon: StickyNoteIcon },
+	{ value: "resources", label: "Resources", icon: FolderIcon },
+	{ value: "assignments", label: "Assignments", icon: ClipboardListIcon },
+	{ value: "announcements", label: "Announcements", icon: MegaphoneIcon },
+	{ value: "discussion", label: "Discussion", icon: MessagesSquareIcon },
+	{ value: "progress", label: "Progress", icon: ChartColumnIcon },
+] as const;
+
 export function ModuleDetailPage({
 	courseId,
 	moduleId,
@@ -66,6 +124,7 @@ export function ModuleDetailPage({
 	const { data: courseModule, isLoading } = useQuery(
 		getCourseModuleOptions(courseId, moduleId),
 	);
+	const canViewResponses = useHasPermission("module_offers", "read");
 
 	if (isLoading) return <ModuleDetailSkeleton />;
 
@@ -76,6 +135,18 @@ export function ModuleDetailPage({
 			</Card>
 		);
 	}
+
+	const tabs =
+		courseModule.type === "offer" && canViewResponses
+			? [
+					...BASE_TABS,
+					{
+						value: "responses" as const,
+						label: "Responses",
+						icon: MessageSquareIcon,
+					},
+				]
+			: BASE_TABS;
 
 	return (
 		<Card className="flex h-full min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4">
@@ -95,7 +166,7 @@ export function ModuleDetailPage({
 						>
 							<div className="shrink-0 overflow-x-auto px-4">
 								<TabsList>
-									{TABS.map(({ value, label, icon: Icon }) => (
+									{tabs.map(({ value, label, icon: Icon }) => (
 										<TabsTrigger key={value} value={value}>
 											<Icon aria-hidden />
 											{label}
@@ -152,6 +223,18 @@ export function ModuleDetailPage({
 								>
 									<ModuleProgressTab moduleId={moduleId} />
 								</TabsContent>
+
+								{courseModule.type === "offer" && canViewResponses && (
+									<TabsContent
+										value="responses"
+										className="mt-0 flex h-full min-h-[24rem] flex-col"
+									>
+										<OfferResponsesTab
+											courseId={courseId}
+											moduleId={moduleId}
+										/>
+									</TabsContent>
+								)}
 							</div>
 						</Tabs>
 					</CardContent>

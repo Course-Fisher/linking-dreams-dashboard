@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { stripHtml } from "#/components/tiptap";
-import { MODULE_STATUSES } from "./types";
+import { MODULE_STATUSES, MODULE_TYPES, OFFER_LAYOUTS } from "./types";
 
 export const moduleSchema = z.object({
 	title: z.string().min(1, "Title is required"),
@@ -13,6 +13,25 @@ export const moduleSchema = z.object({
 	endTime: z.string().min(1, "End time is required"),
 	isPublished: z.boolean(),
 	status: z.enum(MODULE_STATUSES),
+	type: z.enum(MODULE_TYPES).default("regular"),
+	offerData: z
+		.object({
+			ctaText: z.string().optional(),
+			ctaUrl: z.string().optional(),
+			choices: z
+				.array(
+					z.object({
+						id: z.string(),
+						label: z.string().min(1),
+						description: z.string().optional(),
+						couponId: z.number().optional(),
+					}),
+				)
+				.optional(),
+			image: z.string().optional(),
+			layout: z.enum(OFFER_LAYOUTS).optional(),
+		})
+		.optional(),
 });
 
 export type IModuleFormValues = z.infer<typeof moduleSchema>;
@@ -24,6 +43,7 @@ export const MODULE_DETAIL_TABS = [
 	"announcements",
 	"discussion",
 	"progress",
+	"responses",
 ] as const;
 
 export type ModuleDetailTab = (typeof MODULE_DETAIL_TABS)[number];

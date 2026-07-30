@@ -5,6 +5,7 @@ import {
 	fetchCourseModules,
 	fetchModuleBundles,
 	fetchModuleMatrix,
+	fetchOfferResponses,
 } from "./services";
 
 export const getCourseModulesOptions = (courseId: string) =>
@@ -32,5 +33,12 @@ export const getModuleBundlesOptions = (courseId: string) =>
 	queryOptions({
 		queryKey: courseModulesKeys.bundles(courseId),
 		queryFn: () => fetchModuleBundles(courseId),
+		staleTime: 60 * 1000,
+	});
+
+export const getOfferResponsesOptions = (courseId: string, moduleId: string) =>
+	queryOptions({
+		queryKey: courseModulesKeys.offerResponses(moduleId),
+		queryFn: () => fetchOfferResponses(courseId, moduleId),
 		staleTime: 60 * 1000,
 	});

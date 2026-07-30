@@ -1,3 +1,4 @@
+import { GiftIcon } from "lucide-react";
 import { useAppForm } from "#/components/form";
 import { stripHtml } from "#/components/tiptap";
 import { moduleSchema } from "#/features/shared/course-modules/schema";
@@ -13,6 +14,10 @@ import {
 	ScheduleArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 
+function OfferArt({ className }: { className?: string }) {
+	return <GiftIcon className={className ?? "size-12 text-muted-foreground"} />;
+}
+
 const STATUS_OPTIONS = [
 	{ label: "Draft", value: "draft" },
 	{ label: "Scheduled", value: "scheduled" },
@@ -21,11 +26,23 @@ const STATUS_OPTIONS = [
 	{ label: "Cancelled", value: "cancelled" },
 ];
 
+const TYPE_OPTIONS = [
+	{ label: "Regular", value: "regular" },
+	{ label: "Offer", value: "offer" },
+];
+
+const LAYOUT_OPTIONS = [
+	{ label: "Single CTA", value: "cta" },
+	{ label: "Choices", value: "choices" },
+	{ label: "Info only", value: "info" },
+];
+
 interface ModuleFormProps {
 	initialValues?: ICourseModule;
 	onSubmit: (values: ICreateModulePayload) => void;
 	isPending: boolean;
 	onCancel?: () => void;
+	canManageOffers?: boolean;
 }
 
 type ModuleValues = ICreateModulePayload;
@@ -35,6 +52,7 @@ export function ModuleForm({
 	onSubmit,
 	isPending,
 	onCancel,
+	canManageOffers = false,
 }: ModuleFormProps) {
 	const isEdit = !!initialValues;
 
@@ -48,6 +66,8 @@ export function ModuleForm({
 			endTime: initialValues?.endTime ?? "",
 			isPublished: initialValues?.isPublished ?? false,
 			status: initialValues?.status ?? "draft",
+			type: initialValues?.type ?? "regular",
+			offerData: initialValues?.offerData ?? undefined,
 		},
 		validators: { onSubmit: moduleSchema },
 		onSubmit: async ({ value }) => onSubmit(value),
@@ -76,6 +96,17 @@ export function ModuleForm({
 							/>
 						)}
 					</form.AppField>
+					{canManageOffers && (
+						<form.AppField name="type">
+							{(field) => (
+								<field.SelectField
+									label="Type"
+									placeholder="Select type"
+									options={TYPE_OPTIONS}
+								/>
+							)}
+						</form.AppField>
+					)}
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<form.AppField name="startTime">
 							{(field) => <field.DateTimeField label="Start time" />}
@@ -146,18 +177,74 @@ export function ModuleForm({
 
 	return (
 		<form.Subscribe selector={(s) => s.values}>
-			{(values) => (
-				<FormStepper<ModuleValues>
-					steps={steps}
-					values={values}
-					eyebrow={isEdit ? "Edit" : "Schedule"}
-					submitLabel={isEdit ? "Save" : "Create"}
-					pendingLabel={isEdit ? "Saving…" : "Creating…"}
-					isPending={isPending}
-					onComplete={() => form.handleSubmit()}
-					onCancel={() => onCancel?.()}
-				/>
-			)}
+			{(values) => {
+				const showOfferStep = values.type === "offer" && canManageOffers;
+
+				const dynamicSteps: StepDef<ModuleValues>[] = showOfferStep
+					? [
+							...steps,
+							{
+								key: "offer",
+								eyebrow: "Offer",
+								title: "Configure the offer",
+								description:
+									"Set the CTA, choices, and layout for this offer module.",
+								art: OfferArt,
+								canAdvance: () => true,
+								render: () => (
+									<>
+										<form.AppField name="offerData.ctaText">
+											{(field) => (
+												<field.TextField
+													label="CTA text"
+													placeholder="Enrol Now - 50% Off"
+												/>
+											)}
+										</form.AppField>
+										<form.AppField name="offerData.ctaUrl">
+											{(field) => (
+												<field.TextField
+													label="CTA URL"
+													placeholder="https://..."
+												/>
+											)}
+										</form.AppField>
+										<form.AppField name="offerData.layout">
+											{(field) => (
+												<field.SelectField
+													label="Layout"
+													placeholder="Select layout"
+													options={LAYOUT_OPTIONS}
+												/>
+											)}
+										</form.AppField>
+										<form.AppField name="offerData.image">
+											{(field) => (
+												<field.TextField
+													label="Image URL"
+													placeholder="Cloudinary public ID"
+												/>
+											)}
+										</form.AppField>
+									</>
+								),
+							},
+						]
+					: steps;
+
+				return (
+					<FormStepper<ModuleValues>
+						steps={dynamicSteps}
+						values={values}
+						eyebrow={isEdit ? "Edit" : "Schedule"}
+						submitLabel={isEdit ? "Save" : "Create"}
+						pendingLabel={isEdit ? "Saving…" : "Creating…"}
+						isPending={isPending}
+						onComplete={() => form.handleSubmit()}
+						onCancel={() => onCancel?.()}
+					/>
+				);
+			}}
 		</form.Subscribe>
 	);
 }

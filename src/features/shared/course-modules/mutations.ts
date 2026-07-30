@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { courseModulesKeys } from "./constants";
 import {
 	createCourseModule,
+	createOfferModule,
 	deleteCourseModule,
 	type IBundleGroupPayload,
 	type ICreateModulePayload,
@@ -10,6 +11,7 @@ import {
 	reorderCourseModules,
 	setModuleBundles,
 	updateCourseModule,
+	updateModuleOffer,
 } from "./services";
 
 export function useCreateCourseModule(
@@ -113,6 +115,46 @@ export function useSetModuleBundles(
 				queryKey: courseModulesKeys.lists(courseId),
 			});
 			toast.success("Price splits saved");
+			onSuccessCallback?.();
+		},
+	});
+}
+
+export function useCreateOfferModule(
+	courseId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (data: ICreateModulePayload) =>
+			createOfferModule(courseId, data),
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: courseModulesKeys.lists(courseId),
+			});
+			onSuccessCallback?.();
+		},
+	});
+}
+
+export function useUpdateModuleOffer(
+	courseId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: ({
+			id,
+			data,
+		}: {
+			id: string;
+			data: { offerData?: ICreateModulePayload["offerData"] };
+		}) => updateModuleOffer(courseId, id, data),
+		onSuccess: (_module, { id }) => {
+			queryClient.invalidateQueries({
+				queryKey: courseModulesKeys.lists(courseId),
+			});
+			queryClient.invalidateQueries({ queryKey: courseModulesKeys.detail(id) });
 			onSuccessCallback?.();
 		},
 	});

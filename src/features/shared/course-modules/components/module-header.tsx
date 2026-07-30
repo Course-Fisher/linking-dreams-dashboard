@@ -51,6 +51,14 @@ export function ModuleHeader({
 								{courseModule.price}
 							</Badge>
 						)}
+						{courseModule.type === "offer" && (
+							<Badge
+								variant="secondary"
+								className="bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+							>
+								Offer
+							</Badge>
+						)}
 					</div>
 
 					{courseModule.description && (

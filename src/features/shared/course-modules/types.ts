@@ -8,6 +8,27 @@ export const MODULE_STATUSES = [
 
 export type ModuleStatus = (typeof MODULE_STATUSES)[number];
 
+export const MODULE_TYPES = ["regular", "offer"] as const;
+export type ModuleType = (typeof MODULE_TYPES)[number];
+
+export const OFFER_LAYOUTS = ["cta", "choices", "info"] as const;
+export type OfferLayout = (typeof OFFER_LAYOUTS)[number];
+
+export interface IOfferChoice {
+	id: string;
+	label: string;
+	description?: string;
+	couponId?: number;
+}
+
+export interface IOfferData {
+	ctaText?: string;
+	ctaUrl?: string;
+	choices?: IOfferChoice[];
+	image?: string;
+	layout?: OfferLayout;
+}
+
 export interface ICourseModule {
 	id: string;
 	courseId: string;
@@ -21,9 +42,27 @@ export interface ICourseModule {
 	status: ModuleStatus;
 	price: string | null;
 	order: number;
+	type: ModuleType;
+	offerData?: IOfferData | null;
 	isUnlocked?: boolean;
+	hasResponded?: boolean;
 	createdAt: string;
 	updatedAt?: string;
+}
+
+export interface IOfferResponse {
+	id: string;
+	moduleId: string;
+	courseId: string;
+	studentId: string;
+	choiceId?: string | null;
+	createdAt: string;
+	student?: {
+		id: string;
+		name: string;
+		email: string;
+		image: string | null;
+	};
 }
 
 export type ModuleAccess = "course" | "module" | "none";

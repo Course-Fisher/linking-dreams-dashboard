@@ -1,6 +1,12 @@
 import { axiosInstance } from "#/lib/api-client";
 import type { IPaginatedResponse } from "#/types";
-import type { ICourseModule, IModuleBundle, IModuleMatrix } from "./types";
+import type {
+	ICourseModule,
+	IModuleBundle,
+	IModuleMatrix,
+	IOfferData,
+	IOfferResponse,
+} from "./types";
 
 const modulesPath = (courseId: string) => `/courses/${courseId}/modules`;
 
@@ -35,6 +41,8 @@ export interface ICreateModulePayload {
 	endTime?: string;
 	isPublished?: boolean;
 	status?: ICourseModule["status"];
+	type?: "regular" | "offer";
+	offerData?: IOfferData;
 }
 
 export type IUpdateModulePayload = Partial<ICreateModulePayload>;
@@ -97,6 +105,48 @@ export async function setModuleBundles(
 	const { data } = await axiosInstance.patch<{ success: boolean }>(
 		`${modulesPath(courseId)}/bundles`,
 		{ bundles },
+	);
+	return data;
+}
+
+export async function createOfferModule(
+	courseId: string,
+	payload: ICreateModulePayload,
+) {
+	const { data } = await axiosInstance.post<ICourseModule>(
+		`${modulesPath(courseId)}/offers`,
+		payload,
+	);
+	return data;
+}
+
+export async function updateModuleOffer(
+	courseId: string,
+	moduleId: string,
+	payload: { offerData?: IOfferData },
+) {
+	const { data } = await axiosInstance.patch<ICourseModule>(
+		`${modulesPath(courseId)}/${moduleId}/offers`,
+		payload,
+	);
+	return data;
+}
+
+export async function fetchOfferResponses(courseId: string, moduleId: string) {
+	const { data } = await axiosInstance.get<IOfferResponse[]>(
+		`${modulesPath(courseId)}/${moduleId}/responses`,
+	);
+	return data;
+}
+
+export async function respondToModuleOffer(
+	courseId: string,
+	moduleId: string,
+	choiceId?: string,
+) {
+	const { data } = await axiosInstance.post(
+		`${modulesPath(courseId)}/${moduleId}/respond`,
+		{ choiceId },
 	);
 	return data;
 }

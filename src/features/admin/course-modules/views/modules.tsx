@@ -15,10 +15,12 @@ import { ModuleList } from "#/features/shared/course-modules/components/module-l
 import { useCreateCourseModule } from "#/features/shared/course-modules/mutations";
 import { getCourseModulesOptions } from "#/features/shared/course-modules/queries";
 import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 export function ModulesPage({ courseId }: { courseId: string }) {
 	const navigate = useNavigate();
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
+	const canManageOffers = useHasPermission("module_offers", "create");
 	const {
 		data: modulesPage,
 		isLoading,
@@ -85,6 +87,7 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 					onSubmit={(values) => createMutation.mutate(values)}
 					isPending={createMutation.isPending}
 					onCancel={() => setIsCreateOpen(false)}
+					canManageOffers={canManageOffers}
 				/>
 			</FormDialog>
 		</>
