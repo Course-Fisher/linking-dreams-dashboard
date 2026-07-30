@@ -16,3 +16,37 @@ export function formatModuleSchedule(
 		? `${start} - ${formatTime(module.endTime)}`
 		: `${start} - ${formatDateTime(module.endTime)}`;
 }
+
+export function formatModuleLiveWindow(
+	module: Pick<ICourseModule, "liveStartedAt" | "liveEndedAt">,
+): string | null {
+	if (!module.liveStartedAt) return null;
+	const start = formatDateTime(module.liveStartedAt);
+	if (!module.liveEndedAt) return `Started ${start}`;
+
+	const sameDay =
+		new Date(module.liveStartedAt).toDateString() ===
+		new Date(module.liveEndedAt).toDateString();
+
+	return sameDay
+		? `Ran ${start} - ${formatTime(module.liveEndedAt)}`
+		: `Ran ${start} - ${formatDateTime(module.liveEndedAt)}`;
+}
+
+export interface ModuleLifecycleAction {
+	label: "Start class" | "End class";
+	next: "live" | "completed";
+}
+
+export function moduleLifecycleAction(
+	module: Pick<ICourseModule, "status" | "isPublished">,
+): ModuleLifecycleAction | null {
+	if (!module.isPublished) return null;
+	if (module.status === "draft" || module.status === "scheduled") {
+		return { label: "Start class", next: "live" };
+	}
+	if (module.status === "live") {
+		return { label: "End class", next: "completed" };
+	}
+	return null;
+}

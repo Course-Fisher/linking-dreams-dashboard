@@ -38,6 +38,8 @@ export interface ICourseModule {
 	recordedClassUrl?: string;
 	startTime?: string | null;
 	endTime?: string | null;
+	liveStartedAt?: string | null;
+	liveEndedAt?: string | null;
 	isPublished: boolean;
 	status: ModuleStatus;
 	price: string | null;

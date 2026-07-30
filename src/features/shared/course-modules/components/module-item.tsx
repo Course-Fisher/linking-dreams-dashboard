@@ -2,7 +2,7 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVerticalIcon } from "lucide-react";
+import { GripVerticalIcon, PlayIcon, SquareIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
@@ -23,8 +23,15 @@ import {
 	useUpdateCourseModule,
 } from "#/features/shared/course-modules/mutations";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
-import { formatModuleSchedule } from "#/features/shared/course-modules/utils";
-import { RowActions } from "#/features/shared/courses/components/row-actions";
+import {
+	formatModuleSchedule,
+	moduleLifecycleAction,
+} from "#/features/shared/course-modules/utils";
+import {
+	IconAction,
+	RowActions,
+} from "#/features/shared/courses/components/row-actions";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { cn } from "#/lib/utils";
 
 export function ModuleItem({
@@ -40,6 +47,10 @@ export function ModuleItem({
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
 	const toggleMutation = useUpdateCourseModule(courseId);
+	const statusMutation = useUpdateCourseModule(courseId);
+	const canUpdate = useHasPermission("courses", "update");
+
+	const lifecycle = moduleLifecycleAction(item);
 	const deleteMutation = useDeleteCourseModule(courseId, () =>
 		setIsDeleteOpen(false),
 	);
@@ -115,6 +126,26 @@ export function ModuleItem({
 				</button>
 
 				<ItemActions>
+					{canUpdate && lifecycle && (
+						<IconAction
+							label={`${lifecycle.label} "${item.title}"`}
+							tooltip={lifecycle.label}
+							onClick={() =>
+								statusMutation.mutate({
+									id: item.id,
+									data: { status: lifecycle.next },
+								})
+							}
+							disabled={statusMutation.isPending}
+							isPending={statusMutation.isPending}
+						>
+							{lifecycle.next === "live" ? (
+								<PlayIcon className="text-success" />
+							) : (
+								<SquareIcon />
+							)}
+						</IconAction>
+					)}
 					<RowActions
 						noun="live class"
 						isPublished={item.isPublished}

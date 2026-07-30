@@ -13,7 +13,7 @@ export const moduleSchema = z.object({
 	endTime: z.string().min(1, "End time is required"),
 	isPublished: z.boolean(),
 	status: z.enum(MODULE_STATUSES),
-	type: z.enum(MODULE_TYPES).default("regular"),
+	type: z.enum(MODULE_TYPES),
 	offerData: z
 		.object({
 			ctaText: z.string().optional(),
@@ -31,7 +31,7 @@ export const moduleSchema = z.object({
 			image: z.string().optional(),
 			layout: z.enum(OFFER_LAYOUTS).optional(),
 		})
-		.optional(),
+		.or(z.undefined()),
 });
 
 export type IModuleFormValues = z.infer<typeof moduleSchema>;

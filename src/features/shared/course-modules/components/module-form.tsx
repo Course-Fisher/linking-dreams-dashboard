@@ -32,8 +32,17 @@ const STATUS_OPTIONS = [
 ];
 
 const TYPE_OPTIONS = [
-	{ label: "Regular", value: "regular" },
-	{ label: "Offer", value: "offer" },
+	{
+		label: "Regular",
+		value: "regular",
+		description: "A normal live class, students join or watch the recording.",
+	},
+	{
+		label: "Offer",
+		value: "offer",
+		description:
+			"A promotional slot in the schedule, a call-to-action, choices, or announcement, not a class session.",
+	},
 ];
 
 const LAYOUT_OPTIONS = [
@@ -100,6 +109,24 @@ export function ModuleForm({
 	});
 
 	const steps: StepDef<ModuleValues>[] = [
+		...(canManageOffers
+			? [
+					{
+						key: "type",
+						eyebrow: isEdit ? "Edit" : "New",
+						title: "What kind of live class is this?",
+						description:
+							"Choose how this slot behaves, the rest of the form follows from it.",
+						art: LessonBasicsArt,
+						canAdvance: () => true,
+						render: () => (
+							<form.AppField name="type">
+								{(field) => <field.RadioGroupField options={TYPE_OPTIONS} />}
+							</form.AppField>
+						),
+					} satisfies StepDef<ModuleValues>,
+				]
+			: []),
 		{
 			key: "details",
 			eyebrow: isEdit ? "Edit" : "New",
@@ -122,17 +149,6 @@ export function ModuleForm({
 							/>
 						)}
 					</form.AppField>
-					{canManageOffers && (
-						<form.AppField name="type">
-							{(field) => (
-								<field.SelectField
-									label="Type"
-									placeholder="Select type"
-									options={TYPE_OPTIONS}
-								/>
-							)}
-						</form.AppField>
-					)}
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<form.AppField name="startTime">
 							{(field) => <field.DateTimeField label="Start time" />}

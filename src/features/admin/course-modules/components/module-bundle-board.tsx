@@ -11,7 +11,7 @@ import {
 } from "@dnd-kit/core";
 import { useStore } from "@tanstack/react-form";
 import { PlusIcon } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { EmptyState } from "#/components/shared/empty-state";
@@ -106,12 +106,15 @@ export function ModuleBundleBoard({
 					moduleIds: pool.map((m) => Number(m.id)),
 				});
 			}
-			mutation.mutate(value.groups.length === 0 ? [] : payload);
+			mutation.mutate(value.groups.length === 0 ? [] : payload, {
+				onSuccess: () => form.reset(value),
+			});
 		},
 	});
 
 	const groups = useStore(form.store, (s) => s.values.groups);
 	const assignment = useStore(form.store, (s) => s.values.assignment);
+	const isDirty = useStore(form.store, (s) => s.isDirty);
 
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -133,21 +136,6 @@ export function ModuleBundleBoard({
 	const remainder = Math.round((coursePrice - allocated) * 100) / 100;
 	const isBalanced = groups.length === 0 || remainder >= -EPSILON;
 	const pool = byGroup.get(UNASSIGNED) ?? [];
-	const hasInitialized = useRef(false);
-
-	useEffect(() => {
-		if (!hasInitialized.current) {
-			hasInitialized.current = true;
-			return;
-		}
-		if (mutation.isPending) return;
-
-		const timeout = window.setTimeout(() => {
-			form.handleSubmit();
-		}, 450);
-
-		return () => window.clearTimeout(timeout);
-	}, [assignment, groups, form, mutation.isPending]);
 
 	function handleDragEnd(event: DragEndEvent) {
 		const { active, over } = event;
@@ -209,6 +197,7 @@ export function ModuleBundleBoard({
 							<GroupColumn
 								key={group.id}
 								id={group.id}
+								title={group.title}
 								accentIndex={index}
 								titleInput={
 									<form.AppField name={`groups[${index}].title`}>
@@ -274,15 +263,20 @@ export function ModuleBundleBoard({
 					</span>
 				</Item>
 
-				<div className="flex items-center justify-end gap-2 text-xs text-muted-foreground">
-					{mutation.isPending ? (
-						<span className="flex items-center gap-1 text-primary">
-							<Spinner />
-							Saving…
+				<div className="flex items-center justify-end gap-2">
+					{isDirty && !mutation.isPending && (
+						<span className="text-xs text-muted-foreground">
+							Unsaved changes
 						</span>
-					) : (
-						<span>Changes save automatically after edits or drag drops.</span>
 					)}
+					<Button
+						size="sm"
+						onClick={() => form.handleSubmit()}
+						disabled={!isDirty || mutation.isPending}
+					>
+						{mutation.isPending && <Spinner data-icon="inline-start" />}
+						Save changes
+					</Button>
 				</div>
 			</div>
 		</form.AppForm>

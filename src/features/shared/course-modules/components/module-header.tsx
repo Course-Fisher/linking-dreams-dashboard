@@ -4,6 +4,8 @@ import {
 	CalendarIcon,
 	PencilIcon,
 	PlayCircleIcon,
+	PlayIcon,
+	SquareIcon,
 	VideoIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -11,10 +13,16 @@ import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { Spinner } from "#/components/ui/spinner";
 import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
 import { ModuleStatusBadge } from "#/features/shared/course-modules/components/module-status-badge";
+import { useUpdateCourseModule } from "#/features/shared/course-modules/mutations";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
-import { formatModuleSchedule } from "#/features/shared/course-modules/utils";
+import {
+	formatModuleLiveWindow,
+	formatModuleSchedule,
+	moduleLifecycleAction,
+} from "#/features/shared/course-modules/utils";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 export function ModuleHeader({
@@ -26,8 +34,11 @@ export function ModuleHeader({
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const canUpdate = useHasPermission("courses", "update");
+	const statusMutation = useUpdateCourseModule(courseId);
 
 	const schedule = formatModuleSchedule(courseModule);
+	const liveWindow = formatModuleLiveWindow(courseModule);
+	const lifecycle = moduleLifecycleAction(courseModule);
 	const canJoin =
 		!!courseModule.joinClassUrl &&
 		(courseModule.status === "live" || courseModule.status === "scheduled");
@@ -67,10 +78,33 @@ export function ModuleHeader({
 					<p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
 						<CalendarIcon className="size-3.5 shrink-0" aria-hidden />
 						{schedule ?? "No schedule set"}
+						{liveWindow && <span>· {liveWindow}</span>}
 					</p>
 				</div>
 
 				<div className="flex shrink-0 items-center gap-2">
+					{canUpdate && lifecycle && (
+						<Button
+							size="sm"
+							variant="outline"
+							onClick={() =>
+								statusMutation.mutate({
+									id: courseModule.id,
+									data: { status: lifecycle.next },
+								})
+							}
+							disabled={statusMutation.isPending}
+						>
+							{statusMutation.isPending ? (
+								<Spinner />
+							) : lifecycle.next === "live" ? (
+								<PlayIcon className="text-success" />
+							) : (
+								<SquareIcon />
+							)}
+							{lifecycle.label}
+						</Button>
+					)}
 					{canJoin && (
 						<Button size="sm" asChild>
 							<a

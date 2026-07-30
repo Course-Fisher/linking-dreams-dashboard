@@ -2,9 +2,10 @@
 
 import { useDroppable } from "@dnd-kit/core";
 import { XIcon } from "lucide-react";
-import type { ReactNode } from "react";
-import { Button } from "#/components/ui/button";
+import { type ReactNode, useState } from "react";
+import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
+import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { cn } from "#/lib/utils";
 import { ModuleChip } from "./module-chip";
 
@@ -19,6 +20,7 @@ function getGroupAccentStyle(index: number) {
 export function GroupColumn({
 	id,
 	isPool,
+	title,
 	accentIndex,
 	titleInput,
 	priceInput,
@@ -27,12 +29,14 @@ export function GroupColumn({
 }: {
 	id: string;
 	isPool?: boolean;
+	title?: string;
 	accentIndex?: number;
 	titleInput?: ReactNode;
 	priceInput?: ReactNode;
 	onRemove?: () => void;
 	modules: ICourseModule[];
 }) {
+	const [isRemoveOpen, setIsRemoveOpen] = useState(false);
 	const { setNodeRef, isOver } = useDroppable({ id });
 	const accentStyle =
 		accentIndex === undefined ? undefined : getGroupAccentStyle(accentIndex);
@@ -55,15 +59,14 @@ export function GroupColumn({
 					<div className="min-w-0 flex-1">{titleInput}</div>
 				)}
 				{onRemove && (
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						onClick={onRemove}
-						aria-label="Remove group"
-						className="shrink-0"
+					<IconAction
+						label={`Remove ${title || "group"}`}
+						tooltip="Remove"
+						destructive
+						onClick={() => setIsRemoveOpen(true)}
 					>
-						<XIcon className="size-3.5" />
-					</Button>
+						<XIcon />
+					</IconAction>
 				)}
 			</div>
 
@@ -84,6 +87,25 @@ export function GroupColumn({
 					))
 				)}
 			</div>
+
+			{onRemove && isRemoveOpen && (
+				<DeleteDialog
+					title={`Remove ${title ? `"${title}"` : "this group"}?`}
+					description={
+						modules.length > 0
+							? `${modules.length} live class${modules.length === 1 ? "" : "es"} move back to Unassigned. Nothing is saved until you click Save changes.`
+							: "Nothing is saved until you click Save changes."
+					}
+					confirmLabel="Remove"
+					isOpen={isRemoveOpen}
+					onOpenChange={setIsRemoveOpen}
+					isPending={false}
+					onConfirm={() => {
+						onRemove();
+						setIsRemoveOpen(false);
+					}}
+				/>
+			)}
 		</div>
 	);
 }
