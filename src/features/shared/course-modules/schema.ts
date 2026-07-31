@@ -2,6 +2,15 @@ import { z } from "zod";
 import { stripHtml } from "#/components/tiptap";
 import { MODULE_STATUSES, MODULE_TYPES, OFFER_LAYOUTS } from "./types";
 
+export const CHOICE_SLOTS = 4;
+export const MIN_FILLED_CHOICES = 2;
+
+export function filledChoices<T extends { label: string }>(
+	choices: T[] | undefined,
+): T[] {
+	return (choices ?? []).filter((choice) => choice.label.trim().length > 0);
+}
+
 export const moduleSchema = z
 	.object({
 		title: z.string().min(1, "Title is required"),
@@ -22,7 +31,7 @@ export const moduleSchema = z
 					.array(
 						z.object({
 							id: z.string(),
-							label: z.string().min(1),
+							label: z.string(),
 							description: z.string().optional(),
 							couponId: z.number().optional(),
 						}),
@@ -40,7 +49,17 @@ export const moduleSchema = z
 	.refine((v) => v.type === "offer" || v.endTime.trim().length > 0, {
 		message: "End time is required",
 		path: ["endTime"],
-	});
+	})
+	.refine(
+		(v) =>
+			v.type !== "offer" ||
+			v.offerData?.layout !== "choices" ||
+			filledChoices(v.offerData.choices).length >= MIN_FILLED_CHOICES,
+		{
+			message: `Fill in at least ${MIN_FILLED_CHOICES} choices`,
+			path: ["offerData", "choices"],
+		},
+	);
 
 export type IModuleFormValues = z.infer<typeof moduleSchema>;
 

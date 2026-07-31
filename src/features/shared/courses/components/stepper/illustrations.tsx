@@ -887,6 +887,306 @@ export function LinkArt({ className }: ArtProps) {
 	);
 }
 
+export function OfferLayoutArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Choose the offer layout" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={7}>
+					<g transform="rotate(-10 78 100)">
+						<rect
+							x="44"
+							y="62"
+							width="62"
+							height="76"
+							rx="10"
+							className="fill-card stroke-primary/35"
+							strokeWidth="2.5"
+						/>
+						<rect
+							x="56"
+							y="76"
+							width="38"
+							height="8"
+							rx="4"
+							className="fill-primary/30"
+						/>
+						<rect
+							x="56"
+							y="92"
+							width="28"
+							height="6"
+							rx="3"
+							className="fill-muted-foreground/25"
+						/>
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={6} delay={0.25}>
+					<g transform="rotate(10 162 100)">
+						<rect
+							x="134"
+							y="62"
+							width="62"
+							height="76"
+							rx="10"
+							className="fill-card stroke-primary/35"
+							strokeWidth="2.5"
+						/>
+						<rect
+							x="146"
+							y="76"
+							width="38"
+							height="8"
+							rx="4"
+							className="fill-primary/30"
+						/>
+						<rect
+							x="146"
+							y="92"
+							width="28"
+							height="6"
+							rx="3"
+							className="fill-muted-foreground/25"
+						/>
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<rect
+						x="94"
+						y="90"
+						width="52"
+						height="44"
+						rx="6"
+						className="fill-primary/15 stroke-primary/55"
+						strokeWidth="2.5"
+					/>
+					<rect
+						x="88"
+						y="76"
+						width="64"
+						height="18"
+						rx="5"
+						className="fill-card stroke-primary/55"
+						strokeWidth="2.5"
+					/>
+					<line
+						x1="120"
+						y1="76"
+						x2="120"
+						y2="134"
+						className="stroke-primary/55"
+						strokeWidth="2.5"
+					/>
+					<Breathe duration={2.8} min={0.5}>
+						<path
+							d="M120 76c-13-3-17-17-7-19 7-1 8 10 7 19zm0 0c13-3 17-17 7-19-7-1-8 10-7 19z"
+							className="fill-primary/40 stroke-primary/60"
+							strokeWidth="2"
+						/>
+					</Breathe>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={48} y={44} r={5} duration={3} />
+			<Spark x={196} y={52} r={4.5} duration={2.8} delay={0.5} />
+			<Spark x={186} y={160} r={5} duration={3.4} delay={0.9} />
+		</ArtSvg>
+	);
+}
+
+export function OfferChoicesArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Add the choices" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={6.5}>
+					<g>
+						<rect
+							x="48"
+							y="30"
+							width="144"
+							height="32"
+							rx="10"
+							className="fill-card stroke-primary/50"
+							strokeWidth="2.5"
+						/>
+						<circle
+							cx="70"
+							cy="46"
+							r="9"
+							className="fill-primary/20 stroke-primary/60"
+							strokeWidth="2"
+						/>
+						<DrawPath
+							d="M66 46l3 3 6-7"
+							className="stroke-primary"
+							strokeWidth="2.5"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							fill="none"
+						/>
+						<rect
+							x="90"
+							y="42"
+							width="80"
+							height="8"
+							rx="4"
+							className="fill-primary/30"
+						/>
+					</g>
+
+					<g>
+						<rect
+							x="48"
+							y="70"
+							width="144"
+							height="32"
+							rx="10"
+							className="fill-card stroke-primary/50"
+							strokeWidth="2.5"
+						/>
+						<circle
+							cx="70"
+							cy="86"
+							r="9"
+							className="fill-primary/20 stroke-primary/60"
+							strokeWidth="2"
+						/>
+						<DrawPath
+							d="M66 86l3 3 6-7"
+							className="stroke-primary"
+							strokeWidth="2.5"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							fill="none"
+						/>
+						<rect
+							x="90"
+							y="82"
+							width="62"
+							height="8"
+							rx="4"
+							className="fill-primary/30"
+						/>
+					</g>
+
+					<g>
+						<rect
+							x="48"
+							y="110"
+							width="144"
+							height="32"
+							rx="10"
+							className="fill-muted/40 stroke-muted-foreground/25"
+							strokeWidth="2.5"
+							strokeDasharray="6 5"
+						/>
+						<circle
+							cx="70"
+							cy="126"
+							r="9"
+							className="stroke-muted-foreground/30"
+							strokeWidth="2"
+							fill="none"
+						/>
+						<rect
+							x="90"
+							y="122"
+							width="44"
+							height="8"
+							rx="4"
+							className="fill-muted-foreground/20"
+						/>
+					</g>
+
+					<g>
+						<rect
+							x="48"
+							y="150"
+							width="144"
+							height="32"
+							rx="10"
+							className="fill-muted/40 stroke-muted-foreground/25"
+							strokeWidth="2.5"
+							strokeDasharray="6 5"
+						/>
+						<circle
+							cx="70"
+							cy="166"
+							r="9"
+							className="stroke-muted-foreground/30"
+							strokeWidth="2"
+							fill="none"
+						/>
+						<rect
+							x="90"
+							y="162"
+							width="34"
+							height="8"
+							rx="4"
+							className="fill-muted-foreground/20"
+						/>
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={34} y={40} r={5} duration={3} />
+			<Spark x={210} y={120} r={4.5} duration={2.8} delay={0.6} />
+		</ArtSvg>
+	);
+}
+
+export function OfferImageArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Add an image" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6.5}>
+					<rect
+						x="48"
+						y="30"
+						width="144"
+						height="98"
+						rx="12"
+						className="fill-card stroke-primary/45"
+						strokeWidth="2.5"
+					/>
+					<Breathe duration={3} min={0.55}>
+						<circle cx="80" cy="58" r="9" className="fill-primary/50" />
+					</Breathe>
+					<path
+						d="M62 122l32-38 22 24 16-18 40 32z"
+						className="fill-primary/25 stroke-primary/50"
+						strokeWidth="2.5"
+						strokeLinejoin="round"
+					/>
+				</Floaty>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<Floaty amount={4} duration={5} delay={0.3}>
+					<g
+						className="stroke-primary"
+						strokeWidth="4"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						fill="none"
+					>
+						<DrawPath d="M120 176v-30" />
+						<path d="M110 156l10-10 10 10" />
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={40} y={38} r={5} duration={3} />
+			<Spark x={204} y={62} r={4.5} duration={2.8} delay={0.6} />
+		</ArtSvg>
+	);
+}
+
 export function CertificateBrandArt({ className }: ArtProps) {
 	return (
 		<ArtSvg label="Add your logo and color" className={className}>

@@ -71,11 +71,19 @@ export function CourseForumTab({
 							if (next) setView(next as ForumView);
 						}}
 					>
-						<ToggleGroupItem value="discussions" aria-label="Discussions">
+						<ToggleGroupItem
+							value="discussions"
+							aria-label="Discussions"
+							className="data-[state=on]:bg-accent data-[state=on]:text-accent-foreground"
+						>
 							<MessageSquareTextIcon />
 							Discussions
 						</ToggleGroupItem>
-						<ToggleGroupItem value="chat" aria-label="Chat">
+						<ToggleGroupItem
+							value="chat"
+							aria-label="Chat"
+							className="data-[state=on]:bg-accent data-[state=on]:text-accent-foreground"
+						>
 							<MessageCircleIcon />
 							Chat
 							{unreadCount > 0 && (
@@ -85,7 +93,11 @@ export function CourseForumTab({
 							)}
 						</ToggleGroupItem>
 						{canModerate && (
-							<ToggleGroupItem value="reports" aria-label="Reports">
+							<ToggleGroupItem
+								value="reports"
+								aria-label="Reports"
+								className="data-[state=on]:bg-accent data-[state=on]:text-accent-foreground"
+							>
 								<FlagIcon />
 								Reports
 							</ToggleGroupItem>

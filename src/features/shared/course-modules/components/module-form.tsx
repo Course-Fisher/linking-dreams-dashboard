@@ -1,18 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
-import { GiftIcon, PlusIcon, XIcon } from "lucide-react";
 import { useAppForm } from "#/components/form";
-import { Combobox } from "#/components/shared/combobox";
 import { stripHtml } from "#/components/tiptap";
-import { Button } from "#/components/ui/button";
 import { FieldDescription, FieldLegend, FieldSet } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
-import { getCouponsPageOptions } from "#/features/admin/coupons/queries";
 import {
 	useCreateCourseModule,
 	useCreateOfferModule,
 	useUpdateCourseModule,
 } from "#/features/shared/course-modules/mutations";
-import { moduleSchema } from "#/features/shared/course-modules/schema";
+import {
+	CHOICE_SLOTS,
+	filledChoices,
+	MIN_FILLED_CHOICES,
+	moduleSchema,
+} from "#/features/shared/course-modules/schema";
 import type { ICreateModulePayload } from "#/features/shared/course-modules/services";
 import type {
 	ICourseModule,
@@ -25,12 +25,11 @@ import {
 import {
 	LessonBasicsArt,
 	LinkArt,
+	OfferChoicesArt,
+	OfferImageArt,
+	OfferLayoutArt,
 	ScheduleArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
-
-function OfferArt({ className }: { className?: string }) {
-	return <GiftIcon className={className ?? "size-12 text-muted-foreground"} />;
-}
 
 const STATUS_OPTIONS = [
 	{ label: "Draft", value: "draft" },
@@ -39,6 +38,15 @@ const STATUS_OPTIONS = [
 	{ label: "Completed", value: "completed" },
 	{ label: "Cancelled", value: "cancelled" },
 ];
+
+const OFFER_STATUS_OPTIONS = [
+	{ label: "Draft", value: "draft" },
+	{ label: "Active", value: "live" },
+	{ label: "Ended", value: "completed" },
+	{ label: "Cancelled", value: "cancelled" },
+];
+
+const OFFER_STATUSES = OFFER_STATUS_OPTIONS.map((o) => o.value);
 
 const TYPE_OPTIONS = [
 	{
@@ -50,26 +58,20 @@ const TYPE_OPTIONS = [
 		label: "Offer",
 		value: "offer",
 		description:
-			"A promotional slot in the schedule, a call-to-action, choices, or announcement, not a class session.",
+			"A promotional slot in the schedule, an announcement or a set of choices, not a class session.",
 	},
 ];
 
 const LAYOUT_OPTIONS = [
 	{
-		label: "Call to action",
-		value: "cta",
-		description: 'One button linking out, e.g. "Enrol now, 50% off".',
+		label: "Info only",
+		value: "info",
+		description: "Just an announcement, no choices for the student to make.",
 	},
 	{
 		label: "Choices",
 		value: "choices",
-		description:
-			"A student picks from a few options, each optionally tied to a coupon.",
-	},
-	{
-		label: "Info only",
-		value: "info",
-		description: "Just an announcement, no button, no choices.",
+		description: "A student picks from a short list of options.",
 	},
 ];
 
@@ -80,89 +82,54 @@ function OfferChoicesEditor({
 	value: IOfferChoice[];
 	onChange: (next: IOfferChoice[]) => void;
 }) {
-	const { data: couponsPage } = useQuery(
-		getCouponsPageOptions({ isActive: true }),
-	);
-	const couponOptions = (couponsPage?.data ?? []).map((coupon) => ({
-		label: coupon.code,
-		value: String(coupon.id),
+	const slots = Array.from({ length: CHOICE_SLOTS }, (_, i) => ({
+		key: `choice-slot-${i + 1}`,
+		position: i,
+		choice: value[i] ?? { id: "", label: "" },
 	}));
-
-	function updateChoice(index: number, patch: Partial<IOfferChoice>) {
-		onChange(
-			value.map((choice, i) =>
-				i === index ? { ...choice, ...patch } : choice,
-			),
-		);
-	}
-	function removeChoice(index: number) {
-		onChange(value.filter((_, i) => i !== index));
-	}
-	function addChoice() {
-		onChange([...value, { id: crypto.randomUUID(), label: "" }]);
-	}
 
 	return (
 		<FieldSet>
 			<FieldLegend variant="label">Choices</FieldLegend>
 			<FieldDescription>
-				What a student can pick, each one can optionally apply a coupon.
+				What a student can pick. Fill in at least {MIN_FILLED_CHOICES}, leave
+				the rest blank to offer fewer.
 			</FieldDescription>
 			<div className="flex flex-col gap-3">
-				{value.map((choice, index) => (
-					<div
-						key={choice.id}
-						className="flex items-start gap-2 rounded-lg border p-3"
-					>
-						<div className="flex flex-1 flex-col gap-2">
-							<Input
-								value={choice.label}
-								onChange={(e) => updateChoice(index, { label: e.target.value })}
-								placeholder="Choice label"
-							/>
-							<Input
-								value={choice.description ?? ""}
-								onChange={(e) =>
-									updateChoice(index, { description: e.target.value })
-								}
-								placeholder="Description (optional)"
-							/>
-							<Combobox
-								items={couponOptions}
-								value={choice.couponId ? String(choice.couponId) : undefined}
-								onSelect={(v) =>
-									updateChoice(index, {
-										couponId: v ? Number(v) : undefined,
-									})
-								}
-								placeholder="Attach a coupon (optional)"
-								emptyText="No active coupons"
-							/>
-						</div>
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon"
-							onClick={() => removeChoice(index)}
-							aria-label="Remove choice"
-						>
-							<XIcon className="size-4" />
-						</Button>
-					</div>
+				{slots.map(({ key, position, choice }) => (
+					<Input
+						key={key}
+						value={choice.label}
+						onChange={(e) =>
+							onChange(
+								slots.map((slot) =>
+									slot.position === position
+										? { ...slot.choice, label: e.target.value }
+										: slot.choice,
+								),
+							)
+						}
+						placeholder={`Choice ${position + 1}${
+							position < MIN_FILLED_CHOICES ? "" : " (optional)"
+						}`}
+					/>
 				))}
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					className="w-fit"
-					onClick={addChoice}
-				>
-					<PlusIcon className="size-4" />
-					Add choice
-				</Button>
 			</div>
 		</FieldSet>
 	);
+}
+
+function stripEmptyChoices(values: ModuleValues): ModuleValues {
+	if (values.type !== "offer" || !values.offerData?.choices) return values;
+	return {
+		...values,
+		offerData: {
+			...values.offerData,
+			choices: filledChoices(values.offerData.choices).map((choice) =>
+				choice.id ? choice : { ...choice, id: crypto.randomUUID() },
+			),
+		},
+	};
 }
 
 interface ModuleFormProps {
@@ -206,7 +173,9 @@ export function ModuleForm({
 			offerData: initialValues?.offerData ?? undefined,
 		},
 		validators: { onSubmit: moduleSchema },
-		onSubmit: async ({ value }) => {
+		onSubmit: async ({ value: submitted }) => {
+			const value = stripEmptyChoices(submitted);
+
 			if (externalSubmit) {
 				externalSubmit(value);
 				return;
@@ -259,6 +228,7 @@ export function ModuleForm({
 			canAdvance: (v) =>
 				v.title.trim().length > 0 &&
 				!!v.status?.trim() &&
+				(!isOffer || OFFER_STATUSES.includes(v.status)) &&
 				(isOffer || (!!v.startTime?.trim() && !!v.endTime?.trim())),
 			render: () => (
 				<>
@@ -286,7 +256,7 @@ export function ModuleForm({
 							<field.SelectField
 								label="Status"
 								placeholder="Select status"
-								options={STATUS_OPTIONS}
+								options={isOffer ? OFFER_STATUS_OPTIONS : STATUS_OPTIONS}
 							/>
 						)}
 					</form.AppField>
@@ -319,7 +289,7 @@ export function ModuleForm({
 				title: "How should this offer appear?",
 				description:
 					"Choose the layout, the next step asks for what it needs.",
-				art: OfferArt,
+				art: OfferLayoutArt,
 				canAdvance: (v) => !!v.offerData?.layout,
 				render: () => (
 					<form.AppField name="offerData.layout">
@@ -328,52 +298,45 @@ export function ModuleForm({
 				),
 			});
 
-			steps.push({
-				key: "offerContent",
-				eyebrow: "Offer",
-				title:
-					layout === "cta"
-						? "Set up the call-to-action"
-						: layout === "choices"
-							? "Add the choices"
-							: "Add an image",
-				description:
-					layout === "cta"
-						? "Where the button sends a student, plus an optional image."
-						: layout === "choices"
-							? "What a student can pick, plus an optional image."
-							: "An optional image for the announcement.",
-				art: OfferArt,
-				canAdvance: () => true,
-				render: () => (
-					<>
-						<form.AppField name="offerData.image">
+			if (layout === "choices") {
+				steps.push({
+					key: "offerChoices",
+					eyebrow: "Offer",
+					title: "Add the choices",
+					description: `What a student can pick from, at least ${MIN_FILLED_CHOICES} of the ${CHOICE_SLOTS} slots.`,
+					art: OfferChoicesArt,
+					canAdvance: (v) =>
+						filledChoices(v.offerData?.choices).length >= MIN_FILLED_CHOICES,
+					render: () => (
+						<form.AppField name="offerData.choices">
 							{(field) => (
-								<field.AttachmentImageField
-									label="Image"
-									folder="course-modules"
-									uploadLabel="Upload image"
+								<OfferChoicesEditor
+									value={field.state.value ?? []}
+									onChange={field.handleChange}
 								/>
 							)}
 						</form.AppField>
-						{layout === "cta" && (
-							<form.AppField name="offerData.ctaUrl">
-								{(field) => (
-									<field.TextField label="CTA URL" placeholder="https://..." />
-								)}
-							</form.AppField>
+					),
+				});
+			}
+
+			steps.push({
+				key: "offerImage",
+				eyebrow: "Offer",
+				title: "Add an image",
+				description: "Optional, a banner shown with the offer.",
+				art: OfferImageArt,
+				canAdvance: () => true,
+				render: () => (
+					<form.AppField name="offerData.image">
+						{(field) => (
+							<field.AttachmentImageField
+								label="Image"
+								folder="course-modules"
+								uploadLabel="Upload image"
+							/>
 						)}
-						{layout === "choices" && (
-							<form.AppField name="offerData.choices">
-								{(field) => (
-									<OfferChoicesEditor
-										value={field.state.value ?? []}
-										onChange={field.handleChange}
-									/>
-								)}
-							</form.AppField>
-						)}
-					</>
+					</form.AppField>
 				),
 			});
 		} else {
