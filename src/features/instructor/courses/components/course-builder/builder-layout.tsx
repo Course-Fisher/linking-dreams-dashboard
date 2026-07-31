@@ -31,6 +31,7 @@ import {
 	WhatYouWillLearnTab,
 } from "#/features/instructor/courses/components/course-form/tab-forms";
 import type { ICourse } from "#/features/instructor/courses/types";
+import { CoursePreviewButton } from "#/features/instructor/courses/views/details";
 import { CourseReviewTab } from "#/features/instructor/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
 import { CertificateDesignView } from "#/features/shared/certificates/views";
@@ -188,6 +189,7 @@ export function CourseBuilderLayout({
 			animated
 			headerActions={
 				<>
+					<CoursePreviewButton courseId={courseId} />
 					{nextStep && !course.isPublished && (
 						<Button
 							variant="outline"

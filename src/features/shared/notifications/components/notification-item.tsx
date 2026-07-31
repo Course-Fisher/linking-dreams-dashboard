@@ -61,7 +61,7 @@ function resolveLink(
 			case "course_unpublished":
 			case "review":
 				return {
-					to: "/admin/courses/$courseId",
+					to: "/admin/courses/$courseId/edit",
 					params: { courseId: String(id) },
 				} as const;
 			case "instructor_application":
@@ -94,7 +94,7 @@ function resolveLink(
 			case "course_unpublished":
 			case "review":
 				return {
-					to: "/instructor/courses/$courseId",
+					to: "/instructor/courses/$courseId/edit",
 					params: { courseId: String(id) },
 				} as const;
 			case "transaction_initiated":

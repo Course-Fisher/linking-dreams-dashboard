@@ -35,6 +35,7 @@ import {
 } from "#/features/admin/courses/components/course-form/tab-forms";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
+import { CoursePreviewButton } from "#/features/admin/courses/views/details";
 import { CourseReviewTab } from "#/features/admin/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
 import { CertificateDesignView } from "#/features/shared/certificates/views";
@@ -177,54 +178,59 @@ export function CourseBuilderLayout({
 			renderContent={renderContent}
 			variant="card"
 			headerActions={
-				canUpdate &&
-				(course.isPublished ? (
-					<PublishToggleButton
-						isPublished
-						isPending={updateMutation.isPending}
-						disabled={updateMutation.isPending}
-						onClick={() =>
-							updateMutation.mutate({
-								id: courseId,
-								data: { isPublished: false },
-							})
-						}
-						className="w-full shrink-0 sm:w-auto"
-					/>
-				) : course.status === "pending" ? (
-					<div className="flex w-full items-center gap-2 sm:w-auto">
-						<Button
-							disabled
-							title="Awaiting review, resolve it in the Review tab first"
-							className="w-full sm:w-auto"
-						>
-							Publish
-						</Button>
-						<Button
-							variant="outline"
-							onClick={() => setActiveNav("review")}
-							className="w-full sm:w-auto"
-						>
-							Go to review
-						</Button>
-					</div>
-				) : (
-					<Button
-						onClick={() => publishCourse.mutate()}
-						disabled={
-							publishCourse.isPending || course.splitPercentage === null
-						}
-						title={
-							course.splitPercentage === null
-								? "Agree on a revenue split before publishing"
-								: undefined
-						}
-						className="w-full shrink-0 sm:w-auto"
-					>
-						{publishCourse.isPending && <Spinner data-icon="inline-start" />}
-						Publish
-					</Button>
-				))
+				<>
+					<CoursePreviewButton courseId={courseId} />
+					{canUpdate &&
+						(course.isPublished ? (
+							<PublishToggleButton
+								isPublished
+								isPending={updateMutation.isPending}
+								disabled={updateMutation.isPending}
+								onClick={() =>
+									updateMutation.mutate({
+										id: courseId,
+										data: { isPublished: false },
+									})
+								}
+								className="w-full shrink-0 sm:w-auto"
+							/>
+						) : course.status === "pending" ? (
+							<div className="flex w-full items-center gap-2 sm:w-auto">
+								<Button
+									disabled
+									title="Awaiting review, resolve it in the Review tab first"
+									className="w-full sm:w-auto"
+								>
+									Publish
+								</Button>
+								<Button
+									variant="outline"
+									onClick={() => setActiveNav("review")}
+									className="w-full sm:w-auto"
+								>
+									Go to review
+								</Button>
+							</div>
+						) : (
+							<Button
+								onClick={() => publishCourse.mutate()}
+								disabled={
+									publishCourse.isPending || course.splitPercentage === null
+								}
+								title={
+									course.splitPercentage === null
+										? "Agree on a revenue split before publishing"
+										: undefined
+								}
+								className="w-full shrink-0 sm:w-auto"
+							>
+								{publishCourse.isPending && (
+									<Spinner data-icon="inline-start" />
+								)}
+								Publish
+							</Button>
+						))}
+				</>
 			}
 		/>
 	);

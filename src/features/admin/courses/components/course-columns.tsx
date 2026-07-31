@@ -61,7 +61,7 @@ export function getCourseColumns(
 			),
 			cell: ({ row }) => (
 				<Link
-					to="/admin/courses/$courseId"
+					to="/admin/courses/$courseId/edit"
 					params={{ courseId: row.original.id }}
 					className="font-medium hover:underline"
 				>

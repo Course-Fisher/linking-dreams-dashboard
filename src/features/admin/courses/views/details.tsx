@@ -1,19 +1,36 @@
+import { EyeIcon } from "lucide-react";
+import { useState } from "react";
+import { Button } from "#/components/ui/button";
 import {
 	getCourseOptions,
 	getCourseReviewsOptions,
 	getLessonsOptions,
 	getSectionsOptions,
 } from "#/features/admin/courses/queries";
-import { CourseDetailsView } from "#/features/shared/courses/views/details";
+import { CoursePreviewDialog } from "#/features/shared/courses/components/course-preview-dialog";
 
-export function CourseDetailsPage({ courseId }: { courseId: string }) {
+export function CoursePreviewButton({ courseId }: { courseId: string }) {
+	const [isOpen, setIsOpen] = useState(false);
+
 	return (
-		<CourseDetailsView
-			courseOptions={getCourseOptions(courseId)}
-			sectionsOptions={getSectionsOptions(courseId)}
-			reviewsOptions={getCourseReviewsOptions(courseId)}
-			lessonsOptions={getLessonsOptions}
-			listRoute="/admin/courses"
-		/>
+		<>
+			<Button
+				variant="outline"
+				onClick={() => setIsOpen(true)}
+				className="w-full shrink-0 sm:w-auto"
+			>
+				<EyeIcon />
+				Preview
+			</Button>
+			<CoursePreviewDialog
+				isOpen={isOpen}
+				onOpenChange={setIsOpen}
+				courseOptions={getCourseOptions(courseId)}
+				sectionsOptions={getSectionsOptions(courseId)}
+				reviewsOptions={getCourseReviewsOptions(courseId)}
+				lessonsOptions={getLessonsOptions}
+				listRoute="/admin/courses"
+			/>
+		</>
 	);
 }
