@@ -1,3 +1,8 @@
+import type {
+	IMatrixCellBase,
+	IMatrixCellModule,
+} from "#/features/shared/course-modules/types";
+
 export type IEnrollmentTransaction = {
 	id: number;
 	studentId: string;
@@ -25,6 +30,8 @@ export interface IEnrollment {
 	totalPaid: string;
 	attendance: { present: number; total: number };
 	modulesCompleted: { completed: number; total: number };
+	modules: IMatrixCellModule[];
+	cells: IMatrixCellBase[];
 	crn?: number;
 	student: { id: string; name: string; email: string };
 	course?: { title: string };

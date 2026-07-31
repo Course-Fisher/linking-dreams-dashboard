@@ -70,12 +70,15 @@ export type ModuleAccess = "course" | "module" | "none";
 
 export type ModuleAttendanceStatus = "present" | "late" | "absent";
 
-export interface IModuleMatrixCell {
+export interface IMatrixCellBase {
 	moduleId: number;
 	access: ModuleAccess;
 	pricePaid: string | null;
 	isRefunded: boolean;
 	attendance: ModuleAttendanceStatus | null;
+}
+
+interface IModuleMatrixCell extends IMatrixCellBase {
 	markedAt: string | null;
 }
 
@@ -91,13 +94,16 @@ export interface IModuleMatrixStudent {
 	cells: IModuleMatrixCell[];
 }
 
-export interface IModuleMatrixModule {
+export interface IMatrixCellModule {
 	id: number;
 	title: string;
 	order: number;
+	startTime: string | null;
+}
+
+export interface IModuleMatrixModule extends IMatrixCellModule {
 	price: string | null;
 	status: ModuleStatus;
-	startTime: string | null;
 }
 
 export interface IModuleMatrix {

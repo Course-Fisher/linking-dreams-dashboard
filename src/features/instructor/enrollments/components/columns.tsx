@@ -2,6 +2,13 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Avatar, AvatarFallback } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/components/ui/tooltip";
+import { MatrixCell } from "#/features/shared/course-modules/components/matrix-cell";
+import type { IMatrixCellModule } from "#/features/shared/course-modules/types";
 import { formatDateTime } from "#/lib/date";
 import { formatMoney } from "#/lib/format";
 import type { IEnrollment } from "../types";
@@ -16,7 +23,7 @@ function initials(name: string) {
 		.toUpperCase();
 }
 
-export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
+const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 	{
 		id: "student",
 		header: "Student",
@@ -127,3 +134,49 @@ export const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 		),
 	},
 ];
+
+function moduleColumns(modules: IMatrixCellModule[]): ColumnDef<IEnrollment>[] {
+	return modules.map((module, index) => ({
+		id: `module-${module.id}`,
+		enableSorting: false,
+		header: () => (
+			<Tooltip>
+				<TooltipTrigger className="w-6 text-center tabular-nums">
+					{module.order + 1}
+				</TooltipTrigger>
+				<TooltipContent>
+					<p className="font-medium">{module.title}</p>
+					<p className="text-xs">
+						{module.startTime
+							? formatDateTime(module.startTime)
+							: "No schedule set"}
+					</p>
+				</TooltipContent>
+			</Tooltip>
+		),
+		cell: ({ row }) => {
+			const cell = row.original.cells?.[index];
+			if (!cell) {
+				return <span className="text-xs text-muted-foreground">-</span>;
+			}
+			return (
+				<div className="flex justify-center">
+					<MatrixCell
+						cell={cell}
+						module={module}
+						labelPrefix={row.original.student.name}
+						size="sm"
+						focusable={false}
+					/>
+				</div>
+			);
+		},
+	}));
+}
+
+export function enrollmentColumnsFor(
+	modules: IMatrixCellModule[] | undefined,
+): ColumnDef<IEnrollment>[] {
+	if (!modules?.length) return enrollmentColumns;
+	return [...enrollmentColumns, ...moduleColumns(modules)];
+}

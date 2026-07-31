@@ -4,6 +4,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
+import { ATTENDANCE_STYLE } from "#/features/shared/course-modules/components/matrix-cell";
 import { formatDate } from "#/lib/date";
 import { cn } from "#/lib/utils";
 import type { IEnrollmentTimelineModule } from "../types";
@@ -11,9 +12,9 @@ import type { IEnrollmentTimelineModule } from "../types";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const CELL_CLASS: Record<"present" | "late" | "absent" | "unmarked", string> = {
-	present: "bg-success",
-	late: "bg-warning",
-	absent: "bg-danger",
+	present: ATTENDANCE_STYLE.present.className,
+	late: ATTENDANCE_STYLE.late.className,
+	absent: ATTENDANCE_STYLE.absent.className,
 	unmarked: "bg-muted",
 };
 

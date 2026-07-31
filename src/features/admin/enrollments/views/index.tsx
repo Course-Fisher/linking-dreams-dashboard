@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { SortingState } from "@tanstack/react-table";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Combobox } from "#/components/shared/combobox";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
@@ -12,8 +12,9 @@ import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
+import { MatrixLegend } from "#/features/shared/course-modules/components/matrix-cell";
 import { EnrollmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
-import { enrollmentColumns } from "../components/columns";
+import { enrollmentColumnsFor } from "../components/columns";
 import { EnrollmentDetailDialog } from "../components/enrollment-detail-dialog";
 import {
 	getAdminEnrollmentsPageOptions,
@@ -83,6 +84,18 @@ export function EnrollmentsView() {
 	const enrollments = data?.data ?? [];
 	const hasFilters = !!status || !!courseId || !!categoryId || !!instructorId;
 
+	const moduleColumns = useMemo(
+		() =>
+			courseId
+				? enrollments.find((row) => row.modules?.length)?.modules
+				: undefined,
+		[courseId, enrollments],
+	);
+	const columns = useMemo(
+		() => enrollmentColumnsFor(moduleColumns),
+		[moduleColumns],
+	);
+
 	const resetPage = () => setPage(1);
 
 	return (
@@ -112,12 +125,13 @@ export function EnrollmentsView() {
 					/>
 				) : (
 					<ServerDataTable
-						columns={enrollmentColumns}
+						columns={columns}
 						data={enrollments}
 						page={page}
 						hasMore={data?.hasMore ?? false}
 						onPageChange={setPage}
 						isFetching={isFetching}
+						footer={moduleColumns ? <MatrixLegend /> : undefined}
 						sorting={sorting}
 						onSortingChange={(updater) => {
 							setSorting((prev) =>

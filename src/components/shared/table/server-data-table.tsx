@@ -31,6 +31,7 @@ interface ServerDataTableProps<TData, TValue> {
   onRowClick?: (row: TData) => void;
   toolbar?: ReactNode;
   actions?: ReactNode;
+  footer?: ReactNode;
 }
 
 export function ServerDataTable<TData, TValue>({
@@ -45,6 +46,7 @@ export function ServerDataTable<TData, TValue>({
   onRowClick,
   toolbar,
   actions,
+  footer,
 }: ServerDataTableProps<TData, TValue>) {
   const manualSorting = !!sorting && !!onSortingChange;
 
@@ -140,6 +142,7 @@ export function ServerDataTable<TData, TValue>({
           </TableBody>
         </Table>
       </TableShell>
+      {footer && <div className="pt-3">{footer}</div>}
       <div className="flex items-center justify-end gap-2 py-4">
         <span className="mr-auto text-sm text-muted-foreground">
           Page {page}
