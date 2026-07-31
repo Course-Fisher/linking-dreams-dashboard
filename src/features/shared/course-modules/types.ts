@@ -22,7 +22,6 @@ export interface IOfferChoice {
 }
 
 export interface IOfferData {
-	ctaText?: string;
 	ctaUrl?: string;
 	choices?: IOfferChoice[];
 	image?: string;

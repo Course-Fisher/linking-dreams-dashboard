@@ -1,6 +1,12 @@
-import { GiftIcon } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { GiftIcon, PlusIcon, XIcon } from "lucide-react";
 import { useAppForm } from "#/components/form";
+import { Combobox } from "#/components/shared/combobox";
 import { stripHtml } from "#/components/tiptap";
+import { Button } from "#/components/ui/button";
+import { FieldDescription, FieldLegend, FieldSet } from "#/components/ui/field";
+import { Input } from "#/components/ui/input";
+import { getCouponsPageOptions } from "#/features/admin/coupons/queries";
 import {
 	useCreateCourseModule,
 	useCreateOfferModule,
@@ -8,7 +14,10 @@ import {
 } from "#/features/shared/course-modules/mutations";
 import { moduleSchema } from "#/features/shared/course-modules/schema";
 import type { ICreateModulePayload } from "#/features/shared/course-modules/services";
-import type { ICourseModule } from "#/features/shared/course-modules/types";
+import type {
+	ICourseModule,
+	IOfferChoice,
+} from "#/features/shared/course-modules/types";
 import {
 	FormStepper,
 	type StepDef,
@@ -46,10 +55,115 @@ const TYPE_OPTIONS = [
 ];
 
 const LAYOUT_OPTIONS = [
-	{ label: "Single CTA", value: "cta" },
-	{ label: "Choices", value: "choices" },
-	{ label: "Info only", value: "info" },
+	{
+		label: "Call to action",
+		value: "cta",
+		description: 'One button linking out, e.g. "Enrol now, 50% off".',
+	},
+	{
+		label: "Choices",
+		value: "choices",
+		description:
+			"A student picks from a few options, each optionally tied to a coupon.",
+	},
+	{
+		label: "Info only",
+		value: "info",
+		description: "Just an announcement, no button, no choices.",
+	},
 ];
+
+function OfferChoicesEditor({
+	value,
+	onChange,
+}: {
+	value: IOfferChoice[];
+	onChange: (next: IOfferChoice[]) => void;
+}) {
+	const { data: couponsPage } = useQuery(
+		getCouponsPageOptions({ isActive: true }),
+	);
+	const couponOptions = (couponsPage?.data ?? []).map((coupon) => ({
+		label: coupon.code,
+		value: String(coupon.id),
+	}));
+
+	function updateChoice(index: number, patch: Partial<IOfferChoice>) {
+		onChange(
+			value.map((choice, i) =>
+				i === index ? { ...choice, ...patch } : choice,
+			),
+		);
+	}
+	function removeChoice(index: number) {
+		onChange(value.filter((_, i) => i !== index));
+	}
+	function addChoice() {
+		onChange([...value, { id: crypto.randomUUID(), label: "" }]);
+	}
+
+	return (
+		<FieldSet>
+			<FieldLegend variant="label">Choices</FieldLegend>
+			<FieldDescription>
+				What a student can pick, each one can optionally apply a coupon.
+			</FieldDescription>
+			<div className="flex flex-col gap-3">
+				{value.map((choice, index) => (
+					<div
+						key={choice.id}
+						className="flex items-start gap-2 rounded-lg border p-3"
+					>
+						<div className="flex flex-1 flex-col gap-2">
+							<Input
+								value={choice.label}
+								onChange={(e) => updateChoice(index, { label: e.target.value })}
+								placeholder="Choice label"
+							/>
+							<Input
+								value={choice.description ?? ""}
+								onChange={(e) =>
+									updateChoice(index, { description: e.target.value })
+								}
+								placeholder="Description (optional)"
+							/>
+							<Combobox
+								items={couponOptions}
+								value={choice.couponId ? String(choice.couponId) : undefined}
+								onSelect={(v) =>
+									updateChoice(index, {
+										couponId: v ? Number(v) : undefined,
+									})
+								}
+								placeholder="Attach a coupon (optional)"
+								emptyText="No active coupons"
+							/>
+						</div>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							onClick={() => removeChoice(index)}
+							aria-label="Remove choice"
+						>
+							<XIcon className="size-4" />
+						</Button>
+					</div>
+				))}
+				<Button
+					type="button"
+					variant="outline"
+					size="sm"
+					className="w-fit"
+					onClick={addChoice}
+				>
+					<PlusIcon className="size-4" />
+					Add choice
+				</Button>
+			</div>
+		</FieldSet>
+	);
+}
 
 interface ModuleFormProps {
 	courseId: string;
@@ -108,55 +222,65 @@ export function ModuleForm({
 		},
 	});
 
-	const steps: StepDef<ModuleValues>[] = [
-		...(canManageOffers
-			? [
-					{
-						key: "type",
-						eyebrow: isEdit ? "Edit" : "New",
-						title: "What kind of live class is this?",
-						description:
-							"Choose how this slot behaves, the rest of the form follows from it.",
-						art: LessonBasicsArt,
-						canAdvance: () => true,
-						render: () => (
-							<form.AppField name="type">
-								{(field) => <field.RadioGroupField options={TYPE_OPTIONS} />}
-							</form.AppField>
-						),
-					} satisfies StepDef<ModuleValues>,
-				]
-			: []),
-		{
+	function buildSteps(values: ModuleValues): StepDef<ModuleValues>[] {
+		const isOffer = values.type === "offer" && canManageOffers;
+		const layout = values.offerData?.layout;
+		const steps: StepDef<ModuleValues>[] = [];
+
+		if (canManageOffers) {
+			steps.push({
+				key: "type",
+				eyebrow: isEdit ? "Edit" : "New",
+				title: "What kind of live class is this?",
+				description:
+					"Choose how this slot behaves, the rest of the form follows from it.",
+				art: LessonBasicsArt,
+				canAdvance: () => true,
+				render: () => (
+					<form.AppField name="type">
+						{(field) => <field.RadioGroupField options={TYPE_OPTIONS} />}
+					</form.AppField>
+				),
+			});
+		}
+
+		steps.push({
 			key: "details",
 			eyebrow: isEdit ? "Edit" : "New",
-			title: isEdit ? "Edit this class" : "Name this live class",
-			description: "Give it a title, schedule, and status.",
+			title: isEdit
+				? "Edit this class"
+				: isOffer
+					? "Name this offer"
+					: "Name this live class",
+			description: isOffer
+				? "Give it a title and status."
+				: "Give it a title, schedule, and status.",
 			art: LessonBasicsArt,
 			canAdvance: (v) =>
 				v.title.trim().length > 0 &&
-				!!v.startTime?.trim() &&
-				!!v.endTime?.trim() &&
-				!!v.status?.trim(),
+				!!v.status?.trim() &&
+				(isOffer || (!!v.startTime?.trim() && !!v.endTime?.trim())),
 			render: () => (
 				<>
 					<form.AppField name="title">
 						{(field) => (
 							<field.TextField
 								label="Title"
-								placeholder="Live class title"
+								placeholder={isOffer ? "Offer title" : "Live class title"}
 								autoFocus
 							/>
 						)}
 					</form.AppField>
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-						<form.AppField name="startTime">
-							{(field) => <field.DateTimeField label="Start time" />}
-						</form.AppField>
-						<form.AppField name="endTime">
-							{(field) => <field.DateTimeField label="End time" />}
-						</form.AppField>
-					</div>
+					{!isOffer && (
+						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+							<form.AppField name="startTime">
+								{(field) => <field.DateTimeField label="Start time" />}
+							</form.AppField>
+							<form.AppField name="endTime">
+								{(field) => <field.DateTimeField label="End time" />}
+							</form.AppField>
+						</div>
+					)}
 					<form.AppField name="status">
 						{(field) => (
 							<field.SelectField
@@ -168,8 +292,9 @@ export function ModuleForm({
 					</form.AppField>
 				</>
 			),
-		},
-		{
+		});
+
+		steps.push({
 			key: "description",
 			eyebrow: "",
 			title: "What will this session cover?",
@@ -185,95 +310,110 @@ export function ModuleForm({
 					)}
 				</form.AppField>
 			),
-		},
-		{
-			key: "links",
-			eyebrow: "Links",
-			title: "Where does it happen?",
-			description:
-				"Add the live join link and, once available, the recording link, both optional.",
-			art: LinkArt,
-			canAdvance: () => true,
-			render: () => (
-				<>
-					<form.AppField name="joinClassUrl">
-						{(field) => (
-							<field.TextField
-								label="Join class URL"
-								placeholder="https://..."
-							/>
-						)}
+		});
+
+		if (isOffer) {
+			steps.push({
+				key: "offerLayout",
+				eyebrow: "Offer",
+				title: "How should this offer appear?",
+				description:
+					"Choose the layout, the next step asks for what it needs.",
+				art: OfferArt,
+				canAdvance: (v) => !!v.offerData?.layout,
+				render: () => (
+					<form.AppField name="offerData.layout">
+						{(field) => <field.RadioGroupField options={LAYOUT_OPTIONS} />}
 					</form.AppField>
-					<form.AppField name="recordedClassUrl">
-						{(field) => (
-							<field.TextField
-								label="Recording URL"
-								placeholder="https://..."
-							/>
+				),
+			});
+
+			steps.push({
+				key: "offerContent",
+				eyebrow: "Offer",
+				title:
+					layout === "cta"
+						? "Set up the call-to-action"
+						: layout === "choices"
+							? "Add the choices"
+							: "Add an image",
+				description:
+					layout === "cta"
+						? "Where the button sends a student, plus an optional image."
+						: layout === "choices"
+							? "What a student can pick, plus an optional image."
+							: "An optional image for the announcement.",
+				art: OfferArt,
+				canAdvance: () => true,
+				render: () => (
+					<>
+						<form.AppField name="offerData.image">
+							{(field) => (
+								<field.AttachmentImageField
+									label="Image"
+									folder="course-modules"
+									uploadLabel="Upload image"
+								/>
+							)}
+						</form.AppField>
+						{layout === "cta" && (
+							<form.AppField name="offerData.ctaUrl">
+								{(field) => (
+									<field.TextField label="CTA URL" placeholder="https://..." />
+								)}
+							</form.AppField>
 						)}
-					</form.AppField>
-				</>
-			),
-		},
-	];
+						{layout === "choices" && (
+							<form.AppField name="offerData.choices">
+								{(field) => (
+									<OfferChoicesEditor
+										value={field.state.value ?? []}
+										onChange={field.handleChange}
+									/>
+								)}
+							</form.AppField>
+						)}
+					</>
+				),
+			});
+		} else {
+			steps.push({
+				key: "links",
+				eyebrow: "Links",
+				title: "Where does it happen?",
+				description:
+					"Add the live join link and, once available, the recording link, both optional.",
+				art: LinkArt,
+				canAdvance: () => true,
+				render: () => (
+					<>
+						<form.AppField name="joinClassUrl">
+							{(field) => (
+								<field.TextField
+									label="Join class URL"
+									placeholder="https://..."
+								/>
+							)}
+						</form.AppField>
+						<form.AppField name="recordedClassUrl">
+							{(field) => (
+								<field.TextField
+									label="Recording URL"
+									placeholder="https://..."
+								/>
+							)}
+						</form.AppField>
+					</>
+				),
+			});
+		}
+
+		return steps;
+	}
 
 	return (
 		<form.Subscribe selector={(s) => s.values}>
 			{(values) => {
-				const showOfferStep = values.type === "offer" && canManageOffers;
-
-				const dynamicSteps: StepDef<ModuleValues>[] = showOfferStep
-					? [
-							...steps,
-							{
-								key: "offer",
-								eyebrow: "Offer",
-								title: "Configure the offer",
-								description:
-									"Set the CTA, choices, and layout for this offer module.",
-								art: OfferArt,
-								canAdvance: () => true,
-								render: () => (
-									<>
-										<form.AppField name="offerData.ctaText">
-											{(field) => (
-												<field.TextField
-													label="CTA text"
-													placeholder="Enrol Now - 50% Off"
-												/>
-											)}
-										</form.AppField>
-										<form.AppField name="offerData.ctaUrl">
-											{(field) => (
-												<field.TextField
-													label="CTA URL"
-													placeholder="https://..."
-												/>
-											)}
-										</form.AppField>
-										<form.AppField name="offerData.layout">
-											{(field) => (
-												<field.SelectField
-													label="Layout"
-													placeholder="Select layout"
-													options={LAYOUT_OPTIONS}
-												/>
-											)}
-										</form.AppField>
-										<form.AppField name="offerData.image">
-											{(field) => (
-												<field.TextField
-													label="Image URL"
-													placeholder="Cloudinary public ID"
-												/>
-											)}
-										</form.AppField>
-									</>
-								),
-							},
-						]
-					: steps;
-
 				const isMutationPending = externalPending
 					? externalPending
 					: isEdit
@@ -284,7 +424,7 @@ export function ModuleForm({
 
 				return (
 					<FormStepper<ModuleValues>
-						steps={dynamicSteps}
+						steps={buildSteps(values)}
 						values={values}
 						eyebrow={
 							isEdit ? "Edit" : values.type === "offer" ? "Offer" : "Schedule"
