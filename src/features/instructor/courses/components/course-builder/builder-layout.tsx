@@ -9,6 +9,7 @@ import {
 	ImageIcon,
 	LightbulbIcon,
 	ListTodoIcon,
+	MessageSquareTextIcon,
 	MessagesSquareIcon,
 	PercentIcon,
 	SlidersHorizontalIcon,
@@ -41,6 +42,7 @@ import {
 	type CourseBuilderNavGroup,
 	CourseBuilderLayout as SharedCourseBuilderLayout,
 } from "#/features/shared/courses/components/course-builder-layout";
+import { CourseForumTab } from "#/features/shared/forums";
 import { DEFAULT_COURSE_BUILDER_TAB } from "./builder-tabs";
 
 const routeApi = getRouteApi("/_protected/instructor/courses/$courseId/edit");
@@ -75,6 +77,10 @@ const NAV_GROUPS = [
 				icon: AwardIcon,
 			},
 		],
+	},
+	{
+		label: "Community",
+		items: [{ key: "forums", label: "Forums", icon: MessageSquareTextIcon }],
 	},
 ] as const satisfies readonly CourseBuilderNavGroup<string>[];
 
@@ -168,6 +174,8 @@ export function CourseBuilderLayout({
 				);
 			case "liveClasses":
 				return <ModulesPage courseId={courseId} />;
+			case "forums":
+				return <CourseForumTab courseId={courseId} />;
 			case "certificateDesign":
 				return <CertificateDesignView courseId={courseId} />;
 			default:

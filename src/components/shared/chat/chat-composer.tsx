@@ -14,15 +14,17 @@ export function ChatComposer({
 	sendLabel = "Send",
 	isPending = false,
 	disabled = false,
+	defaultValue = "",
 	onSend,
 }: {
 	placeholder?: string;
 	sendLabel?: string;
 	isPending?: boolean;
 	disabled?: boolean;
+	defaultValue?: string;
 	onSend: (body: string) => void;
 }) {
-	const [value, setValue] = useState("");
+	const [value, setValue] = useState(defaultValue);
 	const canSend = value.trim().length > 0 && !isPending && !disabled;
 
 	function send() {

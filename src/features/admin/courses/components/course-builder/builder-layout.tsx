@@ -9,6 +9,7 @@ import {
 	ImageIcon,
 	LightbulbIcon,
 	ListTodoIcon,
+	MessageSquareTextIcon,
 	MessagesSquareIcon,
 	PercentIcon,
 	SlidersHorizontalIcon,
@@ -44,6 +45,7 @@ import {
 	type CourseBuilderNavGroup,
 	CourseBuilderLayout as SharedCourseBuilderLayout,
 } from "#/features/shared/courses/components/course-builder-layout";
+import { CourseForumTab } from "#/features/shared/forums";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { DEFAULT_COURSE_BUILDER_TAB } from "./builder-tabs";
 
@@ -75,6 +77,10 @@ const NAV_GROUPS = [
 			{ key: "liveClasses", label: "Live Classes", icon: VideoIcon },
 			{ key: "priceSplits", label: "Price Settlements", icon: SplitIcon },
 		],
+	},
+	{
+		label: "Community",
+		items: [{ key: "forums", label: "Forums", icon: MessageSquareTextIcon }],
 	},
 	{
 		label: "Insights",
@@ -155,6 +161,8 @@ export function CourseBuilderLayout({
 				);
 			case "liveClasses":
 				return <ModulesPage courseId={courseId} />;
+			case "forums":
+				return <CourseForumTab courseId={courseId} />;
 			case "priceSplits":
 				return <PriceSplitsPage courseId={courseId} />;
 			case "moduleMatrix":

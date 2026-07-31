@@ -9,6 +9,7 @@ export const COURSE_BUILDER_TABS = [
 	"review",
 	"curriculum",
 	"liveClasses",
+	"forums",
 	"certificateDesign",
 ] as const;
 
