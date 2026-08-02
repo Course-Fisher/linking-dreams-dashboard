@@ -9,7 +9,7 @@ export function TableShell({
 	children: ReactNode;
 }) {
 	return (
-		<div className={cn("overflow-hidden rounded-md border", className)}>
+		<div className={cn("overflow-x-auto rounded-md border", className)}>
 			{children}
 		</div>
 	);
