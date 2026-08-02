@@ -11,7 +11,7 @@ export const COURSE_BUILDER_TABS = [
 	"liveClasses",
 	"forums",
 	"priceSplits",
-	"moduleMatrix",
+	"insights",
 	"certificateDesign",
 ] as const;
 

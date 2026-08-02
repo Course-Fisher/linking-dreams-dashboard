@@ -85,17 +85,8 @@ const NAV_GROUPS = [
 	{
 		label: "Insights",
 		items: [
-			{ key: "moduleMatrix", label: "Attendance & Payments", icon: GridIcon },
-		],
-	},
-	{
-		label: "Completion",
-		items: [
-			{
-				key: "certificateDesign",
-				label: "Certificate",
-				icon: AwardIcon,
-			},
+			{ key: "insights", label: "Insights", icon: GridIcon },
+			{ key: "certificateDesign", label: "Certificate", icon: AwardIcon },
 		],
 	},
 ] as const satisfies readonly CourseBuilderNavGroup<string>[];
@@ -165,7 +156,7 @@ export function CourseBuilderLayout({
 				return <CourseForumTab courseId={courseId} />;
 			case "priceSplits":
 				return <PriceSplitsPage courseId={courseId} />;
-			case "moduleMatrix":
+			case "insights":
 				return <ModuleMatrix courseId={courseId} />;
 			case "certificateDesign":
 				return <CertificateDesignView courseId={courseId} />;
