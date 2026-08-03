@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { SortingState } from "@tanstack/react-table";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Combobox } from "#/components/shared/combobox";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
@@ -11,7 +11,6 @@ import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
-import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { MatrixLegend } from "#/features/shared/course-modules/components/matrix-cell";
 import { EnrollmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { enrollmentColumnsFor } from "../components/columns";
@@ -19,7 +18,6 @@ import { EnrollmentDetailDialog } from "../components/enrollment-detail-dialog";
 import {
 	getAdminEnrollmentsPageOptions,
 	getEnrollmentCourseOptions,
-	getEnrollmentInstructorOptions,
 	getEnrollmentOptions,
 } from "../queries";
 import type { EnrollmentSortBy, IEnrollment } from "../types";
@@ -41,8 +39,6 @@ export function EnrollmentsView() {
 	};
 	const [statusFilter, setStatusFilter] = useState("");
 	const [courseId, setCourseId] = useState("");
-	const [categoryId, setCategoryId] = useState("");
-	const [instructorId, setInstructorId] = useState("");
 	const [page, setPage] = useState(1);
 	const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
 	const [selected, setSelected] = useState<IEnrollment | null>(null);
@@ -61,40 +57,24 @@ export function EnrollmentsView() {
 
 	const { data: courseOptions = [], isLoading: courseOptionsLoading } =
 		useQuery(getEnrollmentCourseOptions());
-	const { data: instructorOptions = [], isLoading: instructorOptionsLoading } =
-		useQuery(getEnrollmentInstructorOptions());
-	const { data: categories = [] } = useQuery(getCategoriesOptions());
-	const categoryOptions = categories.map((category) => ({
-		label: category.title,
-		value: String(category.id),
-	}));
 
-	const { data, isLoading, isError, isFetching, refetch } = useQuery(
-		getAdminEnrollmentsPageOptions({
+	const { data, isLoading, isError, isFetching, refetch } = useQuery({
+		...getAdminEnrollmentsPageOptions({
 			status,
-			courseId: courseId || undefined,
-			categoryId: categoryId || undefined,
-			instructorId: instructorId || undefined,
+			courseId,
 			sortBy: sort?.id as EnrollmentSortBy | undefined,
 			sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
 			page,
 		}),
-	);
+		enabled: !!courseId,
+	});
 
 	const enrollments = data?.data ?? [];
-	const hasFilters = !!status || !!courseId || !!categoryId || !!instructorId;
 
-	const moduleColumns = useMemo(
-		() =>
-			courseId
-				? enrollments.find((row) => row.modules?.length)?.modules
-				: undefined,
-		[courseId, enrollments],
-	);
-	const columns = useMemo(
-		() => enrollmentColumnsFor(moduleColumns),
-		[moduleColumns],
-	);
+	const moduleColumns = courseId
+		? enrollments.find((row) => row.modules?.length)?.modules
+		: undefined;
+	const columns = enrollmentColumnsFor(moduleColumns);
 
 	const resetPage = () => setPage(1);
 
@@ -103,8 +83,8 @@ export function EnrollmentsView() {
 			<ListCard
 				title="Enrollments"
 				description="Student enrollments and their payment details"
-				isLoading={isLoading}
-				isEmpty={!isError && !hasFilters && enrollments.length === 0}
+				isLoading={isLoading && !!courseId}
+				isEmpty={!isError && !!courseId && enrollments.length === 0}
 				loading={
 					<LoadingState
 						art={<EnrollmentsEmptyArt />}
@@ -114,11 +94,17 @@ export function EnrollmentsView() {
 				empty={
 					<EmptyState
 						art={<EnrollmentsEmptyArt />}
-						title="No enrollments found, they'll show up here once students join a course."
+						title="No enrollments found for this course."
 					/>
 				}
 			>
-				{isError ? (
+				{!courseId ? (
+					<EmptyState
+						art={<EnrollmentsEmptyArt />}
+						title="Select a course to view its enrollments"
+						className="flex-1"
+					/>
+				) : isError ? (
 					<ErrorState
 						text="We couldn't load enrollments. Please try again."
 						reset={() => refetch()}
@@ -149,43 +135,22 @@ export function EnrollmentsView() {
 										setCourseId(value);
 										resetPage();
 									}}
-									placeholder="Filter by course"
+									placeholder="Select a course"
 									emptyText="No courses found"
 									isLoading={courseOptionsLoading}
 									className="w-full sm:w-56"
 								/>
-								<Combobox
-									items={categoryOptions}
-									value={categoryId}
-									onSelect={(value) => {
-										setCategoryId(value);
-										resetPage();
-									}}
-									placeholder="Filter by category"
-									emptyText="No categories found"
-									className="w-full sm:w-56"
-								/>
-								<Combobox
-									items={instructorOptions}
-									value={instructorId}
-									onSelect={(value) => {
-										setInstructorId(value);
-										resetPage();
-									}}
-									placeholder="Filter by instructor"
-									emptyText="No instructors found"
-									isLoading={instructorOptionsLoading}
-									className="w-full sm:w-56"
-								/>
-								<SelectFilter
-									value={statusFilter}
-									onValueChange={(value) => {
-										setStatusFilter(value);
-										resetPage();
-									}}
-									placeholder="Filter by status"
-									items={STATUS_ITEMS}
-								/>
+								{!!courseId && (
+									<SelectFilter
+										value={statusFilter}
+										onValueChange={(value) => {
+											setStatusFilter(value);
+											resetPage();
+										}}
+										placeholder="Filter by status"
+										items={STATUS_ITEMS}
+									/>
+								)}
 							</>
 						}
 					/>
