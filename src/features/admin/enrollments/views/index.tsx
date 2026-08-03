@@ -5,14 +5,11 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { SortingState } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 import { Combobox } from "#/components/shared/combobox";
-import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
-import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { MatrixLegend } from "#/features/shared/course-modules/components/matrix-cell";
-import { EnrollmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { enrollmentColumnsFor } from "../components/columns";
 import { EnrollmentDetailDialog } from "../components/enrollment-detail-dialog";
 import {
@@ -58,7 +55,7 @@ export function EnrollmentsView() {
 	const { data: courseOptions = [], isLoading: courseOptionsLoading } =
 		useQuery(getEnrollmentCourseOptions());
 
-	const { data, isLoading, isError, isFetching, refetch } = useQuery({
+	const { data, isError, isFetching, refetch } = useQuery({
 		...getAdminEnrollmentsPageOptions({
 			status,
 			courseId,
@@ -83,28 +80,8 @@ export function EnrollmentsView() {
 			<ListCard
 				title="Enrollments"
 				description="Student enrollments and their payment details"
-				isLoading={isLoading && !!courseId}
-				isEmpty={!isError && !!courseId && enrollments.length === 0}
-				loading={
-					<LoadingState
-						art={<EnrollmentsEmptyArt />}
-						text="Loading enrollments…"
-					/>
-				}
-				empty={
-					<EmptyState
-						art={<EnrollmentsEmptyArt />}
-						title="No enrollments found for this course."
-					/>
-				}
 			>
-				{!courseId ? (
-					<EmptyState
-						art={<EnrollmentsEmptyArt />}
-						title="Select a course to view its enrollments"
-						className="flex-1"
-					/>
-				) : isError ? (
+				{isError ? (
 					<ErrorState
 						text="We couldn't load enrollments. Please try again."
 						reset={() => refetch()}
@@ -140,17 +117,15 @@ export function EnrollmentsView() {
 									isLoading={courseOptionsLoading}
 									className="w-full sm:w-56"
 								/>
-								{!!courseId && (
-									<SelectFilter
-										value={statusFilter}
-										onValueChange={(value) => {
-											setStatusFilter(value);
-											resetPage();
-										}}
-										placeholder="Filter by status"
-										items={STATUS_ITEMS}
-									/>
-								)}
+								<SelectFilter
+									value={statusFilter}
+									onValueChange={(value) => {
+										setStatusFilter(value);
+										resetPage();
+									}}
+									placeholder="Filter by status"
+									items={STATUS_ITEMS}
+								/>
 							</>
 						}
 					/>
