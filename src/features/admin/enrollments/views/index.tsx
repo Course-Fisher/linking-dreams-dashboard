@@ -6,9 +6,15 @@ import type { SortingState } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 import { Combobox } from "#/components/shared/combobox";
 import { ErrorState } from "#/components/shared/error-state";
-import { ListCard } from "#/components/shared/list-card";
 import { SelectFilter } from "#/components/shared/select-filter";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "#/components/ui/card";
 import { MatrixLegend } from "#/features/shared/course-modules/components/matrix-cell";
 import { enrollmentColumnsFor } from "../components/columns";
 import { EnrollmentDetailDialog } from "../components/enrollment-detail-dialog";
@@ -77,60 +83,65 @@ export function EnrollmentsView() {
 
 	return (
 		<>
-			<ListCard
-				title="Enrollments"
-				description="Student enrollments and their payment details"
-			>
-				{isError ? (
-					<ErrorState
-						text="We couldn't load enrollments. Please try again."
-						reset={() => refetch()}
-					/>
-				) : (
-					<ServerDataTable
-						columns={columns}
-						data={enrollments}
-						page={page}
-						hasMore={data?.hasMore ?? false}
-						onPageChange={setPage}
-						isFetching={isFetching}
-						footer={moduleColumns ? <MatrixLegend /> : undefined}
-						sorting={sorting}
-						onSortingChange={(updater) => {
-							setSorting((prev) =>
-								typeof updater === "function" ? updater(prev) : updater,
-							);
-							resetPage();
-						}}
-						onRowClick={setSelected}
-						toolbar={
-							<>
-								<Combobox
-									items={courseOptions}
-									value={courseId}
-									onSelect={(value) => {
-										setCourseId(value);
-										resetPage();
-									}}
-									placeholder="Select a course"
-									emptyText="No courses found"
-									isLoading={courseOptionsLoading}
-									className="w-full sm:w-56"
-								/>
-								<SelectFilter
-									value={statusFilter}
-									onValueChange={(value) => {
-										setStatusFilter(value);
-										resetPage();
-									}}
-									placeholder="Filter by status"
-									items={STATUS_ITEMS}
-								/>
-							</>
-						}
-					/>
-				)}
-			</ListCard>
+			<Card className="container mx-auto flex flex-col overflow-hidden md:min-h-0 md:flex-1">
+				<CardHeader>
+					<CardTitle>Enrollments</CardTitle>
+					<CardDescription>
+						Student enrollments and their payment details
+					</CardDescription>
+				</CardHeader>
+				<CardContent className="flex flex-col p-0 md:min-h-0 md:flex-1">
+					{isError ? (
+						<ErrorState
+							text="We couldn't load enrollments. Please try again."
+							reset={() => refetch()}
+						/>
+					) : (
+						<ServerDataTable
+							columns={columns}
+							data={enrollments}
+							page={page}
+							hasMore={data?.hasMore ?? false}
+							onPageChange={setPage}
+							isFetching={isFetching}
+							footer={moduleColumns ? <MatrixLegend /> : undefined}
+							sorting={sorting}
+							onSortingChange={(updater) => {
+								setSorting((prev) =>
+									typeof updater === "function" ? updater(prev) : updater,
+								);
+								resetPage();
+							}}
+							onRowClick={setSelected}
+							toolbar={
+								<>
+									<Combobox
+										items={courseOptions}
+										value={courseId}
+										onSelect={(value) => {
+											setCourseId(value);
+											resetPage();
+										}}
+										placeholder="Select a course"
+										emptyText="No courses found"
+										isLoading={courseOptionsLoading}
+										className="w-full sm:w-56"
+									/>
+									<SelectFilter
+										value={statusFilter}
+										onValueChange={(value) => {
+											setStatusFilter(value);
+											resetPage();
+										}}
+										placeholder="Filter by status"
+										items={STATUS_ITEMS}
+									/>
+								</>
+							}
+						/>
+					)}
+				</CardContent>
+			</Card>
 
 			{selected && (
 				<EnrollmentDetailDialog

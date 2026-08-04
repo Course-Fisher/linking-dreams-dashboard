@@ -128,7 +128,7 @@ const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 			/>
 		),
 		cell: ({ row }) => (
-			<div className="text-right">{formatMoney(row.original.pricePaid)}</div>
+			<div className="text-sm">{formatMoney(row.original.pricePaid)}</div>
 		),
 	},
 	{
