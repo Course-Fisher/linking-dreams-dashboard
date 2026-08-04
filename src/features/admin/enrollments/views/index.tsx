@@ -83,14 +83,14 @@ export function EnrollmentsView() {
 
 	return (
 		<>
-			<Card className="container mx-auto flex flex-col overflow-hidden md:min-h-0 md:flex-1">
+			<Card className="flex flex-col md:min-h-0 md:flex-1">
 				<CardHeader>
 					<CardTitle>Enrollments</CardTitle>
 					<CardDescription>
 						Student enrollments and their payment details
 					</CardDescription>
 				</CardHeader>
-				<CardContent className="flex flex-col p-0 md:min-h-0 md:flex-1">
+				<CardContent className="flex flex-col md:min-h-0 md:flex-1">
 					{isError ? (
 						<ErrorState
 							text="We couldn't load enrollments. Please try again."
