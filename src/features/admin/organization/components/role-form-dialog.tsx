@@ -4,7 +4,7 @@ import { organizationKeys } from "../constants";
 import { useCreateRole, useUpdateRole } from "../mutations";
 import { getCurrentOrganizationOptions } from "../queries";
 import type { IOrganizationRole, IResourceScope } from "../types";
-import { RoleScopeStep } from "./role-scope-step";
+import { ScopeTabs } from "./scope-tabs";
 
 interface RoleFormDialogProps {
 	isOpen: boolean;
@@ -52,7 +52,7 @@ export function RoleFormDialog({
 			onOpenChange={onOpenChange}
 			resources={resources}
 			initialValues={initialValues}
-			scopeStep={RoleScopeStep}
+			scopeTabs={ScopeTabs}
 			isPending={mutation.isPending}
 			onSubmit={(value) => mutation.mutate(value)}
 		/>

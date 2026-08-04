@@ -1471,3 +1471,270 @@ export function QuestionArt({ className }: ArtProps) {
 		</ArtSvg>
 	);
 }
+
+export function DiscussionArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Discussions" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={6}>
+					<rect
+						x="48"
+						y="52"
+						width="144"
+						height="32"
+						rx="8"
+						className="fill-card stroke-primary/50"
+						strokeWidth="2.5"
+					/>
+					<circle
+						cx="64"
+						cy="68"
+						r="9"
+						className="fill-primary/20 stroke-primary/40"
+						strokeWidth="1.5"
+					/>
+					<line
+						x1="80"
+						y1="62"
+						x2="164"
+						y2="62"
+						className="stroke-muted-foreground/50"
+						strokeWidth="3"
+						strokeLinecap="round"
+					/>
+					<line
+						x1="80"
+						y1="72"
+						x2="136"
+						y2="72"
+						className="stroke-muted-foreground/25"
+						strokeWidth="3"
+						strokeLinecap="round"
+					/>
+					<rect
+						x="170"
+						y="60"
+						width="14"
+						height="16"
+						rx="4"
+						className="fill-primary/15 stroke-primary/40"
+						strokeWidth="1.5"
+					/>
+					<text
+						x="177"
+						y="73"
+						textAnchor="middle"
+						className="fill-primary text-[9px] font-bold"
+					>
+						12
+					</text>
+				</Floaty>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<Floaty amount={4} duration={5} delay={0.15}>
+					<rect
+						x="48"
+						y="96"
+						width="144"
+						height="28"
+						rx="8"
+						className="fill-card stroke-primary/30"
+						strokeWidth="2"
+					/>
+					<circle
+						cx="64"
+						cy="110"
+						r="7"
+						className="fill-primary/15 stroke-primary/30"
+						strokeWidth="1.5"
+					/>
+					<line
+						x1="78"
+						y1="105"
+						x2="158"
+						y2="105"
+						className="stroke-muted-foreground/40"
+						strokeWidth="3"
+						strokeLinecap="round"
+					/>
+					<line
+						x1="78"
+						y1="114"
+						x2="130"
+						y2="114"
+						className="stroke-muted-foreground/20"
+						strokeWidth="3"
+						strokeLinecap="round"
+					/>
+					<rect
+						x="170"
+						y="104"
+						width="14"
+						height="14"
+						rx="4"
+						className="fill-muted/60 stroke-primary/25"
+						strokeWidth="1.5"
+					/>
+					<text
+						x="177"
+						y="116"
+						textAnchor="middle"
+						className="fill-muted-foreground/60 text-[8px] font-semibold"
+					>
+						5
+					</text>
+				</Floaty>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<Floaty amount={3} duration={4.5} delay={0.3}>
+					<rect
+						x="56"
+						y="132"
+						width="128"
+						height="24"
+						rx="8"
+						className="fill-card stroke-primary/15"
+						strokeWidth="2"
+					/>
+					<circle
+						cx="70"
+						cy="144"
+						r="6"
+						className="fill-primary/10 stroke-primary/20"
+						strokeWidth="1.5"
+					/>
+					<line
+						x1="82"
+						y1="140"
+						x2="152"
+						y2="140"
+						className="stroke-muted-foreground/25"
+						strokeWidth="3"
+						strokeLinecap="round"
+					/>
+				</Floaty>
+			</motion.g>
+
+			<Spark x={196} y={52} r={5} duration={3} />
+			<Spark x={52} y={158} r={4} duration={2.8} delay={0.6} />
+		</ArtSvg>
+	);
+}
+
+export function ChatArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Chat" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<path
+						d="M50 68h108a10 10 0 0110 10v34a10 10 0 01-10 10H90l-14 14v-14H50a10 10 0 01-10-10V78a10 10 0 0110-10z"
+						className="fill-card stroke-primary/40"
+						strokeWidth="2.5"
+						strokeLinejoin="round"
+					/>
+					<g
+						className="stroke-muted-foreground/35"
+						strokeWidth="3"
+						strokeLinecap="round"
+					>
+						<line x1="68" y1="84" x2="132" y2="84" />
+						<line x1="68" y1="94" x2="114" y2="94" />
+						<line x1="68" y1="104" x2="144" y2="104" />
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<Floaty amount={5} duration={5.5} delay={0.2}>
+					<path
+						d="M96 122h72a10 10 0 0010-10V80a10 10 0 00-10-10h-14v-8l-8 8H96a10 10 0 00-10 10v32a10 10 0 0010 10z"
+						className="fill-primary/20 stroke-primary/50"
+						strokeWidth="2.5"
+						strokeLinejoin="round"
+					/>
+					<g
+						className="stroke-primary/40"
+						strokeWidth="3"
+						strokeLinecap="round"
+					>
+						<line x1="110" y1="88" x2="150" y2="88" />
+						<line x1="110" y1="98" x2="144" y2="98" />
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<g className="fill-muted-foreground/50">
+					<Breathe duration={1.6} min={0.3}>
+						<circle cx="68" cy="148" r="3" />
+					</Breathe>
+					<Breathe duration={1.6} min={0.3} delay={0.2}>
+						<circle cx="80" cy="148" r="3" />
+					</Breathe>
+					<Breathe duration={1.6} min={0.3} delay={0.4}>
+						<circle cx="92" cy="148" r="3" />
+					</Breathe>
+				</g>
+			</motion.g>
+
+			<Spark x={186} y={64} r={5} duration={3} />
+			<Spark x={46} y={156} r={4} duration={2.8} delay={0.5} />
+		</ArtSvg>
+	);
+}
+
+export function ReportArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Reports" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<path
+						d="M120 42l-54 16v30c0 44 24 58 54 70 30-12 54-26 54-70V58z"
+						className="fill-card stroke-primary/50"
+						strokeWidth="2.5"
+						strokeLinejoin="round"
+					/>
+					<path
+						d="M108 74h-8v48"
+						className="stroke-primary/40"
+						strokeWidth="2.5"
+						strokeLinecap="round"
+					/>
+					<path
+						d="M108 74h26a2 2 0 012 2v18a2 2 0 01-2 2h-26"
+						className="fill-primary/20 stroke-primary/50"
+						strokeWidth="2"
+						strokeLinejoin="round"
+					/>
+					<DrawPath
+						d="M112 98l4 4 8-10"
+						className="stroke-primary"
+						strokeWidth="2.5"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						fill="none"
+					/>
+				</Floaty>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<Breathe duration={2.4} min={0.5}>
+					<circle
+						cx="160"
+						cy="52"
+						r="5"
+						className="fill-primary/25 stroke-primary/40"
+						strokeWidth="1.5"
+					/>
+					<circle cx="176" cy="64" r="4" className="fill-primary/20" />
+					<circle cx="182" cy="80" r="3.5" className="fill-primary/15" />
+				</Breathe>
+			</motion.g>
+
+			<Spark x={62} y={50} r={4.5} duration={3} />
+			<Spark x={178} y={46} r={4} duration={2.8} delay={0.5} />
+		</ArtSvg>
+	);
+}

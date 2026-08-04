@@ -32,12 +32,12 @@ interface RoleFormDialogProps {
 	onOpenChange: (open: boolean) => void;
 	resources: string[];
 	initialValues?: IOrganizationRole;
-	scopeStep: React.ComponentType<{
-		resource: string;
-		value: IResourceScope;
-		restricted: boolean;
-		onRestrictedChange: (restricted: boolean) => void;
-		onChange: (scope: IResourceScope) => void;
+	scopeTabs: React.ComponentType<{
+		resources: string[];
+		scopes: Record<string, IResourceScope>;
+		restricted: Record<string, boolean>;
+		onScopeChange: (resource: string, scope: IResourceScope) => void;
+		onRestrictedChange: (resource: string, restricted: boolean) => void;
 	}>;
 	onSubmit: (
 		value: RoleFormValues & { scopes: Record<string, IResourceScope> },
@@ -50,7 +50,7 @@ export function RoleFormDialog({
 	onOpenChange,
 	resources,
 	initialValues,
-	scopeStep: ScopeStep,
+	scopeTabs,
 	onSubmit,
 	isPending,
 }: RoleFormDialogProps) {
@@ -150,33 +150,34 @@ export function RoleFormDialog({
 			});
 		}
 
-		for (const resource of SCOPED_RESOURCES) {
-			if (!resources.includes(resource)) continue;
-			if ((values.permission?.[resource] ?? []).length === 0) continue;
-
+		const ScopeTabsComponent = scopeTabs;
+		const hasScopedPermissions = SCOPED_RESOURCES.some(
+			(r) => resources.includes(r) && (values.permission?.[r] ?? []).length > 0,
+		);
+		if (hasScopedPermissions) {
 			steps.push({
-				key: `scope:${resource}`,
+				key: "scope",
 				eyebrow: "Scope",
-				title: `${resource.charAt(0).toUpperCase()}${resource.slice(1)} access`,
+				title: "Course access",
 				description:
-					"Which courses this applies to. Leave on All unless the role should only cover part of the catalogue.",
+					"Which courses this role can reach. Each resource (courses, enrollments, etc.) can be narrowed to specific categories, courses, or instructors.",
 				art: RolePermissionsArt,
+				fullWidth: true,
 				canAdvance: () => true,
 				render: () => (
-					<FieldSet>
-						<FieldLegend variant="label">Course access</FieldLegend>
-						<ScopeStep
-							resource={resource}
-							value={scopes[resource] ?? EMPTY_SCOPE}
-							restricted={!!restricted[resource]}
-							onRestrictedChange={(next) =>
-								setRestricted((current) => ({ ...current, [resource]: next }))
-							}
-							onChange={(scope) =>
-								setScopes((current) => ({ ...current, [resource]: scope }))
-							}
-						/>
-					</FieldSet>
+					<ScopeTabsComponent
+						resources={resources.filter((r) =>
+							(SCOPED_RESOURCES as readonly string[]).includes(r),
+						)}
+						scopes={scopes}
+						restricted={restricted}
+						onScopeChange={(resource, scope) =>
+							setScopes((current) => ({ ...current, [resource]: scope }))
+						}
+						onRestrictedChange={(resource, next) =>
+							setRestricted((current) => ({ ...current, [resource]: next }))
+						}
+					/>
 				),
 			});
 		}
