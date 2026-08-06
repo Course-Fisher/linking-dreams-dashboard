@@ -6,6 +6,8 @@ export interface IOrganization {
 	kind: "platform" | "instructor";
 	metadata?: Record<string, unknown>;
 	resources?: string[];
+	scopedResources?: string[];
+	resourceActions?: Record<string, string[]>;
 	permissions?: Record<string, string[]>;
 	createdAt: string;
 	updatedAt?: string;

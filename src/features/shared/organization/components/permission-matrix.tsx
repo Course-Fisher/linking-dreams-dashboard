@@ -8,7 +8,7 @@ import {
 	EmptyTitle,
 } from "#/components/ui/empty";
 import { cn } from "#/lib/utils";
-import { actionColumns, actionsFor } from "../menus";
+import { actionColumns, actionsFor as sharedActionsFor } from "../menus";
 
 const PERMISSION_GRID = "grid items-center gap-x-2";
 const gridStyle = (columnCount: number) => ({
@@ -19,14 +19,20 @@ interface PermissionMatrixProps {
 	resources: string[];
 	value: Record<string, string[]>;
 	onChange: (next: Record<string, string[]>) => void;
+	resourceActions?: Record<string, string[]>;
+	renderScope?: (resource: string) => React.ReactNode;
 }
 
 export function PermissionMatrix({
 	resources,
 	value,
 	onChange,
+	resourceActions,
+	renderScope,
 }: PermissionMatrixProps) {
-	const columns = actionColumns(resources);
+	const actionsFor = (resource: string) =>
+		sharedActionsFor(resource, resourceActions);
+	const columns = actionColumns(resources, resourceActions);
 
 	const triState = (selected: number, total: number) =>
 		selected === 0
@@ -140,39 +146,47 @@ export function PermissionMatrix({
 			<div className="divide-y">
 				{resources.map((resource, index) => {
 					const current = value[resource] ?? [];
+					const scopeNode = renderScope?.(resource);
 					return (
 						<div
 							key={resource}
-							className={cn(
-								PERMISSION_GRID,
-								"fade-in slide-in-from-bottom-1 animate-in px-3 py-2.5 transition-colors hover:bg-muted/40",
-							)}
-							style={{
-								...gridStyle(columns.length),
-								animationDelay: `${index * 40}ms`,
-							}}
+							className="fade-in slide-in-from-bottom-1 animate-in"
+							style={{ animationDelay: `${index * 40}ms` }}
 						>
-							<span className="flex items-center gap-2 text-sm font-medium capitalize">
-								<Checkbox
-									checked={rowState(resource)}
-									aria-label={`Select all ${resource} permissions`}
-									onCheckedChange={(v) => toggleRow(resource, v === true)}
-								/>
-								{resource.replace(/_/g, " ")}
-							</span>
-							{columns.map((action) => (
-								<div key={action} className="justify-self-center">
-									{actionsFor(resource).includes(action) ? (
-										<Checkbox
-											checked={current.includes(action)}
-											aria-label={`${action} ${resource}`}
-											onCheckedChange={(checked) =>
-												toggleCell(resource, action, checked === true)
-											}
-										/>
-									) : null}
+							<div
+								className={cn(
+									PERMISSION_GRID,
+									"px-3 py-2.5 transition-colors hover:bg-muted/40",
+								)}
+								style={gridStyle(columns.length)}
+							>
+								<span className="flex items-center gap-2 text-sm font-medium capitalize">
+									<Checkbox
+										checked={rowState(resource)}
+										aria-label={`Select all ${resource} permissions`}
+										onCheckedChange={(v) => toggleRow(resource, v === true)}
+									/>
+									{resource.replace(/_/g, " ")}
+								</span>
+								{columns.map((action) => (
+									<div key={action} className="justify-self-center">
+										{actionsFor(resource).includes(action) ? (
+											<Checkbox
+												checked={current.includes(action)}
+												aria-label={`${action} ${resource}`}
+												onCheckedChange={(checked) =>
+													toggleCell(resource, action, checked === true)
+												}
+											/>
+										) : null}
+									</div>
+								))}
+							</div>
+							{scopeNode && (
+								<div className="border-t bg-muted/20 px-3 py-3">
+									{scopeNode}
 								</div>
-							))}
+							)}
 						</div>
 					);
 				})}

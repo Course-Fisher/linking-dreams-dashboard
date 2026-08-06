@@ -3,14 +3,6 @@ import { RadioGroup, RadioGroupItem } from "#/components/ui/radio-group";
 import type { IResourceScope } from "../types";
 import { ScopePicker } from "./scope-picker";
 
-export const SCOPED_RESOURCES = [
-	"courses",
-	"enrollments",
-	"transactions",
-	"reviews",
-] as const;
-export type ScopedResource = (typeof SCOPED_RESOURCES)[number];
-
 export const EMPTY_SCOPE: IResourceScope = {
 	categoryIds: [],
 	courseIds: [],

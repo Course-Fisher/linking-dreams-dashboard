@@ -240,12 +240,24 @@ export const MENUS: readonly MenuModule[] = [
 
 const ACTION_ORDER = ["create", "read", "update", "delete", "manage"] as const;
 
-export function actionsFor(resource: string): readonly string[] {
-	return MENUS.find((menu) => menu.resource === resource)?.actions ?? CRUD;
+export function actionsFor(
+	resource: string,
+	resourceActions?: Record<string, readonly string[]>,
+): readonly string[] {
+	return (
+		resourceActions?.[resource] ??
+		MENUS.find((menu) => menu.resource === resource)?.actions ??
+		CRUD
+	);
 }
 
-export function actionColumns(resources: readonly string[]): string[] {
-	const used = new Set(resources.flatMap((resource) => actionsFor(resource)));
+export function actionColumns(
+	resources: readonly string[],
+	resourceActions?: Record<string, readonly string[]>,
+): string[] {
+	const used = new Set(
+		resources.flatMap((resource) => actionsFor(resource, resourceActions)),
+	);
 	return ACTION_ORDER.filter((action) => used.has(action));
 }
 

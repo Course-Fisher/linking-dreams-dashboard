@@ -18,7 +18,7 @@ import {
 	RolePermissionsArt,
 } from "./organization-illustrations";
 import { PermissionMatrix } from "./permission-matrix";
-import { EMPTY_SCOPE, isNarrowed, SCOPED_RESOURCES } from "./scope-fields";
+import { EMPTY_SCOPE, isNarrowed } from "./scope-fields";
 
 const roleSchema = z.object({
 	name: z.string().min(1, "Role name is required"),
@@ -31,13 +31,15 @@ interface RoleFormDialogProps {
 	isOpen: boolean;
 	onOpenChange: (open: boolean) => void;
 	resources: string[];
+	scopedResources: string[];
+	resourceActions?: Record<string, string[]>;
 	initialValues?: IOrganizationRole;
-	scopeTabs: React.ComponentType<{
-		resources: string[];
-		scopes: Record<string, IResourceScope>;
-		restricted: Record<string, boolean>;
-		onScopeChange: (resource: string, scope: IResourceScope) => void;
-		onRestrictedChange: (resource: string, restricted: boolean) => void;
+	scopeField: React.ComponentType<{
+		resource: string;
+		value: IResourceScope;
+		restricted: boolean;
+		onRestrictedChange: (restricted: boolean) => void;
+		onChange: (scope: IResourceScope) => void;
 	}>;
 	onSubmit: (
 		value: RoleFormValues & { scopes: Record<string, IResourceScope> },
@@ -49,8 +51,10 @@ export function RoleFormDialog({
 	isOpen,
 	onOpenChange,
 	resources,
+	scopedResources,
+	resourceActions,
 	initialValues,
-	scopeTabs,
+	scopeField,
 	onSubmit,
 	isPending,
 }: RoleFormDialogProps) {
@@ -62,7 +66,7 @@ export function RoleFormDialog({
 	);
 	const [restricted, setRestricted] = useState<Record<string, boolean>>(() =>
 		Object.fromEntries(
-			SCOPED_RESOURCES.map((resource) => [
+			scopedResources.map((resource) => [
 				resource,
 				isNarrowed(initialValues?.scopes?.[resource]),
 			]),
@@ -79,7 +83,7 @@ export function RoleFormDialog({
 			onSubmit({
 				...value,
 				scopes: Object.fromEntries(
-					SCOPED_RESOURCES.map((resource) => [
+					scopedResources.map((resource) => [
 						resource,
 						restricted[resource]
 							? (scopes[resource] ?? EMPTY_SCOPE)
@@ -90,7 +94,7 @@ export function RoleFormDialog({
 		},
 	});
 
-	const buildSteps = (values: RoleFormValues): StepDef<RoleFormValues>[] => {
+	const buildSteps = (): StepDef<RoleFormValues>[] => {
 		const steps: StepDef<RoleFormValues>[] = [
 			{
 				key: "identity",
@@ -142,42 +146,36 @@ export function RoleFormDialog({
 									resources={groupResources}
 									value={field.state.value}
 									onChange={(next) => field.handleChange(next)}
+									resourceActions={resourceActions}
+									renderScope={(resource) => {
+										if (!scopedResources.includes(resource)) return null;
+										if ((field.state.value[resource]?.length ?? 0) === 0)
+											return null;
+										const ScopeField = scopeField;
+										return (
+											<ScopeField
+												resource={resource}
+												value={scopes[resource] ?? EMPTY_SCOPE}
+												restricted={!!restricted[resource]}
+												onRestrictedChange={(next) =>
+													setRestricted((current) => ({
+														...current,
+														[resource]: next,
+													}))
+												}
+												onChange={(scope) =>
+													setScopes((current) => ({
+														...current,
+														[resource]: scope,
+													}))
+												}
+											/>
+										);
+									}}
 								/>
 							</FieldSet>
 						)}
 					</form.AppField>
-				),
-			});
-		}
-
-		const ScopeTabsComponent = scopeTabs;
-		const hasScopedPermissions = SCOPED_RESOURCES.some(
-			(r) => resources.includes(r) && (values.permission?.[r] ?? []).length > 0,
-		);
-		if (hasScopedPermissions) {
-			steps.push({
-				key: "scope",
-				eyebrow: "Scope",
-				title: "Course access",
-				description:
-					"Which courses this role can reach. Each resource (courses, enrollments, etc.) can be narrowed to specific categories, courses, or instructors.",
-				art: RolePermissionsArt,
-				fullWidth: true,
-				canAdvance: () => true,
-				render: () => (
-					<ScopeTabsComponent
-						resources={resources.filter((r) =>
-							(SCOPED_RESOURCES as readonly string[]).includes(r),
-						)}
-						scopes={scopes}
-						restricted={restricted}
-						onScopeChange={(resource, scope) =>
-							setScopes((current) => ({ ...current, [resource]: scope }))
-						}
-						onRestrictedChange={(resource, next) =>
-							setRestricted((current) => ({ ...current, [resource]: next }))
-						}
-					/>
 				),
 			});
 		}
@@ -195,7 +193,7 @@ export function RoleFormDialog({
 			<form.Subscribe selector={(s) => s.values}>
 				{(values) => (
 					<FormStepper<RoleFormValues>
-						steps={buildSteps(values)}
+						steps={buildSteps()}
 						values={values}
 						eyebrow={isEdit ? "Edit" : "Create"}
 						submitLabel={isEdit ? "Save" : "Create"}

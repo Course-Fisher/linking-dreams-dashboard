@@ -82,6 +82,16 @@ export function FormStepper<TValues>({
 		setStep((s) => ({ index: Math.max(0, s.index - 1), direction: -1 }));
 	};
 
+	let reachable = 0;
+	for (let i = 0; i < steps.length - 1; i++) {
+		if (!steps[i].canAdvance(values)) break;
+		reachable = i + 1;
+	}
+	const goTo = (i: number) => {
+		if (i === index || (i > index && i > reachable)) return;
+		setStep({ index: i, direction: i > index ? 1 : -1 });
+	};
+
 	const onSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
 		if (current.multiline) return;
@@ -110,10 +120,16 @@ export function FormStepper<TValues>({
 					{steps.map((step, i) => {
 						const filled = i <= index;
 						const active = i === index;
+						const canJump = i <= index || i <= reachable;
 						return (
-							<div
+							<button
 								key={step.key}
-								className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+								type="button"
+								disabled={!canJump}
+								onClick={() => goTo(i)}
+								aria-label={`Go to step ${i + 1}: ${step.title}`}
+								aria-current={active ? "step" : undefined}
+								className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-muted enabled:cursor-pointer disabled:cursor-not-allowed"
 							>
 								<motion.div
 									className="absolute inset-y-0 left-0 rounded-full bg-primary"
@@ -122,7 +138,7 @@ export function FormStepper<TValues>({
 									transition={{ duration: reduce ? 0 : 0.5, ease: "easeInOut" }}
 									style={{ opacity: active ? 1 : filled ? 0.85 : 0 }}
 								/>
-							</div>
+							</button>
 						);
 					})}
 				</div>
