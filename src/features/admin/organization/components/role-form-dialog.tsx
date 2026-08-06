@@ -3,8 +3,7 @@ import { RoleFormDialog as SharedRoleFormDialog } from "#/features/shared/organi
 import { organizationKeys } from "../constants";
 import { useCreateRole, useUpdateRole } from "../mutations";
 import { getCurrentOrganizationOptions } from "../queries";
-import type { IOrganizationRole, IResourceScope } from "../types";
-import { ScopeField } from "./scope-field";
+import type { IOrganizationRole, IRoleScope } from "../types";
 
 interface RoleFormDialogProps {
 	isOpen: boolean;
@@ -21,7 +20,7 @@ export function RoleFormDialog({
 	const isEdit = !!initialValues;
 	const { data: organization } = useQuery(getCurrentOrganizationOptions());
 	const resources = organization?.resources ?? [];
-	const scopedResources = organization?.scopedResources ?? [];
+	const scopeAwareResources = organization?.scopeAwareResources ?? [];
 	const resourceActions = organization?.resourceActions;
 
 	const createConfig = useCreateRole();
@@ -32,13 +31,13 @@ export function RoleFormDialog({
 			? (values: {
 					name: string;
 					permission: Record<string, string[]>;
-					scopes: Record<string, IResourceScope>;
+					scope: IRoleScope;
 				}) =>
 					updateConfig.mutationFn({
 						roleId: initialValues.id,
 						payload: {
 							permission: values.permission,
-							scopes: values.scopes,
+							scope: values.scope,
 						},
 					})
 			: createConfig.mutationFn,
@@ -53,10 +52,9 @@ export function RoleFormDialog({
 			isOpen={isOpen}
 			onOpenChange={onOpenChange}
 			resources={resources}
-			scopedResources={scopedResources}
+			scopeAwareResources={scopeAwareResources}
 			resourceActions={resourceActions}
 			initialValues={initialValues}
-			scopeField={ScopeField}
 			isPending={mutation.isPending}
 			onSubmit={(value) => mutation.mutate(value)}
 		/>

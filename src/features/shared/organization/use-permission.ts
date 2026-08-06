@@ -24,3 +24,15 @@ export function usePermissions(): Permissions {
 export function useHasPermission(resource: string, action: string): boolean {
 	return usePermissions().can(resource, action);
 }
+
+export function useOwnScope() {
+	const { data: organization, isSuccess } = useQuery(
+		getCurrentOrganizationOptions(),
+	);
+
+	return {
+		scope: organization?.scope ?? null,
+		isScoped: !!organization?.scope,
+		isReady: isSuccess,
+	};
+}

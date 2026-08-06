@@ -9,7 +9,7 @@ import {
 	EmptyTitle,
 } from "#/components/ui/empty";
 import { actionsFor } from "../menus";
-import type { IOrganizationRole } from "../types";
+import type { IOrganizationRole, IRoleScope } from "../types";
 
 interface RoleViewDialogProps {
 	isOpen: boolean;
@@ -34,34 +34,7 @@ export function RoleViewDialog({
 
 	const total = granted.reduce((sum, entry) => sum + entry.actions.length, 0);
 
-	const scoped = Object.entries(role.scopes ?? {})
-		.map(([resource, scope]) => {
-			const parts: string[] = [];
-			if (scope.categoryIds.length > 0) {
-				parts.push(
-					`${scope.categoryIds.length} categor${
-						scope.categoryIds.length === 1 ? "y" : "ies"
-					}`,
-				);
-			}
-			if (scope.courseIds.length > 0) {
-				parts.push(
-					`${scope.courseIds.length} course${
-						scope.courseIds.length === 1 ? "" : "s"
-					}`,
-				);
-			}
-			if (scope.instructorIds.length > 0) {
-				parts.push(
-					`${scope.instructorIds.length} instructor${
-						scope.instructorIds.length === 1 ? "" : "s"
-					}`,
-				);
-			}
-			return { resource, summary: parts.join(" · ") };
-		})
-		.filter((entry) => entry.summary.length > 0)
-		.sort((a, b) => a.resource.localeCompare(b.resource));
+	const scopeSummary = summariseScope(role.scope);
 
 	return (
 		<ViewDialog
@@ -116,33 +89,57 @@ export function RoleViewDialog({
 						<p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
 							Course access
 						</p>
-						{scoped.length === 0 ? (
-							<p className="text-sm text-muted-foreground">
-								All courses, this role isn't narrowed to any category, course
-								or instructor.
-							</p>
+						{scopeSummary ? (
+							<>
+								<p className="text-sm font-medium">{scopeSummary}</p>
+								<p className="text-sm text-muted-foreground">
+									Enrolments, transactions, learners and revenue are limited to
+									these courses. Modules that aren't course-specific stay
+									platform-wide.
+								</p>
+							</>
 						) : (
-							<div className="overflow-hidden rounded-lg border">
-								<div className="divide-y">
-									{scoped.map((entry) => (
-										<div
-											key={entry.resource}
-											className="flex items-center justify-between gap-4 px-3 py-2.5"
-										>
-											<span className="text-sm font-medium capitalize">
-												{entry.resource.replace(/_/g, " ")}
-											</span>
-											<span className="text-sm text-muted-foreground">
-												{entry.summary}
-											</span>
-										</div>
-									))}
-								</div>
-							</div>
+							<p className="text-sm text-muted-foreground">
+								All courses, this role isn't narrowed to any category,
+								instructor or course.
+							</p>
 						)}
 					</div>
 				</div>
 			)}
 		</ViewDialog>
 	);
+}
+
+function summariseScope(scope: IRoleScope | null | undefined): string | null {
+	if (!scope) return null;
+
+	const levels: string[] = [];
+	if (scope.categoryIds.length > 0) {
+		levels.push(
+			`${scope.categoryIds.length} categor${
+				scope.categoryIds.length === 1 ? "y" : "ies"
+			}`,
+		);
+	}
+	if (scope.instructorIds.length > 0) {
+		levels.push(
+			`${scope.instructorIds.length} instructor${
+				scope.instructorIds.length === 1 ? "" : "s"
+			}`,
+		);
+	}
+	levels.push(
+		scope.courseIds.length > 0
+			? `${scope.courseIds.length} course${
+					scope.courseIds.length === 1 ? "" : "s"
+				}`
+			: "all their courses",
+	);
+
+	if (levels.length === 1 && scope.courseIds.length === 0) {
+		return "No courses, every target in this role's scope has been deleted.";
+	}
+
+	return levels.join(" → ");
 }

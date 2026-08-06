@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { SortingState } from "@tanstack/react-table";
 import { useState } from "react";
+import { DateRangePicker } from "#/components/shared/date-range-picker";
 import { EmptyState } from "#/components/shared/empty-state";
 import { GenericEmptyArt } from "#/components/shared/empty-state-art";
 import { ListCard } from "#/components/shared/list-card";
@@ -23,10 +24,18 @@ function resourceLabel(resource: string): string {
 	return resource.charAt(0).toUpperCase() + resource.slice(1);
 }
 
+function actionLabel(action: string): string {
+	const spaced = action.replace(/_/g, " ");
+	return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
 export function AdminActivityView() {
 	const [actorId, setActorId] = useState(ALL);
 	const [resource, setResource] = useState(ALL);
+	const [action, setAction] = useState(ALL);
+	const [range, setRange] = useState<{ from?: string; to?: string }>({});
 	const [excludeSelf, setExcludeSelf] = useState(true);
+	const [securityOnly, setSecurityOnly] = useState(false);
 	const [page, setPage] = useState(1);
 	const [sorting, setSorting] = useState<SortingState>([
 		{ id: "createdAt", desc: true },
@@ -40,7 +49,11 @@ export function AdminActivityView() {
 			page,
 			actorId: actorId === ALL ? undefined : actorId,
 			resource: resource === ALL ? undefined : resource,
+			action: action === ALL ? undefined : action,
+			from: range.from ? `${range.from}T00:00:00.000Z` : undefined,
+			to: range.to ? `${range.to}T23:59:59.999Z` : undefined,
 			excludeSelf: excludeSelf || undefined,
+			securityOnly: securityOnly || undefined,
 			sortBy: sort?.id as "createdAt" | "action" | "resource" | undefined,
 			sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
 		}),
@@ -64,11 +77,30 @@ export function AdminActivityView() {
 		})),
 	];
 
+	const actionItems = [
+		{ value: ALL, label: "All actions" },
+		...(filters?.actions ?? []).map((item) => ({
+			value: item,
+			label: actionLabel(item),
+		})),
+	];
+
+	const filtered =
+		<T,>(set: (value: T) => void) =>
+		(value: T) => {
+			set(value);
+			setPage(1);
+		};
+
 	return (
 		<>
 			<ListCard
 				title="Activity log"
-				description="Every change made by members of this organization, newest first."
+				description={
+					data
+						? `${data.total} recorded action${data.total === 1 ? "" : "s"}, newest first.`
+						: "Every change made by members of this organization, newest first."
+				}
 				isLoading={isLoading}
 				isEmpty={entries.length === 0}
 				loading={
@@ -108,23 +140,38 @@ export function AdminActivityView() {
 							>
 								{excludeSelf ? "Others only" : "Everyone"}
 							</Button>
-							<SelectFilter
-								value={actorId}
-								onValueChange={(value) => {
-									setActorId(value);
+							<Button
+								variant={securityOnly ? "destructive" : "outline"}
+								size="sm"
+								onClick={() => {
+									setSecurityOnly((v) => !v);
 									setPage(1);
 								}}
+							>
+								Security
+							</Button>
+							<SelectFilter
+								value={actorId}
+								onValueChange={filtered(setActorId)}
 								placeholder="Member"
 								items={actorItems}
 							/>
 							<SelectFilter
 								value={resource}
-								onValueChange={(value) => {
-									setResource(value);
-									setPage(1);
-								}}
+								onValueChange={filtered(setResource)}
 								placeholder="Area"
 								items={resourceItems}
+							/>
+							<SelectFilter
+								value={action}
+								onValueChange={filtered(setAction)}
+								placeholder="Action"
+								items={actionItems}
+							/>
+							<DateRangePicker
+								from={range.from}
+								to={range.to}
+								onChange={filtered(setRange)}
 							/>
 						</>
 					}

@@ -22,6 +22,19 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 	);
 }
 
+function renderValue(value: unknown) {
+	if (value === undefined) {
+		return <span className="italic text-muted-foreground">-</span>;
+	}
+	if (value === null) {
+		return <span className="italic text-muted-foreground">empty</span>;
+	}
+	if (typeof value === "object") {
+		return <span className="font-mono">{JSON.stringify(value)}</span>;
+	}
+	return <span className="break-all font-mono">{String(value)}</span>;
+}
+
 export function ActivityDetailDialog({
 	entry,
 	isOpen,
@@ -32,6 +45,7 @@ export function ActivityDetailDialog({
 	onOpenChange: (open: boolean) => void;
 }) {
 	const body = (entry.metadata?.body ?? null) as Record<string, unknown> | null;
+	const hasDiff = (entry.changedFields?.length ?? 0) > 0;
 
 	return (
 		<ViewDialog
@@ -65,6 +79,12 @@ export function ActivityDetailDialog({
 					}
 				/>
 				<Row label="Area" value={entry.resource} />
+				{entry.isSecurityEvent && (
+					<Row
+						label="Classification"
+						value={<Badge variant="destructive">Security event</Badge>}
+					/>
+				)}
 				{entry.entityId && <Row label="Record id" value={entry.entityId} />}
 				<Row
 					label="Request"
@@ -84,7 +104,39 @@ export function ActivityDetailDialog({
 				)}
 			</ItemGroup>
 
-			{body && Object.keys(body).length > 0 && (
+			{hasDiff && (
+				<div className="mt-4 flex flex-col gap-2">
+					<p className="font-heading text-sm font-bold tracking-tight">
+						What changed
+					</p>
+					<div className="overflow-x-auto rounded-md border">
+						<table className="w-full text-xs">
+							<thead className="bg-muted/40 text-left text-muted-foreground">
+								<tr>
+									<th className="px-3 py-2 font-medium">Field</th>
+									<th className="px-3 py-2 font-medium">Before</th>
+									<th className="px-3 py-2 font-medium">After</th>
+								</tr>
+							</thead>
+							<tbody className="divide-y">
+								{entry.changedFields?.map((field) => (
+									<tr key={field}>
+										<td className="px-3 py-2 font-medium">{field}</td>
+										<td className="px-3 py-2 text-muted-foreground">
+											{renderValue(entry.before?.[field])}
+										</td>
+										<td className="px-3 py-2">
+											{renderValue(entry.after?.[field])}
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			)}
+
+			{!hasDiff && body && Object.keys(body).length > 0 && (
 				<div className="mt-4 flex flex-col gap-2">
 					<p className="font-heading text-sm font-bold tracking-tight">
 						Submitted values

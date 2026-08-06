@@ -19,6 +19,8 @@ interface ScopePickerProps<T extends string | number> {
 	onChange: (next: T[]) => void;
 	emptyText: string;
 	isLoading?: boolean;
+	search?: string;
+	onSearchChange?: (search: string) => void;
 }
 
 export function ScopePicker<T extends string | number>({
@@ -28,18 +30,24 @@ export function ScopePicker<T extends string | number>({
 	onChange,
 	emptyText,
 	isLoading,
+	search,
+	onSearchChange,
 }: ScopePickerProps<T>) {
 	const idPrefix = useId();
-	const [search, setSearch] = useState("");
+	const isServerSearched = onSearchChange !== undefined;
+	const [localSearch, setLocalSearch] = useState("");
 
-	const query = search.trim().toLowerCase();
-	const filtered = query
-		? options.filter(
-				(option) =>
-					option.label.toLowerCase().includes(query) ||
-					option.hint?.toLowerCase().includes(query),
-			)
-		: options;
+	const term = (isServerSearched ? (search ?? "") : localSearch)
+		.trim()
+		.toLowerCase();
+	const filtered =
+		isServerSearched || !term
+			? options
+			: options.filter(
+					(option) =>
+						option.label.toLowerCase().includes(term) ||
+						option.hint?.toLowerCase().includes(term),
+				);
 
 	const toggle = (optionValue: T, checked: boolean) =>
 		onChange(
@@ -68,9 +76,9 @@ export function ScopePicker<T extends string | number>({
 				)}
 			</div>
 
-			{options.length > 6 && (
+			{(isServerSearched || options.length > 6) && (
 				<SearchInput
-					onSearch={setSearch}
+					onSearch={onSearchChange ?? setLocalSearch}
 					placeholder={`Search ${label.toLowerCase()}`}
 				/>
 			)}

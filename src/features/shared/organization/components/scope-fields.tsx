@@ -1,46 +1,65 @@
+import { useQuery } from "@tanstack/react-query";
+import { ArrowDownIcon } from "lucide-react";
+import { useState } from "react";
 import { Label } from "#/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "#/components/ui/radio-group";
-import type { IResourceScope } from "../types";
+import {
+	getScopeCategoryOptions,
+	getScopeCourseOptions,
+	getScopeInstructorOptions,
+} from "../queries";
+import {
+	applyCategories,
+	applyCourses,
+	applyInstructors,
+	EMPTY_SCOPE,
+	isNarrowed,
+} from "../scope-cascade";
+import type { IRoleScope } from "../types";
 import { ScopePicker } from "./scope-picker";
 
-export const EMPTY_SCOPE: IResourceScope = {
-	categoryIds: [],
-	courseIds: [],
-	instructorIds: [],
-};
+export { EMPTY_SCOPE, isNarrowed };
 
-export const isNarrowed = (scope?: IResourceScope) =>
-	!!scope &&
-	(scope.categoryIds.length > 0 ||
-		scope.courseIds.length > 0 ||
-		scope.instructorIds.length > 0);
-
-export interface ScopeOptionSources {
-	categories: { value: number; label: string }[];
-	courses: { value: number; label: string; hint?: string }[];
-	instructors: { value: string; label: string; hint?: string }[];
-	isLoading?: boolean;
-}
-
-interface ResourceScopeFieldProps {
-	resource: string;
-	value: IResourceScope;
+interface RoleScopeFieldProps {
+	value: IRoleScope;
 	restricted: boolean;
 	onRestrictedChange: (restricted: boolean) => void;
-	onChange: (scope: IResourceScope) => void;
-	options: ScopeOptionSources;
+	onChange: (scope: IRoleScope) => void;
 }
 
-export function ResourceScopeField({
-	resource,
+export function RoleScopeField({
 	value,
 	restricted,
 	onRestrictedChange,
 	onChange,
-	options,
-}: ResourceScopeFieldProps) {
-	const patch = (next: Partial<IResourceScope>) =>
-		onChange({ ...value, ...next });
+}: RoleScopeFieldProps) {
+	const [categorySearch, setCategorySearch] = useState("");
+	const [instructorSearch, setInstructorSearch] = useState("");
+	const [courseSearch, setCourseSearch] = useState("");
+
+	const categories = useQuery({
+		...getScopeCategoryOptions(categorySearch),
+		enabled: restricted,
+	});
+	const instructors = useQuery({
+		...getScopeInstructorOptions(instructorSearch, value.categoryIds),
+		enabled: restricted,
+	});
+	const courses = useQuery({
+		...getScopeCourseOptions(
+			courseSearch,
+			value.categoryIds,
+			value.instructorIds,
+		),
+		enabled: restricted,
+	});
+
+	const setCategories = (categoryIds: number[]) =>
+		onChange(applyCategories(value, categoryIds));
+	const setInstructors = (instructorIds: string[]) =>
+		onChange(applyInstructors(value, instructorIds));
+	const setCourses = (courseIds: number[]) =>
+		onChange(applyCourses(value, courseIds));
 
 	return (
 		<div className="flex flex-col gap-3">
@@ -54,55 +73,136 @@ export function ResourceScopeField({
 				}}
 			>
 				<div className="flex items-center gap-2">
-					<RadioGroupItem value="all" id={`${resource}-all`} />
-					<Label htmlFor={`${resource}-all`} className="text-sm font-normal">
-						All
+					<RadioGroupItem value="all" id="role-scope-all" />
+					<Label htmlFor="role-scope-all" className="text-sm font-normal">
+						All courses
 					</Label>
 				</div>
 				<div className="flex items-center gap-2">
-					<RadioGroupItem value="selected" id={`${resource}-selected`} />
-					<Label
-						htmlFor={`${resource}-selected`}
-						className="text-sm font-normal"
-					>
+					<RadioGroupItem value="selected" id="role-scope-selected" />
+					<Label htmlFor="role-scope-selected" className="text-sm font-normal">
 						Selected only
 					</Label>
 				</div>
 			</RadioGroup>
 
 			{restricted ? (
-				<div className="grid gap-4 sm:grid-cols-3">
+				<div className="flex flex-col gap-3">
 					<ScopePicker
 						label="Categories"
-						options={options.categories}
+						options={(categories.data?.data ?? []).map((category) => ({
+							value: category.id,
+							label: category.title,
+						}))}
 						value={value.categoryIds}
-						onChange={(categoryIds) => patch({ categoryIds })}
+						onChange={setCategories}
+						search={categorySearch}
+						onSearchChange={setCategorySearch}
 						emptyText="No categories"
-						isLoading={options.isLoading}
+						isLoading={categories.isFetching}
 					/>
-					<ScopePicker
-						label="Courses"
-						options={options.courses}
-						value={value.courseIds}
-						onChange={(courseIds) => patch({ courseIds })}
-						emptyText="No courses"
-						isLoading={options.isLoading}
-					/>
+
+					<CascadeArrow />
+
 					<ScopePicker
 						label="Instructors"
-						options={options.instructors}
+						options={(instructors.data?.data ?? []).map((instructor) => ({
+							value: instructor.id,
+							label: instructor.name,
+							hint: instructor.email,
+						}))}
 						value={value.instructorIds}
-						onChange={(instructorIds) => patch({ instructorIds })}
-						emptyText="No instructors"
-						isLoading={options.isLoading}
+						onChange={setInstructors}
+						search={instructorSearch}
+						onSearchChange={setInstructorSearch}
+						emptyText={
+							value.categoryIds.length > 0
+								? "No instructors teach in the selected categories"
+								: "No instructors"
+						}
+						isLoading={instructors.isFetching}
+					/>
+
+					<CascadeArrow />
+
+					<ScopePicker
+						label="Courses"
+						options={(courses.data?.data ?? []).map((course) => ({
+							value: course.id,
+							label: course.title,
+						}))}
+						value={value.courseIds}
+						onChange={setCourses}
+						search={courseSearch}
+						onSearchChange={setCourseSearch}
+						emptyText="No courses match the selection above"
+						isLoading={courses.isFetching}
+					/>
+
+					<ScopeSummary
+						scope={value}
+						matched={courses.data?.data.length ?? 0}
+						hasMore={!!courses.data?.hasMore}
+						isSearching={courseSearch.trim().length > 0}
 					/>
 				</div>
 			) : (
 				<p className="text-sm text-muted-foreground">
-					Reaches everything. Pick “Selected only” to narrow by category, course
-					or instructor, the three add up rather than narrowing each other.
+					Reaches every course on the platform, and every enrolment,
+					transaction, learner and figure that follows from them.
 				</p>
 			)}
 		</div>
+	);
+}
+
+function CascadeArrow() {
+	return (
+		<div className="flex items-center gap-2 pl-1 text-xs text-muted-foreground">
+			<ArrowDownIcon className="size-3.5" aria-hidden />
+			narrows
+		</div>
+	);
+}
+
+function ScopeSummary({
+	scope,
+	matched,
+	hasMore,
+	isSearching,
+}: {
+	scope: IRoleScope;
+	matched: number;
+	hasMore: boolean;
+	isSearching: boolean;
+}) {
+	if (!isNarrowed(scope)) {
+		return (
+			<p className="text-sm text-muted-foreground">
+				Nothing selected yet, this role would reach no courses at all.
+			</p>
+		);
+	}
+
+	const parts: string[] = [];
+	if (scope.categoryIds.length > 0) {
+		parts.push(`${scope.categoryIds.length} categories`);
+	}
+	if (scope.instructorIds.length > 0) {
+		parts.push(`${scope.instructorIds.length} instructors`);
+	}
+	parts.push(
+		scope.courseIds.length > 0
+			? `${scope.courseIds.length} named courses`
+			: isSearching
+				? "all matching courses"
+				: `${matched}${hasMore ? "+" : ""} courses`,
+	);
+
+	return (
+		<p className="text-sm text-muted-foreground">
+			<span className="font-medium text-foreground">{parts.join(" · ")}</span>:
+			enrolments, transactions, learners and revenue all follow this.
+		</p>
 	);
 }

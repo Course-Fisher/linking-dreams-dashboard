@@ -8,11 +8,16 @@ export interface IActivityLog {
 	resource: string;
 	action: string;
 	entityId: string | null;
+	courseId: number | null;
+	isSecurityEvent: boolean;
 	method: string;
 	path: string;
 	statusCode: number | null;
 	ipAddress: string | null;
 	userAgent: string | null;
+	before: Record<string, unknown> | null;
+	after: Record<string, unknown> | null;
+	changedFields: string[] | null;
 	metadata: Record<string, unknown> | null;
 	createdAt: string;
 }
@@ -26,6 +31,7 @@ export interface IActivityActor {
 export interface IActivityFilterOptions {
 	actors: IActivityActor[];
 	resources: string[];
+	actions: string[];
 }
 
 export interface IActivityPage {
@@ -45,6 +51,7 @@ export interface IActivityParams extends Record<string, unknown> {
 	from?: string;
 	to?: string;
 	excludeSelf?: boolean;
+	securityOnly?: boolean;
 	sortBy?: "createdAt" | "action" | "resource";
 	sortOrder?: "asc" | "desc";
 }

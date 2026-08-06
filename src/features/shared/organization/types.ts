@@ -6,17 +6,18 @@ export interface IOrganization {
 	kind: "platform" | "instructor";
 	metadata?: Record<string, unknown>;
 	resources?: string[];
-	scopedResources?: string[];
+	scopeAwareResources?: string[];
 	resourceActions?: Record<string, string[]>;
 	permissions?: Record<string, string[]>;
+	scope?: IRoleScope | null;
 	createdAt: string;
 	updatedAt?: string;
 }
 
-export interface IResourceScope {
+export interface IRoleScope {
 	categoryIds: number[];
-	courseIds: number[];
 	instructorIds: string[];
+	courseIds: number[];
 }
 
 export interface IMember {
@@ -49,7 +50,7 @@ export interface IOrganizationRole {
 	organizationId: string;
 	role: string;
 	permission: Record<string, string[]>;
-	scopes?: Record<string, IResourceScope>;
+	scope?: IRoleScope | null;
 	createdAt: string;
 	updatedAt?: string;
 }
@@ -57,11 +58,11 @@ export interface IOrganizationRole {
 export type ICreateRolePayload = {
 	name: string;
 	permission: Record<string, string[]>;
-	scopes?: Record<string, IResourceScope>;
+	scope?: IRoleScope;
 };
 export type IUpdateRolePayload = {
 	permission: Record<string, string[]>;
-	scopes?: Record<string, IResourceScope>;
+	scope?: IRoleScope;
 };
 
 export interface IInvitation {
@@ -84,3 +85,21 @@ export type ICreateMemberPayload = {
 	department?: string;
 	lineManagerId?: string;
 };
+
+export interface IScopeCategoryOption {
+	id: number;
+	title: string;
+}
+
+export interface IScopeInstructorOption {
+	id: string;
+	name: string;
+	email: string;
+}
+
+export interface IScopeCourseOption {
+	id: number;
+	title: string;
+	categoryId: number | null;
+	teacherId: string;
+}

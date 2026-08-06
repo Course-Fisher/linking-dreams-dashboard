@@ -1,4 +1,5 @@
 import { axiosInstance } from "#/lib/api-client";
+import type { IPaginatedResponse } from "#/types";
 import type {
 	ICreateMemberPayload,
 	ICreateRolePayload,
@@ -6,6 +7,9 @@ import type {
 	IMember,
 	IOrganization,
 	IOrganizationRole,
+	IScopeCategoryOption,
+	IScopeCourseOption,
+	IScopeInstructorOption,
 	IUpdateMemberProfilePayload,
 	IUpdateRolePayload,
 } from "./types";
@@ -119,3 +123,51 @@ export const fetchInvitations = async () => {
 export const cancelInvitation = async (invitationId: string) => {
 	await axiosInstance.delete(`/organization/invitations/${invitationId}`);
 };
+
+export const fetchScopeCategoryOptions = async (params: {
+	search?: string;
+	limit?: number;
+}) => {
+	const { data } = await axiosInstance.get<
+		IPaginatedResponse<IScopeCategoryOption>
+	>("/organization/scope-options/categories", { params });
+	return data;
+};
+
+export const fetchScopeInstructorOptions = async (params: {
+	search?: string;
+	categoryIds?: number[];
+	limit?: number;
+}) => {
+	const { data } = await axiosInstance.get<
+		IPaginatedResponse<IScopeInstructorOption>
+	>("/organization/scope-options/instructors", {
+		params: serialiseScopeParams(params),
+	});
+	return data;
+};
+
+export const fetchScopeCourseOptions = async (params: {
+	search?: string;
+	categoryIds?: number[];
+	instructorIds?: string[];
+	limit?: number;
+}) => {
+	const { data } = await axiosInstance.get<
+		IPaginatedResponse<IScopeCourseOption>
+	>("/organization/scope-options/courses", {
+		params: serialiseScopeParams(params),
+	});
+	return data;
+};
+
+function serialiseScopeParams<T extends Record<string, unknown>>(params: T) {
+	return Object.fromEntries(
+		Object.entries(params).flatMap(([key, value]) => {
+			if (Array.isArray(value)) {
+				return value.length > 0 ? [[key, value.join(",")]] : [];
+			}
+			return value === undefined || value === "" ? [] : [[key, value]];
+		}),
+	);
+}

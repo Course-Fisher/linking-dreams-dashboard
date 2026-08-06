@@ -1,7 +1,16 @@
 import { queryOptions } from "@tanstack/react-query";
 import { authClient } from "#/lib/auth-client";
 import { organizationKeys } from "./constants";
-import { fetchCurrentOrganization, fetchMembers, fetchRoles } from "./services";
+import {
+	fetchCurrentOrganization,
+	fetchMembers,
+	fetchRoles,
+	fetchScopeCategoryOptions,
+	fetchScopeCourseOptions,
+	fetchScopeInstructorOptions,
+} from "./services";
+
+const SCOPE_PAGE_SIZE = 50;
 
 export const getCurrentOrganizationOptions = () =>
 	queryOptions({
@@ -33,4 +42,44 @@ export const getUsersOptions = () =>
 			return data?.users ?? [];
 		},
 		staleTime: 5 * 60 * 1000,
+	});
+
+export const getScopeCategoryOptions = (search: string) =>
+	queryOptions({
+		queryKey: organizationKeys.scopeCategories(search),
+		queryFn: () =>
+			fetchScopeCategoryOptions({ search, limit: SCOPE_PAGE_SIZE }),
+		placeholderData: (previous) => previous,
+	});
+
+export const getScopeInstructorOptions = (
+	search: string,
+	categoryIds: number[],
+) =>
+	queryOptions({
+		queryKey: organizationKeys.scopeInstructors(search, categoryIds),
+		queryFn: () =>
+			fetchScopeInstructorOptions({
+				search,
+				categoryIds,
+				limit: SCOPE_PAGE_SIZE,
+			}),
+		placeholderData: (previous) => previous,
+	});
+
+export const getScopeCourseOptions = (
+	search: string,
+	categoryIds: number[],
+	instructorIds: string[],
+) =>
+	queryOptions({
+		queryKey: organizationKeys.scopeCourses(search, categoryIds, instructorIds),
+		queryFn: () =>
+			fetchScopeCourseOptions({
+				search,
+				categoryIds,
+				instructorIds,
+				limit: SCOPE_PAGE_SIZE,
+			}),
+		placeholderData: (previous) => previous,
 	});

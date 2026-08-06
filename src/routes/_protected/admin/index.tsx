@@ -27,6 +27,8 @@ import {
 	StatCardGrid,
 	type StatDef,
 } from "#/features/shared/dashboard";
+import { ScopeBanner } from "#/features/shared/organization/components/scope-banner";
+import { useOwnScope } from "#/features/shared/organization/use-permission";
 import { formatMoney } from "#/lib/format";
 
 export const Route = createFileRoute("/_protected/admin/")({
@@ -123,8 +125,15 @@ function AdminDashboard() {
 		error,
 	} = useQuery(getAdminDashboardOverviewOptions());
 	const { data: revenue } = useQuery(getAdminDashboardRevenueOptions());
+	const { isScoped } = useOwnScope();
 
 	const data = overview ?? EMPTY_ADMIN_OVERVIEW;
+
+	const actionCards = isScoped
+		? ACTION_CARDS.filter(
+				(card) => card.key !== "pendingInstructorApplications",
+			)
+		: ACTION_CARDS;
 
 	if (error) {
 		return (
@@ -138,6 +147,8 @@ function AdminDashboard() {
 			description="Key metrics and performance across the platform."
 			isLoading={isLoading}
 		>
+			<ScopeBanner />
+
 			<section
 				aria-labelledby="needs-attention"
 				className="flex flex-col gap-3"
@@ -149,7 +160,7 @@ function AdminDashboard() {
 					Needs attention
 				</h2>
 				<StatCardGrid
-					stats={ACTION_CARDS}
+					stats={actionCards}
 					overview={data}
 					className="sm:grid-cols-3 xl:grid-cols-4"
 					tourId={null}
@@ -161,7 +172,7 @@ function AdminDashboard() {
 				overview={data}
 				revenueSeries={revenue?.byMonth}
 				className="xl:grid-cols-4"
-				animationOffset={ACTION_CARDS.length}
+				animationOffset={actionCards.length}
 			/>
 
 			<AnalyticsSection>
