@@ -1,5 +1,13 @@
 import { useAppForm } from "#/components/form";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import {
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
+import {
+	ChatArt,
+	DiscussionArt,
+} from "#/features/shared/courses/components/stepper/illustrations";
 import { WHOLE_COURSE_VALUE } from "#/features/shared/sections/constants";
 import { useSectionOptions } from "#/features/shared/sections/hooks";
 import {
@@ -9,6 +17,13 @@ import {
 } from "../constants";
 import { useCreateThread } from "../mutations";
 import { createThreadSchema } from "../schema";
+
+type ThreadFormValues = {
+	title: string;
+	body: string;
+	type: string;
+	sectionId: string;
+};
 
 export function ForumThreadForm({
 	courseId,
@@ -34,70 +49,68 @@ export function ForumThreadForm({
 			create.mutateAsync({
 				title: value.title,
 				body: value.body,
-				type: value.type,
+				type: value.type as ThreadType,
 				sectionId:
 					value.sectionId === WHOLE_COURSE_VALUE ? undefined : value.sectionId,
 			}),
 	});
 
-	return (
-		<FormDialog
-			title="New thread"
-			description="Start a forum discussion for this course"
-			open={open}
-			onOpenChange={onOpenChange}
-			contentClassName="sm:max-w-2xl"
-		>
-			<form
-				className="flex flex-col gap-4"
-				onSubmit={(e) => {
-					e.preventDefault();
-					form.handleSubmit();
-				}}
-			>
-				<div>
-					<h2 className="font-bold text-base">New thread</h2>
-					<p className="text-muted-foreground text-sm">
-						Everyone enrolled in this course can read and reply.
-					</p>
-				</div>
-
-				<form.AppField name="title">
-					{(field) => (
-						<field.TextField
-							label="Title"
-							placeholder="What's the discussion about?"
-							autoFocus
-						/>
-					)}
-				</form.AppField>
-
-				<div className="grid gap-4 sm:grid-cols-2">
-					<form.AppField name="type">
+	const steps: StepDef<ThreadFormValues>[] = [
+		{
+			key: "details",
+			eyebrow: "New thread",
+			title: "Start a discussion",
+			description: "Give your thread a clear title and set its type and scope.",
+			art: DiscussionArt,
+			canAdvance: (v) => v.title.trim().length > 0,
+			render: () => (
+				<>
+					<form.AppField name="title">
 						{(field) => (
-							<field.SelectField
-								label="Type"
-								options={THREAD_TYPES.map((value) => ({
-									value,
-									label: THREAD_TYPE_LABELS[value],
-								}))}
+							<field.TextField
+								label="Title"
+								placeholder="What's the discussion about?"
+								autoFocus
 							/>
 						)}
 					</form.AppField>
-
-					<form.AppField name="sectionId">
-						{(field) => (
-							<field.SelectField
-								label="Scope"
-								options={[
-									{ value: WHOLE_COURSE_VALUE, label: "Whole course" },
-									...sectionOptions,
-								]}
-							/>
-						)}
-					</form.AppField>
-				</div>
-
+					<div className="grid gap-4 sm:grid-cols-2">
+						<form.AppField name="type">
+							{(field) => (
+								<field.SelectField
+									label="Type"
+									options={THREAD_TYPES.map((value) => ({
+										value,
+										label: THREAD_TYPE_LABELS[value],
+									}))}
+								/>
+							)}
+						</form.AppField>
+						<form.AppField name="sectionId">
+							{(field) => (
+								<field.SelectField
+									label="Scope"
+									options={[
+										{ value: WHOLE_COURSE_VALUE, label: "Whole course" },
+										...sectionOptions,
+									]}
+								/>
+							)}
+						</form.AppField>
+					</div>
+				</>
+			),
+		},
+		{
+			key: "body",
+			eyebrow: "",
+			title: "Write your post",
+			description:
+				"Share the details, ask a question, start a conversation, or share an update.",
+			art: ChatArt,
+			canAdvance: (v) => v.body.trim().length > 0,
+			multiline: true,
+			render: () => (
 				<form.AppField name="body">
 					{(field) => (
 						<field.TextareaField
@@ -107,11 +120,31 @@ export function ForumThreadForm({
 						/>
 					)}
 				</form.AppField>
+			),
+		},
+	];
 
-				<form.AppForm>
-					<form.SubmitButton>Post thread</form.SubmitButton>
-				</form.AppForm>
-			</form>
+	return (
+		<FormDialog
+			title="New thread"
+			description="Start a forum discussion for this course"
+			open={open}
+			onOpenChange={onOpenChange}
+		>
+			<form.Subscribe selector={(s) => s.values}>
+				{(values) => (
+					<FormStepper<ThreadFormValues>
+						steps={steps}
+						values={values}
+						eyebrow="Forums"
+						submitLabel="Post thread"
+						pendingLabel="Posting…"
+						isPending={create.isPending}
+						onComplete={() => form.handleSubmit()}
+						onCancel={() => onOpenChange(false)}
+					/>
+				)}
+			</form.Subscribe>
 		</FormDialog>
 	);
 }
