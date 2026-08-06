@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CourseOverviewPage } from "#/features/admin/courses/views/overview";
+import { CourseDetailPage } from "#/features/admin/courses/views/course-detail";
 
 export const Route = createFileRoute("/_protected/admin/courses/$courseId/")({
 	component: RouteComponent,
@@ -8,9 +8,5 @@ export const Route = createFileRoute("/_protected/admin/courses/$courseId/")({
 function RouteComponent() {
 	const { courseId } = Route.useParams();
 
-	return (
-		<div className="flex flex-col gap-4 py-4">
-			<CourseOverviewPage courseId={courseId} />
-		</div>
-	);
+	return <CourseDetailPage courseId={courseId} />;
 }
