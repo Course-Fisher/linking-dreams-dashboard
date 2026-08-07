@@ -1,9 +1,4 @@
-import {
-	FileIcon,
-	FileSpreadsheetIcon,
-	FileTextIcon,
-	ImageIcon,
-} from "lucide-react";
+import { FileIcon, FileSpreadsheetIcon, FileTextIcon } from "lucide-react";
 import {
 	Attachment,
 	AttachmentContent,
@@ -12,16 +7,20 @@ import {
 	AttachmentTitle,
 	AttachmentTrigger,
 } from "#/components/ui/attachment";
-import type { IForumFile } from "../types";
+import { fileNameFromUrl, isImageUrl } from "#/lib/upload-file-types";
 
-const IMAGE_EXTENSIONS = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
-const SHEET_EXTENSIONS = /\.(xlsx?|csv)$/i;
-const DOC_EXTENSIONS = /\.(pdf|docx?|txt)$/i;
+export interface IAttachedFile {
+	id?: string;
+	url: string;
+	name?: string | null;
+}
 
-function fileIcon(name: string) {
-	if (SHEET_EXTENSIONS.test(name)) return FileSpreadsheetIcon;
-	if (DOC_EXTENSIONS.test(name)) return FileTextIcon;
-	if (IMAGE_EXTENSIONS.test(name)) return ImageIcon;
+const SHEET_EXTENSIONS = /\.(xlsx?|csv)(\?|$)/i;
+const DOC_EXTENSIONS = /\.(pdf|docx?|txt)(\?|$)/i;
+
+function fileIcon(url: string) {
+	if (SHEET_EXTENSIONS.test(url)) return FileSpreadsheetIcon;
+	if (DOC_EXTENSIONS.test(url)) return FileTextIcon;
 	return FileIcon;
 }
 
@@ -29,7 +28,7 @@ export function AttachmentList({
 	files,
 	size = "sm",
 }: {
-	files?: IForumFile[];
+	files?: IAttachedFile[];
 	size?: "default" | "sm" | "xs";
 }) {
 	if (!files?.length) return null;
@@ -37,10 +36,9 @@ export function AttachmentList({
 	return (
 		<AttachmentGroup>
 			{files.map((file) => {
-				const name = file.name ?? "Attachment";
-				const isImage =
-					IMAGE_EXTENSIONS.test(name) || IMAGE_EXTENSIONS.test(file.url);
-				const Icon = fileIcon(name);
+				const name = file.name ?? fileNameFromUrl(file.url) ?? "Attachment";
+				const isImage = isImageUrl(file.url);
+				const Icon = fileIcon(file.url);
 
 				return (
 					<Attachment key={file.id ?? file.url} size={size}>

@@ -1,4 +1,5 @@
 import { ExternalLinkIcon } from "lucide-react";
+import { AttachmentList } from "#/components/shared/attachment-list";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
@@ -34,6 +35,8 @@ export function ModuleAnnouncementPreviewDialog({
 				</div>
 
 				<RichTextContent html={item.content} className="text-sm" />
+
+				<AttachmentList files={item.files} />
 
 				{item.url && (
 					<Button variant="outline" size="sm" className="self-start" asChild>

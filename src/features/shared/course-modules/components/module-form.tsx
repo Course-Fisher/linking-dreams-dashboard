@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useAppForm } from "#/components/form";
 import { stripHtml } from "#/components/tiptap";
 import { FieldDescription, FieldLegend, FieldSet } from "#/components/ui/field";
@@ -7,6 +8,7 @@ import {
 	useCreateOfferModule,
 	useUpdateCourseModule,
 } from "#/features/shared/course-modules/mutations";
+import { getCourseModulesOptions } from "#/features/shared/course-modules/queries";
 import {
 	CHOICE_SLOTS,
 	filledChoices,
@@ -18,6 +20,10 @@ import type {
 	ICourseModule,
 	IOfferChoice,
 } from "#/features/shared/course-modules/types";
+import {
+	type ModuleDefaults,
+	nextModuleDefaults,
+} from "#/features/shared/course-modules/utils";
 import {
 	FormStepper,
 	type StepDef,
@@ -132,6 +138,11 @@ function stripEmptyChoices(values: ModuleValues): ModuleValues {
 	};
 }
 
+function stripOfferSchedule(values: ModuleValues): ModuleValues {
+	if (values.type !== "offer") return values;
+	return { ...values, startTime: "", endTime: "" };
+}
+
 interface ModuleFormProps {
 	courseId: string;
 	initialValues?: ICourseModule;
@@ -144,7 +155,26 @@ interface ModuleFormProps {
 
 type ModuleValues = ICreateModulePayload;
 
-export function ModuleForm({
+export function ModuleForm(props: ModuleFormProps) {
+	const isEdit = !!props.initialValues;
+
+	const { data: existingModules } = useQuery({
+		...getCourseModulesOptions(props.courseId),
+		enabled: !isEdit,
+	});
+
+	const carriedOver = isEdit ? null : nextModuleDefaults(existingModules?.data);
+
+	return (
+		<ModuleFormFields
+			key={carriedOver ? `carried-${carriedOver.startTime}` : "blank"}
+			{...props}
+			carriedOver={carriedOver}
+		/>
+	);
+}
+
+function ModuleFormFields({
 	courseId,
 	initialValues,
 	onSubmit: externalSubmit,
@@ -152,7 +182,8 @@ export function ModuleForm({
 	onCancel,
 	onSuccess,
 	canManageOffers = false,
-}: ModuleFormProps) {
+	carriedOver,
+}: ModuleFormProps & { carriedOver: ModuleDefaults | null }) {
 	const isEdit = !!initialValues;
 
 	const createCourseMutation = useCreateCourseModule(courseId, onSuccess);
@@ -163,10 +194,11 @@ export function ModuleForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
 			description: initialValues?.description ?? "",
-			joinClassUrl: initialValues?.joinClassUrl ?? "",
+			joinClassUrl:
+				initialValues?.joinClassUrl ?? carriedOver?.joinClassUrl ?? "",
 			recordedClassUrl: initialValues?.recordedClassUrl ?? "",
-			startTime: initialValues?.startTime ?? "",
-			endTime: initialValues?.endTime ?? "",
+			startTime: initialValues?.startTime ?? carriedOver?.startTime ?? "",
+			endTime: initialValues?.endTime ?? carriedOver?.endTime ?? "",
 			isPublished: initialValues?.isPublished ?? false,
 			status: initialValues?.status ?? "draft",
 			type: initialValues?.type ?? "regular",
@@ -174,7 +206,7 @@ export function ModuleForm({
 		},
 		validators: { onSubmit: moduleSchema },
 		onSubmit: async ({ value: submitted }) => {
-			const value = stripEmptyChoices(submitted);
+			const value = stripOfferSchedule(stripEmptyChoices(submitted));
 
 			if (externalSubmit) {
 				externalSubmit(value);
@@ -223,7 +255,9 @@ export function ModuleForm({
 					: "Name this live class",
 			description: isOffer
 				? "Give it a title and status."
-				: "Give it a title, schedule, and status.",
+				: carriedOver && !isEdit
+					? "Give it a title, schedule, and status. The times carry over from your last class, same slot, next week."
+					: "Give it a title, schedule, and status.",
 			art: LessonBasicsArt,
 			canAdvance: (v) =>
 				v.title.trim().length > 0 &&
@@ -345,7 +379,9 @@ export function ModuleForm({
 				eyebrow: "Links",
 				title: "Where does it happen?",
 				description:
-					"Add the live join link and, once available, the recording link, both optional.",
+					carriedOver?.joinClassUrl && !isEdit
+						? "The join link is the same room as your last class, change it if this one moved. The recording link is left blank; add it once the class has run."
+						: "Add the live join link and, once available, the recording link, both optional.",
 				art: LinkArt,
 				canAdvance: () => true,
 				render: () => (

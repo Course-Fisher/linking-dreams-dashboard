@@ -26,6 +26,7 @@ interface ListCardProps {
 	className?: string;
 	contentClassName?: string;
 	fill?: boolean;
+	scrollBody?: boolean;
 	children: ReactNode;
 }
 
@@ -44,6 +45,7 @@ export function ListCard({
 	className,
 	contentClassName,
 	fill = true,
+	scrollBody = true,
 	children,
 }: ListCardProps) {
 	return (
@@ -77,12 +79,14 @@ export function ListCard({
 						<div className={cn("flex flex-1 flex-col px-4", !fill && "py-4")}>
 							{isLoading ? loading : isError ? error : empty}
 						</div>
-					) : fill ? (
+					) : fill && scrollBody ? (
 						<ScrollArea className="min-h-0 flex-1">
 							<div className="flex min-h-full flex-1 flex-col px-4">
 								{children}
 							</div>
 						</ScrollArea>
+					) : fill ? (
+						<div className="flex min-h-0 flex-1 flex-col px-4">{children}</div>
 					) : (
 						<div className="px-4 py-4">{children}</div>
 					)}

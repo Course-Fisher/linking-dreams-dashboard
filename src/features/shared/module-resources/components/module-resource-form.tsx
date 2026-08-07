@@ -27,6 +27,7 @@ import {
 	SPECIFIC_STUDENTS_VALUE,
 } from "#/features/shared/sections/constants";
 import { useTargetableStudents } from "#/features/shared/sections/hooks";
+import { DOCUMENT_ACCEPT, IMAGE_ACCEPT } from "#/lib/upload-file-types";
 
 const moduleResourceFormSchema = z.object({
 	title: z.string().min(1, "Title is required"),
@@ -65,13 +66,12 @@ const TYPE_OPTIONS: { label: string; value: ResourceType }[] = [
 	{ label: "Text", value: "text" },
 	{ label: "Image", value: "image" },
 	{ label: "Video", value: "video" },
-	{ label: "PDF / Document", value: "pdf" },
+	{ label: "Document (PDF, Word, Excel)", value: "pdf" },
 ];
 
 const ACCEPT_BY_TYPE: Partial<Record<ResourceType, string>> = {
-	image: "image/*",
-	video: "video/*",
-	pdf: "application/pdf",
+	image: IMAGE_ACCEPT,
+	pdf: DOCUMENT_ACCEPT,
 };
 
 export function ModuleResourceForm({
@@ -177,11 +177,24 @@ export function ModuleResourceForm({
 			render: () => (
 				<form.Subscribe selector={(state) => state.values.type}>
 					{(type) => {
-						if (type === "link") {
+						if (type === "link" || type === "video") {
+							const isVideo = type === "video";
 							return (
 								<form.AppField name="url">
 									{(field) => (
-										<field.TextField label="URL" placeholder="https://..." />
+										<field.TextField
+											label={isVideo ? "Video URL" : "URL"}
+											placeholder={
+												isVideo
+													? "https://www.youtube.com/watch?v=..."
+													: "https://..."
+											}
+											description={
+												isVideo
+													? "Paste a link from YouTube, Vimeo or any video host."
+													: undefined
+											}
+										/>
 									)}
 								</form.AppField>
 							);

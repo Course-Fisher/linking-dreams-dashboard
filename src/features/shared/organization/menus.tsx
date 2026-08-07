@@ -233,7 +233,6 @@ export const MENUS: readonly MenuModule[] = [
 	{ resource: "faqs", actions: CRUD },
 	{ resource: "announcements", actions: CRUD },
 	{ resource: "reviews", actions: CRUD },
-	{ resource: "forums", actions: CRUD },
 	{ resource: "organization", actions: ["read", "manage"] },
 	{ resource: "ac", actions: CRUD },
 ];

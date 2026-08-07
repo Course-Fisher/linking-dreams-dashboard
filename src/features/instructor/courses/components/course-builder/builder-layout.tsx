@@ -9,7 +9,7 @@ import {
 	ImageIcon,
 	LightbulbIcon,
 	ListTodoIcon,
-	MessageSquareTextIcon,
+	MessageCircleIcon,
 	MessagesSquareIcon,
 	PercentIcon,
 	SlidersHorizontalIcon,
@@ -36,13 +36,13 @@ import { CoursePreviewButton } from "#/features/instructor/courses/views/details
 import { CourseReviewTab } from "#/features/instructor/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
 import { CertificateDesignView } from "#/features/shared/certificates/views";
+import { CourseChatTab } from "#/features/shared/course-chat";
 import { useSubmitForReview } from "#/features/shared/course-review/mutations";
 import {
 	type CourseBuilderCheck,
 	type CourseBuilderNavGroup,
 	CourseBuilderLayout as SharedCourseBuilderLayout,
 } from "#/features/shared/courses/components/course-builder-layout";
-import { CourseForumTab } from "#/features/shared/forums";
 import { DEFAULT_COURSE_BUILDER_TAB } from "./builder-tabs";
 
 const routeApi = getRouteApi("/_protected/instructor/courses/$courseId/edit");
@@ -80,7 +80,7 @@ const NAV_GROUPS = [
 	},
 	{
 		label: "Community",
-		items: [{ key: "forums", label: "Forums", icon: MessageSquareTextIcon }],
+		items: [{ key: "chat", label: "Group chat", icon: MessageCircleIcon }],
 	},
 ] as const satisfies readonly CourseBuilderNavGroup<string>[];
 
@@ -174,8 +174,8 @@ export function CourseBuilderLayout({
 				);
 			case "liveClasses":
 				return <ModulesPage courseId={courseId} />;
-			case "forums":
-				return <CourseForumTab courseId={courseId} />;
+			case "chat":
+				return <CourseChatTab courseId={courseId} />;
 			case "certificateDesign":
 				return <CertificateDesignView courseId={courseId} />;
 			default:

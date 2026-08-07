@@ -2,7 +2,6 @@ import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { forumsKeys } from "#/features/shared/forums/constants";
 import { notificationsKeys } from "#/features/shared/notifications/constants";
 import { API_BASE_URL } from "#/lib/api-client";
 
@@ -23,9 +22,6 @@ export function useNotificationsStream() {
 						message: string;
 					};
 					queryClient.invalidateQueries({ queryKey: notificationsKeys.all });
-					if (notification.type?.startsWith("forum_")) {
-						queryClient.invalidateQueries({ queryKey: forumsKeys.all });
-					}
 					toast.info("New Notification", {
 						description: notification.message,
 					});

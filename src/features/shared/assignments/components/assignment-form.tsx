@@ -2,7 +2,7 @@ import { useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
-import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
+import { MultiFileUpload } from "#/components/shared/multi-file-upload";
 import { StudentPickerField } from "#/components/shared/student-picker-field";
 import { FieldLabel } from "#/components/ui/field";
 import {
@@ -144,31 +144,12 @@ export function AssignmentForm({
 							<field.NumberField label="Max score" placeholder="100" min={0} />
 						)}
 					</form.AppField>
-					<FieldLabel>Attachment (optional)</FieldLabel>
-					<div className="flex flex-col gap-3">
-						{files.map((url, index) => (
-							<AttachmentImageUpload
-								// biome-ignore lint/suspicious/noArrayIndexKey: files are appended/removed by index, url can repeat
-								key={index}
-								value={url}
-								onChange={(newUrl) => {
-									const next = [...files];
-									next[index] = newUrl;
-									setFiles(next);
-								}}
-								onRemove={() => setFiles(files.filter((_, i) => i !== index))}
-								folder="linking-dreams/assignments"
-							/>
-						))}
-						<AttachmentImageUpload
-							key={files.length}
-							value={undefined}
-							onChange={(url) => setFiles([...files, url])}
-							onRemove={() => {}}
-							folder="linking-dreams/assignments"
-							label="Add file"
-						/>
-					</div>
+					<FieldLabel>Reference material (optional)</FieldLabel>
+					<MultiFileUpload
+						files={files}
+						onChange={setFiles}
+						folder="linking-dreams/assignments"
+					/>
 				</>
 			),
 		},

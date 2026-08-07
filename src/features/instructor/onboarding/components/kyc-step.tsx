@@ -1,4 +1,4 @@
-import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
+import { AttachmentUpload } from "#/components/shared/attachment-upload";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import {
 	Field,
@@ -151,7 +151,7 @@ export function KycStep({
 
 					<Field>
 						<FieldLabel>Front of document</FieldLabel>
-						<AttachmentImageUpload
+						<AttachmentUpload
 							value={document.frontUrl}
 							label="Upload the front of your document"
 							folder="linking-dreams/kyc"
@@ -163,7 +163,7 @@ export function KycStep({
 					{idType.requiresBackImage && (
 						<Field>
 							<FieldLabel>Back of document</FieldLabel>
-							<AttachmentImageUpload
+							<AttachmentUpload
 								value={document.backUrl}
 								label="Upload the back of your document"
 								folder="linking-dreams/kyc"

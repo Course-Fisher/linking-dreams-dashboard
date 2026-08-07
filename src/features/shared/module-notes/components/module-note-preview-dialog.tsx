@@ -1,4 +1,4 @@
-import { PaperclipIcon } from "lucide-react";
+import { AttachmentList } from "#/components/shared/attachment-list";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
@@ -34,22 +34,7 @@ export function ModuleNotePreviewDialog({
 
 				<RichTextContent html={item.content} className="text-sm" />
 
-				{item.files.length > 0 && (
-					<div className="flex flex-col gap-2">
-						{item.files.map((file) => (
-							<a
-								key={file.id}
-								href={file.url}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="flex items-center gap-2 rounded-lg border p-2.5 text-sm hover:bg-muted"
-							>
-								<PaperclipIcon className="size-4 shrink-0 text-muted-foreground" />
-								<span className="truncate">{file.url.split("/").pop()}</span>
-							</a>
-						))}
-					</div>
-				)}
+				<AttachmentList files={item.files} />
 			</div>
 		</ViewDialog>
 	);

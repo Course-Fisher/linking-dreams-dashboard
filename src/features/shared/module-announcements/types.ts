@@ -1,8 +1,15 @@
+export interface IModuleAnnouncementFile {
+	id?: string;
+	url: string;
+	name?: string | null;
+}
+
 export interface IModuleAnnouncement {
 	id: string;
 	title: string;
 	content: string;
 	url?: string | null;
+	files?: IModuleAnnouncementFile[];
 	isPublished: boolean;
 	courseId?: string;
 	moduleId?: string;

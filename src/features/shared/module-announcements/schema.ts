@@ -21,6 +21,7 @@ export type ICreateModuleAnnouncementPayload = {
 	isPublished: boolean;
 	studentIds?: string[];
 	moduleId: string;
+	files?: { url: string; name?: string }[];
 };
 export type IUpdateModuleAnnouncementPayload =
 	Partial<ICreateModuleAnnouncementPayload>;

@@ -59,7 +59,6 @@ export function CourseChatPanel({
 	const remove = useDeleteChatMessage(courseId);
 	const markRead = useMarkChatRead(courseId);
 
-	const [replyingTo, setReplyingTo] = useState<IChatMessageRow | null>(null);
 	const [editing, setEditing] = useState<IChatMessageRow | null>(null);
 
 	const messages = useMemo(() => {
@@ -101,7 +100,6 @@ export function CourseChatPanel({
 							message={message}
 							isOwn={isOwn}
 							canManage={canManage}
-							onReply={setReplyingTo}
 							onEdit={setEditing}
 							onDelete={(id) => remove.mutate(id)}
 						/>
@@ -126,13 +124,12 @@ export function CourseChatPanel({
 			setEditing(null);
 			return;
 		}
-		send.mutate({ body, parentId: replyingTo?.id });
-		setReplyingTo(null);
+		send.mutate({ body });
 	}
 
 	return (
 		<div className={cn("flex min-h-0 flex-1 flex-col gap-3", className)}>
-			<div className="flex items-center gap-2">
+			<div className="flex shrink-0 items-center gap-2">
 				<ChatMembersSheet courseId={courseId} />
 				{unread && unread.unreadCount > 0 && (
 					<Badge variant="info">{unread.unreadCount} unread</Badge>
@@ -162,22 +159,17 @@ export function CourseChatPanel({
 				}
 			/>
 
-			<div className="flex flex-col gap-2">
-				{(replyingTo || editing) && (
+			<div className="flex shrink-0 flex-col gap-2">
+				{editing && (
 					<div className="flex items-center gap-2 rounded-md border px-2 py-1">
 						<span className="min-w-0 flex-1 truncate text-muted-foreground text-xs">
-							{editing
-								? `Editing, ${editing.body}`
-								: `Replying to ${replyingTo?.author?.name ?? "a message"}, ${replyingTo?.body}`}
+							Editing, {editing.body}
 						</span>
 						<Button
 							size="sm"
 							variant="ghost"
-							aria-label={editing ? "Cancel edit" : "Cancel reply"}
-							onClick={() => {
-								setReplyingTo(null);
-								setEditing(null);
-							}}
+							aria-label="Cancel edit"
+							onClick={() => setEditing(null)}
 						>
 							<XIcon />
 						</Button>

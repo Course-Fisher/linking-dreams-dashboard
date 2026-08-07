@@ -16,13 +16,6 @@ export interface IChatMessageRow {
 	authorId: string;
 	author?: IChatAuthor;
 	body: string;
-	parentId: number | null;
-	parent?: {
-		id: number;
-		body: string;
-		authorId: string;
-		author?: { id: string; name: string };
-	} | null;
 	files: IChatFile[];
 	isEdited: boolean;
 	editedAt: string | null;

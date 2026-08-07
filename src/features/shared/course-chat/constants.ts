@@ -15,4 +15,6 @@ export const courseChatKeys = {
 
 export const CHAT_PAGE_SIZE = 30;
 
+export const MEMBERS_PAGE_SIZE = 50;
+
 export const READ_DEBOUNCE_MS = 1000;

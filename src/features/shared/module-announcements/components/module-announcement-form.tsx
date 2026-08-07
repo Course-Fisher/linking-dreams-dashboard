@@ -1,6 +1,7 @@
 import { useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { useAppForm } from "#/components/form";
+import { MultiFileUpload } from "#/components/shared/multi-file-upload";
 import { StudentPickerField } from "#/components/shared/student-picker-field";
 import {
 	FormStepper,
@@ -10,6 +11,7 @@ import {
 	AudienceArt,
 	LessonContentArt,
 	MegaphoneArt,
+	ResourceArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 import {
 	type ICreateModuleAnnouncementPayload,
@@ -68,6 +70,9 @@ export function ModuleAnnouncementForm({
 	const [studentIds, setStudentIds] = useState<string[]>(
 		() => initialValues?.recipientIds ?? [],
 	);
+	const [files, setFiles] = useState<string[]>(
+		() => initialValues?.files?.map((f) => f.url) ?? [],
+	);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -91,6 +96,7 @@ export function ModuleAnnouncementForm({
 					: isSpecificStudentsScope(value.scope)
 						? studentIds
 						: [],
+				files: files.map((url) => ({ url })),
 			});
 		},
 	});
@@ -150,6 +156,22 @@ export function ModuleAnnouncementForm({
 				<form.AppField name="content">
 					{(field) => <field.RichTextField />}
 				</form.AppField>
+			),
+		},
+		{
+			key: "files",
+			eyebrow: "Files",
+			title: "Attach files (optional)",
+			description:
+				"The handout, slide deck or sheet this announcement is about.",
+			art: ResourceArt,
+			canAdvance: () => true,
+			render: () => (
+				<MultiFileUpload
+					files={files}
+					onChange={setFiles}
+					folder="linking-dreams/module-announcements"
+				/>
 			),
 		},
 	];

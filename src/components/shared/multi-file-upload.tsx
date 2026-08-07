@@ -1,4 +1,5 @@
-import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
+import { AttachmentUpload } from "#/components/shared/attachment-upload";
+import { DOCUMENT_ACCEPT, DOCUMENT_ACCEPT_HINT } from "#/lib/upload-file-types";
 
 interface MultiFileUploadProps {
 	files: string[];
@@ -10,13 +11,13 @@ interface MultiFileUploadProps {
 export function MultiFileUpload({
 	files,
 	onChange,
-	accept,
+	accept = DOCUMENT_ACCEPT,
 	folder = "linking-dreams",
 }: MultiFileUploadProps) {
 	return (
 		<div className="flex flex-col gap-3">
 			{files.map((url, index) => (
-				<AttachmentImageUpload
+				<AttachmentUpload
 					// biome-ignore lint/suspicious/noArrayIndexKey: files are appended/removed by index, url can repeat
 					key={index}
 					value={url}
@@ -30,7 +31,7 @@ export function MultiFileUpload({
 					folder={folder}
 				/>
 			))}
-			<AttachmentImageUpload
+			<AttachmentUpload
 				key={files.length}
 				value={undefined}
 				onChange={(url) => onChange([...files, url])}
@@ -39,6 +40,11 @@ export function MultiFileUpload({
 				folder={folder}
 				label="Add file"
 			/>
+			{accept === DOCUMENT_ACCEPT && (
+				<p className="text-muted-foreground text-xs">
+					{DOCUMENT_ACCEPT_HINT} · max 10MB each
+				</p>
+			)}
 		</div>
 	);
 }

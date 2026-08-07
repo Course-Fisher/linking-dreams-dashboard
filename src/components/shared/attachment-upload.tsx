@@ -1,5 +1,13 @@
 import axios from "axios";
-import { ImageIcon, RefreshCwIcon, TriangleAlertIcon, XIcon } from "lucide-react";
+import {
+	FileIcon,
+	FileSpreadsheetIcon,
+	FileTextIcon,
+	ImageIcon,
+	RefreshCwIcon,
+	TriangleAlertIcon,
+	XIcon,
+} from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -13,8 +21,13 @@ import {
 	AttachmentTrigger,
 } from "#/components/ui/attachment";
 import { Spinner } from "#/components/ui/spinner";
+import {
+	fileNameFromUrl,
+	IMAGE_ACCEPT,
+	isImageUrl,
+} from "#/lib/upload-file-types";
 
-interface AttachmentImageUploadProps {
+interface AttachmentUploadProps {
 	value?: string;
 	onChange: (url: string) => void;
 	onRemove: () => void;
@@ -25,16 +38,25 @@ interface AttachmentImageUploadProps {
 	className?: string;
 }
 
-export function AttachmentImageUpload({
+const SHEET_EXTENSIONS = /\.(xlsx?|csv)(\?|$)/i;
+const DOC_EXTENSIONS = /\.(pdf|docx?|txt)(\?|$)/i;
+
+function fileIcon(url: string) {
+	if (SHEET_EXTENSIONS.test(url)) return FileSpreadsheetIcon;
+	if (DOC_EXTENSIONS.test(url)) return FileTextIcon;
+	return FileIcon;
+}
+
+export function AttachmentUpload({
 	value,
 	onChange,
 	onRemove,
 	folder = "linking-dreams",
-	accept = "image/*",
+	accept = IMAGE_ACCEPT,
 	label = "Upload image",
 	maxSizeMb = 10,
 	className,
-}: AttachmentImageUploadProps) {
+}: AttachmentUploadProps) {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [isUploading, setIsUploading] = useState(false);
 	const [isDragging, setIsDragging] = useState(false);
@@ -66,7 +88,7 @@ export function AttachmentImageUpload({
 			formData.append("upload_preset", uploadPreset);
 			formData.append("folder", folder);
 			const response = await axios.post(
-				`https://api.cloudinary.com/v1_1/${cloudName}/upload`,
+				`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
 				formData,
 				{
 					onUploadProgress: (e) => {
@@ -79,7 +101,7 @@ export function AttachmentImageUpload({
 		} catch (err: unknown) {
 			const msg =
 				(err as { response?: { data?: { error?: { message?: string } } } })
-					?.response?.data?.error?.message ?? "Failed to upload image";
+					?.response?.data?.error?.message ?? "Failed to upload file";
 			setError(msg);
 			toast.error(msg);
 		} finally {
@@ -89,7 +111,22 @@ export function AttachmentImageUpload({
 	}
 
 	const openPicker = () => inputRef.current?.click();
-	const state = error ? "error" : isUploading ? "uploading" : value ? "done" : "idle";
+	const state = error
+		? "error"
+		: isUploading
+			? "uploading"
+			: value
+				? "done"
+				: "idle";
+
+	const isImage = !!value && isImageUrl(value);
+	const Icon = value ? fileIcon(value) : ImageIcon;
+	const title = value
+		? isImage
+			? "Image"
+			: (fileNameFromUrl(value) ?? "File")
+		: label;
+	const noun = isImage ? "image" : "file";
 
 	return (
 		<Attachment
@@ -109,20 +146,20 @@ export function AttachmentImageUpload({
 		>
 			{!value && <AttachmentTrigger onClick={openPicker} aria-label={label} />}
 
-			<AttachmentMedia variant={value && !error ? "image" : "icon"}>
+			<AttachmentMedia variant={isImage && !error ? "image" : "icon"}>
 				{isUploading ? (
 					<Spinner />
 				) : error ? (
 					<TriangleAlertIcon />
-				) : value ? (
+				) : isImage ? (
 					<img src={value} alt="" />
 				) : (
-					<ImageIcon />
+					<Icon />
 				)}
 			</AttachmentMedia>
 
 			<AttachmentContent>
-				<AttachmentTitle>{value ? "Image" : label}</AttachmentTitle>
+				<AttachmentTitle>{title}</AttachmentTitle>
 				<AttachmentDescription>
 					{error
 						? `${error} · retry`
@@ -136,7 +173,7 @@ export function AttachmentImageUpload({
 
 			{value && !isUploading && (
 				<AttachmentActions>
-					<AttachmentAction onClick={openPicker} aria-label="Replace image">
+					<AttachmentAction onClick={openPicker} aria-label={`Replace ${noun}`}>
 						<RefreshCwIcon />
 					</AttachmentAction>
 					<AttachmentAction
@@ -144,7 +181,7 @@ export function AttachmentImageUpload({
 							setError(null);
 							onRemove();
 						}}
-						aria-label="Remove image"
+						aria-label={`Remove ${noun}`}
 					>
 						<XIcon className="text-destructive" />
 					</AttachmentAction>

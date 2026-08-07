@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
-import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
+import { AttachmentUpload } from "#/components/shared/attachment-upload";
 import {
 	Field,
 	FieldGroup,
@@ -153,7 +153,7 @@ function BrandingTab({ settings }: { settings: IAppSettings }) {
 					<div className="grid gap-4 sm:grid-cols-2">
 						<Field>
 							<FieldLabel>Logo</FieldLabel>
-							<AttachmentImageUpload
+							<AttachmentUpload
 								value={settings.logoUrl ?? undefined}
 								onChange={(url) => mutation.mutate({ logoUrl: url })}
 								onRemove={() => mutation.mutate({ logoUrl: "" })}
@@ -163,7 +163,7 @@ function BrandingTab({ settings }: { settings: IAppSettings }) {
 						</Field>
 						<Field>
 							<FieldLabel>Favicon</FieldLabel>
-							<AttachmentImageUpload
+							<AttachmentUpload
 								value={settings.faviconUrl ?? undefined}
 								onChange={(url) => mutation.mutate({ faviconUrl: url })}
 								onRemove={() => mutation.mutate({ faviconUrl: "" })}
@@ -180,7 +180,7 @@ function BrandingTab({ settings }: { settings: IAppSettings }) {
 				<FieldGroup>
 					<Field>
 						<FieldLabel>Manual checkout QR code</FieldLabel>
-						<AttachmentImageUpload
+						<AttachmentUpload
 							value={settings.paymentQrImageUrl ?? undefined}
 							onChange={(url) => mutation.mutate({ paymentQrImageUrl: url })}
 							onRemove={() => mutation.mutate({ paymentQrImageUrl: "" })}

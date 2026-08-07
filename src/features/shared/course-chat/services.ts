@@ -1,6 +1,6 @@
 import type { IPagedResponse } from "#/features/shared/enrollments/types";
 import { axiosInstance } from "#/lib/api-client";
-import { CHAT_PAGE_SIZE } from "./constants";
+import { CHAT_PAGE_SIZE, MEMBERS_PAGE_SIZE } from "./constants";
 import type { IChatMember, IChatMessageRow, IChatUnread } from "./types";
 
 export async function getChatMessages(
@@ -16,13 +16,10 @@ export async function getChatMessages(
 
 export async function sendChatMessage(
 	courseId: string,
-	payload: { body: string; parentId?: number; files?: File[] },
+	payload: { body: string; files?: File[] },
 ) {
 	const form = new FormData();
 	form.append("body", payload.body);
-	if (payload.parentId !== undefined) {
-		form.append("parentId", String(payload.parentId));
-	}
 	for (const file of payload.files ?? []) form.append("files", file);
 
 	const { data } = await axiosInstance.post<IChatMessageRow>(
@@ -75,10 +72,13 @@ export async function getChatUnread() {
 	return data;
 }
 
-export async function getChatMembers(courseId: string) {
+export async function getChatMembers(
+	courseId: string,
+	params: { page?: number; limit?: number } = {},
+) {
 	const { data } = await axiosInstance.get<IPagedResponse<IChatMember>>(
 		`/courses/${courseId}/chat/members`,
-		{ params: { limit: 100 } },
+		{ params: { limit: MEMBERS_PAGE_SIZE, ...params } },
 	);
 	return data;
 }

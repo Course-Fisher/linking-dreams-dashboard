@@ -33,9 +33,12 @@ export const getChatUnreadOptions = () =>
 	});
 
 export const getChatMembersOptions = (courseId: string) =>
-	queryOptions({
+	infiniteQueryOptions({
 		queryKey: courseChatKeys.members(courseId),
-		queryFn: () => getChatMembers(courseId),
+		queryFn: ({ pageParam }) => getChatMembers(courseId, { page: pageParam }),
+		initialPageParam: 1,
+		getNextPageParam: (lastPage, allPages) =>
+			lastPage.hasMore ? allPages.length + 1 : undefined,
 		staleTime: 5 * 60 * 1000,
 		enabled: courseId.length > 0,
 	});

@@ -54,21 +54,13 @@ export function useSendChatMessage(courseId: string) {
 	const { data: session } = authClient.useSession();
 
 	return useMutation({
-		mutationFn: (payload: {
-			body: string;
-			parentId?: number;
-			files?: File[];
-		}) => sendChatMessage(courseId, payload),
+		mutationFn: (payload: { body: string; files?: File[] }) =>
+			sendChatMessage(courseId, payload),
 		onMutate: async (payload) => {
 			await queryClient.cancelQueries({ queryKey: key });
 			const previous = queryClient.getQueryData<ChatCache>(key);
 
 			if (previous && session?.user) {
-				const parent = payload.parentId
-					? previous.pages
-							.flatMap((page) => page.data)
-							.find((m) => m.id === payload.parentId)
-					: undefined;
 				const now = new Date().toISOString();
 
 				queryClient.setQueryData<ChatCache>(
@@ -83,15 +75,6 @@ export function useSendChatMessage(courseId: string) {
 							image: session.user.image,
 						},
 						body: payload.body,
-						parentId: payload.parentId ?? null,
-						parent: parent
-							? {
-									id: parent.id,
-									body: parent.body,
-									authorId: parent.authorId,
-									author: parent.author,
-								}
-							: null,
 						files: [],
 						isEdited: false,
 						editedAt: null,

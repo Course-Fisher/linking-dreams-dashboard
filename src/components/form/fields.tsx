@@ -2,7 +2,7 @@ import { format, formatISO } from "date-fns";
 import { CalendarIcon, ClockIcon, InfoIcon, PlusIcon, XIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
-import { AttachmentImageUpload } from "#/components/shared/attachment-image-upload";
+import { AttachmentUpload } from "#/components/shared/attachment-upload";
 import { Combobox } from "#/components/shared/combobox";
 import { Dropzone } from "#/components/shared/dropzone";
 import { ImageFileUpload } from "#/components/shared/image-file-upload";
@@ -735,7 +735,7 @@ export function AttachmentImageField({
 	return (
 		<Field data-invalid={isInvalid} className={className}>
 			{label && <FieldLabel>{label}</FieldLabel>}
-			<AttachmentImageUpload
+			<AttachmentUpload
 				value={field.state.value}
 				onChange={(url) => field.handleChange(url)}
 				onRemove={() => field.handleChange("")}

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { UsersIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
@@ -11,6 +11,7 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from "#/components/ui/sheet";
+import { Spinner } from "#/components/ui/spinner";
 import { getChatMembersOptions } from "../queries";
 
 function initials(name: string): string {
@@ -26,15 +27,17 @@ function initials(name: string): string {
 }
 
 export function ChatMembersSheet({ courseId }: { courseId: string }) {
-	const { data } = useQuery(getChatMembersOptions(courseId));
-	const members = data?.data ?? [];
+	const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
+		useInfiniteQuery(getChatMembersOptions(courseId));
+
+	const members = data?.pages.flatMap((page) => page.data) ?? [];
 
 	return (
 		<Sheet>
 			<SheetTrigger asChild>
 				<Button size="sm" variant="outline">
 					<UsersIcon />
-					{members.length || "-"}
+					{members.length ? `${members.length}${hasNextPage ? "+" : ""}` : "-"}
 				</Button>
 			</SheetTrigger>
 			<SheetContent className="flex flex-col gap-4 p-4">
@@ -45,7 +48,7 @@ export function ChatMembersSheet({ courseId }: { courseId: string }) {
 					</SheetDescription>
 				</SheetHeader>
 
-				<ul className="flex flex-col gap-2 overflow-y-auto">
+				<ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
 					{members.map((member) => (
 						<li key={member.id} className="flex items-center gap-2">
 							<Avatar size="sm">
@@ -61,6 +64,17 @@ export function ChatMembersSheet({ courseId }: { courseId: string }) {
 						</li>
 					))}
 				</ul>
+
+				{hasNextPage && (
+					<Button
+						variant="outline"
+						disabled={isFetchingNextPage}
+						onClick={() => fetchNextPage()}
+					>
+						{isFetchingNextPage && <Spinner data-icon="inline-start" />}
+						Load more members
+					</Button>
+				)}
 			</SheetContent>
 		</Sheet>
 	);
