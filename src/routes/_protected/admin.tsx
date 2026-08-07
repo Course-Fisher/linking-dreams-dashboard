@@ -117,9 +117,9 @@ function RouteComponent() {
 	}
 
 	return (
-		<SidebarProvider>
+		<SidebarProvider className="h-svh overflow-hidden">
 			<AdminSidebar user={session.user as IUser} />
-			<SidebarInset>
+			<SidebarInset className="min-h-0 overflow-hidden">
 				<header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
 					<div className="flex items-center gap-2">
 						<SidebarTrigger className="-ml-1" />
@@ -131,7 +131,7 @@ function RouteComponent() {
 					</div>
 					<HeaderTools userRole="admin" />
 				</header>
-				<div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 pt-0 *:min-h-0 md:h-[calc(100svh-6rem)] md:*:h-full">
+				<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4 pt-0 *:h-full *:min-h-0">
 					{isForbidden ? <NotFoundView homeHref="/admin" /> : <Outlet />}
 				</div>
 			</SidebarInset>
