@@ -106,7 +106,10 @@ export function ChatThread({
 
 											<BubbleGroup>
 												{item.messages.map((message) => (
-													<div key={message.id} className="flex flex-col gap-1">
+													<div
+														key={message.id}
+														className="group/row flex flex-col gap-1"
+													>
 														<Bubble
 															variant={
 																message.variant ??

@@ -4,6 +4,7 @@ import { useDroppable } from "@dnd-kit/core";
 import { XIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
 import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { cn } from "#/lib/utils";
@@ -46,7 +47,7 @@ export function GroupColumn({
 			ref={setNodeRef}
 			style={accentStyle}
 			className={cn(
-				"flex h-full min-w-0 flex-col gap-2 rounded-md border bg-muted/20 p-2.5 transition-colors",
+				"flex max-h-[26rem] min-w-0 flex-col gap-2 rounded-md border bg-muted/20 p-2.5 transition-colors",
 				isOver && "border-primary bg-primary/5",
 			)}
 		>
@@ -72,21 +73,23 @@ export function GroupColumn({
 
 			{!isPool && priceInput}
 
-			<div className="flex min-h-12 flex-1 flex-col gap-1.5">
-				{modules.length === 0 ? (
-					<p className="rounded-md border border-dashed p-2 text-center text-[0.65rem] text-muted-foreground">
-						Drop live classes here
-					</p>
-				) : (
-					modules.map((module, moduleIndex) => (
-						<ModuleChip
-							key={module.id}
-							module={module}
-							accentIndex={accentIndex ?? moduleIndex}
-						/>
-					))
-				)}
-			</div>
+			<ScrollArea className="min-h-12 flex-1">
+				<div className="flex flex-col gap-1.5 pr-2.5">
+					{modules.length === 0 ? (
+						<p className="rounded-md border border-dashed p-2 text-center text-[0.65rem] text-muted-foreground">
+							Drop live classes here
+						</p>
+					) : (
+						modules.map((module, moduleIndex) => (
+							<ModuleChip
+								key={module.id}
+								module={module}
+								accentIndex={accentIndex ?? moduleIndex}
+							/>
+						))
+					)}
+				</div>
+			</ScrollArea>
 
 			{onRemove && isRemoveOpen && (
 				<DeleteDialog

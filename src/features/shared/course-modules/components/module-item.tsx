@@ -95,35 +95,53 @@ export function ModuleItem({
 					</Button>
 				</ItemMedia>
 
-				<button
-					type="button"
-					onClick={() => onSelect(item)}
-					className="flex min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
-				>
-					<ItemContent>
-						<ItemTitle>
-							<span className="truncate">
-								{item.order}. {item.title}
-							</span>
-							<ModuleStatusBadge status={item.status} />
-							{!item.isPublished && (
-								<Badge variant="outline">Unpublished</Badge>
-							)}
-							{item.type === "offer" && (
+				{item.type === "offer" ? (
+					<div className="flex min-w-0 flex-1">
+						<ItemContent>
+							<ItemTitle>
+								<span className="truncate">
+									{item.order}. {item.title}
+								</span>
+								<ModuleStatusBadge status={item.status} />
+								{!item.isPublished && (
+									<Badge variant="outline">Unpublished</Badge>
+								)}
 								<Badge
 									variant="secondary"
 									className="bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
 								>
 									Offer
 								</Badge>
-							)}
-						</ItemTitle>
-						<ItemDescription>
-							{formatModuleSchedule(item) ?? "No schedule set"}
-							{item.price != null && ` · Price: ${item.price}`}
-						</ItemDescription>
-					</ItemContent>
-				</button>
+							</ItemTitle>
+							<ItemDescription>
+								{formatModuleSchedule(item) ?? "No schedule set"}
+								{item.price != null && ` · Price: ${item.price}`}
+							</ItemDescription>
+						</ItemContent>
+					</div>
+				) : (
+					<button
+						type="button"
+						onClick={() => onSelect(item)}
+						className="flex min-w-0 flex-1 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+					>
+						<ItemContent>
+							<ItemTitle>
+								<span className="truncate">
+									{item.order}. {item.title}
+								</span>
+								<ModuleStatusBadge status={item.status} />
+								{!item.isPublished && (
+									<Badge variant="outline">Unpublished</Badge>
+								)}
+							</ItemTitle>
+							<ItemDescription>
+								{formatModuleSchedule(item) ?? "No schedule set"}
+								{item.price != null && ` · Price: ${item.price}`}
+							</ItemDescription>
+						</ItemContent>
+					</button>
+				)}
 
 				<ItemActions>
 					{canUpdate && lifecycle && (

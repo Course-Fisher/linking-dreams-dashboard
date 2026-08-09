@@ -78,6 +78,7 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 							id: module.id,
 							label: module.title,
 							minor: toMinor(module.price),
+							isOffer: module.type === "offer",
 						}))}
 						targetMinor={targetMinor}
 					/>
@@ -95,6 +96,7 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 						id: module.id,
 						label: module.title,
 						minor: toMinor(module.price),
+						isOffer: module.type === "offer",
 					}))}
 					targetMinor={targetMinor}
 				/>

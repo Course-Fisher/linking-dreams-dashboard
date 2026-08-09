@@ -50,6 +50,11 @@ export function ModuleChip({
 			<span className="min-w-0 flex-1 truncate font-medium">
 				{module.title}
 			</span>
+			{module.type === "offer" && (
+				<span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[0.6rem] font-medium text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+					Offer
+				</span>
+			)}
 		</div>
 	);
 }
