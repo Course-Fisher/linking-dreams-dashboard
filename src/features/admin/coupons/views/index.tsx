@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import { CreateDialogV2 } from "#/components/shared/dialog/create-dialog";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
@@ -98,14 +98,18 @@ export function CouponsView() {
 			</ListCard>
 
 			{isCreateOpen && (
-				<CreateDialogV2
-					title="New Coupon"
-					description="Create a discount code"
-					isOpen={isCreateOpen}
+				<FormDialog
+					title="New coupon"
+					description="Create a discount code students can apply at checkout"
+					open={isCreateOpen}
 					onOpenChange={setIsCreateOpen}
+					modal={false}
 				>
-					<CouponForm onSuccess={() => setIsCreateOpen(false)} />
-				</CreateDialogV2>
+					<CouponForm
+						onSuccess={() => setIsCreateOpen(false)}
+						onCancel={() => setIsCreateOpen(false)}
+					/>
+				</FormDialog>
 			)}
 		</>
 	);

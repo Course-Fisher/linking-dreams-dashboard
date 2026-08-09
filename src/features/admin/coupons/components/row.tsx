@@ -2,13 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { EditIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { EditDialog } from "#/components/shared/dialog/edit-dialog";
+import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Badge } from "#/components/ui/badge";
-import { Button } from "#/components/ui/button";
 import { TableCell, TableRow } from "#/components/ui/table";
 import { couponsKeys } from "#/features/admin/coupons/constants";
 import { useDeleteCoupon } from "#/features/admin/coupons/mutations";
 import type { ICoupon } from "#/features/admin/coupons/types";
+import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatMoney } from "#/lib/format";
 import { CouponForm } from "./form";
@@ -52,44 +52,45 @@ export function CouponRow({ item }: { item: ICoupon }) {
 					</Badge>
 				</TableCell>
 				<TableCell className="text-right">
-					<div className="flex justify-end gap-1.5">
+					<div className="flex justify-end gap-0.5">
 						{canUpdate && (
-							<Button
-								variant="ghost"
-								size="icon-sm"
+							<IconAction
+								label="Edit coupon"
+								tooltip="Edit"
 								onClick={() => setIsEditOpen(true)}
-								aria-label="Edit coupon"
 							>
-								<EditIcon className="size-4" />
-							</Button>
+								<EditIcon />
+							</IconAction>
 						)}
 						{canDelete && (
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								className="text-destructive"
+							<IconAction
+								label="Delete coupon"
+								tooltip="Delete"
 								onClick={() => setIsDeleteOpen(true)}
-								aria-label="Delete coupon"
+								isPending={deleteMutation.isPending}
+								destructive
 							>
-								<TrashIcon className="size-4" />
-							</Button>
+								<TrashIcon />
+							</IconAction>
 						)}
 					</div>
 				</TableCell>
 			</TableRow>
 
 			{isEditOpen && (
-				<EditDialog
-					title="Edit Coupon"
-					description="Update coupon details"
-					isOpen={isEditOpen}
+				<FormDialog
+					title="Edit coupon"
+					description="Update the coupon's code, limits, validity and reach"
+					open={isEditOpen}
 					onOpenChange={setIsEditOpen}
+					modal={false}
 				>
 					<CouponForm
 						initialValues={item}
 						onSuccess={() => setIsEditOpen(false)}
+						onCancel={() => setIsEditOpen(false)}
 					/>
-				</EditDialog>
+				</FormDialog>
 			)}
 
 			{isDeleteOpen && (

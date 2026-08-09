@@ -17,6 +17,7 @@ interface FormDialogProps {
 	children: ReactNode;
 	trigger?: ReactNode;
 	contentClassName?: string;
+	modal?: boolean;
 }
 
 export function FormDialog({
@@ -27,9 +28,10 @@ export function FormDialog({
 	children,
 	trigger,
 	contentClassName,
+	modal = true,
 }: FormDialogProps) {
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
+		<Dialog open={open} onOpenChange={onOpenChange} modal={modal}>
 			{trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
 			<DialogContent
 				className={cn(

@@ -1,7 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
-import { FieldGroup } from "#/components/ui/field";
+import {
+	CouponCodeArt,
+	CouponLimitsArt,
+	CouponScopeArt,
+} from "#/features/admin/coupons/components/coupon-illustrations";
 import { couponsKeys } from "#/features/admin/coupons/constants";
 import {
 	useCreateCoupon,
@@ -12,6 +16,11 @@ import type {
 	ICreateCouponPayload,
 } from "#/features/admin/coupons/types";
 import { fetchCourses } from "#/features/admin/courses/services";
+import {
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
+import { ScheduleArt } from "#/features/shared/courses/components/stepper/illustrations";
 
 const couponSchema = z.object({
 	code: z.string().min(3, "Code is required"),
@@ -26,12 +35,19 @@ const couponSchema = z.object({
 	courseId: z.string(),
 });
 
+type CouponValues = z.infer<typeof couponSchema>;
+
 interface CouponFormProps {
 	initialValues?: ICoupon;
 	onSuccess?: () => void;
+	onCancel?: () => void;
 }
 
-export function CouponForm({ initialValues, onSuccess }: CouponFormProps) {
+export function CouponForm({
+	initialValues,
+	onSuccess,
+	onCancel,
+}: CouponFormProps) {
 	const queryClient = useQueryClient();
 	const isEdit = !!initialValues;
 
@@ -46,7 +62,7 @@ export function CouponForm({ initialValues, onSuccess }: CouponFormProps) {
 	const updateConfig = useUpdateCoupon();
 
 	const mutation = useMutation({
-		mutationFn: (values: z.infer<typeof couponSchema>) => {
+		mutationFn: (values: CouponValues) => {
 			const payload: ICreateCouponPayload = {
 				...values,
 				maxRedemptions: values.maxRedemptions ?? undefined,
@@ -88,19 +104,29 @@ export function CouponForm({ initialValues, onSuccess }: CouponFormProps) {
 		},
 	});
 
-	return (
-		<div className="flex flex-col gap-6">
-			<form
-				id="coupon-form"
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
-				<FieldGroup>
+	const steps: StepDef<CouponValues>[] = [
+		{
+			key: "code",
+			eyebrow: "The code",
+			title: "What do students type?",
+			description:
+				"The code is matched case-insensitively, SUMMER25 and summer25 are the same coupon.",
+			art: CouponCodeArt,
+			canAdvance: (v) =>
+				v.code.trim().length >= 3 &&
+				v.value > 0 &&
+				(v.type !== "percentage" || v.value <= 100),
+			render: () => (
+				<>
 					<form.AppField name="code">
-						{(field) => <field.TextField label="Code" placeholder="SUMMER25" />}
+						{(field) => (
+							<field.TextField
+								label="Code"
+								placeholder="SUMMER25"
+								description="At least 3 characters."
+								autoFocus
+							/>
+						)}
 					</form.AppField>
 
 					<div className="grid gap-4 sm:grid-cols-2">
@@ -116,11 +142,35 @@ export function CouponForm({ initialValues, onSuccess }: CouponFormProps) {
 							)}
 						</form.AppField>
 
-						<form.AppField name="value">
-							{(field) => <field.NumberField label="Value" min={0} />}
-						</form.AppField>
+						<form.Subscribe selector={(s) => s.values.type}>
+							{(type) => (
+								<form.AppField name="value">
+									{(field) => (
+										<field.NumberField
+											label={
+												type === "percentage" ? "Percent off" : "Amount off"
+											}
+											min={0}
+											max={type === "percentage" ? 100 : undefined}
+										/>
+									)}
+								</form.AppField>
+							)}
+						</form.Subscribe>
 					</div>
-
+				</>
+			),
+		},
+		{
+			key: "limits",
+			eyebrow: "Limits",
+			title: "How often can it be used?",
+			description:
+				"A redemption is claimed the moment a student starts checkout, and released again if they abandon it.",
+			art: CouponLimitsArt,
+			canAdvance: (v) => v.perUserLimit >= 1,
+			render: () => (
+				<>
 					<div className="grid gap-4 sm:grid-cols-2">
 						<form.AppField name="maxRedemptions">
 							{(field) => (
@@ -133,7 +183,13 @@ export function CouponForm({ initialValues, onSuccess }: CouponFormProps) {
 						</form.AppField>
 
 						<form.AppField name="perUserLimit">
-							{(field) => <field.NumberField label="Per-user limit" min={1} />}
+							{(field) => (
+								<field.NumberField
+									label="Per-user limit"
+									description="How many times one student may use it"
+									min={1}
+								/>
+							)}
 						</form.AppField>
 					</div>
 
@@ -146,7 +202,20 @@ export function CouponForm({ initialValues, onSuccess }: CouponFormProps) {
 							/>
 						)}
 					</form.AppField>
-
+				</>
+			),
+		},
+		{
+			key: "validity",
+			eyebrow: "Validity",
+			title: "When is it live?",
+			description:
+				"Leave either date blank to leave that end open, no start means it works immediately, no end means it never expires.",
+			art: ScheduleArt,
+			canAdvance: (v) =>
+				!v.validFrom || !v.validUntil || v.validUntil >= v.validFrom,
+			render: () => (
+				<>
 					<div className="grid gap-4 sm:grid-cols-2">
 						<form.AppField name="validFrom">
 							{(field) => <field.TextField label="Valid from" type="date" />}
@@ -157,6 +226,30 @@ export function CouponForm({ initialValues, onSuccess }: CouponFormProps) {
 						</form.AppField>
 					</div>
 
+					<form.Subscribe
+						selector={(s) => [s.values.validFrom, s.values.validUntil] as const}
+					>
+						{([from, until]) =>
+							from && until && until < from ? (
+								<p className="text-xs text-destructive">
+									The end date is before the start date.
+								</p>
+							) : null
+						}
+					</form.Subscribe>
+				</>
+			),
+		},
+		{
+			key: "reach",
+			eyebrow: "Reach",
+			title: "Where does it apply?",
+			description:
+				"Restrict it to one course, or leave it blank to let it work across the whole platform.",
+			art: CouponScopeArt,
+			canAdvance: () => true,
+			render: () => (
+				<>
 					<form.AppField name="courseId">
 						{(field) => (
 							<field.ComboboxField
@@ -171,23 +264,29 @@ export function CouponForm({ initialValues, onSuccess }: CouponFormProps) {
 						{(field) => (
 							<field.SwitchField
 								title="Active"
-								description="Enabled or disabled"
+								description="Inactive coupons are rejected at checkout without being deleted"
 							/>
 						)}
 					</form.AppField>
-				</FieldGroup>
-			</form>
+				</>
+			),
+		},
+	];
 
-			<form.AppForm>
-				<div className="flex justify-end gap-3">
-					<form.SubmitButton
-						formId="coupon-form"
-						isPending={mutation.isPending}
-					>
-						{isEdit ? "Save" : "Create"}
-					</form.SubmitButton>
-				</div>
-			</form.AppForm>
-		</div>
+	return (
+		<form.Subscribe selector={(s) => s.values}>
+			{(values) => (
+				<FormStepper<CouponValues>
+					steps={steps}
+					values={values}
+					eyebrow={isEdit ? "Edit coupon" : "New coupon"}
+					submitLabel={isEdit ? "Save" : "Create"}
+					pendingLabel={isEdit ? "Saving…" : "Creating…"}
+					isPending={mutation.isPending}
+					onComplete={() => form.handleSubmit()}
+					onCancel={() => onCancel?.()}
+				/>
+			)}
+		</form.Subscribe>
 	);
 }
