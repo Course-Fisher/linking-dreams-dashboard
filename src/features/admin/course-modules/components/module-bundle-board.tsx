@@ -173,6 +173,21 @@ export function ModuleBundleBoard({
 		});
 	}
 
+	function splitEvenly() {
+		if (groups.length === 0) return;
+		const totalCents = Math.round(coursePrice * 100);
+		const baseCents = Math.floor(totalCents / groups.length);
+		let leftoverCents = totalCents - baseCents * groups.length;
+
+		form.setFieldValue("groups", (prev) =>
+			prev.map((group) => {
+				const cents = baseCents + (leftoverCents > 0 ? 1 : 0);
+				if (leftoverCents > 0) leftoverCents--;
+				return { ...group, price: cents / 100 };
+			}),
+		);
+	}
+
 	if (sortedModules.length < 2) {
 		return (
 			<EmptyState
@@ -258,6 +273,9 @@ export function ModuleBundleBoard({
 										? `${formatMoney(remainder)} remaining`
 										: "Over the course price"}
 								</Badge>
+								<Button variant="outline" size="sm" onClick={splitEvenly}>
+									Split evenly
+								</Button>
 							</>
 						)}
 					</span>

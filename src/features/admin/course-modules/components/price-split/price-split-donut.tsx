@@ -43,29 +43,12 @@ export function PriceSplitDonut({
 		value: segment.minor,
 	}));
 
-	const offersList = offers.length > 0 && (
-		<div className="flex flex-wrap items-center justify-center gap-1.5">
-			<span className="text-xs text-muted-foreground">
-				Offers (not priced):
-			</span>
-			{offers.map((segment) => (
-				<span
-					key={segment.id}
-					className="rounded-full border border-dashed border-amber-400/60 bg-amber-100/60 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-900/40 dark:text-amber-200"
-				>
-					{segment.label}
-				</span>
-			))}
-		</div>
-	);
-
 	if (visible.length === 0) {
 		return (
 			<div className="flex flex-col gap-3">
 				<p className="flex flex-1 items-center justify-center py-12 text-sm text-muted-foreground">
 					Nothing priced yet.
 				</p>
-				{offersList}
 			</div>
 		);
 	}
@@ -139,7 +122,6 @@ export function PriceSplitDonut({
 					/>
 				</PieChart>
 			</ChartContainer>
-			{offersList}
 		</div>
 	);
 }

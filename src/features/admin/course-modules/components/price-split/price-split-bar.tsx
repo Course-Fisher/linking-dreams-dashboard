@@ -72,21 +72,6 @@ export function PriceSplitBar({
 						</Tooltip>
 					))}
 				</svg>
-				{offers.length > 0 && (
-					<div className="flex flex-wrap items-center gap-1.5">
-						<span className="text-[0.65rem] text-muted-foreground">
-							Offers (not priced):
-						</span>
-						{offers.map((segment) => (
-							<span
-								key={segment.id}
-								className="rounded-full border border-dashed border-amber-400/60 bg-amber-100/60 px-1.5 py-0.5 text-[0.65rem] text-amber-800 dark:bg-amber-900/40 dark:text-amber-200"
-							>
-								{segment.label}
-							</span>
-						))}
-					</div>
-				)}
 			</div>
 		</TooltipProvider>
 	);

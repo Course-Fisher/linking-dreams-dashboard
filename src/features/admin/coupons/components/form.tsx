@@ -91,8 +91,8 @@ export function CouponForm({
 			minAmount: initialValues?.minAmount
 				? Number(initialValues.minAmount)
 				: null,
-			validFrom: initialValues?.validFrom?.slice(0, 10) ?? "",
-			validUntil: initialValues?.validUntil?.slice(0, 10) ?? "",
+			validFrom: initialValues?.validFrom ?? "",
+			validUntil: initialValues?.validUntil ?? "",
 			isActive: initialValues?.isActive ?? true,
 			courseId: initialValues?.courses[0]
 				? String(initialValues.courses[0].courseId)
@@ -152,6 +152,8 @@ export function CouponForm({
 											}
 											min={0}
 											max={type === "percentage" ? 100 : undefined}
+											suffix={type === "percentage" ? "%" : undefined}
+											prefix={type === "fixed" ? "NPR" : undefined}
 										/>
 									)}
 								</form.AppField>
@@ -199,6 +201,7 @@ export function CouponForm({
 								label="Minimum purchase amount"
 								description="Leave blank for no minimum"
 								min={0}
+								prefix="NPR"
 							/>
 						)}
 					</form.AppField>
@@ -218,11 +221,21 @@ export function CouponForm({
 				<>
 					<div className="grid gap-4 sm:grid-cols-2">
 						<form.AppField name="validFrom">
-							{(field) => <field.TextField label="Valid from" type="date" />}
+							{(field) => (
+								<field.DateTimeField
+									label="Valid from"
+									placeholder="No start, works immediately"
+								/>
+							)}
 						</form.AppField>
 
 						<form.AppField name="validUntil">
-							{(field) => <field.TextField label="Valid until" type="date" />}
+							{(field) => (
+								<field.DateTimeField
+									label="Valid until"
+									placeholder="No end, never expires"
+								/>
+							)}
 						</form.AppField>
 					</div>
 

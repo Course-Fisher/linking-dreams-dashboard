@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import {
@@ -139,6 +140,13 @@ function SystemImageArt({ className }: ArtProps) {
 	);
 }
 
+const transactionImagesSchema = z.object({
+	billImage: z.string(),
+	billImagePublicId: z.string(),
+	systemImage: z.string(),
+	systemImagePublicId: z.string(),
+});
+
 interface TransactionEditDialogProps {
 	transaction: ITransaction;
 	isOpen: boolean;
@@ -166,6 +174,7 @@ export function TransactionEditDialog({
 			systemImage: transaction.systemImage ?? "",
 			systemImagePublicId: transaction.systemImagePublicId ?? "",
 		},
+		validators: { onSubmit: transactionImagesSchema },
 		onSubmit: async ({ value }) => {
 			if (mutation.isPending) return;
 			const payload: Record<string, string | undefined> = {};

@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { FieldGroup } from "#/components/ui/field";
 import { useCreatePerformanceRecord } from "../detail-mutations";
@@ -9,6 +10,18 @@ const CATEGORY_OPTIONS = [
 ];
 
 const FORM_ID = "record-performance-form";
+
+const performanceSchema = z
+	.object({
+		category: z.enum(["presentation", "participation", "overall"]),
+		title: z.string().min(1, "Title is required"),
+		score: z.number().min(0, "Score can't be negative").nullable(),
+		maxScore: z.number().min(1, "Max score must be at least 1"),
+	})
+	.refine((v) => v.score === null || v.score <= v.maxScore, {
+		message: "Score can't exceed max score",
+		path: ["score"],
+	});
 
 export function RecordPerformanceForm({
 	studentId,
@@ -25,9 +38,10 @@ export function RecordPerformanceForm({
 		defaultValues: {
 			category: "presentation" as "presentation" | "participation" | "overall",
 			title: "",
-			score: undefined as number | undefined,
+			score: null as number | null,
 			maxScore: 100,
 		},
+		validators: { onSubmit: performanceSchema },
 		onSubmit: async ({ value }) => {
 			createMutation.mutate({
 				courseId: Number(courseId),

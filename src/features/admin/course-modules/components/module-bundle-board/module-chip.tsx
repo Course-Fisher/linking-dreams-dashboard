@@ -45,7 +45,7 @@ export function ModuleChip({
 		>
 			<GripVerticalIcon className="size-3.5 shrink-0 text-muted-foreground" />
 			<span className="shrink-0 font-semibold text-foreground tabular-nums">
-				{module.order + 1}
+				{module.order}
 			</span>
 			<span className="min-w-0 flex-1 truncate font-medium">
 				{module.title}

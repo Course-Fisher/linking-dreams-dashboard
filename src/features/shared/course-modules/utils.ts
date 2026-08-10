@@ -84,8 +84,9 @@ export interface ModuleLifecycleAction {
 }
 
 export function moduleLifecycleAction(
-	module: Pick<ICourseModule, "status" | "isPublished">,
+	module: Pick<ICourseModule, "status" | "isPublished" | "type">,
 ): ModuleLifecycleAction | null {
+	if (module.type === "offer") return null;
 	if (!module.isPublished) return null;
 	if (module.status === "draft" || module.status === "scheduled") {
 		return { label: "Start class", next: "live" };

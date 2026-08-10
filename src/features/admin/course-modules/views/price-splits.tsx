@@ -5,15 +5,10 @@ import { EyeIcon } from "lucide-react";
 import { useState } from "react";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
+import { ErrorState } from "#/components/shared/error-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "#/components/ui/card";
 import { ModuleBundleBoard } from "#/features/admin/course-modules/components/module-bundle-board";
 import { toMinor } from "#/features/admin/course-modules/components/price-split/money";
 import { PriceSplitBar } from "#/features/admin/course-modules/components/price-split/price-split-bar";
@@ -27,15 +22,22 @@ import { SessionsEmptyArt } from "#/features/shared/courses/components/course-il
 
 export function PriceSplitsPage({ courseId }: { courseId: string }) {
 	const [isSettlementOpen, setIsSettlementOpen] = useState(false);
-	const { data: course } = useQuery(getCourseOptions(courseId));
-	const { data: modulesPage } = useQuery(getCourseModulesOptions(courseId));
-	const modules = modulesPage?.data ?? [];
-	const { data: bundles } = useQuery({
+	const courseQuery = useQuery(getCourseOptions(courseId));
+	const modulesQuery = useQuery(getCourseModulesOptions(courseId));
+	const modules = modulesQuery.data?.data ?? [];
+	const bundlesQuery = useQuery({
 		...getModuleBundlesOptions(courseId),
 		enabled: modules.length > 1,
 	});
 
-	if (!course || modules.length === 0) {
+	const isLoading =
+		courseQuery.isLoading ||
+		modulesQuery.isLoading ||
+		(modules.length > 1 && bundlesQuery.isLoading);
+	const isError =
+		courseQuery.isError || modulesQuery.isError || bundlesQuery.isError;
+
+	if (!isLoading && !isError && (!courseQuery.data || modules.length === 0)) {
 		return (
 			<EmptyState
 				art={<SessionsEmptyArt />}
@@ -44,18 +46,17 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 		);
 	}
 
-	const targetMinor = toMinor(course.price);
+	const course = courseQuery.data;
+	const targetMinor = course ? toMinor(course.price) : 0;
 
 	return (
 		<div className="flex h-full min-h-0 flex-1 flex-col gap-4">
-			<Card className="flex min-h-0 flex-1 flex-col">
-				<CardHeader className="shrink-0">
-					<CardTitle>Price-split bundles</CardTitle>
-					<CardDescription>
-						Drag live classes into a group to bundle them for a single price;
-						whatever's left over stays its own purchase.
-					</CardDescription>
-					<CardAction>
+			<ListCard
+				title="Price-split bundles"
+				description="Drag live classes into a group to bundle them for a single price; whatever's left over stays its own purchase."
+				action={
+					!isLoading &&
+					!isError && (
 						<Button
 							variant="outline"
 							size="sm"
@@ -64,26 +65,48 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 							<EyeIcon />
 							View
 						</Button>
-					</CardAction>
-				</CardHeader>
-				<CardContent className="flex min-h-0 flex-1 flex-col gap-6">
-					<ModuleBundleBoard
-						courseId={courseId}
-						modules={modules}
-						bundles={bundles ?? []}
-						coursePrice={course.price}
+					)
+				}
+				isLoading={isLoading}
+				isError={isError}
+				loading={
+					<LoadingState
+						art={<SessionsEmptyArt />}
+						text="Loading price splits…"
 					/>
-					<PriceSplitBar
-						segments={modules.map((module) => ({
-							id: module.id,
-							label: module.title,
-							minor: toMinor(module.price),
-							isOffer: module.type === "offer",
-						}))}
-						targetMinor={targetMinor}
+				}
+				error={
+					<ErrorState
+						text="Couldn't load price splits."
+						reset={() => {
+							courseQuery.refetch();
+							modulesQuery.refetch();
+							bundlesQuery.refetch();
+						}}
 					/>
-				</CardContent>
-			</Card>
+				}
+				contentClassName="gap-6"
+			>
+				{course && (
+					<>
+						<ModuleBundleBoard
+							courseId={courseId}
+							modules={modules}
+							bundles={bundlesQuery.data ?? []}
+							coursePrice={course.price}
+						/>
+						<PriceSplitBar
+							segments={modules.map((module) => ({
+								id: module.id,
+								label: module.title,
+								minor: toMinor(module.price),
+								isOffer: module.type === "offer",
+							}))}
+							targetMinor={targetMinor}
+						/>
+					</>
+				)}
+			</ListCard>
 
 			<ViewDialog
 				title="Price settlement"
