@@ -18,23 +18,17 @@ const editSchema = z.object({
 	name: z.string(),
 	email: z.string(),
 	password: z.string(),
-	confirmPassword: z.string(),
 	designation: z.string(),
 	department: z.string(),
 	lineManagerId: z.string(),
 	role: z.string().min(1, "Select a role"),
 });
 
-const createSchema = editSchema
-	.extend({
-		name: z.string().min(1, "Full name is required"),
-		email: z.string().email("Enter a valid email"),
-		password: z.string().min(8, "Password must be at least 8 characters"),
-	})
-	.refine((value) => value.password === value.confirmPassword, {
-		message: "Passwords don't match",
-		path: ["confirmPassword"],
-	});
+const createSchema = editSchema.extend({
+	name: z.string().min(1, "Full name is required"),
+	email: z.string().email("Enter a valid email"),
+	password: z.string().min(8, "Password must be at least 8 characters"),
+});
 
 type MemberFormShape = z.infer<typeof editSchema>;
 
@@ -76,7 +70,6 @@ export function MemberFormDialog({
 			name: member?.user.name ?? "",
 			email: member?.user.email ?? "",
 			password: "",
-			confirmPassword: "",
 			designation: member?.designation ?? "",
 			department: member?.department ?? "",
 			lineManagerId: member?.lineManagerId ?? "",
@@ -109,8 +102,7 @@ export function MemberFormDialog({
 			canAdvance: (v) =>
 				v.name.trim().length > 0 &&
 				/^\S+@\S+\.\S+$/.test(v.email) &&
-				v.password.length >= 8 &&
-				v.password === v.confirmPassword,
+				v.password.length >= 8,
 			render: () => (
 				<FieldGroup>
 					<form.AppField name="name">
@@ -134,17 +126,8 @@ export function MemberFormDialog({
 						{(field) => (
 							<field.TextField
 								label="Password"
-								type="password"
+								type="text"
 								placeholder="At least 8 characters"
-							/>
-						)}
-					</form.AppField>
-					<form.AppField name="confirmPassword">
-						{(field) => (
-							<field.TextField
-								label="Confirm password"
-								type="password"
-								placeholder="Re-enter the password"
 							/>
 						)}
 					</form.AppField>

@@ -22,7 +22,9 @@ export function UsersView() {
 	const { data: roles } = useQuery(getRolesOptions());
 	const { isLoading: isMembersLoading } = useQuery(getMembersOptions());
 	const canManage = useHasPermission("organization", "manage");
-	const hasNoRoles = !roles || roles.length === 0;
+	const hasNoRoles = !(roles ?? []).some(
+		(role) => !SEED_ROLES.includes(role.role),
+	);
 
 	return (
 		<>

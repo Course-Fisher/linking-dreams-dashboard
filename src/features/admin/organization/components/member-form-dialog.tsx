@@ -4,6 +4,7 @@ import { organizationKeys } from "../constants";
 import { useCreateMember, useUpdateMemberProfile } from "../mutations";
 import { getMembersOptions, getRolesOptions } from "../queries";
 import type { IMember } from "../types";
+import { SEED_ROLES } from "./roles-columns";
 
 interface MemberFormDialogProps {
 	isOpen: boolean;
@@ -65,10 +66,12 @@ export function MemberFormDialog({
 			isOpen={isOpen}
 			onOpenChange={onOpenChange}
 			member={member}
-			roleOptions={(roles ?? []).map((role) => ({
-				label: role.role,
-				value: role.role,
-			}))}
+			roleOptions={(roles ?? [])
+				.filter((role) => !SEED_ROLES.includes(role.role))
+				.map((role) => ({
+					label: role.role,
+					value: role.role,
+				}))}
 			memberOptions={(members ?? [])
 				.filter((candidate) => candidate.id !== member?.id)
 				.map((candidate) => ({

@@ -7,6 +7,8 @@ import {
 	XIcon,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import { z } from "zod";
+import { useAppForm } from "#/components/form";
 import {
 	Attachment,
 	AttachmentAction,
@@ -27,15 +29,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "#/components/ui/dialog";
-import { Field, FieldError, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "#/components/ui/select";
+import { FieldError, FieldLabel } from "#/components/ui/field";
 import { Spinner } from "#/components/ui/spinner";
 import { DocumentUploadArt } from "#/features/instructor/onboarding/components/onboarding-illustrations";
 import {
@@ -51,6 +45,16 @@ import type { DocumentType } from "../types";
 
 const MAX_FILES = 4;
 const MAX_SIZE_MB = MAX_DOCUMENT_SIZE_MB;
+
+const DOCUMENT_TYPE_OPTIONS = DOCUMENT_TYPE_CATEGORIES.map((category) => ({
+	value: category.value,
+	label: category.label,
+}));
+
+const uploadDetailsSchema = z.object({
+	documentType: z.string().min(1, "Select a category"),
+	name: z.string().min(1, "Give the document a name"),
+});
 
 type UploadStatus = "idle" | "uploading" | "done" | "error";
 
@@ -78,14 +82,54 @@ export function UploadDocumentDialog() {
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	const [open, setOpen] = useState(false);
-	const [documentType, setDocumentType] = useState<DocumentType | "">("");
-	const [name, setName] = useState("");
 	const [items, setItems] = useState<PendingFile[]>([]);
 	const [isDragging, setIsDragging] = useState(false);
-	const [typeError, setTypeError] = useState("");
-	const [nameError, setNameError] = useState("");
 	const [filesError, setFilesError] = useState("");
 	const [isUploading, setIsUploading] = useState(false);
+
+	const form = useAppForm({
+		defaultValues: { documentType: "", name: "" },
+		validators: { onSubmit: uploadDetailsSchema },
+		onSubmit: async ({ value }) => {
+			if (isUploading) return;
+
+			const pending = items.filter(
+				(i) => i.status === "idle" || i.status === "error",
+			);
+			if (pending.length === 0) {
+				setFilesError("Add at least one file");
+				return;
+			}
+
+			setIsUploading(true);
+			let hadError = false;
+
+			for (const item of pending) {
+				setStatus(item.id, "uploading");
+				try {
+					await uploadDocument({
+						file: item.file,
+						name: value.name.trim(),
+						documentType: value.documentType as DocumentType,
+					});
+					setStatus(item.id, "done");
+				} catch {
+					setStatus(item.id, "error");
+					hadError = true;
+				}
+			}
+
+			await queryClient.invalidateQueries({
+				queryKey: instructorDocumentsKeys.all,
+			});
+			setIsUploading(false);
+
+			if (!hadError) {
+				setOpen(false);
+				reset();
+			}
+		},
+	});
 
 	const addFiles = (fileList: FileList | null) => {
 		if (!fileList?.length) return;
@@ -130,67 +174,13 @@ export function UploadDocumentDialog() {
 	const reset = () => {
 		for (const i of items) if (i.preview) URL.revokeObjectURL(i.preview);
 		setItems([]);
-		setDocumentType("");
-		setName("");
-		setTypeError("");
-		setNameError("");
 		setFilesError("");
 		setIsUploading(false);
+		form.reset();
 	};
 
 	const setStatus = (id: string, status: UploadStatus) =>
 		setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status } : i)));
-
-	const handleSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
-		if (isUploading) return;
-
-		let valid = true;
-		if (!documentType) {
-			setTypeError("Select a category");
-			valid = false;
-		}
-		if (!name.trim()) {
-			setNameError("Give the document a name");
-			valid = false;
-		}
-		const pending = items.filter(
-			(i) => i.status === "idle" || i.status === "error",
-		);
-		if (pending.length === 0) {
-			setFilesError("Add at least one file");
-			valid = false;
-		}
-		if (!valid || !documentType) return;
-
-		setIsUploading(true);
-		let hadError = false;
-
-		for (const item of pending) {
-			setStatus(item.id, "uploading");
-			try {
-				await uploadDocument({
-					file: item.file,
-					name: name.trim(),
-					documentType,
-				});
-				setStatus(item.id, "done");
-			} catch {
-				setStatus(item.id, "error");
-				hadError = true;
-			}
-		}
-
-		await queryClient.invalidateQueries({
-			queryKey: instructorDocumentsKeys.all,
-		});
-		setIsUploading(false);
-
-		if (!hadError) {
-			setOpen(false);
-			reset();
-		}
-	};
 
 	const canAddMore = items.length < MAX_FILES;
 
@@ -219,53 +209,27 @@ export function UploadDocumentDialog() {
 					</DialogDescription>
 				</DialogHeader>
 
-				<form
-					id="upload-document-form"
-					className="flex flex-col gap-4"
-					onSubmit={handleSubmit}
-				>
-					<Field data-invalid={!!typeError}>
-						<FieldLabel htmlFor="document-category">Category</FieldLabel>
-						<Select
-							value={documentType}
-							onValueChange={(v) => {
-								setDocumentType(v as DocumentType);
-								setTypeError("");
-							}}
-							disabled={isUploading}
-						>
-							<SelectTrigger id="document-category" className="w-full">
-								<SelectValue placeholder="Select a category…" />
-							</SelectTrigger>
-							<SelectContent>
-								{DOCUMENT_TYPE_CATEGORIES.map((category) => {
-									const Icon = category.icon;
-									return (
-										<SelectItem key={category.value} value={category.value}>
-											<Icon className="text-muted-foreground" />
-											{category.label}
-										</SelectItem>
-									);
-								})}
-							</SelectContent>
-						</Select>
-						{typeError && <FieldError errors={[{ message: typeError }]} />}
-					</Field>
+				<div className="flex flex-col gap-4">
+					<form.AppField name="documentType">
+						{(field) => (
+							<field.SelectField
+								label="Category"
+								placeholder="Select a category…"
+								options={DOCUMENT_TYPE_OPTIONS}
+								disabled={isUploading}
+							/>
+						)}
+					</form.AppField>
 
-					<Field data-invalid={!!nameError}>
-						<FieldLabel htmlFor="document-name">Document name</FieldLabel>
-						<Input
-							id="document-name"
-							value={name}
-							disabled={isUploading}
-							placeholder="e.g. Bachelor's Degree Certificate"
-							onChange={(e) => {
-								setName(e.target.value);
-								if (e.target.value.trim()) setNameError("");
-							}}
-						/>
-						{nameError && <FieldError errors={[{ message: nameError }]} />}
-					</Field>
+					<form.AppField name="name">
+						{(field) => (
+							<field.TextField
+								label="Document name"
+								placeholder="e.g. Bachelor's Degree Certificate"
+								disabled={isUploading}
+							/>
+						)}
+					</form.AppField>
 
 					<div className="flex flex-col gap-2.5">
 						<FieldLabel>
@@ -378,7 +342,7 @@ export function UploadDocumentDialog() {
 							}}
 						/>
 					</div>
-				</form>
+				</div>
 
 				<DialogFooter>
 					<Button
@@ -389,9 +353,8 @@ export function UploadDocumentDialog() {
 						Cancel
 					</Button>
 					<Button
-						type="submit"
-						form="upload-document-form"
 						disabled={isUploading || items.length === 0}
+						onClick={() => form.handleSubmit()}
 					>
 						{isUploading ? <Spinner /> : <UploadIcon />}
 						{isUploading ? "Uploading…" : "Upload"}

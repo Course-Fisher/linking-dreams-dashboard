@@ -1,21 +1,13 @@
 "use client";
 
 import { PlusIcon, Trash2Icon } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
+import { z } from "zod";
+import { useAppForm, useFieldContext } from "#/components/form";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { RichTextEditor } from "#/components/tiptap";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
+import { Field, FieldError, FieldLabel } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
-import { Label } from "#/components/ui/label";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "#/components/ui/select";
 import { Textarea } from "#/components/ui/textarea";
 import {
 	FormStepper,
@@ -31,7 +23,6 @@ import {
 	useCreateQuiz,
 	useUpdateQuiz,
 } from "#/features/shared/quizzes/mutations";
-import { quizSchema } from "#/features/shared/quizzes/schema";
 import type { IQuiz } from "#/features/shared/quizzes/types";
 import {
 	toSectionIdPayload,
@@ -64,6 +55,43 @@ const emptyQuestion = (): QuestionDraft => ({
 	options: [emptyOption(), emptyOption()],
 });
 
+const quizDraftSchema = z.object({
+	title: z.string().min(1, "Title is required").max(255),
+	description: z.string(),
+	passingScore: z.number().int().min(0).max(100),
+	isPublished: z.boolean(),
+	sectionId: z.string(),
+	questions: z
+		.array(
+			z.object({
+				prompt: z.string(),
+				points: z.number().int().min(1),
+				options: z.array(
+					z.object({ text: z.string(), isCorrect: z.boolean() }),
+				),
+			}),
+		)
+		.min(1, "Add at least one question")
+		.refine(
+			(qs) => qs.every((q) => q.prompt.trim().length > 0),
+			"Every question needs a prompt",
+		)
+		.refine(
+			(qs) =>
+				qs.every(
+					(q) => q.options.filter((o) => o.text.trim().length > 0).length >= 2,
+				),
+			"Every question needs at least two options",
+		)
+		.refine(
+			(qs) =>
+				qs.every((q) =>
+					q.options.some((o) => o.isCorrect && o.text.trim().length > 0),
+				),
+			"Mark at least one option as correct in every question",
+		),
+});
+
 function toDraft(quiz?: IQuiz): QuizDraft {
 	if (!quiz) {
 		return {
@@ -89,6 +117,147 @@ function toDraft(quiz?: IQuiz): QuizDraft {
 	};
 }
 
+function QuestionsEditor() {
+	const field = useFieldContext<QuestionDraft[]>();
+	const questions = field.state.value;
+	const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+	const patchQuestion = (qi: number, changes: Partial<QuestionDraft>) =>
+		field.handleChange(
+			questions.map((q, i) => (i === qi ? { ...q, ...changes } : q)),
+		);
+
+	const patchOption = (qi: number, oi: number, changes: Partial<OptionDraft>) =>
+		field.handleChange(
+			questions.map((q, i) =>
+				i === qi
+					? {
+							...q,
+							options: q.options.map((o, j) =>
+								j === oi ? { ...o, ...changes } : o,
+							),
+						}
+					: q,
+			),
+		);
+
+	return (
+		<div className="flex flex-col gap-2">
+			<div className="flex max-h-[46vh] flex-col gap-4 overflow-y-auto pr-1">
+				{questions.map((question, qi) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: drafts have no stable id
+					<div key={qi} className="rounded-lg border p-3">
+						<div className="mb-2 flex items-center justify-between gap-2">
+							<span className="text-sm font-medium">Question {qi + 1}</span>
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon-sm"
+								disabled={questions.length === 1}
+								onClick={() =>
+									field.handleChange(questions.filter((_, i) => i !== qi))
+								}
+								aria-label={`Remove question ${qi + 1}`}
+							>
+								<Trash2Icon />
+							</Button>
+						</div>
+
+						<div className="grid gap-2">
+							<Textarea
+								value={question.prompt}
+								placeholder="Question prompt"
+								onChange={(e) => patchQuestion(qi, { prompt: e.target.value })}
+							/>
+						</div>
+
+						<div className="mt-3 flex items-center gap-2">
+							<FieldLabel className="text-xs text-muted-foreground">
+								Points
+							</FieldLabel>
+							<Input
+								type="number"
+								min={1}
+								className="h-8 w-20"
+								value={question.points}
+								onChange={(e) =>
+									patchQuestion(qi, {
+										points: Math.max(1, Number(e.target.value)),
+									})
+								}
+							/>
+						</div>
+
+						<div className="mt-3 flex flex-col gap-2">
+							{question.options.map((option, oi) => (
+								// biome-ignore lint/suspicious/noArrayIndexKey: drafts have no stable id
+								<div key={oi} className="flex items-center gap-2">
+									<Checkbox
+										checked={option.isCorrect}
+										onCheckedChange={(v) =>
+											patchOption(qi, oi, { isCorrect: v === true })
+										}
+									/>
+									<Input
+										value={option.text}
+										placeholder={`Option ${oi + 1}`}
+										onChange={(e) =>
+											patchOption(qi, oi, { text: e.target.value })
+										}
+									/>
+									<Button
+										type="button"
+										variant="ghost"
+										size="icon-sm"
+										disabled={question.options.length <= 2}
+										onClick={() =>
+											patchQuestion(qi, {
+												options: question.options.filter((_, j) => j !== oi),
+											})
+										}
+										aria-label={`Remove option ${oi + 1} of question ${qi + 1}`}
+									>
+										<Trash2Icon />
+									</Button>
+								</div>
+							))}
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								className="self-start"
+								onClick={() =>
+									patchQuestion(qi, {
+										options: [...question.options, emptyOption()],
+									})
+								}
+							>
+								<PlusIcon />
+								Add option
+							</Button>
+						</div>
+					</div>
+				))}
+
+				<Button
+					type="button"
+					variant="outline"
+					className="self-start"
+					onClick={() => field.handleChange([...questions, emptyQuestion()])}
+				>
+					<PlusIcon />
+					Add question
+				</Button>
+			</div>
+			{isInvalid && (
+				<Field data-invalid>
+					<FieldError errors={field.state.meta.errors} />
+				</Field>
+			)}
+		</div>
+	);
+}
+
 interface QuizBuilderDialogProps {
 	courseId: string;
 	quiz?: IQuiz;
@@ -102,7 +271,6 @@ export function QuizBuilderDialog({
 	isOpen,
 	onOpenChange,
 }: QuizBuilderDialogProps) {
-	const [draft, setDraft] = useState<QuizDraft>(() => toDraft(quiz));
 	const sectionOptions = useSectionFieldOptions(courseId);
 
 	const close = () => onOpenChange(false);
@@ -110,46 +278,18 @@ export function QuizBuilderDialog({
 	const updateMutation = useUpdateQuiz(courseId, String(quiz?.id ?? ""), close);
 	const isPending = createMutation.isPending || updateMutation.isPending;
 
-	const patch = (changes: Partial<QuizDraft>) =>
-		setDraft((d) => ({ ...d, ...changes }));
-
-	const patchQuestion = (qi: number, changes: Partial<QuestionDraft>) =>
-		setDraft((d) => ({
-			...d,
-			questions: d.questions.map((q, i) =>
-				i === qi ? { ...q, ...changes } : q,
-			),
-		}));
-
-	const patchOption = (qi: number, oi: number, changes: Partial<OptionDraft>) =>
-		setDraft((d) => ({
-			...d,
-			questions: d.questions.map((q, i) =>
-				i === qi
-					? {
-							...q,
-							options: q.options.map((o, j) =>
-								j === oi ? { ...o, ...changes } : o,
-							),
-						}
-					: q,
-			),
-		}));
-
-	const handleSubmit = () => {
-		const parsed = quizSchema.safeParse({
-			...draft,
-			sectionId: toSectionIdPayload(draft.sectionId),
-		});
-		if (!parsed.success) {
-			toast.error(parsed.error.issues[0]?.message ?? "Please check the form");
-			return;
-		}
-		if (quiz) updateMutation.mutate(parsed.data);
-		else createMutation.mutate(parsed.data);
-	};
-
-	const totalPoints = draft.questions.reduce((sum, q) => sum + q.points, 0);
+	const form = useAppForm({
+		defaultValues: toDraft(quiz),
+		validators: { onSubmit: quizDraftSchema },
+		onSubmit: async ({ value }) => {
+			const payload = {
+				...value,
+				sectionId: toSectionIdPayload(value.sectionId),
+			};
+			if (quiz) updateMutation.mutate(payload);
+			else createMutation.mutate(payload);
+		},
+	});
 
 	const steps: StepDef<QuizDraft>[] = [
 		{
@@ -162,47 +302,36 @@ export function QuizBuilderDialog({
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
 				<>
-					<div className="grid gap-2">
-						<Label htmlFor="quiz-title">Title</Label>
-						<Input
-							id="quiz-title"
-							value={draft.title}
-							placeholder="e.g. Module 1 knowledge check"
-							onChange={(e) => patch({ title: e.target.value })}
-						/>
-					</div>
+					<form.AppField name="title">
+						{(field) => (
+							<field.TextField
+								label="Title"
+								placeholder="e.g. Module 1 knowledge check"
+							/>
+						)}
+					</form.AppField>
 
-					<div className="grid gap-2">
-						<Label htmlFor="quiz-passing">Passing score (%)</Label>
-						<Input
-							id="quiz-passing"
-							type="number"
-							min={0}
-							max={100}
-							className="w-28"
-							value={draft.passingScore}
-							onChange={(e) => patch({ passingScore: Number(e.target.value) })}
-						/>
-					</div>
+					<form.AppField name="passingScore">
+						{(field) => (
+							<field.NumberField
+								label="Passing score"
+								min={0}
+								max={100}
+								suffix="%"
+								className="w-36"
+							/>
+						)}
+					</form.AppField>
 
-					<div className="grid gap-2">
-						<Label htmlFor="quiz-section">Section</Label>
-						<Select
-							value={draft.sectionId}
-							onValueChange={(value) => patch({ sectionId: value })}
-						>
-							<SelectTrigger id="quiz-section" className="w-full">
-								<SelectValue placeholder="Whole course" />
-							</SelectTrigger>
-							<SelectContent>
-								{sectionOptions.map((option) => (
-									<SelectItem key={option.value} value={option.value}>
-										{option.label}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-					</div>
+					<form.AppField name="sectionId">
+						{(field) => (
+							<field.SelectField
+								label="Section"
+								placeholder="Whole course"
+								options={sectionOptions}
+							/>
+						)}
+					</form.AppField>
 				</>
 			),
 		},
@@ -217,10 +346,9 @@ export function QuizBuilderDialog({
 			multiline: true,
 			fullWidth: true,
 			render: () => (
-				<RichTextEditor
-					value={draft.description}
-					onChange={(value) => patch({ description: value })}
-				/>
+				<form.AppField name="description">
+					{(field) => <field.RichTextField />}
+				</form.AppField>
 			),
 		},
 		{
@@ -233,112 +361,9 @@ export function QuizBuilderDialog({
 			canAdvance: (v) => v.questions.some((q) => q.prompt.trim().length > 0),
 			multiline: true,
 			render: () => (
-				<div className="flex max-h-[46vh] flex-col gap-4 overflow-y-auto pr-1">
-					{draft.questions.map((question, qi) => (
-						// biome-ignore lint/suspicious/noArrayIndexKey: drafts have no stable id
-						<div key={qi} className="rounded-lg border p-3">
-							<div className="mb-2 flex items-center justify-between gap-2">
-								<span className="text-sm font-medium">Question {qi + 1}</span>
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									disabled={draft.questions.length === 1}
-									onClick={() =>
-										patch({
-											questions: draft.questions.filter((_, i) => i !== qi),
-										})
-									}
-									aria-label={`Remove question ${qi + 1}`}
-								>
-									<Trash2Icon />
-								</Button>
-							</div>
-
-							<div className="grid gap-2">
-								<Textarea
-									value={question.prompt}
-									placeholder="Question prompt"
-									onChange={(e) =>
-										patchQuestion(qi, { prompt: e.target.value })
-									}
-								/>
-							</div>
-
-							<div className="mt-3 flex items-center gap-2">
-								<Label className="text-xs text-muted-foreground">Points</Label>
-								<Input
-									type="number"
-									min={1}
-									className="h-8 w-20"
-									value={question.points}
-									onChange={(e) =>
-										patchQuestion(qi, {
-											points: Math.max(1, Number(e.target.value)),
-										})
-									}
-								/>
-							</div>
-
-							<div className="mt-3 flex flex-col gap-2">
-								{question.options.map((option, oi) => (
-									// biome-ignore lint/suspicious/noArrayIndexKey: drafts have no stable id
-									<div key={oi} className="flex items-center gap-2">
-										<Checkbox
-											checked={option.isCorrect}
-											onCheckedChange={(v) =>
-												patchOption(qi, oi, { isCorrect: v === true })
-											}
-										/>
-										<Input
-											value={option.text}
-											placeholder={`Option ${oi + 1}`}
-											onChange={(e) =>
-												patchOption(qi, oi, { text: e.target.value })
-											}
-										/>
-										<Button
-											variant="ghost"
-											size="icon-sm"
-											disabled={question.options.length <= 2}
-											onClick={() =>
-												patchQuestion(qi, {
-													options: question.options.filter((_, j) => j !== oi),
-												})
-											}
-											aria-label={`Remove option ${oi + 1} of question ${qi + 1}`}
-										>
-											<Trash2Icon />
-										</Button>
-									</div>
-								))}
-								<Button
-									variant="outline"
-									size="sm"
-									className="self-start"
-									onClick={() =>
-										patchQuestion(qi, {
-											options: [...question.options, emptyOption()],
-										})
-									}
-								>
-									<PlusIcon />
-									Add option
-								</Button>
-							</div>
-						</div>
-					))}
-
-					<Button
-						variant="outline"
-						className="self-start"
-						onClick={() =>
-							patch({ questions: [...draft.questions, emptyQuestion()] })
-						}
-					>
-						<PlusIcon />
-						Add question
-					</Button>
-				</div>
+				<form.AppField name="questions">
+					{() => <QuestionsEditor />}
+				</form.AppField>
 			),
 		},
 		{
@@ -350,11 +375,21 @@ export function QuizBuilderDialog({
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
-				<p className="text-sm text-muted-foreground">
-					{draft.questions.length} question
-					{draft.questions.length === 1 ? "" : "s"} · {totalPoints} total points
-					· passing score {draft.passingScore}%
-				</p>
+				<form.Subscribe selector={(s) => s.values}>
+					{(values) => {
+						const totalPoints = values.questions.reduce(
+							(sum, q) => sum + q.points,
+							0,
+						);
+						return (
+							<p className="text-sm text-muted-foreground">
+								{values.questions.length} question
+								{values.questions.length === 1 ? "" : "s"} · {totalPoints} total
+								points · passing score {values.passingScore}%
+							</p>
+						);
+					}}
+				</form.Subscribe>
 			),
 		},
 	];
@@ -367,16 +402,20 @@ export function QuizBuilderDialog({
 			onOpenChange={onOpenChange}
 			contentClassName="max-h-[90vh]"
 		>
-			<FormStepper<QuizDraft>
-				steps={steps}
-				values={draft}
-				eyebrow={quiz ? "Edit" : "Create"}
-				submitLabel={quiz ? "Save" : "Create"}
-				pendingLabel={quiz ? "Saving…" : "Creating…"}
-				isPending={isPending}
-				onComplete={handleSubmit}
-				onCancel={close}
-			/>
+			<form.Subscribe selector={(s) => s.values}>
+				{(values) => (
+					<FormStepper<QuizDraft>
+						steps={steps}
+						values={values}
+						eyebrow={quiz ? "Edit" : "Create"}
+						submitLabel={quiz ? "Save" : "Create"}
+						pendingLabel={quiz ? "Saving…" : "Creating…"}
+						isPending={isPending}
+						onComplete={() => form.handleSubmit()}
+						onCancel={close}
+					/>
+				)}
+			</form.Subscribe>
 		</FormDialog>
 	);
 }

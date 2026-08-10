@@ -2,21 +2,25 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { PaperclipIcon } from "lucide-react";
-import { useState } from "react";
+import { z } from "zod";
+import { useAppForm } from "#/components/form";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
 import { Spinner } from "#/components/ui/spinner";
-import { Textarea } from "#/components/ui/textarea";
 import { formatDateTime } from "#/lib/date";
 import {
 	getAssignmentSubmissionsOptions,
 	useGradeSubmission,
 } from "../submissions-api";
 import type { IAssignment, IAssignmentSubmission } from "../types";
+
+const gradeSchema = z.object({
+	score: z.number().min(0, "Score can't be negative").nullable(),
+	feedback: z.string(),
+});
 
 function SubmissionRow({
 	submission,
@@ -25,13 +29,24 @@ function SubmissionRow({
 	submission: IAssignmentSubmission;
 	assignmentId: string;
 }) {
-	const [score, setScore] = useState(submission.score ?? "");
-	const [feedback, setFeedback] = useState(() =>
-		typeof submission.metadata?.feedback === "string"
-			? submission.metadata.feedback
-			: "",
-	);
 	const gradeMutation = useGradeSubmission(assignmentId);
+
+	const form = useAppForm({
+		defaultValues: {
+			score: submission.score !== null ? Number(submission.score) : null,
+			feedback:
+				typeof submission.metadata?.feedback === "string"
+					? submission.metadata.feedback
+					: "",
+		},
+		validators: { onSubmit: gradeSchema },
+		onSubmit: async ({ value }) => {
+			gradeMutation.mutate({
+				id: submission.id,
+				data: { score: value.score ?? undefined, feedback: value.feedback },
+			});
+		},
+	});
 
 	return (
 		<div className="flex flex-col gap-2 rounded-lg border p-3">
@@ -65,34 +80,25 @@ function SubmissionRow({
 				</div>
 			)}
 
-			<Textarea
-				placeholder="Feedback / comment for the student (optional)"
-				value={feedback}
-				onChange={(e) => setFeedback(e.target.value)}
-				rows={2}
-			/>
+			<form.AppField name="feedback">
+				{(field) => (
+					<field.TextareaField
+						placeholder="Feedback / comment for the student (optional)"
+						rows={2}
+					/>
+				)}
+			</form.AppField>
 
 			<div className="flex items-center gap-2">
-				<Input
-					type="number"
-					min={0}
-					placeholder="Score"
-					value={score}
-					onChange={(e) => setScore(e.target.value)}
-					className="w-28"
-				/>
+				<form.AppField name="score">
+					{(field) => (
+						<field.NumberField placeholder="Score" min={0} className="w-28" />
+					)}
+				</form.AppField>
 				<Button
 					size="sm"
 					disabled={gradeMutation.isPending}
-					onClick={() =>
-						gradeMutation.mutate({
-							id: submission.id,
-							data: {
-								score: score === "" ? undefined : Number(score),
-								feedback,
-							},
-						})
-					}
+					onClick={() => form.handleSubmit()}
 				>
 					{gradeMutation.isPending && <Spinner />}
 					Save grade
