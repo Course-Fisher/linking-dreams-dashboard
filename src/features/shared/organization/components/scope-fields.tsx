@@ -1,7 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDownIcon } from "lucide-react";
 import { useState } from "react";
-import { Label } from "#/components/ui/label";
+import {
+	Field,
+	FieldContent,
+	FieldDescription,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+	FieldTitle,
+} from "#/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "#/components/ui/radio-group";
 import {
 	getScopeCategoryOptions,
@@ -20,74 +28,68 @@ import { ScopePicker } from "./scope-picker";
 
 export { EMPTY_SCOPE, isNarrowed };
 
-interface RoleScopeFieldProps {
+interface LevelProps {
 	value: IRoleScope;
-	restricted: boolean;
-	onRestrictedChange: (restricted: boolean) => void;
 	onChange: (scope: IRoleScope) => void;
 }
 
-export function RoleScopeField({
+export function ScopeCategoryStep({
 	value,
+	onChange,
 	restricted,
 	onRestrictedChange,
-	onChange,
-}: RoleScopeFieldProps) {
-	const [categorySearch, setCategorySearch] = useState("");
-	const [instructorSearch, setInstructorSearch] = useState("");
-	const [courseSearch, setCourseSearch] = useState("");
-
+}: LevelProps & {
+	restricted: boolean;
+	onRestrictedChange: (restricted: boolean) => void;
+}) {
+	const [search, setSearch] = useState("");
 	const categories = useQuery({
-		...getScopeCategoryOptions(categorySearch),
+		...getScopeCategoryOptions(search),
 		enabled: restricted,
 	});
-	const instructors = useQuery({
-		...getScopeInstructorOptions(instructorSearch, value.categoryIds),
-		enabled: restricted,
-	});
-	const courses = useQuery({
-		...getScopeCourseOptions(
-			courseSearch,
-			value.categoryIds,
-			value.instructorIds,
-		),
-		enabled: restricted,
-	});
-
-	const setCategories = (categoryIds: number[]) =>
-		onChange(applyCategories(value, categoryIds));
-	const setInstructors = (instructorIds: string[]) =>
-		onChange(applyInstructors(value, instructorIds));
-	const setCourses = (courseIds: number[]) =>
-		onChange(applyCourses(value, courseIds));
 
 	return (
-		<div className="flex flex-col gap-3">
-			<RadioGroup
-				className="flex gap-4"
-				value={restricted ? "selected" : "all"}
-				onValueChange={(next) => {
-					const isSelected = next === "selected";
-					onRestrictedChange(isSelected);
-					if (!isSelected) onChange(EMPTY_SCOPE);
-				}}
-			>
-				<div className="flex items-center gap-2">
-					<RadioGroupItem value="all" id="role-scope-all" />
-					<Label htmlFor="role-scope-all" className="text-sm font-normal">
-						All courses
-					</Label>
-				</div>
-				<div className="flex items-center gap-2">
-					<RadioGroupItem value="selected" id="role-scope-selected" />
-					<Label htmlFor="role-scope-selected" className="text-sm font-normal">
-						Selected only
-					</Label>
-				</div>
-			</RadioGroup>
+		<FieldGroup>
+			<FieldSet>
+				<FieldLegend variant="label">Reach</FieldLegend>
+				<RadioGroup
+					value={restricted ? "selected" : "all"}
+					onValueChange={(next) => {
+						const isSelected = next === "selected";
+						onRestrictedChange(isSelected);
+						if (!isSelected) onChange(EMPTY_SCOPE);
+					}}
+				>
+					<FieldLabel htmlFor="role-scope-all">
+						<Field orientation="horizontal">
+							<FieldContent>
+								<FieldTitle>All courses</FieldTitle>
+								<FieldDescription>
+									Every course on the platform, and every enrolment,
+									transaction, learner and figure that follows from them.
+								</FieldDescription>
+							</FieldContent>
+							<RadioGroupItem value="all" id="role-scope-all" />
+						</Field>
+					</FieldLabel>
 
-			{restricted ? (
-				<div className="flex flex-col gap-3">
+					<FieldLabel htmlFor="role-scope-selected">
+						<Field orientation="horizontal">
+							<FieldContent>
+								<FieldTitle>Selected only</FieldTitle>
+								<FieldDescription>
+									Narrow by category, then instructor, then course, one step at
+									a time.
+								</FieldDescription>
+							</FieldContent>
+							<RadioGroupItem value="selected" id="role-scope-selected" />
+						</Field>
+					</FieldLabel>
+				</RadioGroup>
+			</FieldSet>
+
+			{restricted && (
+				<Field>
 					<ScopePicker
 						label="Categories"
 						options={(categories.data?.data ?? []).map((category) => ({
@@ -95,114 +97,86 @@ export function RoleScopeField({
 							label: category.title,
 						}))}
 						value={value.categoryIds}
-						onChange={setCategories}
-						search={categorySearch}
-						onSearchChange={setCategorySearch}
+						onChange={(categoryIds) =>
+							onChange(applyCategories(value, categoryIds))
+						}
+						search={search}
+						onSearchChange={setSearch}
 						emptyText="No categories"
 						isLoading={categories.isFetching}
 					/>
-
-					<CascadeArrow />
-
-					<ScopePicker
-						label="Instructors"
-						options={(instructors.data?.data ?? []).map((instructor) => ({
-							value: instructor.id,
-							label: instructor.name,
-							hint: instructor.email,
-						}))}
-						value={value.instructorIds}
-						onChange={setInstructors}
-						search={instructorSearch}
-						onSearchChange={setInstructorSearch}
-						emptyText={
-							value.categoryIds.length > 0
-								? "No instructors teach in the selected categories"
-								: "No instructors"
-						}
-						isLoading={instructors.isFetching}
-					/>
-
-					<CascadeArrow />
-
-					<ScopePicker
-						label="Courses"
-						options={(courses.data?.data ?? []).map((course) => ({
-							value: course.id,
-							label: course.title,
-						}))}
-						value={value.courseIds}
-						onChange={setCourses}
-						search={courseSearch}
-						onSearchChange={setCourseSearch}
-						emptyText="No courses match the selection above"
-						isLoading={courses.isFetching}
-					/>
-
-					<ScopeSummary
-						scope={value}
-						matched={courses.data?.data.length ?? 0}
-						hasMore={!!courses.data?.hasMore}
-						isSearching={courseSearch.trim().length > 0}
-					/>
-				</div>
-			) : (
-				<p className="text-sm text-muted-foreground">
-					Reaches every course on the platform, and every enrolment,
-					transaction, learner and figure that follows from them.
-				</p>
+					<FieldDescription>
+						The next step lists the instructors who teach in these categories.
+					</FieldDescription>
+				</Field>
 			)}
-		</div>
+		</FieldGroup>
 	);
 }
 
-function CascadeArrow() {
+export function ScopeInstructorStep({ value, onChange }: LevelProps) {
+	const [search, setSearch] = useState("");
+	const instructors = useQuery(
+		getScopeInstructorOptions(search, value.categoryIds),
+	);
+	const options = instructors.data?.data ?? [];
+
 	return (
-		<div className="flex items-center gap-2 pl-1 text-xs text-muted-foreground">
-			<ArrowDownIcon className="size-3.5" aria-hidden />
-			narrows
-		</div>
+		<Field>
+			<ScopePicker
+				label="Instructors"
+				options={options.map((instructor) => ({
+					value: instructor.id,
+					label: instructor.name,
+					hint: instructor.email,
+				}))}
+				value={value.instructorIds}
+				onChange={(instructorIds) =>
+					onChange(applyInstructors(value, instructorIds))
+				}
+				search={search}
+				onSearchChange={setSearch}
+				emptyText="No instructors teach in the selected categories"
+				isLoading={instructors.isFetching}
+			/>
+			<FieldDescription>
+				{value.instructorIds.length > 0
+					? "The next step lists their courses in these categories."
+					: `Leave this empty to cover all ${options.length} of them.`}
+			</FieldDescription>
+		</Field>
 	);
 }
 
-function ScopeSummary({
-	scope,
-	matched,
-	hasMore,
-	isSearching,
-}: {
-	scope: IRoleScope;
-	matched: number;
-	hasMore: boolean;
-	isSearching: boolean;
-}) {
-	if (!isNarrowed(scope)) {
-		return (
-			<p className="text-sm text-muted-foreground">
-				Nothing selected yet, this role would reach no courses at all.
-			</p>
-		);
-	}
-
-	const parts: string[] = [];
-	if (scope.categoryIds.length > 0) {
-		parts.push(`${scope.categoryIds.length} categories`);
-	}
-	if (scope.instructorIds.length > 0) {
-		parts.push(`${scope.instructorIds.length} instructors`);
-	}
-	parts.push(
-		scope.courseIds.length > 0
-			? `${scope.courseIds.length} named courses`
-			: isSearching
-				? "all matching courses"
-				: `${matched}${hasMore ? "+" : ""} courses`,
+export function ScopeCourseStep({ value, onChange }: LevelProps) {
+	const [search, setSearch] = useState("");
+	const courses = useQuery(
+		getScopeCourseOptions(search, value.categoryIds, value.instructorIds),
 	);
+	const options = courses.data?.data ?? [];
 
 	return (
-		<p className="text-sm text-muted-foreground">
-			<span className="font-medium text-foreground">{parts.join(" · ")}</span>:
-			enrolments, transactions, learners and revenue all follow this.
-		</p>
+		<Field>
+			<ScopePicker
+				label="Courses"
+				options={options.map((course) => ({
+					value: course.id,
+					label: course.title,
+				}))}
+				value={value.courseIds}
+				onChange={(courseIds) => onChange(applyCourses(value, courseIds))}
+				search={search}
+				onSearchChange={setSearch}
+				emptyText="No courses match the selection above"
+				isLoading={courses.isFetching}
+			/>
+			<FieldDescription>
+				{value.courseIds.length > 0
+					? `${value.courseIds.length} named, enrolments, transactions, learners and revenue all follow these.`
+					: `Leave this empty to cover all ${options.length}${
+							courses.data?.hasMore ? "+" : ""
+						} matching courses.`}
+			</FieldDescription>
+		</Field>
 	);
 }

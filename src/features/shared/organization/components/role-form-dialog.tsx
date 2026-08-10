@@ -2,16 +2,32 @@ import { useState } from "react";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { Button } from "#/components/ui/button";
-import { FieldDescription, FieldLegend, FieldSet } from "#/components/ui/field";
+import {
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
 import {
 	groupForResource,
 	MENU_GROUPS,
 } from "#/features/shared/organization/menus";
 import { useTranslation } from "#/lib/i18n";
 import type { IOrganizationRole, IRoleScope } from "../types";
-import { PermissionMatrix } from "./permission-matrix";
-import { EMPTY_SCOPE, isNarrowed, RoleScopeField } from "./scope-fields";
+import {
+	RoleIdentityArt,
+	RolePermissionsArt,
+	RoleReviewArt,
+	RoleScopeArt,
+} from "./organization-illustrations";
+import { PermissionToggleList } from "./permission-toggle-list";
+import { RoleReview } from "./role-review";
+import {
+	EMPTY_SCOPE,
+	isNarrowed,
+	ScopeCategoryStep,
+	ScopeCourseStep,
+	ScopeInstructorStep,
+} from "./scope-fields";
+import { SidebarPreview } from "./sidebar-preview";
 
 const roleSchema = z.object({
 	name: z.string().min(1, "Role name is required"),
@@ -51,13 +67,13 @@ export function RoleFormDialog({
 		isNarrowed(initialValues?.scope),
 	);
 
-	const groups = MENU_GROUPS.map(({ group, titleKey }) => ({
+	const populatedGroups = MENU_GROUPS.map(({ group, titleKey }) => ({
 		key: group,
 		label: t(titleKey),
 		resources: resources.filter(
 			(resource) => groupForResource(resource) === group,
 		),
-	}));
+	})).filter((group) => group.resources.length > 0);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -75,6 +91,131 @@ export function RoleFormDialog({
 
 	const isEmptyScope = restricted && !isNarrowed(scope);
 
+	const steps: StepDef<RoleFormValues>[] = [
+		{
+			key: "name",
+			eyebrow: isEdit ? "Edit" : "New",
+			title: "Name this role",
+			description: isEdit
+				? "The role's identifier, locked once created."
+				: "A short, lowercase identifier. It can't be changed later.",
+			art: RoleIdentityArt,
+			canAdvance: (v) => isEdit || v.name.trim().length > 0,
+			render: () => (
+				<form.AppField name="name">
+					{(field) => (
+						<field.TextField
+							label="Role name"
+							placeholder="finance-admin"
+							disabled={isEdit}
+							autoFocus={!isEdit}
+						/>
+					)}
+				</form.AppField>
+			),
+		},
+		{
+			key: "categories",
+			eyebrow: "Access",
+			title: "Which courses does this role cover?",
+			description:
+				"Everything this role sees follows from here, courses, enrolments, transactions, learners, revenue and the activity log.",
+			art: RoleScopeArt,
+			fullWidth: true,
+			canAdvance: () => !isEmptyScope,
+			render: () => (
+				<ScopeCategoryStep
+					value={scope}
+					restricted={restricted}
+					onRestrictedChange={setRestricted}
+					onChange={setScope}
+				/>
+			),
+		},
+		...(restricted
+			? ([
+					{
+						key: "instructors",
+						eyebrow: "Access",
+						title: "Which instructors?",
+						description:
+							"The people teaching in the categories you picked. Leave it empty to cover all of them.",
+						art: RoleScopeArt,
+						fullWidth: true,
+						canAdvance: () => true,
+						render: () => (
+							<ScopeInstructorStep value={scope} onChange={setScope} />
+						),
+					},
+					{
+						key: "courses",
+						eyebrow: "Access",
+						title: "Which courses?",
+						description:
+							"What the levels above resolve to. Name individual courses, or leave it empty to take the lot.",
+						art: RoleScopeArt,
+						fullWidth: true,
+						canAdvance: () => true,
+						render: () => <ScopeCourseStep value={scope} onChange={setScope} />,
+					},
+				] satisfies StepDef<RoleFormValues>[])
+			: []),
+		...populatedGroups.map(
+			(group): StepDef<RoleFormValues> => ({
+				key: `permissions-${group.key}`,
+				eyebrow: "Permissions",
+				title: group.label,
+				description:
+					"Switch on what this role can use here. Open Customise where it needs less than everything.",
+				art: RolePermissionsArt,
+				fullWidth: true,
+				canAdvance: () => true,
+				render: () => (
+					<form.AppField name="permission">
+						{(field) => (
+							<div className="grid gap-5 lg:grid-cols-[1fr_15rem] lg:items-start">
+								<PermissionToggleList
+									groups={[group]}
+									value={field.state.value}
+									onChange={(next) => field.handleChange(next)}
+									resourceActions={resourceActions}
+									scopeAwareResources={scopeAwareResources}
+									isNarrowed={restricted}
+								/>
+								<SidebarPreview
+									permission={field.state.value}
+									className="lg:sticky lg:top-0"
+								/>
+							</div>
+						)}
+					</form.AppField>
+				),
+			}),
+		),
+		{
+			key: "review",
+			eyebrow: "Review",
+			title: isEdit ? "Review your changes" : "Review this role",
+			description: "Check it over, this is what the role will be able to do.",
+			art: RoleReviewArt,
+			fullWidth: true,
+			canAdvance: () => true,
+			render: () => (
+				<form.Subscribe selector={(s) => s.values}>
+					{(values) => (
+						<RoleReview
+							name={values.name}
+							permission={values.permission}
+							scope={scope}
+							restricted={restricted}
+							resourceActions={resourceActions}
+						/>
+					)}
+				</form.Subscribe>
+			),
+		},
+	];
+
 	return (
 		<FormDialog
 			title={isEdit ? "Edit role" : "Create role"}
@@ -82,85 +223,20 @@ export function RoleFormDialog({
 			open={isOpen}
 			onOpenChange={onOpenChange}
 		>
-			<form
-				onSubmit={(event) => {
-					event.preventDefault();
-					event.stopPropagation();
-					void form.handleSubmit();
-				}}
-				className="flex flex-col gap-6"
-			>
-				<FieldSet>
-					<FieldLegend variant="label">Name</FieldLegend>
-					<FieldDescription>
-						{isEdit
-							? "The role's identifier, locked once created."
-							: "A short, lowercase identifier. It can't be changed later."}
-					</FieldDescription>
-					<form.AppField name="name">
-						{(field) => (
-							<field.TextField
-								label="Role name"
-								placeholder="finance-admin"
-								disabled={isEdit}
-								autoFocus={!isEdit}
-							/>
-						)}
-					</form.AppField>
-				</FieldSet>
-
-				<FieldSet>
-					<FieldLegend variant="label">Course access</FieldLegend>
-					<FieldDescription>
-						Everything this role sees follows from here, courses, enrolments,
-						transactions, learners, revenue and the activity log.
-					</FieldDescription>
-					<RoleScopeField
-						value={scope}
-						restricted={restricted}
-						onRestrictedChange={setRestricted}
-						onChange={setScope}
+			<form.Subscribe selector={(s) => s.values}>
+				{(values) => (
+					<FormStepper<RoleFormValues>
+						steps={steps}
+						values={values}
+						eyebrow={isEdit ? "Edit" : "New"}
+						submitLabel={isEdit ? "Save" : "Create"}
+						pendingLabel={isEdit ? "Saving…" : "Creating…"}
+						isPending={!!isPending}
+						onComplete={() => form.handleSubmit()}
+						onCancel={() => onOpenChange(false)}
 					/>
-				</FieldSet>
-
-				<FieldSet>
-					<FieldLegend variant="label">Permissions</FieldLegend>
-					<FieldDescription>
-						Anything with View appears in this role's sidebar.
-					</FieldDescription>
-					<form.AppField name="permission">
-						{(field) => (
-							<PermissionMatrix
-								groups={groups}
-								value={field.state.value}
-								onChange={(next) => field.handleChange(next)}
-								resourceActions={resourceActions}
-								scopeAwareResources={scopeAwareResources}
-								isNarrowed={restricted}
-							/>
-						)}
-					</form.AppField>
-				</FieldSet>
-
-				<div className="flex items-center justify-end gap-2">
-					<Button
-						type="button"
-						variant="outline"
-						onClick={() => onOpenChange(false)}
-					>
-						Cancel
-					</Button>
-					<Button type="submit" disabled={isPending || isEmptyScope}>
-						{isPending
-							? isEdit
-								? "Saving…"
-								: "Creating…"
-							: isEdit
-								? "Save"
-								: "Create"}
-					</Button>
-				</div>
-			</form>
+				)}
+			</form.Subscribe>
 		</FormDialog>
 	);
 }

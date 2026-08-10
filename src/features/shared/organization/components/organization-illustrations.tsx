@@ -129,6 +129,95 @@ export function RoleIdentityArt({ className }: ArtProps) {
 	);
 }
 
+export function RoleScopeArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Choose course access</title>
+			<g className="motion-safe:animate-[onboard-float_4.6s_ease-in-out_infinite] [animation-delay:0.4s]">
+				<rect
+					x="30"
+					y="42"
+					width="60"
+					height="50"
+					rx="10"
+					className="fill-muted/30 stroke-muted-foreground/20"
+					strokeWidth="2"
+				/>
+				<rect
+					x="38"
+					y="50"
+					width="44"
+					height="18"
+					rx="4"
+					className="fill-card stroke-muted-foreground/25"
+					strokeWidth="1.5"
+				/>
+				<line
+					x1="38"
+					y1="76"
+					x2="72"
+					y2="76"
+					className="stroke-muted-foreground/25"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+			</g>
+			<g className="motion-safe:animate-[onboard-float_4s_ease-in-out_infinite]">
+				<rect
+					x="88"
+					y="30"
+					width="72"
+					height="60"
+					rx="12"
+					className="fill-primary/10 stroke-primary/40"
+					strokeWidth="2"
+				/>
+				<rect
+					x="98"
+					y="40"
+					width="52"
+					height="22"
+					rx="5"
+					className="fill-card stroke-primary/40"
+					strokeWidth="1.5"
+				/>
+				<line
+					x1="98"
+					y1="72"
+					x2="140"
+					y2="72"
+					className="stroke-primary/40"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+				<line
+					x1="98"
+					y1="80"
+					x2="122"
+					y2="80"
+					className="stroke-primary/25"
+					strokeWidth="3"
+					strokeLinecap="round"
+				/>
+			</g>
+			<circle
+				cx="124"
+				cy="60"
+				r="34"
+				className="stroke-primary motion-safe:animate-[badge-bounce_1s_infinite] [animation-duration:2.6s]"
+				strokeWidth="2.5"
+				strokeDasharray="6 5"
+				fill="none"
+			/>
+		</svg>
+	);
+}
+
 export function RolePermissionsArt({ className }: ArtProps) {
 	return (
 		<svg
@@ -349,6 +438,78 @@ export function MemberProfileArt({ className }: ArtProps) {
 					height="8"
 					rx="4"
 					className="fill-muted-foreground/15"
+				/>
+			</g>
+		</svg>
+	);
+}
+
+export function RoleReviewArt({ className }: ArtProps) {
+	return (
+		<svg
+			viewBox="0 0 200 150"
+			fill="none"
+			aria-hidden="true"
+			className={cn(baseClass, className)}
+		>
+			<title>Review the role</title>
+			<g className="motion-safe:animate-[onboard-float_4.4s_ease-in-out_infinite]">
+				<rect
+					x="34"
+					y="26"
+					width="94"
+					height="102"
+					rx="12"
+					className="fill-muted/30 stroke-muted-foreground/25"
+					strokeWidth="2"
+				/>
+				<rect
+					x="48"
+					y="44"
+					width="52"
+					height="6"
+					rx="3"
+					className="fill-muted-foreground/25"
+				/>
+				<rect
+					x="48"
+					y="62"
+					width="66"
+					height="6"
+					rx="3"
+					className="fill-muted-foreground/20"
+				/>
+				<rect
+					x="48"
+					y="80"
+					width="42"
+					height="6"
+					rx="3"
+					className="fill-muted-foreground/20"
+				/>
+				<rect
+					x="48"
+					y="98"
+					width="58"
+					height="6"
+					rx="3"
+					className="fill-muted-foreground/20"
+				/>
+			</g>
+			<g className="motion-safe:animate-[onboard-float_3.8s_ease-in-out_infinite] [animation-delay:0.5s]">
+				<circle
+					cx="140"
+					cy="98"
+					r="24"
+					className="fill-primary/10 stroke-primary/45"
+					strokeWidth="2"
+				/>
+				<path
+					d="M129 98l8 8 15-16"
+					className="stroke-primary"
+					strokeWidth="3"
+					strokeLinecap="round"
+					strokeLinejoin="round"
 				/>
 			</g>
 		</svg>

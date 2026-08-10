@@ -9,7 +9,8 @@ import {
 	EmptyTitle,
 } from "#/components/ui/empty";
 import { actionsFor } from "../menus";
-import type { IOrganizationRole, IRoleScope } from "../types";
+import { summariseScope } from "../scope-cascade";
+import type { IOrganizationRole } from "../types";
 
 interface RoleViewDialogProps {
 	isOpen: boolean;
@@ -109,37 +110,4 @@ export function RoleViewDialog({
 			)}
 		</ViewDialog>
 	);
-}
-
-function summariseScope(scope: IRoleScope | null | undefined): string | null {
-	if (!scope) return null;
-
-	const levels: string[] = [];
-	if (scope.categoryIds.length > 0) {
-		levels.push(
-			`${scope.categoryIds.length} categor${
-				scope.categoryIds.length === 1 ? "y" : "ies"
-			}`,
-		);
-	}
-	if (scope.instructorIds.length > 0) {
-		levels.push(
-			`${scope.instructorIds.length} instructor${
-				scope.instructorIds.length === 1 ? "" : "s"
-			}`,
-		);
-	}
-	levels.push(
-		scope.courseIds.length > 0
-			? `${scope.courseIds.length} course${
-					scope.courseIds.length === 1 ? "" : "s"
-				}`
-			: "all their courses",
-	);
-
-	if (levels.length === 1 && scope.courseIds.length === 0) {
-		return "No courses, every target in this role's scope has been deleted.";
-	}
-
-	return levels.join(" → ");
 }

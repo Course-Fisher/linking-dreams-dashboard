@@ -7,6 +7,7 @@ import {
 	useCreateCourseModule,
 	useCreateOfferModule,
 	useUpdateCourseModule,
+	useUpdateModuleOffer,
 } from "#/features/shared/course-modules/mutations";
 import { getCourseModulesOptions } from "#/features/shared/course-modules/queries";
 import {
@@ -189,6 +190,7 @@ function ModuleFormFields({
 	const createCourseMutation = useCreateCourseModule(courseId, onSuccess);
 	const createOfferMutation = useCreateOfferModule(courseId, onSuccess);
 	const updateMutation = useUpdateCourseModule(courseId, onSuccess);
+	const updateOfferMutation = useUpdateModuleOffer(courseId, onSuccess);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -215,6 +217,12 @@ function ModuleFormFields({
 
 			if (initialValues) {
 				updateMutation.mutate({ id: initialValues.id, data: value });
+				if (value.type === "offer") {
+					updateOfferMutation.mutate({
+						id: initialValues.id,
+						data: { offerData: value.offerData },
+					});
+				}
 			} else if (value.type === "offer" && canManageOffers) {
 				createOfferMutation.mutate(value);
 			} else {
@@ -224,11 +232,11 @@ function ModuleFormFields({
 	});
 
 	function buildSteps(values: ModuleValues): StepDef<ModuleValues>[] {
-		const isOffer = values.type === "offer" && canManageOffers;
+		const isOffer = values.type === "offer";
 		const layout = values.offerData?.layout;
 		const steps: StepDef<ModuleValues>[] = [];
 
-		if (canManageOffers) {
+		if (!isEdit && canManageOffers) {
 			steps.push({
 				key: "type",
 				eyebrow: isEdit ? "Edit" : "New",
@@ -416,7 +424,7 @@ function ModuleFormFields({
 				const isMutationPending = externalPending
 					? externalPending
 					: isEdit
-						? updateMutation.isPending
+						? updateMutation.isPending || updateOfferMutation.isPending
 						: values.type === "offer"
 							? createOfferMutation.isPending
 							: createCourseMutation.isPending;
