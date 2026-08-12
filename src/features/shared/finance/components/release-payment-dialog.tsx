@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { AttachmentUpload } from "#/components/shared/attachment-upload";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { useReleasePayment } from "#/features/shared/finance/mutations";
 import { getPayoutPreviewOptions } from "#/features/shared/finance/queries";
@@ -19,9 +21,13 @@ export function ReleasePaymentDialog({
 		...getPayoutPreviewOptions("admin", instructorId),
 		enabled: isOpen,
 	});
+	const [invoiceImage, setInvoiceImage] = useState("");
 
 	const release = useReleasePayment({
-		onSuccess: () => onOpenChange(false),
+		onSuccess: () => {
+			setInvoiceImage("");
+			onOpenChange(false);
+		},
 	});
 
 	return (
@@ -36,9 +42,23 @@ export function ReleasePaymentDialog({
 			}
 			confirmVariant="default"
 			confirmDisabled={isLoading || !preview?.canRelease}
-			onConfirm={() => release.mutate(instructorId)}
+			onConfirm={() => release.mutate({ instructorId, invoiceImage })}
 		>
-			<PayoutBreakdown preview={preview} isLoading={isLoading} />
+			<div className="flex flex-col gap-4">
+				<PayoutBreakdown preview={preview} isLoading={isLoading} />
+				<div className="flex flex-col gap-1.5">
+					<span className="text-sm text-muted-foreground">
+						Receipt / invoice (optional)
+					</span>
+					<AttachmentUpload
+						value={invoiceImage}
+						onChange={setInvoiceImage}
+						onRemove={() => setInvoiceImage("")}
+						folder="linking-dreams/settlements/invoices"
+						label="Upload receipt"
+					/>
+				</div>
+			</div>
 		</DeleteDialog>
 	);
 }

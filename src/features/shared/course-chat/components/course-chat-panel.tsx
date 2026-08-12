@@ -60,6 +60,7 @@ export function CourseChatPanel({
 	const markRead = useMarkChatRead(courseId);
 
 	const [editing, setEditing] = useState<IChatMessageRow | null>(null);
+	const [files, setFiles] = useState<File[]>([]);
 
 	const messages = useMemo(() => {
 		const rows = data?.pages.flatMap((page) => page.data) ?? [];
@@ -118,13 +119,14 @@ export function CourseChatPanel({
 		);
 	}
 
-	function handleSend(body: string) {
+	function handleSend(body: string, sentFiles: File[]) {
 		if (editing) {
 			edit.mutate({ messageId: editing.id, body });
 			setEditing(null);
 			return;
 		}
-		send.mutate({ body });
+		send.mutate({ body, files: sentFiles });
+		setFiles([]);
 	}
 
 	return (
@@ -182,6 +184,8 @@ export function CourseChatPanel({
 					sendLabel={editing ? "Save" : "Send"}
 					isPending={send.isPending || edit.isPending}
 					onSend={handleSend}
+					files={editing ? undefined : files}
+					onFilesChange={editing ? undefined : setFiles}
 				/>
 			</div>
 		</div>

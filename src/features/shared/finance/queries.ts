@@ -7,6 +7,7 @@ import {
 	fetchInstructorOverview,
 	fetchLedger,
 	fetchPayoutPreview,
+	fetchSettlementEntries,
 	fetchSettlements,
 } from "./services";
 import type { IDaybookParams, IFinanceRangeParams } from "./types";
@@ -74,4 +75,16 @@ export const getSettlementsOptions = (
 	queryOptions({
 		queryKey: financeKeys.settlements(instructorId, page),
 		queryFn: () => fetchSettlements(viewerRole, instructorId, page),
+	});
+
+export const getSettlementEntriesOptions = (
+	viewerRole: "admin" | "instructor",
+	settlementId: number,
+	instructorId?: string,
+	page = 1,
+) =>
+	queryOptions({
+		queryKey: financeKeys.settlementEntries(settlementId, page),
+		queryFn: () =>
+			fetchSettlementEntries(viewerRole, settlementId, instructorId, page),
 	});

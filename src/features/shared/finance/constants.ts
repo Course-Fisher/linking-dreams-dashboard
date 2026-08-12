@@ -17,6 +17,8 @@ export const financeKeys = {
 		[...financeKeys.all, "next-payout", instructorId] as const,
 	settlements: (instructorId?: string, page?: number) =>
 		[...financeKeys.all, "settlements", instructorId, page] as const,
+	settlementEntries: (settlementId: number, page?: number) =>
+		[...financeKeys.all, "settlements", settlementId, "entries", page] as const,
 	daybook: (params?: Record<string, unknown>) =>
 		[...financeKeys.all, "daybook", params] as const,
 	daybookSummary: (params?: Record<string, unknown>) =>
