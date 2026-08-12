@@ -5,7 +5,11 @@ import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { LoadingState } from "#/components/shared/loading-state";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
-import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/components/ui/tooltip";
 import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-illustrations";
 import { SettlementDetailSheet } from "#/features/shared/finance/components/settlement-detail-sheet";
 import { getSettlementsOptions } from "#/features/shared/finance/queries";

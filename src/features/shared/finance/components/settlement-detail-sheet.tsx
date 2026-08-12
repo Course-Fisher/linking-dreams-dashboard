@@ -85,7 +85,9 @@ export function SettlementDetailSheet({
 						/>
 					) : (
 						<ServerDataTable
-							columns={viewerRole === "admin" ? daybookColumns : statementColumns}
+							columns={
+								viewerRole === "admin" ? daybookColumns : statementColumns
+							}
 							data={entries}
 							page={page}
 							hasMore={data?.hasMore ?? false}

@@ -67,10 +67,9 @@ export const fetchSettlementEntries = async (
 		viewerRole === "admin"
 			? `finance/instructors/${instructorId}/settlements/${settlementId}/entries`
 			: `finance/settlements/${settlementId}/entries`;
-	const { data } = await axiosInstance.get<IPagedResponse<IDaybookEntry>>(
-		url,
-		{ params: { page, limit: PAGE_SIZE } },
-	);
+	const { data } = await axiosInstance.get<IPagedResponse<IDaybookEntry>>(url, {
+		params: { page, limit: PAGE_SIZE },
+	});
 	return data;
 };
 
