@@ -4,6 +4,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ClipboardListIcon, EditIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
+import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
@@ -78,31 +79,37 @@ export function ModuleAssignmentItem({
 					onClick={() => setIsSubmissionsOpen(true)}
 					dragHandleProps={{ ...attributes, ...listeners }}
 					actions={
-						hasActions ? (
-							<>
-								{canUpdate && (
-									<IconAction
-										label="Edit assignment"
-										tooltip="Edit"
-										onClick={() => setIsEditOpen(true)}
-									>
-										<EditIcon />
-									</IconAction>
-								)}
-								{canDelete && (
-									<IconAction
-										label="Delete assignment"
-										tooltip="Delete"
-										onClick={() => setIsDeleteOpen(true)}
-										destructive
-									>
-										<TrashIcon />
-									</IconAction>
-								)}
-							</>
-						) : (
-							<span className="text-xs text-muted-foreground">View only</span>
-						)
+						<>
+							<AudienceAvatarGroup
+								studentIds={item.recipientIds}
+								courseId={courseId}
+							/>
+							{hasActions ? (
+								<>
+									{canUpdate && (
+										<IconAction
+											label="Edit assignment"
+											tooltip="Edit"
+											onClick={() => setIsEditOpen(true)}
+										>
+											<EditIcon />
+										</IconAction>
+									)}
+									{canDelete && (
+										<IconAction
+											label="Delete assignment"
+											tooltip="Delete"
+											onClick={() => setIsDeleteOpen(true)}
+											destructive
+										>
+											<TrashIcon />
+										</IconAction>
+									)}
+								</>
+							) : (
+								<span className="text-xs text-muted-foreground">View only</span>
+							)}
+						</>
 					}
 				/>
 			</div>

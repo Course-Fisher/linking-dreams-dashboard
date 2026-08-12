@@ -4,6 +4,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { DownloadIcon, EditIcon, FileIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
+import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
@@ -108,53 +109,59 @@ export function ModuleResourceItem({
 					onClick={() => setIsPreviewOpen(true)}
 					dragHandleProps={{ ...attributes, ...listeners }}
 					actions={
-						hasActions || fileUrl ? (
-							<>
-								{fileUrl && (
-									<Tooltip>
-										<TooltipTrigger asChild>
-											<Button
-												variant="ghost"
-												size="icon-sm"
-												className="shrink-0"
-												asChild
-											>
-												<a
-													href={downloadHref(fileUrl)}
-													target="_blank"
-													rel="noreferrer"
-													aria-label="Download resource"
+						<>
+							<AudienceAvatarGroup
+								studentIds={item.recipientIds}
+								courseId={courseId}
+							/>
+							{hasActions || fileUrl ? (
+								<>
+									{fileUrl && (
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Button
+													variant="ghost"
+													size="icon-sm"
+													className="shrink-0"
+													asChild
 												>
-													<DownloadIcon />
-												</a>
-											</Button>
-										</TooltipTrigger>
-										<TooltipContent>Download</TooltipContent>
-									</Tooltip>
-								)}
-								{canUpdate && (
-									<IconAction
-										label="Edit resource"
-										tooltip="Edit"
-										onClick={() => setIsEditOpen(true)}
-									>
-										<EditIcon />
-									</IconAction>
-								)}
-								{canDelete && (
-									<IconAction
-										label="Delete resource"
-										tooltip="Delete"
-										onClick={() => setIsDeleteOpen(true)}
-										destructive
-									>
-										<TrashIcon />
-									</IconAction>
-								)}
-							</>
-						) : (
-							<span className="text-xs text-muted-foreground">View only</span>
-						)
+													<a
+														href={downloadHref(fileUrl)}
+														target="_blank"
+														rel="noreferrer"
+														aria-label="Download resource"
+													>
+														<DownloadIcon />
+													</a>
+												</Button>
+											</TooltipTrigger>
+											<TooltipContent>Download</TooltipContent>
+										</Tooltip>
+									)}
+									{canUpdate && (
+										<IconAction
+											label="Edit resource"
+											tooltip="Edit"
+											onClick={() => setIsEditOpen(true)}
+										>
+											<EditIcon />
+										</IconAction>
+									)}
+									{canDelete && (
+										<IconAction
+											label="Delete resource"
+											tooltip="Delete"
+											onClick={() => setIsDeleteOpen(true)}
+											destructive
+										>
+											<TrashIcon />
+										</IconAction>
+									)}
+								</>
+							) : (
+								<span className="text-xs text-muted-foreground">View only</span>
+							)}
+						</>
 					}
 				/>
 			</div>
