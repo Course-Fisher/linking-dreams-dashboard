@@ -22,8 +22,6 @@ export function CourseReviewTab({
 			<ReviewThread
 				role={role}
 				courseId={courseId}
-				status={course.status}
-				isPublished={course.isPublished}
 			/>
 		</ListCard>
 	);

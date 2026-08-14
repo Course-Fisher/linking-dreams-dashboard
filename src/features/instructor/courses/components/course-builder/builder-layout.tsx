@@ -1,6 +1,7 @@
 "use client";
 
 import { getRouteApi } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import {
 	AwardIcon,
 	BookOpenIcon,
@@ -15,9 +16,11 @@ import {
 	SlidersHorizontalIcon,
 	TagIcon,
 	VideoIcon,
+	XIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import { Alert, AlertDescription } from "#/components/ui/alert";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
@@ -38,6 +41,8 @@ import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/secti
 import { CertificateDesignView } from "#/features/shared/certificates/views";
 import { CourseChatTab } from "#/features/shared/course-chat";
 import { useSubmitForReview } from "#/features/shared/course-review/mutations";
+import { getReviewThreadOptions } from "#/features/shared/course-review/queries";
+import type { IReviewEvent } from "#/features/shared/course-review/types";
 import {
 	type CourseBuilderCheck,
 	type CourseBuilderNavGroup,
@@ -112,6 +117,16 @@ export function CourseBuilderLayout({
 
 	const [unpublishOpen, setUnpublishOpen] = useState(false);
 	const submitForReview = useSubmitForReview(courseId);
+
+	const { data: events } = useQuery({
+		...getReviewThreadOptions(courseId),
+		enabled: course.status === "rejected",
+	});
+
+	const lastRejection =
+		events
+			?.filter((e: IReviewEvent) => e.authorRole === "admin")
+			.at(-1)?.message ?? null;
 
 	const setActiveNav = (key: NavKey) => {
 		navigate({ search: (prev) => ({ ...prev, tab: key }), replace: true });
@@ -215,6 +230,25 @@ export function CourseBuilderLayout({
 						>
 							Waiting for admin review
 						</Badge>
+					) : course.status === "rejected" ? (
+						<div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+							{lastRejection && (
+								<Alert variant="destructive" className="flex-1">
+									<XIcon className="size-3.5" />
+									<AlertDescription>{lastRejection}</AlertDescription>
+								</Alert>
+							)}
+							<Button
+								disabled={submitForReview.isPending}
+								onClick={() => submitForReview.mutate()}
+								className="w-full shrink-0 sm:w-auto"
+							>
+								{submitForReview.isPending && (
+									<Spinner data-icon="inline-start" />
+								)}
+								Resubmit for review
+							</Button>
+						</div>
 					) : (
 						<Button
 							variant={course.isPublished ? "outline" : "default"}

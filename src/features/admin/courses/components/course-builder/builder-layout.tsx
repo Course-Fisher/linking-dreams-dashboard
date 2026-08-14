@@ -43,7 +43,11 @@ import { CourseReviewTab } from "#/features/admin/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
 import { CertificateDesignView } from "#/features/shared/certificates/views";
 import { CourseChatTab } from "#/features/shared/course-chat";
-import { usePublishCourse } from "#/features/shared/course-review/mutations";
+import {
+	usePublishCourse,
+	useRejectCourse,
+} from "#/features/shared/course-review/mutations";
+import { RejectCourseDialog } from "#/features/shared/course-review/components/reject-course-dialog";
 import {
 	type CourseBuilderNavGroup,
 	CourseBuilderLayout as SharedCourseBuilderLayout,
@@ -109,10 +113,12 @@ export function CourseBuilderLayout({
 
 	const updateMutation = useUpdateCourse();
 	const publishCourse = usePublishCourse(courseId);
+	const rejectCourse = useRejectCourse(courseId);
 	const canUpdate = useHasPermission("courses", "update");
 	const [publishAction, setPublishAction] = useState<
 		"publish" | "unpublish" | null
 	>(null);
+	const [rejectOpen, setRejectOpen] = useState(false);
 
 	const setActiveNav = (key: NavKey) => {
 		navigate({ search: (prev) => ({ ...prev, tab: key }), replace: true });
@@ -196,18 +202,18 @@ export function CourseBuilderLayout({
 						) : course.status === "pending" ? (
 							<div className="flex w-full items-center gap-2 sm:w-auto">
 								<Button
-									disabled
-									title="Awaiting review, resolve it in the Review tab first"
+									variant="destructive"
+									onClick={() => setRejectOpen(true)}
 									className="w-full sm:w-auto"
 								>
-									Publish
+									Reject
 								</Button>
 								<Button
-									variant="outline"
+									variant="default"
 									onClick={() => setActiveNav("review")}
 									className="w-full sm:w-auto"
 								>
-									Go to review
+									Publish
 								</Button>
 							</div>
 						) : (
@@ -232,41 +238,54 @@ export function CourseBuilderLayout({
 				</>
 			}
 			overlay={
-				<DeleteDialog
-					title={
-						publishAction === "publish"
-							? "Publish this course?"
-							: "Unpublish this course?"
-					}
-					description={
-						publishAction === "publish"
-							? "Publishing this course will make it visible to learners and allow new enrollments."
-							: "Unpublishing this course will hide it from learners and stop new enrollments until you publish it again."
-					}
-					confirmLabel={publishAction === "publish" ? "Publish" : "Unpublish"}
-					confirmVariant={
-						publishAction === "publish" ? "default" : "destructive"
-					}
-					isOpen={publishAction !== null}
-					onOpenChange={(open) => {
-						if (!open) {
-							setPublishAction(null);
+				<>
+					<DeleteDialog
+						title={
+							publishAction === "publish"
+								? "Publish this course?"
+								: "Unpublish this course?"
 						}
-					}}
-					isPending={updateMutation.isPending || publishCourse.isPending}
-					onConfirm={() => {
-						if (publishAction === "publish") {
-							publishCourse.mutate(undefined, {
-								onSuccess: () => setPublishAction(null),
-							});
-						} else {
-							updateMutation.mutate(
-								{ id: courseId, data: { isPublished: false } },
-								{ onSuccess: () => setPublishAction(null) },
-							);
+						description={
+							publishAction === "publish"
+								? "Publishing this course will make it visible to learners and allow new enrollments."
+								: "Unpublishing this course will hide it from learners and stop new enrollments until you publish it again."
 						}
-					}}
-				/>
+						confirmLabel={publishAction === "publish" ? "Publish" : "Unpublish"}
+						confirmVariant={
+							publishAction === "publish" ? "default" : "destructive"
+						}
+						isOpen={publishAction !== null}
+						onOpenChange={(open) => {
+							if (!open) {
+								setPublishAction(null);
+							}
+						}}
+						isPending={updateMutation.isPending || publishCourse.isPending}
+						onConfirm={() => {
+							if (publishAction === "publish") {
+								publishCourse.mutate(undefined, {
+									onSuccess: () => setPublishAction(null),
+								});
+							} else {
+								updateMutation.mutate(
+									{ id: courseId, data: { isPublished: false } },
+									{ onSuccess: () => setPublishAction(null) },
+								);
+							}
+						}}
+					/>
+					<RejectCourseDialog
+						isOpen={rejectOpen}
+						onOpenChange={setRejectOpen}
+						isPending={rejectCourse.isPending}
+						onConfirm={(message) =>
+							rejectCourse.mutate(
+								{ message },
+								{ onSuccess: () => setRejectOpen(false) },
+							)
+						}
+					/>
+				</>
 			}
 		/>
 	);
