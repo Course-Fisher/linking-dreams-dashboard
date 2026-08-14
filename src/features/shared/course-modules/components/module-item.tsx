@@ -4,6 +4,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVerticalIcon, PlayIcon, SquareIcon } from "lucide-react";
 import { useState } from "react";
+import { CreatorBadge } from "#/components/shared/creator-badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Badge } from "#/components/ui/badge";
@@ -109,6 +110,7 @@ export function ModuleItem({
 								>
 									Offer
 								</Badge>
+								<CreatorBadge isAdminCreated={item.isAdminCreated} />
 							</ItemTitle>
 							<ItemDescription>
 								{item.price != null && `Price: ${item.price}`}
@@ -130,6 +132,7 @@ export function ModuleItem({
 								{!item.isPublished && (
 									<Badge variant="outline">Unpublished</Badge>
 								)}
+								<CreatorBadge isAdminCreated={item.isAdminCreated} />
 							</ItemTitle>
 							<ItemDescription>
 								{item.price != null && `Price: ${item.price}`}

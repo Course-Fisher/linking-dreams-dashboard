@@ -8,6 +8,7 @@ import {
 	GripVerticalIcon,
 	PlayIcon,
 } from "lucide-react";
+import { CreatorBadge } from "#/components/shared/creator-badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Badge } from "#/components/ui/badge";
@@ -122,6 +123,7 @@ export function LessonItem({
 									Free preview
 								</Badge>
 							)}
+							<CreatorBadge isAdminCreated={item.isAdminCreated} />
 						</ItemTitle>
 						<ItemDescription>
 							{meta.label}

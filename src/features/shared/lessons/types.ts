@@ -13,4 +13,5 @@ export interface ILesson {
 	sectionId: string;
 	createdAt: string;
 	updatedAt: string;
+	isAdminCreated?: boolean | null;
 }

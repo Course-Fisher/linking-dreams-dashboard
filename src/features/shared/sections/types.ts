@@ -11,4 +11,5 @@ export interface ISection {
 	createdAt: string;
 	updatedAt: string;
 	lessonsCount?: number;
+	isAdminCreated?: boolean | null;
 }

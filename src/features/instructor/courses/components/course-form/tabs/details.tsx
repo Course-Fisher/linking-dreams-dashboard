@@ -23,10 +23,10 @@ const schema = z.object({
 	level: z.enum(["beginner", "intermediate", "advanced"]),
 	type: z.enum(["online", "offline", "private"]),
 	language: z.string(),
-	startTime: z.string().nullable().optional(),
-	endTime: z.string().nullable().optional(),
-	startHour: z.string().nullable().optional(),
-	endHour: z.string().nullable().optional(),
+	startTime: z.string().nullable(),
+	endTime: z.string().nullable(),
+	startHour: z.string().nullable(),
+	endHour: z.string().nullable(),
 });
 
 const FORM_ID = "course-details-form";

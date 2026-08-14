@@ -48,6 +48,7 @@ export interface ISection {
 	createdAt: string;
 	updatedAt: string;
 	lessonsCount?: number;
+	isAdminCreated?: boolean | null;
 }
 
 export interface ILesson {
@@ -65,6 +66,7 @@ export interface ILesson {
 	sectionId: string;
 	createdAt: string;
 	updatedAt: string;
+	isAdminCreated?: boolean | null;
 }
 
 export type {
