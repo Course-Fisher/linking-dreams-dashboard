@@ -23,10 +23,7 @@ import {
 	useUpdateCourseModule,
 } from "#/features/shared/course-modules/mutations";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
-import {
-	formatModuleSchedule,
-	moduleLifecycleAction,
-} from "#/features/shared/course-modules/utils";
+import { moduleLifecycleAction } from "#/features/shared/course-modules/utils";
 import {
 	IconAction,
 	RowActions,
@@ -114,8 +111,7 @@ export function ModuleItem({
 								</Badge>
 							</ItemTitle>
 							<ItemDescription>
-								{formatModuleSchedule(item) ?? "No schedule set"}
-								{item.price != null && ` · Price: ${item.price}`}
+								{item.price != null && `Price: ${item.price}`}
 							</ItemDescription>
 						</ItemContent>
 					</div>
@@ -136,8 +132,7 @@ export function ModuleItem({
 								)}
 							</ItemTitle>
 							<ItemDescription>
-								{formatModuleSchedule(item) ?? "No schedule set"}
-								{item.price != null && ` · Price: ${item.price}`}
+								{item.price != null && `Price: ${item.price}`}
 							</ItemDescription>
 						</ItemContent>
 					</button>

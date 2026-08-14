@@ -6,36 +6,36 @@ import type { IModuleNote } from "#/features/shared/module-notes/types";
 import { formatDateTime } from "#/lib/date";
 
 export function ModuleNotePreviewDialog({
-  item,
-  open,
-  onOpenChange,
+	item,
+	open,
+	onOpenChange,
 }: {
-  item: IModuleNote;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+	item: IModuleNote;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
 }) {
-  return (
-    <ViewDialog title={item.title} open={open} onOpenChange={onOpenChange}>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant={item.isPublished ? "success" : "secondary"}>
-            {item.isPublished ? "Published" : "Draft"}
-          </Badge>
-          {item.scope === "student" && (
-            <Badge variant="outline">
-              {item.recipientIds?.length ?? 0} student
-              {item.recipientIds?.length === 1 ? "" : "s"}
-            </Badge>
-          )}
-          <span className="text-xs text-muted-foreground">
-            Updated {formatDateTime(item.updatedAt)}
-          </span>
-        </div>
+	return (
+		<ViewDialog title={item.title} open={open} onOpenChange={onOpenChange}>
+			<div className="flex flex-col gap-4">
+				<div className="flex flex-wrap items-center gap-1.5">
+					<Badge variant={item.isPublished ? "success" : "secondary"}>
+						{item.isPublished ? "Published" : "Draft"}
+					</Badge>
+					{item.scope === "student" && (
+						<Badge variant="outline">
+							{item.recipientIds?.length ?? 0} student
+							{item.recipientIds?.length === 1 ? "" : "s"}
+						</Badge>
+					)}
+					<span className="text-xs text-muted-foreground">
+						Updated {formatDateTime(item.updatedAt)}
+					</span>
+				</div>
 
-        <RichTextContent html={item.content} className="text-sm" />
+				<RichTextContent html={item.content} className="text-sm" />
 
-        <AttachmentList files={item.files} />
-      </div>
-    </ViewDialog>
-  );
+				<AttachmentList files={item.files} />
+			</div>
+		</ViewDialog>
+	);
 }

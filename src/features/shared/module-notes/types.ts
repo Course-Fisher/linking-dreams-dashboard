@@ -12,4 +12,5 @@ export interface IModuleNote {
 	isPublished: boolean;
 	createdAt: string;
 	updatedAt: string;
+	isAdminCreated?: boolean;
 }

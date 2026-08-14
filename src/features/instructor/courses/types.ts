@@ -27,6 +27,10 @@ export interface ICourse {
 	captions?: string[];
 	discountEndsAt?: string;
 	hasCertificate?: boolean;
+	startTime?: string;
+	endTime?: string;
+	startHour?: string;
+	endHour?: string;
 	createdAt: string;
 	updatedAt?: string;
 	sectionsCount?: number;

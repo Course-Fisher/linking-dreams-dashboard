@@ -18,4 +18,5 @@ export interface IModuleResource {
 	order: number;
 	createdAt: string;
 	updatedAt: string;
+	isAdminCreated?: boolean;
 }

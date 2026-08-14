@@ -37,8 +37,6 @@ export interface ICreateModulePayload {
 	description?: string;
 	joinClassUrl?: string;
 	recordedClassUrl?: string;
-	startTime?: string;
-	endTime?: string;
 	isPublished?: boolean;
 	status?: ICourseModule["status"];
 	type?: "regular" | "offer";

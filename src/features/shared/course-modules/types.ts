@@ -35,8 +35,6 @@ export interface ICourseModule {
 	description?: string;
 	joinClassUrl?: string;
 	recordedClassUrl?: string;
-	startTime?: string | null;
-	endTime?: string | null;
 	liveStartedAt?: string | null;
 	liveEndedAt?: string | null;
 	isPublished: boolean;
@@ -49,6 +47,7 @@ export interface ICourseModule {
 	hasResponded?: boolean;
 	createdAt: string;
 	updatedAt?: string;
+	isAdminCreated?: boolean;
 }
 
 export interface IOfferResponse {
@@ -98,7 +97,6 @@ export interface IMatrixCellModule {
 	id: number;
 	title: string;
 	order: number;
-	startTime: string | null;
 }
 
 export interface IModuleMatrixModule extends IMatrixCellModule {

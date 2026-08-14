@@ -23,6 +23,10 @@ export const courseSchema = z.object({
 	captions: z.array(z.string()).optional(),
 	discountEndsAt: z.string().nullable().optional(),
 	hasCertificate: z.boolean().optional(),
+	startTime: z.string().nullable().optional(),
+	endTime: z.string().nullable().optional(),
+	startHour: z.string().nullable().optional(),
+	endHour: z.string().nullable().optional(),
 });
 
 export type ICreateCoursePayload = z.infer<typeof courseSchema>;

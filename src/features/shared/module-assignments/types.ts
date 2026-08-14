@@ -14,6 +14,7 @@ export interface IModuleAssignment {
 	order: number;
 	createdAt: string;
 	updatedAt: string;
+	isAdminCreated?: boolean;
 }
 
 export interface IModuleAssignmentSubmission {

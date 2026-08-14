@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { useAppForm } from "#/components/form";
 import { stripHtml } from "#/components/tiptap";
 import { FieldDescription, FieldLegend, FieldSet } from "#/components/ui/field";
@@ -9,7 +8,6 @@ import {
 	useUpdateCourseModule,
 	useUpdateModuleOffer,
 } from "#/features/shared/course-modules/mutations";
-import { getCourseModulesOptions } from "#/features/shared/course-modules/queries";
 import {
 	CHOICE_SLOTS,
 	filledChoices,
@@ -22,10 +20,6 @@ import type {
 	IOfferChoice,
 } from "#/features/shared/course-modules/types";
 import {
-	type ModuleDefaults,
-	nextModuleDefaults,
-} from "#/features/shared/course-modules/utils";
-import {
 	FormStepper,
 	type StepDef,
 } from "#/features/shared/courses/components/stepper/form-stepper";
@@ -35,7 +29,6 @@ import {
 	OfferChoicesArt,
 	OfferImageArt,
 	OfferLayoutArt,
-	ScheduleArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 
 const STATUS_OPTIONS = [
@@ -139,10 +132,7 @@ function stripEmptyChoices(values: ModuleValues): ModuleValues {
 	};
 }
 
-function stripOfferSchedule(values: ModuleValues): ModuleValues {
-	if (values.type !== "offer") return values;
-	return { ...values, startTime: "", endTime: "" };
-}
+type ModuleValues = ICreateModulePayload;
 
 interface ModuleFormProps {
 	courseId: string;
@@ -154,25 +144,8 @@ interface ModuleFormProps {
 	canManageOffers?: boolean;
 }
 
-type ModuleValues = ICreateModulePayload;
-
 export function ModuleForm(props: ModuleFormProps) {
-	const isEdit = !!props.initialValues;
-
-	const { data: existingModules } = useQuery({
-		...getCourseModulesOptions(props.courseId),
-		enabled: !isEdit,
-	});
-
-	const carriedOver = isEdit ? null : nextModuleDefaults(existingModules?.data);
-
-	return (
-		<ModuleFormFields
-			key={carriedOver ? `carried-${carriedOver.startTime}` : "blank"}
-			{...props}
-			carriedOver={carriedOver}
-		/>
-	);
+	return <ModuleFormFields {...props} />;
 }
 
 function ModuleFormFields({
@@ -183,8 +156,7 @@ function ModuleFormFields({
 	onCancel,
 	onSuccess,
 	canManageOffers = false,
-	carriedOver,
-}: ModuleFormProps & { carriedOver: ModuleDefaults | null }) {
+}: ModuleFormProps) {
 	const isEdit = !!initialValues;
 
 	const createCourseMutation = useCreateCourseModule(courseId, onSuccess);
@@ -196,11 +168,8 @@ function ModuleFormFields({
 		defaultValues: {
 			title: initialValues?.title ?? "",
 			description: initialValues?.description ?? "",
-			joinClassUrl:
-				initialValues?.joinClassUrl ?? carriedOver?.joinClassUrl ?? "",
+			joinClassUrl: initialValues?.joinClassUrl ?? "",
 			recordedClassUrl: initialValues?.recordedClassUrl ?? "",
-			startTime: initialValues?.startTime ?? carriedOver?.startTime ?? "",
-			endTime: initialValues?.endTime ?? carriedOver?.endTime ?? "",
 			isPublished: initialValues?.isPublished ?? false,
 			status: initialValues?.status ?? "draft",
 			type: initialValues?.type ?? "regular",
@@ -208,7 +177,7 @@ function ModuleFormFields({
 		},
 		validators: { onSubmit: moduleSchema },
 		onSubmit: async ({ value: submitted }) => {
-			const value = stripOfferSchedule(stripEmptyChoices(submitted));
+			const value = stripEmptyChoices(submitted);
 
 			if (externalSubmit) {
 				externalSubmit(value);
@@ -263,15 +232,12 @@ function ModuleFormFields({
 					: "Name this live class",
 			description: isOffer
 				? "Give it a title and status."
-				: carriedOver && !isEdit
-					? "Give it a title, schedule, and status. The times carry over from your last class, same slot, next week."
-					: "Give it a title, schedule, and status.",
+				: "Give it a title and status.",
 			art: LessonBasicsArt,
 			canAdvance: (v) =>
 				v.title.trim().length > 0 &&
 				!!v.status?.trim() &&
-				(!isOffer || OFFER_STATUSES.includes(v.status)) &&
-				(isOffer || (!!v.startTime?.trim() && !!v.endTime?.trim())),
+				(!isOffer || OFFER_STATUSES.includes(v.status)),
 			render: () => (
 				<>
 					<form.AppField name="title">
@@ -283,16 +249,6 @@ function ModuleFormFields({
 							/>
 						)}
 					</form.AppField>
-					{!isOffer && (
-						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-							<form.AppField name="startTime">
-								{(field) => <field.DateTimeField label="Start time" />}
-							</form.AppField>
-							<form.AppField name="endTime">
-								{(field) => <field.DateTimeField label="End time" />}
-							</form.AppField>
-						</div>
-					)}
 					<form.AppField name="status">
 						{(field) => (
 							<field.SelectField
@@ -387,9 +343,7 @@ function ModuleFormFields({
 				eyebrow: "Links",
 				title: "Where does it happen?",
 				description:
-					carriedOver?.joinClassUrl && !isEdit
-						? "The join link is the same room as your last class, change it if this one moved. The recording link is left blank; add it once the class has run."
-						: "Add the live join link and, once available, the recording link, both optional.",
+					"Add the live join link and, once available, the recording link, both optional.",
 				art: LinkArt,
 				canAdvance: () => true,
 				render: () => (

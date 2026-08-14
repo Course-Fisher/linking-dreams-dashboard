@@ -19,8 +19,6 @@ export const moduleSchema = z
 			.refine((html) => stripHtml(html).length > 0, "Description is required"),
 		joinClassUrl: z.string(),
 		recordedClassUrl: z.string(),
-		startTime: z.string(),
-		endTime: z.string(),
 		isPublished: z.boolean(),
 		status: z.enum(MODULE_STATUSES),
 		type: z.enum(MODULE_TYPES),
@@ -41,14 +39,6 @@ export const moduleSchema = z
 				layout: z.enum(OFFER_LAYOUTS).optional(),
 			})
 			.or(z.undefined()),
-	})
-	.refine((v) => v.type === "offer" || v.startTime.trim().length > 0, {
-		message: "Start time is required",
-		path: ["startTime"],
-	})
-	.refine((v) => v.type === "offer" || v.endTime.trim().length > 0, {
-		message: "End time is required",
-		path: ["endTime"],
 	})
 	.refine(
 		(v) =>
