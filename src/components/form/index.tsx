@@ -9,6 +9,7 @@ import {
 	DateTimeField,
 	FileField,
 	ImageFileField,
+	MultiSelectField,
 	NumberField,
 	RadioGroupField,
 	RichTextField,
@@ -17,6 +18,7 @@ import {
 	SwitchField,
 	TextField,
 	TextareaField,
+	YesNoField,
 } from "./fields";
 import { SubmitButton } from "./submit-button";
 
@@ -31,6 +33,8 @@ export const { useAppForm, withForm } = createFormHook({
 		DateTimeField,
 		SelectField,
 		RadioGroupField,
+		MultiSelectField,
+		YesNoField,
 		ComboboxField,
 		CategoryField,
 		SwitchField,

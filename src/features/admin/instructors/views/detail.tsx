@@ -17,9 +17,11 @@ import { Button } from "#/components/ui/button";
 import { Card, CardContent, CardHeader } from "#/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
+import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { VerificationThread } from "#/features/shared/instructor-review/components/verification-thread";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDate } from "#/lib/date";
+import { ApplicationReview } from "../components/application-review";
 import { InstructorsEmptyArt } from "../components/instructor-illustrations";
 import { KycReview } from "../components/kyc-review";
 import { RejectInstructorDialog } from "../components/reject-dialog";
@@ -139,6 +141,7 @@ export function InstructorDetailView({
 		isLoading,
 		isError,
 	} = useQuery(getAdminInstructorProfileOptions(Number(instructorId)));
+	const { data: categories = [] } = useQuery(getCategoriesOptions());
 
 	if (isLoading)
 		return (
@@ -150,7 +153,7 @@ export function InstructorDetailView({
 		);
 
 	const badge = statusBadge(profile.verificationStatus);
-	const docs = profile.documents ?? [];
+	const docs = profile.documentGroups ?? [];
 
 	return (
 		<div className="h-full min-h-0 py-4">
@@ -247,6 +250,9 @@ export function InstructorDetailView({
 									{profile.qualifications}
 								</Section>
 							) : null}
+
+							<ApplicationReview profile={profile} categories={categories} />
+
 							{!profile.bio &&
 							!profile.expertiseAreas &&
 							!profile.qualifications &&
@@ -277,7 +283,7 @@ export function InstructorDetailView({
 									{docs.map((doc) => (
 										<div
 											key={doc.id}
-											className="flex items-center justify-between gap-3 rounded-lg border p-3"
+											className="flex flex-col gap-2 rounded-lg border p-3"
 										>
 											<div className="flex min-w-0 items-center gap-2">
 												<FileTextIcon className="size-4 shrink-0 text-muted-foreground" />
@@ -285,21 +291,36 @@ export function InstructorDetailView({
 													<p className="truncate text-sm font-medium">
 														{doc.name}
 													</p>
-													<p className="text-xs text-muted-foreground">
-														{doc.type}
+													<p className="text-xs capitalize text-muted-foreground">
+														{doc.documentType}
 													</p>
 												</div>
 											</div>
-											<Button size="sm" variant="outline" asChild>
-												<a
-													href={doc.downloadUrl}
-													target="_blank"
-													rel="noopener noreferrer"
-												>
-													<DownloadIcon />
-													Download
-												</a>
-											</Button>
+											{doc.files.length === 0 ? (
+												<p className="text-xs text-muted-foreground">
+													No file attached, the details are in the About tab.
+												</p>
+											) : (
+												<div className="flex flex-wrap gap-2">
+													{doc.files.map((file, index) => (
+														<Button
+															key={file.id}
+															size="sm"
+															variant="outline"
+															asChild
+														>
+															<a
+																href={file.downloadUrl ?? file.url}
+																target="_blank"
+																rel="noopener noreferrer"
+															>
+																<DownloadIcon />
+																{file.name || `File ${index + 1}`}
+															</a>
+														</Button>
+													))}
+												</div>
+											)}
 										</div>
 									))}
 								</div>

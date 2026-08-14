@@ -6,6 +6,7 @@ import {
 	deleteDocument,
 	type IProfileDocumentFile,
 	submitProfile,
+	updateDocument,
 	updateProfile,
 	uploadDocument,
 } from "./services";
@@ -61,13 +62,28 @@ export function useSubmitProfile(options?: { onSuccess?: () => void }) {
 	});
 }
 
-export function useUploadDocument(options?: { onSuccess?: () => void }) {
+export function useUploadDocument(options?: {
+	onSuccess?: () => void;
+	successMessage?: string;
+}) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: uploadDocument,
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: instructorDocumentsKeys.all });
-			toast.success("Document uploaded");
+			toast.success(options?.successMessage ?? "Document uploaded");
+			options?.onSuccess?.();
+		},
+	});
+}
+
+export function useUpdateDocument(options?: { onSuccess?: () => void }) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: updateDocument,
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: instructorDocumentsKeys.all });
+			toast.success("Entry saved");
 			options?.onSuccess?.();
 		},
 	});

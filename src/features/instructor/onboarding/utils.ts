@@ -1,11 +1,11 @@
-export const parseExpertiseAreas = (value: string | null | undefined) =>
+export const parseCommaList = (value: string | null | undefined) =>
 	(value ?? "")
 		.split(",")
-		.map((area) => area.trim())
+		.map((item) => item.trim())
 		.filter(Boolean);
 
-export const serializeExpertiseAreas = (areas: string[]) =>
-	areas
-		.map((area) => area.trim())
+export const serializeCommaList = (items: string[]) =>
+	items
+		.map((item) => item.trim())
 		.filter(Boolean)
 		.join(", ");

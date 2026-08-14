@@ -25,9 +25,15 @@ function buildProfileFormData(
 ) {
 	const formData = new FormData();
 	for (const [key, value] of Object.entries(payload)) {
-		if (value !== undefined && value !== null && value !== "") {
-			formData.append(key, String(value));
+		if (value === undefined || value === null) continue;
+
+		if (Array.isArray(value)) {
+			formData.append(key, JSON.stringify(value));
+			continue;
 		}
+
+		if (value === "") continue;
+		formData.append(key, String(value));
 	}
 	for (const { file, label } of files) {
 		formData.append("documents", file);
@@ -78,13 +84,13 @@ export const uploadDocument = async ({
 	documentType,
 	metadata,
 }: {
-	file: File;
+	file?: File;
 	name: string;
 	documentType: DocumentType;
 	metadata?: Record<string, unknown>;
 }) => {
 	const formData = new FormData();
-	formData.append("file", file);
+	if (file) formData.append("file", file);
 	formData.append("name", name);
 	formData.append("documentType", documentType);
 	if (metadata) formData.append("metadata", JSON.stringify(metadata));
@@ -95,6 +101,22 @@ export const uploadDocument = async ({
 		{
 			headers: { "Content-Type": "multipart/form-data" },
 		},
+	);
+	return data;
+};
+
+export const updateDocument = async ({
+	id,
+	name,
+	metadata,
+}: {
+	id: number;
+	name?: string;
+	metadata?: Record<string, unknown>;
+}) => {
+	const { data } = await axiosInstance.patch<IDocument>(
+		`/instructor-profiles/me/documents/${id}`,
+		{ name, metadata },
 	);
 	return data;
 };

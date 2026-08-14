@@ -33,12 +33,14 @@ import {
 import {
 	Select,
 	SelectContent,
+	SelectGroup,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
 import { Switch } from "#/components/ui/switch";
 import { Textarea } from "#/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
 import {
 	Tooltip,
 	TooltipContent,
@@ -511,11 +513,13 @@ export function SelectField({
 					<SelectValue placeholder={placeholder} />
 				</SelectTrigger>
 				<SelectContent>
-					{options.map((option) => (
-						<SelectItem key={option.value} value={option.value}>
-							{option.label}
-						</SelectItem>
-					))}
+					<SelectGroup>
+						{options.map((option) => (
+							<SelectItem key={option.value} value={option.value}>
+								{option.label}
+							</SelectItem>
+						))}
+					</SelectGroup>
 				</SelectContent>
 			</Select>
 			{description && <FieldDescription>{description}</FieldDescription>}
@@ -812,6 +816,96 @@ export function ImageFileField({
 				maxSizeMb={maxSizeMb}
 				label={uploadLabel}
 			/>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+interface MultiSelectOption {
+	label: ReactNode;
+	value: string;
+}
+
+interface MultiSelectFieldProps extends BaseFieldProps {
+	options: readonly MultiSelectOption[];
+	disabled?: boolean;
+}
+
+export function MultiSelectField({
+	label,
+	description,
+	className,
+	options,
+	disabled,
+}: MultiSelectFieldProps) {
+	const field = useFieldContext<string[]>();
+	const isInvalid = useInvalid(field.state.meta);
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel htmlFor={field.name}>{label}</FieldLabel>}
+			<ToggleGroup
+				id={field.name}
+				type="multiple"
+				variant="outline"
+				value={field.state.value ?? []}
+				onValueChange={(next) => field.handleChange(next)}
+				disabled={disabled}
+				aria-invalid={isInvalid}
+				className="w-full flex-wrap"
+			>
+				{options.map((option) => (
+					<ToggleGroupItem key={option.value} value={option.value}>
+						{option.label}
+					</ToggleGroupItem>
+				))}
+			</ToggleGroup>
+			{description && <FieldDescription>{description}</FieldDescription>}
+			{isInvalid && <FieldError errors={field.state.meta.errors} />}
+		</Field>
+	);
+}
+
+interface YesNoFieldProps extends BaseFieldProps {
+	yesLabel?: string;
+	noLabel?: string;
+	disabled?: boolean;
+}
+
+export function YesNoField({
+	label,
+	description,
+	className,
+	yesLabel = "Yes",
+	noLabel = "No",
+	disabled,
+}: YesNoFieldProps) {
+	const field = useFieldContext<boolean | null>();
+	const isInvalid = useInvalid(field.state.meta);
+	const value = field.state.value;
+
+	return (
+		<Field data-invalid={isInvalid} className={className}>
+			{label && <FieldLabel htmlFor={field.name}>{label}</FieldLabel>}
+			<ToggleGroup
+				id={field.name}
+				type="single"
+				variant="outline"
+				value={value === null || value === undefined ? "" : value ? "yes" : "no"}
+				onValueChange={(next) =>
+					field.handleChange(next === "" ? null : next === "yes")
+				}
+				disabled={disabled}
+				aria-invalid={isInvalid}
+			>
+				<ToggleGroupItem value="yes" className="min-w-20">
+					{yesLabel}
+				</ToggleGroupItem>
+				<ToggleGroupItem value="no" className="min-w-20">
+					{noLabel}
+				</ToggleGroupItem>
+			</ToggleGroup>
 			{description && <FieldDescription>{description}</FieldDescription>}
 			{isInvalid && <FieldError errors={field.state.meta.errors} />}
 		</Field>

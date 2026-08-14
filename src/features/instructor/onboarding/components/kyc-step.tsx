@@ -10,6 +10,7 @@ import { Input } from "#/components/ui/input";
 import {
 	Select,
 	SelectContent,
+	SelectGroup,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
@@ -61,11 +62,13 @@ export function KycStep({
 							/>
 						</SelectTrigger>
 						<SelectContent>
-							{(field.options ?? []).map((option) => (
-								<SelectItem key={option} value={option}>
-									{option}
-								</SelectItem>
-							))}
+							<SelectGroup>
+								{(field.options ?? []).map((option) => (
+									<SelectItem key={option} value={option}>
+										{option}
+									</SelectItem>
+								))}
+							</SelectGroup>
 						</SelectContent>
 					</Select>
 				) : (
@@ -125,11 +128,13 @@ export function KycStep({
 						<SelectValue placeholder="Choose a government document" />
 					</SelectTrigger>
 					<SelectContent>
-						{KYC_ID_TYPES.map((type) => (
-							<SelectItem key={type.value} value={type.value}>
-								{type.label}
-							</SelectItem>
-						))}
+						<SelectGroup>
+							{KYC_ID_TYPES.map((type) => (
+								<SelectItem key={type.value} value={type.value}>
+									{type.label}
+								</SelectItem>
+							))}
+						</SelectGroup>
 					</SelectContent>
 				</Select>
 			</Field>
