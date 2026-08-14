@@ -68,7 +68,6 @@ export const MODULE_DETAIL_TABS = [
 	"resources",
 	"assignments",
 	"announcements",
-	"discussion",
 	"progress",
 	"responses",
 ] as const;
