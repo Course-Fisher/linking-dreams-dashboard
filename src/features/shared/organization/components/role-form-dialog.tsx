@@ -26,8 +26,8 @@ import {
 	ScopeCategoryStep,
 	ScopeCourseStep,
 	ScopeInstructorStep,
+	ScopeReachStep,
 } from "./scope-fields";
-import { SidebarPreview } from "./sidebar-preview";
 
 const roleSchema = z.object({
 	name: z.string().min(1, "Role name is required"),
@@ -100,32 +100,34 @@ export function RoleFormDialog({
 				? "The role's identifier, locked once created."
 				: "A short, lowercase identifier. It can't be changed later.",
 			art: RoleIdentityArt,
+			fullWidth: true,
 			canAdvance: (v) => isEdit || v.name.trim().length > 0,
 			render: () => (
-				<form.AppField name="name">
-					{(field) => (
-						<field.TextField
-							label="Role name"
-							placeholder="finance-admin"
-							disabled={isEdit}
-							autoFocus={!isEdit}
-						/>
-					)}
-				</form.AppField>
+				<div className="max-w-md">
+					<form.AppField name="name">
+						{(field) => (
+							<field.TextField
+								label="Role name"
+								placeholder="finance-admin"
+								disabled={isEdit}
+								autoFocus={!isEdit}
+							/>
+						)}
+					</form.AppField>
+				</div>
 			),
 		},
 		{
-			key: "categories",
+			key: "reach",
 			eyebrow: "Access",
-			title: "Which courses does this role cover?",
+			title: "How much of the platform does this role cover?",
 			description:
 				"Everything this role sees follows from here, courses, enrolments, transactions, learners, revenue and the activity log.",
 			art: RoleScopeArt,
 			fullWidth: true,
-			canAdvance: () => !isEmptyScope,
+			canAdvance: () => true,
 			render: () => (
-				<ScopeCategoryStep
-					value={scope}
+				<ScopeReachStep
 					restricted={restricted}
 					onRestrictedChange={setRestricted}
 					onChange={setScope}
@@ -134,6 +136,19 @@ export function RoleFormDialog({
 		},
 		...(restricted
 			? ([
+					{
+						key: "categories",
+						eyebrow: "Access",
+						title: "Which categories?",
+						description:
+							"Pick the categories this role works in. Instructors and their courses are narrowed from these in the next two steps.",
+						art: RoleScopeArt,
+						fullWidth: true,
+						canAdvance: () => !isEmptyScope,
+						render: () => (
+							<ScopeCategoryStep value={scope} onChange={setScope} />
+						),
+					},
 					{
 						key: "instructors",
 						eyebrow: "Access",
@@ -166,27 +181,21 @@ export function RoleFormDialog({
 				eyebrow: "Permissions",
 				title: group.label,
 				description:
-					"Switch on what this role can use here. Open Customise where it needs less than everything.",
+					"Tick what this role can do here. The switch takes everything a module offers.",
 				art: RolePermissionsArt,
 				fullWidth: true,
 				canAdvance: () => true,
 				render: () => (
 					<form.AppField name="permission">
 						{(field) => (
-							<div className="grid gap-5 lg:grid-cols-[1fr_15rem] lg:items-start">
-								<PermissionToggleList
-									groups={[group]}
-									value={field.state.value}
-									onChange={(next) => field.handleChange(next)}
-									resourceActions={resourceActions}
-									scopeAwareResources={scopeAwareResources}
-									isNarrowed={restricted}
-								/>
-								<SidebarPreview
-									permission={field.state.value}
-									className="lg:sticky lg:top-0"
-								/>
-							</div>
+							<PermissionToggleList
+								groups={[group]}
+								value={field.state.value}
+								onChange={(next) => field.handleChange(next)}
+								resourceActions={resourceActions}
+								scopeAwareResources={scopeAwareResources}
+								isNarrowed={restricted}
+							/>
 						)}
 					</form.AppField>
 				),

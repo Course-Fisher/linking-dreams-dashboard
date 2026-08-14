@@ -4,7 +4,6 @@ import {
 	Field,
 	FieldContent,
 	FieldDescription,
-	FieldGroup,
 	FieldLabel,
 	FieldLegend,
 	FieldSet,
@@ -33,84 +32,80 @@ interface LevelProps {
 	onChange: (scope: IRoleScope) => void;
 }
 
-export function ScopeCategoryStep({
-	value,
+export function ScopeReachStep({
 	onChange,
 	restricted,
 	onRestrictedChange,
-}: LevelProps & {
+}: Pick<LevelProps, "onChange"> & {
 	restricted: boolean;
 	onRestrictedChange: (restricted: boolean) => void;
 }) {
+	return (
+		<FieldSet>
+			<FieldLegend variant="label">Reach</FieldLegend>
+			<RadioGroup
+				value={restricted ? "selected" : "all"}
+				onValueChange={(next) => {
+					const isSelected = next === "selected";
+					onRestrictedChange(isSelected);
+					if (!isSelected) onChange(EMPTY_SCOPE);
+				}}
+			>
+				<FieldLabel htmlFor="role-scope-all">
+					<Field orientation="horizontal">
+						<FieldContent>
+							<FieldTitle>All courses</FieldTitle>
+							<FieldDescription>
+								Every course on the platform, and every enrolment, transaction,
+								learner and figure that follows from them.
+							</FieldDescription>
+						</FieldContent>
+						<RadioGroupItem value="all" id="role-scope-all" />
+					</Field>
+				</FieldLabel>
+
+				<FieldLabel htmlFor="role-scope-selected">
+					<Field orientation="horizontal">
+						<FieldContent>
+							<FieldTitle>Selected only</FieldTitle>
+							<FieldDescription>
+								Narrow by category, then instructor, then course, one step at a
+								time.
+							</FieldDescription>
+						</FieldContent>
+						<RadioGroupItem value="selected" id="role-scope-selected" />
+					</Field>
+				</FieldLabel>
+			</RadioGroup>
+		</FieldSet>
+	);
+}
+
+export function ScopeCategoryStep({ value, onChange }: LevelProps) {
 	const [search, setSearch] = useState("");
-	const categories = useQuery({
-		...getScopeCategoryOptions(search),
-		enabled: restricted,
-	});
+	const categories = useQuery(getScopeCategoryOptions(search));
 
 	return (
-		<FieldGroup>
-			<FieldSet>
-				<FieldLegend variant="label">Reach</FieldLegend>
-				<RadioGroup
-					value={restricted ? "selected" : "all"}
-					onValueChange={(next) => {
-						const isSelected = next === "selected";
-						onRestrictedChange(isSelected);
-						if (!isSelected) onChange(EMPTY_SCOPE);
-					}}
-				>
-					<FieldLabel htmlFor="role-scope-all">
-						<Field orientation="horizontal">
-							<FieldContent>
-								<FieldTitle>All courses</FieldTitle>
-								<FieldDescription>
-									Every course on the platform, and every enrolment,
-									transaction, learner and figure that follows from them.
-								</FieldDescription>
-							</FieldContent>
-							<RadioGroupItem value="all" id="role-scope-all" />
-						</Field>
-					</FieldLabel>
-
-					<FieldLabel htmlFor="role-scope-selected">
-						<Field orientation="horizontal">
-							<FieldContent>
-								<FieldTitle>Selected only</FieldTitle>
-								<FieldDescription>
-									Narrow by category, then instructor, then course, one step at
-									a time.
-								</FieldDescription>
-							</FieldContent>
-							<RadioGroupItem value="selected" id="role-scope-selected" />
-						</Field>
-					</FieldLabel>
-				</RadioGroup>
-			</FieldSet>
-
-			{restricted && (
-				<Field>
-					<ScopePicker
-						label="Categories"
-						options={(categories.data?.data ?? []).map((category) => ({
-							value: category.id,
-							label: category.title,
-						}))}
-						value={value.categoryIds}
-						onChange={(categoryIds) =>
-							onChange(applyCategories(value, categoryIds))
-						}
-						search={search}
-						onSearchChange={setSearch}
-						emptyText="No categories"
-						isLoading={categories.isFetching}
-					/>
-					<FieldDescription>
-						The next step lists the instructors who teach in these categories.
-					</FieldDescription>
-				</Field>
-			)}
-		</FieldGroup>
+		<Field>
+			<ScopePicker
+				label="Categories"
+				options={(categories.data?.data ?? []).map((category) => ({
+					value: category.id,
+					label: category.title,
+				}))}
+				value={value.categoryIds}
+				onChange={(categoryIds) =>
+					onChange(applyCategories(value, categoryIds))
+				}
+				search={search}
+				onSearchChange={setSearch}
+				emptyText="No categories"
+				isLoading={categories.isFetching}
+			/>
+			<FieldDescription>
+				The next step lists the instructors who teach in these categories.
+			</FieldDescription>
+		</Field>
 	);
 }
 

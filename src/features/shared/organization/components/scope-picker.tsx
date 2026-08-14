@@ -2,9 +2,15 @@ import { useId, useState } from "react";
 import { SearchInput } from "#/components/shared/search-input";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
-import { FieldLabel } from "#/components/ui/field";
-import { Item, ItemGroup } from "#/components/ui/item";
+import {
+	Field,
+	FieldContent,
+	FieldDescription,
+	FieldLabel,
+	FieldTitle,
+} from "#/components/ui/field";
 import { ScrollArea } from "#/components/ui/scroll-area";
+import { cn } from "#/lib/utils";
 
 export type ScopeOption<T extends string | number> = {
 	value: T;
@@ -83,41 +89,51 @@ export function ScopePicker<T extends string | number>({
 				/>
 			)}
 
-			<ScrollArea className="h-40 rounded-md border">
-				{filtered.length === 0 ? (
-					<p className="px-3 py-6 text-center text-sm text-muted-foreground">
-						{isLoading ? "Loading…" : emptyText}
-					</p>
-				) : (
-					<ItemGroup className="p-1">
+			{filtered.length === 0 ? (
+				<p className="rounded-md border border-dashed px-3 py-8 text-center text-sm text-muted-foreground">
+					{isLoading ? "Loading…" : emptyText}
+				</p>
+			) : (
+				<ScrollArea className="h-56">
+					<div className="flex flex-col gap-2 pr-3">
 						{filtered.map((option) => {
 							const id = `${idPrefix}-${option.value}`;
+							const checked = value.includes(option.value);
 							return (
-								<Item key={option.value} size="sm" className="gap-2.5 py-1.5">
-									<Checkbox
-										id={id}
-										checked={value.includes(option.value)}
-										onCheckedChange={(checked) =>
-											toggle(option.value, checked === true)
-										}
-									/>
-									<label
-										htmlFor={id}
-										className="flex min-w-0 flex-1 cursor-pointer flex-col"
-									>
-										<span className="truncate text-sm">{option.label}</span>
-										{option.hint && (
-											<span className="truncate text-xs text-muted-foreground">
-												{option.hint}
-											</span>
-										)}
-									</label>
-								</Item>
+								<FieldLabel
+									key={option.value}
+									htmlFor={id}
+									className={cn(
+										"cursor-pointer",
+										checked &&
+											"border-primary/40 bg-primary/5 dark:bg-primary/10",
+									)}
+								>
+									<Field orientation="horizontal">
+										<FieldContent className="min-w-0">
+											<FieldTitle className="w-full">
+												<span className="truncate">{option.label}</span>
+											</FieldTitle>
+											{option.hint && (
+												<FieldDescription className="truncate">
+													{option.hint}
+												</FieldDescription>
+											)}
+										</FieldContent>
+										<Checkbox
+											id={id}
+											checked={checked}
+											onCheckedChange={(next) =>
+												toggle(option.value, next === true)
+											}
+										/>
+									</Field>
+								</FieldLabel>
 							);
 						})}
-					</ItemGroup>
-				)}
-			</ScrollArea>
+					</div>
+				</ScrollArea>
+			)}
 		</div>
 	);
 }

@@ -26,6 +26,36 @@ export function setModule(
 	return { ...value, [resource]: on ? [...actions] : [] };
 }
 
+export function navActionFor(resource: string): string | undefined {
+	const menu = MENUS.find(
+		(entry) => entry.resource === resource && !!entry.url && !!entry.group,
+	);
+	return menu && (menu.navAction ?? "read");
+}
+
+export function setActions(
+	value: PermissionValue,
+	resource: string,
+	actions: string[],
+): PermissionValue {
+	const nav = navActionFor(resource);
+	const withNav =
+		actions.length > 0 && nav === "read" && !actions.includes(nav)
+			? [...actions, nav]
+			: actions;
+	return { ...value, [resource]: withNav };
+}
+
+export function missingNavAction(
+	value: PermissionValue,
+	resource: string,
+): string | undefined {
+	const nav = navActionFor(resource);
+	if (!nav) return undefined;
+	const granted = value[resource] ?? [];
+	return granted.length > 0 && !granted.includes(nav) ? nav : undefined;
+}
+
 export function setAction(
 	value: PermissionValue,
 	resource: string,

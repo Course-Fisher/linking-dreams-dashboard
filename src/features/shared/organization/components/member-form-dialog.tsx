@@ -200,6 +200,7 @@ export function MemberFormDialog({
 			description="Staff details and role"
 			open={isOpen}
 			onOpenChange={onOpenChange}
+			modal={false}
 		>
 			{roleOptions.length === 0 ? (
 				<EmptyState title="No roles yet, create one before adding a member." />

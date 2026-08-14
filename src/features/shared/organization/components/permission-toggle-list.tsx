@@ -1,17 +1,10 @@
 import {
-	ChevronRightIcon,
 	GlobeIcon,
+	PanelLeftIcon,
 	SearchIcon,
 	ShieldCheckIcon,
 } from "lucide-react";
 import { useState } from "react";
-import { Badge } from "#/components/ui/badge";
-import { Checkbox } from "#/components/ui/checkbox";
-import {
-	Collapsible,
-	CollapsibleContent,
-	CollapsibleTrigger,
-} from "#/components/ui/collapsible";
 import {
 	Empty,
 	EmptyDescription,
@@ -19,16 +12,10 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "#/components/ui/empty";
-import {
-	Field,
-	FieldContent,
-	FieldDescription,
-	FieldLabel,
-	FieldTitle,
-} from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { InputGroup, InputGroupAddon } from "#/components/ui/input-group";
 import { Switch } from "#/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
 import {
 	Tooltip,
 	TooltipContent,
@@ -39,9 +26,12 @@ import { actionsFor as sharedActionsFor } from "../menus";
 import {
 	enabledCount,
 	groupState,
+	missingNavAction,
 	moduleState,
+	navActionFor,
 	type PermissionValue,
 	setAction,
+	setActions,
 	setGroup,
 	setModule,
 } from "../permission-toggles";
@@ -203,87 +193,77 @@ function ModuleRow({
 	onChange: (next: PermissionValue) => void;
 	isPlatformWide: boolean;
 }) {
-	const state = moduleState(value, resource, actions);
-	const [open, setOpen] = useState(state === "partial");
 	const granted = actions.filter((action) =>
 		(value[resource] ?? []).includes(action),
 	);
+	const state = moduleState(value, resource, actions);
+	const navAction = navActionFor(resource);
+	const missingNav = missingNavAction(value, resource);
 
 	return (
-		<Collapsible open={open} onOpenChange={setOpen}>
-			<Field
-				orientation="horizontal"
-				className="px-3 py-2.5 transition-colors hover:bg-muted/40"
-			>
-				<FieldContent>
-					<FieldTitle className="flex items-center gap-1.5 capitalize">
-						<span className="truncate">{label(resource)}</span>
-						{isPlatformWide && <PlatformWideHint />}
-					</FieldTitle>
-					{state === "partial" && !open && (
-						<FieldDescription>
-							{granted.map((a) => ACTION_LABELS[a] ?? a).join(", ")}
-						</FieldDescription>
-					)}
-				</FieldContent>
+		<div className="flex flex-col gap-1.5 px-3 py-2.5 transition-colors hover:bg-muted/40">
+			<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+				<span className="flex min-w-0 items-center gap-1.5 font-medium text-sm capitalize">
+					<span className="truncate">{label(resource)}</span>
+					{isPlatformWide && <PlatformWideHint />}
+				</span>
 
-				{state === "partial" && (
-					<Badge variant="neutral" className="shrink-0">
-						Limited
-					</Badge>
-				)}
-
-				{actions.length > 1 && (
-					<CollapsibleTrigger
-						className={cn(
-							"flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-muted-foreground text-xs",
-							"transition-colors hover:bg-muted hover:text-foreground",
-						)}
+				<div className="flex items-center gap-2">
+					<ToggleGroup
+						type="multiple"
+						variant="outline"
+						value={granted}
+						onValueChange={(next) =>
+							onChange(setActions(value, resource, next))
+						}
+						aria-label={`What this role can do with ${label(resource)}`}
 					>
-						<ChevronRightIcon
-							className={cn(
-								"size-3.5 transition-transform",
-								open && "rotate-90",
-							)}
-						/>
-						Customise
-					</CollapsibleTrigger>
-				)}
+						{actions.map((action) => (
+							<ToggleGroupItem
+								key={action}
+								value={action}
+								aria-label={`${ACTION_LABELS[action] ?? action} ${label(resource)}`}
+								className={cn(
+									"gap-1 px-2.5",
+									"aria-pressed:border-primary/40 aria-pressed:bg-primary/10 aria-pressed:text-foreground",
+									"data-[state=on]:border-primary/40 data-[state=on]:bg-primary/10 data-[state=on]:text-foreground",
+								)}
+							>
+								{ACTION_LABELS[action] ?? action}
+								{action === navAction && (
+									<PanelLeftIcon className="size-3 text-muted-foreground" />
+								)}
+							</ToggleGroupItem>
+						))}
+					</ToggleGroup>
 
-				<Switch
-					checked={state !== "off"}
-					aria-label={`Turn on ${label(resource)}`}
-					onCheckedChange={(on) =>
-						onChange(setModule(value, resource, actions, on))
-					}
-				/>
-			</Field>
-
-			<CollapsibleContent>
-				<div className="flex flex-wrap gap-x-5 gap-y-2 border-t bg-muted/20 px-3 py-2.5">
-					{actions.map((action) => {
-						const id = `${resource}-${action}`;
-						return (
-							<Field key={action} orientation="horizontal" className="w-auto">
-								<Checkbox
-									id={id}
-									checked={(value[resource] ?? []).includes(action)}
-									aria-label={`${action} ${resource}`}
-									onCheckedChange={(checked) =>
-										onChange(
-											setAction(value, resource, action, checked === true),
-										)
-									}
-								/>
-								<FieldLabel htmlFor={id} className="font-normal">
-									{ACTION_LABELS[action] ?? action}
-								</FieldLabel>
-							</Field>
-						);
-					})}
+					<Switch
+						checked={state !== "off"}
+						aria-label={`Turn on every action for ${label(resource)}`}
+						onCheckedChange={(on) =>
+							onChange(setModule(value, resource, actions, on))
+						}
+					/>
 				</div>
-			</CollapsibleContent>
-		</Collapsible>
+			</div>
+
+			{missingNav && (
+				<button
+					type="button"
+					onClick={() => onChange(setAction(value, resource, missingNav, true))}
+					className="flex w-fit items-center gap-1.5 text-muted-foreground text-xs transition-colors hover:text-foreground"
+				>
+					<PanelLeftIcon className="size-3.5 shrink-0" />
+					<span>
+						Granted, but no sidebar link, needs{" "}
+						<span className="font-medium">
+							{ACTION_LABELS[missingNav] ?? missingNav}
+						</span>
+						. Add it
+					</span>
+				</button>
+			)}
+		</div>
 	);
 }
 
