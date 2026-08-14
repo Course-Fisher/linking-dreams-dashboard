@@ -29,6 +29,7 @@ import {
 	OfferChoicesArt,
 	OfferImageArt,
 	OfferLayoutArt,
+	ScheduleArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 
 const STATUS_OPTIONS = [
