@@ -20,6 +20,7 @@ import {
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
+import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import { ModuleMatrix } from "#/features/admin/course-modules/components/module-matrix";
