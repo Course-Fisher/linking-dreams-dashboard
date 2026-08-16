@@ -1,7 +1,7 @@
 "use client";
 
-import { getRouteApi } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
 import {
 	AwardIcon,
 	BookOpenIcon,
@@ -123,9 +123,8 @@ export function CourseBuilderLayout({
 	});
 
 	const lastRejection =
-		events
-			?.filter((e: IReviewEvent) => e.authorRole === "admin")
-			.at(-1)?.message ?? null;
+		events?.filter((e: IReviewEvent) => e.authorRole === "admin").at(-1)
+			?.message ?? null;
 
 	const setActiveNav = (key: NavKey) => {
 		navigate({ search: (prev) => ({ ...prev, tab: key }), replace: true });

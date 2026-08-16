@@ -46,11 +46,11 @@ import { CourseReviewTab } from "#/features/admin/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
 import { CertificateDesignView } from "#/features/shared/certificates/views";
 import { CourseChatTab } from "#/features/shared/course-chat";
+import { RejectCourseDialog } from "#/features/shared/course-review/components/reject-course-dialog";
 import {
 	usePublishCourse,
 	useRejectCourse,
 } from "#/features/shared/course-review/mutations";
-import { RejectCourseDialog } from "#/features/shared/course-review/components/reject-course-dialog";
 import {
 	type CourseBuilderNavGroup,
 	CourseBuilderLayout as SharedCourseBuilderLayout,

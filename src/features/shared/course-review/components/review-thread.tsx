@@ -1,8 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import { SendIcon } from "lucide-react";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import type { IChatMessage } from "#/components/shared/chat/group-messages";
 import { ChatThread } from "#/components/shared/chat/chat-thread";
+import type { IChatMessage } from "#/components/shared/chat/group-messages";
 import { EmptyState } from "#/components/shared/empty-state";
 import { Button } from "#/components/ui/button";
 import {
@@ -16,6 +16,7 @@ import { getReviewThreadOptions } from "#/features/shared/course-review/queries"
 import type { ReviewRole } from "#/features/shared/course-review/services";
 import type { IReviewEvent } from "#/features/shared/course-review/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
+
 function toChatMessage(event: IReviewEvent, role: ReviewRole): IChatMessage {
 	const isOwn = event.authorRole === role;
 
@@ -100,7 +101,6 @@ export function ReviewThread({
 					</InputGroupAddon>
 				</InputGroup>
 			)}
-
 		</div>
 	);
 }

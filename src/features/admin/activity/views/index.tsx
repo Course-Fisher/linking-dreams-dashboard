@@ -92,6 +92,54 @@ export function AdminActivityView() {
 			setPage(1);
 		};
 
+	const filterToolbar = (
+		<>
+			<Button
+				variant={excludeSelf ? "default" : "outline"}
+				size="sm"
+				onClick={() => {
+					setExcludeSelf((v) => !v);
+					setPage(1);
+				}}
+			>
+				{excludeSelf ? "Others only" : "Everyone"}
+			</Button>
+			<Button
+				variant={securityOnly ? "destructive" : "outline"}
+				size="sm"
+				onClick={() => {
+					setSecurityOnly((v) => !v);
+					setPage(1);
+				}}
+			>
+				Security
+			</Button>
+			<SelectFilter
+				value={actorId}
+				onValueChange={filtered(setActorId)}
+				placeholder="Member"
+				items={actorItems}
+			/>
+			<SelectFilter
+				value={resource}
+				onValueChange={filtered(setResource)}
+				placeholder="Area"
+				items={resourceItems}
+			/>
+			<SelectFilter
+				value={action}
+				onValueChange={filtered(setAction)}
+				placeholder="Action"
+				items={actionItems}
+			/>
+			<DateRangePicker
+				from={range.from}
+				to={range.to}
+				onChange={filtered(setRange)}
+			/>
+		</>
+	);
+
 	return (
 		<>
 			<ListCard
@@ -112,6 +160,7 @@ export function AdminActivityView() {
 						title="No activity recorded yet, actions by members will appear here as they happen."
 					/>
 				}
+				meta={filterToolbar}
 			>
 				<ServerDataTable
 					columns={activityColumns}
@@ -128,53 +177,6 @@ export function AdminActivityView() {
 						setPage(1);
 					}}
 					onRowClick={setSelected}
-					toolbar={
-						<>
-							<Button
-								variant={excludeSelf ? "default" : "outline"}
-								size="sm"
-								onClick={() => {
-									setExcludeSelf((v) => !v);
-									setPage(1);
-								}}
-							>
-								{excludeSelf ? "Others only" : "Everyone"}
-							</Button>
-							<Button
-								variant={securityOnly ? "destructive" : "outline"}
-								size="sm"
-								onClick={() => {
-									setSecurityOnly((v) => !v);
-									setPage(1);
-								}}
-							>
-								Security
-							</Button>
-							<SelectFilter
-								value={actorId}
-								onValueChange={filtered(setActorId)}
-								placeholder="Member"
-								items={actorItems}
-							/>
-							<SelectFilter
-								value={resource}
-								onValueChange={filtered(setResource)}
-								placeholder="Area"
-								items={resourceItems}
-							/>
-							<SelectFilter
-								value={action}
-								onValueChange={filtered(setAction)}
-								placeholder="Action"
-								items={actionItems}
-							/>
-							<DateRangePicker
-								from={range.from}
-								to={range.to}
-								onChange={filtered(setRange)}
-							/>
-						</>
-					}
 				/>
 			</ListCard>
 

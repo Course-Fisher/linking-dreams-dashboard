@@ -20,10 +20,7 @@ export function CourseReviewTab({
 			description="Feedback and the approve/reject decision for this course."
 			scrollBody={false}
 		>
-			<ReviewThread
-				role={role}
-				courseId={courseId}
-			/>
+			<ReviewThread role={role} courseId={courseId} />
 		</ListCard>
 	);
 }

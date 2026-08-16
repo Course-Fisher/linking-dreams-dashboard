@@ -2,11 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
-import {
-	FieldGroup,
-	FieldLegend,
-	FieldSet,
-} from "#/components/ui/field";
+import { FieldGroup, FieldLegend, FieldSet } from "#/components/ui/field";
 import { coursesKeys } from "#/features/instructor/courses/constants";
 import { useUpdateCourse } from "#/features/instructor/courses/mutations";
 import type { ICourse } from "#/features/instructor/courses/types";
