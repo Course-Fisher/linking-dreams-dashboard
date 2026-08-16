@@ -202,6 +202,7 @@ export function CourseBuilderLayout({
 		<SharedCourseBuilderLayout
 			title={course.title}
 			isPublished={course.isPublished}
+			status={course.status}
 			navGroups={NAV_GROUPS}
 			activeNav={activeNav}
 			onNavChange={setActiveNav}

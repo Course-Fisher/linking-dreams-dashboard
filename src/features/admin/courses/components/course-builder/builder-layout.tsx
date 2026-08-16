@@ -180,6 +180,7 @@ export function CourseBuilderLayout({
 		<SharedCourseBuilderLayout
 			title={course.title}
 			isPublished={course.isPublished}
+			status={course.status}
 			navGroups={NAV_GROUPS}
 			activeNav={activeNav}
 			onNavChange={setActiveNav}
@@ -216,6 +217,13 @@ export function CourseBuilderLayout({
 									Publish
 								</Button>
 							</div>
+						) : course.status === "rejected" ? (
+							<Badge
+								variant="destructive"
+								className="w-full justify-center py-2 sm:w-auto"
+							>
+								Awaiting resubmission
+							</Badge>
 						) : (
 							<Button
 								onClick={() => setPublishAction("publish")}
