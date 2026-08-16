@@ -4,6 +4,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import {
 	AwardIcon,
 	BookOpenIcon,
+	ClockIcon,
 	FileTextIcon,
 	GridIcon,
 	ImageIcon,
@@ -37,6 +38,7 @@ import {
 	RevenueSplitTab,
 	WhatYouWillLearnTab,
 } from "#/features/admin/courses/components/course-form/tab-forms";
+import { TimingsTab } from "#/features/admin/courses/components/course-form/tabs/timings";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 import { CoursePreviewButton } from "#/features/admin/courses/views/details";
@@ -68,6 +70,7 @@ const NAV_GROUPS = [
 		label: "Course",
 		items: [
 			{ key: "basics", label: "Basics", icon: FileTextIcon },
+			{ key: "timings", label: "Timings", icon: ClockIcon },
 			{ key: "details", label: "Details", icon: SlidersHorizontalIcon },
 			{ key: "whatYouWillLearn", label: "Outcomes", icon: LightbulbIcon },
 			{ key: "requirements", label: "Requirements", icon: ListTodoIcon },
@@ -154,6 +157,8 @@ export function CourseBuilderLayout({
 				return <RevenueSplitTab course={course} />;
 			case "review":
 				return <CourseReviewTab course={course} courseId={courseId} />;
+			case "timings":
+				return <TimingsTab course={course} />;
 			case "curriculum":
 				return (
 					<CourseSectionTab

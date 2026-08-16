@@ -24,10 +24,6 @@ const schema = z.object({
 	level: z.enum(["beginner", "intermediate", "advanced"]),
 	type: z.enum(["online", "offline", "private"]),
 	language: z.string(),
-	startTime: z.string().nullable(),
-	endTime: z.string().nullable(),
-	startHour: z.string().nullable(),
-	endHour: z.string().nullable(),
 });
 
 const FORM_ID = "course-details-form";
@@ -46,10 +42,6 @@ export function DetailsTab({ course }: { course: ICourse }) {
 			level: course.level ?? "beginner",
 			type: course.type ?? "online",
 			language: course.language ?? "English",
-			startTime: course.startTime ?? null,
-			endTime: course.endTime ?? null,
-			startHour: course.startHour ?? null,
-			endHour: course.endHour ?? null,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -147,55 +139,6 @@ export function DetailsTab({ course }: { course: ICourse }) {
 									/>
 								)}
 							</form.AppField>
-						</FieldGroup>
-					</FieldSet>
-
-					<FieldSeparator />
-
-					<FieldSet>
-						<FieldLegend>Class schedule</FieldLegend>
-						<FieldGroup>
-							<div className="grid gap-4 sm:grid-cols-2">
-								<form.AppField name="startTime">
-									{(field) => (
-										<field.DateTimeField
-											label="Class starts"
-											placeholder="No start date"
-										/>
-									)}
-								</form.AppField>
-
-								<form.AppField name="endTime">
-									{(field) => (
-										<field.DateTimeField
-											label="Class ends"
-											placeholder="No end date"
-										/>
-									)}
-								</form.AppField>
-							</div>
-
-							<div className="grid gap-4 sm:grid-cols-2">
-								<form.AppField name="startHour">
-									{(field) => (
-										<field.TextField
-											label="Daily start"
-											type="time"
-											placeholder="09:00"
-										/>
-									)}
-								</form.AppField>
-
-								<form.AppField name="endHour">
-									{(field) => (
-										<field.TextField
-											label="Daily end"
-											type="time"
-											placeholder="10:00"
-										/>
-									)}
-								</form.AppField>
-							</div>
 						</FieldGroup>
 					</FieldSet>
 				</fieldset>

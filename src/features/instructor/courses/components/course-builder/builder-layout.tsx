@@ -6,6 +6,7 @@ import {
 	AwardIcon,
 	BookOpenIcon,
 	ChevronRightIcon,
+	ClockIcon,
 	FileTextIcon,
 	ImageIcon,
 	LightbulbIcon,
@@ -34,6 +35,7 @@ import {
 	RevenueSplitTab,
 	WhatYouWillLearnTab,
 } from "#/features/instructor/courses/components/course-form/tab-forms";
+import { TimingsTab } from "#/features/instructor/courses/components/course-form/tabs/timings";
 import type { ICourse } from "#/features/instructor/courses/types";
 import { CoursePreviewButton } from "#/features/instructor/courses/views/details";
 import { CourseReviewTab } from "#/features/instructor/courses/views/tabs/review";
@@ -62,6 +64,7 @@ const NAV_GROUPS = [
 		label: "Course",
 		items: [
 			{ key: "info", label: "Basics", icon: FileTextIcon },
+			{ key: "timings", label: "Timings", icon: ClockIcon },
 			{ key: "details", label: "Details", icon: SlidersHorizontalIcon },
 			{ key: "whatYouWillLearn", label: "Outcomes", icon: LightbulbIcon },
 			{ key: "requirements", label: "Requirements", icon: ListTodoIcon },
@@ -76,11 +79,7 @@ const NAV_GROUPS = [
 		items: [
 			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
 			{ key: "liveClasses", label: "Live Classes", icon: VideoIcon },
-			{
-				key: "certificateDesign",
-				label: "Certificate",
-				icon: AwardIcon,
-			},
+			{ key: "certificateDesign", label: "Certificate", icon: AwardIcon },
 		],
 	},
 	{
@@ -179,6 +178,8 @@ export function CourseBuilderLayout({
 				return <RevenueSplitTab course={course} />;
 			case "review":
 				return <CourseReviewTab course={course} courseId={courseId} />;
+			case "timings":
+				return <TimingsTab course={course} />;
 			case "curriculum":
 				return (
 					<CourseSectionTab
