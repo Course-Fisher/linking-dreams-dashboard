@@ -1,8 +1,15 @@
+import { SendIcon } from "lucide-react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChatComposer } from "#/components/shared/chat/chat-composer";
-import { ChatThread } from "#/components/shared/chat/chat-thread";
 import type { IChatMessage } from "#/components/shared/chat/group-messages";
+import { ChatThread } from "#/components/shared/chat/chat-thread";
 import { EmptyState } from "#/components/shared/empty-state";
+import { Button } from "#/components/ui/button";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupTextarea,
+} from "#/components/ui/input-group";
 import { Spinner } from "#/components/ui/spinner";
 import { usePostFeedback } from "#/features/shared/course-review/mutations";
 import { getReviewThreadOptions } from "#/features/shared/course-review/queries";
@@ -37,6 +44,14 @@ export function ReviewThread({
 	);
 	const canUpdate = useHasPermission("courses", "update");
 	const postFeedback = usePostFeedback(courseId, role);
+	const [value, setValue] = useState("");
+
+	const send = () => {
+		const trimmed = value.trim();
+		if (!trimmed || postFeedback.isPending) return;
+		postFeedback.mutate({ message: trimmed });
+		setValue("");
+	};
 
 	if (isLoading) {
 		return (
@@ -59,12 +74,31 @@ export function ReviewThread({
 			/>
 
 			{canUpdate && (
-				<ChatComposer
-					placeholder="Leave feedback…"
-					sendLabel="Send feedback"
-					isPending={postFeedback.isPending}
-					onSend={(message) => postFeedback.mutate({ message })}
-				/>
+				<InputGroup>
+					<InputGroupTextarea
+						value={value}
+						placeholder="Leave feedback…"
+						aria-label="Leave feedback"
+						className="min-h-16"
+						onChange={(e) => setValue(e.target.value)}
+						onKeyDown={(e) => {
+							if (e.key === "Enter" && !e.shiftKey) {
+								e.preventDefault();
+								send();
+							}
+						}}
+					/>
+					<InputGroupAddon align="block-end" className="justify-end">
+						<Button
+							size="sm"
+							disabled={value.trim().length === 0 || postFeedback.isPending}
+							onClick={send}
+						>
+							{postFeedback.isPending ? <Spinner /> : <SendIcon />}
+							Send feedback
+						</Button>
+					</InputGroupAddon>
+				</InputGroup>
 			)}
 
 		</div>
