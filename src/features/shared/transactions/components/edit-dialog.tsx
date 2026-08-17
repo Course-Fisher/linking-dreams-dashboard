@@ -292,31 +292,26 @@ export function TransactionEditDialog({
 			description:
 				"Update the status of this transaction.",
 			art: StatusArt,
-			render: () => {
-				const review = requiresReview(form.state.values);
-				return (
-					<div className="flex flex-col gap-4">
-						<form.AppField name="status">
-							{(field) => (
-								<field.SelectField
-									label="Status"
-									options={statusOptions}
-								/>
-							)}
-						</form.AppField>
-						{review && (
-							<form.AppField name="adminRemarks">
-								{(field) => (
-									<field.TextareaField
-										label="Remarks"
-										description="Required when approving or rejecting a pending transaction"
-									/>
-								)}
-							</form.AppField>
+			render: () => (
+				<div className="flex flex-col gap-4">
+					<form.AppField name="status">
+						{(field) => (
+							<field.SelectField
+								label="Status"
+								options={statusOptions}
+							/>
 						)}
-					</div>
-				);
-			},
+					</form.AppField>
+					<form.AppField name="adminRemarks">
+						{(field) => (
+							<field.TextareaField
+								label="Remarks"
+								description="Required when approving or rejecting a pending transaction"
+							/>
+						)}
+					</form.AppField>
+				</div>
+			),
 			canAdvance: (values) =>
 				!requiresReview(values) || values.adminRemarks.trim().length > 0,
 		},
