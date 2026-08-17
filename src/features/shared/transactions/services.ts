@@ -44,17 +44,18 @@ export const reviewTransaction = async ({
 };
 
 export const updateTransaction = async ({
-	id,
-	...data
+  id,
+  ...data
 }: {
-	id: number;
-	billImage?: string;
-	billImagePublicId?: string;
-	systemImage?: string;
-	systemImagePublicId?: string;
-	invoiceImage?: string;
-	invoiceImagePublicId?: string;
+  id: number;
+  status?: string;
+  billImage?: string;
+  billImagePublicId?: string;
+  systemImage?: string;
+  systemImagePublicId?: string;
+  invoiceImage?: string;
+  invoiceImagePublicId?: string;
 }) => {
-	const { data: res } = await axiosInstance.patch(`/transactions/${id}`, data);
-	return res;
+  const { data: res } = await axiosInstance.patch(`/transactions/${id}`, data);
+  return res;
 };
