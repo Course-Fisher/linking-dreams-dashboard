@@ -8,7 +8,7 @@ import type {
 	IOfferResponse,
 } from "./types";
 
-const modulesPath = (courseId: string) => `/courses/${courseId}/modules`;
+const modulesPath = (courseId: string) => `/courses/${courseId}/manage-modules`;
 
 export async function fetchCourseModules(courseId: string) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourseModule>>(
