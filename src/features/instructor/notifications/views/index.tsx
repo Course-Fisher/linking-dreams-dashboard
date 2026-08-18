@@ -78,6 +78,7 @@ export function InstructorNotificationsView() {
 	});
 
 	const notifications = data?.data ?? [];
+	const hasFilters = category !== ALL || type !== ALL || read !== ALL;
 
 	return (
 		<>
@@ -85,7 +86,7 @@ export function InstructorNotificationsView() {
 				title="Notifications"
 				description="Everything sent to you."
 				isLoading={isLoading}
-				isEmpty={notifications.length === 0}
+				isEmpty={!hasFilters && notifications.length === 0}
 				loading={
 					<LoadingState
 						art={<NotificationsEmptyArt />}

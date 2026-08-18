@@ -15,6 +15,32 @@ export interface StatTrend {
 	label?: string;
 }
 
+export type StatTone = "primary" | "teal" | "violet" | "amber" | "emerald";
+
+const toneIconClasses: Record<StatTone, string> = {
+	primary: "bg-primary/10 text-primary group-hover:bg-primary/15 group-hover:text-primary",
+	teal: "bg-chart-2/10 text-chart-2 group-hover:bg-chart-2/15 group-hover:text-chart-2",
+	violet: "bg-chart-3/10 text-chart-3 group-hover:bg-chart-3/15 group-hover:text-chart-3",
+	amber: "bg-warning/15 text-warning group-hover:bg-warning/20 group-hover:text-warning",
+	emerald: "bg-success/10 text-success group-hover:bg-success/15 group-hover:text-success",
+};
+
+const toneRailClasses: Record<StatTone, string> = {
+	primary: "bg-primary/40 group-hover:bg-primary",
+	teal: "bg-chart-2/40 group-hover:bg-chart-2",
+	violet: "bg-chart-3/40 group-hover:bg-chart-3",
+	amber: "bg-warning/50 group-hover:bg-warning",
+	emerald: "bg-success/40 group-hover:bg-success",
+};
+
+const toneTextClasses: Record<StatTone, string> = {
+	primary: "text-primary",
+	teal: "text-chart-2",
+	violet: "text-chart-3",
+	amber: "text-warning",
+	emerald: "text-success",
+};
+
 interface StatCardProps {
 	label: string;
 	value: number;
@@ -26,6 +52,7 @@ interface StatCardProps {
 	link?: Pick<LinkProps, "to" | "search">;
 	linkLabel?: string;
 	urgent?: boolean;
+	tone?: StatTone;
 	className?: string;
 	style?: React.CSSProperties;
 }
@@ -141,6 +168,7 @@ export function StatCard({
 	link,
 	linkLabel,
 	urgent,
+	tone = "primary",
 	className,
 	style,
 }: StatCardProps) {
@@ -167,9 +195,7 @@ export function StatCard({
 				aria-hidden="true"
 				className={cn(
 					"absolute inset-y-0 left-0 w-1 transition-colors",
-					isUrgent
-						? "bg-warning"
-						: "bg-transparent group-hover:bg-primary/40",
+					isUrgent ? "bg-warning" : toneRailClasses[tone],
 				)}
 			/>
 
@@ -182,9 +208,10 @@ export function StatCard({
 			<div className="relative z-10 mb-1 flex items-start justify-between gap-2">
 				<span
 					className={cn(
-						"flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary",
-						isUrgent &&
-							"bg-warning/15 text-warning group-hover:bg-warning/20 group-hover:text-warning",
+						"flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors",
+						isUrgent
+							? "bg-warning/15 text-warning group-hover:bg-warning/20 group-hover:text-warning"
+							: toneIconClasses[tone],
 					)}
 				>
 					<Icon className="size-4" />
@@ -192,7 +219,10 @@ export function StatCard({
 				{link && (
 					<ArrowUpRight
 						aria-hidden="true"
-						className="size-4 shrink-0 text-muted-foreground/50 transition-all group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-primary"
+						className={cn(
+							"size-4 shrink-0 text-muted-foreground/50 transition-all group-hover:-translate-y-px group-hover:translate-x-px",
+							isUrgent ? "group-hover:text-warning" : toneTextClasses[tone],
+						)}
 					/>
 				)}
 			</div>

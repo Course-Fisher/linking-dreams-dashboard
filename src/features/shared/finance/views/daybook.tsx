@@ -101,6 +101,28 @@ export function DaybookView({
 					viewerRole={viewerRole}
 				/>
 
+				<FinanceFilters
+					value={filters}
+					onChange={(next) => applyFilters({ ...filters, ...next })}
+					showInstructorPicker={isAdmin}
+				>
+					<SelectFilter
+						value={filters.type ?? "all"}
+						onValueChange={(value) =>
+							applyFilters({
+								...filters,
+								type:
+									value === "all"
+										? undefined
+										: (value as IDaybookEntryType),
+							})
+						}
+						placeholder="Entry type"
+						items={DAYBOOK_TYPE_ITEMS}
+						className="w-full sm:w-40"
+					/>
+				</FinanceFilters>
+
 				{isLoading ? (
 					<LoadingState art={<FinanceEmptyArt />} text="Loading entries…" />
 				) : entries.length === 0 ? (
@@ -120,29 +142,6 @@ export function DaybookView({
 						hasMore={data?.hasMore ?? false}
 						onPageChange={(next) => onFiltersChange({ ...filters, page: next })}
 						isFetching={isFetching}
-						toolbar={
-							<FinanceFilters
-								value={filters}
-								onChange={(next) => applyFilters({ ...filters, ...next })}
-								showInstructorPicker={isAdmin}
-							>
-								<SelectFilter
-									value={filters.type ?? "all"}
-									onValueChange={(value) =>
-										applyFilters({
-											...filters,
-											type:
-												value === "all"
-													? undefined
-													: (value as IDaybookEntryType),
-										})
-									}
-									placeholder="Entry type"
-									items={DAYBOOK_TYPE_ITEMS}
-									className="w-full sm:w-40"
-								/>
-							</FinanceFilters>
-						}
 					/>
 				)}
 			</div>

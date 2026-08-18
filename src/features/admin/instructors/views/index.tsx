@@ -51,13 +51,15 @@ const AdminInstructorsView = () => {
 
 	const teachers = data?.data ?? [];
 	const columns = getTeacherColumns();
+	const hasFilters =
+		!!search || (status !== "approved" && status !== "all");
 
 	return (
 		<ListCard
 			title="Teachers"
 			description="Approved teachers and onboarding applications, filtered by status."
 			isLoading={isLoading}
-			isEmpty={!search && teachers.length === 0}
+			isEmpty={!hasFilters && teachers.length === 0}
 			loading={
 				<LoadingState art={<InstructorsEmptyArt />} text="Loading teachers…" />
 			}

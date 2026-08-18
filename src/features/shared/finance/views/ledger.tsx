@@ -41,7 +41,7 @@ export function LedgerView({ filters, onFiltersChange }: LedgerViewProps) {
 			title="Ledger"
 			description="Instructor balances, opening to closing, over the selected period."
 			isLoading={isLoading}
-			isEmpty={accounts.length === 0}
+			isEmpty={!hasFilters && accounts.length === 0}
 			loading={
 				<LoadingState art={<FinanceEmptyArt />} text="Loading ledger…" />
 			}

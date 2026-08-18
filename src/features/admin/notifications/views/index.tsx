@@ -48,6 +48,12 @@ export function AdminNotificationsView() {
 	});
 
 	const notifications = data?.data ?? [];
+	const hasFilters =
+		!!search.recipientId ||
+		search.audience !== ALL ||
+		search.category !== ALL ||
+		!!search.type ||
+		search.unreadOnly;
 
 	return (
 		<>
@@ -55,7 +61,7 @@ export function AdminNotificationsView() {
 				title="Notifications"
 				description="Everything the platform has sent, and a way to send one directly."
 				isLoading={isLoading}
-				isEmpty={notifications.length === 0}
+				isEmpty={!hasFilters && notifications.length === 0}
 				loading={
 					<LoadingState
 						art={<NotificationsEmptyArt />}

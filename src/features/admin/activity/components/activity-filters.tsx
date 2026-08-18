@@ -10,12 +10,148 @@ const ALL = "all";
 
 function resourceLabel(resource: string): string {
 	if (resource === "ac") return "Access control";
-	return resource.charAt(0).toUpperCase() + resource.slice(1);
+	return resource
+		.split("_")
+		.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+		.join(" ");
 }
 
 function actionLabel(action: string): string {
 	const spaced = action.replace(/_/g, " ");
 	return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+const RESOURCE_GROUPS = [
+	{
+		label: "Learning",
+		values: [
+			"courses",
+			"categories",
+			"sections",
+			"lessons",
+			"assignments",
+			"lesson_assignments",
+			"resources",
+			"lesson_resources",
+			"announcements",
+			"lesson_announcements",
+			"reviews",
+			"certificates",
+			"module_offers",
+			"advertisements",
+			"banners",
+			"faqs",
+			"forums",
+		],
+	},
+	{
+		label: "People",
+		values: ["students", "instructors", "enrollments", "instructor_documents"],
+	},
+	{
+		label: "Finance",
+		values: [
+			"transactions",
+			"refunds",
+			"coupons",
+			"finance",
+			"finance_daybook",
+			"finance_ledger",
+		],
+	},
+	{
+		label: "Administration",
+		values: [
+			"organization",
+			"members",
+			"invitations",
+			"roles",
+			"settings",
+			"activity",
+			"notifications",
+			"ac",
+		],
+	},
+	{
+		label: "Access & security",
+		values: ["auth"],
+	},
+];
+
+const ACTION_GROUPS = [
+	{
+		label: "Record changes",
+		values: [
+			"create",
+			"update",
+			"delete",
+			"upload",
+			"delete_file",
+			"issue",
+			"template_updated",
+			"profile_updated",
+			"revenue_split_changed",
+		],
+	},
+	{
+		label: "Review & publish",
+		values: [
+			"submit_for_review",
+			"publish",
+			"request_changes",
+			"reject",
+			"review_feedback",
+			"approve",
+		],
+	},
+	{
+		label: "Access & security",
+		values: [
+			"sign_in",
+			"sign_out",
+			"password_changed",
+			"password_reset",
+			"account_blocked",
+			"sessions_revoked",
+			"account_deleted",
+			"suspended",
+			"role_changed",
+			"sent",
+			"cancelled",
+			"accepted",
+			"removed",
+			"manage",
+		],
+	},
+	{
+		label: "Read",
+		values: ["read"],
+	},
+];
+
+function buildGroups(
+	defs: { label: string; values: string[] }[],
+	values: string[],
+	labelFor: (value: string) => string,
+) {
+	const seen = new Set<string>();
+	const groups: { label: string; items: { value: string; label: string }[] }[] =
+		[];
+
+	for (const group of defs) {
+		const items = values
+			.filter((value) => group.values.includes(value))
+			.map((value) => ({ value, label: labelFor(value) }));
+		for (const item of items) seen.add(item.value);
+		if (items.length > 0) groups.push({ label: group.label, items });
+	}
+
+	const rest = values
+		.filter((value) => !seen.has(value))
+		.map((value) => ({ value, label: labelFor(value) }));
+	if (rest.length > 0) groups.push({ label: "Other", items: rest });
+
+	return groups;
 }
 
 export function ActivityFilters() {
@@ -35,29 +171,29 @@ export function ActivityFilters() {
 	const selectedResource = search.resource || ALL;
 	const selectedAction = search.action || ALL;
 
-	const actorItems = [
-		{ value: ALL, label: "All members" },
-		...(filters?.actors ?? []).map((actor) => ({
-			value: actor.actorId ?? "",
-			label: actor.actorName ?? actor.actorEmail ?? "Deleted user",
-		})),
-	];
+	const actorItems = [{ value: ALL, label: "All members" }];
 
-	const resourceItems = [
-		{ value: ALL, label: "All areas" },
-		...(filters?.resources ?? []).map((item) => ({
-			value: item,
-			label: resourceLabel(item),
-		})),
-	];
+	const actorGroups = [
+		{
+			label: "Members",
+			items: (filters?.actors ?? []).map((actor) => ({
+				value: actor.actorId ?? "",
+				label: actor.actorName ?? actor.actorEmail ?? "Deleted user",
+			})),
+		},
+	].filter((group) => group.items.length > 0);
 
-	const actionItems = [
-		{ value: ALL, label: "All actions" },
-		...(filters?.actions ?? []).map((item) => ({
-			value: item,
-			label: actionLabel(item),
-		})),
-	];
+	const resourceGroups = buildGroups(
+		RESOURCE_GROUPS,
+		filters?.resources ?? [],
+		resourceLabel,
+	);
+
+	const actionGroups = buildGroups(
+		ACTION_GROUPS,
+		filters?.actions ?? [],
+		actionLabel,
+	);
 
 	return (
 		<div className="flex flex-wrap items-center gap-2">
@@ -99,6 +235,7 @@ export function ActivityFilters() {
 				placeholder="Member"
 				className="w-full sm:w-44"
 				items={actorItems}
+				groups={actorGroups}
 			/>
 			<SelectFilter
 				value={selectedResource}
@@ -107,7 +244,8 @@ export function ActivityFilters() {
 				}
 				placeholder="Area"
 				className="w-full sm:w-36"
-				items={resourceItems}
+				items={[{ value: ALL, label: "All areas" }]}
+				groups={resourceGroups}
 			/>
 			<SelectFilter
 				value={selectedAction}
@@ -116,7 +254,8 @@ export function ActivityFilters() {
 				}
 				placeholder="Action"
 				className="w-full sm:w-36"
-				items={actionItems}
+				items={[{ value: ALL, label: "All actions" }]}
+				groups={actionGroups}
 			/>
 			<DateRangePicker
 				from={search.from || undefined}
