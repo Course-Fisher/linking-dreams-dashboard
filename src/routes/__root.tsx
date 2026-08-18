@@ -13,6 +13,8 @@ import { NotFoundView } from "#/components/shared/not-found";
 import { Button } from "#/components/ui/button";
 import { Toaster } from "#/components/ui/sonner";
 import { TooltipProvider } from "#/components/ui/tooltip";
+import { UI_PREFERENCES_INIT_SCRIPT as UI_INIT } from "#/features/shared/ui-preferences/apply";
+import { UiPreferencesProvider } from "#/features/shared/ui-preferences/provider";
 import {
 	getDictionaryOptions,
 	getInitialLocale,
@@ -127,14 +129,18 @@ function RootDocument() {
 			<head>
 				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: intentional inline theme init script */}
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: intentional inline appearance init script */}
+				<script dangerouslySetInnerHTML={{ __html: UI_INIT }} />
 				<HeadContent />
 			</head>
 			<body className="font-sans antialiased">
 				<TooltipProvider>
 					<ThemeProvider defaultTheme="system" storageKey="theme">
-						<LocaleProvider>
-							<Outlet />
-						</LocaleProvider>
+						<UiPreferencesProvider>
+							<LocaleProvider>
+								<Outlet />
+							</LocaleProvider>
+						</UiPreferencesProvider>
 					</ThemeProvider>
 				</TooltipProvider>
 				<TanStackDevtools

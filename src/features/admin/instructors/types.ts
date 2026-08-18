@@ -69,6 +69,9 @@ export interface IAdminInstructorProfile {
 	user: {
 		name: string;
 		email: string;
+		banned?: boolean | null;
+		banReason?: string | null;
+		banExpires?: string | null;
 	};
 }
 

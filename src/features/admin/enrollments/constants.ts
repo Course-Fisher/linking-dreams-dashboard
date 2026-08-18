@@ -1,3 +1,11 @@
+export const ENROLLMENT_STATUS_ITEMS = [
+	{ value: "all", label: "All Status" },
+	{ value: "active", label: "Active" },
+	{ value: "completed", label: "Completed" },
+	{ value: "cancelled", label: "Cancelled" },
+	{ value: "refunded", label: "Refunded" },
+];
+
 export const enrollmentsKeys = {
 	all: ["admin", "enrollments"] as const,
 	lists: (params?: Record<string, unknown>) =>

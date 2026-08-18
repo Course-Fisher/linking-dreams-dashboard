@@ -4,7 +4,9 @@ export interface IStudent {
 	email: string;
 	bio?: string;
 	avatar?: string;
-	isBlocked?: boolean;
+	banned?: boolean | null;
+	banReason?: string | null;
+	banExpires?: string | null;
 	createdAt?: string;
 }
 
@@ -14,6 +16,9 @@ export interface IStudentDetailUser {
 	email: string;
 	image: string | null;
 	createdAt: string;
+	banned?: boolean | null;
+	banReason?: string | null;
+	banExpires?: string | null;
 }
 
 export interface IStudentAnalytics {

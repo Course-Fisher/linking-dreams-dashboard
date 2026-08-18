@@ -23,7 +23,11 @@ import {
 	useDeleteCourseModule,
 	useUpdateCourseModule,
 } from "#/features/shared/course-modules/mutations";
-import type { ICourseModule } from "#/features/shared/course-modules/types";
+import {
+	type ICourseModule,
+	isSlotType,
+	type ModuleType,
+} from "#/features/shared/course-modules/types";
 import { moduleLifecycleAction } from "#/features/shared/course-modules/utils";
 import {
 	IconAction,
@@ -31,6 +35,16 @@ import {
 } from "#/features/shared/courses/components/row-actions";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { cn } from "#/lib/utils";
+
+export const SLOT_BADGE: Record<
+	Exclude<ModuleType, "regular">,
+	{ label: string; variant: "warning" | "success" | "info" | "neutral" }
+> = {
+	offer: { label: "Offer", variant: "warning" },
+	payment: { label: "Payment", variant: "success" },
+	notification: { label: "Notification", variant: "info" },
+	ad: { label: "Ad", variant: "neutral" },
+};
 
 export function ModuleItem({
 	item,
@@ -93,7 +107,7 @@ export function ModuleItem({
 					</Button>
 				</ItemMedia>
 
-				{item.type === "offer" ? (
+				{isSlotType(item.type) ? (
 					<div className="flex min-w-0 flex-1">
 						<ItemContent>
 							<ItemTitle>
@@ -103,10 +117,15 @@ export function ModuleItem({
 								<ModuleStatusBadge status={item.status} />
 								{!item.isPublished && <Badge variant="neutral">Draft</Badge>}
 								<Badge
-									variant="secondary"
-									className="bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+									variant={
+										SLOT_BADGE[item.type as Exclude<ModuleType, "regular">]
+											.variant
+									}
 								>
-									Offer
+									{
+										SLOT_BADGE[item.type as Exclude<ModuleType, "regular">]
+											.label
+									}
 								</Badge>
 								<CreatorBadge isAdminCreated={item.isAdminCreated} />
 							</ItemTitle>

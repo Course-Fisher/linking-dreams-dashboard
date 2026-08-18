@@ -9,8 +9,8 @@ import { LoadingState } from "#/components/shared/loading-state";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { getActivityOptions } from "#/features/admin/activity/queries";
 import type { IActivityLog } from "#/features/admin/activity/types";
-import { activityColumns } from "../components/columns";
 import { ActivityFilters } from "../components/activity-filters";
+import { activityColumns } from "../components/columns";
 import { ActivityDetailDialog } from "../components/detail-dialog";
 
 export function AdminActivityView() {

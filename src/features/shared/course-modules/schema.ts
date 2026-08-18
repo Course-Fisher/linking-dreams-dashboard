@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { stripHtml } from "#/components/tiptap";
-import { MODULE_STATUSES, MODULE_TYPES, OFFER_LAYOUTS } from "./types";
+import {
+	isSlotType,
+	MODULE_STATUSES,
+	MODULE_TYPES,
+	OFFER_LAYOUTS,
+} from "./types";
 
 export const CHOICE_SLOTS = 4;
 export const MIN_FILLED_CHOICES = 2;
@@ -21,6 +26,7 @@ export const moduleSchema = z
 		recordedClassUrl: z.string(),
 		isPublished: z.boolean(),
 		status: z.enum(MODULE_STATUSES),
+		cancellationReason: z.string(),
 		type: z.enum(MODULE_TYPES),
 		offerData: z
 			.object({
@@ -42,7 +48,7 @@ export const moduleSchema = z
 	})
 	.refine(
 		(v) =>
-			v.type !== "offer" ||
+			!isSlotType(v.type) ||
 			v.offerData?.layout !== "choices" ||
 			filledChoices(v.offerData.choices).length >= MIN_FILLED_CHOICES,
 		{

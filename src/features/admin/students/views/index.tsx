@@ -56,7 +56,7 @@ const AdminStudentsView = () => {
 				/>
 			) : (
 				<ServerDataTable
-					columns={studentColumns}
+					columns={studentColumns(() => refetch())}
 					data={students}
 					page={page}
 					hasMore={data?.hasMore ?? false}

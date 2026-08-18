@@ -2,7 +2,12 @@
 
 import { useDraggable } from "@dnd-kit/core";
 import { GripVerticalIcon } from "lucide-react";
-import type { ICourseModule } from "#/features/shared/course-modules/types";
+import { SLOT_BADGE } from "#/features/shared/course-modules/components/module-item";
+import {
+	type ICourseModule,
+	isSlotType,
+	type ModuleType,
+} from "#/features/shared/course-modules/types";
 import { cn } from "#/lib/utils";
 
 function getGroupAccentStyle(index: number) {
@@ -50,9 +55,9 @@ export function ModuleChip({
 			<span className="min-w-0 flex-1 truncate font-medium">
 				{module.title}
 			</span>
-			{module.type === "offer" && (
-				<span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[0.6rem] font-medium text-amber-800 dark:bg-amber-900 dark:text-amber-200">
-					Offer
+			{isSlotType(module.type) && (
+				<span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[0.6rem] font-medium text-muted-foreground">
+					{SLOT_BADGE[module.type as Exclude<ModuleType, "regular">].label}
 				</span>
 			)}
 		</div>

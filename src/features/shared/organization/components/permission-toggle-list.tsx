@@ -42,6 +42,7 @@ const ACTION_LABELS: Record<string, string> = {
 	update: "Edit",
 	delete: "Delete",
 	manage: "Manage",
+	manage_account: "Account",
 };
 
 const label = (resource: string) => resource.replace(/_/g, " ");

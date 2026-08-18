@@ -18,6 +18,7 @@ import {
 	getCourseModulesOptions,
 	getModuleBundlesOptions,
 } from "#/features/shared/course-modules/queries";
+import { isSlotType } from "#/features/shared/course-modules/types";
 import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 export function PriceSplitsPage({ courseId }: { courseId: string }) {
@@ -106,7 +107,7 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 								id: module.id,
 								label: module.title,
 								minor: toMinor(module.price),
-								isOffer: module.type === "offer",
+								isOffer: isSlotType(module.type),
 							}))}
 							targetMinor={targetMinor}
 						/>
@@ -125,7 +126,7 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 						id: module.id,
 						label: module.title,
 						minor: toMinor(module.price),
-						isOffer: module.type === "offer",
+						isOffer: isSlotType(module.type),
 					}))}
 					targetMinor={targetMinor}
 				/>

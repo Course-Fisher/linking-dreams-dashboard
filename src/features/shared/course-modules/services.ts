@@ -6,6 +6,7 @@ import type {
 	IModuleMatrix,
 	IOfferData,
 	IOfferResponse,
+	ModuleType,
 } from "./types";
 
 const modulesPath = (courseId: string) => `/courses/${courseId}/manage-modules`;
@@ -39,8 +40,9 @@ export interface ICreateModulePayload {
 	recordedClassUrl?: string;
 	isPublished?: boolean;
 	status?: ICourseModule["status"];
-	type?: "regular" | "offer";
+	type?: ModuleType;
 	offerData?: IOfferData;
+	cancellationReason?: string;
 }
 
 export type IUpdateModulePayload = Partial<ICreateModulePayload>;

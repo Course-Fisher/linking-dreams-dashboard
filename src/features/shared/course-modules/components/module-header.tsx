@@ -15,9 +15,14 @@ import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
+import { SLOT_BADGE } from "#/features/shared/course-modules/components/module-item";
 import { ModuleStatusBadge } from "#/features/shared/course-modules/components/module-status-badge";
 import { useUpdateCourseModule } from "#/features/shared/course-modules/mutations";
-import type { ICourseModule } from "#/features/shared/course-modules/types";
+import {
+	type ICourseModule,
+	isSlotType,
+	type ModuleType,
+} from "#/features/shared/course-modules/types";
 import {
 	formatModuleLiveWindow,
 	moduleLifecycleAction,
@@ -56,12 +61,19 @@ export function ModuleHeader({
 								{courseModule.price}
 							</Badge>
 						)}
-						{courseModule.type === "offer" && (
+						{isSlotType(courseModule.type) && (
 							<Badge
-								variant="secondary"
-								className="bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+								variant={
+									SLOT_BADGE[
+										courseModule.type as Exclude<ModuleType, "regular">
+									].variant
+								}
 							>
-								Offer
+								{
+									SLOT_BADGE[
+										courseModule.type as Exclude<ModuleType, "regular">
+									].label
+								}
 							</Badge>
 						)}
 					</div>

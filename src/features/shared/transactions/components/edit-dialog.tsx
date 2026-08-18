@@ -85,67 +85,6 @@ function BillImageArt({ className }: ArtProps) {
 	);
 }
 
-function SystemImageArt({ className }: ArtProps) {
-	return (
-		<svg
-			viewBox="0 0 240 190"
-			fill="none"
-			aria-hidden="true"
-			className={cn(artBase, className)}
-		>
-			<title>System proof</title>
-			<rect
-				x="50"
-				y="30"
-				width="140"
-				height="100"
-				rx="10"
-				className="fill-card stroke-muted-foreground/25"
-				strokeWidth="2"
-			/>
-			<rect
-				x="50"
-				y="40"
-				width="140"
-				height="6"
-				rx="2"
-				className="fill-muted/60"
-			/>
-			<path
-				d="M120 56l-20 10v18c0 14 20 22 20 22s20-8 20-22V66l-20-10z"
-				className="fill-primary/15 stroke-primary/50"
-				strokeWidth="2"
-				strokeLinejoin="round"
-			/>
-			<path
-				d="M112 78l6 6 10-12"
-				stroke="currentColor"
-				className="text-primary"
-				strokeWidth="2.5"
-				strokeLinecap="round"
-				strokeLinejoin="round"
-				fill="none"
-			/>
-			<rect
-				x="112"
-				y="130"
-				width="16"
-				height="10"
-				className="fill-muted-foreground/30"
-				rx="2"
-			/>
-			<rect
-				x="100"
-				y="140"
-				width="40"
-				height="6"
-				className="fill-muted-foreground/30"
-				rx="3"
-			/>
-		</svg>
-	);
-}
-
 function StatusArt({ className }: ArtProps) {
 	return (
 		<svg
@@ -164,8 +103,22 @@ function StatusArt({ className }: ArtProps) {
 				className="fill-card stroke-muted-foreground/25"
 				strokeWidth="2"
 			/>
-			<rect x="90" y="48" width="60" height="6" rx="3" className="fill-muted/60" />
-			<rect x="90" y="62" width="40" height="6" rx="3" className="fill-muted/40" />
+			<rect
+				x="90"
+				y="48"
+				width="60"
+				height="6"
+				rx="3"
+				className="fill-muted/60"
+			/>
+			<rect
+				x="90"
+				y="62"
+				width="40"
+				height="6"
+				rx="3"
+				className="fill-muted/40"
+			/>
 			<rect
 				x="90"
 				y="80"
@@ -176,9 +129,30 @@ function StatusArt({ className }: ArtProps) {
 				strokeWidth="2"
 			/>
 			<circle cx="100" cy="92" r="4" className="fill-primary" />
-			<rect x="108" y="88" width="28" height="8" rx="4" className="fill-primary/50" />
-			<rect x="90" y="114" width="48" height="5" rx="2.5" className="fill-muted/40" />
-			<rect x="90" y="125" width="36" height="5" rx="2.5" className="fill-muted/30" />
+			<rect
+				x="108"
+				y="88"
+				width="28"
+				height="8"
+				rx="4"
+				className="fill-primary/50"
+			/>
+			<rect
+				x="90"
+				y="114"
+				width="48"
+				height="5"
+				rx="2.5"
+				className="fill-muted/40"
+			/>
+			<rect
+				x="90"
+				y="125"
+				width="36"
+				height="5"
+				rx="2.5"
+				className="fill-muted/30"
+			/>
 		</svg>
 	);
 }
@@ -240,12 +214,9 @@ export function TransactionEditDialog({
 		onSubmit: async ({ value }) => {
 			if (updateMutation.isPending || reviewMutation.isPending) return;
 
-			const reviewAction =
-				value.status === "completed" ? "approve" : "reject";
+			const reviewAction = value.status === "completed" ? "approve" : "reject";
 
-			if (
-				REQUIRE_REVIEW_CHANGE(transaction.status, value.status)
-			) {
+			if (REQUIRE_REVIEW_CHANGE(transaction.status, value.status)) {
 				reviewMutation.mutate({
 					id: transaction.id,
 					action: reviewAction,
@@ -262,7 +233,9 @@ export function TransactionEditDialog({
 					payload.billImagePublicId = value.billImagePublicId || undefined;
 				if (value.systemImage !== (transaction.systemImage ?? ""))
 					payload.systemImage = value.systemImage || undefined;
-				if (value.systemImagePublicId !== (transaction.systemImagePublicId ?? ""))
+				if (
+					value.systemImagePublicId !== (transaction.systemImagePublicId ?? "")
+				)
 					payload.systemImagePublicId = value.systemImagePublicId || undefined;
 				updateMutation.mutate({ id: transaction.id, ...payload });
 			}
@@ -280,26 +253,21 @@ export function TransactionEditDialog({
 		{ label: "Refunded", value: "refunded" },
 	];
 
-	const requiresReview = (
-		values: FormValues,
-	) => REQUIRE_REVIEW_CHANGE(transaction.status, values.status);
+	const requiresReview = (values: FormValues) =>
+		REQUIRE_REVIEW_CHANGE(transaction.status, values.status);
 
 	const steps: StepDef<FormValues>[] = [
 		{
 			key: "status",
 			eyebrow: "Details",
 			title: "Transaction Status",
-			description:
-				"Update the status of this transaction.",
+			description: "Update the status of this transaction.",
 			art: StatusArt,
 			render: () => (
 				<div className="flex flex-col gap-4">
 					<form.AppField name="status">
 						{(field) => (
-							<field.SelectField
-								label="Status"
-								options={statusOptions}
-							/>
+							<field.SelectField label="Status" options={statusOptions} />
 						)}
 					</form.AppField>
 					<form.AppField name="adminRemarks">
@@ -316,61 +284,41 @@ export function TransactionEditDialog({
 				!requiresReview(values) || values.adminRemarks.trim().length > 0,
 		},
 		{
-			key: "invoice",
-			eyebrow: "Review",
-			title: "Invoice",
-			description:
-				"Optionally attach an invoice for this transaction.",
+			key: "images",
+			eyebrow: "Images",
+			title: "Images & Documents",
+			description: "Upload invoice, bill image, and system payment proof.",
 			art: BillImageArt,
 			render: () => (
-				<form.AppField name="invoiceImage">
-					{(field) => (
-						<field.AttachmentImageField
-							label="Invoice"
-							description="Optional, attach an invoice for this transaction"
-							folder="linking-dreams/transactions/invoices"
-						/>
-					)}
-				</form.AppField>
-			),
-			canAdvance: () => true,
-		},
-		{
-			key: "bill",
-			eyebrow: "Images",
-			title: "Bill Image",
-			description:
-				"Upload a bill image that is visible to both students and admins.",
-			art: BillImageArt,
-			render: () => (
-				<form.AppField name="billImage">
-					{(field) => (
-						<field.AttachmentImageField
-							label="Bill Image"
-							description="Visible to both students and admins"
-							folder="linking-dreams/transactions/bills"
-						/>
-					)}
-				</form.AppField>
-			),
-			canAdvance: () => true,
-		},
-		{
-			key: "system",
-			eyebrow: "Images",
-			title: "System Proof",
-			description: "Upload a system payment proof visible only to admins.",
-			art: SystemImageArt,
-			render: () => (
-				<form.AppField name="systemImage">
-					{(field) => (
-						<field.AttachmentImageField
-							label="System Image"
-							description="Visible to admins only, proof that the system received payment"
-							folder="linking-dreams/transactions/system"
-						/>
-					)}
-				</form.AppField>
+				<div className="flex flex-col gap-4">
+					<form.AppField name="invoiceImage">
+						{(field) => (
+							<field.AttachmentImageField
+								label="Invoice"
+								description="Optional, attach an invoice for this transaction"
+								folder="linking-dreams/transactions/invoices"
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="billImage">
+						{(field) => (
+							<field.AttachmentImageField
+								label="Bill Image"
+								description="Visible to both students and admins"
+								folder="linking-dreams/transactions/bills"
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="systemImage">
+						{(field) => (
+							<field.AttachmentImageField
+								label="System Image"
+								description="Visible to admins only, proof that the system received payment"
+								folder="linking-dreams/transactions/system"
+							/>
+						)}
+					</form.AppField>
+				</div>
 			),
 			canAdvance: () => true,
 		},
@@ -384,25 +332,18 @@ export function TransactionEditDialog({
 			onOpenChange={onOpenChange}
 		>
 			<form.Subscribe selector={(s) => s.values}>
-				{(values) => {
-					const review = requiresReview(values);
-					const filteredSteps = review
-						? steps
-						: steps.filter((s) => s.key !== "invoice");
-
-					return (
-						<FormStepper<FormValues>
-							steps={filteredSteps}
-							values={values}
-							eyebrow="Edit"
-							submitLabel="Save"
-							pendingLabel="Saving…"
-							isPending={isPending}
-							onComplete={() => form.handleSubmit()}
-							onCancel={() => onOpenChange(false)}
-						/>
-					);
-				}}
+				{(values) => (
+					<FormStepper<FormValues>
+						steps={steps}
+						values={values}
+						eyebrow="Edit"
+						submitLabel="Save"
+						pendingLabel="Saving…"
+						isPending={isPending}
+						onComplete={() => form.handleSubmit()}
+						onCancel={() => onOpenChange(false)}
+					/>
+				)}
 			</form.Subscribe>
 		</FormDialog>
 	);

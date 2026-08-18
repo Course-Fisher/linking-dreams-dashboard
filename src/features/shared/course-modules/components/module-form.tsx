@@ -15,9 +15,10 @@ import {
 	moduleSchema,
 } from "#/features/shared/course-modules/schema";
 import type { ICreateModulePayload } from "#/features/shared/course-modules/services";
-import type {
-	ICourseModule,
-	IOfferChoice,
+import {
+	type ICourseModule,
+	type IOfferChoice,
+	isSlotType,
 } from "#/features/shared/course-modules/types";
 import {
 	FormStepper,
@@ -60,6 +61,21 @@ const TYPE_OPTIONS = [
 		value: "offer",
 		description:
 			"A promotional slot in the schedule, an announcement or a set of choices, not a class session.",
+	},
+	{
+		label: "Payment",
+		value: "payment",
+		description: "A payment reminder slot shown in the day-wise strip.",
+	},
+	{
+		label: "Notification",
+		value: "notification",
+		description: "A general notice shown in the day-wise strip.",
+	},
+	{
+		label: "Ad",
+		value: "ad",
+		description: "An advertisement slot shown in the day-wise strip.",
 	},
 ];
 
@@ -121,7 +137,7 @@ function OfferChoicesEditor({
 }
 
 function stripEmptyChoices(values: ModuleValues): ModuleValues {
-	if (values.type !== "offer" || !values.offerData?.choices) return values;
+	if (!isSlotType(values.type) || !values.offerData?.choices) return values;
 	return {
 		...values,
 		offerData: {
@@ -175,6 +191,7 @@ function ModuleFormFields({
 			status: initialValues?.status ?? "draft",
 			type: initialValues?.type ?? "regular",
 			offerData: initialValues?.offerData ?? undefined,
+			cancellationReason: initialValues?.cancellationReason ?? "",
 		},
 		validators: { onSubmit: moduleSchema },
 		onSubmit: async ({ value: submitted }) => {
@@ -187,13 +204,13 @@ function ModuleFormFields({
 
 			if (initialValues) {
 				updateMutation.mutate({ id: initialValues.id, data: value });
-				if (value.type === "offer") {
+				if (isSlotType(value.type)) {
 					updateOfferMutation.mutate({
 						id: initialValues.id,
 						data: { offerData: value.offerData },
 					});
 				}
-			} else if (value.type === "offer" && canManageOffers) {
+			} else if (isSlotType(value.type) && canManageOffers) {
 				createOfferMutation.mutate(value);
 			} else {
 				createCourseMutation.mutate(value);
@@ -202,7 +219,7 @@ function ModuleFormFields({
 	});
 
 	function buildSteps(values: ModuleValues): StepDef<ModuleValues>[] {
-		const isOffer = values.type === "offer";
+		const isOffer = isSlotType(values.type);
 		const layout = values.offerData?.layout;
 		const steps: StepDef<ModuleValues>[] = [];
 
@@ -238,7 +255,8 @@ function ModuleFormFields({
 			canAdvance: (v) =>
 				v.title.trim().length > 0 &&
 				!!v.status?.trim() &&
-				(!isOffer || OFFER_STATUSES.includes(v.status)),
+				(!isOffer || OFFER_STATUSES.includes(v.status)) &&
+				(isOffer || v.status !== "cancelled" || !!v.cancellationReason?.trim()),
 			render: () => (
 				<>
 					<form.AppField name="title">
@@ -259,6 +277,22 @@ function ModuleFormFields({
 							/>
 						)}
 					</form.AppField>
+					{!isOffer && (
+						<form.Subscribe selector={(s) => s.values.status}>
+							{(status) =>
+								status === "cancelled" ? (
+									<form.AppField name="cancellationReason">
+										{(field) => (
+											<field.TextField
+												label="Reason for cancelling"
+												placeholder="e.g. Teacher unwell, class moved to Friday"
+											/>
+										)}
+									</form.AppField>
+								) : null
+							}
+						</form.Subscribe>
+					)}
 				</>
 			),
 		});
@@ -376,11 +410,12 @@ function ModuleFormFields({
 	return (
 		<form.Subscribe selector={(s) => s.values}>
 			{(values) => {
+				const isSlot = isSlotType(values.type);
 				const isMutationPending = externalPending
 					? externalPending
 					: isEdit
 						? updateMutation.isPending || updateOfferMutation.isPending
-						: values.type === "offer"
+						: isSlot
 							? createOfferMutation.isPending
 							: createCourseMutation.isPending;
 
@@ -388,16 +423,8 @@ function ModuleFormFields({
 					<FormStepper<ModuleValues>
 						steps={buildSteps(values)}
 						values={values}
-						eyebrow={
-							isEdit ? "Edit" : values.type === "offer" ? "Offer" : "Schedule"
-						}
-						submitLabel={
-							isEdit
-								? "Save"
-								: values.type === "offer"
-									? "Create offer"
-									: "Create"
-						}
+						eyebrow={isEdit ? "Edit" : isSlot ? "Offer" : "Schedule"}
+						submitLabel={isEdit ? "Save" : isSlot ? "Create offer" : "Create"}
 						pendingLabel={isEdit ? "Saving…" : "Creating…"}
 						isPending={isMutationPending}
 						onComplete={() => form.handleSubmit()}

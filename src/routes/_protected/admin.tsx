@@ -131,7 +131,7 @@ function RouteComponent() {
 					</div>
 					<HeaderTools userRole="admin" />
 				</header>
-				<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4 pt-0 *:h-full *:min-h-0">
+				<div className="app-content flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain *:h-full *:min-h-0">
 					{isForbidden ? <NotFoundView homeHref="/admin" /> : <Outlet />}
 				</div>
 			</SidebarInset>

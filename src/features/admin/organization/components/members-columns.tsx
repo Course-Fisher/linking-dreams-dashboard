@@ -12,6 +12,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import { AccountActions } from "#/features/shared/accounts/components/account-actions";
 import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { organizationKeys } from "../constants";
@@ -151,6 +152,14 @@ function MemberActionsCell({ member }: { member: IMember }) {
 			>
 				<Trash2Icon />
 			</IconAction>
+
+			<AccountActions
+				audience="member"
+				userId={member.userId}
+				name={label}
+				onChanged={invalidate}
+				hideBlock
+			/>
 
 			{isEditOpen && (
 				<MemberFormDialog

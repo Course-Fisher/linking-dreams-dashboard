@@ -1,4 +1,7 @@
-import type { ICourseModule } from "#/features/shared/course-modules/types";
+import {
+	type ICourseModule,
+	isSlotType,
+} from "#/features/shared/course-modules/types";
 import { formatDateTime, formatTime } from "#/lib/date";
 
 export function formatModuleLiveWindow(
@@ -25,7 +28,7 @@ export interface ModuleLifecycleAction {
 export function moduleLifecycleAction(
 	module: Pick<ICourseModule, "status" | "isPublished" | "type">,
 ): ModuleLifecycleAction | null {
-	if (module.type === "offer") return null;
+	if (isSlotType(module.type)) return null;
 	if (!module.isPublished) return null;
 	if (module.status === "draft" || module.status === "scheduled") {
 		return { label: "Start class", next: "live" };

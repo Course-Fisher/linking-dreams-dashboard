@@ -12,6 +12,7 @@ export async function getNotifications(params?: {
 	type?: string | string[];
 	category?: string;
 	studentId?: string;
+	audience?: "student" | "instructor" | "admin";
 	isRead?: boolean;
 	sortBy?: "createdAt" | "type" | "isRead";
 	sortOrder?: "asc" | "desc";

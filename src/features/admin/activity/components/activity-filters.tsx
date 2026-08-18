@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { DateRangePicker } from "#/components/shared/date-range-picker";
 import { SelectFilter } from "#/components/shared/select-filter";
-import { ToggleGroup, ToggleGroupItem } from "#/components/ui/toggle-group";
+import { Label } from "#/components/ui/label";
+import { Switch } from "#/components/ui/switch";
 import { getActivityFiltersOptions } from "#/features/admin/activity/queries";
 
 const ALL = "all";
@@ -60,24 +61,36 @@ export function ActivityFilters() {
 
 	return (
 		<div className="flex flex-wrap items-center gap-2">
-			<ToggleGroup
-				type="multiple"
-				variant="outline"
-				size="sm"
-				value={[
-					...(search.excludeSelf ? ["others"] : []),
-					...(search.securityOnly ? ["security"] : []),
-				]}
-				onValueChange={(value) => {
-					update({
-						excludeSelf: value.includes("others"),
-						securityOnly: value.includes("security"),
-					});
-				}}
-			>
-				<ToggleGroupItem value="others">Others only</ToggleGroupItem>
-				<ToggleGroupItem value="security">Security</ToggleGroupItem>
-			</ToggleGroup>
+			<div className="flex h-8 items-center gap-4 rounded-md border px-3">
+				<div className="flex items-center gap-2">
+					<Switch
+						id="activity-exclude-self"
+						size="sm"
+						checked={!!search.excludeSelf}
+						onCheckedChange={(checked) => update({ excludeSelf: checked })}
+					/>
+					<Label
+						htmlFor="activity-exclude-self"
+						className="text-muted-foreground text-xs font-normal"
+					>
+						Others only
+					</Label>
+				</div>
+				<div className="flex items-center gap-2">
+					<Switch
+						id="activity-security-only"
+						size="sm"
+						checked={!!search.securityOnly}
+						onCheckedChange={(checked) => update({ securityOnly: checked })}
+					/>
+					<Label
+						htmlFor="activity-security-only"
+						className="text-muted-foreground text-xs font-normal"
+					>
+						Security
+					</Label>
+				</div>
+			</div>
 			<SelectFilter
 				value={selectedActorId}
 				onValueChange={(value) =>
