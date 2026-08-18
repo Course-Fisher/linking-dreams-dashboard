@@ -462,6 +462,7 @@ function OnboardingWizard({
 			fullWidth: true,
 			canAdvance: (v) =>
 				v.subjects.filter((s) => s.trim().length > 0).length > 0 &&
+				v.skills.filter((s) => s.trim().length > 0).length > 0 &&
 				v.teachingLevels.length > 0 &&
 				v.teachingLanguages.length > 0 &&
 				(v.teachingCategoryIds.length > 0 || v.customCategories.length > 0),
@@ -507,7 +508,7 @@ function OnboardingWizard({
 					<form.AppField name="skills">
 						{(field) => (
 							<field.StringListField
-								label="Skills (optional)"
+								label="Skills"
 								placeholder="e.g. Google Analytics"
 								addLabel="Add a skill"
 							/>
@@ -611,7 +612,10 @@ function OnboardingWizard({
 				"This sets expectations on both sides, it doesn't lock you into anything, and it isn't shown to students.",
 			art: AudienceArt,
 			fullWidth: true,
-			canAdvance: (v) => !!v.timeCommitment,
+			canAdvance: (v) =>
+				!!v.timeCommitment &&
+				v.revenueExpectation.trim().length > 0 &&
+				v.referenceNumber.trim().length > 0,
 			render: () => (
 				<>
 					<form.AppField name="timeCommitment">
@@ -653,7 +657,7 @@ function OnboardingWizard({
 					<form.AppField name="revenueExpectation">
 						{(field) => (
 							<field.TextField
-								label="Revenue expectation (optional)"
+								label="Revenue expectation"
 								placeholder="e.g. NPR 40,000/month, or 60% per course"
 								description="A range or a per-course rate is fine, anything that tells us what you're hoping for."
 							/>
@@ -662,7 +666,7 @@ function OnboardingWizard({
 					<form.AppField name="referenceNumber">
 						{(field) => (
 							<field.TextField
-								label="Reference number (optional)"
+								label="Reference number"
 								placeholder="If someone referred you, their reference number"
 							/>
 						)}

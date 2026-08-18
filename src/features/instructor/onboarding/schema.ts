@@ -60,7 +60,7 @@ export const instructorOnboardingFormSchema = z
 		subjects: z
 			.array(z.string().trim().min(1))
 			.min(1, "Add at least one subject you want to teach"),
-		skills: z.array(z.string().trim().min(1)),
+		skills: z.array(z.string().trim().min(1)).min(1, "Add at least one skill"),
 		teachingCategoryIds: z.array(z.string()),
 		customCategories: z.array(z.string().trim().min(1)),
 		teachingLevels: z
@@ -86,8 +86,8 @@ export const instructorOnboardingFormSchema = z
 			}),
 		hasComputer: z.boolean().nullable(),
 		hasStableInternet: z.boolean().nullable(),
-		revenueExpectation: z.string(),
-		referenceNumber: z.string(),
+		revenueExpectation: z.string().min(1, "Tell us your revenue expectation"),
+		referenceNumber: z.string().min(1, "Reference number is required"),
 		additionalComments: z.string(),
 	})
 	.refine((v) => v.hasTaughtBefore !== null, {
