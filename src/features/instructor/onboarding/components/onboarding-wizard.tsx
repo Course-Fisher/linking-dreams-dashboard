@@ -192,7 +192,7 @@ export function OnboardingWizard({
 		<div className="flex min-h-svh">
 			<AuthBrandPanel />
 			<div className="flex min-h-svh flex-1 flex-col">
-				<header className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+				<header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b bg-background px-4 py-3 sm:px-6">
 					<span className="text-sm font-medium text-muted-foreground">
 						{isEditingSubmission
 							? "Editing your submission"
@@ -202,7 +202,7 @@ export function OnboardingWizard({
 					</span>
 					<Button
 						variant="ghost"
-						size="sm"
+						className="h-10 px-3 sm:h-9"
 						onClick={isEditingSubmission ? onExitEditing : handleSignOut}
 					>
 						{!isEditingSubmission && <LogOutIcon data-icon="inline-start" />}
