@@ -142,7 +142,7 @@ export function NotificationBell({
 						</DropdownMenuTrigger>
 						<DropdownMenuContent
 							align="end"
-							className="max-h-72 overflow-y-auto"
+							className="max-h-72 w-64 overflow-y-auto"
 						>
 							{(filterOptions?.types ?? []).map((item) => (
 								<DropdownMenuCheckboxItem
@@ -157,7 +157,7 @@ export function NotificationBell({
 										)
 									}
 								>
-									{item.label}
+									<span className="min-w-0 flex-1 truncate">{item.label}</span>
 								</DropdownMenuCheckboxItem>
 							))}
 						</DropdownMenuContent>

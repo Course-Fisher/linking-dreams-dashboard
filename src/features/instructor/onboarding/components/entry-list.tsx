@@ -6,6 +6,7 @@ import {
 	Trash2Icon,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import { DatePicker } from "#/components/shared/date-picker";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -131,27 +132,28 @@ function EntryDialog({
 			spec.fields.map((field) => [field.key, String(source[field.key] ?? "")]),
 		);
 	});
-	const [file, setFile] = useState<File | null>(null);
+	const [files, setFiles] = useState<File[]>([]);
 	const [fileError, setFileError] = useState("");
 	const [showErrors, setShowErrors] = useState(false);
 
 	const close = () => onOpenChange(false);
 	const create = useUploadDocument({
-		onSuccess: close,
-		successMessage: `Added your ${spec.entryLabel}`,
+		successMessage: isEditing
+			? "File attached"
+			: `Added your ${spec.entryLabel}`,
 	});
-	const update = useUpdateDocument({ onSuccess: close });
+	const update = useUpdateDocument();
 	const isPending = create.isPending || update.isPending;
 
-	const attachedCount = (entry?.files.length ?? 0) + (file ? 1 : 0);
+	const attachedCount = (entry?.files.length ?? 0) + files.length;
 	const missing = missingDocumentFields(spec.value, metadata, attachedCount);
 
 	const set = (key: string, value: string) =>
 		setMetadata((prev) => ({ ...prev, [key]: value }));
 
-	const pickFile = (picked: File | null) => {
+	const addFile = (picked: File | null) => {
 		setFileError("");
-		if (!picked) return setFile(null);
+		if (!picked) return;
 		if (!isAcceptedDocumentFile(picked)) {
 			setFileError("Only image, PDF, Word, Excel, or CSV files are allowed");
 			return;
@@ -160,24 +162,36 @@ function EntryDialog({
 			setFileError(`The file must be smaller than ${MAX_DOCUMENT_SIZE_MB}MB`);
 			return;
 		}
-		setFile(picked);
+		setFiles((prev) => [...prev, picked]);
 	};
 
-	const save = () => {
+	const removeFile = (index: number) =>
+		setFiles((prev) => prev.filter((_, i) => i !== index));
+
+	const save = async () => {
 		if (missing.length > 0) {
 			setShowErrors(true);
 			return;
 		}
+
+		const name = isEditing
+			? entry.name
+			: uniqueName(deriveEntryName(spec, metadata), existingNames);
+
 		if (isEditing) {
-			update.mutate({ id: entry.id, metadata });
-			return;
+			await update.mutateAsync({ id: entry.id, metadata });
 		}
-		create.mutate({
-			file: file ?? undefined,
-			name: uniqueName(deriveEntryName(spec, metadata), existingNames),
-			documentType: spec.value as DocumentType,
-			metadata,
-		});
+
+		for (const file of files) {
+			await create.mutateAsync({
+				file,
+				name,
+				documentType: spec.value as DocumentType,
+				metadata,
+			});
+		}
+
+		close();
 	};
 
 	const renderField = (field: IDocumentField) => {
@@ -221,16 +235,18 @@ function EntryDialog({
 						aria-invalid={isMissing}
 						onChange={(e) => set(field.key, e.target.value)}
 					/>
+				) : field.type === "date" ? (
+					<DatePicker
+						id={id}
+						value={value}
+						onChange={(v) => set(field.key, v)}
+						disableFuture={field.key.toLowerCase().includes("issue")}
+						aria-invalid={isMissing}
+					/>
 				) : (
 					<Input
 						id={id}
-						type={
-							field.type === "date"
-								? "date"
-								: field.type === "number"
-									? "number"
-									: "text"
-						}
+						type={field.type === "number" ? "number" : "text"}
 						value={value}
 						placeholder={field.placeholder}
 						aria-invalid={isMissing}
@@ -261,61 +277,95 @@ function EntryDialog({
 				<FieldGroup>
 					{spec.fields.map(renderField)}
 
-					{isEditing ? (
+					<Field>
+						<FieldLabel>
+							Attachments
+							{spec.allowsFileless && (
+								<span className="ml-1 font-normal text-muted-foreground">
+									(optional)
+								</span>
+							)}
+						</FieldLabel>
 						<FieldDescription>
-							{entry.files.length > 0
-								? `${entry.files.length} file${entry.files.length === 1 ? "" : "s"} attached. Manage them from your documents list.`
-								: "No files attached. You can add them from your documents list."}
+							A qualification can have more than one file, e.g. a marksheet and
+							a certificate.
 						</FieldDescription>
-					) : (
-						<Field>
-							<FieldLabel>
-								Attachment
-								{spec.allowsFileless && (
-									<span className="ml-1 font-normal text-muted-foreground">
-										(optional)
-									</span>
-								)}
-							</FieldLabel>
-							<div className="flex items-center gap-2">
-								<Button
-									type="button"
-									variant="outline"
-									size="sm"
-									onClick={() => fileInputRef.current?.click()}
-								>
-									<PaperclipIcon />
-									{file ? "Replace file" : "Attach a file"}
-								</Button>
-								{file && (
-									<span className="truncate text-sm text-muted-foreground">
-										{file.name}
-									</span>
-								)}
-							</div>
-							<FieldDescription>
-								{DOCUMENT_ACCEPT_LABEL} · max {MAX_DOCUMENT_SIZE_MB}MB
-							</FieldDescription>
-							{fileError && <FieldError errors={[{ message: fileError }]} />}
-							<input
-								ref={fileInputRef}
-								type="file"
-								accept={DOCUMENT_ACCEPT}
-								className="hidden"
-								onChange={(e) => {
-									pickFile(e.target.files?.[0] ?? null);
-									e.target.value = "";
-								}}
-							/>
-						</Field>
-					)}
+
+						{isEditing && entry.files.length > 0 && (
+							<ul className="flex flex-col gap-1">
+								{entry.files.map((existingFile, i) => (
+									<li
+										key={existingFile.id}
+										className="flex items-center gap-2 text-sm text-muted-foreground"
+									>
+										<PaperclipIcon className="size-3.5 shrink-0" />
+										<span className="truncate">Attached file {i + 1}</span>
+									</li>
+								))}
+							</ul>
+						)}
+
+						{files.length > 0 && (
+							<ul className="flex flex-col gap-1">
+								{files.map((queuedFile, i) => (
+									<li
+										// biome-ignore lint/suspicious/noArrayIndexKey: queued files have no stable id until uploaded
+										key={i}
+										className="flex items-center gap-2 text-sm"
+									>
+										<PaperclipIcon className="size-3.5 shrink-0" />
+										<span className="truncate">{queuedFile.name}</span>
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon-sm"
+											className="ml-auto shrink-0"
+											aria-label={`Remove ${queuedFile.name}`}
+											onClick={() => removeFile(i)}
+										>
+											<Trash2Icon className="size-3.5" />
+										</Button>
+									</li>
+								))}
+							</ul>
+						)}
+
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={() => fileInputRef.current?.click()}
+						>
+							<PaperclipIcon />
+							Attach a file
+						</Button>
+						<FieldDescription>
+							{DOCUMENT_ACCEPT_LABEL} · max {MAX_DOCUMENT_SIZE_MB}MB
+						</FieldDescription>
+						{fileError && <FieldError errors={[{ message: fileError }]} />}
+						<input
+							ref={fileInputRef}
+							type="file"
+							accept={DOCUMENT_ACCEPT}
+							className="hidden"
+							onChange={(e) => {
+								addFile(e.target.files?.[0] ?? null);
+								e.target.value = "";
+							}}
+						/>
+					</Field>
 				</FieldGroup>
 
 				<DialogFooter>
-					<Button variant="outline" onClick={close} disabled={isPending}>
+					<Button
+						type="button"
+						variant="outline"
+						onClick={close}
+						disabled={isPending}
+					>
 						Cancel
 					</Button>
-					<Button onClick={save} disabled={isPending}>
+					<Button type="button" onClick={save} disabled={isPending}>
 						{isPending && <Spinner />}
 						{isEditing ? "Save changes" : `Add ${spec.entryLabel}`}
 					</Button>
@@ -360,7 +410,12 @@ export function DocumentEntryList({
 						<EmptyDescription>{emptyHint}</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
-						<Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={() => setAdding(true)}
+						>
 							<PlusIcon />
 							{addLabel}
 						</Button>
@@ -401,6 +456,7 @@ export function DocumentEntryList({
 									</ItemContent>
 									<ItemActions>
 										<Button
+											type="button"
 											variant="ghost"
 											size="icon"
 											aria-label={`Edit ${entry.name}`}
@@ -409,6 +465,7 @@ export function DocumentEntryList({
 											<PencilIcon />
 										</Button>
 										<Button
+											type="button"
 											variant="ghost"
 											size="icon"
 											aria-label={`Remove ${entry.name}`}
@@ -423,7 +480,12 @@ export function DocumentEntryList({
 					</ItemGroup>
 
 					<div>
-						<Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={() => setAdding(true)}
+						>
 							<PlusIcon />
 							{addLabel}
 						</Button>

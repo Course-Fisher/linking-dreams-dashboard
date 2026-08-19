@@ -195,7 +195,7 @@ export function UploadDocumentDialog() {
 			modal={false}
 		>
 			<DialogTrigger asChild>
-				<Button size="sm">
+				<Button type="button" size="sm">
 					<UploadIcon />
 					Upload
 				</Button>
@@ -346,6 +346,7 @@ export function UploadDocumentDialog() {
 
 				<DialogFooter>
 					<Button
+						type="button"
 						variant="outline"
 						onClick={() => setOpen(false)}
 						disabled={isUploading}
@@ -353,6 +354,7 @@ export function UploadDocumentDialog() {
 						Cancel
 					</Button>
 					<Button
+						type="button"
 						disabled={isUploading || items.length === 0}
 						onClick={() => form.handleSubmit()}
 					>

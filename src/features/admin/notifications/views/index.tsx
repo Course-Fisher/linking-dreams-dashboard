@@ -13,8 +13,8 @@ import { useDeleteNotification } from "#/features/shared/notifications/mutations
 import { getNotificationsOptions } from "#/features/shared/notifications/queries";
 import type { INotification } from "#/features/shared/notifications/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
-import { notificationColumns } from "../components/columns";
-import { NotificationDetailDialog } from "../components/detail-dialog";
+import { BroadcastDetailDialog } from "../components/broadcast-detail-dialog";
+import { getNotificationColumns } from "../components/columns";
 import { NotificationFilters } from "../components/notification-filters";
 import { SendNotificationDialog } from "../components/send-dialog";
 import { ALL } from "../constants";
@@ -24,7 +24,8 @@ export function AdminNotificationsView() {
 	const navigate = useNavigate({ from: "/admin/notifications/" });
 
 	const [isSendOpen, setIsSendOpen] = useState(false);
-	const [selected, setSelected] = useState<INotification | null>(null);
+	const [selectedBroadcast, setSelectedBroadcast] =
+		useState<INotification | null>(null);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const canCreate = useHasPermission("notifications", "create");
 	const canDelete = useHasPermission("notifications", "delete");
@@ -44,7 +45,6 @@ export function AdminNotificationsView() {
 
 	const deleteMutation = useDeleteNotification(() => {
 		setDeletingId(null);
-		setSelected(null);
 	});
 
 	const notifications = data?.data ?? [];
@@ -76,7 +76,10 @@ export function AdminNotificationsView() {
 				}
 			>
 				<ServerDataTable
-					columns={notificationColumns}
+					columns={getNotificationColumns({
+						onOpenBroadcast: setSelectedBroadcast,
+						onDelete: canDelete ? setDeletingId : undefined,
+					})}
 					data={notifications}
 					page={search.page}
 					hasMore={data?.hasMore ?? false}
@@ -106,7 +109,6 @@ export function AdminNotificationsView() {
 							replace: true,
 						});
 					}}
-					onRowClick={setSelected}
 					toolbar={<NotificationFilters />}
 					actions={
 						canCreate && (
@@ -125,15 +127,14 @@ export function AdminNotificationsView() {
 				/>
 			)}
 
-			{selected && (
-				<NotificationDetailDialog
-					key={selected.id}
-					notification={selected}
-					isOpen={!!selected}
+			{selectedBroadcast && (
+				<BroadcastDetailDialog
+					key={selectedBroadcast.broadcastId}
+					notification={selectedBroadcast}
+					isOpen={!!selectedBroadcast}
 					onOpenChange={(open) => {
-						if (!open) setSelected(null);
+						if (!open) setSelectedBroadcast(null);
 					}}
-					onDelete={canDelete ? setDeletingId : undefined}
 				/>
 			)}
 

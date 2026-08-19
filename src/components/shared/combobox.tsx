@@ -1,11 +1,15 @@
 import { StudentItemContent } from "#/components/shared/student-item";
 import {
 	Combobox as ComboboxPrimitive,
+	ComboboxCollection,
 	ComboboxContent,
 	ComboboxEmpty,
+	ComboboxGroup,
 	ComboboxInput,
 	ComboboxItem,
+	ComboboxLabel,
 	ComboboxList,
+	ComboboxSeparator,
 } from "#/components/ui/combobox";
 import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
@@ -17,8 +21,15 @@ interface ComboboxOption {
 	description?: string | null;
 }
 
-interface ComboboxProps {
+interface ComboboxOptionGroup {
+	value: string;
+	label: string;
 	items: ComboboxOption[];
+}
+
+interface ComboboxProps {
+	items?: ComboboxOption[];
+	groups?: ComboboxOptionGroup[];
 	value?: string;
 	onSelect: (value: string) => void;
 	placeholder?: string;
@@ -27,8 +38,35 @@ interface ComboboxProps {
 	className?: string;
 }
 
+function ComboboxOptionRow({
+	item,
+	isPersonList,
+}: {
+	item: ComboboxOption;
+	isPersonList: boolean;
+}) {
+	if (isPersonList) {
+		return (
+			<ComboboxItem value={item} className="gap-2">
+				<StudentItemContent
+					name={item.label}
+					email={item.description}
+					image={item.image}
+					avatarClassName="size-6"
+				/>
+			</ComboboxItem>
+		);
+	}
+	return (
+		<ComboboxItem value={item} className="min-w-0">
+			<span className="min-w-0 flex-1 truncate">{item.label}</span>
+		</ComboboxItem>
+	);
+}
+
 export function Combobox({
 	items,
+	groups,
 	value,
 	onSelect,
 	placeholder = "Select item...",
@@ -36,15 +74,16 @@ export function Combobox({
 	isLoading,
 	className,
 }: ComboboxProps) {
-	const selected = items.find((item) => item.value === value) ?? null;
-	const isPersonList = items.some((item) => item.image !== undefined);
+	const flatItems = groups ? groups.flatMap((group) => group.items) : (items ?? []);
+	const selected = flatItems.find((item) => item.value === value) ?? null;
+	const isPersonList = flatItems.some((item) => item.image !== undefined);
 
 	return (
 		<ComboboxPrimitive
-			items={items}
+			items={groups ?? items}
 			value={selected}
-			onValueChange={(item) => onSelect(item?.value ?? "")}
-			itemToStringLabel={(item) => item?.label ?? ""}
+			onValueChange={(item: ComboboxOption | null) => onSelect(item?.value ?? "")}
+			itemToStringLabel={(item: ComboboxOption) => item?.label ?? ""}
 			autoHighlight
 		>
 			<ComboboxInput
@@ -54,22 +93,31 @@ export function Combobox({
 			/>
 			<ComboboxContent>
 				<ComboboxList>
-					{(item: ComboboxOption) =>
-						isPersonList ? (
-							<ComboboxItem key={item.value} value={item} className="gap-2">
-								<StudentItemContent
-									name={item.label}
-									email={item.description}
-									image={item.image}
-									avatarClassName="size-6"
+					{groups
+						? (group: ComboboxOptionGroup, index: number) => (
+								<>
+									{index > 0 && <ComboboxSeparator />}
+									<ComboboxGroup key={group.value} items={group.items}>
+										<ComboboxLabel>{group.label}</ComboboxLabel>
+										<ComboboxCollection>
+											{(item: ComboboxOption) => (
+												<ComboboxOptionRow
+													key={item.value}
+													item={item}
+													isPersonList={isPersonList}
+												/>
+											)}
+										</ComboboxCollection>
+									</ComboboxGroup>
+								</>
+							)
+						: (item: ComboboxOption) => (
+								<ComboboxOptionRow
+									key={item.value}
+									item={item}
+									isPersonList={isPersonList}
 								/>
-							</ComboboxItem>
-						) : (
-							<ComboboxItem key={item.value} value={item}>
-								{item.label}
-							</ComboboxItem>
-						)
-					}
+							)}
 				</ComboboxList>
 				{isLoading ? (
 					<div className="flex items-center justify-center py-4">

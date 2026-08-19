@@ -8,6 +8,7 @@ import {
 	ComboboxItem,
 	ComboboxLabel,
 	ComboboxList,
+	ComboboxSeparator,
 } from "#/components/ui/combobox";
 import { cn } from "#/lib/utils";
 
@@ -61,17 +62,26 @@ export function GroupedCombobox({
 			<ComboboxContent>
 				<ComboboxEmpty>{emptyText}</ComboboxEmpty>
 				<ComboboxList>
-					{(group: ComboboxOptionGroup) => (
-						<ComboboxGroup key={group.value} items={group.items}>
-							<ComboboxLabel>{group.label}</ComboboxLabel>
-							<ComboboxCollection>
-								{(item: GroupedComboboxOption) => (
-									<ComboboxItem key={item.value} value={item}>
-										{item.label}
-									</ComboboxItem>
-								)}
-							</ComboboxCollection>
-						</ComboboxGroup>
+					{(group: ComboboxOptionGroup, index: number) => (
+						<>
+							{index > 0 && <ComboboxSeparator />}
+							<ComboboxGroup key={group.value} items={group.items}>
+								<ComboboxLabel>{group.label}</ComboboxLabel>
+								<ComboboxCollection>
+									{(item: GroupedComboboxOption) => (
+										<ComboboxItem
+											key={item.value}
+											value={item}
+											className="min-w-0"
+										>
+											<span className="min-w-0 flex-1 truncate">
+												{item.label}
+											</span>
+										</ComboboxItem>
+									)}
+								</ComboboxCollection>
+							</ComboboxGroup>
+						</>
 					)}
 				</ComboboxList>
 			</ComboboxContent>

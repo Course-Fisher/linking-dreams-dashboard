@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { z } from "zod";
 import { AdminActivityView } from "#/features/admin/activity/views";
+import { searchDefaults } from "#/lib/search-defaults";
 
 const activitySearchSchema = z.object({
 	excludeSelf: z.boolean().catch(true),
@@ -16,6 +17,9 @@ const activitySearchSchema = z.object({
 export const Route = createFileRoute("/_protected/admin/activity/")({
 	component: AdminActivityView,
 	validateSearch: activitySearchSchema,
+	search: {
+		middlewares: [stripSearchParams(searchDefaults(activitySearchSchema))],
+	},
 	staticData: {
 		breadcrumb: ["Activity log"],
 	},

@@ -51,8 +51,7 @@ const AdminInstructorsView = () => {
 
 	const teachers = data?.data ?? [];
 	const columns = getTeacherColumns();
-	const hasFilters =
-		!!search || (status !== "approved" && status !== "all");
+	const hasFilters = !!search || (status !== "approved" && status !== "all");
 
 	return (
 		<ListCard

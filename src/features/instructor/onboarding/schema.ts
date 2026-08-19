@@ -87,7 +87,6 @@ export const instructorOnboardingFormSchema = z
 		hasComputer: z.boolean().nullable(),
 		hasStableInternet: z.boolean().nullable(),
 		revenueExpectation: z.string().min(1, "Tell us your revenue expectation"),
-		referenceNumber: z.string().min(1, "Reference number is required"),
 		additionalComments: z.string(),
 	})
 	.refine((v) => v.hasTaughtBefore !== null, {

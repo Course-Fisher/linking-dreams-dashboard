@@ -6,6 +6,7 @@ export type NotificationType =
 	| "course_unpublished"
 	| "course_rejected"
 	| "course_review_reply"
+	| "course_review_submitted"
 	| "course_completed"
 	| "transaction_initiated"
 	| "transaction_completed"
@@ -22,8 +23,20 @@ export type NotificationType =
 	| "student_checked_in"
 	| "payout_released"
 	| "module_published"
+	| "module_assignment"
 	| "module_assignment_submitted"
-	| "module_query";
+	| "module_note"
+	| "module_resource"
+	| "module_announcement"
+	| "module_query"
+	| "offer_responded"
+	| "forum_thread"
+	| "forum_reply"
+	| "forum_reported"
+	| "forum_moderated"
+	| "class_reminder"
+	| "class_cancelled"
+	| "promotion";
 
 export interface INotification {
 	id: number;
@@ -34,6 +47,9 @@ export interface INotification {
 	imageUrl?: string | null;
 	isRead: boolean;
 	createdAt: string;
+	broadcastId?: string | null;
+	recipientCount?: number;
+	unreadCount?: number;
 	user?: {
 		id: string;
 		name: string;

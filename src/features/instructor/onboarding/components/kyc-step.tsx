@@ -1,4 +1,5 @@
 import { AttachmentUpload } from "#/components/shared/attachment-upload";
+import { DatePicker } from "#/components/shared/date-picker";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import {
 	Field,
@@ -108,11 +109,11 @@ export function KycStep({
 
 			<Field>
 				<FieldLabel htmlFor="kyc-dob">Date of birth</FieldLabel>
-				<Input
+				<DatePicker
 					id="kyc-dob"
-					type="date"
 					value={values.dateOfBirth}
-					onChange={(e) => onChange({ dateOfBirth: e.target.value })}
+					onChange={(value) => onChange({ dateOfBirth: value })}
+					disableFuture
 				/>
 			</Field>
 

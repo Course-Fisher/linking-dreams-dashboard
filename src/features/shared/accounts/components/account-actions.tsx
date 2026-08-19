@@ -32,7 +32,7 @@ import { ActiveSessions } from "./active-sessions";
 import { BlockAccountDialog } from "./block-account-dialog";
 import { PasswordResetDialog } from "./password-reset-dialog";
 
-interface AccountActionsProps {
+interface AccountActionsItemsProps {
 	audience: AccountAudience;
 	userId: string;
 	name: string;
@@ -41,14 +41,14 @@ interface AccountActionsProps {
 	hideBlock?: boolean;
 }
 
-export function AccountActions({
+export function AccountActionsItems({
 	audience,
 	userId,
 	name,
 	account,
 	onChanged,
 	hideBlock,
-}: AccountActionsProps) {
+}: AccountActionsItemsProps) {
 	const [openDialog, setOpenDialog] = useState<
 		"password" | "block" | "signout" | "delete" | null
 	>(null);
@@ -78,50 +78,37 @@ export function AccountActions({
 
 	return (
 		<>
-			<DropdownMenu>
-				<DropdownMenuTrigger asChild>
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						aria-label={`Account actions for ${name}`}
-					>
-						<MoreHorizontalIcon />
-					</Button>
-				</DropdownMenuTrigger>
-				<DropdownMenuContent align="end" className="w-52">
-					<DropdownMenuLabel>Account</DropdownMenuLabel>
-					<DropdownMenuItem onSelect={() => setOpenDialog("password")}>
-						<KeyRoundIcon />
-						Reset password
-					</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => setOpenDialog("signout")}>
-						<LogOutIcon />
-						Force sign-out
-					</DropdownMenuItem>
-					{!hideBlock &&
-						(isBlocked ? (
-							<DropdownMenuItem
-								onSelect={() => banMutation.mutate({ userId, banned: false })}
-							>
-								<UserCheckIcon />
-								Unblock account
-							</DropdownMenuItem>
-						) : (
-							<DropdownMenuItem onSelect={() => setOpenDialog("block")}>
-								<BanIcon />
-								Block account
-							</DropdownMenuItem>
-						))}
-					<DropdownMenuSeparator />
+			<DropdownMenuLabel>Account</DropdownMenuLabel>
+			<DropdownMenuItem onSelect={() => setOpenDialog("password")}>
+				<KeyRoundIcon />
+				Reset password
+			</DropdownMenuItem>
+			<DropdownMenuItem onSelect={() => setOpenDialog("signout")}>
+				<LogOutIcon />
+				Force sign-out
+			</DropdownMenuItem>
+			{!hideBlock &&
+				(isBlocked ? (
 					<DropdownMenuItem
-						variant="destructive"
-						onSelect={() => setOpenDialog("delete")}
+						onSelect={() => banMutation.mutate({ userId, banned: false })}
 					>
-						<Trash2Icon />
-						Delete account
+						<UserCheckIcon />
+						Unblock account
 					</DropdownMenuItem>
-				</DropdownMenuContent>
-			</DropdownMenu>
+				) : (
+					<DropdownMenuItem onSelect={() => setOpenDialog("block")}>
+						<BanIcon />
+						Block account
+					</DropdownMenuItem>
+				))}
+			<DropdownMenuSeparator />
+			<DropdownMenuItem
+				variant="destructive"
+				onSelect={() => setOpenDialog("delete")}
+			>
+				<Trash2Icon />
+				Delete account
+			</DropdownMenuItem>
 
 			{openDialog === "password" && (
 				<PasswordResetDialog
@@ -175,5 +162,24 @@ export function AccountActions({
 				/>
 			)}
 		</>
+	);
+}
+
+export function AccountActions(props: AccountActionsItemsProps) {
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label={`Account actions for ${props.name}`}
+				>
+					<MoreHorizontalIcon />
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end" className="w-52">
+				<AccountActionsItems {...props} />
+			</DropdownMenuContent>
+		</DropdownMenu>
 	);
 }

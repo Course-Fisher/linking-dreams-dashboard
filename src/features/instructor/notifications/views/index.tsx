@@ -1,84 +1,44 @@
 import { useQuery } from "@tanstack/react-query";
-import type { SortingState } from "@tanstack/react-table";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { SelectFilter } from "#/components/shared/select-filter";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
-import { notificationColumns } from "#/features/admin/notifications/components/columns";
-import { NotificationDetailDialog } from "#/features/admin/notifications/components/detail-dialog";
+import { getNotificationColumns } from "#/features/admin/notifications/components/columns";
 import { NotificationsEmptyArt } from "#/features/shared/notifications/components/notification-illustrations";
 import { useDeleteNotification } from "#/features/shared/notifications/mutations";
-import {
-	getNotificationFiltersOptions,
-	getNotificationsOptions,
-} from "#/features/shared/notifications/queries";
-import type { INotification } from "#/features/shared/notifications/types";
+import { getNotificationsOptions } from "#/features/shared/notifications/queries";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
-
-const ALL = "all";
-
-const READ_ITEMS = [
-	{ value: ALL, label: "Read & unread" },
-	{ value: "unread", label: "Unread only" },
-	{ value: "read", label: "Read only" },
-];
+import { NotificationFilters } from "../components/notification-filters";
+import { ALL } from "../constants";
 
 export function InstructorNotificationsView() {
-	const [category, setCategory] = useState(ALL);
-	const [type, setType] = useState(ALL);
-	const [read, setRead] = useState(ALL);
-	const [page, setPage] = useState(1);
-	const [sorting, setSorting] = useState<SortingState>([
-		{ id: "createdAt", desc: true },
-	]);
-	const [selected, setSelected] = useState<INotification | null>(null);
+	const search = useSearch({ from: "/_protected/instructor/notifications/" });
+	const navigate = useNavigate({ from: "/instructor/notifications/" });
+
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const canDelete = useHasPermission("notifications", "delete");
 
-	const { data: filterOptions } = useQuery(getNotificationFiltersOptions());
-
-	const categoryItems = [
-		{ value: ALL, label: "All categories" },
-		...(filterOptions?.categories ?? []),
-	];
-	const typeLabels = new Map(
-		(filterOptions?.types ?? []).map((t) => [t.value, t.label]),
-	);
-	const typesInScope =
-		category === ALL
-			? (filterOptions?.types.map((t) => t.value) ?? [])
-			: (filterOptions?.categories.find((c) => c.value === category)?.types ??
-				[]);
-	const typeItems = [
-		{ value: ALL, label: "All types" },
-		...typesInScope.map((value) => ({
-			value,
-			label: typeLabels.get(value) ?? value,
-		})),
-	];
-
-	const sort = sorting[0];
 	const { data, isLoading, isFetching } = useQuery(
 		getNotificationsOptions({
-			page,
-			type: type === ALL ? undefined : type,
-			category: category === ALL ? undefined : category,
-			isRead: read === ALL ? undefined : read === "read",
-			sortBy: sort?.id as "createdAt" | "type" | "isRead" | undefined,
-			sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
+			page: search.page,
+			type: search.type === ALL ? undefined : search.type,
+			category: search.category === ALL ? undefined : search.category,
+			isRead: search.read === ALL ? undefined : search.read === "read",
+			sortBy: search.sortBy,
+			sortOrder: search.sortOrder,
 		}),
 	);
 
 	const deleteMutation = useDeleteNotification(() => {
 		setDeletingId(null);
-		setSelected(null);
 	});
 
 	const notifications = data?.data ?? [];
-	const hasFilters = category !== ALL || type !== ALL || read !== ALL;
+	const hasFilters =
+		search.category !== ALL || search.type !== ALL || search.read !== ALL;
 
 	return (
 		<>
@@ -101,66 +61,42 @@ export function InstructorNotificationsView() {
 				}
 			>
 				<ServerDataTable
-					columns={notificationColumns}
+					columns={getNotificationColumns({
+						onOpenBroadcast: () => {},
+						onDelete: canDelete ? setDeletingId : undefined,
+					})}
 					data={notifications}
-					page={page}
+					page={search.page}
 					hasMore={data?.hasMore ?? false}
-					onPageChange={setPage}
-					isFetching={isFetching}
-					sorting={sorting}
-					onSortingChange={(updater) => {
-						setSorting((prev) =>
-							typeof updater === "function" ? updater(prev) : updater,
-						);
-						setPage(1);
+					onPageChange={(page) => {
+						navigate({
+							search: (prev) => ({ ...prev, page }),
+							replace: true,
+						});
 					}}
-					onRowClick={setSelected}
-					toolbar={
-						<>
-							<SelectFilter
-								value={category}
-								onValueChange={(value) => {
-									setCategory(value);
-									setType(ALL);
-									setPage(1);
-								}}
-								placeholder="Category"
-								items={categoryItems}
-							/>
-							<SelectFilter
-								value={type}
-								onValueChange={(value) => {
-									setType(value);
-									setPage(1);
-								}}
-								placeholder="Type"
-								items={typeItems}
-							/>
-							<SelectFilter
-								value={read}
-								onValueChange={(value) => {
-									setRead(value);
-									setPage(1);
-								}}
-								placeholder="Status"
-								items={READ_ITEMS}
-							/>
-						</>
-					}
+					isFetching={isFetching}
+					sorting={[{ id: search.sortBy, desc: search.sortOrder === "desc" }]}
+					onSortingChange={(updater) => {
+						const next =
+							typeof updater === "function"
+								? updater([
+										{ id: search.sortBy, desc: search.sortOrder === "desc" },
+									])
+								: updater;
+						const sort = next[0];
+						navigate({
+							search: (prev) => ({
+								...prev,
+								sortBy: (sort?.id ?? "createdAt") as typeof search.sortBy,
+								sortOrder: sort?.desc === false ? "asc" : "desc",
+								page: 1,
+							}),
+							replace: true,
+						});
+					}}
+					toolbar={<NotificationFilters />}
 				/>
 			</ListCard>
-
-			{selected && (
-				<NotificationDetailDialog
-					key={selected.id}
-					notification={selected}
-					isOpen={!!selected}
-					onOpenChange={(open) => {
-						if (!open) setSelected(null);
-					}}
-					onDelete={canDelete ? setDeletingId : undefined}
-				/>
-			)}
 
 			<DeleteDialog
 				title="Delete this notification?"

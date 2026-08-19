@@ -15,7 +15,10 @@ export function NotificationFilters() {
 	const navigate = useNavigate({ from: "/admin/notifications/" });
 
 	const { data: filterOptions } = useQuery(getNotificationFiltersOptions());
-	const { data: users = [] } = useQuery(getUsersOptions());
+	const { data: rawUsers = [] } = useQuery(getUsersOptions());
+	const users = rawUsers as ((typeof rawUsers)[number] & {
+		accountType?: string | null;
+	})[];
 
 	const update = (patch: Partial<INotificationsSearch>) => {
 		navigate({
@@ -45,21 +48,46 @@ export function NotificationFilters() {
 		}))
 		.filter((group) => group.items.length > 0);
 
-	const recipientItems = users.map((user) => ({
-		value: user.id,
-		label: user.name,
-		description: user.email,
-		image: user.image,
-	}));
+	const recipientGroups = [
+		{
+			value: "admin",
+			label: "Admins",
+			items: users.filter((user) => user.role === "admin"),
+		},
+		{
+			value: "instructor",
+			label: "Instructors",
+			items: users.filter(
+				(user) => user.role !== "admin" && user.accountType === "instructor",
+			),
+		},
+		{
+			value: "student",
+			label: "Students",
+			items: users.filter(
+				(user) => user.role !== "admin" && user.accountType !== "instructor",
+			),
+		},
+	]
+		.map((group) => ({
+			...group,
+			items: group.items.map((user) => ({
+				value: user.id,
+				label: user.name,
+				description: user.email,
+				image: user.image,
+			})),
+		}))
+		.filter((group) => group.items.length > 0);
 
 	return (
 		<>
 			<Combobox
-				items={recipientItems}
+				groups={recipientGroups}
 				value={search.recipientId}
 				onSelect={(value) => update({ recipientId: value })}
 				placeholder="Recipient"
-				className="w-44"
+				className="w-56"
 			/>
 			<SelectFilter
 				value={search.audience}
@@ -81,7 +109,7 @@ export function NotificationFilters() {
 				onSelect={(value) => update({ type: value })}
 				placeholder="Type"
 				emptyText="No matching type."
-				className="w-44"
+				className="w-56"
 			/>
 			<div className="flex h-8 items-center gap-2 rounded-md border px-3">
 				<Switch

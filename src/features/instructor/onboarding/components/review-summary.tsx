@@ -229,9 +229,6 @@ export function ReviewSummary({
 			{values.revenueExpectation && (
 				<Row label="Revenue expectation" value={values.revenueExpectation} />
 			)}
-			{values.referenceNumber && (
-				<Row label="Reference number" value={values.referenceNumber} />
-			)}
 
 			<Row
 				label="Documents"

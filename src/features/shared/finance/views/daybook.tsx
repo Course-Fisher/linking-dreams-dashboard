@@ -112,9 +112,7 @@ export function DaybookView({
 							applyFilters({
 								...filters,
 								type:
-									value === "all"
-										? undefined
-										: (value as IDaybookEntryType),
+									value === "all" ? undefined : (value as IDaybookEntryType),
 							})
 						}
 						placeholder="Entry type"

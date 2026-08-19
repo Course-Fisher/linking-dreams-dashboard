@@ -3,6 +3,7 @@ import { notificationsKeys } from "./constants";
 import {
 	getNotificationFilters,
 	getNotifications,
+	getSendableNotificationTypes,
 	getUnreadNotificationsCount,
 } from "./services";
 
@@ -14,6 +15,7 @@ export const getNotificationsOptions = (params?: {
 	studentId?: string;
 	audience?: "student" | "instructor" | "admin";
 	isRead?: boolean;
+	broadcastId?: string;
 	sortBy?: "createdAt" | "type" | "isRead";
 	sortOrder?: "asc" | "desc";
 }) => {
@@ -35,6 +37,14 @@ export const getNotificationFiltersOptions = () => {
 	return queryOptions({
 		queryKey: notificationsKeys.filters(),
 		queryFn: getNotificationFilters,
+		staleTime: 5 * 60 * 1000,
+	});
+};
+
+export const getSendableNotificationTypesOptions = () => {
+	return queryOptions({
+		queryKey: notificationsKeys.sendableTypes(),
+		queryFn: getSendableNotificationTypes,
 		staleTime: 5 * 60 * 1000,
 	});
 };

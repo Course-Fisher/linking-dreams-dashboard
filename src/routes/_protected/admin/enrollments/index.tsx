@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import * as z from "zod";
 import { EnrollmentsView } from "#/features/admin/enrollments/views";
+import { searchDefaults } from "#/lib/search-defaults";
 
 const searchSchema = z.object({
 	enrollmentId: z.string().optional().catch(undefined),
@@ -19,7 +20,10 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/_protected/admin/enrollments/")({
 	component: RouteComponent,
-	validateSearch: (search) => searchSchema.parse(search),
+	validateSearch: searchSchema,
+	search: {
+		middlewares: [stripSearchParams(searchDefaults(searchSchema))],
+	},
 });
 
 function RouteComponent() {

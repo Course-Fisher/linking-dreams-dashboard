@@ -36,7 +36,7 @@ export function SelectFilter({
 					<>
 						{items.map((item) => (
 							<SelectItem key={item.value} value={item.value}>
-								{item.label}
+								<span className="min-w-0 flex-1 truncate">{item.label}</span>
 							</SelectItem>
 						))}
 						{groups && groups.length > 0 && <SelectSeparator />}
@@ -47,7 +47,7 @@ export function SelectFilter({
 						<SelectLabel>{group.label}</SelectLabel>
 						{group.items.map((item) => (
 							<SelectItem key={item.value} value={item.value}>
-								{item.label}
+								<span className="min-w-0 flex-1 truncate">{item.label}</span>
 							</SelectItem>
 						))}
 					</SelectGroup>
