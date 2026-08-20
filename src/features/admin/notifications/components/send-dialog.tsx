@@ -318,6 +318,7 @@ export function SendNotificationDialog({
 			description="Delivered immediately to everyone in the chosen audience."
 			open={isOpen}
 			onOpenChange={onOpenChange}
+			modal={false}
 		>
 			<form.Subscribe selector={(s) => s.values}>
 				{(values) => (

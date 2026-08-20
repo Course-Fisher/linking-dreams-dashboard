@@ -84,7 +84,7 @@ export function StudentPickerField({
 				onSearch={setSearch}
 				className="w-full"
 			/>
-			<ScrollArea className="max-h-40 rounded-md border">
+			<ScrollArea className="max-h-40 rounded-md border [&_[data-slot=scroll-area-viewport]]:max-h-40">
 				<ItemGroup className="gap-0.5 p-1.5">
 					{filtered.length === 0 && (
 						<p className="p-3 text-center text-xs text-muted-foreground">

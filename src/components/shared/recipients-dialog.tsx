@@ -23,7 +23,7 @@ export function RecipientsDialog({
 			open={open}
 			onOpenChange={onOpenChange}
 		>
-			<ScrollArea className="max-h-80">
+			<ScrollArea className="max-h-80 [&_[data-slot=scroll-area-viewport]]:max-h-80">
 				<ItemGroup className="gap-0.5">
 					{students.map((student) => (
 						<Item key={student.id} size="sm">

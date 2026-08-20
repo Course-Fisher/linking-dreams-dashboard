@@ -32,6 +32,17 @@ const ALLOWED: Record<(typeof COOKIE_FIELDS)[number], readonly string[]> = {
 	reducedMotion: ["0", "1"],
 };
 
+const ACCENT_HUES: Record<string, number> = {
+	default: 354.3,
+	teal: 182.5,
+	blue: 259.8,
+	violet: 292.7,
+	rose: 16.4,
+	amber: 75.8,
+	emerald: 163.2,
+	slate: 257.4,
+};
+
 export function serializePreferences(preferences: IUiPreferences): string {
 	return [
 		preferences.fontScale,
@@ -104,6 +115,8 @@ export function applyUiPreferences(preferences: IUiPreferences) {
 	} else {
 		delete root.dataset.reducedMotion;
 	}
+	const accentHue = ACCENT_HUES[preferences.accent] ?? 354.3;
+	root.style.setProperty("--accent-hue", String(accentHue));
 }
 
 export const UI_PREFERENCES_INIT_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|;\\s*)${UI_PREFERENCES_COOKIE}=([^;]*)/);var p=(m&&m[1]?decodeURIComponent(m[1]):'').split('.');var A=${JSON.stringify(
@@ -112,4 +125,6 @@ export const UI_PREFERENCES_INIT_SCRIPT = `(function(){try{var m=document.cookie
 	COOKIE_FIELDS.map((field) =>
 		field === "reducedMotion" ? "0" : String(UI_PREFERENCE_DEFAULTS[field]),
 	),
-)};var K=['font-scale','density','radius-scale','accent','content-width'];var e=document.documentElement;for(var i=0;i<5;i++){var v=p[i]&&A[i].indexOf(p[i])>-1?p[i]:D[i];e.setAttribute('data-'+K[i],v)}if(p[5]==='1'){e.setAttribute('data-reduced-motion','true')}}catch(e){}})();`;
+)};var K=['font-scale','density','radius-scale','accent','content-width'];var e=document.documentElement;for(var i=0;i<5;i++){var v=p[i]&&A[i].indexOf(p[i])>-1?p[i]:D[i];e.setAttribute('data-'+K[i],v)}if(p[5]==='1'){e.setAttribute('data-reduced-motion','true')}var H=${JSON.stringify(
+	ACCENT_HUES,
+)};var accent=p[3]&&A[3].indexOf(p[3])>-1?p[3]:D[3];e.style.setProperty('--accent-hue',H[accent]||354.3)}catch(e){}})();`;
