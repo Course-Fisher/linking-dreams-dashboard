@@ -360,6 +360,7 @@ interface DateFieldProps extends BaseFieldProps {
   disabled?: boolean;
   disablePast?: boolean;
   disableFuture?: boolean;
+  captionLayout?: "label" | "dropdown";
 }
 
 export function DateField({
@@ -370,6 +371,7 @@ export function DateField({
   disabled,
   disablePast,
   disableFuture,
+  captionLayout = "dropdown",
 }: DateFieldProps) {
   const field = useFieldContext<string>();
   const isInvalid = useInvalid(field.state.meta);
@@ -386,6 +388,7 @@ export function DateField({
         disablePast={disablePast}
         disableFuture={disableFuture}
         aria-invalid={isInvalid}
+        captionLayout={captionLayout}
       />
       {description && <FieldDescription>{description}</FieldDescription>}
       {isInvalid && <FieldError errors={field.state.meta.errors} />}

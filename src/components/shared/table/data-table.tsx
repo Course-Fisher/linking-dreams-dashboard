@@ -23,6 +23,7 @@ import { SearchInput } from "#/components/shared/search-input";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { TableShell } from "./table-shell";
+import { MobileDataView } from "./mobile-data-view";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -42,6 +43,9 @@ interface DataTableProps<TData, TValue> {
     sorting: SortingState;
     onSortingChange: OnChangeFn<SortingState>;
   };
+	renderMobileItem?: (row: TData, cells: any[]) => ReactNode;
+	renderMobileItemFooter?: (row: TData) => ReactNode;
+	maxMobileTitleCells?: number;
 }
 
 export function DataTable<TData, TValue>({
@@ -53,6 +57,9 @@ export function DataTable<TData, TValue>({
   actions,
   serverPagination,
   serverSorting,
+	renderMobileItem,
+	renderMobileItemFooter,
+	maxMobileTitleCells,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -101,7 +108,17 @@ export function DataTable<TData, TValue>({
           )}
         </div>
       )}
-      <TableShell>
+      <div className="block sm:hidden">
+        <MobileDataView
+          columns={columns}
+          data={data}
+          renderItem={renderMobileItem}
+          renderItemFooter={renderMobileItemFooter}
+          maxTitleCells={maxMobileTitleCells}
+        />
+      </div>
+
+      <TableShell className="hidden sm:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

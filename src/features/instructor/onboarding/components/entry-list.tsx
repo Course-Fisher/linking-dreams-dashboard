@@ -242,6 +242,7 @@ function EntryDialog({
 						onChange={(v) => set(field.key, v)}
 						disableFuture={field.key.toLowerCase().includes("issue")}
 						aria-invalid={isMissing}
+						captionLayout="dropdown"
 					/>
 				) : (
 					<Input

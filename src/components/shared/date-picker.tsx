@@ -29,6 +29,7 @@ interface DatePickerProps {
 	disablePast?: boolean;
 	disableFuture?: boolean;
 	"aria-invalid"?: boolean;
+	captionLayout?: "label" | "dropdown";
 }
 
 export function DatePicker({
@@ -41,6 +42,7 @@ export function DatePicker({
 	disablePast,
 	disableFuture,
 	"aria-invalid": ariaInvalid,
+	captionLayout = "label",
 }: DatePickerProps) {
 	const selected = parseDate(value);
 	const today = new Date(new Date().setHours(0, 0, 0, 0));
@@ -74,6 +76,7 @@ export function DatePicker({
 					}
 					defaultMonth={selected}
 					className="p-3"
+					captionLayout={captionLayout}
 				/>
 			</PopoverContent>
 		</Popover>

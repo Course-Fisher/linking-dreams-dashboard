@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useRouteContext } from "@tanstack/react-router";
 import {
 	createContext,
 	type ReactNode,
@@ -36,7 +37,13 @@ const UiPreferencesContext = createContext<UiPreferencesContextValue>({
 export function UiPreferencesProvider({ children }: { children: ReactNode }) {
 	const [local, setLocal] = useState<IUiPreferences>(getInitialUiPreferences);
 
-	const { data: server } = useQuery(getUiPreferencesOptions());
+	const { user } = useRouteContext({ strict: false });
+	const isAuthenticated = !!user;
+
+	const { data: server } = useQuery({
+		...getUiPreferencesOptions(),
+		enabled: isAuthenticated,
+	});
 	const { mutate: save } = useUpdateUiPreferences();
 	const { mutate: resetRemote } = useResetUiPreferences();
 
@@ -52,12 +59,16 @@ export function UiPreferencesProvider({ children }: { children: ReactNode }) {
 		value: IUiPreferences[K],
 	) => {
 		setLocal((current) => ({ ...current, [key]: value }));
-		save({ [key]: value });
+		if (isAuthenticated) {
+			save({ [key]: value });
+		}
 	};
 
 	const reset = () => {
 		setLocal(UI_PREFERENCE_DEFAULTS);
-		resetRemote();
+		if (isAuthenticated) {
+			resetRemote();
+		}
 	};
 
 	const isDefault = (

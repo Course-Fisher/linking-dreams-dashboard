@@ -568,7 +568,16 @@ export function getOnboardingSteps({
 			"This is what our reviewers will see. You'll get an email once your application has been looked at.",
 		art: ReviewPendingArt,
 		fullWidth: true,
-		canAdvance: () => true,
+		canAdvance: (values) => steps.every((step) => step.canAdvance(values)),
+		blockedReason: (values) => {
+			const incomplete = steps
+				.filter((step) => !step.canAdvance(values))
+				.map((step) => step.blockedReason?.(values) ?? "Incomplete")
+				.filter(Boolean);
+			return incomplete.length > 0
+				? `Complete all required steps: ${incomplete.join(", ")}`
+				: null;
+		},
 		render: ({ goToStep }) => (
 			<form.Subscribe selector={(s) => [s.values, s.errorMap] as const}>
 				{([values, errorMap]) => {

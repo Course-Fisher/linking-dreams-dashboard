@@ -1,4 +1,4 @@
-import type { IKycDocument, IKycValues, IKycValues } from "./kyc-fields";
+import type { IKycDocument, IKycValues } from "./kyc-fields";
 import type { InstructorOnboardingFormSchema } from "./schema";
 import type { ICreateProfilePayload } from "./types";
 

@@ -196,7 +196,13 @@ export function OnboardingWizard({
 		kycDocument,
 		onKycChange: (patch) => setKyc((prev) => ({ ...prev, ...patch })),
 		onKycDocumentChange: (patch) =>
-			setKycDocument((prev) => ({ ...prev, ...patch })),
+			setKycDocument((prev) => ({
+				...prev,
+				...patch,
+				...(patch.metadata && {
+					metadata: { ...prev.metadata, ...patch.metadata },
+				}),
+			})),
 		degreeCount,
 		teachingEntryCount,
 		kycMissing,
