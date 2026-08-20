@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOutIcon, SendIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AuthBrandPanel } from "#/components/auth/auth-split-layout";
@@ -25,6 +25,7 @@ import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { FormStepper } from "#/features/shared/courses/components/stepper/form-stepper";
 import { useResubmitApplication } from "#/features/shared/instructor-review/mutations";
 import { useSignOut } from "#/hooks/use-sign-out";
+import { instructorDocumentsKeys } from "../constants";
 import {
 	EMPTY_KYC_DOCUMENT,
 	EMPTY_KYC_VALUES,
@@ -33,8 +34,14 @@ import {
 	missingKycFields,
 } from "../kyc-fields";
 import type { InstructorOnboardingFormSchema } from "../schema";
+import { syncIdentityDocument } from "../services";
 import type { IInstructorProfile } from "../types";
-import { parseCommaList, toOnboardingPayload } from "../utils";
+import {
+	parseCommaList,
+	shouldSyncIdentityDocument,
+	toIdentityDocumentPayload,
+	toOnboardingPayload,
+} from "../utils";
 import { getOnboardingSteps } from "./onboarding-steps";
 import { useOnboardingWizardForm } from "./onboarding-wizard-form";
 
@@ -49,6 +56,7 @@ export function OnboardingWizard({
 	onExitEditing: () => void;
 	isEditingSubmission: boolean;
 }) {
+	const queryClient = useQueryClient();
 	const handleSignOut = useSignOut();
 	const isRejected = profile?.verificationStatus === "rejected";
 	const resubmit = useResubmitApplication();
@@ -104,15 +112,26 @@ export function OnboardingWizard({
 	const hasDraft = useRef(!!profile);
 	const saveChain = useRef<Promise<unknown>>(Promise.resolve());
 
-	const persist = (values: WizardValues, step: number) => {
+	const persist = (
+		values: WizardValues,
+		step: number,
+		kycValues: IKycValues,
+		kycDoc: IKycDocument,
+	) => {
 		saveChain.current = saveChain.current.then(async () => {
-			const payload = toOnboardingPayload(values, step, kyc);
+			const payload = toOnboardingPayload(values, step, kycValues);
 			if (hasDraft.current) {
 				await updateMutation.mutateAsync({ payload });
-				return;
+			} else {
+				await createMutation.mutateAsync({ payload });
+				hasDraft.current = true;
 			}
-			await createMutation.mutateAsync({ payload });
-			hasDraft.current = true;
+			if (shouldSyncIdentityDocument(kycDoc)) {
+				await syncIdentityDocument(toIdentityDocumentPayload(kycDoc));
+				await queryClient.invalidateQueries({
+					queryKey: instructorDocumentsKeys.all,
+				});
+			}
 		});
 		return saveChain.current;
 	};
@@ -154,7 +173,7 @@ export function OnboardingWizard({
 			additionalComments: profile?.additionalComments ?? "",
 		} as WizardValues,
 		onSubmit: async (value) => {
-			await persist(value, steps.length);
+			await persist(value, steps.length, kyc, kycDocument);
 			if (needsSubmit) {
 				await submitMutation.mutateAsync();
 				return;
@@ -255,7 +274,12 @@ export function OnboardingWizard({
 									: 0
 							}
 							onStepComplete={(completed) => {
-								void persist(form.state.values, completed + 1);
+								void persist(
+									form.state.values,
+									completed + 1,
+									kyc,
+									kycDocument,
+								);
 							}}
 						/>
 					)}

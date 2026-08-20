@@ -1,4 +1,4 @@
-import type { IKycValues } from "./kyc-fields";
+import type { IKycDocument, IKycValues, IKycValues } from "./kyc-fields";
 import type { InstructorOnboardingFormSchema } from "./schema";
 import type { ICreateProfilePayload } from "./types";
 
@@ -67,4 +67,23 @@ export const toOnboardingPayload = (
 	additionalComments: values.additionalComments,
 
 	onboardingStep,
+});
+
+export const shouldSyncIdentityDocument = (doc: IKycDocument) =>
+	!!doc.idType && !!doc.frontUrl;
+
+export const toIdentityDocumentPayload = (
+	kycDoc: IKycDocument,
+): {
+	idType: string;
+	idNumber: string;
+	metadata: Record<string, string>;
+	frontUrl: string;
+	backUrl?: string;
+} => ({
+	idType: kycDoc.idType,
+	idNumber: kycDoc.idNumber,
+	metadata: kycDoc.metadata,
+	frontUrl: kycDoc.frontUrl,
+	...(kycDoc.backUrl ? { backUrl: kycDoc.backUrl } : {}),
 });

@@ -16,6 +16,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import { DOCUMENT_ACCEPT } from "#/lib/upload-file-types";
 import {
 	findKycIdType,
 	type IKycDocument,
@@ -161,6 +162,7 @@ export function KycStep({
 							value={document.frontUrl}
 							label="Upload the front of your document"
 							folder="linking-dreams/kyc"
+							accept={DOCUMENT_ACCEPT}
 							onChange={(url) => onDocumentChange({ frontUrl: url })}
 							onRemove={() => onDocumentChange({ frontUrl: "" })}
 						/>
@@ -173,6 +175,7 @@ export function KycStep({
 								value={document.backUrl}
 								label="Upload the back of your document"
 								folder="linking-dreams/kyc"
+								accept={DOCUMENT_ACCEPT}
 								onChange={(url) => onDocumentChange({ backUrl: url })}
 								onRemove={() => onDocumentChange({ backUrl: "" })}
 							/>

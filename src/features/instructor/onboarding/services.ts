@@ -74,7 +74,23 @@ export const updateProfile = async (
 };
 
 export const fetchDocuments = async () => {
-	const { data } = await axiosInstance.get<IDocument[]>("/dashboard/documents");
+	const { data } = await axiosInstance.get<IDocument[]>(
+		"/instructor-profiles/me/documents",
+	);
+	return data;
+};
+
+export const syncIdentityDocument = async (payload: {
+	idType: string;
+	idNumber: string;
+	metadata: Record<string, string>;
+	frontUrl: string;
+	backUrl?: string;
+}) => {
+	const { data } = await axiosInstance.put<IDocument>(
+		"/instructor-profiles/me/documents/identity",
+		payload,
+	);
 	return data;
 };
 
