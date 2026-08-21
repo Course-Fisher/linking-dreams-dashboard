@@ -8,7 +8,7 @@ import { ScrollArea } from "#/components/ui/scroll-area";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
 import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { cn } from "#/lib/utils";
-import { ModuleChip } from "./module-chip";
+import { ModuleChip, type MoveTarget } from "./module-chip";
 
 function getGroupAccentStyle(index: number) {
 	const accentIndex = (index % 8) + 1;
@@ -27,6 +27,8 @@ export function GroupColumn({
 	priceInput,
 	onRemove,
 	modules,
+	targets,
+	onMoveModule,
 }: {
 	id: string;
 	isPool?: boolean;
@@ -36,6 +38,8 @@ export function GroupColumn({
 	priceInput?: ReactNode;
 	onRemove?: () => void;
 	modules: ICourseModule[];
+	targets: MoveTarget[];
+	onMoveModule: (moduleId: string, targetGroupId: string) => void;
 }) {
 	const [isRemoveOpen, setIsRemoveOpen] = useState(false);
 	const { setNodeRef, isOver } = useDroppable({ id });
@@ -48,7 +52,7 @@ export function GroupColumn({
 			style={accentStyle}
 			className={cn(
 				"flex max-h-[26rem] min-w-0 flex-col gap-2 rounded-md border bg-muted/20 p-2.5 transition-colors",
-				isOver && "border-primary bg-primary/5",
+				isOver && "border-primary bg-primary/5 ring-2 ring-primary/40",
 			)}
 		>
 			<div className="flex items-start justify-between gap-2">
@@ -85,6 +89,11 @@ export function GroupColumn({
 								key={module.id}
 								module={module}
 								accentIndex={accentIndex ?? moduleIndex}
+								currentGroupId={id}
+								targets={targets}
+								onMove={(targetGroupId) =>
+									onMoveModule(String(module.id), targetGroupId)
+								}
 							/>
 						))
 					)}

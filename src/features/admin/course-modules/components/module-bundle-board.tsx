@@ -1,17 +1,24 @@
 "use client";
 
 import {
-	closestCenter,
+	type CollisionDetection,
+	closestCorners,
 	DndContext,
 	type DragEndEvent,
+	DragOverlay,
+	type DragStartEvent,
 	KeyboardSensor,
+	MeasuringStrategy,
 	PointerSensor,
+	pointerWithin,
+	rectIntersection,
 	useSensor,
 	useSensors,
 } from "@dnd-kit/core";
 import { useStore } from "@tanstack/react-form";
 import { PlusIcon } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { EmptyState } from "#/components/shared/empty-state";
@@ -28,6 +35,7 @@ import type {
 import { BundleEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { formatMoney } from "#/lib/format";
 import { GroupColumn } from "./module-bundle-board/group-column";
+import { ModuleChip, type MoveTarget } from "./module-bundle-board/module-chip";
 
 const EPSILON = 0.01;
 const UNASSIGNED = "unassigned";
@@ -44,6 +52,7 @@ const boardSchema = z.object({
 });
 
 type Group = z.infer<typeof groupSchema>;
+type BoardValue = z.infer<typeof boardSchema>;
 
 function groupsFromBundles(bundles: IModuleBundle[]) {
 	const ordered = [...bundles].sort((a, b) => a.order - b.order);
@@ -57,6 +66,21 @@ function groupsFromBundles(bundles: IModuleBundle[]) {
 		for (const id of bundle.moduleIds) assignment[String(id)] = bundle.id;
 	});
 	return { groups, assignment };
+}
+
+function bucketByGroup(
+	modules: ICourseModule[],
+	groups: Group[],
+	assignment: Record<string, string>,
+) {
+	const map = new Map<string, ICourseModule[]>();
+	map.set(UNASSIGNED, []);
+	for (const group of groups) map.set(group.id, []);
+	for (const module of modules) {
+		const groupId = assignment[module.id] ?? UNASSIGNED;
+		(map.get(groupId) ?? map.get(UNASSIGNED))?.push(module);
+	}
+	return map;
 }
 
 interface ModuleBundleBoardProps {
@@ -78,27 +102,67 @@ export function ModuleBundleBoard({
 	);
 	const initial = useMemo(() => groupsFromBundles(bundles), [bundles]);
 	const mutation = useSetModuleBundles(courseId);
+	const [activeId, setActiveId] = useState<string | null>(null);
+
+	function findProblem(value: BoardValue) {
+		if (value.groups.length === 0) return null;
+		const buckets = bucketByGroup(
+			sortedModules,
+			value.groups,
+			value.assignment,
+		);
+
+		const empty = value.groups.find(
+			(group) => (buckets.get(group.id) ?? []).length === 0,
+		);
+		if (empty) {
+			return `"${empty.title}" has no live classes, drop at least one in it or remove the group.`;
+		}
+
+		const allocated = value.groups.reduce((sum, group) => sum + group.price, 0);
+		const leftover = (buckets.get(UNASSIGNED) ?? []).length;
+		const difference = Math.round((coursePrice - allocated) * 100) / 100;
+		if (difference < -EPSILON) {
+			return `Group prices add up to ${formatMoney(allocated)}, over the course price of ${formatMoney(coursePrice)}.`;
+		}
+		if (leftover === 0 && difference > EPSILON) {
+			return `Group prices add up to ${formatMoney(allocated)} but must total ${formatMoney(coursePrice)}, every live class is already in a group, so there is nothing left to hold the remaining ${formatMoney(difference)}.`;
+		}
+		return null;
+	}
 
 	const form = useAppForm({
 		defaultValues: { groups: initial.groups, assignment: initial.assignment },
 		validators: { onChange: boardSchema },
+		onSubmitInvalid: ({ formApi }) => {
+			const message = Object.values(formApi.state.fieldMeta)
+				.flatMap((meta) => meta?.errors ?? [])
+				.map((error) =>
+					typeof error === "string" ? error : (error?.message ?? ""),
+				)
+				.find(Boolean);
+			toast.error(message || "Fix the highlighted fields before saving.");
+		},
 		onSubmit: ({ value }) => {
-			const byGroup = new Map<string, ICourseModule[]>();
-			byGroup.set(UNASSIGNED, []);
-			for (const g of value.groups) byGroup.set(g.id, []);
-			for (const module of sortedModules) {
-				const groupId = value.assignment[module.id] ?? UNASSIGNED;
-				(byGroup.get(groupId) ?? byGroup.get(UNASSIGNED))?.push(module);
+			const problem = findProblem(value);
+			if (problem) {
+				toast.error(problem);
+				return;
 			}
 
+			const buckets = bucketByGroup(
+				sortedModules,
+				value.groups,
+				value.assignment,
+			);
 			const allocated = value.groups.reduce((sum, g) => sum + g.price, 0);
 			const remainder = Math.round((coursePrice - allocated) * 100) / 100;
-			const pool = byGroup.get(UNASSIGNED) ?? [];
+			const pool = buckets.get(UNASSIGNED) ?? [];
 
 			const payload: IBundleGroupPayload[] = value.groups.map((group) => ({
 				title: group.title,
 				price: group.price,
-				moduleIds: (byGroup.get(group.id) ?? []).map((m) => Number(m.id)),
+				moduleIds: (buckets.get(group.id) ?? []).map((m) => Number(m.id)),
 			}));
 			if (pool.length > 0) {
 				payload.push({
@@ -121,34 +185,62 @@ export function ModuleBundleBoard({
 		useSensor(KeyboardSensor),
 	);
 
-	const byGroup = useMemo(() => {
-		const map = new Map<string, ICourseModule[]>();
-		map.set(UNASSIGNED, []);
-		for (const group of groups) map.set(group.id, []);
-		for (const module of sortedModules) {
-			const groupId = assignment[module.id] ?? UNASSIGNED;
-			(map.get(groupId) ?? map.get(UNASSIGNED))?.push(module);
-		}
-		return map;
-	}, [sortedModules, assignment, groups]);
+	const collisionDetection = useCallback<CollisionDetection>((args) => {
+		const byPointer = pointerWithin(args);
+		if (byPointer.length > 0) return byPointer;
+		const byRect = rectIntersection(args);
+		if (byRect.length > 0) return byRect;
+		return closestCorners(args);
+	}, []);
+
+	const byGroup = useMemo(
+		() => bucketByGroup(sortedModules, groups, assignment),
+		[sortedModules, groups, assignment],
+	);
+
+	const targets = useMemo<MoveTarget[]>(
+		() => [
+			{ id: UNASSIGNED, label: "Unassigned" },
+			...groups.map((group, index) => ({
+				id: group.id,
+				label: group.title || `Group ${index + 1}`,
+			})),
+		],
+		[groups],
+	);
 
 	const allocated = groups.reduce((sum, group) => sum + group.price, 0);
 	const remainder = Math.round((coursePrice - allocated) * 100) / 100;
 	const isBalanced = groups.length === 0 || remainder >= -EPSILON;
 	const pool = byGroup.get(UNASSIGNED) ?? [];
+	const activeModule = activeId
+		? sortedModules.find((module) => String(module.id) === activeId)
+		: undefined;
+
+	const moveModule = useCallback(
+		(moduleId: string, targetGroupId: string) => {
+			form.setFieldValue("assignment", (prev) => {
+				const current = prev[moduleId] ?? UNASSIGNED;
+				if (current === targetGroupId) return prev;
+				const next = { ...prev };
+				if (targetGroupId === UNASSIGNED) delete next[moduleId];
+				else next[moduleId] = targetGroupId;
+				return next;
+			});
+		},
+		[form],
+	);
 
 	function handleDragEnd(event: DragEndEvent) {
+		setActiveId(null);
 		const { active, over } = event;
 		if (!over) return;
-		const moduleId = String(active.id);
 		const targetGroup = String(over.id);
-
-		form.setFieldValue("assignment", (prev) => {
-			const next = { ...prev };
-			if (targetGroup === UNASSIGNED) delete next[moduleId];
-			else next[moduleId] = targetGroup;
-			return next;
-		});
+		const isKnownTarget =
+			targetGroup === UNASSIGNED ||
+			groups.some((group) => group.id === targetGroup);
+		if (!isKnownTarget) return;
+		moveModule(String(active.id), targetGroup);
 	}
 
 	function addGroup() {
@@ -188,6 +280,14 @@ export function ModuleBundleBoard({
 		);
 	}
 
+	function handleSave() {
+		if (!isDirty) {
+			toast.info("No changes to save.");
+			return;
+		}
+		form.handleSubmit();
+	}
+
 	if (sortedModules.length < 2) {
 		return (
 			<EmptyState
@@ -203,11 +303,22 @@ export function ModuleBundleBoard({
 			<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
 				<DndContext
 					sensors={sensors}
-					collisionDetection={closestCenter}
+					collisionDetection={collisionDetection}
+					measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+					onDragStart={(event: DragStartEvent) =>
+						setActiveId(String(event.active.id))
+					}
+					onDragCancel={() => setActiveId(null)}
 					onDragEnd={handleDragEnd}
 				>
 					<div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2 overflow-y-auto pb-1">
-						<GroupColumn id={UNASSIGNED} isPool modules={pool} />
+						<GroupColumn
+							id={UNASSIGNED}
+							isPool
+							modules={pool}
+							targets={targets}
+							onMoveModule={moveModule}
+						/>
 						{groups.map((group, index) => (
 							<GroupColumn
 								key={group.id}
@@ -238,9 +349,12 @@ export function ModuleBundleBoard({
 								}
 								onRemove={() => removeGroup(group.id)}
 								modules={byGroup.get(group.id) ?? []}
+								targets={targets}
+								onMoveModule={moveModule}
 							/>
 						))}
 						<Button
+							type="button"
 							variant="outline"
 							className="h-full min-h-24 w-full flex-col gap-1 border-dashed"
 							onClick={addGroup}
@@ -249,6 +363,10 @@ export function ModuleBundleBoard({
 							Add group
 						</Button>
 					</div>
+
+					<DragOverlay dropAnimation={null}>
+						{activeModule && <ModuleChip module={activeModule} isOverlay />}
+					</DragOverlay>
 				</DndContext>
 
 				<Item
@@ -273,7 +391,12 @@ export function ModuleBundleBoard({
 										? `${formatMoney(remainder)} remaining`
 										: "Over the course price"}
 								</Badge>
-								<Button variant="outline" size="sm" onClick={splitEvenly}>
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									onClick={splitEvenly}
+								>
 									Split evenly
 								</Button>
 							</>
@@ -288,9 +411,10 @@ export function ModuleBundleBoard({
 						</span>
 					)}
 					<Button
+						type="button"
 						size="sm"
-						onClick={() => form.handleSubmit()}
-						disabled={!isDirty || mutation.isPending}
+						onClick={handleSave}
+						disabled={mutation.isPending}
 					>
 						{mutation.isPending && <Spinner data-icon="inline-start" />}
 						Save changes

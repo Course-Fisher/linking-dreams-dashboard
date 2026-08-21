@@ -48,12 +48,10 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 	}
 
 	const course = courseQuery.data;
+	const discounted = Number(course?.discountedPrice ?? 0);
+	const listPrice = Number(course?.price ?? 0);
 	const effectiveCoursePrice =
-		course &&
-		course.discountedPrice != null &&
-		Number(course.discountedPrice) < Number(course.price)
-			? Number(course.discountedPrice)
-			: Number(course?.price ?? 0);
+		discounted > 0 && discounted < listPrice ? discounted : listPrice;
 	const targetMinor = course ? toMinor(effectiveCoursePrice) : 0;
 
 	return (

@@ -1,7 +1,16 @@
 "use client";
 
 import { useDraggable } from "@dnd-kit/core";
-import { GripVerticalIcon } from "lucide-react";
+import { GripVerticalIcon, MoveRightIcon } from "lucide-react";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuLabel,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "#/components/ui/dropdown-menu";
 import { SLOT_BADGE } from "#/features/shared/course-modules/components/module-item";
 import {
 	type ICourseModule,
@@ -18,37 +27,31 @@ function getGroupAccentStyle(index: number) {
 	} as const;
 }
 
+export interface MoveTarget {
+	id: string;
+	label: string;
+}
+
 export function ModuleChip({
 	module,
 	accentIndex,
+	isOverlay,
+	currentGroupId,
+	targets,
+	onMove,
 }: {
 	module: ICourseModule;
 	accentIndex?: number;
+	isOverlay?: boolean;
+	currentGroupId?: string;
+	targets?: MoveTarget[];
+	onMove?: (targetGroupId: string) => void;
 }) {
-	const { attributes, listeners, setNodeRef, transform, isDragging } =
-		useDraggable({ id: module.id });
 	const accentStyle =
 		accentIndex === undefined ? undefined : getGroupAccentStyle(accentIndex);
 
-	return (
-		<div
-			ref={setNodeRef}
-			{...listeners}
-			{...attributes}
-			style={
-				transform
-					? {
-							transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-							zIndex: 10,
-						}
-					: accentStyle
-			}
-			className={cn(
-				"flex touch-none items-center gap-2 rounded-md border border-border/70 bg-card/90 px-2 py-1.5 text-[0.72rem] shadow-sm",
-				isDragging ? "opacity-40" : "cursor-grab active:cursor-grabbing",
-			)}
-		>
-			<GripVerticalIcon className="size-3.5 shrink-0 text-muted-foreground" />
+	const body = (
+		<>
 			<span className="shrink-0 font-semibold text-foreground tabular-nums">
 				{module.order}
 			</span>
@@ -59,6 +62,97 @@ export function ModuleChip({
 				<span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[0.6rem] font-medium text-muted-foreground">
 					{SLOT_BADGE[module.type as Exclude<ModuleType, "regular">].label}
 				</span>
+			)}
+		</>
+	);
+
+	const chipClass =
+		"flex items-center gap-2 rounded-md border border-border/70 bg-card/90 px-1.5 py-1.5 text-[0.72rem] shadow-sm";
+
+	if (isOverlay) {
+		return (
+			<div style={accentStyle} className={cn(chipClass, "cursor-grabbing")}>
+				<GripVerticalIcon className="size-3.5 shrink-0 text-muted-foreground" />
+				{body}
+			</div>
+		);
+	}
+
+	return (
+		<ChipRow
+			module={module}
+			accentStyle={accentStyle}
+			chipClass={chipClass}
+			currentGroupId={currentGroupId}
+			targets={targets}
+			onMove={onMove}
+		>
+			{body}
+		</ChipRow>
+	);
+}
+
+function ChipRow({
+	module,
+	accentStyle,
+	chipClass,
+	currentGroupId,
+	targets,
+	onMove,
+	children,
+}: {
+	module: ICourseModule;
+	accentStyle?: React.CSSProperties;
+	chipClass: string;
+	currentGroupId?: string;
+	targets?: MoveTarget[];
+	onMove?: (targetGroupId: string) => void;
+	children: React.ReactNode;
+}) {
+	const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+		id: module.id,
+	});
+
+	return (
+		<div
+			ref={setNodeRef}
+			style={accentStyle}
+			className={cn(chipClass, "touch-none", isDragging && "opacity-40")}
+		>
+			<button
+				type="button"
+				aria-label={`Drag ${module.title}`}
+				className="shrink-0 cursor-grab rounded text-muted-foreground outline-none focus-visible:ring-[2px] focus-visible:ring-ring/50 active:cursor-grabbing"
+				{...listeners}
+				{...attributes}
+			>
+				<GripVerticalIcon className="size-3.5" />
+			</button>
+			{children}
+			{targets && targets.length > 0 && onMove && (
+				<DropdownMenu>
+					<DropdownMenuTrigger
+						aria-label={`Move ${module.title} to another group`}
+						onPointerDown={(event) => event.stopPropagation()}
+						className="shrink-0 rounded p-0.5 text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[2px] focus-visible:ring-ring/50"
+					>
+						<MoveRightIcon className="size-3.5" />
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" className="min-w-44">
+						<DropdownMenuLabel>Move to</DropdownMenuLabel>
+						<DropdownMenuSeparator />
+						<DropdownMenuRadioGroup
+							value={currentGroupId}
+							onValueChange={onMove}
+						>
+							{targets.map((target) => (
+								<DropdownMenuRadioItem key={target.id} value={target.id}>
+									<span className="truncate">{target.label}</span>
+								</DropdownMenuRadioItem>
+							))}
+						</DropdownMenuRadioGroup>
+					</DropdownMenuContent>
+				</DropdownMenu>
 			)}
 		</div>
 	);
