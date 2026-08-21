@@ -9,6 +9,8 @@ import {
 } from "motion/react";
 import { type ReactNode, useEffect } from "react";
 
+
+
 export function stagger(step = 0.12, delay = 0.1) {
 	return {
 		hidden: {},
@@ -41,6 +43,7 @@ export const riseIn: Variants = {
 	hidden: { opacity: 0, y: 14 },
 	shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
 };
+
 
 type PathProps = React.ComponentProps<typeof motion.path>;
 
@@ -117,6 +120,7 @@ export function Breathe({
 		</motion.g>
 	);
 }
+
 
 export function usePointerParallax(strength = 12): MotionStyle {
 	const reduce = useReducedMotion();

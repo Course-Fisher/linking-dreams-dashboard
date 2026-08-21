@@ -1,27 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import {
-	FeatureLoadingArt,
-	featureGlyphs,
-} from "#/components/shared/empty-state-art";
-import { LoadingState } from "#/components/shared/loading-state";
 import { NotFoundView } from "#/components/shared/not-found";
-import { Separator } from "#/components/ui/separator";
-import {
-	SidebarInset,
-	SidebarProvider,
-	SidebarTrigger,
-} from "#/components/ui/sidebar";
 import InstructorSidebar from "#/features/instructor/layout/instructor-sidebar";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
 import { getCurrentOrganizationOptions } from "#/features/instructor/organization/queries";
-import { TourOverlay, useTourAutostart } from "#/features/shared/tutorial";
+import { useTourAutostart } from "#/features/shared/tutorial";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
-import HeaderBreadCrumb from "#/layout/header-breadcrumb";
-import { HeaderTools } from "#/layout/header-tools";
+import { RoleShell } from "#/layout/role-shell";
+import { SessionVerifyingState } from "#/layout/session-verifying-state";
 import { authClient } from "#/lib/auth-client";
-import { useTranslation } from "#/lib/i18n";
 import type { IUser } from "../__root";
 
 export const Route = createFileRoute("/_protected/instructor")({
@@ -37,7 +25,6 @@ const ONBOARDING_PATH = "/onboarding";
 function RouteComponent() {
 	const { data: session, isPending } = authClient.useSession();
 	const navigate = useNavigate();
-	const { t } = useTranslation();
 	useNotificationsStream();
 
 	const { data: organization, isLoading: isOrgLoading } = useQuery({
@@ -84,61 +71,25 @@ function RouteComponent() {
 	]);
 
 	if (isPending || isOrgLoading || isProfileLoading || !session?.user) {
-		return (
-			<div className="flex min-h-svh flex-col">
-				<LoadingState
-					art={
-						<FeatureLoadingArt
-							glyph={featureGlyphs.session}
-							label={t("session.verifying")}
-						/>
-					}
-					text={t("session.verifyingLong")}
-				/>
-			</div>
-		);
+		return <SessionVerifyingState />;
 	}
 
 	if (!isOnboarded) {
-		return (
-			<div className="flex min-h-svh flex-col">
-				<LoadingState
-					art={
-						<FeatureLoadingArt
-							glyph={featureGlyphs.session}
-							label={t("session.verifying")}
-						/>
-					}
-					text={t("session.verifyingLong")}
-				/>
-			</div>
-		);
+		return <SessionVerifyingState />;
 	}
 
 	return (
-		<SidebarProvider className="h-svh overflow-hidden">
-			<InstructorSidebar
-				user={session.user as IUser}
-				profileImage={(session.user as IUser).image ?? profile?.profileImage}
-				isOnboarded={isOnboarded}
-			/>
-			<SidebarInset className="min-h-0 overflow-hidden">
-				<header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-					<div className="flex items-center gap-2">
-						<SidebarTrigger className="-ml-1" />
-						<Separator
-							orientation="vertical"
-							className="mr-2 data-[orientation=vertical]:h-4"
-						/>
-						<HeaderBreadCrumb />
-					</div>
-					<HeaderTools userRole="instructor" />
-				</header>
-				<div className="app-content flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain *:h-full *:min-h-0">
-					<Outlet />
-				</div>
-			</SidebarInset>
-			<TourOverlay />
-		</SidebarProvider>
+		<RoleShell
+			sidebar={
+				<InstructorSidebar
+					user={session.user as IUser}
+					profileImage={(session.user as IUser).image ?? profile?.profileImage}
+					isOnboarded={isOnboarded}
+				/>
+			}
+			userRole="instructor"
+		>
+			<Outlet />
+		</RoleShell>
 	);
 }

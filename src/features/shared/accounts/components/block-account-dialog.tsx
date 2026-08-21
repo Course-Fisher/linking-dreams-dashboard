@@ -13,8 +13,6 @@ const FORM_ID = "account-block-form";
 
 const schema = z.object({
 	reason: z.string().max(500),
-	// "" means indefinite — a blank duration is the common case, so it can't be
-	// a validation error.
 	expiresInDays: z.string(),
 });
 
