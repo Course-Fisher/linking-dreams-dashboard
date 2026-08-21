@@ -18,6 +18,7 @@ import {
 } from "#/components/ui/table";
 import { cn } from "#/lib/utils";
 import { TableShell } from "./table-shell";
+import { MobileDataView } from "./mobile-data-view";
 
 interface ServerDataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -32,6 +33,9 @@ interface ServerDataTableProps<TData, TValue> {
   toolbar?: ReactNode;
   actions?: ReactNode;
   footer?: ReactNode;
+	renderMobileItem?: (row: TData, cells: any[]) => ReactNode;
+	renderMobileItemFooter?: (row: TData) => ReactNode;
+	maxMobileTitleCells?: number;
 }
 
 export function ServerDataTable<TData, TValue>({
@@ -47,6 +51,9 @@ export function ServerDataTable<TData, TValue>({
   toolbar,
   actions,
   footer,
+	renderMobileItem,
+	renderMobileItemFooter,
+	maxMobileTitleCells,
 }: ServerDataTableProps<TData, TValue>) {
   const manualSorting = !!sorting && !!onSortingChange;
 
@@ -79,7 +86,18 @@ export function ServerDataTable<TData, TValue>({
           )}
         </div>
       )}
-      <TableShell>
+      <div className="block sm:hidden">
+        <MobileDataView
+          columns={columns}
+          data={data}
+          onRowClick={onRowClick}
+          renderItem={renderMobileItem}
+          renderItemFooter={renderMobileItemFooter}
+          maxTitleCells={maxMobileTitleCells}
+        />
+      </div>
+
+      <TableShell className="hidden sm:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

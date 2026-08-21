@@ -186,6 +186,7 @@ interface StudentDetailViewProps<
 	renderCourseTitleExtra?: (course: TCourse) => ReactNode;
 	renderCourseMetaExtra?: (course: TCourse) => ReactNode;
 	extraTabs?: ExtraTab[];
+	headerAction?: ReactNode;
 }
 
 export function StudentDetailView<
@@ -198,6 +199,7 @@ export function StudentDetailView<
 	renderCourseTitleExtra,
 	renderCourseMetaExtra,
 	extraTabs = [],
+	headerAction,
 }: StudentDetailViewProps<TCourse, TDetail>) {
 	const detailQuery = useQuery(detailOptions);
 	const activityQuery = useQuery(activityOptions);
@@ -255,7 +257,7 @@ export function StudentDetailView<
 				>
 					<CardHeader className="flex flex-col gap-4 border-b">
 						<div className="flex items-center gap-4">
-							<Avatar className="size-14">
+							<Avatar className="size-14 shrink-0">
 								<AvatarImage
 									src={student.image ?? undefined}
 									alt={student.name}
@@ -281,6 +283,9 @@ export function StudentDetailView<
 									) : null}
 								</div>
 							</div>
+							{headerAction ? (
+								<div className="ml-auto shrink-0">{headerAction}</div>
+							) : null}
 						</div>
 
 						<div className="flex flex-wrap gap-x-8 gap-y-3">

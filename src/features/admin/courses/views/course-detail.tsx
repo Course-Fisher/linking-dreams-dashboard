@@ -14,7 +14,6 @@ import { CoursePreviewButton } from "#/features/admin/courses/views/details";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
 import {
 	CourseChatPanel,
-	CourseChatTab,
 	getChatUnreadForCourseOptions,
 } from "#/features/shared/course-chat";
 import { CourseQaTab } from "#/features/shared/qa/components/qa-tab";
@@ -63,7 +62,6 @@ export function CourseDetailPage({ courseId }: { courseId: string }) {
 				<TabsList className="w-full">
 					<TabsTrigger value="preview">Preview</TabsTrigger>
 					<TabsTrigger value="modules">Modules</TabsTrigger>
-					<TabsTrigger value="chat">Group chat</TabsTrigger>
 					<TabsTrigger value="qa">Q&amp;A</TabsTrigger>
 					<TabsTrigger value="insights">Insights</TabsTrigger>
 				</TabsList>
@@ -107,10 +105,6 @@ export function CourseDetailPage({ courseId }: { courseId: string }) {
 						courseIsFree={course?.isFree}
 						courseIsPublished={course?.isPublished}
 					/>
-				</TabsContent>
-
-				<TabsContent value="chat" className="flex min-h-0 flex-1 flex-col pt-4">
-					<CourseChatTab courseId={courseId} />
 				</TabsContent>
 
 				<TabsContent value="qa" className="flex min-h-0 flex-1 flex-col pt-4">

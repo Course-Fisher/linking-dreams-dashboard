@@ -3,6 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVerticalIcon } from "lucide-react";
+import { CreatorBadge } from "#/components/shared/creator-badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Badge } from "#/components/ui/badge";
@@ -113,11 +114,12 @@ export function SectionItem({
 												{item.order}. {item.title}
 											</span>
 											<Badge
-												variant={item.isPublished ? "success" : "warning"}
+												variant={item.isPublished ? "success" : "neutral"}
 												className="shrink-0"
 											>
 												{item.isPublished ? "Published" : "Draft"}
 											</Badge>
+											<CreatorBadge isAdminCreated={item.isAdminCreated} />
 										</ItemTitle>
 										<ItemDescription>
 											{item.lessonsCount}{" "}

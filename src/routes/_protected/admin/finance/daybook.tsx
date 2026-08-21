@@ -1,6 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	stripSearchParams,
+	useNavigate,
+} from "@tanstack/react-router";
 import * as z from "zod";
 import { DaybookView } from "#/features/shared/finance/views/daybook";
+import { searchDefaults } from "#/lib/search-defaults";
 
 const searchSchema = z.object({
 	from: z.string().optional().catch(undefined),
@@ -29,7 +34,10 @@ function DaybookPage() {
 
 export const Route = createFileRoute("/_protected/admin/finance/daybook")({
 	component: DaybookPage,
-	validateSearch: (search) => searchSchema.parse(search),
+	validateSearch: searchSchema,
+	search: {
+		middlewares: [stripSearchParams(searchDefaults(searchSchema))],
+	},
 	staticData: {
 		breadcrumb: "Daybook",
 	},

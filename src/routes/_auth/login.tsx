@@ -4,7 +4,6 @@ import * as z from "zod";
 import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { AuthRedirectGate } from "#/components/auth/auth-redirect-gate";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
-import { GoogleSignInButton } from "#/components/auth/google-sign-in-button";
 import { PasskeySignInButton } from "#/components/auth/passkey-sign-in-button";
 import { PasswordInput } from "#/components/auth/password-input";
 import { useAppForm } from "#/components/form";
@@ -177,10 +176,6 @@ function RouteComponent() {
 			</div>
 
 			<div className="space-y-2">
-				<GoogleSignInButton
-					onError={setFormError}
-					callbackURL={redirect ?? "/login"}
-				/>
 				<PasskeySignInButton onError={setFormError} />
 			</div>
 

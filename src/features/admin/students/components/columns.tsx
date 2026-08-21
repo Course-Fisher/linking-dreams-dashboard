@@ -4,6 +4,7 @@ import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import type { IStudent } from "#/features/admin/students/types";
+import { AccountActions } from "#/features/shared/accounts/components/account-actions";
 import { formatDate } from "#/lib/date";
 
 function StudentNameCell({ student }: { student: IStudent }) {
@@ -38,7 +39,9 @@ function StudentNameCell({ student }: { student: IStudent }) {
 	);
 }
 
-export const studentColumns: ColumnDef<IStudent>[] = [
+export const studentColumns = (
+	onChanged?: () => void,
+): ColumnDef<IStudent>[] => [
 	{
 		accessorKey: "name",
 		header: ({ column }) => (
@@ -54,14 +57,30 @@ export const studentColumns: ColumnDef<IStudent>[] = [
 		cell: ({ row }) => formatDate(row.original.createdAt),
 	},
 	{
-		accessorKey: "isBlocked",
+		accessorKey: "banned",
 		header: "Status",
 		enableSorting: false,
 		cell: ({ row }) =>
-			row.original.isBlocked ? (
+			row.original.banned ? (
 				<Badge variant="danger">Blocked</Badge>
 			) : (
 				<Badge variant="success">Active</Badge>
 			),
+	},
+	{
+		id: "actions",
+		header: () => <span className="sr-only">Actions</span>,
+		enableSorting: false,
+		cell: ({ row }) => (
+			<div className="flex justify-end">
+				<AccountActions
+					audience="student"
+					userId={row.original.id}
+					name={row.original.name || row.original.email}
+					account={row.original}
+					onChanged={onChanged}
+				/>
+			</div>
+		),
 	},
 ];

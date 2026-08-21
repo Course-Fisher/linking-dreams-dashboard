@@ -3,7 +3,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import * as z from "zod";
 import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
-import { GoogleSignInButton } from "#/components/auth/google-sign-in-button";
 import { PasskeySignInButton } from "#/components/auth/passkey-sign-in-button";
 import { PasswordInput } from "#/components/auth/password-input";
 import { useAppForm } from "#/components/form";
@@ -81,7 +80,7 @@ function RouteComponent() {
 
 	return (
 		<div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-neutral-950 p-6">
-			<div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[length:36px_36px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,black_40%,transparent_100%)]" />
+			<div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-size-[36px_36px] mask-[radial-gradient(ellipse_70%_60%_at_50%_40%,black_40%,transparent_100%)]" />
 
 			<div className="relative z-10 w-full max-w-sm">
 				<div className="mb-8 text-center">
@@ -98,11 +97,11 @@ function RouteComponent() {
 					<AuthErrorAlert
 						title="Couldn't sign in"
 						message={formError}
-						className="border-red-500/20 bg-red-500/10 text-red-300 [&_[data-slot=alert-description]]:!text-red-300/80"
+						className="border-red-500/20 bg-red-500/10 text-red-300 **:data-[slot=alert-description]:text-red-300/80!"
 					/>
 				)}
 
-				<div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 shadow-2xl shadow-black/40 backdrop-blur-sm">
+				<div className="rounded-xl border border-white/10 bg-white/3 p-6 shadow-2xl shadow-black/40 backdrop-blur-sm">
 					<form
 						id="admin-login-form"
 						onSubmit={(e) => {
@@ -186,11 +185,6 @@ function RouteComponent() {
 					</form>
 
 					<div className="mt-4 space-y-2">
-						<GoogleSignInButton
-							onError={setFormError}
-							callbackURL={redirect ?? "/admin/login"}
-							className="border-white/10 bg-black/30 text-white hover:bg-white/10"
-						/>
 						<PasskeySignInButton
 							onError={setFormError}
 							className="border-white/10 bg-black/30 text-white hover:bg-white/10"

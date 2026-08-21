@@ -37,6 +37,17 @@ export async function fetchInstructorEnrollment(
 	return data.data[0] ?? null;
 }
 
+export async function updateEnrollment({
+	id,
+	status,
+}: {
+	id: string;
+	status: "active" | "completed" | "cancelled" | "refunded";
+}) {
+	const { data } = await axiosInstance.patch(`/enrollments/${id}`, { status });
+	return data;
+}
+
 export const fetchInstructorTransactions = async ({
 	pageParam,
 	params,

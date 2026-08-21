@@ -26,4 +26,5 @@ export interface IModuleAnnouncement {
 	};
 	createdAt: string;
 	updatedAt: string;
+	isAdminCreated?: boolean;
 }

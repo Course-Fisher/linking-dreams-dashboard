@@ -10,6 +10,7 @@ import {
 	DrawerTitle,
 	DrawerTrigger,
 } from "#/components/ui/drawer";
+import { CustomiseSheet } from "#/features/shared/ui-preferences/components/customise-sheet";
 import { NotificationBell } from "#/layout/notification-bell";
 import { useTranslation } from "#/lib/i18n";
 
@@ -53,6 +54,10 @@ export function HeaderTools({
 								</span>
 								<ModeToggle />
 							</div>
+							<div className="flex items-center justify-between gap-4 rounded-lg border p-3">
+								<span className="text-sm font-medium">Appearance</span>
+								<CustomiseSheet />
+							</div>
 						</div>
 					</DrawerContent>
 				</Drawer>
@@ -61,6 +66,7 @@ export function HeaderTools({
 			<div className="hidden items-center gap-1 sm:gap-2 md:flex">
 				<LanguageToggle />
 				<ModeToggle />
+				<CustomiseSheet />
 			</div>
 
 			<NotificationBell userRole={userRole} />

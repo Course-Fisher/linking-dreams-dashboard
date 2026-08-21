@@ -8,8 +8,18 @@ export const MODULE_STATUSES = [
 
 export type ModuleStatus = (typeof MODULE_STATUSES)[number];
 
-export const MODULE_TYPES = ["regular", "offer"] as const;
+export const MODULE_TYPES = [
+	"regular",
+	"offer",
+	"payment",
+	"notification",
+	"ad",
+] as const;
 export type ModuleType = (typeof MODULE_TYPES)[number];
+
+export function isSlotType(type: ModuleType | undefined): boolean {
+	return type !== undefined && type !== "regular";
+}
 
 export const OFFER_LAYOUTS = ["cta", "choices", "info"] as const;
 export type OfferLayout = (typeof OFFER_LAYOUTS)[number];
@@ -43,10 +53,13 @@ export interface ICourseModule {
 	order: number;
 	type: ModuleType;
 	offerData?: IOfferData | null;
+	cancellationReason?: string | null;
+	cancelledAt?: string | null;
 	isUnlocked?: boolean;
 	hasResponded?: boolean;
 	createdAt: string;
 	updatedAt?: string;
+	isAdminCreated?: boolean;
 }
 
 export interface IOfferResponse {

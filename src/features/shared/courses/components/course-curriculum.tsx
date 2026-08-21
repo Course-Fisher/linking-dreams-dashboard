@@ -68,12 +68,17 @@ function LessonRow({ lesson }: { lesson: ILesson }) {
 			</div>
 			<div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
 				{lesson.isFreePreview && (
-					<span className="inline-flex items-center gap-1 font-medium text-primary">
+					<Badge variant="info" className="gap-1">
 						<PlayIcon className="size-3 fill-current" />
 						Preview
-					</span>
+					</Badge>
 				)}
-				{!lesson.isPublished && <LockIcon className="size-3.5" />}
+				{!lesson.isPublished && (
+					<Badge variant="neutral" className="gap-1">
+						<LockIcon className="size-3.5" />
+						Draft
+					</Badge>
+				)}
 				<span className="tabular-nums">
 					{formatClock(lesson.videoDuration) ?? "-"}
 				</span>
@@ -210,7 +215,7 @@ export function CourseCurriculum({
 										</Badge>
 									)}
 									{!section.isPublished && (
-										<Badge variant="secondary" className="text-xs font-normal">
+										<Badge variant="neutral" className="text-xs font-normal">
 											Draft
 										</Badge>
 									)}

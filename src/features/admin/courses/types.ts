@@ -27,6 +27,10 @@ export interface ICourse {
 	captions?: string[];
 	discountEndsAt?: string;
 	hasCertificate?: boolean;
+	startTime?: string;
+	endTime?: string;
+	startHour?: string;
+	endHour?: string;
 	createdAt: string;
 	updatedAt?: string;
 	sectionsCount?: number;
@@ -44,6 +48,7 @@ export interface ISection {
 	createdAt: string;
 	updatedAt: string;
 	lessonsCount?: number;
+	isAdminCreated?: boolean | null;
 }
 
 export interface ILesson {
@@ -61,6 +66,7 @@ export interface ILesson {
 	sectionId: string;
 	createdAt: string;
 	updatedAt: string;
+	isAdminCreated?: boolean | null;
 }
 
 export type { IAnnouncement } from "#/features/shared/announcements/types";

@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import * as z from "zod";
 import { TransactionsView } from "#/features/shared/transactions/views";
+import { searchDefaults } from "#/lib/search-defaults";
 
 const searchSchema = z.object({
 	status: z
@@ -12,7 +13,10 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/_protected/admin/transactions/")({
 	component: TransactionsView,
-	validateSearch: (search) => searchSchema.parse(search),
+	validateSearch: searchSchema,
+	search: {
+		middlewares: [stripSearchParams(searchDefaults(searchSchema))],
+	},
 	staticData: {
 		breadcrumb: "Transactions",
 	},

@@ -7,7 +7,6 @@ import {
 	FolderIcon,
 	MegaphoneIcon,
 	MessageSquareIcon,
-	MessagesSquareIcon,
 	StickyNoteIcon,
 } from "lucide-react";
 import { EmptyState } from "#/components/shared/empty-state";
@@ -33,7 +32,6 @@ import { ModuleAnnouncementsTab } from "#/features/shared/module-announcements/c
 import { ModuleAssignmentsTab } from "#/features/shared/module-assignments/components/module-assignments-tab";
 import { ModuleNotesTab } from "#/features/shared/module-notes/components/module-notes-tab";
 import { ModuleProgressTab } from "#/features/shared/module-progress/components/module-progress-tab";
-import { ModuleQueriesTab } from "#/features/shared/module-queries/components/module-queries-tab";
 import { ModuleResourcesTab } from "#/features/shared/module-resources/components/module-resources-tab";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 
@@ -106,7 +104,6 @@ const BASE_TABS = [
 	{ value: "resources", label: "Resources", icon: FolderIcon },
 	{ value: "assignments", label: "Assignments", icon: ClipboardListIcon },
 	{ value: "announcements", label: "Announcements", icon: MegaphoneIcon },
-	{ value: "discussion", label: "Discussion", icon: MessagesSquareIcon },
 	{ value: "progress", label: "Progress", icon: ChartColumnIcon },
 ] as const;
 
@@ -178,21 +175,21 @@ export function ModuleDetailPage({
 							<div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
 								<TabsContent
 									value="notes"
-									className="mt-0 flex h-full min-h-[24rem] flex-col"
+									className="mt-0 flex h-full min-h-96 flex-col"
 								>
 									<ModuleNotesTab moduleId={moduleId} courseId={courseId} />
 								</TabsContent>
 
 								<TabsContent
 									value="resources"
-									className="mt-0 flex h-full min-h-[24rem] flex-col"
+									className="mt-0 flex h-full min-h-96 flex-col"
 								>
 									<ModuleResourcesTab moduleId={moduleId} courseId={courseId} />
 								</TabsContent>
 
 								<TabsContent
 									value="assignments"
-									className="mt-0 flex h-full min-h-[24rem] flex-col"
+									className="mt-0 flex h-full min-h-96 flex-col"
 								>
 									<ModuleAssignmentsTab
 										moduleId={moduleId}
@@ -202,7 +199,7 @@ export function ModuleDetailPage({
 
 								<TabsContent
 									value="announcements"
-									className="mt-0 flex h-full min-h-[24rem] flex-col"
+									className="mt-0 flex h-full min-h-96 flex-col"
 								>
 									<ModuleAnnouncementsTab
 										moduleId={moduleId}
@@ -211,15 +208,8 @@ export function ModuleDetailPage({
 								</TabsContent>
 
 								<TabsContent
-									value="discussion"
-									className="mt-0 flex h-full min-h-[24rem] flex-col"
-								>
-									<ModuleQueriesTab moduleId={moduleId} />
-								</TabsContent>
-
-								<TabsContent
 									value="progress"
-									className="mt-0 flex h-full min-h-[24rem] flex-col"
+									className="mt-0 flex h-full min-h-96 flex-col"
 								>
 									<ModuleProgressTab moduleId={moduleId} />
 								</TabsContent>
@@ -227,7 +217,7 @@ export function ModuleDetailPage({
 								{courseModule.type === "offer" && canViewResponses && (
 									<TabsContent
 										value="responses"
-										className="mt-0 flex h-full min-h-[24rem] flex-col"
+										className="mt-0 flex h-full min-h-96 flex-col"
 									>
 										<OfferResponsesTab
 											courseId={courseId}

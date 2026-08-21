@@ -112,6 +112,7 @@ function NavButton<NavKey extends string>({
 interface CourseBuilderLayoutProps<NavKey extends string> {
 	title: string;
 	isPublished: boolean;
+	status?: "draft" | "pending" | "reviewed" | "rejected";
 	navGroups: readonly CourseBuilderNavGroup<NavKey>[];
 	activeNav: NavKey;
 	onNavChange: (key: NavKey) => void;
@@ -127,6 +128,7 @@ interface CourseBuilderLayoutProps<NavKey extends string> {
 export function CourseBuilderLayout<NavKey extends string>({
 	title,
 	isPublished,
+	status,
 	navGroups,
 	activeNav,
 	onNavChange,
@@ -247,10 +249,24 @@ export function CourseBuilderLayout<NavKey extends string>({
 								{title}
 							</h1>
 							<Badge
-								variant={isPublished ? "default" : "outline"}
+								variant={
+									status === "rejected"
+										? "destructive"
+										: status === "pending"
+											? "secondary"
+											: isPublished
+												? "default"
+												: "outline"
+								}
 								className="shrink-0"
 							>
-								{isPublished ? "Published" : "Draft"}
+								{status === "rejected"
+									? "Rejected"
+									: status === "pending"
+										? "Pending review"
+										: isPublished
+											? "Published"
+											: "Draft"}
 							</Badge>
 						</div>
 

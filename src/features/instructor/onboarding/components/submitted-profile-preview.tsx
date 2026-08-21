@@ -1,10 +1,26 @@
 import { DownloadIcon, FileTextIcon, UserIcon } from "lucide-react";
 import { Separator } from "#/components/ui/separator";
 import type { IInstructorProfile } from "#/features/instructor/onboarding/types";
+import {
+	labelFor,
+	labelsFor,
+	TEACHING_LANGUAGES,
+	TEACHING_LEVELS,
+	TIME_COMMITMENTS,
+} from "../onboarding-fields";
 import { CATEGORY_MAP, parseQuals, qualLabel } from "./qualifications";
 
 function stripHtml(html: string) {
 	return html.replace(/<[^>]*>/g, "").trim();
+}
+
+function PreviewRow({ label, value }: { label: string; value: string }) {
+	return (
+		<p className="text-sm">
+			<span className="text-muted-foreground">{label}: </span>
+			{value}
+		</p>
+	);
 }
 
 export function SubmittedProfilePreview({
@@ -14,7 +30,7 @@ export function SubmittedProfilePreview({
 }) {
 	const quals = parseQuals(profile.qualifications);
 	const bioText = profile.bio ? stripHtml(profile.bio) : "";
-	const documents = profile.documents ?? [];
+	const documents = profile.documentGroups ?? [];
 
 	return (
 		<div className="space-y-5 text-left">
@@ -91,6 +107,48 @@ export function SubmittedProfilePreview({
 									);
 								})}
 							</div>
+						)}
+					</div>
+				</>
+			)}
+
+			{(profile.subjects ||
+				(profile.teachingLevels?.length ?? 0) > 0 ||
+				(profile.teachingLanguages?.length ?? 0) > 0 ||
+				profile.timeCommitment) && (
+				<>
+					<Separator />
+
+					<div className="space-y-2">
+						<p className="font-heading text-sm font-bold tracking-tight">
+							Teaching
+						</p>
+						{profile.subjects && (
+							<PreviewRow label="Subjects" value={profile.subjects} />
+						)}
+						{(profile.teachingLevels?.length ?? 0) > 0 && (
+							<PreviewRow
+								label="Levels"
+								value={labelsFor(
+									TEACHING_LEVELS,
+									profile.teachingLevels ?? [],
+								).join(", ")}
+							/>
+						)}
+						{(profile.teachingLanguages?.length ?? 0) > 0 && (
+							<PreviewRow
+								label="Languages"
+								value={labelsFor(
+									TEACHING_LANGUAGES,
+									profile.teachingLanguages ?? [],
+								).join(", ")}
+							/>
+						)}
+						{profile.timeCommitment && (
+							<PreviewRow
+								label="Time commitment"
+								value={labelFor(TIME_COMMITMENTS, profile.timeCommitment)}
+							/>
 						)}
 					</div>
 				</>

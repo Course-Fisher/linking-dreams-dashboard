@@ -31,6 +31,7 @@ export interface ISettlement {
 	saleCount: number;
 	sales: string;
 	clawback: string;
+	invoiceImage: string | null;
 }
 
 export type IDaybookEntryType = "sale" | "refund" | "payout" | "adjustment";
@@ -93,6 +94,7 @@ export interface IFinanceRangeParams extends Record<string, unknown> {
 export interface IDaybookParams extends IFinanceRangeParams {
 	type?: IDaybookEntryType;
 	courseId?: number;
+	settlementId?: number;
 }
 
 export interface IPagedResponse<T> {

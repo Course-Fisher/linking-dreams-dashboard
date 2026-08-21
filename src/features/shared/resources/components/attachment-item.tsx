@@ -22,6 +22,7 @@ interface AttachmentItemProps {
 	title: string;
 	description?: ReactNode;
 	badges?: ReactNode;
+	extraActions?: ReactNode;
 	onView?: () => void;
 	fileUrl?: string;
 	onEdit?: () => void;
@@ -35,6 +36,7 @@ export function AttachmentItem({
 	title,
 	description,
 	badges,
+	extraActions,
 	onView,
 	fileUrl,
 	onEdit,
@@ -64,6 +66,7 @@ export function AttachmentItem({
 			</AttachmentContent>
 
 			<AttachmentActions className="gap-1">
+				{extraActions}
 				{fileUrl && (
 					<AttachmentAction aria-label={`Download ${noun}`} asChild>
 						<a

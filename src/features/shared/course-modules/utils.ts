@@ -1,39 +1,23 @@
-import type { ICourseModule } from "#/features/shared/course-modules/types";
+import {
+	type ICourseModule,
+	isSlotType,
+} from "#/features/shared/course-modules/types";
 import { formatDateTime, formatTime } from "#/lib/date";
 
-export function formatModuleSchedule(
+export function formatModuleLiveWindow(
 	module: Pick<ICourseModule, "liveStartedAt" | "liveEndedAt">,
 ): string | null {
 	if (!module.liveStartedAt) return null;
 	const start = formatDateTime(module.liveStartedAt);
-	if (!module.liveEndedAt) return start;
+	if (!module.liveEndedAt) return `Started ${start}`;
 
 	const sameDay =
 		new Date(module.liveStartedAt).toDateString() ===
 		new Date(module.liveEndedAt).toDateString();
 
 	return sameDay
-		? `${start} - ${formatTime(module.liveEndedAt)}`
-		: `${start} - ${formatDateTime(module.liveEndedAt)}`;
-}
-
-export interface ModuleDefaults {
-	joinClassUrl: string;
-}
-
-export function nextModuleDefaults(
-	modules: ICourseModule[] | undefined,
-): ModuleDefaults | null {
-	const classes = (modules ?? []).filter(
-		(module) => module.type !== "offer" && !!module.joinClassUrl,
-	);
-	if (classes.length === 0) return null;
-
-	const latest = classes.reduce((newest, module) =>
-		new Date(module.createdAt) > new Date(newest.createdAt) ? module : newest,
-	);
-
-	return { joinClassUrl: latest.joinClassUrl ?? "" };
+		? `Ran ${start} - ${formatTime(module.liveEndedAt)}`
+		: `Ran ${start} - ${formatDateTime(module.liveEndedAt)}`;
 }
 
 export interface ModuleLifecycleAction {
@@ -44,7 +28,7 @@ export interface ModuleLifecycleAction {
 export function moduleLifecycleAction(
 	module: Pick<ICourseModule, "status" | "isPublished" | "type">,
 ): ModuleLifecycleAction | null {
-	if (module.type === "offer") return null;
+	if (isSlotType(module.type)) return null;
 	if (!module.isPublished) return null;
 	if (module.status === "draft" || module.status === "scheduled") {
 		return { label: "Start class", next: "live" };

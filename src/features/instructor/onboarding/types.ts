@@ -2,8 +2,11 @@ export type DocumentType =
 	| "personal"
 	| "academics"
 	| "experience"
+	| "teaching"
 	| "certificates"
 	| "awards"
+	| "resume"
+	| "portfolio"
 	| "other";
 
 export interface IDocumentFile {
@@ -34,10 +37,37 @@ export interface IInstructorProfile {
 	bio: string | null;
 	qualifications: string | null;
 	expertiseAreas: string | null;
-	yearsOfExperience: number | null;
 	socialLinks: string | null;
 	phoneNumber: string | null;
 	profileImage: string | null;
+	gender: string | null;
+
+	currentOccupation: string | null;
+	currentOrganization: string | null;
+	jobTitle: string | null;
+	yearsOfExperience: number | null;
+	yearsOfIndustryExperience: number | null;
+	linkedinUrl: string | null;
+	websiteUrl: string | null;
+
+	teachingCategoryIds: number[] | null;
+	customCategories: string | null;
+	subjects: string | null;
+	skills: string | null;
+	teachingLevels: string[] | null;
+	teachingLanguages: string[] | null;
+
+	certificationsSummary: string | null;
+	portfolioLinks: string | null;
+	hasTaughtBefore: boolean | null;
+
+	preferredTimeSlots: string[] | null;
+	timeCommitment: string | null;
+	hasComputer: boolean | null;
+	hasStableInternet: boolean | null;
+	revenueExpectation: string | null;
+	referenceNumber: string | null;
+	additionalComments: string | null;
 
 	legalName: string | null;
 	dateOfBirth: string | null;
@@ -50,7 +80,7 @@ export interface IInstructorProfile {
 	kycRejectionReason: string | null;
 	kycVerifiedAt: string | null;
 
-	documents: IDocument[];
+	documentGroups: IDocument[];
 	verificationStatus: IVerificationStatus;
 	onboardingStep: number;
 	rejectionReason: string | null;
@@ -70,6 +100,29 @@ export interface ICreateProfilePayload {
 	socialLinks?: string;
 	phoneNumber?: string;
 	profileImage?: string;
+	gender?: string;
+	currentOccupation?: string;
+	currentOrganization?: string;
+	jobTitle?: string;
+	yearsOfIndustryExperience?: number;
+	linkedinUrl?: string;
+	websiteUrl?: string;
+	teachingCategoryIds?: number[];
+	customCategories?: string;
+	subjects?: string;
+	skills?: string;
+	teachingLevels?: string[];
+	teachingLanguages?: string[];
+	certificationsSummary?: string;
+	portfolioLinks?: string;
+	hasTaughtBefore?: boolean;
+	preferredTimeSlots?: string[];
+	timeCommitment?: string;
+	hasComputer?: boolean;
+	hasStableInternet?: boolean;
+	revenueExpectation?: string;
+	referenceNumber?: string;
+	additionalComments?: string;
 	legalName?: string;
 	dateOfBirth?: string;
 	addressLine?: string;

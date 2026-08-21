@@ -1,6 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	stripSearchParams,
+	useNavigate,
+} from "@tanstack/react-router";
 import * as z from "zod";
 import { LedgerView } from "#/features/shared/finance/views/ledger";
+import { searchDefaults } from "#/lib/search-defaults";
 
 const searchSchema = z.object({
 	from: z.string().optional().catch(undefined),
@@ -25,7 +30,10 @@ function LedgerPage() {
 
 export const Route = createFileRoute("/_protected/admin/finance/ledger")({
 	component: LedgerPage,
-	validateSearch: (search) => searchSchema.parse(search),
+	validateSearch: searchSchema,
+	search: {
+		middlewares: [stripSearchParams(searchDefaults(searchSchema))],
+	},
 	staticData: {
 		breadcrumb: "Ledger",
 	},

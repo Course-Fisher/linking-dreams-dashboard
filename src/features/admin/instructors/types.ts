@@ -1,16 +1,19 @@
 export interface IAdminInstructorDocument {
 	id: number;
 	profileId: number;
+	documentType: string;
 	name: string;
-	url: string;
-	type: string;
-	cloudinaryPublicId: string | null;
+	files: {
+		id: string;
+		url: string;
+		downloadUrl?: string;
+		name?: string | null;
+		mimeType?: string | null;
+		size?: number | null;
+	}[];
+	metadata: Record<string, unknown> | null;
 	createdAt: string;
 	updatedAt: string;
-	downloadUrl: string;
-	documentType?: string;
-	files?: { url: string; downloadUrl?: string }[];
-	metadata?: Record<string, unknown> | null;
 }
 
 export interface IAdminInstructorProfile {
@@ -24,8 +27,32 @@ export interface IAdminInstructorProfile {
 	socialLinks: string | null;
 	phoneNumber: string | null;
 	profileImage: string;
-	documents: IAdminInstructorDocument[];
+	documentGroups: IAdminInstructorDocument[];
 	verificationStatus: "pending" | "approved" | "rejected";
+
+	gender?: string | null;
+	currentOccupation?: string | null;
+	currentOrganization?: string | null;
+	jobTitle?: string | null;
+	yearsOfIndustryExperience?: number | null;
+	linkedinUrl?: string | null;
+	websiteUrl?: string | null;
+	teachingCategoryIds?: number[] | null;
+	customCategories?: string | null;
+	subjects?: string | null;
+	skills?: string | null;
+	teachingLevels?: string[] | null;
+	teachingLanguages?: string[] | null;
+	certificationsSummary?: string | null;
+	portfolioLinks?: string | null;
+	hasTaughtBefore?: boolean | null;
+	preferredTimeSlots?: string[] | null;
+	timeCommitment?: string | null;
+	hasComputer?: boolean | null;
+	hasStableInternet?: boolean | null;
+	revenueExpectation?: string | null;
+	referenceNumber?: string | null;
+	additionalComments?: string | null;
 
 	legalName?: string | null;
 	dateOfBirth?: string | null;
@@ -42,6 +69,9 @@ export interface IAdminInstructorProfile {
 	user: {
 		name: string;
 		email: string;
+		banned?: boolean | null;
+		banReason?: string | null;
+		banExpires?: string | null;
 	};
 }
 

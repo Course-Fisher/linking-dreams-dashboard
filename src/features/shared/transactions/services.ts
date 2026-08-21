@@ -7,7 +7,7 @@ import type {
 
 export const fetchTransactions = async (params?: TransactionsListParams) => {
 	const { data } = await axiosInstance.get<IPagedResponse<ITransaction>>(
-		"/transactions",
+		"/admin/transactions",
 		{ params },
 	);
 	return data;
@@ -15,7 +15,7 @@ export const fetchTransactions = async (params?: TransactionsListParams) => {
 
 export const fetchTransaction = async (id: string) => {
 	const { data } = await axiosInstance.get<IPagedResponse<ITransaction>>(
-		"/transactions",
+		"/admin/transactions",
 		{ params: { id, limit: 1 } },
 	);
 	return data.data[0] ?? null;
@@ -25,15 +25,19 @@ export const reviewTransaction = async ({
 	id,
 	action,
 	reason,
+	invoiceImage,
+	invoiceImagePublicId,
 }: {
 	id: number;
 	action: "approve" | "reject";
 	reason?: string;
+	invoiceImage?: string;
+	invoiceImagePublicId?: string;
 }) => {
-	const { data } = await axiosInstance.patch(`/transactions/${id}/review`, {
-		action,
-		reason,
-	});
+	const { data } = await axiosInstance.patch(
+		`/admin/transactions/${id}/review`,
+		{ action, reason, invoiceImage, invoiceImagePublicId },
+	);
 	return data;
 };
 
@@ -42,11 +46,17 @@ export const updateTransaction = async ({
 	...data
 }: {
 	id: number;
+	status?: string;
 	billImage?: string;
 	billImagePublicId?: string;
 	systemImage?: string;
 	systemImagePublicId?: string;
+	invoiceImage?: string;
+	invoiceImagePublicId?: string;
 }) => {
-	const { data: res } = await axiosInstance.patch(`/transactions/${id}`, data);
+	const { data: res } = await axiosInstance.patch(
+		`/admin/transactions/${id}`,
+		data,
+	);
 	return res;
 };

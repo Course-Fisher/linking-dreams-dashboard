@@ -22,6 +22,8 @@ export interface ITransaction {
 	billImagePublicId: string | null;
 	systemImage: string | null;
 	systemImagePublicId: string | null;
+	invoiceImage: string | null;
+	invoiceImagePublicId: string | null;
 	contactPhone: string | null;
 	createdAt: string;
 	updatedAt: string;

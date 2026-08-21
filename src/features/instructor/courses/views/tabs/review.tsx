@@ -18,13 +18,9 @@ export function CourseReviewTab({
 		<ListCard
 			title="Review"
 			description="Feedback and the approve/reject decision for this course."
+			scrollBody={false}
 		>
-			<ReviewThread
-				role={role}
-				courseId={courseId}
-				status={course.status}
-				isPublished={course.isPublished}
-			/>
+			<ReviewThread role={role} courseId={courseId} />
 		</ListCard>
 	);
 }

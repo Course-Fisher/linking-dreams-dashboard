@@ -9,6 +9,7 @@ import { Button } from "#/components/ui/button";
 import { RejectInstructorDialog } from "#/features/admin/instructors/components/reject-dialog";
 import { useReviewProfile } from "#/features/admin/instructors/mutations";
 import type { IAdminInstructorProfile } from "#/features/admin/instructors/types";
+import { AccountActions } from "#/features/shared/accounts/components/account-actions";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDateTime } from "#/lib/date";
 
@@ -27,11 +28,21 @@ function ActionsCell({ profile }: { profile: IAdminInstructorProfile }) {
 		},
 	});
 
-	if (!canUpdate) return null;
+	const accountActions = (
+		<AccountActions
+			audience="instructor"
+			userId={profile.userId}
+			name={profile.user.name || profile.user.email}
+			account={profile.user}
+		/>
+	);
+
+	if (!canUpdate)
+		return <div className="flex justify-end">{accountActions}</div>;
 
 	return (
 		<>
-			<div className="flex gap-2">
+			<div className="flex items-center justify-end gap-2">
 				{status !== "approved" && (
 					<Button size="sm" onClick={() => setIsApproveOpen(true)}>
 						<CheckCircleIcon />
@@ -48,6 +59,7 @@ function ActionsCell({ profile }: { profile: IAdminInstructorProfile }) {
 						Reject
 					</Button>
 				)}
+				{accountActions}
 			</div>
 
 			{isApproveOpen && (

@@ -3,14 +3,14 @@ import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { DataTable } from "#/components/shared/table/data-table";
 import {
-	Sheet,
-	SheetContent,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-} from "#/components/ui/sheet";
+	ResponsiveSheet,
+	ResponsiveSheetContent,
+	ResponsiveSheetDescription,
+	ResponsiveSheetHeader,
+	ResponsiveSheetTitle,
+} from "#/components/shared/responsive-sheet";
+import { DataTable } from "#/components/shared/table/data-table";
 import { getFinanceColumns } from "#/features/admin/finance/components/balance-columns";
 import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-illustrations";
 import { PayoutBreakdown } from "#/features/shared/finance/components/payout-breakdown";
@@ -73,20 +73,20 @@ export function AdminFinanceView() {
 				/>
 			</ListCard>
 
-			<Sheet
+			<ResponsiveSheet
 				open={!!selected}
 				onOpenChange={(open) => !open && setSelected(null)}
 			>
-				<SheetContent className="sm:max-w-lg">
-					<SheetHeader>
-						<SheetTitle>{selected?.name}</SheetTitle>
-						<SheetDescription>
+				<ResponsiveSheetContent className="sm:max-w-lg">
+					<ResponsiveSheetHeader>
+						<ResponsiveSheetTitle>{selected?.name}</ResponsiveSheetTitle>
+						<ResponsiveSheetDescription>
 							Outstanding balance and payout history
-						</SheetDescription>
-					</SheetHeader>
+						</ResponsiveSheetDescription>
+					</ResponsiveSheetHeader>
 					{selected && <AccountSheet balance={selected} />}
-				</SheetContent>
-			</Sheet>
+				</ResponsiveSheetContent>
+			</ResponsiveSheet>
 		</>
 	);
 }

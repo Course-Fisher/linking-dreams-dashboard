@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { useAppForm } from "#/components/form";
 import { stripHtml } from "#/components/tiptap";
 import { FieldDescription, FieldLegend, FieldSet } from "#/components/ui/field";
@@ -9,7 +8,6 @@ import {
 	useUpdateCourseModule,
 	useUpdateModuleOffer,
 } from "#/features/shared/course-modules/mutations";
-import { getCourseModulesOptions } from "#/features/shared/course-modules/queries";
 import {
 	CHOICE_SLOTS,
 	filledChoices,
@@ -17,14 +15,11 @@ import {
 	moduleSchema,
 } from "#/features/shared/course-modules/schema";
 import type { ICreateModulePayload } from "#/features/shared/course-modules/services";
-import type {
-	ICourseModule,
-	IOfferChoice,
-} from "#/features/shared/course-modules/types";
 import {
-	type ModuleDefaults,
-	nextModuleDefaults,
-} from "#/features/shared/course-modules/utils";
+	type ICourseModule,
+	type IOfferChoice,
+	isSlotType,
+} from "#/features/shared/course-modules/types";
 import {
 	FormStepper,
 	type StepDef,
@@ -66,6 +61,21 @@ const TYPE_OPTIONS = [
 		value: "offer",
 		description:
 			"A promotional slot in the schedule, an announcement or a set of choices, not a class session.",
+	},
+	{
+		label: "Payment",
+		value: "payment",
+		description: "A payment reminder slot shown in the day-wise strip.",
+	},
+	{
+		label: "Notification",
+		value: "notification",
+		description: "A general notice shown in the day-wise strip.",
+	},
+	{
+		label: "Ad",
+		value: "ad",
+		description: "An advertisement slot shown in the day-wise strip.",
 	},
 ];
 
@@ -127,7 +137,7 @@ function OfferChoicesEditor({
 }
 
 function stripEmptyChoices(values: ModuleValues): ModuleValues {
-	if (values.type !== "offer" || !values.offerData?.choices) return values;
+	if (!isSlotType(values.type) || !values.offerData?.choices) return values;
 	return {
 		...values,
 		offerData: {
@@ -137,6 +147,15 @@ function stripEmptyChoices(values: ModuleValues): ModuleValues {
 			),
 		},
 	};
+}
+
+type ModuleValues = ICreateModulePayload;
+
+function stripEmptySchedule(values: ModuleValues): ModuleValues {
+	const next = { ...values };
+	if (!next.liveStartedAt?.trim()) delete next.liveStartedAt;
+	if (!next.liveEndedAt?.trim()) delete next.liveEndedAt;
+	return next;
 }
 
 interface ModuleFormProps {
@@ -149,25 +168,8 @@ interface ModuleFormProps {
 	canManageOffers?: boolean;
 }
 
-type ModuleValues = ICreateModulePayload;
-
 export function ModuleForm(props: ModuleFormProps) {
-	const isEdit = !!props.initialValues;
-
-	const { data: existingModules } = useQuery({
-		...getCourseModulesOptions(props.courseId),
-		enabled: !isEdit,
-	});
-
-	const carriedOver = isEdit ? null : nextModuleDefaults(existingModules?.data);
-
-	return (
-		<ModuleFormFields
-			key={carriedOver ? `carried-${carriedOver.joinClassUrl}` : "blank"}
-			{...props}
-			carriedOver={carriedOver}
-		/>
-	);
+	return <ModuleFormFields {...props} />;
 }
 
 function ModuleFormFields({
@@ -178,8 +180,7 @@ function ModuleFormFields({
 	onCancel,
 	onSuccess,
 	canManageOffers = false,
-	carriedOver,
-}: ModuleFormProps & { carriedOver: ModuleDefaults | null }) {
+}: ModuleFormProps) {
 	const isEdit = !!initialValues;
 
 	const createCourseMutation = useCreateCourseModule(courseId, onSuccess);
@@ -191,17 +192,19 @@ function ModuleFormFields({
 		defaultValues: {
 			title: initialValues?.title ?? "",
 			description: initialValues?.description ?? "",
-			joinClassUrl:
-				initialValues?.joinClassUrl ?? carriedOver?.joinClassUrl ?? "",
+			joinClassUrl: initialValues?.joinClassUrl ?? "",
 			recordedClassUrl: initialValues?.recordedClassUrl ?? "",
+			liveStartedAt: initialValues?.liveStartedAt ?? "",
+			liveEndedAt: initialValues?.liveEndedAt ?? "",
 			isPublished: initialValues?.isPublished ?? false,
 			status: initialValues?.status ?? "draft",
 			type: initialValues?.type ?? "regular",
 			offerData: initialValues?.offerData ?? undefined,
+			cancellationReason: initialValues?.cancellationReason ?? "",
 		},
 		validators: { onSubmit: moduleSchema },
 		onSubmit: async ({ value: submitted }) => {
-			const value = stripEmptyChoices(submitted);
+			const value = stripEmptySchedule(stripEmptyChoices(submitted));
 
 			if (externalSubmit) {
 				externalSubmit(value);
@@ -210,13 +213,13 @@ function ModuleFormFields({
 
 			if (initialValues) {
 				updateMutation.mutate({ id: initialValues.id, data: value });
-				if (value.type === "offer") {
+				if (isSlotType(value.type)) {
 					updateOfferMutation.mutate({
 						id: initialValues.id,
 						data: { offerData: value.offerData },
 					});
 				}
-			} else if (value.type === "offer" && canManageOffers) {
+			} else if (isSlotType(value.type) && canManageOffers) {
 				createOfferMutation.mutate(value);
 			} else {
 				createCourseMutation.mutate(value);
@@ -225,7 +228,7 @@ function ModuleFormFields({
 	});
 
 	function buildSteps(values: ModuleValues): StepDef<ModuleValues>[] {
-		const isOffer = values.type === "offer";
+		const isOffer = isSlotType(values.type);
 		const layout = values.offerData?.layout;
 		const steps: StepDef<ModuleValues>[] = [];
 
@@ -256,12 +259,16 @@ function ModuleFormFields({
 					: "Name this live class",
 			description: isOffer
 				? "Give it a title and status."
-				: "Give it a title and status. The class window comes from the course.",
+				: "Give it a title, when it runs, and status.",
 			art: LessonBasicsArt,
 			canAdvance: (v) =>
 				v.title.trim().length > 0 &&
 				!!v.status?.trim() &&
-				(!isOffer || OFFER_STATUSES.includes(v.status)),
+				(!isOffer || OFFER_STATUSES.includes(v.status)) &&
+				(isOffer ||
+					v.status !== "cancelled" ||
+					!!v.cancellationReason?.trim()) &&
+				(isOffer || (!!v.liveStartedAt?.trim() && !!v.liveEndedAt?.trim())),
 			render: () => (
 				<>
 					<form.AppField name="title">
@@ -273,6 +280,16 @@ function ModuleFormFields({
 							/>
 						)}
 					</form.AppField>
+					{!isOffer && (
+						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+							<form.AppField name="liveStartedAt">
+								{(field) => <field.DateTimeField label="Starts" />}
+							</form.AppField>
+							<form.AppField name="liveEndedAt">
+								{(field) => <field.DateTimeField label="Ends" />}
+							</form.AppField>
+						</div>
+					)}
 					<form.AppField name="status">
 						{(field) => (
 							<field.SelectField
@@ -282,6 +299,22 @@ function ModuleFormFields({
 							/>
 						)}
 					</form.AppField>
+					{!isOffer && (
+						<form.Subscribe selector={(s) => s.values.status}>
+							{(status) =>
+								status === "cancelled" ? (
+									<form.AppField name="cancellationReason">
+										{(field) => (
+											<field.TextField
+												label="Reason for cancelling"
+												placeholder="e.g. Teacher unwell, class moved to Friday"
+											/>
+										)}
+									</form.AppField>
+								) : null
+							}
+						</form.Subscribe>
+					)}
 				</>
 			),
 		});
@@ -367,9 +400,7 @@ function ModuleFormFields({
 				eyebrow: "Links",
 				title: "Where does it happen?",
 				description:
-					carriedOver?.joinClassUrl && !isEdit
-						? "The join link is the same room as your last class, change it if this one moved. The recording link is left blank; add it once the class has run."
-						: "Add the live join link and, once available, the recording link, both optional.",
+					"Add the live join link and, once available, the recording link, both optional.",
 				art: LinkArt,
 				canAdvance: () => true,
 				render: () => (
@@ -401,11 +432,12 @@ function ModuleFormFields({
 	return (
 		<form.Subscribe selector={(s) => s.values}>
 			{(values) => {
+				const isSlot = isSlotType(values.type);
 				const isMutationPending = externalPending
 					? externalPending
 					: isEdit
 						? updateMutation.isPending || updateOfferMutation.isPending
-						: values.type === "offer"
+						: isSlot
 							? createOfferMutation.isPending
 							: createCourseMutation.isPending;
 
@@ -413,16 +445,8 @@ function ModuleFormFields({
 					<FormStepper<ModuleValues>
 						steps={buildSteps(values)}
 						values={values}
-						eyebrow={
-							isEdit ? "Edit" : values.type === "offer" ? "Offer" : "Schedule"
-						}
-						submitLabel={
-							isEdit
-								? "Save"
-								: values.type === "offer"
-									? "Create offer"
-									: "Create"
-						}
+						eyebrow={isEdit ? "Edit" : isSlot ? "Offer" : "Schedule"}
+						submitLabel={isEdit ? "Save" : isSlot ? "Create offer" : "Create"}
 						pendingLabel={isEdit ? "Saving…" : "Creating…"}
 						isPending={isMutationPending}
 						onComplete={() => form.handleSubmit()}

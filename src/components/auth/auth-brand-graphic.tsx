@@ -10,6 +10,7 @@ import {
 } from "#/components/shared/motion-svg";
 import { cn } from "#/lib/utils";
 
+
 const ACCENT = "#4fb8b2";
 const LIGHT = "#f3faf5";
 const CENTER = "248px 230px";

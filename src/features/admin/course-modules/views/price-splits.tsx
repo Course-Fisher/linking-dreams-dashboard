@@ -18,6 +18,7 @@ import {
 	getCourseModulesOptions,
 	getModuleBundlesOptions,
 } from "#/features/shared/course-modules/queries";
+import { isSlotType } from "#/features/shared/course-modules/types";
 import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 
 export function PriceSplitsPage({ courseId }: { courseId: string }) {
@@ -47,7 +48,13 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 	}
 
 	const course = courseQuery.data;
-	const targetMinor = course ? toMinor(course.price) : 0;
+	const effectiveCoursePrice =
+		course &&
+		course.discountedPrice != null &&
+		Number(course.discountedPrice) < Number(course.price)
+			? Number(course.discountedPrice)
+			: Number(course?.price ?? 0);
+	const targetMinor = course ? toMinor(effectiveCoursePrice) : 0;
 
 	return (
 		<div className="flex h-full min-h-0 flex-1 flex-col gap-4">
@@ -93,14 +100,14 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 							courseId={courseId}
 							modules={modules}
 							bundles={bundlesQuery.data ?? []}
-							coursePrice={course.price}
+							coursePrice={effectiveCoursePrice}
 						/>
 						<PriceSplitBar
 							segments={modules.map((module) => ({
 								id: module.id,
 								label: module.title,
 								minor: toMinor(module.price),
-								isOffer: module.type === "offer",
+								isOffer: isSlotType(module.type),
 							}))}
 							targetMinor={targetMinor}
 						/>
@@ -119,7 +126,7 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 						id: module.id,
 						label: module.title,
 						minor: toMinor(module.price),
-						isOffer: module.type === "offer",
+						isOffer: isSlotType(module.type),
 					}))}
 					targetMinor={targetMinor}
 				/>

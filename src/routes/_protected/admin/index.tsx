@@ -41,6 +41,7 @@ const ACTION_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		key: "pendingVerificationTransactions",
 		icon: ReceiptText,
 		urgent: true,
+		tone: "amber",
 		hint: (o) =>
 			o.pendingVerificationTransactions > 0
 				? "Proof submitted, awaiting review"
@@ -53,6 +54,7 @@ const ACTION_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		key: "pendingInstructorApplications",
 		icon: UserCheck,
 		urgent: true,
+		tone: "violet",
 		hint: (o) =>
 			o.pendingInstructorApplications > 0
 				? "Awaiting approval"
@@ -65,6 +67,7 @@ const ACTION_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		key: "pendingRefunds",
 		icon: Undo2,
 		urgent: true,
+		tone: "teal",
 		hint: (o) =>
 			o.pendingRefunds > 0 ? "Awaiting decision" : "No open requests",
 		link: { to: "/admin/refunds", search: { status: "pending" } },
@@ -75,6 +78,7 @@ const ACTION_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		key: "pendingCourseReviews",
 		icon: ClipboardCheck,
 		urgent: true,
+		tone: "emerald",
 		hint: (o) =>
 			o.pendingCourseReviews > 0
 				? "Submitted for review"
@@ -89,6 +93,7 @@ const STAT_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		title: "Total Courses",
 		key: "totalCourses",
 		icon: BookOpen,
+		tone: "primary",
 		hint: (o) => `${o.publishedCourses} published · ${o.draftCourses} draft`,
 		link: { to: "/admin/courses" },
 	},
@@ -96,6 +101,7 @@ const STAT_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		title: "Total Students",
 		key: "totalStudents",
 		icon: Users,
+		tone: "violet",
 		hint: () => "Active learners",
 		link: { to: "/admin/students" },
 	},
@@ -103,6 +109,7 @@ const STAT_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		title: "Total Enrollments",
 		key: "totalEnrollments",
 		icon: GraduationCap,
+		tone: "teal",
 		hint: (o) =>
 			`${o.activeEnrollments} active · ${o.completedEnrollments} completed`,
 		link: { to: "/admin/enrollments" },
@@ -111,6 +118,7 @@ const STAT_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		title: "Total Revenue",
 		key: "totalRevenue",
 		icon: DollarSign,
+		tone: "emerald",
 		format: formatMoney,
 		hint: () => "All time",
 		revenueTrend: true,

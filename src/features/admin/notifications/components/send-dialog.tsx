@@ -17,6 +17,7 @@ import {
 	LessonContentArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 import { useBroadcastNotification } from "#/features/shared/notifications/mutations";
+import { getSendableNotificationTypesOptions } from "#/features/shared/notifications/queries";
 import {
 	type ICreateNotificationPayload,
 	NOTIFICATION_AUDIENCES,
@@ -24,13 +25,6 @@ import {
 import { getUsersOptions } from "#/features/shared/organization/queries";
 
 type Audience = (typeof NOTIFICATION_AUDIENCES)[number];
-
-const TYPE_OPTIONS = [
-	{ value: "announcement", label: "Announcement" },
-	{ value: "welcome", label: "Welcome" },
-	{ value: "review", label: "Review" },
-	{ value: "enrollment", label: "Enrollment" },
-];
 
 const AUDIENCE_OPTIONS: {
 	value: Audience;
@@ -107,6 +101,9 @@ export function SendNotificationDialog({
 	onOpenChange: (open: boolean) => void;
 }) {
 	const { data: users = [] } = useQuery(getUsersOptions());
+	const { data: sendableTypes = [] } = useQuery(
+		getSendableNotificationTypesOptions(),
+	);
 	const { data: categories = [] } = useQuery(getCategoriesOptions());
 	const { data: courses } = useQuery({
 		queryKey: ["admin", "notifications", "course-options"] as const,
@@ -172,6 +169,7 @@ export function SendNotificationDialog({
 		label: category.title,
 		value: String(category.id),
 	}));
+	const typeOptions = sendableTypes;
 
 	const steps: StepDef<SendNotificationValues>[] = [
 		{
@@ -185,7 +183,11 @@ export function SendNotificationDialog({
 				<>
 					<form.AppField name="type">
 						{(field) => (
-							<field.SelectField label="Type" options={TYPE_OPTIONS} />
+							<field.ComboboxField
+								label="Type"
+								placeholder="Search types…"
+								items={typeOptions}
+							/>
 						)}
 					</form.AppField>
 					<form.AppField name="audience">
@@ -316,6 +318,7 @@ export function SendNotificationDialog({
 			description="Delivered immediately to everyone in the chosen audience."
 			open={isOpen}
 			onOpenChange={onOpenChange}
+			modal={false}
 		>
 			<form.Subscribe selector={(s) => s.values}>
 				{(values) => (

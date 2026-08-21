@@ -6,9 +6,10 @@ import type {
 	IModuleMatrix,
 	IOfferData,
 	IOfferResponse,
+	ModuleType,
 } from "./types";
 
-const modulesPath = (courseId: string) => `/courses/${courseId}/modules`;
+const modulesPath = (courseId: string) => `/courses/${courseId}/manage-modules`;
 
 export async function fetchCourseModules(courseId: string) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourseModule>>(
@@ -37,10 +38,13 @@ export interface ICreateModulePayload {
 	description?: string;
 	joinClassUrl?: string;
 	recordedClassUrl?: string;
+	liveStartedAt?: string;
+	liveEndedAt?: string;
 	isPublished?: boolean;
 	status?: ICourseModule["status"];
-	type?: "regular" | "offer";
+	type?: ModuleType;
 	offerData?: IOfferData;
+	cancellationReason?: string;
 }
 
 export type IUpdateModulePayload = Partial<ICreateModulePayload>;

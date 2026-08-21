@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { AttachmentUpload } from "#/components/shared/attachment-upload";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { Avatar, AvatarFallback } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
@@ -86,6 +87,9 @@ export function TransactionReviewDialog({
 }: TransactionReviewDialogProps) {
 	const queryClient = useQueryClient();
 	const [adminRemarks, setAdminRemarks] = useState("");
+	const [invoiceImage, setInvoiceImage] = useState(
+		transaction.invoiceImage ?? "",
+	);
 	const canUpdate = useHasPermission("transactions", "update");
 
 	const mutation = useMutation({
@@ -110,6 +114,11 @@ export function TransactionReviewDialog({
 		},
 		transaction.systemImage &&
 			canUpdate && { label: "System proof", src: transaction.systemImage },
+		!canReview &&
+			transaction.invoiceImage && {
+				label: "Invoice",
+				src: transaction.invoiceImage,
+			},
 	].filter((image): image is { label: string; src: string } => !!image);
 
 	const hasNotes = !!transaction.remarks || !!transaction.adminRemarks;
@@ -132,6 +141,7 @@ export function TransactionReviewDialog({
 									id: transaction.id,
 									action: "reject",
 									reason: adminRemarks,
+									invoiceImage: invoiceImage || undefined,
 								})
 							}
 						>
@@ -144,6 +154,7 @@ export function TransactionReviewDialog({
 									id: transaction.id,
 									action: "approve",
 									reason: adminRemarks || undefined,
+									invoiceImage: invoiceImage || undefined,
 								})
 							}
 						>
@@ -261,16 +272,36 @@ export function TransactionReviewDialog({
 				)}
 
 				{canReview && (
-					<div className="flex flex-col gap-1.5">
-						<span className="text-sm text-muted-foreground" id="remarks-label">
-							Remarks (required to reject)
-						</span>
-						<Textarea
-							aria-labelledby="remarks-label"
-							value={adminRemarks}
-							onChange={(e) => setAdminRemarks(e.target.value)}
-							placeholder="Add a note for the student..."
-						/>
+					<div className="flex flex-col gap-4">
+						<div className="flex flex-col gap-1.5">
+							<span
+								className="text-sm text-muted-foreground"
+								id="invoice-label"
+							>
+								Invoice (optional)
+							</span>
+							<AttachmentUpload
+								value={invoiceImage}
+								onChange={setInvoiceImage}
+								onRemove={() => setInvoiceImage("")}
+								folder="linking-dreams/transactions/invoices"
+								label="Upload invoice"
+							/>
+						</div>
+						<div className="flex flex-col gap-1.5">
+							<span
+								className="text-sm text-muted-foreground"
+								id="remarks-label"
+							>
+								Remarks (required to reject)
+							</span>
+							<Textarea
+								aria-labelledby="remarks-label"
+								value={adminRemarks}
+								onChange={(e) => setAdminRemarks(e.target.value)}
+								placeholder="Add a note for the student..."
+							/>
+						</div>
 					</div>
 				)}
 			</div>

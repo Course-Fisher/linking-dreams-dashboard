@@ -12,7 +12,9 @@ export async function getNotifications(params?: {
 	type?: string | string[];
 	category?: string;
 	studentId?: string;
+	audience?: "student" | "instructor" | "admin";
 	isRead?: boolean;
+	broadcastId?: string;
 	sortBy?: "createdAt" | "type" | "isRead";
 	sortOrder?: "asc" | "desc";
 }): Promise<INotificationsPage> {
@@ -32,6 +34,20 @@ export interface INotificationFilterOptions {
 export async function getNotificationFilters(): Promise<INotificationFilterOptions> {
 	const { data } = await axiosInstance.get<INotificationFilterOptions>(
 		"/notifications/filters",
+	);
+	return data;
+}
+
+export interface INotificationTypeOption {
+	value: string;
+	label: string;
+}
+
+export async function getSendableNotificationTypes(): Promise<
+	INotificationTypeOption[]
+> {
+	const { data } = await axiosInstance.get<INotificationTypeOption[]>(
+		"/notifications/sendable-types",
 	);
 	return data;
 }

@@ -6,7 +6,6 @@ import {
 	ClipboardListIcon,
 	FolderIcon,
 	MegaphoneIcon,
-	MessagesSquareIcon,
 	PlusIcon,
 	StickyNoteIcon,
 	UserIcon,
@@ -25,7 +24,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
+	DropdownMenuGroup,
 	DropdownMenuItem,
+	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
@@ -42,7 +43,6 @@ import type { IModuleAttendanceRosterEntry } from "#/features/shared/module-atte
 import { ModuleNoteForm } from "#/features/shared/module-notes/components/module-note-form";
 import { ModuleNotesTab } from "#/features/shared/module-notes/components/module-notes-tab";
 import { useCreateModuleNote } from "#/features/shared/module-notes/mutations";
-import { ModuleQueriesTab } from "#/features/shared/module-queries/components/module-queries-tab";
 import { ModuleResourceForm } from "#/features/shared/module-resources/components/module-resource-form";
 import { ModuleResourcesTab } from "#/features/shared/module-resources/components/module-resources-tab";
 import { useCreateModuleResource } from "#/features/shared/module-resources/mutations";
@@ -112,7 +112,6 @@ function toPresentAbsent(
 
 type Action =
 	| { type: "details" }
-	| { type: "discussion" }
 	| { type: "view"; content: ContentKey }
 	| { type: "add"; content: ContentKey };
 
@@ -156,7 +155,8 @@ function StudentRow({
 						</DropdownMenuItem>
 						<DropdownMenuSeparator />
 						{CONTENT_TYPES.map(({ key, label, icon: Icon }) => (
-							<div key={key}>
+							<DropdownMenuGroup key={key}>
+								<DropdownMenuLabel>{label}</DropdownMenuLabel>
 								<DropdownMenuItem
 									onClick={() => onSelectAction({ type: "add", content: key })}
 								>
@@ -169,15 +169,9 @@ function StudentRow({
 									<Icon />
 									View {label.toLowerCase()}s
 								</DropdownMenuItem>
-							</div>
+								<DropdownMenuSeparator />
+							</DropdownMenuGroup>
 						))}
-						<DropdownMenuSeparator />
-						<DropdownMenuItem
-							onClick={() => onSelectAction({ type: "discussion" })}
-						>
-							<MessagesSquareIcon />
-							Discussion
-						</DropdownMenuItem>
 					</DropdownMenuContent>
 				</DropdownMenu>
 				<p className="truncate text-xs text-muted-foreground">
@@ -419,19 +413,6 @@ export function ModuleStudentsPanel({
 					{active.action.content === "announcement" && (
 						<ModuleAnnouncementsTab moduleId={moduleId} courseId={courseId} />
 					)}
-				</ViewDialog>
-			)}
-
-			{active?.action.type === "discussion" && (
-				<ViewDialog
-					title="Discussion"
-					description="Student queries for this live class."
-					open
-					onOpenChange={(open) => {
-						if (!open) close();
-					}}
-				>
-					<ModuleQueriesTab moduleId={moduleId} />
 				</ViewDialog>
 			)}
 		</ListCard>

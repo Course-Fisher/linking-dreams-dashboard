@@ -24,6 +24,7 @@ const schema = z.object({
 	level: z.enum(["beginner", "intermediate", "advanced"]),
 	type: z.enum(["online", "offline", "private"]),
 	language: z.string(),
+	hasCertificate: z.boolean(),
 });
 
 const FORM_ID = "course-details-form";
@@ -42,6 +43,7 @@ export function DetailsTab({ course }: { course: ICourse }) {
 			level: course.level ?? "beginner",
 			type: course.type ?? "online",
 			language: course.language ?? "English",
+			hasCertificate: course.hasCertificate ?? false,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -136,6 +138,21 @@ export function DetailsTab({ course }: { course: ICourse }) {
 											label: l.label,
 											value: l.value,
 										}))}
+									/>
+								)}
+							</form.AppField>
+						</FieldGroup>
+					</FieldSet>
+
+					<FieldSeparator />
+
+					<FieldSet>
+						<FieldGroup>
+							<form.AppField name="hasCertificate">
+								{(field) => (
+									<field.SwitchField
+										title="Certificate of completion"
+										description="Students receive a certificate upon finishing the course."
 									/>
 								)}
 							</form.AppField>

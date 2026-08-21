@@ -8,6 +8,8 @@ import {
 	XIcon,
 } from "lucide-react";
 import { useState } from "react";
+import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
+import { CreatorBadge } from "#/components/shared/creator-badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
@@ -65,54 +67,61 @@ export function ModuleNoteItem({
 			<ModuleItemCard
 				icon={<StickyNoteIcon className="size-4 shrink-0" />}
 				title={item.title}
+				badges={<CreatorBadge isAdminCreated={item.isAdminCreated} />}
 				onClick={() => setIsPreviewOpen(true)}
 				actions={
-					hasActions ? (
-						<>
-							{canUpdate && (
-								<IconAction
-									label={item.isPublished ? "Unpublish note" : "Publish note"}
-									tooltip={item.isPublished ? "Unpublish" : "Publish"}
-									onClick={() =>
-										updateMutation.mutate({
-											id: item.id,
-											data: { isPublished: !item.isPublished },
-										})
-									}
-									isPending={updateMutation.isPending}
-								>
-									{item.isPublished ? (
-										<XIcon />
-									) : (
-										<CheckIcon className="text-success" />
-									)}
-								</IconAction>
-							)}
-							{canUpdate && (
-								<IconAction
-									label="Edit note"
-									tooltip="Edit"
-									onClick={() => setIsEditOpen(true)}
-								>
-									<EditIcon />
-								</IconAction>
-							)}
-							{canDelete && (
-								<IconAction
-									label="Delete note"
-									tooltip="Delete"
-									onClick={() => setIsDeleteOpen(true)}
-									destructive
-								>
-									<TrashIcon />
-								</IconAction>
-							)}
-						</>
-					) : (
-						<span className="text-xs text-muted-foreground">
-							{item.isPublished ? "Published" : "Draft"}
-						</span>
-					)
+					<>
+						<AudienceAvatarGroup
+							studentIds={item.recipientIds}
+							courseId={courseId}
+						/>
+						{hasActions ? (
+							<>
+								{canUpdate && (
+									<IconAction
+										label={item.isPublished ? "Unpublish note" : "Publish note"}
+										tooltip={item.isPublished ? "Unpublish" : "Publish"}
+										onClick={() =>
+											updateMutation.mutate({
+												id: item.id,
+												data: { isPublished: !item.isPublished },
+											})
+										}
+										isPending={updateMutation.isPending}
+									>
+										{item.isPublished ? (
+											<XIcon />
+										) : (
+											<CheckIcon className="text-success" />
+										)}
+									</IconAction>
+								)}
+								{canUpdate && (
+									<IconAction
+										label="Edit note"
+										tooltip="Edit"
+										onClick={() => setIsEditOpen(true)}
+									>
+										<EditIcon />
+									</IconAction>
+								)}
+								{canDelete && (
+									<IconAction
+										label="Delete note"
+										tooltip="Delete"
+										onClick={() => setIsDeleteOpen(true)}
+										destructive
+									>
+										<TrashIcon />
+									</IconAction>
+								)}
+							</>
+						) : (
+							<span className="text-xs text-muted-foreground">
+								{item.isPublished ? "Published" : "Draft"}
+							</span>
+						)}
+					</>
 				}
 			>
 				<RichTextContent html={item.content} />

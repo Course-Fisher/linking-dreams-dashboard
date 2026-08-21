@@ -3,6 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useState } from "react";
+import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { stripHtml } from "#/components/tiptap";
@@ -97,6 +98,13 @@ export function ResourceItem({
 					title={item.title}
 					description={subtitle(item)}
 					badges={item.isFree && <Badge variant="outline">Free</Badge>}
+					extraActions={
+						<AudienceAvatarGroup
+							studentIds={item.recipientIds}
+							courseId={courseId}
+							sectionId={sectionId}
+						/>
+					}
 					onView={() => setIsPreviewOpen(true)}
 					fileUrl={fileUrl}
 					onEdit={canUpdate ? () => setIsEditOpen(true) : undefined}

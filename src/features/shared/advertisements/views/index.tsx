@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
@@ -7,55 +8,31 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { GenericEmptyArt } from "#/components/shared/empty-state-art";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { SearchInput } from "#/components/shared/search-input";
-import { SelectFilter } from "#/components/shared/select-filter";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { Button } from "#/components/ui/button";
+import {
+	AdvertisementFilters,
+	isAdvertisementsFiltered,
+} from "#/features/shared/advertisements/components/advertisement-filters";
 import { getAdvertisementColumns } from "#/features/shared/advertisements/components/columns";
 import { AdvertisementDetailDialog } from "#/features/shared/advertisements/components/detail-dialog";
 import { AdvertisementForm } from "#/features/shared/advertisements/components/form";
-import { advertisementsKeys } from "#/features/shared/advertisements/constants";
+import {
+	ALL,
+	advertisementsKeys,
+} from "#/features/shared/advertisements/constants";
 import {
 	useDeleteAdvertisement,
 	useUpdateAdvertisement,
 } from "#/features/shared/advertisements/mutations";
 import { getAdvertisementsOptions } from "#/features/shared/advertisements/queries";
-import {
-	AD_PLACEMENTS,
-	AD_SCREENS,
-	AD_TYPES,
-} from "#/features/shared/advertisements/schema";
 import type { IAdvertisement } from "#/features/shared/advertisements/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 
-const ALL = "all";
-
-const TYPE_ITEMS = [
-	{ value: ALL, label: "All types" },
-	...AD_TYPES.map((t) => ({ value: t, label: t })),
-];
-const PLACEMENT_ITEMS = [
-	{ value: ALL, label: "All placements" },
-	...AD_PLACEMENTS.map((p) => ({ value: p, label: p })),
-];
-const SCREEN_ITEMS = [
-	{ value: ALL, label: "All screens" },
-	...AD_SCREENS.map((s) => ({ value: s, label: s })),
-];
-const STATUS_ITEMS = [
-	{ value: ALL, label: "All statuses" },
-	{ value: "published", label: "Published" },
-	{ value: "draft", label: "Draft" },
-];
-
 export function AdvertisementsView() {
 	const queryClient = useQueryClient();
-	const [search, setSearch] = useState("");
-	const [type, setType] = useState(ALL);
-	const [placement, setPlacement] = useState(ALL);
-	const [screen, setScreen] = useState(ALL);
-	const [status, setStatus] = useState(ALL);
-	const [page, setPage] = useState(1);
+	const search = useSearch({ from: "/_protected/admin/advertisements/" });
+	const navigate = useNavigate({ from: "/admin/advertisements/" });
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 	const [viewing, setViewing] = useState<IAdvertisement | null>(null);
 	const [editing, setEditing] = useState<IAdvertisement | null>(null);
@@ -65,30 +42,19 @@ export function AdvertisementsView() {
 	const canUpdate = useHasPermission("advertisements", "update");
 	const canDelete = useHasPermission("advertisements", "delete");
 
-	const resetTo = <T,>(setter: (value: T) => void) => {
-		return (value: T) => {
-			setter(value);
-			setPage(1);
-		};
-	};
-
 	const { data, isLoading, isFetching } = useQuery(
 		getAdvertisementsOptions({
-			search: search || undefined,
-			type: type === ALL ? undefined : type,
-			placement: placement === ALL ? undefined : placement,
-			screen: screen === ALL ? undefined : screen,
-			isPublished: status === ALL ? undefined : status === "published",
-			page,
+			search: search.search || undefined,
+			type: search.type === ALL ? undefined : search.type,
+			placement: search.placement === ALL ? undefined : search.placement,
+			screen: search.screen === ALL ? undefined : search.screen,
+			isPublished:
+				search.status === ALL ? undefined : search.status === "published",
+			page: search.page,
 		}),
 	);
 	const advertisements = data?.data ?? [];
-	const isFiltered =
-		!!search ||
-		type !== ALL ||
-		placement !== ALL ||
-		screen !== ALL ||
-		status !== ALL;
+	const isFiltered = isAdvertisementsFiltered(search);
 
 	const deleteMutation = useMutation({
 		...useDeleteAdvertisement(() => {
@@ -141,43 +107,16 @@ export function AdvertisementsView() {
 				<ServerDataTable
 					columns={columns}
 					data={advertisements}
-					page={page}
+					page={search.page}
 					hasMore={data?.hasMore ?? false}
-					onPageChange={setPage}
+					onPageChange={(page) => {
+						navigate({
+							search: (prev) => ({ ...prev, page }),
+							replace: true,
+						});
+					}}
 					isFetching={isFetching}
-					toolbar={
-						<>
-							<SearchInput
-								placeholder="Search advertisements..."
-								onSearch={resetTo(setSearch)}
-								className="w-full sm:w-56"
-							/>
-							<SelectFilter
-								value={type}
-								onValueChange={resetTo(setType)}
-								className="w-full sm:w-36"
-								items={TYPE_ITEMS}
-							/>
-							<SelectFilter
-								value={placement}
-								onValueChange={resetTo(setPlacement)}
-								className="w-full sm:w-40"
-								items={PLACEMENT_ITEMS}
-							/>
-							<SelectFilter
-								value={screen}
-								onValueChange={resetTo(setScreen)}
-								className="w-full sm:w-40"
-								items={SCREEN_ITEMS}
-							/>
-							<SelectFilter
-								value={status}
-								onValueChange={resetTo(setStatus)}
-								className="w-full sm:w-40"
-								items={STATUS_ITEMS}
-							/>
-						</>
-					}
+					toolbar={<AdvertisementFilters />}
 					actions={
 						canCreate && (
 							<Button onClick={() => setIsCreateOpen(true)}>

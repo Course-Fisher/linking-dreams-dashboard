@@ -3,6 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useState } from "react";
+import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { stripHtml } from "#/components/tiptap";
@@ -71,6 +72,13 @@ export function AssignmentItem({
 						item.maxScore != null && (
 							<Badge variant="outline">/{item.maxScore}</Badge>
 						)
+					}
+					extraActions={
+						<AudienceAvatarGroup
+							studentIds={item.recipientIds}
+							courseId={courseId}
+							sectionId={sectionId}
+						/>
 					}
 					onView={() => setIsSubmissionsOpen(true)}
 					fileUrl={item.files?.[0]?.url}

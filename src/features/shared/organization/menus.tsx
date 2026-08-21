@@ -181,7 +181,7 @@ export const MENUS: readonly MenuModule[] = [
 		url: "/admin/users",
 		icon: <UsersRoundIcon />,
 		group: "administration",
-		actions: ["read", "manage"],
+		actions: ["read", "manage", "manage_account"],
 		navAction: "manage",
 	},
 	{
@@ -190,7 +190,7 @@ export const MENUS: readonly MenuModule[] = [
 		url: "/admin/roles",
 		icon: <ShieldCheckIcon />,
 		group: "administration",
-		actions: ["read", "manage"],
+		actions: ["read", "manage", "manage_account"],
 		navAction: "manage",
 	},
 	{
@@ -233,11 +233,18 @@ export const MENUS: readonly MenuModule[] = [
 	{ resource: "faqs", actions: CRUD },
 	{ resource: "announcements", actions: CRUD },
 	{ resource: "reviews", actions: CRUD },
-	{ resource: "organization", actions: ["read", "manage"] },
+	{ resource: "organization", actions: ["read", "manage", "manage_account"] },
 	{ resource: "ac", actions: CRUD },
 ];
 
-const ACTION_ORDER = ["create", "read", "update", "delete", "manage"] as const;
+const ACTION_ORDER = [
+	"create",
+	"read",
+	"update",
+	"delete",
+	"manage",
+	"manage_account",
+] as const;
 
 export function actionsFor(
 	resource: string,

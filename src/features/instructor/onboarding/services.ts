@@ -25,9 +25,15 @@ function buildProfileFormData(
 ) {
 	const formData = new FormData();
 	for (const [key, value] of Object.entries(payload)) {
-		if (value !== undefined && value !== null && value !== "") {
-			formData.append(key, String(value));
+		if (value === undefined || value === null) continue;
+
+		if (Array.isArray(value)) {
+			formData.append(key, JSON.stringify(value));
+			continue;
 		}
+
+		if (value === "") continue;
+		formData.append(key, String(value));
 	}
 	for (const { file, label } of files) {
 		formData.append("documents", file);
@@ -68,7 +74,23 @@ export const updateProfile = async (
 };
 
 export const fetchDocuments = async () => {
-	const { data } = await axiosInstance.get<IDocument[]>("/dashboard/documents");
+	const { data } = await axiosInstance.get<IDocument[]>(
+		"/instructor-profiles/me/documents",
+	);
+	return data;
+};
+
+export const syncIdentityDocument = async (payload: {
+	idType: string;
+	idNumber: string;
+	metadata: Record<string, string>;
+	frontUrl: string;
+	backUrl?: string;
+}) => {
+	const { data } = await axiosInstance.put<IDocument>(
+		"/instructor-profiles/me/documents/identity",
+		payload,
+	);
 	return data;
 };
 
@@ -78,13 +100,13 @@ export const uploadDocument = async ({
 	documentType,
 	metadata,
 }: {
-	file: File;
+	file?: File;
 	name: string;
 	documentType: DocumentType;
 	metadata?: Record<string, unknown>;
 }) => {
 	const formData = new FormData();
-	formData.append("file", file);
+	if (file) formData.append("file", file);
 	formData.append("name", name);
 	formData.append("documentType", documentType);
 	if (metadata) formData.append("metadata", JSON.stringify(metadata));
@@ -95,6 +117,22 @@ export const uploadDocument = async ({
 		{
 			headers: { "Content-Type": "multipart/form-data" },
 		},
+	);
+	return data;
+};
+
+export const updateDocument = async ({
+	id,
+	name,
+	metadata,
+}: {
+	id: number;
+	name?: string;
+	metadata?: Record<string, unknown>;
+}) => {
+	const { data } = await axiosInstance.patch<IDocument>(
+		`/instructor-profiles/me/documents/${id}`,
+		{ name, metadata },
 	);
 	return data;
 };

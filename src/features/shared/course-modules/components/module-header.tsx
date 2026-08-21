@@ -15,11 +15,16 @@ import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
 import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
+import { SLOT_BADGE } from "#/features/shared/course-modules/components/module-item";
 import { ModuleStatusBadge } from "#/features/shared/course-modules/components/module-status-badge";
 import { useUpdateCourseModule } from "#/features/shared/course-modules/mutations";
-import type { ICourseModule } from "#/features/shared/course-modules/types";
 import {
-	formatModuleSchedule,
+	type ICourseModule,
+	isSlotType,
+	type ModuleType,
+} from "#/features/shared/course-modules/types";
+import {
+	formatModuleLiveWindow,
 	moduleLifecycleAction,
 } from "#/features/shared/course-modules/utils";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
@@ -35,7 +40,7 @@ export function ModuleHeader({
 	const canUpdate = useHasPermission("courses", "update");
 	const statusMutation = useUpdateCourseModule(courseId);
 
-	const schedule = formatModuleSchedule(courseModule);
+	const liveWindow = formatModuleLiveWindow(courseModule);
 	const lifecycle = moduleLifecycleAction(courseModule);
 	const canJoin =
 		!!courseModule.joinClassUrl &&
@@ -49,19 +54,26 @@ export function ModuleHeader({
 						<h1 className="text-lg font-bold">{courseModule.title}</h1>
 						<ModuleStatusBadge status={courseModule.status} />
 						{!courseModule.isPublished && (
-							<Badge variant="outline">Unpublished</Badge>
+							<Badge variant="neutral">Draft</Badge>
 						)}
 						{courseModule.price != null && (
 							<Badge variant="outline" className="tabular-nums">
 								{courseModule.price}
 							</Badge>
 						)}
-						{courseModule.type === "offer" && (
+						{isSlotType(courseModule.type) && (
 							<Badge
-								variant="secondary"
-								className="bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+								variant={
+									SLOT_BADGE[
+										courseModule.type as Exclude<ModuleType, "regular">
+									].variant
+								}
 							>
-								Offer
+								{
+									SLOT_BADGE[
+										courseModule.type as Exclude<ModuleType, "regular">
+									].label
+								}
 							</Badge>
 						)}
 					</div>
@@ -74,8 +86,12 @@ export function ModuleHeader({
 					)}
 
 					<p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-						<CalendarIcon className="size-3.5 shrink-0" aria-hidden />
-						{schedule ?? "No schedule set on the course"}
+						{liveWindow && (
+							<>
+								<CalendarIcon className="size-3.5 shrink-0" aria-hidden />
+								{liveWindow}
+							</>
+						)}
 					</p>
 				</div>
 

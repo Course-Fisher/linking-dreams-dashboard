@@ -57,6 +57,22 @@ export const fetchSettlements = async (
 	return data;
 };
 
+export const fetchSettlementEntries = async (
+	viewerRole: ViewerRole,
+	settlementId: number,
+	instructorId?: string,
+	page = 1,
+) => {
+	const url =
+		viewerRole === "admin"
+			? `finance/instructors/${instructorId}/settlements/${settlementId}/entries`
+			: `finance/settlements/${settlementId}/entries`;
+	const { data } = await axiosInstance.get<IPagedResponse<IDaybookEntry>>(url, {
+		params: { page, limit: PAGE_SIZE },
+	});
+	return data;
+};
+
 export const fetchDaybook = async (
 	params: IDaybookParams,
 	viewerRole: ViewerRole = "admin",
@@ -111,9 +127,18 @@ export const downloadDaybookCsv = async (
 	URL.revokeObjectURL(url);
 };
 
-export const releasePayment = async (instructorId: string) => {
+export const releasePayment = async ({
+	instructorId,
+	invoiceImage,
+	invoiceImagePublicId,
+}: {
+	instructorId: string;
+	invoiceImage?: string;
+	invoiceImagePublicId?: string;
+}) => {
 	const { data } = await axiosInstance.post(
 		`finance/instructors/${instructorId}/release`,
+		{ invoiceImage, invoiceImagePublicId },
 	);
 	return data;
 };

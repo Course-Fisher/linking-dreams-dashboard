@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	BookOpenIcon,
 	CalendarCheckIcon,
@@ -6,18 +6,29 @@ import {
 	ReceiptIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { useAppForm } from "#/components/form";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { Avatar, AvatarFallback } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { Spinner } from "#/components/ui/spinner";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDateTime } from "#/lib/date";
 import { formatMoney } from "#/lib/format";
 import { cn } from "#/lib/utils";
+import { enrollmentsKeys } from "../constants";
+import { useUpdateEnrollment } from "../mutations";
 import { getEnrollmentTimelineOptions } from "../queries";
 import type { IEnrollment } from "../types";
 import { enrollmentStatusVariant, transactionStatusVariant } from "../utils";
 import { AttendanceHeatmap } from "./attendance-heatmap";
 import { ModuleProgressChart } from "./module-progress-chart";
+
+const STATUS_FORM_ID = "enrollment-status-form";
+const STATUS_OPTIONS = [
+	{ label: "Active", value: "active" },
+	{ label: "Cancelled", value: "cancelled" },
+	{ label: "Refunded", value: "refunded" },
+];
 
 function Fact({
 	label,
@@ -98,6 +109,35 @@ export function EnrollmentDetailDialog({
 		enabled: enrollment.accessType !== "free",
 	});
 
+	const queryClient = useQueryClient();
+	const canUpdateStatus = useHasPermission("enrollments", "update");
+
+	const mutation = useMutation({
+		...useUpdateEnrollment(() => {
+			queryClient.invalidateQueries({ queryKey: enrollmentsKeys.all });
+			onOpenChange(false);
+		}),
+	});
+
+	const statusOptions =
+		enrollment.accessType === "full"
+			? [...STATUS_OPTIONS, { label: "Completed", value: "completed" }]
+			: STATUS_OPTIONS;
+
+	const statusForm = useAppForm({
+		defaultValues: { status: enrollment.status },
+		onSubmit: ({ value }) => {
+			mutation.mutate({
+				id: enrollment.id,
+				status: value.status as
+					| "active"
+					| "completed"
+					| "cancelled"
+					| "refunded",
+			});
+		},
+	});
+
 	return (
 		<ViewDialog
 			title={student.name}
@@ -105,6 +145,18 @@ export function EnrollmentDetailDialog({
 			open={isOpen}
 			onOpenChange={onOpenChange}
 			hideHeader
+			footer={
+				canUpdateStatus && (
+					<statusForm.AppForm>
+						<statusForm.SubmitButton
+							formId={STATUS_FORM_ID}
+							isPending={mutation.isPending}
+						>
+							Update status
+						</statusForm.SubmitButton>
+					</statusForm.AppForm>
+				)
+			}
 		>
 			<div className="flex flex-col gap-6 py-2">
 				<header className="flex items-start gap-4">
@@ -268,6 +320,23 @@ export function EnrollmentDetailDialog({
 						</p>
 					)}
 				</section>
+
+				{canUpdateStatus && (
+					<form
+						id={STATUS_FORM_ID}
+						onSubmit={(e) => {
+							e.preventDefault();
+							e.stopPropagation();
+							statusForm.handleSubmit();
+						}}
+					>
+						<statusForm.AppField name="status">
+							{(field) => (
+								<field.SelectField label="Status" options={statusOptions} />
+							)}
+						</statusForm.AppField>
+					</form>
+				)}
 			</div>
 		</ViewDialog>
 	);

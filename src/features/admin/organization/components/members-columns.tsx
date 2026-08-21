@@ -1,26 +1,30 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { BanIcon, PencilIcon, Trash2Icon, UserCheckIcon } from "lucide-react";
+import {
+	BanIcon,
+	MoreHorizontalIcon,
+	PencilIcon,
+	Trash2Icon,
+	UserCheckIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
 import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "#/components/ui/select";
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "#/components/ui/dropdown-menu";
+import { AccountActionsItems } from "#/features/shared/accounts/components/account-actions";
 import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { organizationKeys } from "../constants";
-import {
-	useRemoveMember,
-	useSetMemberSuspended,
-	useUpdateMemberRole,
-} from "../mutations";
-import { getRolesOptions } from "../queries";
+import { useRemoveMember, useSetMemberSuspended } from "../mutations";
 import type { IMember } from "../types";
 import { MemberFormDialog } from "./member-form-dialog";
 
@@ -44,43 +48,10 @@ const roleBadgeVariant = (
 };
 
 function MemberRoleCell({ member }: { member: IMember }) {
-	const queryClient = useQueryClient();
-	const { data: roles } = useQuery(getRolesOptions());
-	const canManage = useCanManageOrg();
-	const updateRoleConfig = useUpdateMemberRole();
-	const updateRoleMutation = useMutation({
-		mutationFn: updateRoleConfig.mutationFn,
-		onSuccess: () =>
-			queryClient.invalidateQueries({ queryKey: organizationKeys.members() }),
-	});
-
-	if (!canManage || !isManageable(member.role)) {
-		return (
-			<Badge variant={roleBadgeVariant(member.role)} className="capitalize">
-				{member.role}
-			</Badge>
-		);
-	}
-
 	return (
-		<Select
-			value={member.role}
-			onValueChange={(role) =>
-				updateRoleMutation.mutate({ memberId: member.id, role })
-			}
-			disabled={updateRoleMutation.isPending}
-		>
-			<SelectTrigger className="w-40">
-				<SelectValue />
-			</SelectTrigger>
-			<SelectContent>
-				{(roles ?? []).map((role) => (
-					<SelectItem key={role.id} value={role.role}>
-						{role.role}
-					</SelectItem>
-				))}
-			</SelectContent>
-		</Select>
+		<Badge variant={roleBadgeVariant(member.role)} className="capitalize">
+			{member.role}
+		</Badge>
 	);
 }
 
@@ -126,31 +97,52 @@ function MemberActionsCell({ member }: { member: IMember }) {
 				<PencilIcon />
 			</IconAction>
 
-			<IconAction
-				label={member.suspended ? `Restore ${label}` : `Suspend ${label}`}
-				tooltip={member.suspended ? "Restore" : "Suspend"}
-				onClick={() =>
-					member.suspended
-						? suspendMutation.mutate({
-								memberId: member.id,
-								suspended: false,
-							})
-						: setIsSuspendOpen(true)
-				}
-				isPending={suspendMutation.isPending}
-				disabled={suspendMutation.isPending}
-			>
-				{member.suspended ? <UserCheckIcon /> : <BanIcon />}
-			</IconAction>
+			<DropdownMenu>
+				<DropdownMenuTrigger asChild>
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						aria-label={`More actions for ${label}`}
+					>
+						<MoreHorizontalIcon />
+					</Button>
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align="end" className="w-52">
+					<DropdownMenuGroup>
+						<DropdownMenuItem
+							onSelect={() =>
+								member.suspended
+									? suspendMutation.mutate({
+											memberId: member.id,
+											suspended: false,
+										})
+									: setIsSuspendOpen(true)
+							}
+							disabled={suspendMutation.isPending}
+						>
+							{member.suspended ? <UserCheckIcon /> : <BanIcon />}
+							{member.suspended ? "Restore" : "Suspend"}
+						</DropdownMenuItem>
+						<DropdownMenuItem
+							variant="destructive"
+							onSelect={() => setIsRemoveOpen(true)}
+						>
+							<Trash2Icon />
+							Remove
+						</DropdownMenuItem>
+					</DropdownMenuGroup>
 
-			<IconAction
-				label={`Remove ${label}`}
-				tooltip="Remove"
-				destructive
-				onClick={() => setIsRemoveOpen(true)}
-			>
-				<Trash2Icon />
-			</IconAction>
+					<DropdownMenuSeparator />
+
+					<AccountActionsItems
+						audience="member"
+						userId={member.userId}
+						name={label}
+						onChanged={invalidate}
+						hideBlock
+					/>
+				</DropdownMenuContent>
+			</DropdownMenu>
 
 			{isEditOpen && (
 				<MemberFormDialog

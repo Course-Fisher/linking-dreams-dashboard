@@ -124,7 +124,7 @@ export function getTransactionColumns(
 								<PencilIcon className="size-4" />
 							</Button>
 						</TooltipTrigger>
-						<TooltipContent>Edit images</TooltipContent>
+						<TooltipContent>Edit transaction</TooltipContent>
 					</Tooltip>
 				</div>
 			),

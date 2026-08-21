@@ -44,6 +44,7 @@ export function StatCardGrid<T>({
 					link={stat.link}
 					linkLabel={stat.linkLabel}
 					urgent={stat.urgent}
+					tone={stat.tone}
 					className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:[animation-fill-mode:both]"
 					style={{ animationDelay: `${(animationOffset + i) * 50}ms` }}
 				/>

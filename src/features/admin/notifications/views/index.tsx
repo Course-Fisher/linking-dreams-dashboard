@@ -1,99 +1,59 @@
 import { useQuery } from "@tanstack/react-query";
-import type { SortingState } from "@tanstack/react-table";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { SendIcon } from "lucide-react";
 import { useState } from "react";
-import { Combobox } from "#/components/shared/combobox";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { SelectFilter } from "#/components/shared/select-filter";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { Button } from "#/components/ui/button";
 import { NotificationsEmptyArt } from "#/features/shared/notifications/components/notification-illustrations";
 import { useDeleteNotification } from "#/features/shared/notifications/mutations";
-import {
-	getNotificationFiltersOptions,
-	getNotificationsOptions,
-} from "#/features/shared/notifications/queries";
+import { getNotificationsOptions } from "#/features/shared/notifications/queries";
 import type { INotification } from "#/features/shared/notifications/types";
-import { getUsersOptions } from "#/features/shared/organization/queries";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
-import { notificationColumns } from "../components/columns";
-import { NotificationDetailDialog } from "../components/detail-dialog";
+import { BroadcastDetailDialog } from "../components/broadcast-detail-dialog";
+import { getNotificationColumns } from "../components/columns";
+import { NotificationFilters } from "../components/notification-filters";
 import { SendNotificationDialog } from "../components/send-dialog";
-
-const ALL = "all";
-
-const READ_ITEMS = [
-	{ value: ALL, label: "Read & unread" },
-	{ value: "unread", label: "Unread only" },
-	{ value: "read", label: "Read only" },
-];
+import { ALL } from "../constants";
 
 export function AdminNotificationsView() {
-	const [category, setCategory] = useState(ALL);
-	const [type, setType] = useState(ALL);
-	const [read, setRead] = useState(ALL);
-	const [recipientId, setRecipientId] = useState("");
-	const [page, setPage] = useState(1);
-	const [sorting, setSorting] = useState<SortingState>([
-		{ id: "createdAt", desc: true },
-	]);
+	const search = useSearch({ from: "/_protected/admin/notifications/" });
+	const navigate = useNavigate({ from: "/admin/notifications/" });
+
 	const [isSendOpen, setIsSendOpen] = useState(false);
-	const [selected, setSelected] = useState<INotification | null>(null);
+	const [selectedBroadcast, setSelectedBroadcast] =
+		useState<INotification | null>(null);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const canCreate = useHasPermission("notifications", "create");
 	const canDelete = useHasPermission("notifications", "delete");
 
-	const { data: filterOptions } = useQuery(getNotificationFiltersOptions());
-	const { data: users = [] } = useQuery(getUsersOptions());
-
-	const categoryItems = [
-		{ value: ALL, label: "All categories" },
-		...(filterOptions?.categories ?? []),
-	];
-	const typeLabels = new Map(
-		(filterOptions?.types ?? []).map((t) => [t.value, t.label]),
-	);
-	const typesInScope =
-		category === ALL
-			? (filterOptions?.types.map((t) => t.value) ?? [])
-			: (filterOptions?.categories.find((c) => c.value === category)?.types ??
-				[]);
-	const typeItems = [
-		{ value: ALL, label: "All types" },
-		...typesInScope.map((value) => ({
-			value,
-			label: typeLabels.get(value) ?? value,
-		})),
-	];
-	const recipientItems = users.map((user) => ({
-		value: user.id,
-		label: user.name,
-		description: user.email,
-		image: user.image,
-	}));
-
-	const sort = sorting[0];
 	const { data, isLoading, isFetching } = useQuery(
 		getNotificationsOptions({
-			page,
-			type: type === ALL ? undefined : type,
-			category: category === ALL ? undefined : category,
-			studentId: recipientId || undefined,
-			isRead: read === ALL ? undefined : read === "read",
-			sortBy: sort?.id as "createdAt" | "type" | "isRead" | undefined,
-			sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
+			page: search.page,
+			type: search.type || undefined,
+			category: search.category === ALL ? undefined : search.category,
+			studentId: search.recipientId || undefined,
+			audience: search.audience === ALL ? undefined : search.audience,
+			isRead: search.unreadOnly ? false : undefined,
+			sortBy: search.sortBy,
+			sortOrder: search.sortOrder,
 		}),
 	);
 
 	const deleteMutation = useDeleteNotification(() => {
 		setDeletingId(null);
-		setSelected(null);
 	});
 
 	const notifications = data?.data ?? [];
+	const hasFilters =
+		!!search.recipientId ||
+		search.audience !== ALL ||
+		search.category !== ALL ||
+		!!search.type ||
+		search.unreadOnly;
 
 	return (
 		<>
@@ -101,7 +61,7 @@ export function AdminNotificationsView() {
 				title="Notifications"
 				description="Everything the platform has sent, and a way to send one directly."
 				isLoading={isLoading}
-				isEmpty={notifications.length === 0}
+				isEmpty={!hasFilters && notifications.length === 0}
 				loading={
 					<LoadingState
 						art={<NotificationsEmptyArt />}
@@ -116,62 +76,40 @@ export function AdminNotificationsView() {
 				}
 			>
 				<ServerDataTable
-					columns={notificationColumns}
+					columns={getNotificationColumns({
+						onOpenBroadcast: setSelectedBroadcast,
+						onDelete: canDelete ? setDeletingId : undefined,
+					})}
 					data={notifications}
-					page={page}
+					page={search.page}
 					hasMore={data?.hasMore ?? false}
-					onPageChange={setPage}
-					isFetching={isFetching}
-					sorting={sorting}
-					onSortingChange={(updater) => {
-						setSorting((prev) =>
-							typeof updater === "function" ? updater(prev) : updater,
-						);
-						setPage(1);
+					onPageChange={(page) => {
+						navigate({
+							search: (prev) => ({ ...prev, page }),
+							replace: true,
+						});
 					}}
-					onRowClick={setSelected}
-					toolbar={
-						<>
-							<Combobox
-								items={recipientItems}
-								value={recipientId}
-								onSelect={(value) => {
-									setRecipientId(value);
-									setPage(1);
-								}}
-								placeholder="Recipient"
-								className="w-44"
-							/>
-							<SelectFilter
-								value={category}
-								onValueChange={(value) => {
-									setCategory(value);
-									setType(ALL);
-									setPage(1);
-								}}
-								placeholder="Category"
-								items={categoryItems}
-							/>
-							<SelectFilter
-								value={type}
-								onValueChange={(value) => {
-									setType(value);
-									setPage(1);
-								}}
-								placeholder="Type"
-								items={typeItems}
-							/>
-							<SelectFilter
-								value={read}
-								onValueChange={(value) => {
-									setRead(value);
-									setPage(1);
-								}}
-								placeholder="Status"
-								items={READ_ITEMS}
-							/>
-						</>
-					}
+					isFetching={isFetching}
+					sorting={[{ id: search.sortBy, desc: search.sortOrder === "desc" }]}
+					onSortingChange={(updater) => {
+						const next =
+							typeof updater === "function"
+								? updater([
+										{ id: search.sortBy, desc: search.sortOrder === "desc" },
+									])
+								: updater;
+						const sort = next[0];
+						navigate({
+							search: (prev) => ({
+								...prev,
+								sortBy: (sort?.id ?? "createdAt") as typeof search.sortBy,
+								sortOrder: sort?.desc === false ? "asc" : "desc",
+								page: 1,
+							}),
+							replace: true,
+						});
+					}}
+					toolbar={<NotificationFilters />}
 					actions={
 						canCreate && (
 							<Button onClick={() => setIsSendOpen(true)}>
@@ -189,15 +127,14 @@ export function AdminNotificationsView() {
 				/>
 			)}
 
-			{selected && (
-				<NotificationDetailDialog
-					key={selected.id}
-					notification={selected}
-					isOpen={!!selected}
+			{selectedBroadcast && (
+				<BroadcastDetailDialog
+					key={selectedBroadcast.broadcastId}
+					notification={selectedBroadcast}
+					isOpen={!!selectedBroadcast}
 					onOpenChange={(open) => {
-						if (!open) setSelected(null);
+						if (!open) setSelectedBroadcast(null);
 					}}
-					onDelete={canDelete ? setDeletingId : undefined}
 				/>
 			)}
 

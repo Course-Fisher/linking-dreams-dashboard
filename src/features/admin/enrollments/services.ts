@@ -37,6 +37,17 @@ export async function fetchEnrollmentTimeline(
 	return data;
 }
 
+export async function updateEnrollment({
+	id,
+	status,
+}: {
+	id: string;
+	status: "active" | "completed" | "cancelled" | "refunded";
+}) {
+	const { data } = await axiosInstance.patch(`/enrollments/${id}`, { status });
+	return data;
+}
+
 export const fetchAdminTransactions = async ({
 	pageParam,
 	params,

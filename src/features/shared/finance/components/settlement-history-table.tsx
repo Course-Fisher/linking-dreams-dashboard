@@ -1,10 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
+import { ImageIcon } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { LoadingState } from "#/components/shared/loading-state";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/components/ui/tooltip";
 import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-illustrations";
+import { SettlementDetailSheet } from "#/features/shared/finance/components/settlement-detail-sheet";
 import { getSettlementsOptions } from "#/features/shared/finance/queries";
 import type { ISettlement } from "#/features/shared/finance/types";
 import { formatDateTime } from "#/lib/date";
@@ -14,7 +21,19 @@ const columns: ColumnDef<ISettlement>[] = [
 	{
 		id: "id",
 		header: "Settlement",
-		cell: ({ row }) => <span className="font-medium">#{row.original.id}</span>,
+		cell: ({ row }) => (
+			<span className="flex items-center gap-1.5 font-medium">
+				#{row.original.id}
+				{row.original.invoiceImage && (
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<ImageIcon className="size-3.5 text-muted-foreground" />
+						</TooltipTrigger>
+						<TooltipContent>Has a receipt/invoice attached</TooltipContent>
+					</Tooltip>
+				)}
+			</span>
+		),
 	},
 	{
 		id: "covered",
@@ -70,6 +89,7 @@ export function SettlementHistoryTable({
 	instructorId?: string;
 }) {
 	const [page, setPage] = useState(1);
+	const [selected, setSelected] = useState<ISettlement | null>(null);
 	const { data, isLoading, isFetching } = useQuery(
 		getSettlementsOptions(viewerRole, instructorId, page),
 	);
@@ -91,13 +111,25 @@ export function SettlementHistoryTable({
 	}
 
 	return (
-		<ServerDataTable
-			columns={columns}
-			data={settlements}
-			page={page}
-			hasMore={data?.hasMore ?? false}
-			onPageChange={setPage}
-			isFetching={isFetching}
-		/>
+		<>
+			<ServerDataTable
+				columns={columns}
+				data={settlements}
+				page={page}
+				hasMore={data?.hasMore ?? false}
+				onPageChange={setPage}
+				isFetching={isFetching}
+				onRowClick={setSelected}
+			/>
+			{selected && (
+				<SettlementDetailSheet
+					key={selected.id}
+					settlement={selected}
+					viewerRole={viewerRole}
+					isOpen={!!selected}
+					onOpenChange={(open) => !open && setSelected(null)}
+				/>
+			)}
+		</>
 	);
 }

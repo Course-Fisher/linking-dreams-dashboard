@@ -1,46 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
+import { SendIcon } from "lucide-react";
 import { useState } from "react";
-import { ChatComposer } from "#/components/shared/chat/chat-composer";
 import { ChatThread } from "#/components/shared/chat/chat-thread";
 import type { IChatMessage } from "#/components/shared/chat/group-messages";
 import { EmptyState } from "#/components/shared/empty-state";
-import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { Spinner } from "#/components/ui/spinner";
 import {
-	usePostFeedback,
-	useRejectCourse,
-	useRequestChanges,
-	useSubmitForReview,
-} from "#/features/shared/course-review/mutations";
+	InputGroup,
+	InputGroupAddon,
+	InputGroupTextarea,
+} from "#/components/ui/input-group";
+import { Spinner } from "#/components/ui/spinner";
+import { usePostFeedback } from "#/features/shared/course-review/mutations";
 import { getReviewThreadOptions } from "#/features/shared/course-review/queries";
 import type { ReviewRole } from "#/features/shared/course-review/services";
 import type { IReviewEvent } from "#/features/shared/course-review/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
-import { RejectCourseDialog } from "./reject-course-dialog";
-import { RequestChangesDialog } from "./request-changes-dialog";
-
-const offerStatusBadge = (
-	status: NonNullable<IReviewEvent["status"]>,
-): {
-	label: string;
-	variant: React.ComponentProps<typeof Badge>["variant"];
-} => {
-	switch (status) {
-		case "accepted":
-			return { label: "Accepted", variant: "success" };
-		case "rejected":
-			return { label: "Rejected", variant: "danger" };
-		case "countered":
-			return { label: "Countered", variant: "info" };
-		default:
-			return { label: "Pending", variant: "warning" };
-	}
-};
 
 function toChatMessage(event: IReviewEvent, role: ReviewRole): IChatMessage {
 	const isOwn = event.authorRole === role;
-	const isOffer = event.percentage !== null;
 
 	return {
 		id: String(event.id),
@@ -51,52 +29,30 @@ function toChatMessage(event: IReviewEvent, role: ReviewRole): IChatMessage {
 				(event.authorRole === "admin" ? "Admin" : "Instructor")),
 		createdAt: event.createdAt,
 		isOwn,
-		variant: isOffer ? "outline" : undefined,
-		body: isOffer ? (
-			<div className="flex flex-col gap-1">
-				<span className="font-bold">{event.percentage}% revenue split</span>
-				<span className="text-muted-foreground">
-					Proposed share of every enrollment on this course.
-				</span>
-			</div>
-		) : (
-			<span className="whitespace-pre-wrap">{event.message}</span>
-		),
-		headerExtra:
-			isOffer && event.status ? (
-				<Badge variant={offerStatusBadge(event.status).variant}>
-					{offerStatusBadge(event.status).label}
-				</Badge>
-			) : null,
+		body: <span className="whitespace-pre-wrap">{event.message}</span>,
 	};
 }
 
 export function ReviewThread({
 	role,
 	courseId,
-	status,
-	isPublished,
 }: {
 	role: ReviewRole;
 	courseId: string;
-	status: "draft" | "pending" | "reviewed" | "rejected";
-	isPublished: boolean;
 }) {
 	const { data: events, isLoading } = useQuery(
 		getReviewThreadOptions(courseId),
 	);
-	const [isRequestChangesOpen, setIsRequestChangesOpen] = useState(false);
-	const [isRejectCourseOpen, setIsRejectCourseOpen] = useState(false);
 	const canUpdate = useHasPermission("courses", "update");
-
-	const submitForReview = useSubmitForReview(courseId);
-	const requestChanges = useRequestChanges(courseId, {
-		onSuccess: () => setIsRequestChangesOpen(false),
-	});
-	const rejectCourse = useRejectCourse(courseId, {
-		onSuccess: () => setIsRejectCourseOpen(false),
-	});
 	const postFeedback = usePostFeedback(courseId, role);
+	const [value, setValue] = useState("");
+
+	const send = () => {
+		const trimmed = value.trim();
+		if (!trimmed || postFeedback.isPending) return;
+		postFeedback.mutate({ message: trimmed });
+		setValue("");
+	};
 
 	if (isLoading) {
 		return (
@@ -110,66 +66,6 @@ export function ReviewThread({
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col gap-4">
-			<div className="flex flex-wrap items-center justify-between gap-2">
-				<div className="flex items-center gap-2">
-					<Badge
-						variant={
-							status === "reviewed"
-								? "default"
-								: status === "rejected"
-									? "destructive"
-									: "secondary"
-						}
-					>
-						{status === "draft"
-							? "Draft"
-							: status === "pending"
-								? "Pending review"
-								: status === "rejected"
-									? "Rejected"
-									: "Reviewed"}
-					</Badge>
-				</div>
-
-				{role === "instructor" && status !== "pending" && canUpdate && (
-					<Button
-						size="sm"
-						onClick={() => submitForReview.mutate()}
-						disabled={submitForReview.isPending}
-					>
-						{submitForReview.isPending && <Spinner />}{" "}
-						{isPublished
-							? "Submit for review to unpublish"
-							: "Submit for review"}
-					</Button>
-				)}
-
-				{role === "instructor" && status === "pending" && (
-					<span className="text-muted-foreground text-sm">
-						Waiting for admin review
-					</span>
-				)}
-
-				{role === "admin" && status === "pending" && canUpdate && (
-					<div className="flex items-center gap-2">
-						<Button
-							size="sm"
-							variant="destructive"
-							onClick={() => setIsRejectCourseOpen(true)}
-						>
-							Reject
-						</Button>
-						<Button
-							size="sm"
-							variant="outline"
-							onClick={() => setIsRequestChangesOpen(true)}
-						>
-							Request changes
-						</Button>
-					</div>
-				)}
-			</div>
-
 			<ChatThread
 				className="min-h-64 flex-1"
 				messages={thread.map((event) => toChatMessage(event, role))}
@@ -179,27 +75,32 @@ export function ReviewThread({
 			/>
 
 			{canUpdate && (
-				<ChatComposer
-					placeholder="Leave feedback…"
-					sendLabel="Send feedback"
-					isPending={postFeedback.isPending}
-					onSend={(message) => postFeedback.mutate({ message })}
-				/>
+				<InputGroup>
+					<InputGroupTextarea
+						value={value}
+						placeholder="Leave feedback…"
+						aria-label="Leave feedback"
+						className="min-h-16"
+						onChange={(e) => setValue(e.target.value)}
+						onKeyDown={(e) => {
+							if (e.key === "Enter" && !e.shiftKey) {
+								e.preventDefault();
+								send();
+							}
+						}}
+					/>
+					<InputGroupAddon align="block-end" className="justify-end">
+						<Button
+							size="sm"
+							disabled={value.trim().length === 0 || postFeedback.isPending}
+							onClick={send}
+						>
+							{postFeedback.isPending ? <Spinner /> : <SendIcon />}
+							Send feedback
+						</Button>
+					</InputGroupAddon>
+				</InputGroup>
 			)}
-
-			<RequestChangesDialog
-				isOpen={isRequestChangesOpen}
-				onOpenChange={setIsRequestChangesOpen}
-				isPending={requestChanges.isPending}
-				onConfirm={(message) => requestChanges.mutate({ message })}
-			/>
-
-			<RejectCourseDialog
-				isOpen={isRejectCourseOpen}
-				onOpenChange={setIsRejectCourseOpen}
-				isPending={rejectCourse.isPending}
-				onConfirm={(message) => rejectCourse.mutate({ message })}
-			/>
 		</div>
 	);
 }
