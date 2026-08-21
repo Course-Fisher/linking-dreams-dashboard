@@ -30,7 +30,11 @@ export function moduleLifecycleAction(
 ): ModuleLifecycleAction | null {
 	if (isSlotType(module.type)) return null;
 	if (!module.isPublished) return null;
-	if (module.status === "draft" || module.status === "scheduled") {
+	if (
+		module.status === "draft" ||
+		module.status === "upcoming" ||
+		module.status === "scheduled"
+	) {
 		return { label: "Start class", next: "live" };
 	}
 	if (module.status === "live") {

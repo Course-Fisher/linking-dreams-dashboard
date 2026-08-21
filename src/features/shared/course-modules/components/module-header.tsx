@@ -44,7 +44,9 @@ export function ModuleHeader({
 	const lifecycle = moduleLifecycleAction(courseModule);
 	const canJoin =
 		!!courseModule.joinClassUrl &&
-		(courseModule.status === "live" || courseModule.status === "scheduled");
+		(courseModule.status === "live" ||
+			courseModule.status === "scheduled" ||
+			courseModule.status === "upcoming");
 
 	return (
 		<div className="flex shrink-0 flex-col gap-3">

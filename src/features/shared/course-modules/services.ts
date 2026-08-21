@@ -10,6 +10,7 @@ import type {
 } from "./types";
 
 const modulesPath = (courseId: string) => `/courses/${courseId}/manage-modules`;
+const studentModulesPath = (courseId: string) => `/courses/${courseId}/modules`;
 
 export async function fetchCourseModules(courseId: string) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourseModule>>(
@@ -147,7 +148,7 @@ export async function respondToModuleOffer(
 	choiceId?: string,
 ) {
 	const { data } = await axiosInstance.post(
-		`${modulesPath(courseId)}/${moduleId}/respond`,
+		`${studentModulesPath(courseId)}/${moduleId}/respond`,
 		{ choiceId },
 	);
 	return data;

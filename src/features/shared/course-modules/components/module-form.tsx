@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { formatISO } from "date-fns";
 import { useAppForm } from "#/components/form";
 import { stripHtml } from "#/components/tiptap";
 import { FieldDescription, FieldLegend, FieldSet } from "#/components/ui/field";
@@ -9,10 +11,10 @@ import {
 	useUpdateModuleOffer,
 } from "#/features/shared/course-modules/mutations";
 import {
+	buildModuleSchema,
 	CHOICE_SLOTS,
 	filledChoices,
 	MIN_FILLED_CHOICES,
-	moduleSchema,
 } from "#/features/shared/course-modules/schema";
 import type { ICreateModulePayload } from "#/features/shared/course-modules/services";
 import {
@@ -32,9 +34,11 @@ import {
 	OfferLayoutArt,
 	ScheduleArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
+import { getCourseScheduleOptions } from "#/features/shared/courses/queries";
 
 const STATUS_OPTIONS = [
 	{ label: "Draft", value: "draft" },
+	{ label: "Upcoming", value: "upcoming" },
 	{ label: "Scheduled", value: "scheduled" },
 	{ label: "Live", value: "live" },
 	{ label: "Completed", value: "completed" },
@@ -149,10 +153,19 @@ function stripEmptyChoices(values: ModuleValues): ModuleValues {
 	};
 }
 
-type ModuleValues = ICreateModulePayload;
+type ModuleValues = ICreateModulePayload & { date: string };
 
-function stripEmptySchedule(values: ModuleValues): ModuleValues {
-	const next = { ...values };
+const DEFAULT_START_HOUR = "09:00:00";
+const DEFAULT_END_HOUR = "10:00:00";
+
+function mergeDayAndHour(day: string, hour: string): string {
+	const [y = 0, mo = 1, d = 1] = day.split("-").map(Number);
+	const [h = 0, mi = 0, sec = 0] = hour.split(":").map(Number);
+	return formatISO(new Date(y, mo - 1, d, h, mi, sec, 0));
+}
+
+function stripEmptySchedule(values: ModuleValues): ICreateModulePayload {
+	const { date: _date, ...next } = values;
 	if (!next.liveStartedAt?.trim()) delete next.liveStartedAt;
 	if (!next.liveEndedAt?.trim()) delete next.liveEndedAt;
 	return next;
@@ -187,6 +200,7 @@ function ModuleFormFields({
 	const createOfferMutation = useCreateOfferModule(courseId, onSuccess);
 	const updateMutation = useUpdateCourseModule(courseId, onSuccess);
 	const updateOfferMutation = useUpdateModuleOffer(courseId, onSuccess);
+	const { data: courseSchedule } = useQuery(getCourseScheduleOptions(courseId));
 
 	const form = useAppForm({
 		defaultValues: {
@@ -194,6 +208,11 @@ function ModuleFormFields({
 			description: initialValues?.description ?? "",
 			joinClassUrl: initialValues?.joinClassUrl ?? "",
 			recordedClassUrl: initialValues?.recordedClassUrl ?? "",
+			date: initialValues?.liveStartedAt
+				? formatISO(new Date(initialValues.liveStartedAt), {
+						representation: "date",
+					})
+				: "",
 			liveStartedAt: initialValues?.liveStartedAt ?? "",
 			liveEndedAt: initialValues?.liveEndedAt ?? "",
 			isPublished: initialValues?.isPublished ?? false,
@@ -202,7 +221,7 @@ function ModuleFormFields({
 			offerData: initialValues?.offerData ?? undefined,
 			cancellationReason: initialValues?.cancellationReason ?? "",
 		},
-		validators: { onSubmit: moduleSchema },
+		validators: { onSubmit: buildModuleSchema(courseSchedule) },
 		onSubmit: async ({ value: submitted }) => {
 			const value = stripEmptySchedule(stripEmptyChoices(submitted));
 
@@ -281,14 +300,49 @@ function ModuleFormFields({
 						)}
 					</form.AppField>
 					{!isOffer && (
-						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-							<form.AppField name="liveStartedAt">
-								{(field) => <field.DateTimeField label="Starts" />}
+						<>
+							<form.AppField
+								name="date"
+								listeners={{
+									onChange: ({ value }) => {
+										if (!value) return;
+										form.setFieldValue(
+											"liveStartedAt",
+											mergeDayAndHour(
+												value,
+												courseSchedule?.startHour ?? DEFAULT_START_HOUR,
+											),
+										);
+										form.setFieldValue(
+											"liveEndedAt",
+											mergeDayAndHour(
+												value,
+												courseSchedule?.endHour ?? DEFAULT_END_HOUR,
+											),
+										);
+									},
+								}}
+							>
+								{(field) => (
+									<field.DateField
+										label="Date"
+										description={
+											courseSchedule?.startHour && courseSchedule?.endHour
+												? `Picking a day sets the window to the course's class hours, ${courseSchedule.startHour.slice(0, 5)}-${courseSchedule.endHour.slice(0, 5)}. Adjust either end below if this one differs.`
+												: "Picking a day sets the window to the course's class hours. Adjust either end below if this one differs."
+										}
+									/>
+								)}
 							</form.AppField>
-							<form.AppField name="liveEndedAt">
-								{(field) => <field.DateTimeField label="Ends" />}
-							</form.AppField>
-						</div>
+							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+								<form.AppField name="liveStartedAt">
+									{(field) => <field.DateTimeField label="Starts" />}
+								</form.AppField>
+								<form.AppField name="liveEndedAt">
+									{(field) => <field.DateTimeField label="Ends" />}
+								</form.AppField>
+							</div>
+						</>
 					)}
 					<form.AppField name="status">
 						{(field) => (

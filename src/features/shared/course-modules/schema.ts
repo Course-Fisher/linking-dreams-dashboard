@@ -16,6 +16,21 @@ export function filledChoices<T extends { label: string }>(
 	return (choices ?? []).filter((choice) => choice.label.trim().length > 0);
 }
 
+export interface CourseWindow {
+	startTime?: string | null;
+	endTime?: string | null;
+}
+
+function sameOrBefore(a: string, b: string) {
+	return startOfDay(new Date(a)) <= startOfDay(new Date(b));
+}
+
+function startOfDay(date: Date) {
+	const day = new Date(date);
+	day.setHours(0, 0, 0, 0);
+	return day;
+}
+
 export const moduleSchema = z
 	.object({
 		title: z.string().min(1, "Title is required"),
@@ -24,6 +39,7 @@ export const moduleSchema = z
 			.refine((html) => stripHtml(html).length > 0, "Description is required"),
 		joinClassUrl: z.string(),
 		recordedClassUrl: z.string(),
+		date: z.string(),
 		liveStartedAt: z.string(),
 		liveEndedAt: z.string(),
 		isPublished: z.boolean(),
@@ -76,6 +92,32 @@ export const moduleSchema = z
 			path: ["liveEndedAt"],
 		},
 	);
+
+export function buildModuleSchema(course: CourseWindow | undefined) {
+	return moduleSchema
+		.refine(
+			(v) =>
+				isSlotType(v.type) ||
+				!v.liveStartedAt.trim() ||
+				!course?.startTime ||
+				sameOrBefore(course.startTime, v.liveStartedAt),
+			{
+				message: "This class starts before the course does",
+				path: ["liveStartedAt"],
+			},
+		)
+		.refine(
+			(v) =>
+				isSlotType(v.type) ||
+				!v.liveEndedAt.trim() ||
+				!course?.endTime ||
+				sameOrBefore(v.liveEndedAt, course.endTime),
+			{
+				message: "This class ends after the course does",
+				path: ["liveEndedAt"],
+			},
+		);
+}
 
 export type IModuleFormValues = z.infer<typeof moduleSchema>;
 

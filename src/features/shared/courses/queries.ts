@@ -1,9 +1,14 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
-import { courseReviewsKeys, courseStudentsKeys } from "./constants";
+import {
+	courseReviewsKeys,
+	courseScheduleKeys,
+	courseStudentsKeys,
+} from "./constants";
 import {
 	type CourseReviewsParams,
 	type CourseStudentsParams,
 	fetchCourseReviews,
+	fetchCourseSchedule,
 	fetchCourseStudents,
 } from "./services";
 
@@ -29,4 +34,12 @@ export const getCourseReviewsOptions = (
 		enabled: courseId.length > 0,
 		staleTime: 5 * 60 * 1000,
 		placeholderData: keepPreviousData,
+	});
+
+export const getCourseScheduleOptions = (courseId: string) =>
+	queryOptions({
+		queryKey: courseScheduleKeys.detail(courseId),
+		queryFn: () => fetchCourseSchedule(courseId),
+		enabled: courseId.length > 0,
+		staleTime: 5 * 60 * 1000,
 	});

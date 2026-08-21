@@ -4,6 +4,7 @@ export const MODULE_STATUSES = [
 	"live",
 	"completed",
 	"cancelled",
+	"upcoming",
 ] as const;
 
 export type ModuleStatus = (typeof MODULE_STATUSES)[number];

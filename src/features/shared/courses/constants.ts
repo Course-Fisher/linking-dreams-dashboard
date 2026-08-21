@@ -9,3 +9,8 @@ export const courseReviewsKeys = {
 	list: (courseId: string, params?: Record<string, unknown>) =>
 		[...courseReviewsKeys.all, courseId, params] as const,
 };
+
+export const courseScheduleKeys = {
+	all: ["course-schedule"] as const,
+	detail: (courseId: string) => [...courseScheduleKeys.all, courseId] as const,
+};

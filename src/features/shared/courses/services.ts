@@ -41,3 +41,17 @@ export async function fetchCourseReviews(
 	);
 	return data;
 }
+
+export interface ICourseSchedule {
+	startTime?: string | null;
+	endTime?: string | null;
+	startHour?: string | null;
+	endHour?: string | null;
+}
+
+export async function fetchCourseSchedule(courseId: string) {
+	const { data } = await axiosInstance.get<ICourseSchedule>(
+		`/courses/${courseId}`,
+	);
+	return data;
+}

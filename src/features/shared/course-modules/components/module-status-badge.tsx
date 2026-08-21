@@ -7,6 +7,7 @@ const STATUS_VARIANT: Record<
 	ComponentProps<typeof Badge>["variant"]
 > = {
 	draft: "neutral",
+	upcoming: "neutral",
 	scheduled: "info",
 	live: "success",
 	completed: "neutral",
