@@ -139,11 +139,6 @@ function stripEmptyChoices(values: ModuleValues): ModuleValues {
 	};
 }
 
-function stripOfferSchedule(values: ModuleValues): ModuleValues {
-	if (values.type !== "offer") return values;
-	return { ...values, startTime: "", endTime: "" };
-}
-
 interface ModuleFormProps {
 	courseId: string;
 	initialValues?: ICourseModule;
@@ -168,7 +163,7 @@ export function ModuleForm(props: ModuleFormProps) {
 
 	return (
 		<ModuleFormFields
-			key={carriedOver ? `carried-${carriedOver.startTime}` : "blank"}
+			key={carriedOver ? `carried-${carriedOver.joinClassUrl}` : "blank"}
 			{...props}
 			carriedOver={carriedOver}
 		/>
@@ -199,8 +194,6 @@ function ModuleFormFields({
 			joinClassUrl:
 				initialValues?.joinClassUrl ?? carriedOver?.joinClassUrl ?? "",
 			recordedClassUrl: initialValues?.recordedClassUrl ?? "",
-			startTime: initialValues?.startTime ?? carriedOver?.startTime ?? "",
-			endTime: initialValues?.endTime ?? carriedOver?.endTime ?? "",
 			isPublished: initialValues?.isPublished ?? false,
 			status: initialValues?.status ?? "draft",
 			type: initialValues?.type ?? "regular",
@@ -208,7 +201,7 @@ function ModuleFormFields({
 		},
 		validators: { onSubmit: moduleSchema },
 		onSubmit: async ({ value: submitted }) => {
-			const value = stripOfferSchedule(stripEmptyChoices(submitted));
+			const value = stripEmptyChoices(submitted);
 
 			if (externalSubmit) {
 				externalSubmit(value);
@@ -263,15 +256,12 @@ function ModuleFormFields({
 					: "Name this live class",
 			description: isOffer
 				? "Give it a title and status."
-				: carriedOver && !isEdit
-					? "Give it a title, schedule, and status. The times carry over from your last class, same slot, next week."
-					: "Give it a title, schedule, and status.",
+				: "Give it a title and status. The class window comes from the course.",
 			art: LessonBasicsArt,
 			canAdvance: (v) =>
 				v.title.trim().length > 0 &&
 				!!v.status?.trim() &&
-				(!isOffer || OFFER_STATUSES.includes(v.status)) &&
-				(isOffer || (!!v.startTime?.trim() && !!v.endTime?.trim())),
+				(!isOffer || OFFER_STATUSES.includes(v.status)),
 			render: () => (
 				<>
 					<form.AppField name="title">
@@ -283,16 +273,6 @@ function ModuleFormFields({
 							/>
 						)}
 					</form.AppField>
-					{!isOffer && (
-						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-							<form.AppField name="startTime">
-								{(field) => <field.DateTimeField label="Start time" />}
-							</form.AppField>
-							<form.AppField name="endTime">
-								{(field) => <field.DateTimeField label="End time" />}
-							</form.AppField>
-						</div>
-					)}
 					<form.AppField name="status">
 						{(field) => (
 							<field.SelectField

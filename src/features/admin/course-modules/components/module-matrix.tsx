@@ -18,7 +18,6 @@ import {
 	MatrixLegend,
 } from "#/features/shared/course-modules/components/matrix-cell";
 import { getModuleMatrixOptions } from "#/features/shared/course-modules/queries";
-import { formatDateTime } from "#/lib/date";
 
 export function ModuleMatrix({ courseId }: { courseId: string }) {
 	const { data, isLoading, isError, refetch } = useQuery(
@@ -83,11 +82,6 @@ export function ModuleMatrix({ courseId }: { courseId: string }) {
 												</TooltipTrigger>
 												<TooltipContent>
 													<p className="font-medium">{module.title}</p>
-													<p className="text-xs">
-														{module.startTime
-															? formatDateTime(module.startTime)
-															: "No schedule set"}
-													</p>
 												</TooltipContent>
 											</Tooltip>
 										</th>

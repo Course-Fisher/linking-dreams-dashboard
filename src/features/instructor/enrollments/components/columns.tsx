@@ -146,11 +146,6 @@ function moduleColumns(modules: IMatrixCellModule[]): ColumnDef<IEnrollment>[] {
 				</TooltipTrigger>
 				<TooltipContent>
 					<p className="font-medium">{module.title}</p>
-					<p className="text-xs">
-						{module.startTime
-							? formatDateTime(module.startTime)
-							: "No schedule set"}
-					</p>
 				</TooltipContent>
 			</Tooltip>
 		),

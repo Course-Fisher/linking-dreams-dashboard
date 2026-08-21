@@ -19,7 +19,6 @@ import { ModuleStatusBadge } from "#/features/shared/course-modules/components/m
 import { useUpdateCourseModule } from "#/features/shared/course-modules/mutations";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
 import {
-	formatModuleLiveWindow,
 	formatModuleSchedule,
 	moduleLifecycleAction,
 } from "#/features/shared/course-modules/utils";
@@ -37,7 +36,6 @@ export function ModuleHeader({
 	const statusMutation = useUpdateCourseModule(courseId);
 
 	const schedule = formatModuleSchedule(courseModule);
-	const liveWindow = formatModuleLiveWindow(courseModule);
 	const lifecycle = moduleLifecycleAction(courseModule);
 	const canJoin =
 		!!courseModule.joinClassUrl &&
@@ -77,8 +75,7 @@ export function ModuleHeader({
 
 					<p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
 						<CalendarIcon className="size-3.5 shrink-0" aria-hidden />
-						{schedule ?? "No schedule set"}
-						{liveWindow && <span>· {liveWindow}</span>}
+						{schedule ?? "No schedule set on the course"}
 					</p>
 				</div>
 
