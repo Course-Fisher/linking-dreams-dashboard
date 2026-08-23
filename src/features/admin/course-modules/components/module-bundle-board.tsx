@@ -57,13 +57,15 @@ type BoardValue = z.infer<typeof boardSchema>;
 function groupsFromBundles(bundles: IModuleBundle[]) {
 	const ordered = [...bundles].sort((a, b) => a.order - b.order);
 	const groups: Group[] = ordered.map((bundle, i) => ({
-		id: bundle.id,
+		id: String(bundle.id),
 		title: bundle.title ?? `Group ${i + 1}`,
 		price: Number(bundle.price),
 	}));
 	const assignment: Record<string, string> = {};
 	ordered.forEach((bundle) => {
-		for (const id of bundle.moduleIds) assignment[String(id)] = bundle.id;
+		for (const id of bundle.moduleIds) {
+			assignment[String(id)] = String(bundle.id);
+		}
 	});
 	return { groups, assignment };
 }
@@ -77,7 +79,7 @@ function bucketByGroup(
 	map.set(UNASSIGNED, []);
 	for (const group of groups) map.set(group.id, []);
 	for (const module of modules) {
-		const groupId = assignment[module.id] ?? UNASSIGNED;
+		const groupId = assignment[String(module.id)] ?? UNASSIGNED;
 		(map.get(groupId) ?? map.get(UNASSIGNED))?.push(module);
 	}
 	return map;

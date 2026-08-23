@@ -45,10 +45,11 @@ function MetaTile({
 }
 
 export function CourseSidebar({ course, lecturesCount }: CourseSidebarProps) {
+	const listPrice = Number(course.price ?? 0);
+	const discounted = Number(course.discountedPrice ?? 0);
 	const hasDiscount =
-		!course.isFree &&
-		course.discountedPrice != null &&
-		Number(course.discountedPrice) < Number(course.price);
+		!course.isFree && discounted > 0 && discounted < listPrice;
+	const effectivePrice = hasDiscount ? discounted : listPrice;
 
 	return (
 		<Card className="py-4 lg:sticky lg:top-4">
@@ -59,7 +60,7 @@ export function CourseSidebar({ course, lecturesCount }: CourseSidebarProps) {
 					) : (
 						<>
 							<span className="text-3xl font-bold">
-								{formatNumber(course.discountedPrice ?? course.price)}
+								{formatNumber(effectivePrice)}
 							</span>
 							<span className="text-sm text-muted-foreground">USD</span>
 							{hasDiscount && (

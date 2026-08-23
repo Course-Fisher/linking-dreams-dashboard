@@ -28,14 +28,14 @@ export interface CourseListParams extends SearchPaginationParams {
 
 export async function fetchCourses(params?: CourseListParams) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
-		"/courses",
+		"/dashboard/courses",
 		{ params: { ...params, limit: params?.limit ?? 10 } },
 	);
 	return data;
 }
 
 export async function fetchCourse(id: string) {
-	const { data } = await axiosInstance.get<ICourse>(`/courses/${id}`);
+	const { data } = await axiosInstance.get<ICourse>(`/dashboard/courses/${id}`);
 	return data;
 }
 
@@ -178,6 +178,8 @@ export async function reorderLessons(
 export { fetchCourseStudents } from "#/features/shared/courses/services";
 
 const reviewsPath = (courseId: string) => `/courses/${courseId}/reviews`;
+const staffReviewsPath = (courseId: string) =>
+	`/dashboard/courses/${courseId}/reviews`;
 
 export async function fetchCourseReviews(
 	courseId: string,
@@ -189,7 +191,7 @@ export async function fetchCourseReviews(
 	},
 ) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IReview>>(
-		reviewsPath(courseId),
+		staffReviewsPath(courseId),
 		{ params },
 	);
 	return data;

@@ -1,3 +1,5 @@
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import axios from "axios";
 import { toast } from "sonner";
 import { getLocale } from "#/lib/i18n/locale";
@@ -27,8 +29,20 @@ const api = axios.create({
 	paramsSerializer: serializeParams,
 });
 
+const forwardedCookie = createIsomorphicFn()
+	.server(() => {
+		try {
+			return getRequestHeader("cookie");
+		} catch {
+			return undefined;
+		}
+	})
+	.client(() => undefined);
+
 api.interceptors.request.use((config) => {
 	config.headers.set("Accept-Language", getLocale());
+	const cookie = forwardedCookie();
+	if (cookie) config.headers.set("Cookie", cookie);
 	return config;
 });
 

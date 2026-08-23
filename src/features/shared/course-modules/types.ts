@@ -123,8 +123,8 @@ export interface IModuleMatrix {
 }
 
 export interface IModuleBundle {
-	id: string;
-	courseId: string;
+	id: number;
+	courseId: number;
 	title?: string | null;
 	price: string;
 	order: number;
