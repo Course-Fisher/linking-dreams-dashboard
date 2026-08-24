@@ -15,14 +15,14 @@ import type { IAdminDashboardOverview, IAdminDashboardRevenue } from "./types";
 
 export const fetchAdminDashboardOverview = async () => {
 	const { data } = await axiosInstance.get<IAdminDashboardOverview>(
-		"/dashboard/overview",
+		"/admin/dashboard/overview",
 	);
 	return data;
 };
 
 export const fetchAdminDashboardRevenue = async (params?: DateRangeParams) => {
 	const { data } = await axiosInstance.get<IAdminDashboardRevenue>(
-		"/dashboard/revenue",
+		"/admin/dashboard/revenue",
 		{ params },
 	);
 	return data;
@@ -32,7 +32,7 @@ export const fetchAdminDashboardCourses = async (
 	params?: CursorSearchPaginationParams & { isPublished?: boolean },
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
-		"/dashboard/courses",
+		"/admin/dashboard/courses",
 		{ params },
 	);
 	return data;
@@ -42,7 +42,7 @@ export const fetchAdminDashboardStudents = async (
 	params?: CursorSearchPaginationParams,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
-		"/dashboard/students",
+		"/admin/dashboard/students",
 		{ params },
 	);
 	return data;
@@ -52,7 +52,7 @@ export const fetchAdminDashboardEnrollments = async (
 	params?: CursorStatusPaginationParams,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IEnrollment>>(
-		"/dashboard/enrollments",
+		"/admin/dashboard/enrollments",
 		{ params },
 	);
 	return data;
@@ -62,7 +62,7 @@ export const fetchAdminDashboardTransactions = async (
 	params?: CursorStatusPaginationParams,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ITransaction>>(
-		"/dashboard/transactions",
+		"/admin/dashboard/transactions",
 		{ params },
 	);
 	return data;

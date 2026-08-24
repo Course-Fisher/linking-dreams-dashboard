@@ -46,16 +46,16 @@ const HeaderBreadCrumb = () => {
 	}
 
 	return (
-		<Breadcrumb>
-			<BreadcrumbList>
+		<Breadcrumb className="min-w-0">
+			<BreadcrumbList className="min-w-0 flex-nowrap">
 				{breadcrumbs.map((crumb, index) => {
 					const isLast = index === breadcrumbs.length - 1;
 
 					return (
 						<Fragment key={crumb.path}>
-							<BreadcrumbItem className={isLast ? undefined : "hidden md:flex"}>
+							<BreadcrumbItem className={isLast ? "min-w-0" : "hidden md:flex"}>
 								{isLast ? (
-									<BreadcrumbPage className="max-w-[45vw] truncate md:max-w-none">
+									<BreadcrumbPage className="block min-w-0 truncate">
 										{crumb.label}
 									</BreadcrumbPage>
 								) : (

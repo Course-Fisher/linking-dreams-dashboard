@@ -7,7 +7,7 @@ import type {
 
 export async function fetchActivity(params?: IActivityParams) {
 	const { data } = await axiosInstance.get<IActivityPage>(
-		"/organization/activity",
+		"/admin/activity",
 		{ params },
 	);
 	return data;
@@ -15,7 +15,7 @@ export async function fetchActivity(params?: IActivityParams) {
 
 export async function fetchActivityFilters() {
 	const { data } = await axiosInstance.get<IActivityFilterOptions>(
-		"/organization/activity/filters",
+		"/admin/activity/filters",
 	);
 	return data;
 }

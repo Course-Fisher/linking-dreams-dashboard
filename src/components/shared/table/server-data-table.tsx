@@ -77,12 +77,12 @@ export function ServerDataTable<TData, TValue>({
       {(toolbar || actions) && (
         <div className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
           {toolbar && (
-            <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center [&>*]:w-full sm:[&>*]:w-auto">
               {toolbar}
             </div>
           )}
           {actions && (
-            <div className="flex flex-wrap items-center gap-2">{actions}</div>
+            <div className="flex flex-wrap items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div>
           )}
         </div>
       )}

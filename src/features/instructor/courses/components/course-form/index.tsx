@@ -176,8 +176,8 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 	const Art = current.art;
 
 	return (
-		<div className="-mx-4 flex h-[580px] flex-1 flex-col overflow-hidden">
-			<div className="flex flex-col gap-3 border-y bg-muted/30 px-5 py-4 sm:px-8">
+		<div className="flex min-h-[32rem] flex-1 flex-col overflow-hidden sm:-mx-4 sm:h-[580px] sm:min-h-0">
+			<div className="flex flex-col gap-3 border-y bg-muted/30 px-4 py-4 sm:px-8">
 				<div className="flex items-center justify-between">
 					<span className="text-xs text-muted-foreground">New course</span>
 					<span className="text-xs tabular-nums text-muted-foreground">
@@ -225,7 +225,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 				</div>
 
 				<form
-					className="flex min-h-0 flex-col justify-between p-6 sm:p-8"
+					className="flex min-h-0 flex-col justify-between p-4 sm:p-8"
 					onSubmit={onSubmit}
 				>
 					<AnimatePresence mode="wait" custom={dir}>

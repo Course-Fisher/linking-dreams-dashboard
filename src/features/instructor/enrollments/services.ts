@@ -21,7 +21,7 @@ export async function getInstructorDashboardEnrollments(
 	params?: EnrollmentsPageParams,
 ): Promise<IPagedResponse<IEnrollment>> {
 	const { data } = await axiosInstance.get<IPagedResponse<IEnrollment>>(
-		"/dashboard/enrollments",
+		"/instructor/dashboard/enrollments",
 		{ params },
 	);
 	return data;
@@ -31,7 +31,7 @@ export async function fetchInstructorEnrollment(
 	id: string,
 ): Promise<IEnrollment | null> {
 	const { data } = await axiosInstance.get<IPagedResponse<IEnrollment>>(
-		"/dashboard/enrollments",
+		"/instructor/dashboard/enrollments",
 		{ params: { id, limit: 1 } },
 	);
 	return data.data[0] ?? null;
@@ -44,7 +44,7 @@ export async function updateEnrollment({
 	id: string;
 	status: "active" | "completed" | "cancelled" | "refunded";
 }) {
-	const { data } = await axiosInstance.patch(`/enrollments/${id}`, { status });
+	const { data } = await axiosInstance.patch(`/instructor/enrollments/${id}`, { status });
 	return data;
 }
 
@@ -56,7 +56,7 @@ export const fetchInstructorTransactions = async ({
 	params?: StatusPaginationParams;
 }) => {
 	const { data } = await axiosInstance.get<ITransactionsResponse>(
-		"/dashboard/transactions",
+		"/instructor/dashboard/transactions",
 		{
 			params: { ...params, page: pageParam, limit: params?.limit ?? 10 },
 		},

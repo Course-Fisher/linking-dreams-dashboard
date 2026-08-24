@@ -14,7 +14,7 @@ export async function getAdminDashboardEnrollments(
 	params?: EnrollmentsPageParams,
 ): Promise<IPagedResponse<IEnrollment>> {
 	const { data } = await axiosInstance.get<IPagedResponse<IEnrollment>>(
-		"/dashboard/enrollments",
+		"/admin/dashboard/enrollments",
 		{ params },
 	);
 	return data;
@@ -22,7 +22,7 @@ export async function getAdminDashboardEnrollments(
 
 export async function fetchEnrollment(id: string): Promise<IEnrollment | null> {
 	const { data } = await axiosInstance.get<IPagedResponse<IEnrollment>>(
-		"/dashboard/enrollments",
+		"/admin/dashboard/enrollments",
 		{ params: { id, limit: 1 } },
 	);
 	return data.data[0] ?? null;
@@ -32,7 +32,7 @@ export async function fetchEnrollmentTimeline(
 	id: string,
 ): Promise<IEnrollmentTimeline> {
 	const { data } = await axiosInstance.get<IEnrollmentTimeline>(
-		`/enrollments/${id}/timeline`,
+		`/admin/enrollments/${id}/timeline`,
 	);
 	return data;
 }
@@ -44,7 +44,7 @@ export async function updateEnrollment({
 	id: string;
 	status: "active" | "completed" | "cancelled" | "refunded";
 }) {
-	const { data } = await axiosInstance.patch(`/enrollments/${id}`, { status });
+	const { data } = await axiosInstance.patch(`/admin/enrollments/${id}`, { status });
 	return data;
 }
 
@@ -56,7 +56,7 @@ export const fetchAdminTransactions = async ({
 	params?: StatusPaginationParams;
 }) => {
 	const { data } = await axiosInstance.get<ITransactionsResponse>(
-		"/dashboard/transactions",
+		"/admin/dashboard/transactions",
 		{
 			params: { ...params, page: pageParam, limit: params?.limit ?? 10 },
 		},

@@ -34,7 +34,7 @@ export const useCreateBanner = (onSuccess?: () => void) => ({
 		image?: File | null;
 	}) => {
 		const { body, headers } = toRequestBody(payload, image);
-		const { data } = await axiosInstance.post<IBanner>("/banners", body, {
+		const { data } = await axiosInstance.post<IBanner>("/admin/banners", body, {
 			headers,
 		});
 		return data;
@@ -54,7 +54,7 @@ export const useUpdateBanner = (onSuccess?: () => void) => ({
 	}) => {
 		const { body, headers } = toRequestBody(payload, image);
 		const { data } = await axiosInstance.patch<IBanner>(
-			`/banners/${id}`,
+			`/admin/banners/${id}`,
 			body,
 			{
 				headers,
@@ -67,7 +67,7 @@ export const useUpdateBanner = (onSuccess?: () => void) => ({
 
 export const useDeleteBanner = (onSuccess?: () => void) => ({
 	mutationFn: async (id: number) => {
-		await axiosInstance.delete(`/banners/${id}`);
+		await axiosInstance.delete(`/admin/banners/${id}`);
 	},
 	onSuccess,
 });

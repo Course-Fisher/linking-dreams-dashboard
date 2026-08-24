@@ -1,5 +1,5 @@
-import { useQueries, useQuery } from "@tanstack/react-query";
-import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
+import { useQueries } from "@tanstack/react-query";
+import { useCurrentAccess } from "#/features/shared/organization/current-access-context";
 import { useSectionOptions } from "#/features/shared/sections/hooks";
 import { getSectionLessonsOptions } from "./queries";
 
@@ -9,7 +9,7 @@ export interface LessonOption {
 }
 
 export function useLessonFieldOptions(courseId: string): LessonOption[] {
-	const { data: organization } = useQuery(getCurrentOrganizationOptions());
+	const { data: organization } = useCurrentAccess();
 	const { sections } = useSectionOptions(courseId);
 
 	const lessonQueries = useQueries({

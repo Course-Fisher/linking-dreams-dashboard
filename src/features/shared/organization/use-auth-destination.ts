@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { getCurrentOrganizationOptions as getInstructorAccessOptions } from "#/features/instructor/organization/queries";
 import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
@@ -16,9 +17,20 @@ export function useAuthDestination(redirect?: string): AuthDestination {
 		data: organization,
 		isPending: isOrgPending,
 		isError: isOrgError,
-		fetchStatus,
+		fetchStatus: orgFetchStatus,
 	} = useQuery({
-		...getCurrentOrganizationOptions(),
+		...getCurrentOrganizationOptions(true),
+		enabled: !!session?.user,
+		retry: false,
+	});
+
+	const {
+		data: instructorAccess,
+		isPending: isInstructorPending,
+		isError: isInstructorError,
+		fetchStatus: instructorFetchStatus,
+	} = useQuery({
+		...getInstructorAccessOptions(true),
 		enabled: !!session?.user,
 		retry: false,
 	});
@@ -26,18 +38,23 @@ export function useAuthDestination(redirect?: string): AuthDestination {
 	if (isSessionPending) return { status: "pending" };
 	if (!session?.user) return { status: "unauthenticated" };
 
-	if (isOrgPending && fetchStatus !== "idle") return { status: "pending" };
+	if (
+		(isOrgPending && orgFetchStatus !== "idle") ||
+		(isInstructorPending && instructorFetchStatus !== "idle")
+	) {
+		return { status: "pending" };
+	}
 
 	if (organization?.kind === "platform") {
 		return { status: "ready", to: redirect ?? "/admin" };
 	}
-	if (organization?.kind === "instructor") {
+	if (instructorAccess?.kind === "instructor") {
 		return { status: "ready", to: redirect ?? "/instructor" };
 	}
 
-	if (session.user.accountType === "instructor" && !isOrgError) {
+	if (session.user.accountType === "instructor") {
 		return { status: "ready", to: redirect ?? "/onboarding" };
 	}
 
-	return { status: "no-workspace", isError: isOrgError };
+	return { status: "no-workspace", isError: isOrgError || isInstructorError };
 }

@@ -7,7 +7,7 @@ import { formatDateTime } from "#/lib/date";
 
 function Fact({ label, value }: { label: string; value: ReactNode }) {
 	return (
-		<div className="flex flex-col gap-1">
+		<div className="flex min-w-0 flex-col gap-1">
 			<dt className="text-xs text-muted-foreground">{label}</dt>
 			<dd className="text-sm font-semibold">{value}</dd>
 		</div>
@@ -59,7 +59,7 @@ export function AdvertisementDetailDialog({
 					</Badge>
 				</header>
 
-				<dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-lg border bg-muted/30 p-4 sm:grid-cols-3">
+				<dl className="grid grid-cols-1 gap-x-6 gap-y-4 rounded-lg border bg-muted/30 p-4 min-[420px]:grid-cols-2 sm:grid-cols-3">
 					<Fact
 						label="Type"
 						value={

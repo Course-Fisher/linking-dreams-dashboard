@@ -8,8 +8,8 @@ import type {
 
 const basePath = (audience: AccountAudience, userId: string) =>
 	audience === "member"
-		? `/organization/accounts/${userId}`
-		: `/${audience === "student" ? "students" : "instructors"}/${userId}/account`;
+		? `/admin/organization/accounts/${userId}`
+		: `/admin/${audience === "student" ? "students" : "instructors"}/${userId}/account`;
 
 export const fetchAccountSessions = async (
 	audience: AccountAudience,

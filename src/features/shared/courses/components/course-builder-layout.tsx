@@ -239,10 +239,10 @@ export function CourseBuilderLayout<NavKey extends string>({
 			>
 				<div className="flex shrink-0 flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
 					<div className="flex min-w-0 flex-col gap-2">
-						<div className="flex items-center gap-2">
+						<div className="flex min-w-0 items-center gap-2">
 							<h1
 								className={cn(
-									"truncate font-bold",
+									"min-w-0 truncate font-bold",
 									variant === "card" ? "text-lg" : "text-2xl tracking-tight",
 								)}
 							>

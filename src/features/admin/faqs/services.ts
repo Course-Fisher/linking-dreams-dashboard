@@ -15,27 +15,27 @@ export interface FaqListParams extends Record<string, unknown> {
 }
 
 export const fetchFaqs = async (params?: FaqListParams) => {
-	const { data } = await axiosInstance.get<IFaqsPage>("/faqs", {
+	const { data } = await axiosInstance.get<IFaqsPage>("/admin/faqs", {
 		params: { limit: 10, ...params },
 	});
 	return data;
 };
 
 export const fetchFaqCategories = async () => {
-	const { data } = await axiosInstance.get<string[]>("/faqs/categories");
+	const { data } = await axiosInstance.get<string[]>("/admin/faqs/categories");
 	return data;
 };
 
 export const createFaq = async (payload: ICreateFaqPayload) => {
-	const { data } = await axiosInstance.post<IFaq>("/faqs", payload);
+	const { data } = await axiosInstance.post<IFaq>("/admin/faqs", payload);
 	return data;
 };
 
 export const updateFaq = async (id: number, payload: IUpdateFaqPayload) => {
-	const { data } = await axiosInstance.patch<IFaq>(`/faqs/${id}`, payload);
+	const { data } = await axiosInstance.patch<IFaq>(`/admin/faqs/${id}`, payload);
 	return data;
 };
 
 export const deleteFaq = async (id: number) => {
-	await axiosInstance.delete(`/faqs/${id}`);
+	await axiosInstance.delete(`/admin/faqs/${id}`);
 };

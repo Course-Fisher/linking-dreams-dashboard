@@ -42,7 +42,7 @@ export function getNotificationColumns({
 			header: "Message",
 			enableSorting: false,
 			cell: ({ row }) => (
-				<span className="block max-w-md truncate font-medium">
+				<span className="block max-w-full truncate font-medium sm:max-w-md">
 					{row.original.message}
 				</span>
 			),

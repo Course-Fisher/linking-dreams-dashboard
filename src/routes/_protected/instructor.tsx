@@ -5,6 +5,7 @@ import { NotFoundView } from "#/components/shared/not-found";
 import InstructorSidebar from "#/features/instructor/layout/instructor-sidebar";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
 import { getCurrentOrganizationOptions } from "#/features/instructor/organization/queries";
+import { CurrentAccessProvider } from "#/features/shared/organization/current-access-context";
 import { useTourAutostart } from "#/features/shared/tutorial";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import { RoleShell } from "#/layout/role-shell";
@@ -28,7 +29,7 @@ function RouteComponent() {
 	useNotificationsStream();
 
 	const { data: organization, isLoading: isOrgLoading } = useQuery({
-		...getCurrentOrganizationOptions(),
+		...getCurrentOrganizationOptions(true),
 		enabled: !!session?.user,
 		retry: false,
 	});
@@ -79,17 +80,27 @@ function RouteComponent() {
 	}
 
 	return (
-		<RoleShell
-			sidebar={
-				<InstructorSidebar
-					user={session.user as IUser}
-					profileImage={(session.user as IUser).image ?? profile?.profileImage}
-					isOnboarded={isOnboarded}
-				/>
-			}
-			userRole="instructor"
+		<CurrentAccessProvider
+			value={{
+				data: organization,
+				isSuccess: !isOrgLoading && !!organization,
+				persona: "instructor",
+			}}
 		>
-			<Outlet />
-		</RoleShell>
+			<RoleShell
+				sidebar={
+					<InstructorSidebar
+						user={session.user as IUser}
+						profileImage={
+							(session.user as IUser).image ?? profile?.profileImage
+						}
+						isOnboarded={isOnboarded}
+					/>
+				}
+				userRole="instructor"
+			>
+				<Outlet />
+			</RoleShell>
+		</CurrentAccessProvider>
 	);
 }

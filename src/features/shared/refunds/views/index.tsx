@@ -39,7 +39,7 @@ export function RefundsView({
 	const [selected, setSelected] = useState<IRefundRequest | null>(null);
 
 	const { data: linkedRefund } = useQuery({
-		...getRefundOptions(refundId ?? ""),
+		...getRefundOptions(viewerRole, refundId ?? ""),
 		enabled: !!refundId,
 	});
 	useEffect(() => {

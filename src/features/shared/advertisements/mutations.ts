@@ -35,7 +35,7 @@ export const useCreateAdvertisement = (onSuccess?: () => void) => ({
 	}) => {
 		const { body, headers } = toRequestBody(payload, image);
 		const { data } = await axiosInstance.post<IAdvertisement>(
-			"/advertisements",
+			"/admin/advertisements",
 			body,
 			{ headers },
 		);
@@ -56,7 +56,7 @@ export const useUpdateAdvertisement = (onSuccess?: () => void) => ({
 	}) => {
 		const { body, headers } = toRequestBody(payload, image);
 		const { data } = await axiosInstance.patch<IAdvertisement>(
-			`/advertisements/${id}`,
+			`/admin/advertisements/${id}`,
 			body,
 			{ headers },
 		);
@@ -67,7 +67,7 @@ export const useUpdateAdvertisement = (onSuccess?: () => void) => ({
 
 export const useDeleteAdvertisement = (onSuccess?: () => void) => ({
 	mutationFn: async (id: number) => {
-		await axiosInstance.delete(`/advertisements/${id}`);
+		await axiosInstance.delete(`/admin/advertisements/${id}`);
 	},
 	onSuccess,
 });

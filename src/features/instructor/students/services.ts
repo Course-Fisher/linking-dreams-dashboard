@@ -12,7 +12,7 @@ export const fetchInstructorDashboardStudents = async (
 	params?: CursorSearchPaginationParams,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
-		"/dashboard/students",
+		"/instructor/dashboard/students",
 		{ params },
 	);
 	return data;
@@ -30,7 +30,7 @@ export const fetchInstructorStudents = async (
 	pageParam?: number,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
-		"/students",
+		"/instructor/students",
 		{
 			params: { ...params, page: pageParam, limit: params?.limit ?? 10 },
 		},
@@ -43,7 +43,7 @@ export const fetchInstructorWishlists = async (
 	pageParam?: number,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IWishlist>>(
-		"/students/-/wishlists",
+		"/instructor/students/-/wishlists",
 		{
 			params: { ...params, page: pageParam, limit: params?.limit ?? 10 },
 		},

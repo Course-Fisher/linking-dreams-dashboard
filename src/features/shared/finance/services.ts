@@ -18,7 +18,7 @@ const PAGE_SIZE = 20;
 
 export const fetchInstructorBalances = async () => {
 	const { data } = await axiosInstance.get<IPagedResponse<IInstructorBalance>>(
-		"finance/instructors",
+		"admin/finance/instructors",
 		{ params: { limit: 100 } },
 	);
 	return data;
@@ -26,7 +26,7 @@ export const fetchInstructorBalances = async () => {
 
 export const fetchInstructorOverview = async () => {
 	const { data } =
-		await axiosInstance.get<IInstructorBalance>("finance/overview");
+		await axiosInstance.get<IInstructorBalance>("instructor/finance/overview");
 	return data;
 };
 
@@ -36,8 +36,8 @@ export const fetchPayoutPreview = async (
 ) => {
 	const url =
 		viewerRole === "admin"
-			? `finance/instructors/${instructorId}/next-payout`
-			: "finance/overview/next-payout";
+			? `admin/finance/instructors/${instructorId}/next-payout`
+			: "instructor/finance/overview/next-payout";
 	const { data } = await axiosInstance.get<IPayoutPreview>(url);
 	return data;
 };
@@ -49,8 +49,8 @@ export const fetchSettlements = async (
 ) => {
 	const url =
 		viewerRole === "admin"
-			? `finance/instructors/${instructorId}/settlements`
-			: "finance/settlements";
+			? `admin/finance/instructors/${instructorId}/settlements`
+			: "instructor/finance/settlements";
 	const { data } = await axiosInstance.get<IPagedResponse<ISettlement>>(url, {
 		params: { page, limit: 20 },
 	});
@@ -65,8 +65,8 @@ export const fetchSettlementEntries = async (
 ) => {
 	const url =
 		viewerRole === "admin"
-			? `finance/instructors/${instructorId}/settlements/${settlementId}/entries`
-			: `finance/settlements/${settlementId}/entries`;
+			? `admin/finance/instructors/${instructorId}/settlements/${settlementId}/entries`
+			: `instructor/finance/settlements/${settlementId}/entries`;
 	const { data } = await axiosInstance.get<IPagedResponse<IDaybookEntry>>(url, {
 		params: { page, limit: PAGE_SIZE },
 	});
@@ -78,7 +78,7 @@ export const fetchDaybook = async (
 	viewerRole: ViewerRole = "admin",
 ) => {
 	const { data } = await axiosInstance.get<IPagedResponse<IDaybookEntry>>(
-		viewerRole === "admin" ? "finance/daybook" : "finance/statement",
+		viewerRole === "admin" ? "admin/finance/daybook" : "instructor/finance/statement",
 		{ params: { ...params, limit: PAGE_SIZE } },
 	);
 	return data;
@@ -90,8 +90,8 @@ export const fetchDaybookSummary = async (
 ) => {
 	const { data } = await axiosInstance.get<IDaybookSummary>(
 		viewerRole === "admin"
-			? "finance/daybook/summary"
-			: "finance/statement/summary",
+			? "admin/finance/daybook/summary"
+			: "instructor/finance/statement/summary",
 		{ params },
 	);
 	return data;
@@ -99,7 +99,7 @@ export const fetchDaybookSummary = async (
 
 export const fetchLedger = async (params: IFinanceRangeParams) => {
 	const { data } = await axiosInstance.get<IPagedResponse<ILedgerAccount>>(
-		"finance/ledger",
+		"admin/finance/ledger",
 		{ params: { ...params, limit: PAGE_SIZE } },
 	);
 	return data;
@@ -111,8 +111,8 @@ export const downloadDaybookCsv = async (
 ) => {
 	const { data } = await axiosInstance.get<Blob>(
 		viewerRole === "admin"
-			? "finance/daybook/export"
-			: "finance/statement/export",
+			? "admin/finance/daybook/export"
+			: "instructor/finance/statement/export",
 		{ params, responseType: "blob" },
 	);
 
@@ -137,13 +137,13 @@ export const releasePayment = async ({
 	invoiceImagePublicId?: string;
 }) => {
 	const { data } = await axiosInstance.post(
-		`finance/instructors/${instructorId}/release`,
+		`admin/finance/instructors/${instructorId}/release`,
 		{ invoiceImage, invoiceImagePublicId },
 	);
 	return data;
 };
 
 export const createAdjustment = async (payload: ICreateAdjustmentPayload) => {
-	const { data } = await axiosInstance.post("finance/adjustments", payload);
+	const { data } = await axiosInstance.post("admin/finance/adjustments", payload);
 	return data;
 };

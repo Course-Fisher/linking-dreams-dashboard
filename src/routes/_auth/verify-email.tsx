@@ -13,6 +13,7 @@ import {
 	InputOTPSlot,
 } from "#/components/ui/input-otp";
 import { Spinner } from "#/components/ui/spinner";
+import { getCurrentOrganizationOptions as getInstructorAccessOptions } from "#/features/instructor/organization/queries";
 import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
@@ -69,10 +70,22 @@ function VerifyEmailPage() {
 		let organizationKind: string | undefined;
 		try {
 			const organization = await queryClient.fetchQuery(
-				getCurrentOrganizationOptions(),
+				getCurrentOrganizationOptions(true),
 			);
 			organizationKind = organization?.kind;
 		} catch {
+		}
+
+		if (organizationKind !== "platform") {
+			try {
+				const instructorAccess = await queryClient.fetchQuery(
+					getInstructorAccessOptions(true),
+				);
+				if (instructorAccess?.kind === "instructor") {
+					organizationKind = "instructor";
+				}
+			} catch {
+			}
 		}
 
 		const destination =

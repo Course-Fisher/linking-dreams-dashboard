@@ -29,10 +29,10 @@ export function SectionBuilderLayout({
 					: "rounded-lg border bg-card text-xs/relaxed text-card-foreground",
 			)}
 		>
-			<div className="flex shrink-0 items-center gap-2 border-b p-4">
+			<div className="flex min-w-0 shrink-0 items-center gap-2 border-b p-4">
 				<h1
 					className={cn(
-						"truncate font-bold",
+						"min-w-0 truncate font-bold",
 						variant === "card" ? "text-lg" : "text-2xl tracking-tight",
 					)}
 				>

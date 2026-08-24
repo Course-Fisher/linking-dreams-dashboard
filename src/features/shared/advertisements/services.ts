@@ -50,7 +50,7 @@ export const createAdvertisement = async (
 ) => {
 	const { body, headers } = toRequestBody(payload, image);
 	const { data } = await axiosInstance.post<IAdvertisement>(
-		"/advertisements",
+		"/admin/advertisements",
 		body,
 		{ headers },
 	);
@@ -68,7 +68,7 @@ export const updateAdvertisement = async ({
 }) => {
 	const { body, headers } = toRequestBody(payload, image);
 	const { data } = await axiosInstance.patch<IAdvertisement>(
-		`/advertisements/${id}`,
+		`/admin/advertisements/${id}`,
 		body,
 		{ headers },
 	);
@@ -76,5 +76,5 @@ export const updateAdvertisement = async ({
 };
 
 export const deleteAdvertisement = async (id: number) => {
-	await axiosInstance.delete(`/advertisements/${id}`);
+	await axiosInstance.delete(`/admin/advertisements/${id}`);
 };

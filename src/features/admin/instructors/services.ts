@@ -12,7 +12,7 @@ export interface TeacherListParams extends StatusPaginationParams {
 
 export const fetchAdminInstructorProfile = async (id: number) => {
 	const { data } = await axiosInstance.get<IAdminInstructorProfile>(
-		`instructor-profiles/${id}`,
+		`admin/instructor-profiles/${id}`,
 	);
 	return data;
 };
@@ -23,7 +23,7 @@ export const fetchAdminOnboardingProfiles = async (
 ) => {
 	const { data } = await axiosInstance.get<
 		IPaginatedResponse<IAdminInstructorProfile>
-	>("instructor-profiles", {
+	>("admin/instructor-profiles", {
 		params: { ...params, page: pageParam, limit: params?.limit ?? 10 },
 	});
 	return data;
@@ -37,7 +37,7 @@ export const reviewProfile = async ({
 	payload: IReviewPayload;
 }) => {
 	const { data } = await axiosInstance.patch<IAdminInstructorProfile>(
-		`instructor-profiles/${id}/review`,
+		`admin/instructor-profiles/${id}/review`,
 		payload,
 	);
 	return data;

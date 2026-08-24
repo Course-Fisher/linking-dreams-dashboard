@@ -22,7 +22,7 @@ export function SelectFilter({
 	value,
 	onValueChange,
 	placeholder,
-	className = "w-45",
+	className = "w-full sm:w-45",
 	items = [],
 	groups,
 }: SelectFilterProps) {

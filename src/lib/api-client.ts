@@ -50,12 +50,19 @@ api.interceptors.response.use(
 	(response) => response,
 	(error: import("axios").AxiosError<{ message: string }>) => {
 		if (axios.isCancel(error)) return Promise.reject(error);
+		if (error.config?.headers.get("X-Silent-Error") === "true") {
+			return Promise.reject(error);
+		}
 		const message =
 			error.response?.data?.message || fallbackMessages["errors.generic"];
 		toast.error(message);
 		return Promise.reject(error);
 	},
 );
+
+export const silentRequestConfig = {
+	headers: { "X-Silent-Error": "true" },
+};
 
 export { api as axiosInstance };
 export default api;

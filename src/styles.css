@@ -482,3 +482,11 @@
     gap: calc(1rem * var(--density-scale));
   }
 }
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

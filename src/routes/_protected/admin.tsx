@@ -9,8 +9,8 @@ import { useEffect } from "react";
 import { NotFoundView } from "#/components/shared/not-found";
 import AdminSidebar from "#/features/admin/layout/admin-sidebar";
 import { getCurrentOrganizationOptions } from "#/features/admin/organization/queries";
+import { CurrentAccessProvider } from "#/features/shared/organization/current-access-context";
 import { menuForPath } from "#/features/shared/organization/menus";
-import { usePermissions } from "#/features/shared/organization/use-permission";
 import { useTourAutostart } from "#/features/shared/tutorial";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import { RoleShell } from "#/layout/role-shell";
@@ -32,18 +32,20 @@ function RouteComponent() {
 	useNotificationsStream();
 
 	const location = useLocation();
-	const { can, isReady } = usePermissions();
-	const menu = menuForPath(location.pathname);
-	const isForbidden =
-		isReady &&
-		!!menu?.resource &&
-		!can(menu.resource, menu.navAction ?? "read");
 
 	const { data: organization, isLoading: isOrgLoading } = useQuery({
 		...getCurrentOrganizationOptions(),
 		enabled: !!session?.user,
 		retry: false,
 	});
+
+	const menu = menuForPath(location.pathname);
+	const isForbidden =
+		!isOrgLoading &&
+		!!menu?.resource &&
+		!organization?.permissions?.[menu.resource]?.includes(
+			menu.navAction ?? "read",
+		);
 
 	useTourAutostart(
 		"admin",
@@ -92,11 +94,19 @@ function RouteComponent() {
 	}
 
 	return (
-		<RoleShell
-			sidebar={<AdminSidebar user={session.user as IUser} />}
-			userRole="admin"
+		<CurrentAccessProvider
+			value={{
+				data: organization,
+				isSuccess: !isOrgLoading && !!organization,
+				persona: "admin",
+			}}
 		>
-			{isForbidden ? <NotFoundView homeHref="/admin" /> : <Outlet />}
-		</RoleShell>
+			<RoleShell
+				sidebar={<AdminSidebar user={session.user as IUser} />}
+				userRole="admin"
+			>
+				{isForbidden ? <NotFoundView homeHref="/admin" /> : <Outlet />}
+			</RoleShell>
+		</CurrentAccessProvider>
 	);
 }

@@ -26,14 +26,14 @@ export async function resubmitApplication(message?: string) {
 
 export async function fetchReviewThread(profileId: string) {
 	const { data } = await axiosInstance.get<IInstructorReviewEvent[]>(
-		`/instructor-review/${profileId}`,
+		`/admin/instructor-review/${profileId}`,
 	);
 	return data;
 }
 
 export async function postReviewMessage(profileId: string, message: string) {
 	const { data } = await axiosInstance.post<IInstructorReviewEvent>(
-		`/instructor-review/${profileId}/messages`,
+		`/admin/instructor-review/${profileId}/messages`,
 		{ message },
 	);
 	return data;

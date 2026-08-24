@@ -1,38 +1,41 @@
 import { axiosInstance } from "#/lib/api-client";
+import { type Persona, personaPath } from "#/lib/persona";
 import type { IPagedResponse, IRefundRequest, IRefundStatus } from "./types";
 
 export const fetchRefunds = async (
+	viewerRole: Persona,
 	filters: { status?: IRefundStatus } | undefined,
 	pageParam: number,
 ) => {
 	const { data } = await axiosInstance.get<IPagedResponse<IRefundRequest>>(
-		"/refunds",
+		personaPath(viewerRole, "/refunds"),
 		{ params: { ...filters, page: pageParam, limit: 10 } },
 	);
 	return data;
 };
 
-export const fetchRefund = async (id: string) => {
+export const fetchRefund = async (viewerRole: Persona, id: string) => {
 	const { data } = await axiosInstance.get<IPagedResponse<IRefundRequest>>(
-		"/refunds",
+		personaPath(viewerRole, "/refunds"),
 		{ params: { id, limit: 1 } },
 	);
 	return data.data[0] ?? null;
 };
 
 export const reviewRefund = async ({
+	viewerRole,
 	id,
 	status,
 	adminRemarks,
 }: {
-	viewerRole: "admin" | "instructor";
+	viewerRole: Persona;
 	id: number;
 	status: "approved" | "rejected";
 	adminRemarks?: string;
 }) => {
-	const { data } = await axiosInstance.patch(`/refunds/${id}/review`, {
-		status,
-		adminRemarks,
-	});
+	const { data } = await axiosInstance.patch(
+		personaPath(viewerRole, `/refunds/${id}/review`),
+		{ status, adminRemarks },
+	);
 	return data;
 };

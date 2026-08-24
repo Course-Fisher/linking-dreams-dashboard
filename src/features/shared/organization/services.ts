@@ -1,4 +1,4 @@
-import { axiosInstance } from "#/lib/api-client";
+import { axiosInstance, silentRequestConfig } from "#/lib/api-client";
 import type { IPaginatedResponse } from "#/types";
 import type {
 	ICreateMemberPayload,
@@ -14,14 +14,17 @@ import type {
 	IUpdateRolePayload,
 } from "./types";
 
-export const fetchCurrentOrganization = async () => {
-	const { data } = await axiosInstance.get<IOrganization>("/organization/me");
+export const fetchCurrentOrganization = async (silent = false) => {
+	const { data } = await axiosInstance.get<IOrganization>(
+		"/organization/me",
+		silent ? silentRequestConfig : undefined,
+	);
 	return data;
 };
 
 export const fetchMembers = async () => {
 	const { data } = await axiosInstance.get<{ members: IMember[] }>(
-		"/organization/members",
+		"/admin/organization/members",
 	);
 	return data.members;
 };
@@ -34,7 +37,7 @@ export const updateMemberRole = async ({
 	role: string;
 }) => {
 	const { data } = await axiosInstance.patch<IMember>(
-		`/organization/members/${memberId}`,
+		`/admin/organization/members/${memberId}`,
 		{ role },
 	);
 	return data;
@@ -48,7 +51,7 @@ export const updateMemberProfile = async ({
 	payload: IUpdateMemberProfilePayload;
 }) => {
 	const { data } = await axiosInstance.patch<{ success: boolean }>(
-		`/organization/members/${memberId}/profile`,
+		`/admin/organization/members/${memberId}/profile`,
 		payload,
 	);
 	return data;
@@ -62,26 +65,26 @@ export const setMemberSuspended = async ({
 	suspended: boolean;
 }) => {
 	const { data } = await axiosInstance.patch<{ success: boolean }>(
-		`/organization/members/${memberId}/suspend`,
+		`/admin/organization/members/${memberId}/suspend`,
 		{ suspended },
 	);
 	return data;
 };
 
 export const removeMember = async (memberId: string) => {
-	await axiosInstance.delete(`/organization/members/${memberId}`);
+	await axiosInstance.delete(`/admin/organization/members/${memberId}`);
 };
 
 export const fetchRoles = async () => {
 	const { data } = await axiosInstance.get<IOrganizationRole[]>(
-		"/organization/roles",
+		"/admin/organization/roles",
 	);
 	return data;
 };
 
 export const createRole = async (payload: ICreateRolePayload) => {
 	const { data } = await axiosInstance.post<IOrganizationRole>(
-		"/organization/roles",
+		"/admin/organization/roles",
 		payload,
 	);
 	return data;
@@ -95,19 +98,19 @@ export const updateRole = async ({
 	payload: IUpdateRolePayload;
 }) => {
 	const { data } = await axiosInstance.patch<IOrganizationRole>(
-		`/organization/roles/${roleId}`,
+		`/admin/organization/roles/${roleId}`,
 		payload,
 	);
 	return data;
 };
 
 export const deleteRole = async (roleId: string) => {
-	await axiosInstance.delete(`/organization/roles/${roleId}`);
+	await axiosInstance.delete(`/admin/organization/roles/${roleId}`);
 };
 
 export const createMember = async (payload: ICreateMemberPayload) => {
 	const { data } = await axiosInstance.post<IMember>(
-		"/organization/members",
+		"/admin/organization/members",
 		payload,
 	);
 	return data;
@@ -115,13 +118,13 @@ export const createMember = async (payload: ICreateMemberPayload) => {
 
 export const fetchInvitations = async () => {
 	const { data } = await axiosInstance.get<IInvitation[]>(
-		"/organization/invitations",
+		"/admin/organization/invitations",
 	);
 	return data;
 };
 
 export const cancelInvitation = async (invitationId: string) => {
-	await axiosInstance.delete(`/organization/invitations/${invitationId}`);
+	await axiosInstance.delete(`/admin/organization/invitations/${invitationId}`);
 };
 
 export const fetchScopeCategoryOptions = async (params: {
@@ -130,7 +133,7 @@ export const fetchScopeCategoryOptions = async (params: {
 }) => {
 	const { data } = await axiosInstance.get<
 		IPaginatedResponse<IScopeCategoryOption>
-	>("/organization/scope-options/categories", { params });
+	>("/admin/organization/scope-options/categories", { params });
 	return data;
 };
 
@@ -141,7 +144,7 @@ export const fetchScopeInstructorOptions = async (params: {
 }) => {
 	const { data } = await axiosInstance.get<
 		IPaginatedResponse<IScopeInstructorOption>
-	>("/organization/scope-options/instructors", {
+	>("/admin/organization/scope-options/instructors", {
 		params: serialiseScopeParams(params),
 	});
 	return data;
@@ -155,7 +158,7 @@ export const fetchScopeCourseOptions = async (params: {
 }) => {
 	const { data } = await axiosInstance.get<
 		IPaginatedResponse<IScopeCourseOption>
-	>("/organization/scope-options/courses", {
+	>("/admin/organization/scope-options/courses", {
 		params: serialiseScopeParams(params),
 	});
 	return data;

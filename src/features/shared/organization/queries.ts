@@ -12,10 +12,10 @@ import {
 
 const SCOPE_PAGE_SIZE = 50;
 
-export const getCurrentOrganizationOptions = () =>
+export const getCurrentOrganizationOptions = (silent = false) =>
 	queryOptions({
 		queryKey: organizationKeys.current(),
-		queryFn: fetchCurrentOrganization,
+		queryFn: () => fetchCurrentOrganization(silent),
 		staleTime: 5 * 60 * 1000,
 	});
 

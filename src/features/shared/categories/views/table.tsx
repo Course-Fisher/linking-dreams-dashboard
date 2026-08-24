@@ -47,7 +47,11 @@ function CategoryCard({
 		<Item variant="outline">
 			<ItemMedia variant="image">
 				{category.thumbnail ? (
-					<img src={category.thumbnail} alt={category.title} />
+					<img
+						src={category.thumbnail}
+						alt={category.title}
+						className="h-full w-full object-cover"
+					/>
 				) : (
 					<ImagePlaceholderArt className="w-full" />
 				)}

@@ -17,7 +17,7 @@ export const fetchAdminDashboardStudents = async (
 	params?: CursorSearchPaginationParams,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
-		"/dashboard/students",
+		"/admin/dashboard/students",
 		{ params },
 	);
 	return data;
@@ -28,7 +28,7 @@ export const fetchAdminStudents = async (
 	pageParam?: number,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IStudent>>(
-		"/students",
+		"/admin/students",
 		{
 			params: { ...params, page: pageParam, limit: params?.limit ?? 10 },
 		},
