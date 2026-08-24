@@ -16,6 +16,7 @@ import {
 	useSensors,
 } from "@dnd-kit/core";
 import { useStore } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -26,7 +27,11 @@ import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Item } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
-import { useSetModuleBundles } from "#/features/shared/course-modules/mutations";
+import { courseModulesKeys } from "#/features/shared/course-modules/constants";
+import {
+	useReorderCourseModules,
+	useSetModuleBundles,
+} from "#/features/shared/course-modules/mutations";
 import type { IBundleGroupPayload } from "#/features/shared/course-modules/services";
 import type {
 	ICourseModule,
@@ -34,6 +39,7 @@ import type {
 } from "#/features/shared/course-modules/types";
 import { BundleEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { formatMoney } from "#/lib/format";
+import { isModuleDndId, parseDndId } from "./module-bundle-board/dnd-ids";
 import { GroupColumn } from "./module-bundle-board/group-column";
 import { ModuleChip, type MoveTarget } from "./module-bundle-board/module-chip";
 
@@ -104,6 +110,8 @@ export function ModuleBundleBoard({
 	);
 	const initial = useMemo(() => groupsFromBundles(bundles), [bundles]);
 	const mutation = useSetModuleBundles(courseId);
+	const queryClient = useQueryClient();
+	const reorderMutation = useReorderCourseModules(courseId);
 	const [activeId, setActiveId] = useState<string | null>(null);
 
 	function findProblem(value: BoardValue) {
@@ -188,11 +196,13 @@ export function ModuleBundleBoard({
 	);
 
 	const collisionDetection = useCallback<CollisionDetection>((args) => {
-		const byPointer = pointerWithin(args);
-		if (byPointer.length > 0) return byPointer;
-		const byRect = rectIntersection(args);
-		if (byRect.length > 0) return byRect;
-		return closestCorners(args);
+		let candidates = pointerWithin(args);
+		if (candidates.length === 0) candidates = rectIntersection(args);
+		if (candidates.length === 0) candidates = closestCorners(args);
+		const chips = candidates.filter((collision) =>
+			isModuleDndId(String(collision.id)),
+		);
+		return chips.length > 0 ? chips : candidates;
 	}, []);
 
 	const byGroup = useMemo(
@@ -219,6 +229,50 @@ export function ModuleBundleBoard({
 		? sortedModules.find((module) => String(module.id) === activeId)
 		: undefined;
 
+	const applyGlobalOrder = useCallback(
+		(nextSequence: ICourseModule[]) => {
+			const orders = nextSequence.map((module, index) => ({
+				id: Number(module.id),
+				order: index + 1,
+			}));
+			const reordered = nextSequence.map((module, index) => ({
+				...module,
+				order: index + 1,
+			}));
+
+			queryClient.setQueryData(
+				courseModulesKeys.lists(courseId),
+				(old: unknown) => {
+					if (!old || typeof old !== "object") return old;
+					return { ...(old as object), data: reordered };
+				},
+			);
+
+			reorderMutation.mutate(orders);
+		},
+		[courseId, queryClient, reorderMutation],
+	);
+
+	const reorderWithinGroup = useCallback(
+		(groupId: string, fromIndex: number, toIndex: number) => {
+			if (reorderMutation.isPending) return;
+			const bucket = byGroup.get(groupId) ?? [];
+			if (fromIndex === toIndex) return;
+			if (fromIndex < 0 || fromIndex >= bucket.length) return;
+			if (toIndex < 0 || toIndex >= bucket.length) return;
+
+			const next = [...sortedModules];
+			const from = next.findIndex((m) => m.id === bucket[fromIndex].id);
+			const to = next.findIndex((m) => m.id === bucket[toIndex].id);
+			if (from === -1 || to === -1) return;
+
+			const [moved] = next.splice(from, 1);
+			next.splice(to, 0, moved);
+			applyGlobalOrder(next);
+		},
+		[applyGlobalOrder, byGroup, reorderMutation.isPending, sortedModules],
+	);
+
 	const moveModule = useCallback(
 		(moduleId: string, targetGroupId: string) => {
 			form.setFieldValue("assignment", (prev) => {
@@ -233,16 +287,44 @@ export function ModuleBundleBoard({
 		[form],
 	);
 
+	function isKnownGroup(groupId: string) {
+		return (
+			groupId === UNASSIGNED || groups.some((group) => group.id === groupId)
+		);
+	}
+
 	function handleDragEnd(event: DragEndEvent) {
 		setActiveId(null);
 		const { active, over } = event;
 		if (!over) return;
-		const targetGroup = String(over.id);
-		const isKnownTarget =
-			targetGroup === UNASSIGNED ||
-			groups.some((group) => group.id === targetGroup);
-		if (!isKnownTarget) return;
-		moveModule(String(active.id), targetGroup);
+
+		const dragged = parseDndId(String(active.id));
+		const dropped = parseDndId(String(over.id));
+		if (!dragged || dragged.kind !== "module" || !dropped) return;
+
+		const moduleId = dragged.id;
+		const sourceGroup = assignment[moduleId] ?? UNASSIGNED;
+
+		if (dropped.kind === "group") {
+			if (!isKnownGroup(dropped.id)) return;
+			moveModule(moduleId, dropped.id);
+			return;
+		}
+
+		if (dropped.id === moduleId) return;
+		const targetGroup = assignment[dropped.id] ?? UNASSIGNED;
+		if (targetGroup !== sourceGroup) {
+			if (!isKnownGroup(targetGroup)) return;
+			moveModule(moduleId, targetGroup);
+			return;
+		}
+
+		const bucket = byGroup.get(sourceGroup) ?? [];
+		reorderWithinGroup(
+			sourceGroup,
+			bucket.findIndex((module) => String(module.id) === moduleId),
+			bucket.findIndex((module) => String(module.id) === dropped.id),
+		);
 	}
 
 	function addGroup() {
@@ -307,9 +389,10 @@ export function ModuleBundleBoard({
 					sensors={sensors}
 					collisionDetection={collisionDetection}
 					measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
-					onDragStart={(event: DragStartEvent) =>
-						setActiveId(String(event.active.id))
-					}
+					onDragStart={(event: DragStartEvent) => {
+						const dragged = parseDndId(String(event.active.id));
+						setActiveId(dragged?.kind === "module" ? dragged.id : null);
+					}}
 					onDragCancel={() => setActiveId(null)}
 					onDragEnd={handleDragEnd}
 				>
@@ -320,6 +403,10 @@ export function ModuleBundleBoard({
 							modules={pool}
 							targets={targets}
 							onMoveModule={moveModule}
+							onReorderModule={(fromIndex, toIndex) =>
+								reorderWithinGroup(UNASSIGNED, fromIndex, toIndex)
+							}
+							isReorderPending={reorderMutation.isPending}
 						/>
 						{groups.map((group, index) => (
 							<GroupColumn
@@ -353,6 +440,10 @@ export function ModuleBundleBoard({
 								modules={byGroup.get(group.id) ?? []}
 								targets={targets}
 								onMoveModule={moveModule}
+								onReorderModule={(fromIndex, toIndex) =>
+									reorderWithinGroup(group.id, fromIndex, toIndex)
+								}
+								isReorderPending={reorderMutation.isPending}
 							/>
 						))}
 						<Button

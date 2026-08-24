@@ -1,7 +1,13 @@
 "use client";
 
-import { useDraggable } from "@dnd-kit/core";
-import { GripVerticalIcon, MoveRightIcon } from "lucide-react";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+	ChevronDownIcon,
+	ChevronUpIcon,
+	GripVerticalIcon,
+	MoveRightIcon,
+} from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -18,6 +24,7 @@ import {
 	type ModuleType,
 } from "#/features/shared/course-modules/types";
 import { cn } from "#/lib/utils";
+import { toModuleDndId } from "./dnd-ids";
 
 function getGroupAccentStyle(index: number) {
 	const accentIndex = (index % 8) + 1;
@@ -32,6 +39,13 @@ export interface MoveTarget {
 	label: string;
 }
 
+export interface ChipReorderControls {
+	onMoveUp: () => void;
+	onMoveDown: () => void;
+	canMoveUp: boolean;
+	canMoveDown: boolean;
+}
+
 export function ModuleChip({
 	module,
 	accentIndex,
@@ -39,6 +53,7 @@ export function ModuleChip({
 	currentGroupId,
 	targets,
 	onMove,
+	reorder,
 }: {
 	module: ICourseModule;
 	accentIndex?: number;
@@ -46,6 +61,7 @@ export function ModuleChip({
 	currentGroupId?: string;
 	targets?: MoveTarget[];
 	onMove?: (targetGroupId: string) => void;
+	reorder?: ChipReorderControls;
 }) {
 	const accentStyle =
 		accentIndex === undefined ? undefined : getGroupAccentStyle(accentIndex);
@@ -86,9 +102,35 @@ export function ModuleChip({
 			currentGroupId={currentGroupId}
 			targets={targets}
 			onMove={onMove}
+			reorder={reorder}
 		>
 			{body}
 		</ChipRow>
+	);
+}
+
+function ChipIconButton({
+	label,
+	disabled,
+	onClick,
+	children,
+}: {
+	label: string;
+	disabled?: boolean;
+	onClick: () => void;
+	children: React.ReactNode;
+}) {
+	return (
+		<button
+			type="button"
+			aria-label={label}
+			disabled={disabled}
+			onPointerDown={(event) => event.stopPropagation()}
+			onClick={onClick}
+			className="shrink-0 rounded p-0.5 text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[2px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-30"
+		>
+			{children}
+		</button>
 	);
 }
 
@@ -99,6 +141,7 @@ function ChipRow({
 	currentGroupId,
 	targets,
 	onMove,
+	reorder,
 	children,
 }: {
 	module: ICourseModule;
@@ -107,16 +150,26 @@ function ChipRow({
 	currentGroupId?: string;
 	targets?: MoveTarget[];
 	onMove?: (targetGroupId: string) => void;
+	reorder?: ChipReorderControls;
 	children: React.ReactNode;
 }) {
-	const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-		id: module.id,
-	});
+	const {
+		attributes,
+		listeners,
+		setNodeRef,
+		transform,
+		transition,
+		isDragging,
+	} = useSortable({ id: toModuleDndId(module.id) });
 
 	return (
 		<div
 			ref={setNodeRef}
-			style={accentStyle}
+			style={{
+				...accentStyle,
+				transform: CSS.Transform.toString(transform),
+				transition,
+			}}
 			className={cn(chipClass, "touch-none", isDragging && "opacity-40")}
 		>
 			<button
@@ -129,6 +182,24 @@ function ChipRow({
 				<GripVerticalIcon className="size-3.5" />
 			</button>
 			{children}
+			{reorder && (
+				<span className="flex shrink-0 items-center">
+					<ChipIconButton
+						label={`Move ${module.title} up`}
+						disabled={!reorder.canMoveUp}
+						onClick={reorder.onMoveUp}
+					>
+						<ChevronUpIcon className="size-3.5" />
+					</ChipIconButton>
+					<ChipIconButton
+						label={`Move ${module.title} down`}
+						disabled={!reorder.canMoveDown}
+						onClick={reorder.onMoveDown}
+					>
+						<ChevronDownIcon className="size-3.5" />
+					</ChipIconButton>
+				</span>
+			)}
 			{targets && targets.length > 0 && onMove && (
 				<DropdownMenu>
 					<DropdownMenuTrigger
