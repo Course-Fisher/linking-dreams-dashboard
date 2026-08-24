@@ -32,7 +32,10 @@ export const createFaq = async (payload: ICreateFaqPayload) => {
 };
 
 export const updateFaq = async (id: number, payload: IUpdateFaqPayload) => {
-	const { data } = await axiosInstance.patch<IFaq>(`/admin/faqs/${id}`, payload);
+	const { data } = await axiosInstance.patch<IFaq>(
+		`/admin/faqs/${id}`,
+		payload,
+	);
 	return data;
 };
 

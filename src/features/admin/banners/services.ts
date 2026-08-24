@@ -61,9 +61,13 @@ export const updateBanner = async ({
 	image?: File | null;
 }) => {
 	const { body, headers } = toRequestBody(payload, image);
-	const { data } = await axiosInstance.patch<IBanner>(`/admin/banners/${id}`, body, {
-		headers,
-	});
+	const { data } = await axiosInstance.patch<IBanner>(
+		`/admin/banners/${id}`,
+		body,
+		{
+			headers,
+		},
+	);
 	return data;
 };
 

@@ -3,13 +3,18 @@ import {
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { axiosInstance } from "#/lib/api-client";
+import { type Persona, personaPath } from "#/lib/persona";
 import { assignmentSubmissionsKeys } from "./constants";
 import type { IAssignmentSubmission } from "./types";
 
-export async function fetchAssignmentSubmissions(assignmentId: string) {
+export async function fetchAssignmentSubmissions(
+	persona: Persona,
+	assignmentId: string,
+) {
 	const { data } = await axiosInstance.get<IAssignmentSubmission[]>(
-		`/assignments/${assignmentId}/submissions`,
+		personaPath(persona, `/assignments/${assignmentId}/submissions`),
 	);
 	return data;
 }
@@ -21,30 +26,35 @@ export interface IGradeSubmissionPayload {
 }
 
 export async function gradeSubmission(
+	persona: Persona,
 	submissionId: string,
 	data: IGradeSubmissionPayload,
 ) {
 	const response = await axiosInstance.patch<IAssignmentSubmission>(
-		`/assignments/submissions/${submissionId}`,
+		personaPath(persona, `/assignments/submissions/${submissionId}`),
 		data,
 	);
 	return response.data;
 }
 
-export const getAssignmentSubmissionsOptions = (assignmentId: string) =>
+export const getAssignmentSubmissionsOptions = (
+	persona: Persona,
+	assignmentId: string,
+) =>
 	queryOptions({
-		queryKey: assignmentSubmissionsKeys.byAssignment(assignmentId),
-		queryFn: () => fetchAssignmentSubmissions(assignmentId),
+		queryKey: assignmentSubmissionsKeys.byAssignment(persona, assignmentId),
+		queryFn: () => fetchAssignmentSubmissions(persona, assignmentId),
 	});
 
 export function useGradeSubmission(assignmentId: string) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: ({ id, data }: { id: string; data: IGradeSubmissionPayload }) =>
-			gradeSubmission(id, data),
+			gradeSubmission(persona, id, data),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
-				queryKey: assignmentSubmissionsKeys.byAssignment(assignmentId),
+				queryKey: assignmentSubmissionsKeys.byAssignment(persona, assignmentId),
 			});
 		},
 	});

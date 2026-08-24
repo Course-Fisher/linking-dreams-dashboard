@@ -4,6 +4,7 @@ import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Progress } from "#/components/ui/progress";
 import { Skeleton } from "#/components/ui/skeleton";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import {
 	getStudentAssignmentSubmissionsOptions,
 	getStudentPerformanceReportOptions,
@@ -68,11 +69,12 @@ export function StudentProgressDialog({
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
+	const persona = usePersona();
 	const { data: report, isLoading: isReportLoading } = useQuery(
-		getStudentPerformanceReportOptions(studentId, courseId),
+		getStudentPerformanceReportOptions(persona, studentId, courseId),
 	);
 	const { data: submissions, isLoading: isSubmissionsLoading } = useQuery(
-		getStudentAssignmentSubmissionsOptions(studentId, courseId),
+		getStudentAssignmentSubmissionsOptions(persona, studentId, courseId),
 	);
 
 	return (

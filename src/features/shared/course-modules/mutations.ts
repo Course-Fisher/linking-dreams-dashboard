@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { courseModulesKeys } from "./constants";
 import {
 	createCourseModule,
@@ -19,12 +20,13 @@ export function useCreateCourseModule(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (data: ICreateModulePayload) =>
-			createCourseModule(courseId, data),
+			createCourseModule(persona, courseId, data),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
-				queryKey: courseModulesKeys.lists(courseId),
+				queryKey: courseModulesKeys.lists(persona, courseId),
 			});
 			onSuccessCallback?.();
 		},
@@ -36,14 +38,17 @@ export function useUpdateCourseModule(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: ({ id, data }: { id: string; data: IUpdateModulePayload }) =>
-			updateCourseModule(courseId, id, data),
+			updateCourseModule(persona, courseId, id, data),
 		onSuccess: (_module, { id }) => {
 			queryClient.invalidateQueries({
-				queryKey: courseModulesKeys.lists(courseId),
+				queryKey: courseModulesKeys.lists(persona, courseId),
 			});
-			queryClient.invalidateQueries({ queryKey: courseModulesKeys.detail(id) });
+			queryClient.invalidateQueries({
+				queryKey: courseModulesKeys.detail(persona, id),
+			});
 			onSuccessCallback?.();
 		},
 	});
@@ -54,11 +59,12 @@ export function useDeleteCourseModule(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
-		mutationFn: (id: string) => deleteCourseModule(courseId, id),
+		mutationFn: (id: string) => deleteCourseModule(persona, courseId, id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
-				queryKey: courseModulesKeys.lists(courseId),
+				queryKey: courseModulesKeys.lists(persona, courseId),
 			});
 			onSuccessCallback?.();
 		},
@@ -70,22 +76,23 @@ export function useReorderCourseModules(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (orders: { id: number; order: number }[]) =>
-			reorderCourseModules(courseId, orders),
+			reorderCourseModules(persona, courseId, orders),
 		onMutate: async () => {
 			await queryClient.cancelQueries({
-				queryKey: courseModulesKeys.lists(courseId),
+				queryKey: courseModulesKeys.lists(persona, courseId),
 			});
 			const previousData = queryClient.getQueryData(
-				courseModulesKeys.lists(courseId),
+				courseModulesKeys.lists(persona, courseId),
 			);
 			return { previousData };
 		},
 		onError: (_err, _orders, context) => {
 			if (context?.previousData) {
 				queryClient.setQueryData(
-					courseModulesKeys.lists(courseId),
+					courseModulesKeys.lists(persona, courseId),
 					context.previousData,
 				);
 			}
@@ -93,7 +100,7 @@ export function useReorderCourseModules(
 		onSuccess: () => onSuccessCallback?.(),
 		onSettled: () => {
 			queryClient.invalidateQueries({
-				queryKey: courseModulesKeys.lists(courseId),
+				queryKey: courseModulesKeys.lists(persona, courseId),
 			});
 		},
 	});
@@ -104,15 +111,16 @@ export function useSetModuleBundles(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (bundles: IBundleGroupPayload[]) =>
-			setModuleBundles(courseId, bundles),
+			setModuleBundles(persona, courseId, bundles),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
-				queryKey: courseModulesKeys.bundles(courseId),
+				queryKey: courseModulesKeys.bundles(persona, courseId),
 			});
 			queryClient.invalidateQueries({
-				queryKey: courseModulesKeys.lists(courseId),
+				queryKey: courseModulesKeys.lists(persona, courseId),
 			});
 			toast.success("Price splits saved");
 			onSuccessCallback?.();
@@ -125,12 +133,13 @@ export function useCreateOfferModule(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (data: ICreateModulePayload) =>
-			createOfferModule(courseId, data),
+			createOfferModule(persona, courseId, data),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
-				queryKey: courseModulesKeys.lists(courseId),
+				queryKey: courseModulesKeys.lists(persona, courseId),
 			});
 			onSuccessCallback?.();
 		},
@@ -142,6 +151,7 @@ export function useUpdateModuleOffer(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: ({
 			id,
@@ -149,12 +159,14 @@ export function useUpdateModuleOffer(
 		}: {
 			id: string;
 			data: { offerData?: ICreateModulePayload["offerData"] };
-		}) => updateModuleOffer(courseId, id, data),
+		}) => updateModuleOffer(persona, courseId, id, data),
 		onSuccess: (_module, { id }) => {
 			queryClient.invalidateQueries({
-				queryKey: courseModulesKeys.lists(courseId),
+				queryKey: courseModulesKeys.lists(persona, courseId),
 			});
-			queryClient.invalidateQueries({ queryKey: courseModulesKeys.detail(id) });
+			queryClient.invalidateQueries({
+				queryKey: courseModulesKeys.detail(persona, id),
+			});
 			onSuccessCallback?.();
 		},
 	});

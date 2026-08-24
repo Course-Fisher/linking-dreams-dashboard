@@ -38,6 +38,7 @@ import type {
 	IModuleBundle,
 } from "#/features/shared/course-modules/types";
 import { BundleEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { formatMoney } from "#/lib/format";
 import { isModuleDndId, parseDndId } from "./module-bundle-board/dnd-ids";
 import { GroupColumn } from "./module-bundle-board/group-column";
@@ -104,6 +105,7 @@ export function ModuleBundleBoard({
 	bundles,
 	coursePrice,
 }: ModuleBundleBoardProps) {
+	const persona = usePersona();
 	const sortedModules = useMemo(
 		() => [...modules].sort((a, b) => a.order - b.order),
 		[modules],
@@ -241,7 +243,7 @@ export function ModuleBundleBoard({
 			}));
 
 			queryClient.setQueryData(
-				courseModulesKeys.lists(courseId),
+				courseModulesKeys.lists(persona, courseId),
 				(old: unknown) => {
 					if (!old || typeof old !== "object") return old;
 					return { ...(old as object), data: reordered };
@@ -250,7 +252,7 @@ export function ModuleBundleBoard({
 
 			reorderMutation.mutate(orders);
 		},
-		[courseId, queryClient, reorderMutation],
+		[courseId, persona, queryClient, reorderMutation],
 	);
 
 	const reorderWithinGroup = useCallback(

@@ -1,4 +1,5 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import type { Persona } from "#/lib/persona";
 import { categoriesKeys } from "./constants";
 import {
 	type CategoryListParams,
@@ -13,10 +14,13 @@ export const getCategoriesOptions = () =>
 		queryFn: fetchCategories,
 	});
 
-export const getAdminCategoriesPageOptions = (params?: CategoryListParams) =>
+export const getAdminCategoriesPageOptions = (
+	persona: Persona,
+	params?: CategoryListParams,
+) =>
 	queryOptions({
-		queryKey: categoriesKeys.manage(params as Record<string, unknown>),
-		queryFn: () => fetchAdminCategories(params),
+		queryKey: categoriesKeys.manage(persona, params as Record<string, unknown>),
+		queryFn: () => fetchAdminCategories(persona, params),
 		placeholderData: keepPreviousData,
 	});
 

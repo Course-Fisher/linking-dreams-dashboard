@@ -28,6 +28,7 @@ import { useDeleteCategory } from "#/features/shared/categories/mutations";
 import { getAdminCategoriesPageOptions } from "#/features/shared/categories/queries";
 import type { CategorySortField } from "#/features/shared/categories/services";
 import type { ICategory } from "#/features/shared/categories/types";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDate } from "#/lib/date";
 import { CategoryPreviewDialog } from "../components/preview-dialog";
@@ -125,11 +126,12 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const deleteMutation = useDeleteCategory(() => setDeletingId(null));
 	const canCreate = useHasPermission("categories", "create");
+	const persona = usePersona();
 	const canUpdate = useHasPermission("categories", "update");
 	const canDelete = useHasPermission("categories", "delete");
 
 	const { data, isLoading, isFetching } = useQuery(
-		getAdminCategoriesPageOptions({
+		getAdminCategoriesPageOptions(persona, {
 			search: search || undefined,
 			sortBy: "title" as CategorySortField,
 			sortOrder: "asc",

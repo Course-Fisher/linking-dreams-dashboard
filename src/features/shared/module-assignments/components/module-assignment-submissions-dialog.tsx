@@ -10,6 +10,7 @@ import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { formatDateTime } from "#/lib/date";
 import {
 	getModuleAssignmentSubmissionsOptions,
@@ -117,8 +118,9 @@ export function ModuleAssignmentSubmissionsDialog({
 	isOpen: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
+	const persona = usePersona();
 	const { data, isLoading } = useQuery(
-		getModuleAssignmentSubmissionsOptions(assignment.id),
+		getModuleAssignmentSubmissionsOptions(persona, assignment.id),
 	);
 	const submissions = data ?? [];
 

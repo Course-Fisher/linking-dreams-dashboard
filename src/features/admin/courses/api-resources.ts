@@ -19,7 +19,7 @@ export const resourcesKeys = {
 };
 
 const lessonResourcesPath = (lessonId: string) =>
-	`/lessons/${lessonId}/resources`;
+	`/admin/lessons/${lessonId}/resources`;
 
 export async function fetchLessonResources(
 	lessonId: string,
@@ -45,14 +45,14 @@ export async function createResource(
 
 export async function updateResource(id: string, data: IUpdateResourcePayload) {
 	const response = await axiosInstance.patch<IResource>(
-		`/resources/${id}`,
+		`/admin/resources/${id}`,
 		data,
 	);
 	return response.data;
 }
 
 export async function deleteResource(id: string) {
-	await axiosInstance.delete(`/resources/${id}`);
+	await axiosInstance.delete(`/admin/resources/${id}`);
 }
 
 export async function reorderResources(

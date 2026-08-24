@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { notificationsKeys } from "./constants";
 import type {
 	IBroadcastNotificationPayload,
@@ -18,9 +19,11 @@ import type { INotificationsPage } from "./types";
 
 export function useCreateNotification() {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 
 	return useMutation({
-		mutationFn: (data: ICreateNotificationPayload) => createNotification(data),
+		mutationFn: (data: ICreateNotificationPayload) =>
+			createNotification(persona, data),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: notificationsKeys.lists() });
 		},
@@ -29,10 +32,11 @@ export function useCreateNotification() {
 
 export function useBroadcastNotification(options?: { onSuccess?: () => void }) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 
 	return useMutation({
 		mutationFn: (data: IBroadcastNotificationPayload) =>
-			broadcastNotification(data),
+			broadcastNotification(persona, data),
 		onSuccess: ({ count }) => {
 			toast.success(`Sent to ${count} student${count === 1 ? "" : "s"}`);
 			queryClient.invalidateQueries({ queryKey: notificationsKeys.lists() });
@@ -43,6 +47,7 @@ export function useBroadcastNotification(options?: { onSuccess?: () => void }) {
 
 export function useUpdateNotification() {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 
 	return useMutation({
 		mutationFn: ({
@@ -51,7 +56,7 @@ export function useUpdateNotification() {
 		}: {
 			id: string;
 			data: IUpdateNotificationPayload;
-		}) => updateNotification(id, data),
+		}) => updateNotification(persona, id, data),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: notificationsKeys.lists() });
 		},
@@ -158,9 +163,10 @@ export function useMarkNotificationRead() {
 
 export function useDeleteNotification(onSuccessCallback?: () => void) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 
 	return useMutation({
-		mutationFn: (id: string) => deleteNotification(id),
+		mutationFn: (id: string) => deleteNotification(persona, id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: notificationsKeys.lists() });
 			onSuccessCallback?.();

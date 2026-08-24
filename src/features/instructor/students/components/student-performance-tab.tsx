@@ -14,6 +14,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { getStudentPerformanceReportOptions } from "../detail-queries";
 import type { IStudentCourseProgress } from "../types";
 import { RecordPerformanceForm } from "./record-performance-form";
@@ -54,8 +55,9 @@ export function StudentPerformanceTab({
 	);
 	const [isRecordOpen, setIsRecordOpen] = useState(false);
 
+	const persona = usePersona();
 	const { data } = useQuery(
-		getStudentPerformanceReportOptions(studentId, courseId),
+		getStudentPerformanceReportOptions(persona, studentId, courseId),
 	);
 
 	if (courses.length === 0) {

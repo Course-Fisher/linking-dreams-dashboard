@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { moduleNotesKeys } from "./constants";
 import type {
 	ICreateModuleNotePayload,
@@ -15,9 +16,10 @@ export function useCreateModuleNote(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (data: ICreateModuleNotePayload) =>
-			createModuleNote(moduleId, data),
+			createModuleNote(persona, moduleId, data),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: moduleNotesKeys.moduleLists(moduleId),
@@ -32,6 +34,7 @@ export function useUpdateModuleNote(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: ({
 			id,
@@ -39,7 +42,7 @@ export function useUpdateModuleNote(
 		}: {
 			id: string;
 			data: IUpdateModuleNotePayload;
-		}) => updateModuleNote(id, data),
+		}) => updateModuleNote(persona, id, data),
 		onSuccess: (result) => {
 			queryClient.invalidateQueries({
 				queryKey: moduleNotesKeys.detail(result.id),
@@ -57,8 +60,9 @@ export function useDeleteModuleNote(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
-		mutationFn: (id: string) => deleteModuleNote(id),
+		mutationFn: (id: string) => deleteModuleNote(persona, id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: moduleNotesKeys.moduleLists(moduleId),

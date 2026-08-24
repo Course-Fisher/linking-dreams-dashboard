@@ -9,6 +9,7 @@ import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { getCourseStudentsOptions } from "#/features/shared/courses/queries";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { StudentProgressDialog } from "#/features/shared/students/components/student-progress-dialog";
 
 export function SectionStudentsPanel({
@@ -18,8 +19,9 @@ export function SectionStudentsPanel({
 	courseId: string;
 	sectionId: string;
 }) {
+	const persona = usePersona();
 	const { data, isLoading, isError, refetch } = useQuery(
-		getCourseStudentsOptions(courseId, { sectionId, limit: 100 }),
+		getCourseStudentsOptions(persona, courseId, { sectionId, limit: 100 }),
 	);
 	const [selectedStudent, setSelectedStudent] = useState<{
 		id: string;

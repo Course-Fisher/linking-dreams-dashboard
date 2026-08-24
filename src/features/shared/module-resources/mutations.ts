@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { moduleResourcesKeys } from "./constants";
 import type {
 	ICreateModuleResourcePayload,
@@ -16,9 +17,10 @@ export function useCreateModuleResource(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (data: ICreateModuleResourcePayload) =>
-			createModuleResource(moduleId, data),
+			createModuleResource(persona, moduleId, data),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: moduleResourcesKeys.moduleLists(moduleId),
@@ -33,6 +35,7 @@ export function useUpdateModuleResource(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: ({
 			id,
@@ -40,7 +43,7 @@ export function useUpdateModuleResource(
 		}: {
 			id: string;
 			data: IUpdateModuleResourcePayload;
-		}) => updateModuleResource(id, data),
+		}) => updateModuleResource(persona, id, data),
 		onSuccess: (result) => {
 			queryClient.invalidateQueries({
 				queryKey: moduleResourcesKeys.detail(result.id),
@@ -58,8 +61,9 @@ export function useDeleteModuleResource(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
-		mutationFn: (id: string) => deleteModuleResource(id),
+		mutationFn: (id: string) => deleteModuleResource(persona, id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: moduleResourcesKeys.moduleLists(moduleId),
@@ -74,9 +78,10 @@ export function useReorderModuleResources(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (orders: { id: number; order: number }[]) =>
-			reorderModuleResources(moduleId, orders),
+			reorderModuleResources(persona, moduleId, orders),
 		onMutate: async () => {
 			await queryClient.cancelQueries({
 				queryKey: moduleResourcesKeys.moduleLists(moduleId),

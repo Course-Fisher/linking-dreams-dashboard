@@ -3,13 +3,18 @@ import {
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { axiosInstance } from "#/lib/api-client";
+import { type Persona, personaPath } from "#/lib/persona";
 import { moduleAssignmentSubmissionsKeys } from "./constants";
 import type { IModuleAssignmentSubmission } from "./types";
 
-export async function fetchModuleAssignmentSubmissions(assignmentId: string) {
+export async function fetchModuleAssignmentSubmissions(
+	persona: Persona,
+	assignmentId: string,
+) {
 	const { data } = await axiosInstance.get<IModuleAssignmentSubmission[]>(
-		`/module-assignments/${assignmentId}/submissions`,
+		personaPath(persona, `/module-assignments/${assignmentId}/submissions`),
 	);
 	return data;
 }
@@ -28,20 +33,27 @@ export interface IGradeModuleSubmissionPayload {
 }
 
 export async function gradeModuleSubmission(
+	persona: Persona,
 	submissionId: string,
 	data: IGradeModuleSubmissionPayload,
 ) {
 	const response = await axiosInstance.patch<IModuleAssignmentSubmission>(
-		`/module-assignment-submissions/${submissionId}`,
+		personaPath(persona, `/module-assignment-submissions/${submissionId}`),
 		data,
 	);
 	return response.data;
 }
 
-export const getModuleAssignmentSubmissionsOptions = (assignmentId: string) =>
+export const getModuleAssignmentSubmissionsOptions = (
+	persona: Persona,
+	assignmentId: string,
+) =>
 	queryOptions({
-		queryKey: moduleAssignmentSubmissionsKeys.byAssignment(assignmentId),
-		queryFn: () => fetchModuleAssignmentSubmissions(assignmentId),
+		queryKey: moduleAssignmentSubmissionsKeys.byAssignment(
+			persona,
+			assignmentId,
+		),
+		queryFn: () => fetchModuleAssignmentSubmissions(persona, assignmentId),
 	});
 
 export const getMyModuleAssignmentSubmissionsOptions = (courseId: string) =>
@@ -53,6 +65,7 @@ export const getMyModuleAssignmentSubmissionsOptions = (courseId: string) =>
 
 export function useGradeModuleSubmission(assignmentId: string) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: ({
 			id,
@@ -60,10 +73,13 @@ export function useGradeModuleSubmission(assignmentId: string) {
 		}: {
 			id: string;
 			data: IGradeModuleSubmissionPayload;
-		}) => gradeModuleSubmission(id, data),
+		}) => gradeModuleSubmission(persona, id, data),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
-				queryKey: moduleAssignmentSubmissionsKeys.byAssignment(assignmentId),
+				queryKey: moduleAssignmentSubmissionsKeys.byAssignment(
+					persona,
+					assignmentId,
+				),
 			});
 		},
 	});

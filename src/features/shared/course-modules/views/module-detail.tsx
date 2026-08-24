@@ -33,6 +33,7 @@ import { ModuleAssignmentsTab } from "#/features/shared/module-assignments/compo
 import { ModuleNotesTab } from "#/features/shared/module-notes/components/module-notes-tab";
 import { ModuleProgressTab } from "#/features/shared/module-progress/components/module-progress-tab";
 import { ModuleResourcesTab } from "#/features/shared/module-resources/components/module-resources-tab";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 function OfferResponsesTab({
@@ -42,8 +43,9 @@ function OfferResponsesTab({
 	courseId: string;
 	moduleId: string;
 }) {
+	const persona = usePersona();
 	const { data: responses } = useQuery(
-		getOfferResponsesOptions(courseId, moduleId),
+		getOfferResponsesOptions(persona, courseId, moduleId),
 	);
 
 	return (
@@ -118,8 +120,9 @@ export function ModuleDetailPage({
 	tab: ModuleDetailTab;
 	onTabChange: (tab: ModuleDetailTab) => void;
 }) {
+	const persona = usePersona();
 	const { data: courseModule, isLoading } = useQuery(
-		getCourseModuleOptions(courseId, moduleId),
+		getCourseModuleOptions(persona, courseId, moduleId),
 	);
 	const canViewResponses = useHasPermission("module_offers", "read");
 

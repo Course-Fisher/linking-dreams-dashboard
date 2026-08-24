@@ -25,8 +25,9 @@ export const fetchInstructorBalances = async () => {
 };
 
 export const fetchInstructorOverview = async () => {
-	const { data } =
-		await axiosInstance.get<IInstructorBalance>("instructor/finance/overview");
+	const { data } = await axiosInstance.get<IInstructorBalance>(
+		"instructor/finance/overview",
+	);
 	return data;
 };
 
@@ -78,7 +79,9 @@ export const fetchDaybook = async (
 	viewerRole: ViewerRole = "admin",
 ) => {
 	const { data } = await axiosInstance.get<IPagedResponse<IDaybookEntry>>(
-		viewerRole === "admin" ? "admin/finance/daybook" : "instructor/finance/statement",
+		viewerRole === "admin"
+			? "admin/finance/daybook"
+			: "instructor/finance/statement",
 		{ params: { ...params, limit: PAGE_SIZE } },
 	);
 	return data;
@@ -144,6 +147,9 @@ export const releasePayment = async ({
 };
 
 export const createAdjustment = async (payload: ICreateAdjustmentPayload) => {
-	const { data } = await axiosInstance.post("admin/finance/adjustments", payload);
+	const { data } = await axiosInstance.post(
+		"admin/finance/adjustments",
+		payload,
+	);
 	return data;
 };

@@ -1,4 +1,5 @@
 import { axiosInstance } from "#/lib/api-client";
+import { type Persona, personaPath } from "#/lib/persona";
 import type {
 	ICourseReviewsResponse,
 	ICourseStudent,
@@ -13,11 +14,12 @@ export interface CourseStudentsParams extends Record<string, unknown> {
 }
 
 export async function fetchCourseStudents(
+	persona: Persona,
 	courseId: string,
 	params?: CourseStudentsParams,
 ): Promise<ICourseStudentsResponse> {
 	const { data } = await axiosInstance.get<ICourseStudentsResponse>(
-		`/courses/${courseId}/students`,
+		personaPath(persona, `/courses/${courseId}/students`),
 		{ params: { page: 1, limit: 10, ...params } },
 	);
 	return data;

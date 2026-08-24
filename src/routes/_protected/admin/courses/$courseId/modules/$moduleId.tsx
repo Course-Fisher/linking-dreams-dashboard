@@ -14,7 +14,7 @@ export const Route = createFileRoute(
 	loader: async ({ context, params }) => {
 		try {
 			const courseModule = await context.queryClient.ensureQueryData(
-				getCourseModuleOptions(params.courseId, params.moduleId),
+				getCourseModuleOptions("admin", params.courseId, params.moduleId),
 			);
 			return { title: courseModule.title };
 		} catch {

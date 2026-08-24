@@ -12,10 +12,12 @@ import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
 import { getCourseAttendanceSummaryOptions } from "#/features/shared/attendance/queries";
 import { SessionsErrorArt } from "#/features/shared/courses/components/course-illustrations";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 
 export function AttendanceSummaryTable({ courseId }: { courseId: string }) {
+	const persona = usePersona();
 	const { data, isLoading, isError, refetch } = useQuery(
-		getCourseAttendanceSummaryOptions(courseId),
+		getCourseAttendanceSummaryOptions(persona, courseId),
 	);
 	const rows = data ?? [];
 

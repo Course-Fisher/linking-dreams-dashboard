@@ -1,4 +1,5 @@
 import { axiosInstance } from "#/lib/api-client";
+import { type Persona, personaPath } from "#/lib/persona";
 import type {
 	ICreateModuleResourcePayload,
 	IUpdateModuleResourcePayload,
@@ -7,6 +8,8 @@ import type { IModuleResource } from "./types";
 
 const moduleResourcesPath = (moduleId: string) =>
 	`/modules/${moduleId}/resources`;
+const staffModuleResourcesPath = (persona: Persona, moduleId: string) =>
+	personaPath(persona, `/modules/${moduleId}/resources`);
 
 export async function fetchModuleResources(moduleId: string) {
 	const { data } = await axiosInstance.get<IModuleResource[]>(
@@ -16,38 +19,41 @@ export async function fetchModuleResources(moduleId: string) {
 }
 
 export async function createModuleResource(
+	persona: Persona,
 	moduleId: string,
 	data: ICreateModuleResourcePayload,
 ) {
 	const { moduleId: _moduleId, ...body } = data;
 	const response = await axiosInstance.post<IModuleResource>(
-		moduleResourcesPath(moduleId),
+		staffModuleResourcesPath(persona, moduleId),
 		body,
 	);
 	return response.data;
 }
 
 export async function updateModuleResource(
+	persona: Persona,
 	id: string,
 	data: IUpdateModuleResourcePayload,
 ) {
 	const response = await axiosInstance.patch<IModuleResource>(
-		`/module-resources/${id}`,
+		personaPath(persona, `/module-resources/${id}`),
 		data,
 	);
 	return response.data;
 }
 
-export async function deleteModuleResource(id: string) {
-	await axiosInstance.delete(`/module-resources/${id}`);
+export async function deleteModuleResource(persona: Persona, id: string) {
+	await axiosInstance.delete(personaPath(persona, `/module-resources/${id}`));
 }
 
 export async function reorderModuleResources(
+	persona: Persona,
 	moduleId: string,
 	orders: { id: number; order: number }[],
 ) {
 	const response = await axiosInstance.patch<{ success: boolean }>(
-		`${moduleResourcesPath(moduleId)}/reorder`,
+		`${staffModuleResourcesPath(persona, moduleId)}/reorder`,
 		{ orders },
 	);
 	return response.data;

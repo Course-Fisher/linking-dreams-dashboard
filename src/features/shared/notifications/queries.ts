@@ -1,4 +1,5 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import type { Persona } from "#/lib/persona";
 import { notificationsKeys } from "./constants";
 import {
 	getNotificationFilters,
@@ -41,10 +42,10 @@ export const getNotificationFiltersOptions = () => {
 	});
 };
 
-export const getSendableNotificationTypesOptions = () => {
+export const getSendableNotificationTypesOptions = (persona: Persona) => {
 	return queryOptions({
-		queryKey: notificationsKeys.sendableTypes(),
-		queryFn: getSendableNotificationTypes,
+		queryKey: [...notificationsKeys.sendableTypes(), persona],
+		queryFn: () => getSendableNotificationTypes(persona),
 		staleTime: 5 * 60 * 1000,
 	});
 };

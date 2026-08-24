@@ -20,14 +20,16 @@ import {
 } from "#/features/shared/course-modules/queries";
 import { isSlotType } from "#/features/shared/course-modules/types";
 import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 
 export function PriceSplitsPage({ courseId }: { courseId: string }) {
+	const persona = usePersona();
 	const [isSettlementOpen, setIsSettlementOpen] = useState(false);
 	const courseQuery = useQuery(getCourseOptions(courseId));
-	const modulesQuery = useQuery(getCourseModulesOptions(courseId));
+	const modulesQuery = useQuery(getCourseModulesOptions(persona, courseId));
 	const modules = modulesQuery.data?.data ?? [];
 	const bundlesQuery = useQuery({
-		...getModuleBundlesOptions(courseId),
+		...getModuleBundlesOptions(persona, courseId),
 		enabled: modules.length > 1,
 	});
 

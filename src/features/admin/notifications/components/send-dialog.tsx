@@ -102,7 +102,7 @@ export function SendNotificationDialog({
 }) {
 	const { data: users = [] } = useQuery(getUsersOptions());
 	const { data: sendableTypes = [] } = useQuery(
-		getSendableNotificationTypesOptions(),
+		getSendableNotificationTypesOptions("admin"),
 	);
 	const { data: categories = [] } = useQuery(getCategoriesOptions());
 	const { data: courses } = useQuery({

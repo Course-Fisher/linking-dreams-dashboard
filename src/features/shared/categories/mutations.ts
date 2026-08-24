@@ -1,12 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { categoriesKeys } from "./constants";
 import { createCategory, deleteCategory, updateCategory } from "./services";
 import type { ICreateCategoryPayload, IUpdateCategoryPayload } from "./types";
 
 export function useCreateCategory(onSuccessCallback?: () => void) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
-		mutationFn: (data: ICreateCategoryPayload) => createCategory(data),
+		mutationFn: (data: ICreateCategoryPayload) => createCategory(persona, data),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: categoriesKeys.lists() });
 			onSuccessCallback?.();

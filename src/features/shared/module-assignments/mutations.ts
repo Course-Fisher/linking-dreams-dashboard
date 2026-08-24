@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { moduleAssignmentsKeys } from "./constants";
 import type {
 	ICreateModuleAssignmentPayload,
@@ -16,9 +17,10 @@ export function useCreateModuleAssignment(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (data: ICreateModuleAssignmentPayload) =>
-			createModuleAssignment(moduleId, data),
+			createModuleAssignment(persona, moduleId, data),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: moduleAssignmentsKeys.moduleLists(moduleId),
@@ -33,6 +35,7 @@ export function useUpdateModuleAssignment(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: ({
 			id,
@@ -40,7 +43,7 @@ export function useUpdateModuleAssignment(
 		}: {
 			id: string;
 			data: IUpdateModuleAssignmentPayload;
-		}) => updateModuleAssignment(id, data),
+		}) => updateModuleAssignment(persona, id, data),
 		onSuccess: (result) => {
 			queryClient.invalidateQueries({
 				queryKey: moduleAssignmentsKeys.detail(result.id),
@@ -58,8 +61,9 @@ export function useDeleteModuleAssignment(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
-		mutationFn: (id: string) => deleteModuleAssignment(id),
+		mutationFn: (id: string) => deleteModuleAssignment(persona, id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: moduleAssignmentsKeys.moduleLists(moduleId),
@@ -74,9 +78,10 @@ export function useReorderModuleAssignments(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (orders: { id: number; order: number }[]) =>
-			reorderModuleAssignments(moduleId, orders),
+			reorderModuleAssignments(persona, moduleId, orders),
 		onMutate: async () => {
 			await queryClient.cancelQueries({
 				queryKey: moduleAssignmentsKeys.moduleLists(moduleId),

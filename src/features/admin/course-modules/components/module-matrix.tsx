@@ -18,10 +18,12 @@ import {
 	MatrixLegend,
 } from "#/features/shared/course-modules/components/matrix-cell";
 import { getModuleMatrixOptions } from "#/features/shared/course-modules/queries";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 
 export function ModuleMatrix({ courseId }: { courseId: string }) {
+	const persona = usePersona();
 	const { data, isLoading, isError, refetch } = useQuery(
-		getModuleMatrixOptions(courseId),
+		getModuleMatrixOptions(persona, courseId),
 	);
 
 	const modules = data?.modules ?? [];

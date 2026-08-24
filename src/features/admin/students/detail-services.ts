@@ -2,7 +2,9 @@ import { axiosInstance } from "#/lib/api-client";
 import type { IStudentActivityResponse, IStudentDetail } from "./types";
 
 export async function fetchAdminStudentDetail(id: string) {
-	const { data } = await axiosInstance.get<IStudentDetail>(`/students/${id}`);
+	const { data } = await axiosInstance.get<IStudentDetail>(
+		`/admin/students/${id}`,
+	);
 	return data;
 }
 
@@ -11,7 +13,7 @@ export async function fetchAdminStudentActivity(
 	params?: { limit?: number },
 ) {
 	const { data } = await axiosInstance.get<IStudentActivityResponse>(
-		`/students/${id}/activity`,
+		`/admin/students/${id}/activity`,
 		{ params },
 	);
 	return data;

@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { getCourseStudentsOptions } from "#/features/shared/courses/queries";
-import { useCurrentAccess } from "#/features/shared/organization/current-access-context";
+import {
+	useCurrentAccess,
+	usePersona,
+} from "#/features/shared/organization/current-access-context";
 import { WHOLE_COURSE_VALUE } from "./constants";
 import { getCourseSectionsOptions } from "./queries";
 
@@ -38,8 +41,12 @@ export function useTargetableStudents({
 	courseId?: string;
 	sectionId?: string;
 }): TargetableStudent[] {
+	const persona = usePersona();
 	const { data } = useQuery(
-		getCourseStudentsOptions(courseId ?? "", { sectionId, limit: 100 }),
+		getCourseStudentsOptions(persona, courseId ?? "", {
+			sectionId,
+			limit: 100,
+		}),
 	);
 
 	return (data?.data ?? []).map((student) => ({

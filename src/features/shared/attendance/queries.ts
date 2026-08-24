@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import type { Persona } from "#/lib/persona";
 import { attendanceKeys } from "./constants";
 import {
 	getCourseAttendanceSummary,
@@ -32,19 +33,23 @@ export const getMyAttendanceOptions = (courseId: string) =>
 		enabled: courseId.length > 0,
 	});
 
-export const getCourseAttendanceSummaryOptions = (courseId: string) =>
+export const getCourseAttendanceSummaryOptions = (
+	persona: Persona,
+	courseId: string,
+) =>
 	queryOptions({
-		queryKey: attendanceKeys.courseSummary(courseId),
-		queryFn: () => getCourseAttendanceSummary(courseId),
+		queryKey: attendanceKeys.courseSummary(persona, courseId),
+		queryFn: () => getCourseAttendanceSummary(persona, courseId),
 		enabled: courseId.length > 0,
 	});
 
 export const getStudentAttendanceSummaryOptions = (
+	persona: Persona,
 	studentId: string,
 	courseId: string,
 ) =>
 	queryOptions({
-		queryKey: attendanceKeys.studentSummary(studentId, courseId),
-		queryFn: () => getStudentAttendanceSummary(studentId, courseId),
+		queryKey: attendanceKeys.studentSummary(persona, studentId, courseId),
+		queryFn: () => getStudentAttendanceSummary(persona, studentId, courseId),
 		enabled: studentId.length > 0 && courseId.length > 0,
 	});

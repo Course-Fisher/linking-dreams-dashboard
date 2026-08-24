@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import type { Persona } from "#/lib/persona";
 import { courseModulesKeys } from "./constants";
 import {
 	fetchCourseModule,
@@ -8,37 +9,45 @@ import {
 	fetchOfferResponses,
 } from "./services";
 
-export const getCourseModulesOptions = (courseId: string) =>
+export const getCourseModulesOptions = (persona: Persona, courseId: string) =>
 	queryOptions({
-		queryKey: courseModulesKeys.lists(courseId),
-		queryFn: () => fetchCourseModules(courseId),
+		queryKey: courseModulesKeys.lists(persona, courseId),
+		queryFn: () => fetchCourseModules(persona, courseId),
 		staleTime: 60 * 1000,
 	});
 
-export const getCourseModuleOptions = (courseId: string, moduleId: string) =>
+export const getCourseModuleOptions = (
+	persona: Persona,
+	courseId: string,
+	moduleId: string,
+) =>
 	queryOptions({
-		queryKey: courseModulesKeys.detail(moduleId),
-		queryFn: () => fetchCourseModule(courseId, moduleId),
+		queryKey: courseModulesKeys.detail(persona, moduleId),
+		queryFn: () => fetchCourseModule(persona, courseId, moduleId),
 		staleTime: 60 * 1000,
 	});
 
-export const getModuleMatrixOptions = (courseId: string) =>
+export const getModuleMatrixOptions = (persona: Persona, courseId: string) =>
 	queryOptions({
-		queryKey: courseModulesKeys.matrix(courseId),
-		queryFn: () => fetchModuleMatrix(courseId),
+		queryKey: courseModulesKeys.matrix(persona, courseId),
+		queryFn: () => fetchModuleMatrix(persona, courseId),
 		staleTime: 60 * 1000,
 	});
 
-export const getModuleBundlesOptions = (courseId: string) =>
+export const getModuleBundlesOptions = (persona: Persona, courseId: string) =>
 	queryOptions({
-		queryKey: courseModulesKeys.bundles(courseId),
-		queryFn: () => fetchModuleBundles(courseId),
+		queryKey: courseModulesKeys.bundles(persona, courseId),
+		queryFn: () => fetchModuleBundles(persona, courseId),
 		staleTime: 60 * 1000,
 	});
 
-export const getOfferResponsesOptions = (courseId: string, moduleId: string) =>
+export const getOfferResponsesOptions = (
+	persona: Persona,
+	courseId: string,
+	moduleId: string,
+) =>
 	queryOptions({
-		queryKey: courseModulesKeys.offerResponses(moduleId),
-		queryFn: () => fetchOfferResponses(courseId, moduleId),
+		queryKey: courseModulesKeys.offerResponses(persona, moduleId),
+		queryFn: () => fetchOfferResponses(persona, courseId, moduleId),
 		staleTime: 60 * 1000,
 	});

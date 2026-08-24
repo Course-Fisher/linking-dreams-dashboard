@@ -1,4 +1,5 @@
 import { axiosInstance } from "#/lib/api-client";
+import { type Persona, personaPath } from "#/lib/persona";
 import type {
 	ICreateModuleQueryPayload,
 	IReplyModuleQueryPayload,
@@ -25,9 +26,9 @@ export async function getMyModuleQuery(moduleId: string) {
 	return data;
 }
 
-export async function getModuleQueries(moduleId: string) {
+export async function getModuleQueries(persona: Persona, moduleId: string) {
 	const { data } = await axiosInstance.get<IModuleQueryListItem[]>(
-		moduleQueriesPath(moduleId),
+		personaPath(persona, `/modules/${moduleId}/queries`),
 	);
 	return data;
 }
@@ -50,9 +51,13 @@ export async function replyModuleQuery(
 	return data;
 }
 
-export async function resolveModuleQuery(id: string, isResolved: boolean) {
+export async function resolveModuleQuery(
+	persona: Persona,
+	id: string,
+	isResolved: boolean,
+) {
 	const { data } = await axiosInstance.patch<IModuleQueryThread>(
-		`/module-queries/${id}/resolve`,
+		personaPath(persona, `/module-queries/${id}/resolve`),
 		{ isResolved },
 	);
 	return data;

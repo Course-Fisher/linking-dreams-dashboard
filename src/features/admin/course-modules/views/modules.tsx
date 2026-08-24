@@ -14,9 +14,11 @@ import { ModuleForm } from "#/features/shared/course-modules/components/module-f
 import { ModuleList } from "#/features/shared/course-modules/components/module-list";
 import { getCourseModulesOptions } from "#/features/shared/course-modules/queries";
 import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 export function ModulesPage({ courseId }: { courseId: string }) {
+	const persona = usePersona();
 	const navigate = useNavigate();
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 	const canManageOffers = useHasPermission("module_offers", "create");
@@ -25,7 +27,7 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 		isLoading,
 		isError,
 		refetch,
-	} = useQuery(getCourseModulesOptions(courseId));
+	} = useQuery(getCourseModulesOptions(persona, courseId));
 	const modules = modulesPage?.data ?? [];
 
 	return (

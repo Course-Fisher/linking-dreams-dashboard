@@ -44,7 +44,9 @@ export async function updateEnrollment({
 	id: string;
 	status: "active" | "completed" | "cancelled" | "refunded";
 }) {
-	const { data } = await axiosInstance.patch(`/admin/enrollments/${id}`, { status });
+	const { data } = await axiosInstance.patch(`/admin/enrollments/${id}`, {
+		status,
+	});
 	return data;
 }
 

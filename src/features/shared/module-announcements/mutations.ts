@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { moduleAnnouncementsKeys } from "./constants";
 import type {
 	ICreateModuleAnnouncementPayload,
@@ -15,9 +16,10 @@ export function useCreateModuleAnnouncement(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (data: ICreateModuleAnnouncementPayload) =>
-			createModuleAnnouncement(moduleId, data),
+			createModuleAnnouncement(persona, moduleId, data),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: moduleAnnouncementsKeys.moduleLists(moduleId),
@@ -32,6 +34,7 @@ export function useUpdateModuleAnnouncement(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: ({
 			id,
@@ -39,7 +42,7 @@ export function useUpdateModuleAnnouncement(
 		}: {
 			id: string;
 			data: IUpdateModuleAnnouncementPayload;
-		}) => updateModuleAnnouncement(id, data),
+		}) => updateModuleAnnouncement(persona, id, data),
 		onSuccess: (result) => {
 			queryClient.invalidateQueries({
 				queryKey: moduleAnnouncementsKeys.detail(result.id),
@@ -57,8 +60,9 @@ export function useDeleteModuleAnnouncement(
 	onSuccessCallback?: () => void,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
-		mutationFn: (id: string) => deleteModuleAnnouncement(id),
+		mutationFn: (id: string) => deleteModuleAnnouncement(persona, id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({
 				queryKey: moduleAnnouncementsKeys.moduleLists(moduleId),

@@ -28,14 +28,16 @@ export interface CourseListParams extends SearchPaginationParams {
 
 export async function fetchCourses(params?: CourseListParams) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
-		"/dashboard/courses",
+		"/admin/dashboard/courses",
 		{ params: { ...params, limit: params?.limit ?? 10 } },
 	);
 	return data;
 }
 
 export async function fetchCourse(id: string) {
-	const { data } = await axiosInstance.get<ICourse>(`/dashboard/courses/${id}`);
+	const { data } = await axiosInstance.get<ICourse>(
+		`/admin/dashboard/courses/${id}`,
+	);
 	return data;
 }
 
@@ -43,30 +45,31 @@ export async function fetchAdminDashboardCourses(
 	params?: CursorSearchPaginationParams & { isPublished?: boolean },
 ) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ICourse>>(
-		"/dashboard/courses",
+		"/admin/dashboard/courses",
 		{ params },
 	);
 	return data;
 }
 
 export async function createCourse(payload: ICreateCoursePayload) {
-	const { data } = await axiosInstance.post<ICourse>("/courses", payload);
+	const { data } = await axiosInstance.post<ICourse>("/admin/courses", payload);
 	return data;
 }
 
 export async function updateCourse(id: string, payload: IUpdateCoursePayload) {
 	const { data } = await axiosInstance.patch<{ id: string; message: string }>(
-		`/courses/${id}`,
+		`/admin/courses/${id}`,
 		payload,
 	);
 	return data;
 }
 
 export async function deleteCourse(id: string) {
-	await axiosInstance.delete(`/courses/${id}`);
+	await axiosInstance.delete(`/admin/courses/${id}`);
 }
 
-const sectionsPath = (courseId: string) => `/courses/${courseId}/sections`;
+const sectionsPath = (courseId: string) =>
+	`/admin/courses/${courseId}/sections`;
 
 export async function fetchSections(
 	courseId: string,
@@ -124,7 +127,8 @@ export async function reorderSections(
 	return response.data;
 }
 
-const lessonsPath = (sectionId: string) => `/sections/${sectionId}/lessons`;
+const lessonsPath = (sectionId: string) =>
+	`/admin/sections/${sectionId}/lessons`;
 
 export async function fetchLessons(
 	sectionId: string,
@@ -179,7 +183,7 @@ export { fetchCourseStudents } from "#/features/shared/courses/services";
 
 const reviewsPath = (courseId: string) => `/courses/${courseId}/reviews`;
 const staffReviewsPath = (courseId: string) =>
-	`/dashboard/courses/${courseId}/reviews`;
+	`/admin/dashboard/courses/${courseId}/reviews`;
 
 export async function fetchCourseReviews(
 	courseId: string,
@@ -221,7 +225,7 @@ export const fetchCourseWishlists = async (
 	params?: CursorPaginationParams,
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<IWishlist>>(
-		`/courses/${courseId}/wishlists`,
+		`/admin/courses/${courseId}/wishlists`,
 		{ params },
 	);
 	return data;

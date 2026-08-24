@@ -15,11 +15,15 @@ import {
 	QaEmptyArt,
 	QaLoadingArt,
 } from "#/features/shared/courses/components/course-illustrations";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { getModuleQueriesOptions } from "../queries";
 import { ModuleQueryThread } from "./module-query-thread";
 
 export function ModuleQueriesTab({ moduleId }: { moduleId: string }) {
-	const { data, isLoading } = useQuery(getModuleQueriesOptions(moduleId));
+	const persona = usePersona();
+	const { data, isLoading } = useQuery(
+		getModuleQueriesOptions(persona, moduleId),
+	);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 
 	const threads = data ?? [];

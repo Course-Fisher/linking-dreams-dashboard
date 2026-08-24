@@ -1,4 +1,5 @@
 import { axiosInstance } from "#/lib/api-client";
+import { type Persona, personaPath } from "#/lib/persona";
 import type {
 	ICategory,
 	ICreateCategoryPayload,
@@ -28,10 +29,11 @@ export interface ICategoriesPage {
 }
 
 export async function fetchAdminCategories(
+	persona: Persona,
 	params?: CategoryListParams,
 ): Promise<ICategoriesPage> {
 	const { data } = await axiosInstance.get<ICategoriesPage>(
-		"/categories/manage",
+		personaPath(persona, "/categories"),
 		{ params: { ...params, limit: params?.limit ?? 10 } },
 	);
 	return data;
@@ -43,9 +45,13 @@ export async function fetchCategory(id: string): Promise<ICategory> {
 }
 
 export async function createCategory(
+	persona: Persona,
 	payload: ICreateCategoryPayload,
 ): Promise<ICategory> {
-	const { data } = await axiosInstance.post<ICategory>("/categories", payload);
+	const { data } = await axiosInstance.post<ICategory>(
+		personaPath(persona, "/categories"),
+		payload,
+	);
 	return data;
 }
 
@@ -54,12 +60,12 @@ export async function updateCategory(
 	payload: IUpdateCategoryPayload,
 ): Promise<ICategory> {
 	const { data } = await axiosInstance.patch<ICategory>(
-		`/categories/${id}`,
+		`/admin/categories/${id}`,
 		payload,
 	);
 	return data;
 }
 
 export async function deleteCategory(id: string): Promise<void> {
-	await axiosInstance.delete(`/categories/${id}`);
+	await axiosInstance.delete(`/admin/categories/${id}`);
 }

@@ -1,3 +1,5 @@
+import type { Persona } from "#/lib/persona";
+
 export const moduleAssignmentsKeys = {
 	all: ["module-assignments"] as const,
 	moduleLists: (moduleId: string, params?: Record<string, unknown>) =>
@@ -7,9 +9,10 @@ export const moduleAssignmentsKeys = {
 
 export const moduleAssignmentSubmissionsKeys = {
 	all: ["module-assignment-submissions"] as const,
-	byAssignment: (assignmentId: string) =>
+	byAssignment: (persona: Persona, assignmentId: string) =>
 		[
 			...moduleAssignmentSubmissionsKeys.all,
+			persona,
 			"by-assignment",
 			assignmentId,
 		] as const,

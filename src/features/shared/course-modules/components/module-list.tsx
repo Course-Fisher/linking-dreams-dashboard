@@ -5,6 +5,7 @@ import { DraggableList } from "#/components/shared/draggable-list";
 import { courseModulesKeys } from "#/features/shared/course-modules/constants";
 import { useReorderCourseModules } from "#/features/shared/course-modules/mutations";
 import type { ICourseModule } from "#/features/shared/course-modules/types";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { ModuleItem } from "./module-item";
 
 interface ModuleListProps {
@@ -18,6 +19,7 @@ export function ModuleList({
 	courseId,
 	onSelectModule,
 }: ModuleListProps) {
+	const persona = usePersona();
 	const queryClient = useQueryClient();
 	const reorderMutation = useReorderCourseModules(courseId);
 
@@ -29,7 +31,7 @@ export function ModuleList({
 		);
 
 		queryClient.setQueryData(
-			courseModulesKeys.lists(courseId),
+			courseModulesKeys.lists(persona, courseId),
 			(old: unknown) => {
 				if (!old || typeof old !== "object") return old;
 				return { ...(old as object), data: reordered };

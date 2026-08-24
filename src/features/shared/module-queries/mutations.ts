@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { authClient } from "#/lib/auth-client";
 import { moduleQueriesKeys } from "./constants";
 import type {
@@ -15,9 +16,10 @@ import type { IModuleQueryThread } from "./types";
 
 function useModuleQueryInvalidator(moduleId: string, queryId?: string) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return () => {
 		queryClient.invalidateQueries({
-			queryKey: moduleQueriesKeys.moduleLists(moduleId),
+			queryKey: moduleQueriesKeys.moduleLists(persona, moduleId),
 		});
 		queryClient.invalidateQueries({
 			queryKey: moduleQueriesKeys.mine(moduleId),
@@ -99,9 +101,10 @@ export function useReplyModuleQuery(
 
 export function useResolveModuleQuery(moduleId: string, queryId: string) {
 	const invalidate = useModuleQueryInvalidator(moduleId, queryId);
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (isResolved: boolean) =>
-			resolveModuleQuery(queryId, isResolved),
+			resolveModuleQuery(persona, queryId, isResolved),
 		onSuccess: () => {
 			toast.success("Thread updated");
 			invalidate();

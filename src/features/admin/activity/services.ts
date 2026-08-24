@@ -6,10 +6,9 @@ import type {
 } from "./types";
 
 export async function fetchActivity(params?: IActivityParams) {
-	const { data } = await axiosInstance.get<IActivityPage>(
-		"/admin/activity",
-		{ params },
-	);
+	const { data } = await axiosInstance.get<IActivityPage>("/admin/activity", {
+		params,
+	});
 	return data;
 }
 

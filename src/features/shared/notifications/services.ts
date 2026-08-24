@@ -1,3 +1,4 @@
+import { type Persona, personaPath } from "#/lib/persona";
 import { axiosInstance } from "@/lib/api-client";
 import type {
 	IBroadcastNotificationPayload,
@@ -43,11 +44,11 @@ export interface INotificationTypeOption {
 	label: string;
 }
 
-export async function getSendableNotificationTypes(): Promise<
-	INotificationTypeOption[]
-> {
+export async function getSendableNotificationTypes(
+	persona: Persona,
+): Promise<INotificationTypeOption[]> {
 	const { data } = await axiosInstance.get<INotificationTypeOption[]>(
-		"/notifications/sendable-types",
+		personaPath(persona, "/notifications/sendable-types"),
 	);
 	return data;
 }
@@ -62,38 +63,44 @@ export async function getUnreadNotificationsCount(): Promise<{
 }
 
 export async function createNotification(
+	persona: Persona,
 	payload: ICreateNotificationPayload,
 ): Promise<INotification> {
 	const { data } = await axiosInstance.post<INotification>(
-		"/notifications",
+		personaPath(persona, "/notifications"),
 		payload,
 	);
 	return data;
 }
 
 export async function broadcastNotification(
+	persona: Persona,
 	payload: IBroadcastNotificationPayload,
 ): Promise<{ count: number }> {
 	const { data } = await axiosInstance.post<{ count: number }>(
-		"/notifications/broadcast",
+		personaPath(persona, "/notifications/broadcast"),
 		payload,
 	);
 	return data;
 }
 
 export async function updateNotification(
+	persona: Persona,
 	id: string,
 	payload: IUpdateNotificationPayload,
 ): Promise<INotification> {
 	const { data } = await axiosInstance.patch<INotification>(
-		`/notifications/${id}`,
+		personaPath(persona, `/notifications/${id}`),
 		payload,
 	);
 	return data;
 }
 
-export async function deleteNotification(id: string): Promise<void> {
-	await axiosInstance.delete(`/notifications/${id}`);
+export async function deleteNotification(
+	persona: Persona,
+	id: string,
+): Promise<void> {
+	await axiosInstance.delete(personaPath(persona, `/notifications/${id}`));
 }
 
 export async function markAllNotificationsRead(): Promise<void> {

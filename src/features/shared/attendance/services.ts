@@ -1,5 +1,6 @@
 import type { IPagedResponse } from "#/features/shared/enrollments/types";
 import { axiosInstance } from "#/lib/api-client";
+import { type Persona, personaPath } from "#/lib/persona";
 import type { ICreateSessionPayload, IUpdateSessionPayload } from "./schema";
 import type {
 	IAttendanceRosterEntry,
@@ -81,19 +82,23 @@ export interface ICourseAttendanceSummaryEntry extends IAttendanceSummary {
 	email: string;
 }
 
-export async function getCourseAttendanceSummary(courseId: string) {
+export async function getCourseAttendanceSummary(
+	persona: Persona,
+	courseId: string,
+) {
 	const { data } = await axiosInstance.get<ICourseAttendanceSummaryEntry[]>(
-		`/courses/${courseId}/attendance-summary`,
+		personaPath(persona, `/courses/${courseId}/attendance-summary`),
 	);
 	return data;
 }
 
 export async function getStudentAttendanceSummary(
+	persona: Persona,
 	studentId: string,
 	courseId: string,
 ) {
 	const { data } = await axiosInstance.get<IAttendanceSummary>(
-		`/students/${studentId}/attendance-summary`,
+		personaPath(persona, `/students/${studentId}/attendance-summary`),
 		{ params: { courseId } },
 	);
 	return data;

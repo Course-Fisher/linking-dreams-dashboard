@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "#/components/ui/badge";
 import { getStudentAttendanceSummaryOptions } from "#/features/shared/attendance/queries";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { StudentDetailView as SharedStudentDetailView } from "#/features/shared/students/components/student-detail-view";
 import { StudentPerformanceTab } from "../components/student-performance-tab";
 import { StudentResourcesTab } from "../components/student-resources-tab";
@@ -17,8 +18,9 @@ function CourseAttendanceBadge({
 	studentId: string;
 	courseId: string;
 }) {
+	const persona = usePersona();
 	const { data } = useQuery(
-		getStudentAttendanceSummaryOptions(studentId, courseId),
+		getStudentAttendanceSummaryOptions(persona, studentId, courseId),
 	);
 	if (!data || data.total === 0) return null;
 	return (
