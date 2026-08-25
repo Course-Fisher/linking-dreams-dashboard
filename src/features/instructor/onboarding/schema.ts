@@ -40,9 +40,6 @@ export const instructorOnboardingFormSchema = z
 
 		hasTaughtBefore: z.boolean().nullable(),
 
-		certificationsSummary: z.string(),
-		portfolioLinks: z.string(),
-
 		timeCommitment: z.string().min(1, "Tell us how much time you can give"),
 		revenueExpectation: z.string().min(1, "Tell us your revenue expectation"),
 	})

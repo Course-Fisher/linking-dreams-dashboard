@@ -1,11 +1,7 @@
 import { CircleAlertIcon, CircleCheckIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
-import {
-	FieldDescription,
-	FieldGroup,
-	FieldLegend,
-	FieldSet,
-} from "#/components/ui/field";
+import { Card, CardContent } from "#/components/ui/card";
+import { FieldGroup } from "#/components/ui/field";
 import type { ICategory } from "#/features/shared/categories/types";
 import type { StepDef } from "#/features/shared/courses/components/stepper/form-stepper";
 import { AudienceArt } from "#/features/shared/courses/components/stepper/illustrations";
@@ -17,7 +13,6 @@ import {
 } from "../schema";
 import type { IOnboardingOptions } from "../services";
 import type { IDocument } from "../types";
-import { DocumentList } from "./document-list";
 import { DocumentEntryList } from "./entry-list";
 import { KycStep } from "./kyc-step";
 import {
@@ -27,7 +22,6 @@ import {
 } from "./onboarding-illustrations";
 import type { OnboardingWizardForm } from "./onboarding-wizard-form";
 import { ReviewSummary } from "./review-summary";
-import { UploadDocumentDialog } from "./upload-dialog";
 
 interface OnboardingStepsDeps {
 	form: OnboardingWizardForm;
@@ -62,186 +56,208 @@ export function getOnboardingSteps({
 		{
 			key: "identity",
 			eyebrow: "",
-			title: "Put a face to your name",
+			title: "Your details",
 			description:
-				"Students are far likelier to enrol with an instructor they can see. A headshot, a one-line headline, and a short bio do most of that work.",
+				"How you appear to students, and how we reach you about this application.",
 			art: ProfileHeroArt,
 			fullWidth: true,
 			canAdvance: (v) =>
 				!!v.profileImage &&
 				v.headline.trim().length > 0 &&
 				v.phoneNumber.length === 10 &&
-				v.location.trim().length > 0 &&
-				v.bio.trim().length >= BIO_MIN_LENGTH,
+				v.location.trim().length > 0,
 			blockedReason: (v) => {
-				const remaining = BIO_MIN_LENGTH - v.bio.trim().length;
 				const missing = [
 					!v.profileImage && "a profile photo",
 					v.headline.trim().length === 0 && "a headline",
 					v.phoneNumber.length !== 10 && "a 10-digit phone number",
 					v.location.trim().length === 0 && "your location",
-					remaining > 0 &&
-						`${remaining} more character${remaining === 1 ? "" : "s"} of bio`,
 				].filter((m): m is string => !!m);
 				return missing.length ? `Add ${missing.join(", ")}` : null;
 			},
 			render: () => (
-				<>
-					<FieldSet>
-						<FieldLegend variant="label">Your details</FieldLegend>
-						<FieldDescription>
-							How you appear to students and how we reach you about this
-							application.
-						</FieldDescription>
-						<form.AppField name="profileImage">
-							{(field) => (
-								<field.AttachmentImageField
-									label="Profile photo"
-									description="A clear, front-facing headshot works best."
-									folder="instructor-profiles"
-								/>
-							)}
-						</form.AppField>
-						<form.AppField name="headline">
-							{(field) => (
-								<field.TextField
-									label="Headline"
-									placeholder="e.g. Senior Frontend Engineer & React Instructor"
-									description={`What you do, in ${HEADLINE_MAX_LENGTH} characters or fewer. This shows under your name.`}
-								/>
-							)}
-						</form.AppField>
-						<FieldGroup className="@md/field-group:grid @md/field-group:grid-cols-2">
-							<form.AppField name="phoneNumber">
+				<Card>
+					<CardContent>
+						<FieldGroup>
+							<form.AppField name="profileImage">
 								{(field) => (
-									<field.TextField
-										label="Phone number"
-										type="tel"
-										placeholder="98XXXXXXXX"
-										description="10 digits. Only used for questions about this application."
+									<field.AttachmentImageField
+										label="Profile photo"
+										description="A clear, front-facing headshot works best."
+										folder="instructor-profiles"
 									/>
 								)}
 							</form.AppField>
-							<form.AppField name="location">
+							<form.AppField name="headline">
 								{(field) => (
 									<field.TextField
-										label="Location"
-										placeholder="e.g. Kathmandu, Nepal"
-										description="Where you're based. Shown on your public profile."
+										label="Headline"
+										placeholder="e.g. Senior Frontend Engineer & React Instructor"
+										description={`What you do, in ${HEADLINE_MAX_LENGTH} characters or fewer.`}
+									/>
+								)}
+							</form.AppField>
+							<FieldGroup className="@md/field-group:grid @md/field-group:grid-cols-2">
+								<form.AppField name="phoneNumber">
+									{(field) => (
+										<field.TextField
+											label="Phone number"
+											type="tel"
+											placeholder="98XXXXXXXX"
+											description="10 digits. Only used for questions about this application."
+										/>
+									)}
+								</form.AppField>
+								<form.AppField name="location">
+									{(field) => (
+										<field.TextField
+											label="Location"
+											placeholder="e.g. Kathmandu, Nepal"
+											description="Where you're based. Shown on your public profile."
+										/>
+									)}
+								</form.AppField>
+							</FieldGroup>
+						</FieldGroup>
+					</CardContent>
+				</Card>
+			),
+		},
+		{
+			key: "bio",
+			eyebrow: "",
+			title: "About you",
+			description:
+				"What you teach, what you have built, and why you are worth learning from. This is the main thing reviewers and students read.",
+			art: AudienceArt,
+			fullWidth: true,
+			canAdvance: (v) => v.bio.trim().length >= BIO_MIN_LENGTH,
+			blockedReason: (v) => {
+				const remaining = BIO_MIN_LENGTH - v.bio.trim().length;
+				return remaining > 0
+					? `${remaining} more character${remaining === 1 ? "" : "s"} needed`
+					: null;
+			},
+			render: () => (
+				<Card>
+					<CardContent>
+						<FieldGroup>
+							<form.AppField name="bio">
+								{(field) => (
+									<field.TextareaField
+										label="About you"
+										rows={8}
+										placeholder="e.g. 10 years in digital marketing helping 100+ brands grow. Expert in SEO, paid advertising, and content strategy."
+										description={`At least ${BIO_MIN_LENGTH} characters.`}
 									/>
 								)}
 							</form.AppField>
 						</FieldGroup>
-					</FieldSet>
-
-					<FieldSet>
-						<FieldLegend variant="label">About you</FieldLegend>
-						<FieldDescription>
-							What you teach, what you've built, and why you're worth learning
-							from. This is the main thing reviewers and students read.
-						</FieldDescription>
-						<form.AppField name="bio">
-							{(field) => (
-								<field.TextareaField
-									label="About you"
-									rows={7}
-									placeholder="e.g. 10 years in digital marketing helping 100+ brands grow. Expert in SEO, paid advertising, and content strategy."
-									description={`At least ${BIO_MIN_LENGTH} characters.`}
-								/>
-							)}
-						</form.AppField>
-					</FieldSet>
-				</>
+					</CardContent>
+				</Card>
 			),
 		},
 		{
-			key: "teaching",
+			key: "specialization",
 			eyebrow: "",
-			title: "What will you teach?",
+			title: "Your specialization",
 			description:
-				"These decide where your courses appear and which reviewer picks up your application.",
+				"The field you teach in. This decides where your courses appear and which reviewer picks up your application.",
 			art: AudienceArt,
 			fullWidth: true,
 			canAdvance: (v) =>
-				v.subjects.filter((s) => s.trim().length > 0).length > 0 &&
-				v.skills.filter((s) => s.trim().length > 0).length > 0 &&
-				v.teachingLevels.length > 0 &&
-				v.teachingLanguages.length > 0 &&
-				(v.teachingCategoryIds.length > 0 || v.customCategories.length > 0),
+				v.teachingCategoryIds.length > 0 || v.customCategories.length > 0,
+			blockedReason: () => "Pick at least one category",
+			render: () => (
+				<Card>
+					<CardContent>
+						<FieldGroup>
+							<form.AppField name="teachingCategoryIds">
+								{(field) => (
+									<field.MultiSelectField
+										label="Specialization"
+										options={categoryOptions}
+										description="Pick every category your courses would sit in."
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="customCategories">
+								{(field) => (
+									<field.StringListField
+										label="Something else? (optional)"
+										placeholder="e.g. Podcast production"
+										addLabel="Add a category"
+										description="Name anything the list above doesn't cover."
+									/>
+								)}
+							</form.AppField>
+						</FieldGroup>
+					</CardContent>
+				</Card>
+			),
+		},
+		{
+			key: "subjects",
+			eyebrow: "",
+			title: "What you'll teach",
+			description: "The specific subjects and skills students will search for.",
+			art: AudienceArt,
+			fullWidth: true,
+			canAdvance: (v) => v.subjects.length > 0 && v.skills.length > 0,
 			blockedReason: (v) => {
 				const missing = [
-					v.teachingCategoryIds.length === 0 &&
-						v.customCategories.length === 0 &&
-						"at least one category",
-					v.subjects.filter((s) => s.trim().length > 0).length === 0 &&
-						"at least one subject",
-					v.skills.filter((s) => s.trim().length > 0).length === 0 &&
-						"at least one skill",
+					v.subjects.length === 0 && "at least one subject",
+					v.skills.length === 0 && "at least one skill",
+				].filter((m): m is string => !!m);
+				return missing.length ? `Add ${missing.join(", ")}` : null;
+			},
+			render: () => (
+				<Card>
+					<CardContent>
+						<FieldGroup>
+							<form.AppField name="subjects">
+								{(field) => (
+									<field.MultiSelectField
+										label="Subjects you want to teach"
+										options={options?.subjects ?? []}
+										description="Pick every subject you could teach."
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="skills">
+								{(field) => (
+									<field.MultiSelectField
+										label="Skills"
+										options={options?.skills ?? []}
+										description="The teaching skills you bring."
+									/>
+								)}
+							</form.AppField>
+						</FieldGroup>
+					</CardContent>
+				</Card>
+			),
+		},
+		{
+			key: "audience",
+			eyebrow: "",
+			title: "Who you'll teach",
+			description: "The levels and languages you are comfortable teaching in.",
+			art: AudienceArt,
+			fullWidth: true,
+			canAdvance: (v) =>
+				v.teachingLevels.length > 0 && v.teachingLanguages.length > 0,
+			blockedReason: (v) => {
+				const missing = [
 					v.teachingLevels.length === 0 && "a teaching level",
 					v.teachingLanguages.length === 0 && "a teaching language",
 				].filter((m): m is string => !!m);
 				return missing.length ? `Add ${missing.join(", ")}` : null;
 			},
 			render: () => (
-				<>
-					<FieldSet>
-						<FieldLegend variant="label">Specialization</FieldLegend>
-						<FieldDescription>
-							The field you teach in, this decides where your courses appear
-							and which reviewer picks up your application.
-						</FieldDescription>
-						<form.AppField name="teachingCategoryIds">
-							{(field) => (
-								<field.MultiSelectField
-									label="Specialization"
-									options={categoryOptions}
-									description="The field you teach in. Pick every category your courses would sit in."
-								/>
-							)}
-						</form.AppField>
-						<form.AppField name="customCategories">
-							{(field) => (
-								<field.StringListField
-									label="Something else? (optional)"
-									placeholder="e.g. Podcast production"
-									addLabel="Add a category"
-									description="Name anything the list above doesn't cover."
-								/>
-							)}
-						</form.AppField>
-					</FieldSet>
-
-					<FieldSet>
-						<FieldLegend variant="label">What you'll teach</FieldLegend>
-						<FieldDescription>
-							The specific subjects and skills students will search for.
-						</FieldDescription>
-						<form.AppField name="subjects">
-							{(field) => (
-								<field.StringListField
-									label="Subjects you want to teach"
-									placeholder="e.g. SEO"
-									addLabel="Add a subject"
-								/>
-							)}
-						</form.AppField>
-						<form.AppField name="skills">
-							{(field) => (
-								<field.StringListField
-									label="Skills"
-									placeholder="e.g. Google Analytics"
-									addLabel="Add a skill"
-								/>
-							)}
-						</form.AppField>
-					</FieldSet>
-
-					<FieldSet>
-						<FieldLegend variant="label">Who you'll teach</FieldLegend>
-						<FieldDescription>
-							The levels and languages you're comfortable teaching in.
-						</FieldDescription>
-						<FieldGroup className="@md/field-group:grid @md/field-group:grid-cols-2">
+				<Card>
+					<CardContent>
+						<FieldGroup>
 							<form.AppField name="teachingLevels">
 								{(field) => (
 									<field.MultiSelectField
@@ -259,146 +275,145 @@ export function getOnboardingSteps({
 								)}
 							</form.AppField>
 						</FieldGroup>
-					</FieldSet>
-				</>
+					</CardContent>
+				</Card>
 			),
 		},
 		{
 			key: "experience",
 			eyebrow: "",
-			title: "What backs you up?",
+			title: "Your experience",
+			description: "How long you have been teaching, and what you do now.",
+			art: AudienceArt,
+			fullWidth: true,
+			canAdvance: () => true,
+			render: () => (
+				<Card>
+					<CardContent>
+						<FieldGroup>
+							<form.AppField name="yearsOfExperience">
+								{(field) => (
+									<field.NumberField
+										label="Years of teaching experience"
+										min={0}
+										max={70}
+										description="0 is fine if you're just starting."
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="currentOccupation">
+								{(field) => (
+									<field.TextField
+										label="Current occupation (optional)"
+										placeholder="e.g. Digital marketing consultant"
+									/>
+								)}
+							</form.AppField>
+						</FieldGroup>
+					</CardContent>
+				</Card>
+			),
+		},
+		{
+			key: "qualifications",
+			eyebrow: "",
+			title: "Your qualifications",
 			description:
-				"One qualification is required. Everything else here is optional, add it only if it strengthens your application.",
+				"Add at least one. A scan of the certificate is optional, list the degree even if you do not have the paperwork to hand.",
 			art: DocumentUploadArt,
 			fullWidth: true,
+			canAdvance: () => degreeCount > 0,
+			blockedReason: () =>
+				degreeCount === 0 ? "Add at least one qualification" : null,
+			render: () => (
+				<Card>
+					<CardContent>
+						<FieldGroup>
+							<DocumentEntryList
+								documentType="academics"
+								documents={documents}
+								addLabel="Add a qualification"
+								emptyHint="Add the degree, diploma or certificate that qualifies you to teach."
+							/>
+						</FieldGroup>
+					</CardContent>
+				</Card>
+			),
+		},
+		{
+			key: "teaching-history",
+			eyebrow: "",
+			title: "Have you taught before?",
+			description:
+				"Either answer is fine, plenty of excellent instructors start here.",
+			art: AudienceArt,
+			fullWidth: true,
 			canAdvance: (v) =>
-				degreeCount > 0 &&
-				(v.hasTaughtBefore === false ||
-					(v.hasTaughtBefore === true && teachingEntryCount > 0)),
+				v.hasTaughtBefore === false ||
+				(v.hasTaughtBefore === true && teachingEntryCount > 0),
 			blockedReason: (v) => {
-				const missing = [
-					degreeCount === 0 && "at least one qualification",
-					v.hasTaughtBefore === null && "whether you've taught before",
-					v.hasTaughtBefore === true &&
-						teachingEntryCount === 0 &&
-						"at least one teaching role",
-				].filter((m): m is string => !!m);
-				return missing.length ? `Add ${missing.join(", ")}` : null;
+				if (v.hasTaughtBefore === null)
+					return "Answer whether you've taught before";
+				if (v.hasTaughtBefore === true && teachingEntryCount === 0)
+					return "Add at least one teaching role";
+				return null;
 			},
 			render: () => (
-				<>
-					<FieldGroup className="@md/field-group:grid @md/field-group:grid-cols-2">
-						<form.AppField name="yearsOfExperience">
-							{(field) => (
-								<field.NumberField
-									label="Years of teaching experience"
-									min={0}
-									max={70}
-									description="0 is fine if you're just starting."
-								/>
-							)}
-						</form.AppField>
-						<form.AppField name="currentOccupation">
-							{(field) => (
-								<field.TextField
-									label="Current occupation (optional)"
-									placeholder="e.g. Digital marketing consultant"
-								/>
-							)}
-						</form.AppField>
-					</FieldGroup>
-
-					<FieldSet>
-						<FieldLegend variant="label">Qualifications</FieldLegend>
-						<FieldDescription>
-							Add at least one. A scan of the certificate is optional, list the
-							degree even if you don't have the paperwork to hand.
-						</FieldDescription>
-						<DocumentEntryList
-							documentType="academics"
-							documents={documents}
-							addLabel="Add a qualification"
-							emptyHint="Add the degree, diploma or certificate that qualifies you to teach."
-						/>
-					</FieldSet>
-
-					<FieldSet>
-						<FieldLegend variant="label">Teaching history</FieldLegend>
-						<FieldDescription>
-							Either answer is fine, plenty of excellent instructors start
-							here.
-						</FieldDescription>
-						<form.AppField name="hasTaughtBefore">
-							{(field) => <field.YesNoField label="Have you taught before?" />}
-						</form.AppField>
-						<form.Subscribe selector={(s) => s.values.hasTaughtBefore}>
-							{(hasTaught) =>
-								hasTaught === true ? (
-									<DocumentEntryList
-										documentType="teaching"
-										documents={documents}
-										addLabel="Add a teaching role"
-										emptyHint="Add where you taught, what you taught, and how."
-									/>
-								) : null
-							}
-						</form.Subscribe>
-					</FieldSet>
-
-					<FieldSet>
-						<FieldLegend variant="label">Work history</FieldLegend>
-						<FieldDescription>
-							Optional, but the roles behind your expertise make an application
-							much easier to approve.
-						</FieldDescription>
-						<DocumentEntryList
-							documentType="experience"
-							documents={documents}
-							addLabel="Add a role"
-							emptyHint="List the jobs that back up what you want to teach."
-						/>
-					</FieldSet>
-
-					<FieldSet>
-						<FieldLegend variant="label">
-							Portfolio &amp; certifications (optional)
-						</FieldLegend>
-						<FieldDescription>
-							A CV, awards or work samples. Applications with supporting
-							documents are reviewed faster.
-						</FieldDescription>
-						<form.AppField name="certificationsSummary">
-							{(field) => (
-								<field.TextareaField
-									label="Certifications"
-									rows={3}
-									placeholder="e.g. Google Ads Certified, HubSpot Inbound Marketing"
-									description="Anything without a document to upload."
-								/>
-							)}
-						</form.AppField>
-						<form.AppField name="portfolioLinks">
-							{(field) => (
-								<field.TextareaField
-									label="Portfolio / previous work"
-									rows={3}
-									placeholder="https://yoursite.com/case-study&#10;https://github.com/you"
-									description="One URL per line."
-								/>
-							)}
-						</form.AppField>
-						<UploadDocumentDialog />
-						{documents.length > 0 && <DocumentList documents={documents} />}
-					</FieldSet>
-				</>
+				<Card>
+					<CardContent>
+						<FieldGroup>
+							<form.AppField name="hasTaughtBefore">
+								{(field) => (
+									<field.YesNoField label="Have you taught before?" />
+								)}
+							</form.AppField>
+							<form.Subscribe selector={(s) => s.values.hasTaughtBefore}>
+								{(hasTaught) =>
+									hasTaught === true ? (
+										<DocumentEntryList
+											documentType="teaching"
+											documents={documents}
+											addLabel="Add a teaching role"
+											emptyHint="Add where you taught, what you taught, and how."
+										/>
+									) : null
+								}
+							</form.Subscribe>
+						</FieldGroup>
+					</CardContent>
+				</Card>
+			),
+		},
+		{
+			key: "certifications",
+			eyebrow: "",
+			title: "Certifications",
+			description:
+				"Optional. Upload the certificate itself, applications with supporting documents are reviewed faster.",
+			art: DocumentUploadArt,
+			fullWidth: true,
+			canAdvance: () => true,
+			render: () => (
+				<Card>
+					<CardContent>
+						<FieldGroup>
+							<DocumentEntryList
+								documentType="certificates"
+								documents={documents}
+								addLabel="Add a certification"
+								emptyHint="Add any certification that backs up what you teach."
+							/>
+						</FieldGroup>
+					</CardContent>
+				</Card>
 			),
 		},
 		{
 			key: "availability",
 			eyebrow: "",
-			title: "How much time can you give?",
+			title: "Time and expectations",
 			description:
-				"This sets expectations on both sides, it doesn't lock you into anything, and it isn't shown to students.",
+				"This sets expectations on both sides. It does not lock you into anything, and it is not shown to students.",
 			art: AudienceArt,
 			fullWidth: true,
 			canAdvance: (v) =>
@@ -411,38 +426,29 @@ export function getOnboardingSteps({
 				return missing.length ? `Add ${missing.join(", ")}` : null;
 			},
 			render: () => (
-				<>
-					<FieldSet>
-						<FieldLegend variant="label">Time commitment</FieldLegend>
-						<FieldDescription>
-							How much time you can give the platform. Nothing here locks you
-							in.
-						</FieldDescription>
-						<form.AppField name="timeCommitment">
-							{(field) => (
-								<field.RadioGroupField
-									label="Time commitment"
-									options={options?.timeCommitments ?? []}
-								/>
-							)}
-						</form.AppField>
-					</FieldSet>
-
-					<FieldSet>
-						<FieldLegend variant="label">Revenue expectation</FieldLegend>
-						<FieldDescription>
-							What you're hoping to earn. A range or a per-course rate is fine.
-						</FieldDescription>
-						<form.AppField name="revenueExpectation">
-							{(field) => (
-								<field.TextField
-									label="Revenue expectation"
-									placeholder="e.g. NPR 40,000/month, or 60% per course"
-								/>
-							)}
-						</form.AppField>
-					</FieldSet>
-				</>
+				<Card>
+					<CardContent>
+						<FieldGroup>
+							<form.AppField name="timeCommitment">
+								{(field) => (
+									<field.RadioGroupField
+										label="Time commitment"
+										options={options?.timeCommitments ?? []}
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="revenueExpectation">
+								{(field) => (
+									<field.TextField
+										label="Revenue expectation"
+										placeholder="e.g. NPR 40,000/month, or 60% per course"
+										description="A range or a per-course rate is fine."
+									/>
+								)}
+							</form.AppField>
+						</FieldGroup>
+					</CardContent>
+				</Card>
 			),
 		},
 		{

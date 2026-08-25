@@ -151,6 +151,8 @@ export interface IOnboardingOptions {
 	teachingLanguages: IOption[];
 	teachingModes: IOption[];
 	qualifications: IOption[];
+	subjects: IOption[];
+	skills: IOption[];
 	timeSlots: IOption[];
 	timeCommitments: IOption[];
 }

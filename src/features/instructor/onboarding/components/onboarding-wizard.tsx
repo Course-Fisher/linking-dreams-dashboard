@@ -106,6 +106,8 @@ export function OnboardingWizard({
 		(d) => d.documentType === "teaching",
 	).length;
 
+	const [isSubmitting, setIsSubmitting] = useState(false);
+
 	const createMutation = useCreateProfile();
 	const updateMutation = useUpdateProfile({ silent: true });
 	const submitMutation = useSubmitProfile();
@@ -156,19 +158,22 @@ export function OnboardingWizard({
 			teachingLanguages: profile?.teachingLanguages ?? [],
 
 			hasTaughtBefore: profile?.hasTaughtBefore ?? null,
-			certificationsSummary: profile?.certificationsSummary ?? "",
-			portfolioLinks: profile?.portfolioLinks ?? "",
 
 			timeCommitment: profile?.timeCommitment ?? "",
 			revenueExpectation: profile?.revenueExpectation ?? "",
 		} as WizardValues,
 		onSubmit: async (value) => {
-			await persist(value, steps.length, kyc, kycDocument);
-			if (needsSubmit) {
-				await submitMutation.mutateAsync();
-				return;
+			setIsSubmitting(true);
+			try {
+				await persist(value, steps.length, kyc, kycDocument);
+				if (needsSubmit) {
+					await submitMutation.mutateAsync();
+					return;
+				}
+				onExitEditing();
+			} finally {
+				setIsSubmitting(false);
 			}
-			onExitEditing();
 		},
 	});
 
@@ -199,10 +204,7 @@ export function OnboardingWizard({
 		options: onboardingOptions,
 	});
 
-	const isPending =
-		createMutation.isPending ||
-		updateMutation.isPending ||
-		submitMutation.isPending;
+	const isPending = isSubmitting;
 
 	return (
 		<div className="flex min-h-svh">
@@ -267,7 +269,7 @@ export function OnboardingWizard({
 							className="m-0 h-auto min-h-0 flex-1 rounded-none border-t"
 							initialIndex={
 								profile?.verificationStatus === "draft"
-									? profile.onboardingStep
+									? Math.min(profile.onboardingStep, steps.length - 2)
 									: 0
 							}
 							onStepComplete={(completed) => {

@@ -47,9 +47,6 @@ export const toOnboardingPayload = (
 		hasTaughtBefore: values.hasTaughtBefore,
 	}),
 
-	certificationsSummary: values.certificationsSummary,
-	portfolioLinks: values.portfolioLinks,
-
 	timeCommitment: values.timeCommitment,
 	revenueExpectation: values.revenueExpectation,
 

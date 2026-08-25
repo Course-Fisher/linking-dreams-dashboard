@@ -91,14 +91,11 @@ export function ReviewSummary({
 					</p>
 				</div>
 			</div>
-
 			<Row
 				label="About"
 				value={<p className="whitespace-pre-wrap">{values.bio}</p>}
 			/>
-
 			<Row label="Current role" value={values.currentOccupation || "-"} />
-
 			<Row
 				label="Teaching categories"
 				value={<Chips items={categoryNames} />}
@@ -130,7 +127,6 @@ export function ReviewSummary({
 					/>
 				}
 			/>
-
 			<Row
 				label="Qualifications"
 				value={
@@ -142,24 +138,15 @@ export function ReviewSummary({
 				}
 			/>
 			<Row
-				label="Work history"
+				label="Certifications"
 				value={
 					<EntrySummary
 						documents={documents}
-						documentType="experience"
+						documentType="certificates"
 						emptyLabel="None added"
 					/>
 				}
 			/>
-			{values.certificationsSummary && (
-				<Row label="Certifications" value={values.certificationsSummary} />
-			)}
-			{values.portfolioLinks && (
-				<Row
-					label="Portfolio"
-					value={<p className="whitespace-pre-wrap">{values.portfolioLinks}</p>}
-				/>
-			)}
 			<Row
 				label="Taught before"
 				value={
@@ -174,10 +161,8 @@ export function ReviewSummary({
 					)
 				}
 			/>
-
 			<Row label="Phone" value={values.phoneNumber} />
 			<Row label="Location" value={values.location || "-"} />
-
 			<Row
 				label="Time commitment"
 				value={
@@ -189,7 +174,6 @@ export function ReviewSummary({
 			{values.revenueExpectation && (
 				<Row label="Revenue expectation" value={values.revenueExpectation} />
 			)}
-
 			<Row
 				label="Documents"
 				value={
