@@ -323,6 +323,27 @@ export function getOnboardingSteps({
 			),
 		},
 		{
+			key: "kyc",
+			eyebrow: "",
+			title: "Verify your identity",
+			description:
+				"Required before you can be approved or receive payouts. Which details we need depends on the document you choose.",
+			art: DocumentUploadArt,
+			canAdvance: () => kycMissing.length === 0,
+			blockedReason: () =>
+				kycMissing.length
+					? `Add ${kycMissing.map((m) => m.toLowerCase()).join(", ")}`
+					: null,
+			render: () => (
+				<KycStep
+					values={kyc}
+					document={kycDocument}
+					onChange={onKycChange}
+					onDocumentChange={onKycDocumentChange}
+				/>
+			),
+		},
+		{
 			key: "availability",
 			eyebrow: "",
 			title: "Time and expectations",
@@ -342,12 +363,6 @@ export function getOnboardingSteps({
 			render: () => (
 				<>
 					<Card>
-						<CardHeader>
-							<CardTitle>Time and revenue</CardTitle>
-							<CardDescription>
-								What you're able to give, and what you're hoping for.
-							</CardDescription>
-						</CardHeader>
 						<CardContent>
 							<FieldGroup>
 								<form.AppField name="timeCommitment">
@@ -371,27 +386,6 @@ export function getOnboardingSteps({
 						</CardContent>
 					</Card>
 				</>
-			),
-		},
-		{
-			key: "kyc",
-			eyebrow: "",
-			title: "Verify your identity",
-			description:
-				"Required before you can be approved or receive payouts. Which details we need depends on the document you choose.",
-			art: DocumentUploadArt,
-			canAdvance: () => kycMissing.length === 0,
-			blockedReason: () =>
-				kycMissing.length
-					? `Add ${kycMissing.map((m) => m.toLowerCase()).join(", ")}`
-					: null,
-			render: () => (
-				<KycStep
-					values={kyc}
-					document={kycDocument}
-					onChange={onKycChange}
-					onDocumentChange={onKycDocumentChange}
-				/>
 			),
 		},
 	];

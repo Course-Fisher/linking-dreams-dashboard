@@ -15,7 +15,6 @@ import {
 	AttachmentActions,
 	AttachmentContent,
 	AttachmentDescription,
-	AttachmentGroup,
 	AttachmentMedia,
 	AttachmentTitle,
 	AttachmentTrigger,
@@ -306,9 +305,13 @@ function EntryDialog({
 						</FieldDescription>
 
 						{(entry?.files.length ?? 0) > 0 && (
-							<AttachmentGroup>
+							<div className="flex flex-col gap-2">
 								{entry?.files.map((existingFile, i) => (
-									<Attachment key={existingFile.id} size="sm">
+									<Attachment
+										key={existingFile.id}
+										size="sm"
+										className="w-full"
+									>
 										<AttachmentMedia>
 											<PaperclipIcon />
 										</AttachmentMedia>
@@ -318,17 +321,18 @@ function EntryDialog({
 										</AttachmentContent>
 									</Attachment>
 								))}
-							</AttachmentGroup>
+							</div>
 						)}
 
 						{files.length > 0 && (
-							<AttachmentGroup>
+							<div className="flex flex-col gap-2">
 								{files.map((queuedFile, i) => (
 									<Attachment
 										// biome-ignore lint/suspicious/noArrayIndexKey: queued files have no stable id until uploaded
 										key={i}
 										size="sm"
 										state="idle"
+										className="w-full"
 									>
 										<AttachmentMedia>
 											<PaperclipIcon />
@@ -349,10 +353,10 @@ function EntryDialog({
 										</AttachmentActions>
 									</Attachment>
 								))}
-							</AttachmentGroup>
+							</div>
 						)}
 
-						<Attachment size="sm" state="idle" className="relative">
+						<Attachment size="sm" state="idle" className="w-full">
 							<AttachmentMedia>
 								<PlusIcon />
 							</AttachmentMedia>
@@ -424,6 +428,9 @@ export function DocumentEntryList({
 		) ?? findDocumentTypeSpec(documentType);
 	const [adding, setAdding] = useState(false);
 	const [editing, setEditing] = useState<IDocument | null>(null);
+	const directFileRef = useRef<HTMLInputElement>(null);
+	const [directError, setDirectError] = useState("");
+	const directUpload = useUploadDocument();
 	const [pendingDelete, setPendingDelete] = useState<IDocument | null>(null);
 	const remove = useDeleteDocument({
 		onSuccess: () => setPendingDelete(null),
@@ -432,6 +439,64 @@ export function DocumentEntryList({
 	if (!spec) return null;
 
 	const entries = documents.filter((d) => d.documentType === documentType);
+	const isDirect = spec.fields.length === 0;
+
+	const uploadDirect = async (picked: File | null) => {
+		setDirectError("");
+		if (!picked) return;
+		if (!isAcceptedDocumentFile(picked)) {
+			setDirectError("Only image, PDF, Word, Excel, or CSV files are allowed");
+			return;
+		}
+		if (picked.size > MAX_DOCUMENT_SIZE_MB * 1024 * 1024) {
+			setDirectError(`The file must be smaller than ${MAX_DOCUMENT_SIZE_MB}MB`);
+			return;
+		}
+		await directUpload.mutateAsync({
+			file: picked,
+			name: uniqueName(
+				picked.name.replace(/\.[^.]+$/, ""),
+				documents.map((d) => d.name),
+			),
+			documentType,
+		});
+	};
+
+	const directTrigger = (
+		<>
+			<Attachment
+				size="sm"
+				state={directUpload.isPending ? "uploading" : "idle"}
+				className="w-full"
+			>
+				<AttachmentMedia>
+					<PlusIcon />
+				</AttachmentMedia>
+				<AttachmentContent>
+					<AttachmentTitle>{addLabel}</AttachmentTitle>
+					<AttachmentDescription>
+						{DOCUMENT_ACCEPT_LABEL} · max {MAX_DOCUMENT_SIZE_MB}MB
+					</AttachmentDescription>
+				</AttachmentContent>
+				<AttachmentTrigger
+					aria-label={addLabel}
+					disabled={directUpload.isPending}
+					onClick={() => directFileRef.current?.click()}
+				/>
+			</Attachment>
+			{directError && <FieldError errors={[{ message: directError }]} />}
+			<input
+				ref={directFileRef}
+				type="file"
+				accept={DOCUMENT_ACCEPT}
+				className="hidden"
+				onChange={(e) => {
+					void uploadDirect(e.target.files?.[0] ?? null);
+					e.target.value = "";
+				}}
+			/>
+		</>
+	);
 
 	return (
 		<div className="flex flex-col gap-3">
@@ -445,15 +510,19 @@ export function DocumentEntryList({
 						<EmptyDescription>{emptyHint}</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							onClick={() => setAdding(true)}
-						>
-							<PlusIcon />
-							{addLabel}
-						</Button>
+						{isDirect ? (
+							directTrigger
+						) : (
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={() => setAdding(true)}
+							>
+								<PlusIcon />
+								{addLabel}
+							</Button>
+						)}
 					</EmptyContent>
 				</Empty>
 			) : (
@@ -515,15 +584,19 @@ export function DocumentEntryList({
 					</ItemGroup>
 
 					<div>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							onClick={() => setAdding(true)}
-						>
-							<PlusIcon />
-							{addLabel}
-						</Button>
+						{isDirect ? (
+							directTrigger
+						) : (
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={() => setAdding(true)}
+							>
+								<PlusIcon />
+								{addLabel}
+							</Button>
+						)}
 					</div>
 				</>
 			)}
