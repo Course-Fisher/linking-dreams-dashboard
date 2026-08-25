@@ -39,6 +39,7 @@ export interface IInstructorProfile {
 	expertiseAreas: string | null;
 	socialLinks: string | null;
 	phoneNumber: string | null;
+	location: string | null;
 	profileImage: string | null;
 	gender: string | null;
 
@@ -99,6 +100,7 @@ export interface ICreateProfilePayload {
 	yearsOfExperience?: number;
 	socialLinks?: string;
 	phoneNumber?: string;
+	location?: string;
 	profileImage?: string;
 	gender?: string;
 	currentOccupation?: string;

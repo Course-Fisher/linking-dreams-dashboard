@@ -33,7 +33,7 @@ export function SubmittedProfilePreview({
 	const documents = profile.documentGroups ?? [];
 
 	return (
-		<div className="space-y-5 text-left">
+		<div className="flex flex-col gap-5 text-left">
 			<div className="flex items-center gap-4">
 				{profile.profileImage ? (
 					<img
@@ -56,7 +56,7 @@ export function SubmittedProfilePreview({
 
 			<Separator />
 
-			<div className="space-y-1.5">
+			<div className="flex flex-col gap-1.5">
 				<p className="font-heading text-sm font-bold tracking-tight">Bio</p>
 				{bioText ? (
 					<p className="text-sm leading-relaxed line-clamp-5">{bioText}</p>
@@ -71,7 +71,7 @@ export function SubmittedProfilePreview({
 				<>
 					<Separator />
 
-					<div className="space-y-2">
+					<div className="flex flex-col gap-2">
 						<p className="font-heading text-sm font-bold tracking-tight">
 							Credentials
 						</p>
@@ -87,7 +87,7 @@ export function SubmittedProfilePreview({
 							</p>
 						)}
 						{quals.length > 0 && (
-							<div className="space-y-1.5 pt-1">
+							<div className="flex flex-col gap-1.5 pt-1">
 								{quals.map((entry) => {
 									const def = CATEGORY_MAP[entry.category];
 									const Icon = def.icon;
@@ -119,7 +119,7 @@ export function SubmittedProfilePreview({
 				<>
 					<Separator />
 
-					<div className="space-y-2">
+					<div className="flex flex-col gap-2">
 						<p className="font-heading text-sm font-bold tracking-tight">
 							Teaching
 						</p>
@@ -156,7 +156,7 @@ export function SubmittedProfilePreview({
 
 			<Separator />
 
-			<div className="space-y-2">
+			<div className="flex flex-col gap-2">
 				<div className="flex items-center justify-between">
 					<p className="font-heading text-sm font-bold tracking-tight">
 						Documents

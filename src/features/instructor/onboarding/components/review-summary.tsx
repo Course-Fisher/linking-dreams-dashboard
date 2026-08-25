@@ -1,15 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import type { ICategory } from "#/features/shared/categories/types";
-import {
-	GENDERS,
-	labelFor,
-	labelsFor,
-	TEACHING_LANGUAGES,
-	TEACHING_LEVELS,
-	TIME_COMMITMENTS,
-	TIME_SLOTS,
-} from "../onboarding-fields";
+import { labelFor, labelsFor } from "../onboarding-fields";
+import { getOnboardingOptionsOptions } from "../queries";
 import type { InstructorOnboardingFormSchema } from "../schema";
 import type { DocumentType, IDocument } from "../types";
 
@@ -72,6 +66,7 @@ export function ReviewSummary({
 	categories: ICategory[];
 	documents: IDocument[];
 }) {
+	const { data: opts } = useQuery(getOnboardingOptionsOptions());
 	const categoryNames = values.teachingCategoryIds
 		.map((id) => categories.find((c) => String(c.id) === id)?.title)
 		.filter((title): title is string => !!title);
@@ -102,28 +97,7 @@ export function ReviewSummary({
 				value={<p className="whitespace-pre-wrap">{values.bio}</p>}
 			/>
 
-			{values.gender && (
-				<Row label="Gender" value={labelFor(GENDERS, values.gender)} />
-			)}
-
-			<Row
-				label="Current role"
-				value={
-					[values.jobTitle, values.currentOrganization]
-						.filter(Boolean)
-						.join(" · ") ||
-					values.currentOccupation ||
-					"-"
-				}
-			/>
-			<Row
-				label="Industry experience"
-				value={
-					values.yearsOfIndustryExperience > 0
-						? `${values.yearsOfIndustryExperience} years`
-						: "-"
-				}
-			/>
+			<Row label="Current role" value={values.currentOccupation || "-"} />
 
 			<Row
 				label="Teaching categories"
@@ -136,21 +110,23 @@ export function ReviewSummary({
 				/>
 			)}
 			<Row label="Subjects" value={<Chips items={values.subjects} />} />
-			<Row label="Expertise" value={<Chips items={values.expertiseAreas} />} />
-			{values.skills.length > 0 && (
-				<Row label="Skills" value={<Chips items={values.skills} />} />
-			)}
+			<Row label="Skills" value={<Chips items={values.skills} />} />
 			<Row
 				label="Teaching levels"
 				value={
-					<Chips items={labelsFor(TEACHING_LEVELS, values.teachingLevels)} />
+					<Chips
+						items={labelsFor(opts?.teachingLevels ?? [], values.teachingLevels)}
+					/>
 				}
 			/>
 			<Row
 				label="Languages"
 				value={
 					<Chips
-						items={labelsFor(TEACHING_LANGUAGES, values.teachingLanguages)}
+						items={labelsFor(
+							opts?.teachingLanguages ?? [],
+							values.teachingLanguages,
+						)}
 					/>
 				}
 			/>
@@ -165,9 +141,6 @@ export function ReviewSummary({
 					/>
 				}
 			/>
-			{values.certificationsSummary && (
-				<Row label="Certifications" value={values.certificationsSummary} />
-			)}
 			<Row
 				label="Work history"
 				value={
@@ -178,6 +151,15 @@ export function ReviewSummary({
 					/>
 				}
 			/>
+			{values.certificationsSummary && (
+				<Row label="Certifications" value={values.certificationsSummary} />
+			)}
+			{values.portfolioLinks && (
+				<Row
+					label="Portfolio"
+					value={<p className="whitespace-pre-wrap">{values.portfolioLinks}</p>}
+				/>
+			)}
 			<Row
 				label="Taught before"
 				value={
@@ -194,37 +176,15 @@ export function ReviewSummary({
 			/>
 
 			<Row label="Phone" value={values.phoneNumber} />
-			<Row label="LinkedIn" value={values.linkedinUrl || "-"} />
-			<Row label="Website" value={values.websiteUrl || "-"} />
-			{values.socialLinks && (
-				<Row label="Other links" value={values.socialLinks} />
-			)}
-			{values.portfolioLinks && (
-				<Row
-					label="Portfolio"
-					value={<p className="whitespace-pre-wrap">{values.portfolioLinks}</p>}
-				/>
-			)}
+			<Row label="Location" value={values.location || "-"} />
 
 			<Row
 				label="Time commitment"
 				value={
 					values.timeCommitment
-						? labelFor(TIME_COMMITMENTS, values.timeCommitment)
+						? labelFor(opts?.timeCommitments ?? [], values.timeCommitment)
 						: "-"
 				}
-			/>
-			{values.preferredTimeSlots.length > 0 && (
-				<Row
-					label="Preferred times"
-					value={
-						<Chips items={labelsFor(TIME_SLOTS, values.preferredTimeSlots)} />
-					}
-				/>
-			)}
-			<Row
-				label="Technical readiness"
-				value={`Computer: ${yesNo(values.hasComputer)} · Internet: ${yesNo(values.hasStableInternet)}`}
 			/>
 			{values.revenueExpectation && (
 				<Row label="Revenue expectation" value={values.revenueExpectation} />

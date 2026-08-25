@@ -1,4 +1,5 @@
 import { axiosInstance } from "@/lib/api-client";
+import type { IOption } from "./onboarding-fields";
 import type {
 	DocumentType,
 	ICreateProfilePayload,
@@ -140,6 +141,23 @@ export const updateDocument = async ({
 export const deleteDocument = async (id: number) => {
 	const { data } = await axiosInstance.delete(
 		`/instructor-profiles/me/documents/${id}`,
+	);
+	return data;
+};
+
+export interface IOnboardingOptions {
+	genders: IOption[];
+	teachingLevels: IOption[];
+	teachingLanguages: IOption[];
+	teachingModes: IOption[];
+	qualifications: IOption[];
+	timeSlots: IOption[];
+	timeCommitments: IOption[];
+}
+
+export const fetchOnboardingOptions = async () => {
+	const { data } = await axiosInstance.get<IOnboardingOptions>(
+		"/instructor-profiles/options",
 	);
 	return data;
 };

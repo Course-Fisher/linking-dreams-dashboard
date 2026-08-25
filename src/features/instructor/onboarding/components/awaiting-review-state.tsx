@@ -40,7 +40,7 @@ export function AwaitingReviewState({
 
 				<div className="flex flex-col items-center gap-6 text-center motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-500">
 					<ReviewPendingArt />
-					<div className="space-y-2">
+					<div className="flex flex-col gap-2">
 						<h1 className="text-2xl font-bold tracking-tight">
 							Application submitted!
 						</h1>
@@ -89,7 +89,7 @@ export function AwaitingReviewState({
 						<p className="mb-3 font-heading text-sm font-bold tracking-tight">
 							What happens next?
 						</p>
-						<ol className="list-inside list-decimal space-y-2 text-muted-foreground">
+						<ol className="flex flex-col gap-2 list-inside list-decimal text-muted-foreground">
 							<li>Our team reviews your profile and documents</li>
 							<li>Once approved, you can start creating courses</li>
 							<li>

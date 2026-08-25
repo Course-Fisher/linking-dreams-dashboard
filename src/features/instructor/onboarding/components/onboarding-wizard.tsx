@@ -19,7 +19,7 @@ import {
 } from "#/features/instructor/onboarding/mutations";
 import {
 	getDocumentsOptions,
-	getProfileOptions,
+	getOnboardingOptionsOptions,
 } from "#/features/instructor/onboarding/queries";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { FormStepper } from "#/features/shared/courses/components/stepper/form-stepper";
@@ -67,6 +67,7 @@ export function OnboardingWizard({
 		enabled: !!profile,
 	});
 	const { data: categories = [] } = useQuery(getCategoriesOptions());
+	const { data: onboardingOptions } = useQuery(getOnboardingOptionsOptions());
 
 	const [kyc, setKyc] = useState<IKycValues>(() => ({
 		...EMPTY_KYC_VALUES,
@@ -142,18 +143,11 @@ export function OnboardingWizard({
 			headline: profile?.headline ?? "",
 			bio: profile?.bio ?? "",
 			phoneNumber: profile?.phoneNumber ?? "",
-			gender: profile?.gender ?? "",
+			location: profile?.location ?? "",
 
 			currentOccupation: profile?.currentOccupation ?? "",
-			currentOrganization: profile?.currentOrganization ?? "",
-			jobTitle: profile?.jobTitle ?? "",
 			yearsOfExperience: profile?.yearsOfExperience ?? 0,
-			yearsOfIndustryExperience: profile?.yearsOfIndustryExperience ?? 0,
-			linkedinUrl: profile?.linkedinUrl ?? "",
-			websiteUrl: profile?.websiteUrl ?? "",
-			socialLinks: profile?.socialLinks ?? "",
 
-			expertiseAreas: parseCommaList(profile?.expertiseAreas),
 			subjects: parseCommaList(profile?.subjects),
 			skills: parseCommaList(profile?.skills),
 			customCategories: parseCommaList(profile?.customCategories),
@@ -161,16 +155,12 @@ export function OnboardingWizard({
 			teachingLevels: profile?.teachingLevels ?? [],
 			teachingLanguages: profile?.teachingLanguages ?? [],
 
+			hasTaughtBefore: profile?.hasTaughtBefore ?? null,
 			certificationsSummary: profile?.certificationsSummary ?? "",
 			portfolioLinks: profile?.portfolioLinks ?? "",
-			hasTaughtBefore: profile?.hasTaughtBefore ?? null,
 
-			preferredTimeSlots: profile?.preferredTimeSlots ?? [],
 			timeCommitment: profile?.timeCommitment ?? "",
-			hasComputer: profile?.hasComputer ?? null,
-			hasStableInternet: profile?.hasStableInternet ?? null,
 			revenueExpectation: profile?.revenueExpectation ?? "",
-			additionalComments: profile?.additionalComments ?? "",
 		} as WizardValues,
 		onSubmit: async (value) => {
 			await persist(value, steps.length, kyc, kycDocument);
@@ -206,6 +196,7 @@ export function OnboardingWizard({
 		degreeCount,
 		teachingEntryCount,
 		kycMissing,
+		options: onboardingOptions,
 	});
 
 	const isPending =

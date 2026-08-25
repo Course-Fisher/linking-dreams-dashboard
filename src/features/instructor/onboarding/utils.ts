@@ -31,18 +31,11 @@ export const toOnboardingPayload = (
 	headline: values.headline,
 	bio: values.bio,
 	phoneNumber: values.phoneNumber,
-	gender: values.gender,
+	location: values.location,
 
 	currentOccupation: values.currentOccupation,
-	currentOrganization: values.currentOrganization,
-	jobTitle: values.jobTitle,
 	yearsOfExperience: values.yearsOfExperience,
-	yearsOfIndustryExperience: values.yearsOfIndustryExperience,
-	linkedinUrl: values.linkedinUrl,
-	websiteUrl: values.websiteUrl,
-	socialLinks: values.socialLinks,
 
-	expertiseAreas: serializeCommaList(values.expertiseAreas),
 	subjects: serializeCommaList(values.subjects),
 	skills: serializeCommaList(values.skills),
 	customCategories: serializeCommaList(values.customCategories),
@@ -50,21 +43,15 @@ export const toOnboardingPayload = (
 	teachingLevels: values.teachingLevels,
 	teachingLanguages: values.teachingLanguages,
 
-	certificationsSummary: values.certificationsSummary,
-	portfolioLinks: values.portfolioLinks,
-
 	...(values.hasTaughtBefore !== null && {
 		hasTaughtBefore: values.hasTaughtBefore,
 	}),
-	...(values.hasComputer !== null && { hasComputer: values.hasComputer }),
-	...(values.hasStableInternet !== null && {
-		hasStableInternet: values.hasStableInternet,
-	}),
 
-	preferredTimeSlots: values.preferredTimeSlots,
+	certificationsSummary: values.certificationsSummary,
+	portfolioLinks: values.portfolioLinks,
+
 	timeCommitment: values.timeCommitment,
 	revenueExpectation: values.revenueExpectation,
-	additionalComments: values.additionalComments,
 
 	onboardingStep,
 });

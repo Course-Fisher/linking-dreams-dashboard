@@ -1,30 +1,7 @@
 import * as z from "zod";
-import {
-	GENDERS,
-	TEACHING_LANGUAGES,
-	TEACHING_LEVELS,
-	TIME_COMMITMENTS,
-	TIME_SLOTS,
-} from "./onboarding-fields";
-
 export const BIO_MIN_LENGTH = 50;
 export const BIO_MAX_LENGTH = 1000;
 export const HEADLINE_MAX_LENGTH = 60;
-
-const values = (options: readonly { value: string }[]) =>
-	options.map((o) => o.value);
-
-const optionalUrl = z
-	.string()
-	.trim()
-	.refine((v) => v === "" || /^https?:\/\/\S+$/.test(v), {
-		message: "Enter a full URL, starting with http:// or https://",
-	});
-
-const optionalEnum = (options: readonly { value: string }[]) =>
-	z.string().refine((v) => v === "" || values(options).includes(v), {
-		message: "Choose one of the listed options",
-	});
 
 export const instructorOnboardingFormSchema = z
 	.object({
@@ -43,20 +20,11 @@ export const instructorOnboardingFormSchema = z
 		phoneNumber: z
 			.string()
 			.length(10, "Phone number must be exactly 10 digits"),
-		gender: optionalEnum(GENDERS),
+		location: z.string().min(1, "Tell us where you're based"),
 
 		currentOccupation: z.string(),
-		currentOrganization: z.string(),
-		jobTitle: z.string(),
 		yearsOfExperience: z.number().min(0).max(70),
-		yearsOfIndustryExperience: z.number().min(0).max(70),
-		linkedinUrl: optionalUrl,
-		websiteUrl: optionalUrl,
-		socialLinks: z.string(),
 
-		expertiseAreas: z
-			.array(z.string().trim().min(1))
-			.min(1, "Add at least one area of expertise"),
 		subjects: z
 			.array(z.string().trim().min(1))
 			.min(1, "Add at least one subject you want to teach"),
@@ -64,30 +32,19 @@ export const instructorOnboardingFormSchema = z
 		teachingCategoryIds: z.array(z.string()),
 		customCategories: z.array(z.string().trim().min(1)),
 		teachingLevels: z
-			.array(z.enum(values(TEACHING_LEVELS) as [string, ...string[]]))
+			.array(z.string())
 			.min(1, "Choose at least one teaching level"),
 		teachingLanguages: z
-			.array(z.enum(values(TEACHING_LANGUAGES) as [string, ...string[]]))
+			.array(z.string())
 			.min(1, "Choose at least one language"),
+
+		hasTaughtBefore: z.boolean().nullable(),
 
 		certificationsSummary: z.string(),
 		portfolioLinks: z.string(),
 
-		hasTaughtBefore: z.boolean().nullable(),
-
-		preferredTimeSlots: z.array(
-			z.enum(values(TIME_SLOTS) as [string, ...string[]]),
-		),
-		timeCommitment: z
-			.string()
-			.min(1, "Tell us how much time you can give")
-			.refine((v) => values(TIME_COMMITMENTS).includes(v), {
-				message: "Choose one of the listed options",
-			}),
-		hasComputer: z.boolean().nullable(),
-		hasStableInternet: z.boolean().nullable(),
+		timeCommitment: z.string().min(1, "Tell us how much time you can give"),
 		revenueExpectation: z.string().min(1, "Tell us your revenue expectation"),
-		additionalComments: z.string(),
 	})
 	.refine((v) => v.hasTaughtBefore !== null, {
 		message: "Let us know whether you have taught before",

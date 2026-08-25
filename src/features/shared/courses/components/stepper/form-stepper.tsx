@@ -106,6 +106,7 @@ export function FormStepper<TValues>({
 	const onSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
 		if (current.multiline) return;
+		if (isLast) return;
 		goNext();
 	};
 
