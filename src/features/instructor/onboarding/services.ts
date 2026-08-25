@@ -1,5 +1,5 @@
 import { axiosInstance } from "@/lib/api-client";
-import type { IOption } from "./onboarding-fields";
+import type { IDocumentTypeSpec, IOption } from "./onboarding-fields";
 import type {
 	DocumentType,
 	ICreateProfilePayload,
@@ -155,6 +155,7 @@ export interface IOnboardingOptions {
 	skills: IOption[];
 	timeSlots: IOption[];
 	timeCommitments: IOption[];
+	documentTypes: IDocumentTypeSpec[];
 }
 
 export const fetchOnboardingOptions = async () => {

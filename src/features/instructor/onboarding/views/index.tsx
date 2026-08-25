@@ -2,17 +2,25 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Spinner } from "#/components/ui/spinner";
 import { AwaitingReviewState } from "#/features/instructor/onboarding/components/awaiting-review-state";
 import { OnboardingWizard } from "#/features/instructor/onboarding/components/onboarding-wizard";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
 import { useSignOut } from "#/hooks/use-sign-out";
+import { Route } from "#/routes/_protected/onboarding";
 
 const InstructorOnboardingView = () => {
 	const navigate = useNavigate();
 	const { data: profile, isLoading } = useQuery(getProfileOptions());
 	const [isEditingSubmission, setIsEditingSubmission] = useState(false);
+	const { step } = Route.useSearch();
+	const handleStepChange = useCallback(
+		(index: number) => {
+			navigate({ to: "/onboarding", search: { step: index }, replace: true });
+		},
+		[navigate],
+	);
 	const handleSignOut = useSignOut();
 
 	useEffect(() => {
@@ -46,6 +54,8 @@ const InstructorOnboardingView = () => {
 			profile={profile}
 			isEditingSubmission={isEditingSubmission}
 			onExitEditing={() => setIsEditingSubmission(false)}
+			step={step}
+			onStepChange={handleStepChange}
 		/>
 	);
 };

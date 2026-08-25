@@ -1,6 +1,6 @@
 import { CircleAlertIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Alert, AlertDescription } from "#/components/ui/alert";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
@@ -33,6 +33,8 @@ interface FormStepperProps<TValues> {
 	className?: string;
 	initialIndex?: number;
 	onStepComplete?: (completedIndex: number) => void;
+	onStepChange?: (index: number) => void;
+	contentClassName?: string;
 }
 
 const slide = {
@@ -56,6 +58,8 @@ export function FormStepper<TValues>({
 	className,
 	initialIndex = 0,
 	onStepComplete,
+	onStepChange,
+	contentClassName,
 }: FormStepperProps<TValues>) {
 	const reduce = useReducedMotion();
 	const startIndex = Math.min(Math.max(initialIndex, 0), steps.length - 1);
@@ -65,6 +69,10 @@ export function FormStepper<TValues>({
 	});
 	const index = Math.min(rawIndex, steps.length - 1);
 	const [layoutIndex, setLayoutIndex] = useState(startIndex);
+
+	useEffect(() => {
+		onStepChange?.(index);
+	}, [index, onStepChange]);
 
 	const isFirst = index === 0;
 	const isLast = index === steps.length - 1;
@@ -212,7 +220,7 @@ export function FormStepper<TValues>({
 								animate="center"
 								exit="exit"
 								transition={transition}
-								className="flex flex-col"
+								className={cn("flex flex-col", contentClassName)}
 							>
 								{current.eyebrow && (
 									<span className="text-xs text-muted-foreground">

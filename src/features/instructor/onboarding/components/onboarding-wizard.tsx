@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LogOutIcon, SendIcon } from "lucide-react";
+import { LogOutIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AuthBrandPanel } from "#/components/auth/auth-split-layout";
 import {
@@ -37,7 +37,6 @@ import type { InstructorOnboardingFormSchema } from "../schema";
 import { syncIdentityDocument } from "../services";
 import type { IInstructorProfile } from "../types";
 import {
-	parseCommaList,
 	shouldSyncIdentityDocument,
 	toIdentityDocumentPayload,
 	toOnboardingPayload,
@@ -51,10 +50,14 @@ export function OnboardingWizard({
 	profile,
 	onExitEditing,
 	isEditingSubmission,
+	step,
+	onStepChange,
 }: {
 	profile: IInstructorProfile | undefined;
 	onExitEditing: () => void;
 	isEditingSubmission: boolean;
+	step?: number;
+	onStepChange: (index: number) => void;
 }) {
 	const queryClient = useQueryClient();
 	const handleSignOut = useSignOut();
@@ -77,7 +80,7 @@ export function OnboardingWizard({
 		city: profile?.city ?? "",
 		state: profile?.state ?? "",
 		postalCode: profile?.postalCode ?? "",
-		country: profile?.country ?? "",
+		country: profile?.country || "Nepal",
 	}));
 
 	const identityDocument = documents.find((d) => d.documentType === "personal");
@@ -102,10 +105,6 @@ export function OnboardingWizard({
 	const degreeCount = documents.filter(
 		(d) => d.documentType === "academics",
 	).length;
-	const teachingEntryCount = documents.filter(
-		(d) => d.documentType === "teaching",
-	).length;
-
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const createMutation = useCreateProfile();
@@ -150,14 +149,9 @@ export function OnboardingWizard({
 			currentOccupation: profile?.currentOccupation ?? "",
 			yearsOfExperience: profile?.yearsOfExperience ?? 0,
 
-			subjects: parseCommaList(profile?.subjects),
-			skills: parseCommaList(profile?.skills),
-			customCategories: parseCommaList(profile?.customCategories),
 			teachingCategoryIds: (profile?.teachingCategoryIds ?? []).map(String),
 			teachingLevels: profile?.teachingLevels ?? [],
 			teachingLanguages: profile?.teachingLanguages ?? [],
-
-			hasTaughtBefore: profile?.hasTaughtBefore ?? null,
 
 			timeCommitment: profile?.timeCommitment ?? "",
 			revenueExpectation: profile?.revenueExpectation ?? "",
@@ -199,7 +193,6 @@ export function OnboardingWizard({
 				}),
 			})),
 		degreeCount,
-		teachingEntryCount,
 		kycMissing,
 		options: onboardingOptions,
 	});
@@ -260,18 +253,20 @@ export function OnboardingWizard({
 										? "Resubmit for review"
 										: "Submit for review"
 							}
-							submitIcon={<SendIcon className="size-4" />}
 							pendingLabel="Submitting…"
 							isPending={isPending}
 							onComplete={() => form.handleSubmit()}
 							onCancel={isEditingSubmission ? onExitEditing : handleSignOut}
 							cancelLabel={isEditingSubmission ? "Cancel" : "Sign out"}
 							className="m-0 h-auto min-h-0 flex-1 rounded-none border-t"
+							contentClassName="mx-auto w-full max-w-3xl"
 							initialIndex={
-								profile?.verificationStatus === "draft"
+								step ??
+								(profile?.verificationStatus === "draft"
 									? Math.min(profile.onboardingStep, steps.length - 2)
-									: 0
+									: 0)
 							}
+							onStepChange={onStepChange}
 							onStepComplete={(completed) => {
 								void persist(
 									form.state.values,

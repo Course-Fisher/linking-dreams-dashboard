@@ -1,13 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
 import { DownloadIcon, FileTextIcon, UserIcon } from "lucide-react";
 import { Separator } from "#/components/ui/separator";
 import type { IInstructorProfile } from "#/features/instructor/onboarding/types";
-import {
-	labelFor,
-	labelsFor,
-	TEACHING_LANGUAGES,
-	TEACHING_LEVELS,
-	TIME_COMMITMENTS,
-} from "../onboarding-fields";
+import { labelFor, labelsFor } from "../onboarding-fields";
+import { getOnboardingOptionsOptions } from "../queries";
 import { CATEGORY_MAP, parseQuals, qualLabel } from "./qualifications";
 
 function stripHtml(html: string) {
@@ -28,6 +24,7 @@ export function SubmittedProfilePreview({
 }: {
 	profile: IInstructorProfile;
 }) {
+	const { data: opts } = useQuery(getOnboardingOptionsOptions());
 	const quals = parseQuals(profile.qualifications);
 	const bioText = profile.bio ? stripHtml(profile.bio) : "";
 	const documents = profile.documentGroups ?? [];
@@ -130,7 +127,7 @@ export function SubmittedProfilePreview({
 							<PreviewRow
 								label="Levels"
 								value={labelsFor(
-									TEACHING_LEVELS,
+									opts?.teachingLevels ?? [],
 									profile.teachingLevels ?? [],
 								).join(", ")}
 							/>
@@ -139,7 +136,7 @@ export function SubmittedProfilePreview({
 							<PreviewRow
 								label="Languages"
 								value={labelsFor(
-									TEACHING_LANGUAGES,
+									opts?.teachingLanguages ?? [],
 									profile.teachingLanguages ?? [],
 								).join(", ")}
 							/>
@@ -147,7 +144,10 @@ export function SubmittedProfilePreview({
 						{profile.timeCommitment && (
 							<PreviewRow
 								label="Time commitment"
-								value={labelFor(TIME_COMMITMENTS, profile.timeCommitment)}
+								value={labelFor(
+									opts?.timeCommitments ?? [],
+									profile.timeCommitment,
+								)}
 							/>
 						)}
 					</div>

@@ -106,7 +106,7 @@ export const EMPTY_KYC_VALUES: IKycValues = {
 	city: "",
 	state: "",
 	postalCode: "",
-	country: "",
+	country: "Nepal",
 };
 
 export function missingKycFields(

@@ -36,16 +36,9 @@ export const toOnboardingPayload = (
 	currentOccupation: values.currentOccupation,
 	yearsOfExperience: values.yearsOfExperience,
 
-	subjects: serializeCommaList(values.subjects),
-	skills: serializeCommaList(values.skills),
-	customCategories: serializeCommaList(values.customCategories),
 	teachingCategoryIds: values.teachingCategoryIds.map(Number),
 	teachingLevels: values.teachingLevels,
 	teachingLanguages: values.teachingLanguages,
-
-	...(values.hasTaughtBefore !== null && {
-		hasTaughtBefore: values.hasTaughtBefore,
-	}),
 
 	timeCommitment: values.timeCommitment,
 	revenueExpectation: values.revenueExpectation,

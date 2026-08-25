@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import {
 	FilePlus2Icon,
 	PaperclipIcon,
@@ -8,6 +9,17 @@ import {
 import { useRef, useState } from "react";
 import { DatePicker } from "#/components/shared/date-picker";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
+import {
+	Attachment,
+	AttachmentAction,
+	AttachmentActions,
+	AttachmentContent,
+	AttachmentDescription,
+	AttachmentGroup,
+	AttachmentMedia,
+	AttachmentTitle,
+	AttachmentTrigger,
+} from "#/components/ui/attachment";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -70,6 +82,7 @@ import {
 	labelFor,
 	missingDocumentFields,
 } from "../onboarding-fields";
+import { getOnboardingOptionsOptions } from "../queries";
 import type { DocumentType, IDocument } from "../types";
 
 type Metadata = Record<string, string>;
@@ -292,57 +305,68 @@ function EntryDialog({
 							a certificate.
 						</FieldDescription>
 
-						{isEditing && entry.files.length > 0 && (
-							<ul className="flex flex-col gap-1">
-								{entry.files.map((existingFile, i) => (
-									<li
-										key={existingFile.id}
-										className="flex items-center gap-2 text-sm text-muted-foreground"
-									>
-										<PaperclipIcon className="size-3.5 shrink-0" />
-										<span className="truncate">Attached file {i + 1}</span>
-									</li>
+						{(entry?.files.length ?? 0) > 0 && (
+							<AttachmentGroup>
+								{entry?.files.map((existingFile, i) => (
+									<Attachment key={existingFile.id} size="sm">
+										<AttachmentMedia>
+											<PaperclipIcon />
+										</AttachmentMedia>
+										<AttachmentContent>
+											<AttachmentTitle>Attached file {i + 1}</AttachmentTitle>
+											<AttachmentDescription>Uploaded</AttachmentDescription>
+										</AttachmentContent>
+									</Attachment>
 								))}
-							</ul>
+							</AttachmentGroup>
 						)}
 
 						{files.length > 0 && (
-							<ul className="flex flex-col gap-1">
+							<AttachmentGroup>
 								{files.map((queuedFile, i) => (
-									<li
+									<Attachment
 										// biome-ignore lint/suspicious/noArrayIndexKey: queued files have no stable id until uploaded
 										key={i}
-										className="flex items-center gap-2 text-sm"
+										size="sm"
+										state="idle"
 									>
-										<PaperclipIcon className="size-3.5 shrink-0" />
-										<span className="truncate">{queuedFile.name}</span>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon-sm"
-											className="ml-auto shrink-0"
-											aria-label={`Remove ${queuedFile.name}`}
-											onClick={() => removeFile(i)}
-										>
-											<Trash2Icon className="size-3.5" />
-										</Button>
-									</li>
+										<AttachmentMedia>
+											<PaperclipIcon />
+										</AttachmentMedia>
+										<AttachmentContent>
+											<AttachmentTitle>{queuedFile.name}</AttachmentTitle>
+											<AttachmentDescription>
+												{formatFileSize(queuedFile.size)}
+											</AttachmentDescription>
+										</AttachmentContent>
+										<AttachmentActions>
+											<AttachmentAction
+												aria-label={`Remove ${queuedFile.name}`}
+												onClick={() => removeFile(i)}
+											>
+												<Trash2Icon />
+											</AttachmentAction>
+										</AttachmentActions>
+									</Attachment>
 								))}
-							</ul>
+							</AttachmentGroup>
 						)}
 
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							onClick={() => fileInputRef.current?.click()}
-						>
-							<PaperclipIcon />
-							Attach a file
-						</Button>
-						<FieldDescription>
-							{DOCUMENT_ACCEPT_LABEL} · max {MAX_DOCUMENT_SIZE_MB}MB
-						</FieldDescription>
+						<Attachment size="sm" state="idle" className="relative">
+							<AttachmentMedia>
+								<PlusIcon />
+							</AttachmentMedia>
+							<AttachmentContent>
+								<AttachmentTitle>Attach a file</AttachmentTitle>
+								<AttachmentDescription>
+									{DOCUMENT_ACCEPT_LABEL} · max {MAX_DOCUMENT_SIZE_MB}MB
+								</AttachmentDescription>
+							</AttachmentContent>
+							<AttachmentTrigger
+								aria-label="Attach a file"
+								onClick={() => fileInputRef.current?.click()}
+							/>
+						</Attachment>
 						{fileError && <FieldError errors={[{ message: fileError }]} />}
 						<input
 							ref={fileInputRef}
@@ -376,6 +400,12 @@ function EntryDialog({
 	);
 }
 
+function formatFileSize(bytes: number) {
+	if (bytes < 1024) return `${bytes} B`;
+	if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+	return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export function DocumentEntryList({
 	documentType,
 	documents,
@@ -387,7 +417,11 @@ export function DocumentEntryList({
 	addLabel: string;
 	emptyHint: string;
 }) {
-	const spec = findDocumentTypeSpec(documentType);
+	const { data: onboardingOptions } = useQuery(getOnboardingOptionsOptions());
+	const spec =
+		onboardingOptions?.documentTypes.find(
+			(t: IDocumentTypeSpec) => t.value === documentType,
+		) ?? findDocumentTypeSpec(documentType);
 	const [adding, setAdding] = useState(false);
 	const [editing, setEditing] = useState<IDocument | null>(null);
 	const [pendingDelete, setPendingDelete] = useState<IDocument | null>(null);

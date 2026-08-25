@@ -217,22 +217,7 @@ export const DOCUMENT_TYPE_SPECS: readonly IDocumentTypeSpec[] = [
 		value: "certificates",
 		entryLabel: "certification",
 		allowsFileless: false,
-		fields: [
-			{
-				key: "issuer",
-				label: "Issued by",
-				type: "text",
-				required: true,
-				placeholder: "e.g. Google",
-			},
-			{ key: "issueDate", label: "Issued on", type: "date", required: false },
-			{
-				key: "credentialId",
-				label: "Credential ID",
-				type: "text",
-				required: false,
-			},
-		],
+		fields: [],
 	},
 	{
 		value: "awards",

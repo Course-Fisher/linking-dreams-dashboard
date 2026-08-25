@@ -297,15 +297,6 @@ export function KycStep({
 										onChange={(e) => onChange({ postalCode: e.target.value })}
 									/>
 								</Field>
-								<Field>
-									<FieldLabel htmlFor="kyc-country">Country</FieldLabel>
-									<Input
-										id="kyc-country"
-										value={values.country}
-										onChange={(e) => onChange({ country: e.target.value })}
-										aria-invalid={!values.country.trim()}
-									/>
-								</Field>
 							</div>
 						</FieldGroup>
 					</CardContent>

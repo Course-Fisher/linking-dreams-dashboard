@@ -54,9 +54,6 @@ function EntrySummary({
 	);
 }
 
-const yesNo = (value: boolean | null) =>
-	value === null ? "-" : value ? "Yes" : "No";
-
 export function ReviewSummary({
 	values,
 	categories,
@@ -96,18 +93,7 @@ export function ReviewSummary({
 				value={<p className="whitespace-pre-wrap">{values.bio}</p>}
 			/>
 			<Row label="Current role" value={values.currentOccupation || "-"} />
-			<Row
-				label="Teaching categories"
-				value={<Chips items={categoryNames} />}
-			/>
-			{values.customCategories.length > 0 && (
-				<Row
-					label="Suggested categories"
-					value={<Chips items={values.customCategories} />}
-				/>
-			)}
-			<Row label="Subjects" value={<Chips items={values.subjects} />} />
-			<Row label="Skills" value={<Chips items={values.skills} />} />
+			<Row label="Specialization" value={<Chips items={categoryNames} />} />
 			<Row
 				label="Teaching levels"
 				value={
@@ -145,20 +131,6 @@ export function ReviewSummary({
 						documentType="certificates"
 						emptyLabel="None added"
 					/>
-				}
-			/>
-			<Row
-				label="Taught before"
-				value={
-					values.hasTaughtBefore === true ? (
-						<EntrySummary
-							documents={documents}
-							documentType="teaching"
-							emptyLabel="Yes, no entries added"
-						/>
-					) : (
-						yesNo(values.hasTaughtBefore)
-					)
 				}
 			/>
 			<Row label="Phone" value={values.phoneNumber} />
