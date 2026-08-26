@@ -38,10 +38,10 @@ export const getCourseReviewsOptions = (
 		placeholderData: keepPreviousData,
 	});
 
-export const getCourseScheduleOptions = (courseId: string) =>
+export const getCourseScheduleOptions = (persona: Persona, courseId: string) =>
 	queryOptions({
-		queryKey: courseScheduleKeys.detail(courseId),
-		queryFn: () => fetchCourseSchedule(courseId),
+		queryKey: courseScheduleKeys.detail(persona, courseId),
+		queryFn: () => fetchCourseSchedule(persona, courseId),
 		enabled: courseId.length > 0,
 		staleTime: 5 * 60 * 1000,
 	});

@@ -6,4 +6,3 @@ export {
 	getChatUnreadOptions,
 } from "./queries";
 export type { IChatMessageRow, IChatUnread } from "./types";
-export { CourseChatTab } from "./views/course-chat-tab";

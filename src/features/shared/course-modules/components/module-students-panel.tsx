@@ -46,6 +46,7 @@ import { useCreateModuleNote } from "#/features/shared/module-notes/mutations";
 import { ModuleResourceForm } from "#/features/shared/module-resources/components/module-resource-form";
 import { ModuleResourcesTab } from "#/features/shared/module-resources/components/module-resources-tab";
 import { useCreateModuleResource } from "#/features/shared/module-resources/mutations";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { StudentProgressDialog } from "#/features/shared/students/components/student-progress-dialog";
 import { cn } from "#/lib/utils";
@@ -284,8 +285,9 @@ export function ModuleStudentsPanel({
 	courseId: string;
 	moduleId: string;
 }) {
+	const persona = usePersona();
 	const { data, isLoading, isError, refetch } = useQuery(
-		getModuleRosterOptions(moduleId),
+		getModuleRosterOptions(persona, moduleId),
 	);
 	const canMark = useHasPermission("courses", "update");
 	const markMutation = useMarkModuleAttendance(moduleId);

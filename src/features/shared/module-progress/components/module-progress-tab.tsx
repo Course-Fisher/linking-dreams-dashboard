@@ -6,11 +6,13 @@ import { StatusBarChart } from "#/components/shared/charts";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
 import { ProgressLoadingArt } from "#/features/shared/courses/components/course-illustrations";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { getModuleProgressSummaryOptions } from "../queries";
 
 export function ModuleProgressTab({ moduleId }: { moduleId: string }) {
+	const persona = usePersona();
 	const { data, isLoading, isError, refetch } = useQuery(
-		getModuleProgressSummaryOptions(moduleId),
+		getModuleProgressSummaryOptions(persona, moduleId),
 	);
 
 	if (isLoading) {

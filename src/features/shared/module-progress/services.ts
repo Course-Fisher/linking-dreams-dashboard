@@ -1,4 +1,5 @@
 import { axiosInstance } from "#/lib/api-client";
+import { type Persona, personaPath } from "#/lib/persona";
 import type { IModuleProgressSummary, IMyModuleProgress } from "./types";
 
 const moduleProgressPath = (moduleId: string) =>
@@ -11,9 +12,12 @@ export async function getMyModuleProgress(moduleId: string) {
 	return data;
 }
 
-export async function getModuleProgressSummary(moduleId: string) {
+export async function getModuleProgressSummary(
+	persona: Persona,
+	moduleId: string,
+) {
 	const { data } = await axiosInstance.get<IModuleProgressSummary>(
-		`${moduleProgressPath(moduleId)}/summary`,
+		personaPath(persona, `/modules/${moduleId}/progress/summary`),
 	);
 	return data;
 }

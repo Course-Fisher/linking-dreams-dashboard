@@ -61,7 +61,9 @@ export function RequirementsTab({ course }: { course: ICourse }) {
 				<fieldset disabled={!canUpdate} className="contents">
 					<FieldGroup>
 						<form.AppField name="requirements">
-							{(field) => <field.RichTextField />}
+							{(field) => (
+								<field.RichTextField tooltip="What a student needs before starting, prior knowledge, software, or equipment. Keep each point short." />
+							)}
 						</form.AppField>
 					</FieldGroup>
 				</fieldset>

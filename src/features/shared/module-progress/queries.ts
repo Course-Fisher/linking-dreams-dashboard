@@ -1,11 +1,15 @@
 import { queryOptions } from "@tanstack/react-query";
+import type { Persona } from "#/lib/persona";
 import { moduleProgressKeys } from "./constants";
 import { getModuleProgressSummary, getMyModuleProgress } from "./services";
 
-export const getModuleProgressSummaryOptions = (moduleId: string) =>
+export const getModuleProgressSummaryOptions = (
+	persona: Persona,
+	moduleId: string,
+) =>
 	queryOptions({
-		queryKey: moduleProgressKeys.summary(moduleId),
-		queryFn: () => getModuleProgressSummary(moduleId),
+		queryKey: moduleProgressKeys.summary(persona, moduleId),
+		queryFn: () => getModuleProgressSummary(persona, moduleId),
 		enabled: moduleId.length > 0,
 	});
 

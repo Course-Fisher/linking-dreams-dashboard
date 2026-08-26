@@ -61,7 +61,9 @@ export function WhatYouWillLearnTab({ course }: { course: ICourse }) {
 				<fieldset disabled={!canUpdate} className="contents">
 					<FieldGroup>
 						<form.AppField name="whatYouWillLearn">
-							{(field) => <field.RichTextField />}
+							{(field) => (
+								<field.RichTextField tooltip="The concrete skills a student will walk away with. Start each line with a verb, e.g. &quot;Build a REST API&quot;." />
+							)}
 						</form.AppField>
 					</FieldGroup>
 				</fieldset>

@@ -80,7 +80,12 @@ export function BasicInfoTab({ course }: { course: ICourse }) {
 						</form.AppField>
 
 						<form.AppField name="description">
-							{(field) => <field.RichTextField label="Description" />}
+							{(field) => (
+								<field.RichTextField
+									label="Description"
+									tooltip="The full overview shown on the course page. Cover who it's for, what it includes, and how it's taught."
+								/>
+							)}
 						</form.AppField>
 					</FieldGroup>
 				</fieldset>

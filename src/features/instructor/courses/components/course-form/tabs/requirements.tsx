@@ -56,7 +56,9 @@ export function RequirementsTab({ course }: { course: ICourse }) {
 			>
 				<FieldGroup>
 					<form.AppField name="requirements">
-						{(field) => <field.RichTextField />}
+						{(field) => (
+							<field.RichTextField tooltip="What a student needs before starting, prior knowledge, software, or equipment. Keep each point short." />
+						)}
 					</form.AppField>
 				</FieldGroup>
 			</form>

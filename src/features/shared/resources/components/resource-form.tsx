@@ -4,6 +4,7 @@ import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { MultiFileUpload } from "#/components/shared/multi-file-upload";
 import { StudentPickerField } from "#/components/shared/student-picker-field";
+import { stripHtml } from "#/components/tiptap";
 import { FieldLabel } from "#/components/ui/field";
 import {
 	type ICreateResourcePayload,
@@ -20,16 +21,8 @@ import {
 } from "#/features/shared/sections/constants";
 import { useTargetableStudents } from "#/features/shared/sections/hooks";
 import { DOCUMENT_ACCEPT, IMAGE_ACCEPT } from "#/lib/upload-file-types";
-import {
-	FormStepper,
-	type StepDef,
-} from "../../courses/components/stepper/form-stepper";
-import {
-	AudienceArt,
-	LessonContentArt,
-	ResourceArt,
-	VisibilityArt,
-} from "../../courses/components/stepper/illustrations";
+import { FormPanel } from "../../courses/components/stepper/form-panel";
+import { ResourceArt } from "../../courses/components/stepper/illustrations";
 
 const resourceFormSchema = z.object({
 	title: z.string().min(1, "Title is required"),
@@ -39,8 +32,6 @@ const resourceFormSchema = z.object({
 	body: z.string(),
 	scope: z.string(),
 });
-
-type ResourceValues = z.infer<typeof resourceFormSchema>;
 
 interface ResourceFormProps {
 	initialValues?: IResource;
@@ -102,7 +93,7 @@ export function ResourceForm({
 			type: initialValues?.type ?? "link",
 			url: initialValues?.url ?? "",
 			isFree: initialValues?.isFree ?? false,
-			body: typeof metadata.body === "string" ? metadata.body : "",
+			body: stripHtml(typeof metadata.body === "string" ? metadata.body : ""),
 			scope: initialValues?.recipientIds?.length
 				? SPECIFIC_STUDENTS_VALUE
 				: EVERYONE_VALUE,
@@ -131,16 +122,29 @@ export function ResourceForm({
 		);
 	}
 
-	const steps: StepDef<ResourceValues>[] = [
-		{
-			key: "details",
-			eyebrow: "Details",
-			title: "What are you adding?",
-			description: "Give the resource a title and pick its type.",
-			art: ResourceArt,
-			canAdvance: (v) => v.title.trim().length > 0,
-			render: () => (
-				<>
+	return (
+		<form.Subscribe selector={(s) => [s.values.title, s.values.type] as const}>
+			{([title, type]) => (
+				<FormPanel
+					art={ResourceArt}
+					eyebrow={isEdit ? "Edit resource" : "New resource"}
+					title={isEdit ? "Edit this resource" : "Add a resource"}
+					description="Give it a title, add the content, and choose who can see it."
+					submitLabel={isEdit ? "Save" : "Create"}
+					pendingLabel={isEdit ? "Saving…" : "Creating…"}
+					isPending={isPending}
+					canSubmit={
+						title.trim().length > 0 &&
+						(!showStudentPicker || studentIds.length > 0)
+					}
+					blockedReason={
+						showStudentPicker && studentIds.length === 0
+							? "Pick at least one student, or change the audience to everyone."
+							: null
+					}
+					onSubmit={() => form.handleSubmit()}
+					onCancel={onCancel}
+				>
 					<form.AppField name="title">
 						{(field) => (
 							<field.TextField
@@ -160,80 +164,55 @@ export function ResourceForm({
 							/>
 						)}
 					</form.AppField>
-				</>
-			),
-		},
-		{
-			key: "content",
-			eyebrow: "Content",
-			title: "Add the content",
-			description:
-				"Attach files, paste a link, or write the material, depending on the type you chose.",
-			art: LessonContentArt,
-			multiline: true,
-			fullWidth: true,
-			canAdvance: () => true,
-			render: () => (
-				<form.Subscribe selector={(state) => state.values.type}>
-					{(type) => {
-						if (type === "link" || type === "video") {
-							const isVideo = type === "video";
-							return (
-								<form.AppField name="url">
-									{(field) => (
-										<field.TextField
-											label={isVideo ? "Video URL" : "URL"}
-											placeholder={
-												isVideo
-													? "https://www.youtube.com/watch?v=..."
-													: "https://..."
-											}
-											description={
-												isVideo
-													? "Paste a link from YouTube, Vimeo or any video host."
-													: undefined
-											}
-										/>
-									)}
-								</form.AppField>
-							);
-						}
-						if (type === "text") {
-							return (
-								<form.AppField name="body">
-									{(field) => <field.RichTextField />}
-								</form.AppField>
-							);
-						}
-						return (
-							<>
-								<FieldLabel>Files</FieldLabel>
-								<MultiFileUpload
-									files={files}
-									onChange={setFiles}
-									accept={ACCEPT_BY_TYPE[type]}
-									folder="linking-dreams/resources"
+
+					{(type === "link" || type === "video") && (
+						<form.AppField name="url">
+							{(field) => (
+								<field.TextField
+									label={type === "video" ? "Video URL" : "URL"}
+									placeholder={
+										type === "video"
+											? "https://www.youtube.com/watch?v=..."
+											: "https://..."
+									}
+									description={
+										type === "video"
+											? "Paste a link from YouTube, Vimeo or any video host."
+											: undefined
+									}
 								/>
-							</>
-						);
-					}}
-				</form.Subscribe>
-			),
-		},
-		{
-			key: "access",
-			eyebrow: "Access",
-			title: "Who can see this?",
-			description:
-				"Free resources are visible to everyone; otherwise students must be enrolled.",
-			art: VisibilityArt,
-			canAdvance: () => true,
-			render: () => (
-				<>
+							)}
+						</form.AppField>
+					)}
+
+					{type === "text" && (
+						<form.AppField name="body">
+							{(field) => (
+								<field.TextareaField
+									label="Content"
+									placeholder="Write the material students will read."
+									rows={10}
+								/>
+							)}
+						</form.AppField>
+					)}
+
+					{type !== "link" && type !== "video" && type !== "text" && (
+						<div className="flex flex-col gap-2">
+							<FieldLabel>Files</FieldLabel>
+							<MultiFileUpload
+								files={files}
+								onChange={setFiles}
+								accept={ACCEPT_BY_TYPE[type]}
+								folder="linking-dreams/resources"
+							/>
+						</div>
+					)}
+
 					<form.AppField name="isFree">
 						{(field) => (
 							<field.SwitchField
-								title="Free Resource"
+								title="Free resource"
 								description="Visible to students without enrollment"
 							/>
 						)}
@@ -247,43 +226,16 @@ export function ResourceForm({
 							/>
 						)}
 					</form.AppField>
-				</>
-			),
-		},
-	];
 
-	if (showStudentPicker) {
-		steps.push({
-			key: "audience",
-			eyebrow: "Audience",
-			title: "Which students?",
-			description: "Pick the students who should get this resource.",
-			art: AudienceArt,
-			canAdvance: (_v) => studentIds.length > 0,
-			render: () => (
-				<StudentPickerField
-					students={students}
-					value={studentIds}
-					onToggle={toggleStudent}
-					onReplace={setStudentIds}
-				/>
-			),
-		});
-	}
-
-	return (
-		<form.Subscribe selector={(s) => s.values}>
-			{(values) => (
-				<FormStepper<ResourceValues>
-					steps={steps}
-					values={values}
-					eyebrow={isEdit ? "Edit" : "Create"}
-					submitLabel={isEdit ? "Save" : "Create"}
-					pendingLabel={isEdit ? "Saving…" : "Creating…"}
-					isPending={isPending}
-					onComplete={() => form.handleSubmit()}
-					onCancel={() => onCancel?.()}
-				/>
+					{showStudentPicker && (
+						<StudentPickerField
+							students={students}
+							value={studentIds}
+							onToggle={toggleStudent}
+							onReplace={setStudentIds}
+						/>
+					)}
+				</FormPanel>
 			)}
 		</form.Subscribe>
 	);

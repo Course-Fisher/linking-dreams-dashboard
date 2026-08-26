@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { authClient } from "#/lib/auth-client";
+import type { Persona } from "#/lib/persona";
 import { courseReviewKeys } from "./constants";
 import {
 	postFeedback,
@@ -18,10 +20,11 @@ import type {
 
 function invalidateCourse(
 	queryClient: ReturnType<typeof useQueryClient>,
+	persona: Persona,
 	courseId: string,
 ) {
 	queryClient.invalidateQueries({
-		queryKey: courseReviewKeys.thread(courseId),
+		queryKey: courseReviewKeys.thread(persona, courseId),
 	});
 	queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
 	queryClient.invalidateQueries({ queryKey: ["instructor", "courses"] });
@@ -32,11 +35,12 @@ export function useSubmitForReview(
 	options?: { onSuccess?: () => void },
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
-		mutationFn: () => submitForReview(courseId),
+		mutationFn: () => submitForReview(persona, courseId),
 		onSuccess: ({ message }) => {
 			toast.success(message);
-			invalidateCourse(queryClient, courseId);
+			invalidateCourse(queryClient, persona, courseId);
 			options?.onSuccess?.();
 		},
 	});
@@ -47,11 +51,12 @@ export function usePublishCourse(
 	options?: { onSuccess?: () => void },
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: () => publishCourse(courseId),
 		onSuccess: () => {
 			toast.success("Course published");
-			invalidateCourse(queryClient, courseId);
+			invalidateCourse(queryClient, persona, courseId);
 			options?.onSuccess?.();
 		},
 	});
@@ -62,12 +67,13 @@ export function useRequestChanges(
 	options?: { onSuccess?: () => void },
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (payload: IPostFeedbackPayload) =>
 			requestChanges(courseId, payload),
 		onSuccess: ({ message }) => {
 			toast.success(message);
-			invalidateCourse(queryClient, courseId);
+			invalidateCourse(queryClient, persona, courseId);
 			options?.onSuccess?.();
 		},
 	});
@@ -78,12 +84,13 @@ export function useRejectCourse(
 	options?: { onSuccess?: () => void },
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (payload: IPostFeedbackPayload) =>
 			rejectCourse(courseId, payload),
 		onSuccess: ({ message }) => {
 			toast.success(message);
-			invalidateCourse(queryClient, courseId);
+			invalidateCourse(queryClient, persona, courseId);
 			options?.onSuccess?.();
 		},
 	});
@@ -94,13 +101,14 @@ export function usePostFeedback(
 	authorRole: ReviewAuthorRole,
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	const { data: session } = authClient.useSession();
 
 	return useMutation({
 		mutationFn: (payload: IPostFeedbackPayload) =>
-			postFeedback(courseId, payload),
+			postFeedback(persona, courseId, payload),
 		onMutate: async (payload) => {
-			const key = courseReviewKeys.thread(courseId);
+			const key = courseReviewKeys.thread(persona, courseId);
 			await queryClient.cancelQueries({ queryKey: key });
 			const previous = queryClient.getQueryData<IReviewEvent[]>(key);
 
@@ -127,12 +135,12 @@ export function usePostFeedback(
 		onError: (_error, _payload, context) => {
 			if (context?.previous) {
 				queryClient.setQueryData(
-					courseReviewKeys.thread(courseId),
+					courseReviewKeys.thread(persona, courseId),
 					context.previous,
 				);
 			}
 		},
-		onSettled: () => invalidateCourse(queryClient, courseId),
+		onSettled: () => invalidateCourse(queryClient, persona, courseId),
 	});
 }
 
@@ -141,11 +149,12 @@ export function useSetSplit(
 	options?: { onSuccess?: () => void },
 ) {
 	const queryClient = useQueryClient();
+	const persona = usePersona();
 	return useMutation({
 		mutationFn: (percentage: number) => setSplit(courseId, percentage),
 		onSuccess: () => {
 			toast.success("Revenue split saved");
-			invalidateCourse(queryClient, courseId);
+			invalidateCourse(queryClient, persona, courseId);
 			options?.onSuccess?.();
 		},
 	});

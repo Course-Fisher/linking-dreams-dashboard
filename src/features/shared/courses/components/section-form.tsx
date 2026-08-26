@@ -4,8 +4,8 @@ import {
 	sectionSchema,
 } from "#/features/shared/sections/schema";
 import type { ISection } from "#/features/shared/sections/types";
-import { FormStepper, type StepDef } from "./stepper/form-stepper";
-import { SectionAccessArt, SectionDetailsArt } from "./stepper/illustrations";
+import { FormPanel } from "./stepper/form-panel";
+import { SectionDetailsArt } from "./stepper/illustrations";
 
 interface SectionFormProps {
 	initialValues?: ISection;
@@ -15,8 +15,6 @@ interface SectionFormProps {
 	courseIsFree?: boolean;
 	courseIsPublished?: boolean;
 }
-
-type SectionValues = ICreateSectionPayload;
 
 export function SectionForm({
 	initialValues,
@@ -40,69 +38,59 @@ export function SectionForm({
 		onSubmit: async ({ value }) => onSubmit(value),
 	});
 
-	const steps: StepDef<SectionValues>[] = [
-		{
-			key: "title",
-			eyebrow: "Details",
-			title: "Name this section",
-			description: "Group related lessons under a clear heading.",
-			art: SectionDetailsArt,
-			canAdvance: (v) => v.title.trim().length > 0,
-			render: () => (
-				<form.AppField name="title">
-					{(field) => (
-						<field.TextField
-							label="Title"
-							placeholder="e.g. Getting started"
-							autoFocus
-						/>
-					)}
-				</form.AppField>
-			),
-		},
-	];
-
-	if (!courseIsFree) {
-		steps.push({
-			key: "access",
-			eyebrow: "Access",
-			title: "Sell this section on its own?",
-			description:
-				"Set an individual price to let students buy just this section, separate from the whole course. Leave blank to keep it whole-course only.",
-			art: SectionAccessArt,
-			canAdvance: () => true,
-			render: () => (
-				<form.AppField name="price">
-					{(field) => (
-						<field.NumberField
-							label="Individual price"
-							description={
-								priceLocked
-									? "Locked, pricing can't change once the course is published."
-									: "Optional, leave blank for whole-course only."
-							}
-							min={0}
-							disabled={priceLocked}
-						/>
-					)}
-				</form.AppField>
-			),
-		});
-	}
-
 	return (
-		<form.Subscribe selector={(s) => s.values}>
-			{(values) => (
-				<FormStepper<SectionValues>
-					steps={steps}
-					values={values}
-					eyebrow={isEdit ? "Edit" : "Create"}
+		<form.Subscribe selector={(s) => s.values.title}>
+			{(title) => (
+				<FormPanel
+					art={SectionDetailsArt}
+					eyebrow={isEdit ? "Edit section" : "New section"}
+					title={isEdit ? "Edit this section" : "Add a section"}
+					description="Group related lessons under a clear heading."
 					submitLabel={isEdit ? "Save" : "Create"}
 					pendingLabel={isEdit ? "Saving…" : "Creating…"}
 					isPending={isPending}
-					onComplete={() => form.handleSubmit()}
-					onCancel={() => onCancel?.()}
-				/>
+					canSubmit={title.trim().length > 0}
+					onSubmit={() => form.handleSubmit()}
+					onCancel={onCancel}
+				>
+					<form.AppField name="title">
+						{(field) => (
+							<field.TextField
+								label="Title"
+								placeholder="e.g. Getting started"
+								autoFocus
+							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="description">
+						{(field) => (
+							<field.TextareaField
+								label="Description"
+								description="Optional, a short summary of what this section covers."
+								placeholder="What will students take away from this section?"
+								rows={5}
+							/>
+						)}
+					</form.AppField>
+
+					{!courseIsFree && (
+						<form.AppField name="price">
+							{(field) => (
+								<field.NumberField
+									label="Individual price"
+									description={
+										priceLocked
+											? "Locked, pricing can't change once the course is published."
+											: "Optional, set a price to let students buy just this section. Leave blank for whole-course only."
+									}
+									min={0}
+									disabled={priceLocked}
+								/>
+							)}
+						</form.AppField>
+					)}
+				</FormPanel>
 			)}
 		</form.Subscribe>
 	);

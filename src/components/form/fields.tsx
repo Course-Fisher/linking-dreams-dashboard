@@ -400,6 +400,7 @@ interface DateTimeFieldProps extends BaseFieldProps {
   placeholder?: string;
   disabled?: boolean;
   disablePast?: boolean;
+  clearable?: boolean;
 }
 
 export function DateTimeField({
@@ -409,6 +410,7 @@ export function DateTimeField({
   placeholder = "Pick a date & time",
   disabled,
   disablePast,
+  clearable,
 }: DateTimeFieldProps) {
   const field = useFieldContext<string>();
   const isInvalid = useInvalid(field.state.meta);
@@ -457,7 +459,20 @@ export function DateTimeField({
           />
           <div className="border-t bg-card p-3">
             <Field>
-              <FieldLabel htmlFor={`${field.name}-time`}>Time</FieldLabel>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor={`${field.name}-time`}>Time</FieldLabel>
+                {clearable && selected && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-xs"
+                    onClick={() => field.handleChange("")}
+                  >
+                    Clear
+                  </Button>
+                )}
+              </div>
               <InputGroup>
                 <InputGroupInput
                   id={`${field.name}-time`}

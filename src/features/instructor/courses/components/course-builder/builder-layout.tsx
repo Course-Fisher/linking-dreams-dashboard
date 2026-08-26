@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import {
-	AwardIcon,
 	BookOpenIcon,
 	ChevronRightIcon,
 	ClockIcon,
@@ -11,7 +10,6 @@ import {
 	ImageIcon,
 	LightbulbIcon,
 	ListTodoIcon,
-	MessageCircleIcon,
 	MessagesSquareIcon,
 	PercentIcon,
 	SlidersHorizontalIcon,
@@ -40,8 +38,6 @@ import type { ICourse } from "#/features/instructor/courses/types";
 import { CoursePreviewButton } from "#/features/instructor/courses/views/details";
 import { CourseReviewTab } from "#/features/instructor/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/instructor/courses/views/tabs/sections";
-import { CertificateDesignView } from "#/features/shared/certificates/views";
-import { CourseChatTab } from "#/features/shared/course-chat";
 import { useSubmitForReview } from "#/features/shared/course-review/mutations";
 import { getReviewThreadOptions } from "#/features/shared/course-review/queries";
 import type { IReviewEvent } from "#/features/shared/course-review/types";
@@ -79,12 +75,7 @@ const NAV_GROUPS = [
 		items: [
 			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
 			{ key: "liveClasses", label: "Live Classes", icon: VideoIcon },
-			{ key: "certificateDesign", label: "Certificate", icon: AwardIcon },
 		],
-	},
-	{
-		label: "Community",
-		items: [{ key: "chat", label: "Group chat", icon: MessageCircleIcon }],
 	},
 ] as const satisfies readonly CourseBuilderNavGroup<string>[];
 
@@ -118,7 +109,7 @@ export function CourseBuilderLayout({
 	const submitForReview = useSubmitForReview(courseId);
 
 	const { data: events } = useQuery({
-		...getReviewThreadOptions(courseId),
+		...getReviewThreadOptions("instructor", courseId),
 		enabled: course.status === "rejected",
 	});
 
@@ -189,10 +180,6 @@ export function CourseBuilderLayout({
 				);
 			case "liveClasses":
 				return <ModulesPage courseId={courseId} />;
-			case "chat":
-				return <CourseChatTab courseId={courseId} />;
-			case "certificateDesign":
-				return <CertificateDesignView courseId={courseId} />;
 			default:
 				return null;
 		}

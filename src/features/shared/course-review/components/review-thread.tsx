@@ -41,7 +41,7 @@ export function ReviewThread({
 	courseId: string;
 }) {
 	const { data: events, isLoading } = useQuery(
-		getReviewThreadOptions(courseId),
+		getReviewThreadOptions(role, courseId),
 	);
 	const canUpdate = useHasPermission("courses", "update");
 	const postFeedback = usePostFeedback(courseId, role);

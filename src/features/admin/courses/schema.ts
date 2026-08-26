@@ -18,6 +18,7 @@ export const courseSchema = z.object({
 	thumbnail: z.string().optional(),
 	language: z.string().optional(),
 	captions: z.array(z.string()).optional(),
+	discountStartsAt: z.string().nullable().optional(),
 	discountEndsAt: z.string().nullable().optional(),
 	hasCertificate: z.boolean().optional(),
 	startTime: z.string().nullable().optional(),

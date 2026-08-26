@@ -29,12 +29,37 @@ const schema = z
 		promotionalVideo: z.string(),
 		isFree: z.boolean(),
 		price: z.number().min(0),
+		hasDiscount: z.boolean(),
 		discountedPrice: z.number().min(0),
+		discountStartsAt: z.string(),
+		discountEndsAt: z.string(),
 	})
 	.refine((v) => v.isFree || v.price > 0, {
 		message: "Set a price greater than 0 for a paid course.",
 		path: ["price"],
-	});
+	})
+	.refine((v) => v.isFree || !v.hasDiscount || v.discountedPrice > 0, {
+		message: "Enter a discounted price, or turn the discount off.",
+		path: ["discountedPrice"],
+	})
+	.refine((v) => v.isFree || !v.hasDiscount || v.discountedPrice < v.price, {
+		message: "Discounted price must be less than the price.",
+		path: ["discountedPrice"],
+	})
+	.refine(
+		(v) => {
+			if (v.isFree || !v.hasDiscount) return true;
+			if (!v.discountStartsAt || !v.discountEndsAt) return true;
+			return (
+				new Date(v.discountEndsAt).getTime() >
+				new Date(v.discountStartsAt).getTime()
+			);
+		},
+		{
+			message: "The discount must end after it starts.",
+			path: ["discountEndsAt"],
+		},
+	);
 
 type FormValues = z.infer<typeof schema>;
 type StepKey = "category" | "title" | "description" | "media" | "pricing";
@@ -89,7 +114,7 @@ const STEPS: StepDef[] = [
 		eyebrow: "Pricing",
 		title: "Set your price",
 		description:
-			"Offer this course for free, or set a price and an optional discounted price.",
+			"Offer this course for free, or set a price. You can add a discount too.",
 		art: PricingArt,
 		canAdvance: (v) => v.isFree || v.price >= 0,
 	},
@@ -133,7 +158,10 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 			promotionalVideo: "",
 			isFree: false,
 			price: 0,
+			hasDiscount: false,
 			discountedPrice: 0,
+			discountStartsAt: "",
+			discountEndsAt: "",
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -147,7 +175,16 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 				promotionalVideo: value.promotionalVideo || null,
 				isFree: value.isFree,
 				price: value.isFree ? 0 : value.price,
-				discountedPrice: value.isFree ? 0 : value.discountedPrice,
+				discountedPrice:
+					value.isFree || !value.hasDiscount ? 0 : value.discountedPrice,
+				discountStartsAt:
+					value.isFree || !value.hasDiscount
+						? null
+						: value.discountStartsAt || null,
+				discountEndsAt:
+					value.isFree || !value.hasDiscount
+						? null
+						: value.discountEndsAt || null,
 				isPublished: false,
 			});
 		},
@@ -344,20 +381,61 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 										<form.Subscribe selector={(s) => s.values.isFree}>
 											{(isFree) =>
 												!isFree && (
-													<div className="grid gap-4 sm:grid-cols-2">
+													<div className="flex flex-col gap-4">
 														<form.AppField name="price">
 															{(field) => (
 																<field.NumberField label="Price" min={0} />
 															)}
 														</form.AppField>
-														<form.AppField name="discountedPrice">
+
+														<form.AppField name="hasDiscount">
 															{(field) => (
-																<field.NumberField
-																	label="Discounted price"
-																	min={0}
+																<field.SwitchField
+																	title="Offer a discount"
+																	description="Optional, you can also set this up later"
 																/>
 															)}
 														</form.AppField>
+
+														<form.Subscribe
+															selector={(s) => s.values.hasDiscount}
+														>
+															{(hasDiscount) =>
+																hasDiscount && (
+																	<div className="flex flex-col gap-4 rounded-lg border p-4">
+																		<form.AppField name="discountedPrice">
+																			{(field) => (
+																				<field.NumberField
+																					label="Discounted price"
+																					min={0}
+																					description="Must be lower than the price."
+																				/>
+																			)}
+																		</form.AppField>
+																		<div className="grid gap-4 sm:grid-cols-2">
+																			<form.AppField name="discountStartsAt">
+																				{(field) => (
+																					<field.DateTimeField
+																						label="Starts"
+																						placeholder="Immediately"
+																						clearable
+																					/>
+																				)}
+																			</form.AppField>
+																			<form.AppField name="discountEndsAt">
+																				{(field) => (
+																					<field.DateTimeField
+																						label="Ends"
+																						placeholder="No end date"
+																						clearable
+																					/>
+																				)}
+																			</form.AppField>
+																		</div>
+																	</div>
+																)
+															}
+														</form.Subscribe>
 													</div>
 												)
 											}

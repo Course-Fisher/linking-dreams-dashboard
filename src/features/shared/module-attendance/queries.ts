@@ -1,11 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
+import type { Persona } from "#/lib/persona";
 import { moduleAttendanceKeys } from "./constants";
 import { getModuleRoster, getMyModuleAttendance } from "./services";
 
-export const getModuleRosterOptions = (moduleId: string) =>
+export const getModuleRosterOptions = (persona: Persona, moduleId: string) =>
 	queryOptions({
-		queryKey: moduleAttendanceKeys.roster(moduleId),
-		queryFn: () => getModuleRoster(moduleId),
+		queryKey: moduleAttendanceKeys.roster(persona, moduleId),
+		queryFn: () => getModuleRoster(persona, moduleId),
 		enabled: moduleId.length > 0,
 	});
 

@@ -25,7 +25,8 @@ export interface ICourse {
 	promotionalVideo?: string;
 	language?: string;
 	captions?: string[];
-	discountEndsAt?: string;
+	discountStartsAt?: string | null;
+	discountEndsAt?: string | null;
 	hasCertificate?: boolean;
 	startTime?: string;
 	endTime?: string;

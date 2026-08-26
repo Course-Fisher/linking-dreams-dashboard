@@ -2,15 +2,12 @@
 
 import { getRouteApi } from "@tanstack/react-router";
 import {
-	AwardIcon,
 	BookOpenIcon,
 	ClockIcon,
 	FileTextIcon,
-	GridIcon,
 	ImageIcon,
 	LightbulbIcon,
 	ListTodoIcon,
-	MessageCircleIcon,
 	MessagesSquareIcon,
 	PercentIcon,
 	SlidersHorizontalIcon,
@@ -24,7 +21,6 @@ import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
-import { ModuleMatrix } from "#/features/admin/course-modules/components/module-matrix";
 import {
 	ModulesPage,
 	PriceSplitsPage,
@@ -44,8 +40,6 @@ import type { ICourse } from "#/features/admin/courses/types";
 import { CoursePreviewButton } from "#/features/admin/courses/views/details";
 import { CourseReviewTab } from "#/features/admin/courses/views/tabs/review";
 import { CourseSectionTab } from "#/features/admin/courses/views/tabs/sections";
-import { CertificateDesignView } from "#/features/shared/certificates/views";
-import { CourseChatTab } from "#/features/shared/course-chat";
 import { RejectCourseDialog } from "#/features/shared/course-review/components/reject-course-dialog";
 import {
 	usePublishCourse,
@@ -86,17 +80,6 @@ const NAV_GROUPS = [
 			{ key: "curriculum", label: "Curriculum", icon: BookOpenIcon },
 			{ key: "liveClasses", label: "Live Classes", icon: VideoIcon },
 			{ key: "priceSplits", label: "Price Settlements", icon: SplitIcon },
-		],
-	},
-	{
-		label: "Community",
-		items: [{ key: "chat", label: "Group chat", icon: MessageCircleIcon }],
-	},
-	{
-		label: "Insights",
-		items: [
-			{ key: "insights", label: "Insights", icon: GridIcon },
-			{ key: "certificateDesign", label: "Certificate", icon: AwardIcon },
 		],
 	},
 ] as const satisfies readonly CourseBuilderNavGroup<string>[];
@@ -169,14 +152,8 @@ export function CourseBuilderLayout({
 				);
 			case "liveClasses":
 				return <ModulesPage courseId={courseId} />;
-			case "chat":
-				return <CourseChatTab courseId={courseId} />;
 			case "priceSplits":
 				return <PriceSplitsPage courseId={courseId} />;
-			case "insights":
-				return <ModuleMatrix courseId={courseId} />;
-			case "certificateDesign":
-				return <CertificateDesignView courseId={courseId} />;
 			default:
 				return null;
 		}

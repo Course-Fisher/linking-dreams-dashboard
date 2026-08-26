@@ -1,26 +1,32 @@
 import { axiosInstance } from "#/lib/api-client";
+import { type Persona, personaPath } from "#/lib/persona";
 import type { IPostFeedbackPayload, IReviewEvent } from "./types";
 
-export type ReviewRole = "admin" | "instructor";
+export type ReviewRole = Persona;
 
-const basePath = (courseId: string) => `/courses/${courseId}`;
+const coursePath = (role: ReviewRole, courseId: string) =>
+	personaPath(role, `/courses/${courseId}`);
 
-export const fetchReviewThread = async (courseId: string) => {
+const adminCoursePath = (courseId: string) => coursePath("admin", courseId);
+
+export const fetchReviewThread = async (role: ReviewRole, courseId: string) => {
 	const { data } = await axiosInstance.get<IReviewEvent[]>(
-		`${basePath(courseId)}/review-events`,
+		`${coursePath(role, courseId)}/review-events`,
 	);
 	return data;
 };
 
-export const submitForReview = async (courseId: string) => {
+export const submitForReview = async (role: ReviewRole, courseId: string) => {
 	const { data } = await axiosInstance.post<{ message: string }>(
-		`${basePath(courseId)}/submit-for-review`,
+		`${coursePath(role, courseId)}/submit-for-review`,
 	);
 	return data;
 };
 
 export const publishCourse = async (courseId: string) => {
-	const { data } = await axiosInstance.post(`${basePath(courseId)}/publish`);
+	const { data } = await axiosInstance.post(
+		`${adminCoursePath(courseId)}/publish`,
+	);
 	return data;
 };
 
@@ -29,7 +35,7 @@ export const requestChanges = async (
 	payload: IPostFeedbackPayload,
 ) => {
 	const { data } = await axiosInstance.post<{ message: string }>(
-		`${basePath(courseId)}/request-changes`,
+		`${adminCoursePath(courseId)}/request-changes`,
 		payload,
 	);
 	return data;
@@ -40,26 +46,28 @@ export const rejectCourse = async (
 	payload: IPostFeedbackPayload,
 ) => {
 	const { data } = await axiosInstance.post<{ message: string }>(
-		`${basePath(courseId)}/reject`,
+		`${adminCoursePath(courseId)}/reject`,
 		payload,
 	);
 	return data;
 };
 
 export const postFeedback = async (
+	role: ReviewRole,
 	courseId: string,
 	payload: IPostFeedbackPayload,
 ) => {
 	const { data } = await axiosInstance.post<IReviewEvent>(
-		`${basePath(courseId)}/review-events/feedback`,
+		`${coursePath(role, courseId)}/review-events/feedback`,
 		payload,
 	);
 	return data;
 };
 
 export const setSplit = async (courseId: string, percentage: number) => {
-	const { data } = await axiosInstance.patch(`${basePath(courseId)}/split`, {
-		percentage,
-	});
+	const { data } = await axiosInstance.patch(
+		`${adminCoursePath(courseId)}/split`,
+		{ percentage },
+	);
 	return data;
 };

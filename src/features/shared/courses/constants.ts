@@ -1,3 +1,5 @@
+import type { Persona } from "#/lib/persona";
+
 export const courseStudentsKeys = {
 	all: ["course-students"] as const,
 	list: (courseId: string, params?: Record<string, unknown>) =>
@@ -12,5 +14,6 @@ export const courseReviewsKeys = {
 
 export const courseScheduleKeys = {
 	all: ["course-schedule"] as const,
-	detail: (courseId: string) => [...courseScheduleKeys.all, courseId] as const,
+	detail: (persona: Persona, courseId: string) =>
+		[...courseScheduleKeys.all, persona, courseId] as const,
 };

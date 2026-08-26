@@ -51,9 +51,9 @@ export interface ICourseSchedule {
 	endHour?: string | null;
 }
 
-export async function fetchCourseSchedule(courseId: string) {
+export async function fetchCourseSchedule(persona: Persona, courseId: string) {
 	const { data } = await axiosInstance.get<ICourseSchedule>(
-		`/courses/${courseId}`,
+		personaPath(persona, `/courses/${courseId}`),
 	);
 	return data;
 }
