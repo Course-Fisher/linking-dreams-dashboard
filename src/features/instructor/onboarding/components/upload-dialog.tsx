@@ -260,7 +260,9 @@ export function UploadDocumentDialog() {
 										: "border-muted-foreground/20 hover:border-primary/40 hover:bg-muted/20"
 								} ${isUploading ? "pointer-events-none opacity-50" : ""}`}
 							>
-								<DocumentUploadArt />
+								<div className="hidden lg:block">
+									<DocumentUploadArt />
+								</div>
 								<div>
 									<p className="text-sm font-medium">
 										Drag &amp; drop or click to browse

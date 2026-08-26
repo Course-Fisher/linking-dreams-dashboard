@@ -239,10 +239,6 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 							transition={transition}
 							className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
 						>
-							<div className="mb-4 flex justify-center lg:hidden">
-								<Art className="max-w-[180px]" />
-							</div>
-
 							{current.eyebrow && (
 								<span className="text-xs text-muted-foreground">
 									{current.eyebrow}

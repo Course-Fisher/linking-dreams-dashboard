@@ -87,6 +87,11 @@ export function DataTable<TData, TValue>({
         }),
   });
 
+  const canGoBack = serverPagination
+    ? serverPagination.canPrev
+    : table.getCanPreviousPage();
+  const showPagination = data.length > 0 || canGoBack;
+
   return (
     <div>
       {(searchKey || toolbar || actions) && (
@@ -172,6 +177,7 @@ export function DataTable<TData, TValue>({
           </TableBody>
         </Table>
       </TableShell>
+      {showPagination && (
       <div className="flex items-center justify-end gap-2 py-4">
         {serverPagination?.page !== undefined && (
           <span className="mr-auto text-sm text-muted-foreground">
@@ -213,6 +219,7 @@ export function DataTable<TData, TValue>({
           Next
         </Button>
       </div>
+      )}
     </div>
   );
 }

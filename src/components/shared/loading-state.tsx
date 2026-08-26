@@ -12,7 +12,7 @@ export function LoadingState({ art, text }: LoadingStateProps) {
 
 	return (
 		<div className="flex min-h-50 w-full flex-1 flex-col items-center justify-center gap-2">
-			<div className="animate-pulse [animation-duration:1.8s]">
+			<div className="hidden animate-pulse [animation-duration:1.8s] lg:block">
 				{art ?? <LoadingArt className="w-28" />}
 			</div>
 			<p className="text-sm text-muted-foreground">

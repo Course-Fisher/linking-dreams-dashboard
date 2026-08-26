@@ -165,6 +165,7 @@ export function ServerDataTable<TData, TValue>({
         </Table>
       </TableShell>
       {footer && <div className="pt-3">{footer}</div>}
+      {(data.length > 0 || page > 1) && (
       <div className="flex items-center justify-end gap-2 py-4">
         <span className="mr-auto text-sm text-muted-foreground">
           Page {page}
@@ -186,6 +187,7 @@ export function ServerDataTable<TData, TValue>({
           Next
         </Button>
       </div>
+      )}
     </div>
   );
 }

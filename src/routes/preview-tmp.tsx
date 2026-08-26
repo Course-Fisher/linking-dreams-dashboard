@@ -1,194 +1,233 @@
 import { createFileRoute } from "@tanstack/react-router";
+import type { LucideIcon } from "lucide-react";
 import {
 	BookOpen,
-	ClipboardCheck,
 	DollarSign,
 	GraduationCap,
 	ReceiptText,
 	Undo2,
-	UserCheck,
 	Users,
 } from "lucide-react";
-import {
-	AnalyticsSection,
-	DashboardScaffold,
-	MetricBand,
-	type StatDef,
-} from "#/features/shared/dashboard";
-import { formatMoney, formatNumber } from "#/lib/format";
+import { TrendBadge } from "#/components/shared/stat-card";
+import { cn } from "#/lib/utils";
 
 export const Route = createFileRoute("/preview-tmp")({ component: Preview });
 
-interface O {
-	pendingVerificationTransactions: number;
-	pendingInstructorApplications: number;
-	pendingRefunds: number;
-	pendingCourseReviews: number;
-	totalCourses: number;
-	totalStudents: number;
-	totalEnrollments: number;
-	totalRevenue: string;
-	publishedCourses: number;
-	draftCourses: number;
-	activeEnrollments: number;
-	completedEnrollments: number;
+interface M {
+	label: string;
+	value: string;
+	hint: string;
+	icon: LucideIcon;
+	trend?: { value: number; label?: string };
+	count?: number;
 }
 
-const DATA: O = {
-	pendingVerificationTransactions: 3,
-	pendingInstructorApplications: 0,
-	pendingRefunds: 12,
-	pendingCourseReviews: 0,
-	totalCourses: 48,
-	totalStudents: 1284,
-	totalEnrollments: 3176,
-	totalRevenue: "1284500",
-	publishedCourses: 41,
-	draftCourses: 7,
-	activeEnrollments: 2210,
-	completedEnrollments: 966,
-};
-
-const ACTION: StatDef<O>[] = [
+const METRICS: M[] = [
 	{
-		title: "Payments to verify",
-		key: "pendingVerificationTransactions",
-		icon: ReceiptText,
-		urgent: true,
-		hint: (o) =>
-			o.pendingVerificationTransactions > 0
-				? "Proof submitted, awaiting review"
-				: "No payments awaiting review",
-		link: { to: "/admin/transactions", search: { status: "pending" } },
-		linkLabel: "Review payments",
-	},
-	{
-		title: "Instructor applications",
-		key: "pendingInstructorApplications",
-		icon: UserCheck,
-		urgent: true,
-		hint: (o) =>
-			o.pendingInstructorApplications > 0
-				? "Awaiting approval"
-				: "No pending applications",
-		link: { to: "/admin/instructors", search: { status: "pending" } },
-		linkLabel: "Review applications",
-	},
-	{
-		title: "Refund requests",
-		key: "pendingRefunds",
-		icon: Undo2,
-		urgent: true,
-		hint: (o) => (o.pendingRefunds > 0 ? "Awaiting decision" : "No open requests"),
-		link: { to: "/admin/refunds", search: { status: "pending" } },
-		linkLabel: "Review refunds",
-	},
-	{
-		title: "Course review requests",
-		key: "pendingCourseReviews",
-		icon: ClipboardCheck,
-		urgent: true,
-		hint: (o) =>
-			o.pendingCourseReviews > 0
-				? "Submitted for review"
-				: "No courses awaiting review",
-		link: { to: "/admin/courses", search: { reviewStatus: "pending" } },
-		linkLabel: "Review courses",
-	},
-];
-
-const STATS: StatDef<O>[] = [
-	{
-		title: "Total courses",
-		key: "totalCourses",
+		label: "Total courses",
+		value: "48",
+		hint: "41 published · 7 draft",
 		icon: BookOpen,
-		hint: (o) =>
-			`${formatNumber(o.publishedCourses)} published · ${formatNumber(o.draftCourses)} draft`,
-		link: { to: "/admin/courses" },
 	},
 	{
-		title: "Total students",
-		key: "totalStudents",
+		label: "Total students",
+		value: "1,284",
+		hint: "Active learners",
 		icon: Users,
-		hint: () => "Active learners",
-		link: { to: "/admin/students" },
 	},
 	{
-		title: "Total enrollments",
-		key: "totalEnrollments",
+		label: "Total enrollments",
+		value: "3,176",
+		hint: "2,210 active · 966 completed",
 		icon: GraduationCap,
-		hint: (o) =>
-			`${formatNumber(o.activeEnrollments)} active · ${formatNumber(o.completedEnrollments)} completed`,
-		link: { to: "/admin/enrollments" },
 	},
 	{
-		title: "Total revenue",
-		key: "totalRevenue",
+		label: "Total revenue",
+		value: "1,284,500",
+		hint: "All time",
 		icon: DollarSign,
-		format: formatMoney,
-		hint: () => "All time",
-		revenueTrend: true,
-		link: { to: "/admin/finance" },
+		trend: { value: 22, label: "vs last month" },
 	},
 ];
 
-const SERIES = [
-	{ month: "2026-03", amount: "180000" },
-	{ month: "2026-04", amount: "212000" },
-	{ month: "2026-05", amount: "198000" },
-	{ month: "2026-06", amount: "241000" },
+const ATTENTION: M[] = [
+	{
+		label: "Payments to verify",
+		value: "3",
+		hint: "Proof submitted, awaiting review",
+		icon: ReceiptText,
+		count: 3,
+	},
+	{
+		label: "Refund requests",
+		value: "12",
+		hint: "Awaiting decision",
+		icon: Undo2,
+		count: 12,
+	},
+	{
+		label: "Course reviews",
+		value: "0",
+		hint: "No courses awaiting review",
+		icon: BookOpen,
+		count: 0,
+	},
 ];
+
+function Head({ children }: { children: string }) {
+	return (
+		<h2 className="font-medium text-muted-foreground text-sm">{children}</h2>
+	);
+}
+
+function VariantA() {
+	return (
+		<div className="flex flex-col gap-3">
+			<Head>Totals</Head>
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+				{METRICS.map((m) => (
+					<div
+						key={m.label}
+						className="group flex flex-col gap-1.5 rounded-lg border bg-card p-4 transition-colors hover:border-ring hover:bg-accent/30"
+					>
+						<span className="flex items-center justify-between gap-2 text-muted-foreground text-xs">
+							<span className="truncate">{m.label}</span>
+							<m.icon className="size-3.5 shrink-0 opacity-70" />
+						</span>
+						<span className="font-bold text-2xl leading-none tracking-[-0.02em] tabular-nums">
+							{m.value}
+						</span>
+						<span className="flex flex-wrap items-center gap-x-1.5 text-muted-foreground text-xs">
+							{m.trend && <TrendBadge trend={m.trend} />}
+							{m.trend?.label ?? m.hint}
+						</span>
+					</div>
+				))}
+			</div>
+		</div>
+	);
+}
+
+function VariantB() {
+	return (
+		<div className="flex flex-col gap-3">
+			<Head>Totals</Head>
+			<div className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 xl:grid-cols-4">
+				{METRICS.map((m) => (
+					<div key={m.label} className="flex flex-col gap-1.5 bg-card p-4">
+						<span className="truncate text-muted-foreground text-xs">
+							{m.label}
+						</span>
+						<span className="font-bold text-2xl leading-none tracking-[-0.02em] tabular-nums">
+							{m.value}
+						</span>
+						<span className="flex flex-wrap items-center gap-x-1.5 text-muted-foreground text-xs">
+							{m.trend && <TrendBadge trend={m.trend} />}
+							{m.trend?.label ?? m.hint}
+						</span>
+					</div>
+				))}
+			</div>
+		</div>
+	);
+}
+
+function VariantC() {
+	const [lead, ...rest] = [
+		METRICS[3],
+		METRICS[0],
+		METRICS[1],
+		METRICS[2],
+	] as M[];
+	return (
+		<div className="flex flex-col gap-3">
+			<Head>Totals</Head>
+			<div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(260px,1fr)_2fr]">
+				<div className="flex flex-col justify-between gap-3 rounded-lg border bg-accent/40 p-4">
+					<span className="text-accent-foreground text-xs">{lead.label}</span>
+					<span className="font-bold text-4xl leading-none tracking-[-0.03em] tabular-nums">
+						{lead.value}
+					</span>
+					<span className="flex items-center gap-1.5 text-muted-foreground text-xs">
+						{lead.trend && <TrendBadge trend={lead.trend} />}
+						{lead.trend?.label}
+					</span>
+				</div>
+				<div className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-3">
+					{rest.map((m) => (
+						<div key={m.label} className="flex flex-col gap-1.5 bg-card p-4">
+							<span className="truncate text-muted-foreground text-xs">
+								{m.label}
+							</span>
+							<span className="font-bold text-xl leading-none tracking-[-0.02em] tabular-nums">
+								{m.value}
+							</span>
+							<span className="text-muted-foreground text-xs">{m.hint}</span>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+	);
+}
+
+function AttentionTiles() {
+	return (
+		<div className="flex flex-col gap-3">
+			<Head>Needs attention</Head>
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+				{ATTENTION.map((m) => {
+					const live = (m.count ?? 0) > 0;
+					return (
+						<div
+							key={m.label}
+							className={cn(
+								"flex items-center gap-3 rounded-lg border bg-card p-3 transition-colors hover:border-ring hover:bg-accent/30",
+								live && "border-warning/40 bg-warning-soft/40",
+							)}
+						>
+							<span
+								className={cn(
+									"flex size-9 shrink-0 items-center justify-center rounded-md font-bold text-base tabular-nums",
+									live
+										? "bg-warning-soft text-warning-soft-foreground"
+										: "bg-muted text-muted-foreground",
+								)}
+							>
+								{m.value}
+							</span>
+							<span className="flex min-w-0 flex-col">
+								<span className="truncate font-medium text-xs">{m.label}</span>
+								<span className="truncate text-muted-foreground text-xs">
+									{m.hint}
+								</span>
+							</span>
+						</div>
+					);
+				})}
+			</div>
+		</div>
+	);
+}
 
 function Preview() {
-	const dark =
-		typeof window !== "undefined" && window.location.search.includes("dark");
-
 	return (
-		<div
-			className={`mx-auto flex h-svh max-w-[1240px] flex-col bg-background px-4 ${dark ? "dark" : ""}`}
-		>
-			<DashboardScaffold
-				title="Platform overview"
-				description="Key metrics and performance across the platform."
-			>
-				<section
-					aria-labelledby="needs-attention"
-					className="flex flex-col gap-3"
-				>
-					<h2
-						id="needs-attention"
-						className="font-medium text-muted-foreground text-sm"
-					>
-						Needs attention
-					</h2>
-					<MetricBand
-						stats={ACTION}
-						overview={DATA}
-						className="xl:grid-cols-4"
-						tourId={null}
-					/>
-				</section>
-
-				<section
-					aria-labelledby="platform-totals"
-					className="flex flex-col gap-3"
-				>
-					<h2
-						id="platform-totals"
-						className="font-medium text-muted-foreground text-sm"
-					>
-						Totals
-					</h2>
-					<MetricBand
-						stats={STATS}
-						overview={DATA}
-						revenueSeries={SERIES}
-						className="xl:grid-cols-4"
-					/>
-				</section>
-
-				<AnalyticsSection hasData={false} />
-			</DashboardScaffold>
+		<div className="mx-auto flex max-w-[1240px] flex-col gap-10 bg-background p-6">
+			<section className="flex flex-col gap-4 rounded-lg border p-4">
+				<p className="font-bold text-sm">A, tiles, refined</p>
+				<AttentionTiles />
+				<VariantA />
+			</section>
+			<section className="flex flex-col gap-4 rounded-lg border p-4">
+				<p className="font-bold text-sm">B, one ruled panel</p>
+				<AttentionTiles />
+				<VariantB />
+			</section>
+			<section className="flex flex-col gap-4 rounded-lg border p-4">
+				<p className="font-bold text-sm">C, lead figure + support</p>
+				<AttentionTiles />
+				<VariantC />
+			</section>
 		</div>
 	);
 }

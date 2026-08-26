@@ -40,7 +40,9 @@ export function AwaitingReviewState({
 
 				<div className="flex flex-1 items-center justify-center p-4 sm:p-8">
 					<div className="flex w-full max-w-md flex-col items-center gap-6 text-center motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:duration-500">
-						<ReviewPendingArt />
+						<div className="hidden lg:block">
+							<ReviewPendingArt />
+						</div>
 						<div className="flex flex-col gap-2">
 							<h1 className="text-2xl font-bold tracking-tight">
 								Application submitted

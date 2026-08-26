@@ -27,7 +27,7 @@ export function EmptyState({
 		<Empty className={cn("border-none", className)}>
 			<EmptyHeader>
 				{art ? (
-					<EmptyMedia>{art}</EmptyMedia>
+					<EmptyMedia className="hidden lg:flex">{art}</EmptyMedia>
 				) : icon ? (
 					<EmptyMedia variant="icon">{icon}</EmptyMedia>
 				) : null}
