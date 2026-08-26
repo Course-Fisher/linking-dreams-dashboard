@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { onboardingKeys } from "#/features/instructor/onboarding/constants";
 import { instructorReviewKeys } from "./constants";
 import {
 	postMyReviewMessage,
@@ -37,7 +38,7 @@ export function useResubmitApplication(onSuccess?: () => void) {
 		},
 		onSettled: () => {
 			queryClient.invalidateQueries({ queryKey: instructorReviewKeys.mine() });
-			queryClient.invalidateQueries({ queryKey: ["instructor", "profile"] });
+			queryClient.invalidateQueries({ queryKey: onboardingKeys.all });
 		},
 	});
 }

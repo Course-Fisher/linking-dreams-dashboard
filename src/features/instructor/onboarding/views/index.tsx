@@ -42,7 +42,6 @@ const InstructorOnboardingView = () => {
 	if (profile?.verificationStatus === "pending" && !isEditingSubmission) {
 		return (
 			<AwaitingReviewState
-				profile={profile}
 				onSignOut={handleSignOut}
 				onEdit={() => setIsEditingSubmission(true)}
 			/>

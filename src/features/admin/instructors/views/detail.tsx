@@ -122,15 +122,6 @@ function Meta({ label, value }: { label: string; value: string }) {
 	);
 }
 
-function Section({ label, children }: { label: string; children: string }) {
-	return (
-		<div className="flex flex-col gap-1">
-			<h3 className="font-heading text-sm font-bold tracking-tight">{label}</h3>
-			<p className="whitespace-pre-line text-sm leading-relaxed">{children}</p>
-		</div>
-	);
-}
-
 export function InstructorDetailView({
 	instructorId,
 }: {
@@ -225,12 +216,6 @@ export function InstructorDetailView({
 									<AlertDescription>{profile.rejectionReason}</AlertDescription>
 								</Alert>
 							) : null}
-							{profile.bio ? (
-								<Section label="Bio">{profile.bio}</Section>
-							) : null}
-							{profile.expertiseAreas ? (
-								<Section label="Expertise">{profile.expertiseAreas}</Section>
-							) : null}
 							<KycReview
 								legalName={profile.legalName ?? null}
 								dateOfBirth={profile.dateOfBirth ?? null}
@@ -245,22 +230,7 @@ export function InstructorDetailView({
 								kycStatus={profile.kycStatus ?? "unsubmitted"}
 							/>
 
-							{profile.qualifications ? (
-								<Section label="Qualifications">
-									{profile.qualifications}
-								</Section>
-							) : null}
-
 							<ApplicationReview profile={profile} categories={categories} />
-
-							{!profile.bio &&
-							!profile.expertiseAreas &&
-							!profile.qualifications &&
-							!profile.rejectionReason ? (
-								<p className="text-sm text-muted-foreground">
-									No additional profile information provided.
-								</p>
-							) : null}
 						</TabsContent>
 
 						<TabsContent

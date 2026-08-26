@@ -1,17 +1,11 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LogOutIcon } from "lucide-react";
+import { CircleAlertIcon, LogOutIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AuthBrandPanel } from "#/components/auth/auth-split-layout";
-import {
-	Alert,
-	AlertAction,
-	AlertDescription,
-	AlertTitle,
-} from "#/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { Button } from "#/components/ui/button";
-import { Spinner } from "#/components/ui/spinner";
 import {
 	useCreateProfile,
 	useSubmitProfile,
@@ -23,7 +17,6 @@ import {
 } from "#/features/instructor/onboarding/queries";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { FormStepper } from "#/features/shared/courses/components/stepper/form-stepper";
-import { useResubmitApplication } from "#/features/shared/instructor-review/mutations";
 import { useSignOut } from "#/hooks/use-sign-out";
 import { instructorDocumentsKeys } from "../constants";
 import {
@@ -62,7 +55,6 @@ export function OnboardingWizard({
 	const queryClient = useQueryClient();
 	const handleSignOut = useSignOut();
 	const isRejected = profile?.verificationStatus === "rejected";
-	const resubmit = useResubmitApplication();
 	const needsSubmit = profile?.verificationStatus !== "pending";
 
 	const { data: documents = [] } = useQuery({
@@ -223,20 +215,11 @@ export function OnboardingWizard({
 
 				{isRejected && (
 					<Alert variant="destructive" className="mx-4 mb-3 w-auto sm:mx-6">
+						<CircleAlertIcon />
 						<AlertTitle>Application needs changes</AlertTitle>
 						{profile?.rejectionReason && (
 							<AlertDescription>{profile.rejectionReason}</AlertDescription>
 						)}
-						<AlertAction>
-							<Button
-								size="sm"
-								disabled={resubmit.isPending}
-								onClick={() => resubmit.mutate(undefined)}
-							>
-								{resubmit.isPending && <Spinner />}
-								Re-apply
-							</Button>
-						</AlertAction>
 					</Alert>
 				)}
 

@@ -26,6 +26,7 @@ export interface IAdminInstructorProfile {
 	yearsOfExperience: number | null;
 	socialLinks: string | null;
 	phoneNumber: string | null;
+	location?: string | null;
 	profileImage: string;
 	documentGroups: IAdminInstructorDocument[];
 	verificationStatus: "pending" | "approved" | "rejected";

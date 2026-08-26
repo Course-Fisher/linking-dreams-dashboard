@@ -1,14 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { Badge } from "#/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import {
-	GENDERS,
 	labelFor,
 	labelsFor,
-	TEACHING_LANGUAGES,
-	TEACHING_LEVELS,
-	TIME_COMMITMENTS,
-	TIME_SLOTS,
 } from "#/features/instructor/onboarding/onboarding-fields";
-import { parseCommaList } from "#/features/instructor/onboarding/utils";
+import { getOnboardingOptionsOptions } from "#/features/instructor/onboarding/queries";
 import type { ICategory } from "#/features/shared/categories/types";
 import type {
 	IAdminInstructorDocument,
@@ -32,21 +29,6 @@ function Chips({ items }: { items: string[] }) {
 					{item}
 				</Badge>
 			))}
-		</div>
-	);
-}
-
-function Group({
-	title,
-	children,
-}: {
-	title: string;
-	children: React.ReactNode;
-}) {
-	return (
-		<div className="flex flex-col gap-1">
-			<h3 className="font-heading text-sm font-bold tracking-tight">{title}</h3>
-			<div className="flex flex-col">{children}</div>
 		</div>
 	);
 }
@@ -89,9 +71,6 @@ function Entries({
 	);
 }
 
-const yesNo = (value: boolean | null | undefined) =>
-	value === null || value === undefined ? "-" : value ? "Yes" : "No";
-
 export function ApplicationReview({
 	profile,
 	categories,
@@ -99,173 +78,117 @@ export function ApplicationReview({
 	profile: IAdminInstructorProfile;
 	categories: ICategory[];
 }) {
+	const { data: opts } = useQuery(getOnboardingOptionsOptions());
 	const documents = profile.documentGroups ?? [];
 
 	const categoryNames = (profile.teachingCategoryIds ?? [])
 		.map((id) => categories.find((c) => c.id === id)?.title)
 		.filter((title): title is string => !!title);
-	const customCategories = parseCommaList(profile.customCategories);
-	const subjects = parseCommaList(profile.subjects);
-	const skills = parseCommaList(profile.skills);
 
 	return (
-		<div className="flex flex-col gap-5">
-			<Group title="Professional">
-				<Row
-					label="Current role"
-					value={
-						[profile.jobTitle, profile.currentOrganization]
-							.filter(Boolean)
-							.join(" · ") ||
-						profile.currentOccupation ||
-						"-"
-					}
-				/>
-				<Row
-					label="Industry experience"
-					value={
-						profile.yearsOfIndustryExperience != null
-							? `${profile.yearsOfIndustryExperience} yrs`
-							: "-"
-					}
-				/>
-				{profile.gender && (
-					<Row label="Gender" value={labelFor(GENDERS, profile.gender)} />
-				)}
-				<Row label="LinkedIn" value={profile.linkedinUrl || "-"} />
-				<Row label="Website" value={profile.websiteUrl || "-"} />
-			</Group>
-
-			<Group title="Teaching">
-				<Row
-					label="Categories"
-					value={
-						categoryNames.length > 0 ? (
-							<Chips items={categoryNames} />
-						) : (
-							<span className="text-muted-foreground">-</span>
-						)
-					}
-				/>
-				{customCategories.length > 0 && (
-					<Row
-						label="Suggested categories"
-						value={<Chips items={customCategories} />}
-					/>
-				)}
-				<Row
-					label="Subjects"
-					value={
-						subjects.length > 0 ? (
-							<Chips items={subjects} />
-						) : (
-							<span className="text-muted-foreground">-</span>
-						)
-					}
-				/>
-				{skills.length > 0 && (
-					<Row label="Skills" value={<Chips items={skills} />} />
-				)}
-				<Row
-					label="Levels"
-					value={
-						<Chips
-							items={labelsFor(TEACHING_LEVELS, profile.teachingLevels ?? [])}
+		<div className="flex flex-col gap-4">
+			<Card>
+				<CardHeader>
+					<CardTitle>About you</CardTitle>
+				</CardHeader>
+				<CardContent>
+					{profile.bio && (
+						<Row
+							label="Bio"
+							value={<p className="whitespace-pre-line">{profile.bio}</p>}
 						/>
-					}
-				/>
-				<Row
-					label="Languages"
-					value={
-						<Chips
-							items={labelsFor(
-								TEACHING_LANGUAGES,
-								profile.teachingLanguages ?? [],
-							)}
-						/>
-					}
-				/>
-			</Group>
-
-			<Group title="Education">
-				<Row
-					label="Qualifications"
-					value={<Entries documents={documents} documentType="academics" />}
-				/>
-				{profile.certificationsSummary && (
+					)}
+					<Row label="Phone" value={profile.phoneNumber || "-"} />
+					<Row label="Location" value={profile.location || "-"} />
+					<Row label="Current role" value={profile.currentOccupation || "-"} />
 					<Row
-						label="Other certifications"
-						value={profile.certificationsSummary}
-					/>
-				)}
-				{profile.portfolioLinks && (
-					<Row
-						label="Portfolio links"
+						label="Teaching experience"
 						value={
-							<p className="whitespace-pre-line">{profile.portfolioLinks}</p>
+							profile.yearsOfExperience != null
+								? `${profile.yearsOfExperience} ${profile.yearsOfExperience === 1 ? "year" : "years"}`
+								: "-"
 						}
 					/>
-				)}
-			</Group>
+				</CardContent>
+			</Card>
 
-			<Group title="Experience">
-				<Row
-					label="Work history"
-					value={<Entries documents={documents} documentType="experience" />}
-				/>
-				<Row
-					label="Taught before"
-					value={
-						profile.hasTaughtBefore ? (
-							<Entries documents={documents} documentType="teaching" />
-						) : (
-							yesNo(profile.hasTaughtBefore)
-						)
-					}
-				/>
-			</Group>
-
-			<Group title="Availability & expectations">
-				<Row
-					label="Time commitment"
-					value={
-						profile.timeCommitment
-							? labelFor(TIME_COMMITMENTS, profile.timeCommitment)
-							: "-"
-					}
-				/>
-				{(profile.preferredTimeSlots?.length ?? 0) > 0 && (
+			<Card>
+				<CardHeader>
+					<CardTitle>What they'll teach</CardTitle>
+				</CardHeader>
+				<CardContent>
 					<Row
-						label="Preferred times"
+						label="Specialization"
+						value={
+							categoryNames.length > 0 ? <Chips items={categoryNames} /> : "-"
+						}
+					/>
+					<Row
+						label="Teaching levels"
 						value={
 							<Chips
-								items={labelsFor(TIME_SLOTS, profile.preferredTimeSlots ?? [])}
+								items={labelsFor(
+									opts?.teachingLevels ?? [],
+									profile.teachingLevels ?? [],
+								)}
 							/>
 						}
 					/>
-				)}
-				<Row
-					label="Technical readiness"
-					value={`Computer: ${yesNo(profile.hasComputer)} · Internet: ${yesNo(profile.hasStableInternet)}`}
-				/>
-				<Row
-					label="Revenue expectation"
-					value={profile.revenueExpectation || "-"}
-				/>
-				{profile.referenceNumber && (
-					<Row label="Reference number" value={profile.referenceNumber} />
-				)}
-				{profile.additionalComments && (
 					<Row
-						label="Additional comments"
+						label="Languages"
 						value={
-							<p className="whitespace-pre-line">
-								{profile.additionalComments}
-							</p>
+							<Chips
+								items={labelsFor(
+									opts?.teachingLanguages ?? [],
+									profile.teachingLanguages ?? [],
+								)}
+							/>
 						}
 					/>
-				)}
-			</Group>
+				</CardContent>
+			</Card>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Their background</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<Row
+						label="Qualifications"
+						value={<Entries documents={documents} documentType="academics" />}
+					/>
+					<Row
+						label="Certifications"
+						value={
+							<Entries documents={documents} documentType="certificates" />
+						}
+					/>
+				</CardContent>
+			</Card>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Time and expectations</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<Row
+						label="Time commitment"
+						value={
+							profile.timeCommitment
+								? labelFor(opts?.timeCommitments ?? [], profile.timeCommitment)
+								: "-"
+						}
+					/>
+					<Row
+						label="Revenue expectation"
+						value={profile.revenueExpectation || "-"}
+					/>
+					<Row
+						label="Reference number"
+						value={profile.referenceNumber || "-"}
+					/>
+				</CardContent>
+			</Card>
 		</div>
 	);
 }

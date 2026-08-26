@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import type { ICategory } from "#/features/shared/categories/types";
 import { labelFor, labelsFor } from "../onboarding-fields";
 import { getOnboardingOptionsOptions } from "../queries";
@@ -68,92 +69,117 @@ export function ReviewSummary({
 		.map((id) => categories.find((c) => String(c.id) === id)?.title)
 		.filter((title): title is string => !!title);
 
-	const fileCount = documents.reduce((sum, d) => sum + d.files.length, 0);
-
 	return (
-		<div className="flex flex-col">
-			<div className="flex items-center gap-3 pb-4">
-				<Avatar className="size-14">
-					<AvatarImage src={values.profileImage} alt="" />
-					<AvatarFallback>
-						{values.headline.slice(0, 1).toUpperCase() || "?"}
-					</AvatarFallback>
-				</Avatar>
-				<div className="min-w-0">
-					<p className="truncate text-sm font-medium">{values.headline}</p>
-					<p className="text-xs text-muted-foreground">
-						{values.yearsOfExperience > 0
-							? `${values.yearsOfExperience} ${values.yearsOfExperience === 1 ? "year" : "years"} of teaching experience`
-							: "New to teaching"}
-					</p>
-				</div>
-			</div>
-			<Row
-				label="About"
-				value={<p className="whitespace-pre-wrap">{values.bio}</p>}
-			/>
-			<Row label="Current role" value={values.currentOccupation || "-"} />
-			<Row label="Specialization" value={<Chips items={categoryNames} />} />
-			<Row
-				label="Teaching levels"
-				value={
-					<Chips
-						items={labelsFor(opts?.teachingLevels ?? [], values.teachingLevels)}
+		<div className="flex flex-col gap-4">
+			<Card>
+				<CardHeader>
+					<CardTitle>About you</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<div className="flex items-center gap-3 pb-4">
+						<Avatar className="size-14">
+							<AvatarImage src={values.profileImage} alt="" />
+							<AvatarFallback>
+								{values.headline.slice(0, 1).toUpperCase() || "?"}
+							</AvatarFallback>
+						</Avatar>
+						<div className="min-w-0">
+							<p className="truncate text-sm font-medium">{values.headline}</p>
+							<p className="text-xs text-muted-foreground">
+								{values.yearsOfExperience > 0
+									? `${values.yearsOfExperience} ${values.yearsOfExperience === 1 ? "year" : "years"} of teaching experience`
+									: "New to teaching"}
+							</p>
+						</div>
+					</div>
+					<Row
+						label="About"
+						value={<p className="whitespace-pre-wrap">{values.bio}</p>}
 					/>
-				}
-			/>
-			<Row
-				label="Languages"
-				value={
-					<Chips
-						items={labelsFor(
-							opts?.teachingLanguages ?? [],
-							values.teachingLanguages,
-						)}
+					<Row label="Phone" value={values.phoneNumber} />
+					<Row label="Location" value={values.location || "-"} />
+					<Row label="Current role" value={values.currentOccupation || "-"} />
+				</CardContent>
+			</Card>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>What you'll teach</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<Row label="Specialization" value={<Chips items={categoryNames} />} />
+					<Row
+						label="Teaching levels"
+						value={
+							<Chips
+								items={labelsFor(
+									opts?.teachingLevels ?? [],
+									values.teachingLevels,
+								)}
+							/>
+						}
 					/>
-				}
-			/>
-			<Row
-				label="Qualifications"
-				value={
-					<EntrySummary
-						documents={documents}
-						documentType="academics"
-						emptyLabel="None added"
+					<Row
+						label="Languages"
+						value={
+							<Chips
+								items={labelsFor(
+									opts?.teachingLanguages ?? [],
+									values.teachingLanguages,
+								)}
+							/>
+						}
 					/>
-				}
-			/>
-			<Row
-				label="Certifications"
-				value={
-					<EntrySummary
-						documents={documents}
-						documentType="certificates"
-						emptyLabel="None added"
+				</CardContent>
+			</Card>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Your background</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<Row
+						label="Qualifications"
+						value={
+							<EntrySummary
+								documents={documents}
+								documentType="academics"
+								emptyLabel="None added"
+							/>
+						}
 					/>
-				}
-			/>
-			<Row label="Phone" value={values.phoneNumber} />
-			<Row label="Location" value={values.location || "-"} />
-			<Row
-				label="Time commitment"
-				value={
-					values.timeCommitment
-						? labelFor(opts?.timeCommitments ?? [], values.timeCommitment)
-						: "-"
-				}
-			/>
-			{values.revenueExpectation && (
-				<Row label="Revenue expectation" value={values.revenueExpectation} />
-			)}
-			<Row
-				label="Documents"
-				value={
-					fileCount > 0
-						? `${fileCount} file${fileCount === 1 ? "" : "s"} uploaded`
-						: "None, you can still be approved without them"
-				}
-			/>
+					<Row
+						label="Certifications"
+						value={
+							<EntrySummary
+								documents={documents}
+								documentType="certificates"
+								emptyLabel="None added"
+							/>
+						}
+					/>
+				</CardContent>
+			</Card>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Time and expectations</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<Row
+						label="Time commitment"
+						value={
+							values.timeCommitment
+								? labelFor(opts?.timeCommitments ?? [], values.timeCommitment)
+								: "-"
+						}
+					/>
+					<Row
+						label="Revenue expectation"
+						value={values.revenueExpectation || "-"}
+					/>
+				</CardContent>
+			</Card>
 		</div>
 	);
 }
