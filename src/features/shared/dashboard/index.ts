@@ -3,7 +3,7 @@ export { EnrollmentTrendChart } from "./components/charts/enrollment-trend-chart
 export { RevenueByCourseChart } from "./components/charts/revenue-by-course-chart";
 export { RevenueTrendChart } from "./components/charts/revenue-trend-chart";
 export { DashboardScaffold } from "./components/dashboard-scaffold";
-export { StatCardGrid } from "./components/stat-card-grid";
+export { MetricBand } from "./components/metric-band";
 export type {
 	CourseRevenuePoint,
 	DashboardOverviewBase,

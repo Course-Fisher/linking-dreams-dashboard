@@ -16,7 +16,7 @@ interface MobileDataViewProps<TData, TValue> {
 	renderItem?: (row: TData, cells: Cell<TData, unknown>[]) => ReactNode;
 	renderItemFooter?: (row: TData) => ReactNode;
 	maxTitleCells?: number;
-	emptyMessage?: string;
+	emptyMessage?: React.ReactNode;
 }
 
 export function MobileDataView<TData, TValue>({
@@ -58,7 +58,11 @@ export function MobileDataView<TData, TValue>({
 	if (data.length === 0) {
 		return (
 			<div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-				<p className="text-sm text-muted-foreground">{emptyMessage}</p>
+				{typeof emptyMessage === "string" ? (
+					<p className="text-sm text-muted-foreground">{emptyMessage}</p>
+				) : (
+					emptyMessage
+				)}
 			</div>
 		);
 	}

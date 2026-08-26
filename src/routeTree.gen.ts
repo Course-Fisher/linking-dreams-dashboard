@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PreviewTmpRouteImport } from './routes/preview-tmp'
 import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
@@ -59,6 +60,7 @@ import { Route as ProtectedAdminCoursesIndexRouteImport } from './routes/_protec
 import { Route as ProtectedAdminCouponsIndexRouteImport } from './routes/_protected/admin/coupons/index'
 import { Route as ProtectedAdminChangePasswordIndexRouteImport } from './routes/_protected/admin/change-password/index'
 import { Route as ProtectedAdminCategoriesIndexRouteImport } from './routes/_protected/admin/categories/index'
+import { Route as ProtectedAdminBannersIndexRouteImport } from './routes/_protected/admin/banners/index'
 import { Route as ProtectedAdminAdvertisementsIndexRouteImport } from './routes/_protected/admin/advertisements/index'
 import { Route as ProtectedAdminActivityIndexRouteImport } from './routes/_protected/admin/activity/index'
 import { Route as ProtectedInstructorStudentsStudentIdRouteImport } from './routes/_protected/instructor/students/$studentId'
@@ -86,6 +88,11 @@ import { Route as ProtectedAdminCoursesCourseIdSectionsSectionIdRouteRouteImport
 import { Route as ProtectedInstructorCoursesCourseIdSectionsSectionIdIndexRouteImport } from './routes/_protected/instructor/courses/$courseId/sections/$sectionId/index'
 import { Route as ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRouteImport } from './routes/_protected/admin/courses/$courseId/sections/$sectionId/index'
 
+const PreviewTmpRoute = PreviewTmpRouteImport.update({
+  id: '/preview-tmp',
+  path: '/preview-tmp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProtectedRoute = ProtectedRouteImport.update({
   id: '/_protected',
   getParentRoute: () => rootRouteImport,
@@ -370,6 +377,12 @@ const ProtectedAdminCategoriesIndexRoute =
     path: '/categories/',
     getParentRoute: () => ProtectedAdminRoute,
   } as any)
+const ProtectedAdminBannersIndexRoute =
+  ProtectedAdminBannersIndexRouteImport.update({
+    id: '/banners/',
+    path: '/banners/',
+    getParentRoute: () => ProtectedAdminRoute,
+  } as any)
 const ProtectedAdminAdvertisementsIndexRoute =
   ProtectedAdminAdvertisementsIndexRouteImport.update({
     id: '/advertisements/',
@@ -531,6 +544,7 @@ const ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/preview-tmp': typeof PreviewTmpRoute
   '/accept-invite': typeof AuthAcceptInviteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
@@ -565,6 +579,7 @@ export interface FileRoutesByFullPath {
   '/instructor/students/$studentId': typeof ProtectedInstructorStudentsStudentIdRoute
   '/admin/activity/': typeof ProtectedAdminActivityIndexRoute
   '/admin/advertisements/': typeof ProtectedAdminAdvertisementsIndexRoute
+  '/admin/banners/': typeof ProtectedAdminBannersIndexRoute
   '/admin/categories/': typeof ProtectedAdminCategoriesIndexRoute
   '/admin/change-password/': typeof ProtectedAdminChangePasswordIndexRoute
   '/admin/coupons/': typeof ProtectedAdminCouponsIndexRoute
@@ -607,6 +622,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/preview-tmp': typeof PreviewTmpRoute
   '/accept-invite': typeof AuthAcceptInviteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
@@ -627,6 +643,7 @@ export interface FileRoutesByTo {
   '/instructor/students/$studentId': typeof ProtectedInstructorStudentsStudentIdRoute
   '/admin/activity': typeof ProtectedAdminActivityIndexRoute
   '/admin/advertisements': typeof ProtectedAdminAdvertisementsIndexRoute
+  '/admin/banners': typeof ProtectedAdminBannersIndexRoute
   '/admin/categories': typeof ProtectedAdminCategoriesIndexRoute
   '/admin/change-password': typeof ProtectedAdminChangePasswordIndexRoute
   '/admin/coupons': typeof ProtectedAdminCouponsIndexRoute
@@ -670,6 +687,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteWithChildren
   '/_protected': typeof ProtectedRouteWithChildren
+  '/preview-tmp': typeof PreviewTmpRoute
   '/_auth/accept-invite': typeof AuthAcceptInviteRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
@@ -704,6 +722,7 @@ export interface FileRoutesById {
   '/_protected/instructor/students/$studentId': typeof ProtectedInstructorStudentsStudentIdRoute
   '/_protected/admin/activity/': typeof ProtectedAdminActivityIndexRoute
   '/_protected/admin/advertisements/': typeof ProtectedAdminAdvertisementsIndexRoute
+  '/_protected/admin/banners/': typeof ProtectedAdminBannersIndexRoute
   '/_protected/admin/categories/': typeof ProtectedAdminCategoriesIndexRoute
   '/_protected/admin/change-password/': typeof ProtectedAdminChangePasswordIndexRoute
   '/_protected/admin/coupons/': typeof ProtectedAdminCouponsIndexRoute
@@ -748,6 +767,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/preview-tmp'
     | '/accept-invite'
     | '/forgot-password'
     | '/login'
@@ -782,6 +802,7 @@ export interface FileRouteTypes {
     | '/instructor/students/$studentId'
     | '/admin/activity/'
     | '/admin/advertisements/'
+    | '/admin/banners/'
     | '/admin/categories/'
     | '/admin/change-password/'
     | '/admin/coupons/'
@@ -824,6 +845,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/preview-tmp'
     | '/accept-invite'
     | '/forgot-password'
     | '/login'
@@ -844,6 +866,7 @@ export interface FileRouteTypes {
     | '/instructor/students/$studentId'
     | '/admin/activity'
     | '/admin/advertisements'
+    | '/admin/banners'
     | '/admin/categories'
     | '/admin/change-password'
     | '/admin/coupons'
@@ -886,6 +909,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_auth'
     | '/_protected'
+    | '/preview-tmp'
     | '/_auth/accept-invite'
     | '/_auth/forgot-password'
     | '/_auth/login'
@@ -920,6 +944,7 @@ export interface FileRouteTypes {
     | '/_protected/instructor/students/$studentId'
     | '/_protected/admin/activity/'
     | '/_protected/admin/advertisements/'
+    | '/_protected/admin/banners/'
     | '/_protected/admin/categories/'
     | '/_protected/admin/change-password/'
     | '/_protected/admin/coupons/'
@@ -965,11 +990,19 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRouteWithChildren
   ProtectedRoute: typeof ProtectedRouteWithChildren
+  PreviewTmpRoute: typeof PreviewTmpRoute
   AdminLoginRoute: typeof AdminLoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/preview-tmp': {
+      id: '/preview-tmp'
+      path: '/preview-tmp'
+      fullPath: '/preview-tmp'
+      preLoaderRoute: typeof PreviewTmpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_protected': {
       id: '/_protected'
       path: ''
@@ -1318,6 +1351,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/admin/categories/'
       preLoaderRoute: typeof ProtectedAdminCategoriesIndexRouteImport
+      parentRoute: typeof ProtectedAdminRoute
+    }
+    '/_protected/admin/banners/': {
+      id: '/_protected/admin/banners/'
+      path: '/banners'
+      fullPath: '/admin/banners/'
+      preLoaderRoute: typeof ProtectedAdminBannersIndexRouteImport
       parentRoute: typeof ProtectedAdminRoute
     }
     '/_protected/admin/advertisements/': {
@@ -1689,6 +1729,7 @@ interface ProtectedAdminRouteChildren {
   ProtectedAdminCategoriesCreateRoute: typeof ProtectedAdminCategoriesCreateRoute
   ProtectedAdminActivityIndexRoute: typeof ProtectedAdminActivityIndexRoute
   ProtectedAdminAdvertisementsIndexRoute: typeof ProtectedAdminAdvertisementsIndexRoute
+  ProtectedAdminBannersIndexRoute: typeof ProtectedAdminBannersIndexRoute
   ProtectedAdminCategoriesIndexRoute: typeof ProtectedAdminCategoriesIndexRoute
   ProtectedAdminChangePasswordIndexRoute: typeof ProtectedAdminChangePasswordIndexRoute
   ProtectedAdminCouponsIndexRoute: typeof ProtectedAdminCouponsIndexRoute
@@ -1717,6 +1758,7 @@ const ProtectedAdminRouteChildren: ProtectedAdminRouteChildren = {
   ProtectedAdminActivityIndexRoute: ProtectedAdminActivityIndexRoute,
   ProtectedAdminAdvertisementsIndexRoute:
     ProtectedAdminAdvertisementsIndexRoute,
+  ProtectedAdminBannersIndexRoute: ProtectedAdminBannersIndexRoute,
   ProtectedAdminCategoriesIndexRoute: ProtectedAdminCategoriesIndexRoute,
   ProtectedAdminChangePasswordIndexRoute:
     ProtectedAdminChangePasswordIndexRoute,
@@ -1891,6 +1933,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRouteWithChildren,
   ProtectedRoute: ProtectedRouteWithChildren,
+  PreviewTmpRoute: PreviewTmpRoute,
   AdminLoginRoute: AdminLoginRoute,
 }
 export const routeTree = rootRouteImport

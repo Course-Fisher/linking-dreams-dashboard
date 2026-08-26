@@ -126,22 +126,23 @@ export function TransactionsView() {
 				title="Transactions"
 				description="Course purchases, including manual QR payments awaiting review"
 				isLoading={isLoading}
-				isEmpty={!hasFilters && transactions.length === 0}
 				loading={
 					<LoadingState
 						art={<TransactionsEmptyArt />}
 						text="Loading transactions…"
 					/>
 				}
-				empty={
-					<EmptyState
-						art={<TransactionsEmptyArt />}
-						title="No transactions yet, they'll show up here once students check out."
-					/>
-				}
 			>
 				<ServerDataTable
 					columns={getTransactionColumns({ onEdit: setEditTransaction })}
+					emptyMessage={
+						hasFilters ? undefined : (
+							<EmptyState
+								art={<TransactionsEmptyArt />}
+								title="No transactions yet, they'll show up here once students check out."
+							/>
+						)
+					}
 					data={transactions}
 					page={page}
 					hasMore={data?.hasMore ?? false}

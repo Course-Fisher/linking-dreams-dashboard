@@ -61,17 +61,10 @@ export function AdminNotificationsView() {
 				title="Notifications"
 				description="Everything the platform has sent, and a way to send one directly."
 				isLoading={isLoading}
-				isEmpty={!hasFilters && notifications.length === 0}
 				loading={
 					<LoadingState
 						art={<NotificationsEmptyArt />}
 						text="Loading notifications…"
-					/>
-				}
-				empty={
-					<EmptyState
-						art={<NotificationsEmptyArt />}
-						title="Nothing sent yet, notifications raised by the platform will appear here."
 					/>
 				}
 			>
@@ -80,6 +73,14 @@ export function AdminNotificationsView() {
 						onOpenBroadcast: setSelectedBroadcast,
 						onDelete: canDelete ? setDeletingId : undefined,
 					})}
+					emptyMessage={
+						hasFilters ? undefined : (
+							<EmptyState
+								art={<NotificationsEmptyArt />}
+								title="Nothing sent yet, notifications raised by the platform will appear here."
+							/>
+						)
+					}
 					data={notifications}
 					page={search.page}
 					hasMore={data?.hasMore ?? false}

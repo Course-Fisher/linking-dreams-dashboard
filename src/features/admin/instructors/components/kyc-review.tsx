@@ -1,5 +1,12 @@
 import { Badge } from "#/components/ui/badge";
 import {
+	Card,
+	CardAction,
+	CardContent,
+	CardHeader,
+	CardTitle,
+} from "#/components/ui/card";
+import {
 	Item,
 	ItemContent,
 	ItemDescription,
@@ -68,72 +75,76 @@ export function KycReview(props: KycReviewProps) {
 		.join(", ");
 
 	return (
-		<div className="flex flex-col gap-3">
-			<div className="flex items-center justify-between gap-2">
-				<h3 className="font-heading text-sm font-bold tracking-tight">
-					Identity (KYC)
-				</h3>
-				<Badge variant={status.variant}>{status.label}</Badge>
-			</div>
-
-			{props.kycStatus === "unsubmitted" ? (
-				<p className="text-xs text-muted-foreground">
-					This applicant hasn't submitted identity details yet.
-				</p>
-			) : (
-				<>
-					<ItemGroup className="gap-2">
-						<Row label="Legal name" value={props.legalName ?? "-"} />
-						<Row
-							label="Date of birth"
-							value={props.dateOfBirth ? formatDate(props.dateOfBirth) : "-"}
-						/>
-						<Row label="Document" value={idType?.label ?? meta.idType ?? "-"} />
-						<Row label="Document number" value={meta.idNumber ?? "-"} />
-						{idType?.fields.map((field) => (
+		<Card>
+			<CardHeader>
+				<CardTitle>Verify identity</CardTitle>
+				<CardAction>
+					<Badge variant={status.variant}>{status.label}</Badge>
+				</CardAction>
+			</CardHeader>
+			<CardContent>
+				{props.kycStatus === "unsubmitted" ? (
+					<p className="text-xs text-muted-foreground">
+						This applicant hasn't submitted identity details yet.
+					</p>
+				) : (
+					<>
+						<ItemGroup className="gap-2">
+							<Row label="Legal name" value={props.legalName ?? "-"} />
 							<Row
-								key={field.key}
-								label={field.label}
-								value={meta[field.key] ?? "-"}
+								label="Date of birth"
+								value={props.dateOfBirth ? formatDate(props.dateOfBirth) : "-"}
 							/>
-						))}
-						<Row label="Address" value={address || "-"} />
-					</ItemGroup>
+							<Row
+								label="Document"
+								value={idType?.label ?? meta.idType ?? "-"}
+							/>
+							<Row label="Document number" value={meta.idNumber ?? "-"} />
+							{idType?.fields.map((field) => (
+								<Row
+									key={field.key}
+									label={field.label}
+									value={meta[field.key] ?? "-"}
+								/>
+							))}
+							<Row label="Address" value={address || "-"} />
+						</ItemGroup>
 
-					{(frontUrl || backUrl) && (
-						<div className="grid gap-2 sm:grid-cols-2">
-							{frontUrl && (
-								<a
-									href={frontUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									className="overflow-hidden rounded-md border transition-colors hover:border-primary/40"
-								>
-									<img
-										src={frontUrl}
-										alt="Front of identity document"
-										className="aspect-[16/10] w-full object-cover"
-									/>
-								</a>
-							)}
-							{backUrl && (
-								<a
-									href={backUrl}
-									target="_blank"
-									rel="noopener noreferrer"
-									className="overflow-hidden rounded-md border transition-colors hover:border-primary/40"
-								>
-									<img
-										src={backUrl}
-										alt="Back of identity document"
-										className="aspect-[16/10] w-full object-cover"
-									/>
-								</a>
-							)}
-						</div>
-					)}
-				</>
-			)}
-		</div>
+						{(frontUrl || backUrl) && (
+							<div className="grid gap-2 sm:grid-cols-2">
+								{frontUrl && (
+									<a
+										href={frontUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="overflow-hidden rounded-md border transition-colors hover:border-primary/40"
+									>
+										<img
+											src={frontUrl}
+											alt="Front of identity document"
+											className="aspect-[16/10] w-full object-cover"
+										/>
+									</a>
+								)}
+								{backUrl && (
+									<a
+										href={backUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="overflow-hidden rounded-md border transition-colors hover:border-primary/40"
+									>
+										<img
+											src={backUrl}
+											alt="Back of identity document"
+											className="aspect-[16/10] w-full object-cover"
+										/>
+									</a>
+								)}
+							</div>
+						)}
+					</>
+				)}
+			</CardContent>
+		</Card>
 	);
 }

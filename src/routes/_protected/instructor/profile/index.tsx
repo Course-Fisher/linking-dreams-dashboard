@@ -11,6 +11,7 @@ import { FieldGroup } from "#/components/ui/field";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { DocumentList } from "#/features/instructor/onboarding/components/document-list";
+import { DocumentEntryList } from "#/features/instructor/onboarding/components/entry-list";
 import {
 	DocumentsEmptyArt,
 	ProfileHeroArt,
@@ -18,9 +19,15 @@ import {
 import { UploadDocumentDialog } from "#/features/instructor/onboarding/components/upload-dialog";
 import { useUpdateProfile } from "#/features/instructor/onboarding/mutations";
 import {
+	labelFor,
+	labelsFor,
+} from "#/features/instructor/onboarding/onboarding-fields";
+import {
 	getDocumentsOptions,
+	getOnboardingOptionsOptions,
 	getProfileOptions,
 } from "#/features/instructor/onboarding/queries";
+import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/_protected/instructor/profile/")({
@@ -110,8 +117,8 @@ function BasicInfoSection() {
 		<Tabs defaultValue="view">
 			<ListCard
 				fill={false}
-				title="Basic Information"
-				description="Your phone number and profile image."
+				title="About you"
+				description="How you appear to students, and how we reach you."
 				action={
 					<TabsList>
 						<TabsTrigger value="view">View</TabsTrigger>
@@ -273,6 +280,136 @@ function DocumentsSection() {
 	);
 }
 
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
+	return (
+		<div className="flex flex-col gap-1 border-b py-2.5 last:border-b-0">
+			<span className="text-xs text-muted-foreground">{label}</span>
+			<div className="text-sm">{value}</div>
+		</div>
+	);
+}
+
+function Chips({ items }: { items: string[] }) {
+	if (items.length === 0)
+		return <span className="text-muted-foreground">Not set</span>;
+	return (
+		<div className="flex flex-wrap gap-1.5">
+			{items.map((item) => (
+				<Badge key={item} variant="secondary">
+					{item}
+				</Badge>
+			))}
+		</div>
+	);
+}
+
+function TeachingSection() {
+	const { data: profile, isLoading } = useQuery(getProfileOptions());
+	const { data: opts } = useQuery(getOnboardingOptionsOptions());
+	const { data: categories = [] } = useQuery(getCategoriesOptions());
+
+	const categoryNames = (profile?.teachingCategoryIds ?? [])
+		.map((id) => categories.find((c) => c.id === id)?.title)
+		.filter((title): title is string => !!title);
+
+	return (
+		<ListCard
+			fill={false}
+			title="What you'll teach"
+			description="Set during your application, contact support to change it."
+			isLoading={isLoading}
+			loading={<LoadingState art={<ProfileHeroArt />} text="Loading…" />}
+		>
+			<Row label="Specialization" value={<Chips items={categoryNames} />} />
+			<Row
+				label="Teaching levels"
+				value={
+					<Chips
+						items={labelsFor(
+							opts?.teachingLevels ?? [],
+							profile?.teachingLevels ?? [],
+						)}
+					/>
+				}
+			/>
+			<Row
+				label="Languages"
+				value={
+					<Chips
+						items={labelsFor(
+							opts?.teachingLanguages ?? [],
+							profile?.teachingLanguages ?? [],
+						)}
+					/>
+				}
+			/>
+		</ListCard>
+	);
+}
+
+function BackgroundSection() {
+	const { data: documents = [], isLoading } = useQuery(getDocumentsOptions());
+
+	return (
+		<ListCard
+			fill={false}
+			title="Your background"
+			description="Qualifications and certifications backing up what you teach."
+			isLoading={isLoading}
+			loading={<LoadingState art={<DocumentsEmptyArt />} text="Loading…" />}
+		>
+			<div className="flex flex-col gap-5">
+				<DocumentEntryList
+					documentType="academics"
+					documents={documents}
+					addLabel="Add a qualification"
+					emptyHint="Add the degree, diploma or certificate that qualifies you to teach."
+				/>
+				<DocumentEntryList
+					documentType="certificates"
+					documents={documents}
+					addLabel="Add a certification"
+					emptyHint="Add any certification that backs up what you teach."
+				/>
+			</div>
+		</ListCard>
+	);
+}
+
+function TimeSection() {
+	const { data: profile, isLoading } = useQuery(getProfileOptions());
+	const { data: opts } = useQuery(getOnboardingOptionsOptions());
+
+	return (
+		<ListCard
+			fill={false}
+			title="Time and expectations"
+			description="What you told us you could give, and what you're hoping for."
+			isLoading={isLoading}
+			loading={<LoadingState art={<ProfileHeroArt />} text="Loading…" />}
+		>
+			<Row
+				label="Time commitment"
+				value={
+					profile?.timeCommitment ? (
+						labelFor(opts?.timeCommitments ?? [], profile.timeCommitment)
+					) : (
+						<span className="text-muted-foreground">Not set</span>
+					)
+				}
+			/>
+			<Row
+				label="Revenue expectation"
+				value={
+					profile?.revenueExpectation || (
+						<span className="text-muted-foreground">Not set</span>
+					)
+				}
+			/>
+		</ListCard>
+	);
+}
+
 function InstructorProfilePage() {
 	return (
 		<div className="flex h-full min-h-0 flex-1 flex-col py-4">
@@ -280,6 +417,9 @@ function InstructorProfilePage() {
 				<div className="flex flex-col gap-4 pr-4">
 					<ProfileHeader />
 					<BasicInfoSection />
+					<TeachingSection />
+					<BackgroundSection />
+					<TimeSection />
 					<DocumentsSection />
 				</div>
 			</ScrollArea>

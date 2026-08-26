@@ -72,19 +72,20 @@ export function RefundsView({
 				title="Refunds"
 				description="Student refund requests to review"
 				isLoading={isLoading}
-				isEmpty={!hasFilters && refunds.length === 0}
 				loading={
 					<LoadingState art={<RefundEmptyArt />} text="Loading refunds…" />
-				}
-				empty={
-					<EmptyState
-						art={<RefundEmptyArt />}
-						title="No refund requests, they'll show up here once students submit one."
-					/>
 				}
 			>
 				<ServerDataTable
 					columns={refundColumns}
+					emptyMessage={
+						hasFilters ? undefined : (
+							<EmptyState
+								art={<RefundEmptyArt />}
+								title="No refund requests, they'll show up here once students submit one."
+							/>
+						)
+					}
 					data={refunds}
 					page={page}
 					hasMore={data?.hasMore ?? false}

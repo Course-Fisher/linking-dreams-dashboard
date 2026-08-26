@@ -23,7 +23,6 @@ import { useHasPermission } from "#/features/shared/organization/use-permission"
 import { formatDate } from "#/lib/date";
 import { ApplicationReview } from "../components/application-review";
 import { InstructorsEmptyArt } from "../components/instructor-illustrations";
-import { KycReview } from "../components/kyc-review";
 import { RejectInstructorDialog } from "../components/reject-dialog";
 import { useReviewProfile } from "../mutations";
 import { getAdminInstructorProfileOptions } from "../queries";
@@ -216,20 +215,6 @@ export function InstructorDetailView({
 									<AlertDescription>{profile.rejectionReason}</AlertDescription>
 								</Alert>
 							) : null}
-							<KycReview
-								legalName={profile.legalName ?? null}
-								dateOfBirth={profile.dateOfBirth ?? null}
-								identityDocument={
-									docs.find((d) => d.documentType === "personal") ?? null
-								}
-								addressLine={profile.addressLine ?? null}
-								city={profile.city ?? null}
-								state={profile.state ?? null}
-								postalCode={profile.postalCode ?? null}
-								country={profile.country ?? null}
-								kycStatus={profile.kycStatus ?? "unsubmitted"}
-							/>
-
 							<ApplicationReview profile={profile} categories={categories} />
 						</TabsContent>
 

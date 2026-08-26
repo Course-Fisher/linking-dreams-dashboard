@@ -41,23 +41,24 @@ export function LedgerView({ filters, onFiltersChange }: LedgerViewProps) {
 			title="Ledger"
 			description="Instructor balances, opening to closing, over the selected period."
 			isLoading={isLoading}
-			isEmpty={!hasFilters && accounts.length === 0}
 			loading={
 				<LoadingState art={<FinanceEmptyArt />} text="Loading ledger…" />
-			}
-			empty={
-				<EmptyState
-					art={<FinanceEmptyArt />}
-					title={
-						hasFilters
-							? "No accounts match these filters."
-							: "No instructor accounts yet."
-					}
-				/>
 			}
 		>
 			<ServerDataTable
 				columns={ledgerColumns}
+				emptyMessage={
+					hasFilters ? undefined : (
+						<EmptyState
+							art={<FinanceEmptyArt />}
+							title={
+								hasFilters
+									? "No accounts match these filters."
+									: "No instructor accounts yet."
+							}
+						/>
+					)
+				}
 				data={accounts}
 				page={page}
 				hasMore={data?.hasMore ?? false}

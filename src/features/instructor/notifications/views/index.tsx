@@ -46,17 +46,10 @@ export function InstructorNotificationsView() {
 				title="Notifications"
 				description="Everything sent to you."
 				isLoading={isLoading}
-				isEmpty={!hasFilters && notifications.length === 0}
 				loading={
 					<LoadingState
 						art={<NotificationsEmptyArt />}
 						text="Loading notifications…"
-					/>
-				}
-				empty={
-					<EmptyState
-						art={<NotificationsEmptyArt />}
-						title="Nothing yet, notifications about your courses will appear here."
 					/>
 				}
 			>
@@ -65,6 +58,14 @@ export function InstructorNotificationsView() {
 						onOpenBroadcast: () => {},
 						onDelete: canDelete ? setDeletingId : undefined,
 					})}
+					emptyMessage={
+						hasFilters ? undefined : (
+							<EmptyState
+								art={<NotificationsEmptyArt />}
+								title="Nothing yet, notifications about your courses will appear here."
+							/>
+						)
+					}
 					data={notifications}
 					page={search.page}
 					hasMore={data?.hasMore ?? false}

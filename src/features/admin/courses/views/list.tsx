@@ -86,19 +86,20 @@ export function CoursesView() {
 				title="Course Management"
 				description="Manage all courses"
 				isLoading={isLoading}
-				isEmpty={!hasFilters && courses.length === 0}
 				loading={
 					<LoadingState art={<CoursesEmptyArt />} text="Loading courses…" />
-				}
-				empty={
-					<EmptyState
-						art={<CoursesEmptyArt />}
-						title="No courses yet, they'll appear here once instructors create them."
-					/>
 				}
 			>
 				<DataTable
 					columns={columns}
+					emptyMessage={
+						hasFilters ? undefined : (
+							<EmptyState
+								art={<CoursesEmptyArt />}
+								title="No courses yet, they'll appear here once instructors create them."
+							/>
+						)
+					}
 					data={courses}
 					toolbar={
 						<>

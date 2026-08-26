@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import { BannersTab } from "#/features/admin/banners/views";
 import { FaqsView } from "#/features/admin/faqs/views";
 import { SettingsForm } from "#/features/admin/settings/components/form";
 import { SettingsLoadingArt } from "#/features/admin/settings/components/settings-illustrations";
@@ -17,7 +16,7 @@ export function SettingsView() {
 	return (
 		<ListCard
 			title="App settings"
-			description="Site identity, branding, social links, SEO, banners, FAQs, contact info, legal documents, and platform-wide controls."
+			description="Site identity, branding, social links, SEO, FAQs, contact info, legal documents, and platform-wide controls."
 			isLoading={isLoading || !settings}
 			loading={
 				<LoadingState art={<SettingsLoadingArt />} text="Loading settings…" />
@@ -48,9 +47,6 @@ export function SettingsView() {
 					<p className="px-2 pt-3 pb-1 text-xs font-bold text-muted-foreground">
 						Content
 					</p>
-					<TabsTrigger value="banners" className="justify-start">
-						Banners
-					</TabsTrigger>
 					<TabsTrigger value="faqs" className="justify-start">
 						FAQs
 					</TabsTrigger>
@@ -81,10 +77,6 @@ export function SettingsView() {
 
 				<div className="min-w-0 flex-1">
 					{settings && <SettingsForm settings={settings} />}
-
-					<TabsContent value="banners">
-						<BannersTab />
-					</TabsContent>
 
 					<TabsContent value="faqs">
 						<FaqsView />

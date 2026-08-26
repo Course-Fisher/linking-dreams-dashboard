@@ -32,6 +32,7 @@ interface DataTableProps<TData, TValue> {
   searchPlaceholder?: string;
   toolbar?: ReactNode;
   actions?: ReactNode;
+  emptyMessage?: ReactNode;
   serverPagination?: {
     page?: number;
     canPrev: boolean;
@@ -55,6 +56,7 @@ export function DataTable<TData, TValue>({
   searchPlaceholder = "Search...",
   toolbar,
   actions,
+  emptyMessage,
   serverPagination,
   serverSorting,
 	renderMobileItem,
@@ -112,6 +114,7 @@ export function DataTable<TData, TValue>({
         <MobileDataView
           columns={columns}
           data={data}
+          emptyMessage={emptyMessage}
           renderItem={renderMobileItem}
           renderItemFooter={renderMobileItemFooter}
           maxTitleCells={maxMobileTitleCells}
@@ -157,11 +160,12 @@ export function DataTable<TData, TValue>({
               ))
             ) : (
               <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  No matches, try a different search or filter.
+                <TableCell colSpan={columns.length} className="text-center">
+                  {emptyMessage ?? (
+                    <span className="flex h-24 items-center justify-center text-sm text-muted-foreground">
+                      No matches, try a different search or filter.
+                    </span>
+                  )}
                 </TableCell>
               </TableRow>
             )}

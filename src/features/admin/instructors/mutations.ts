@@ -7,9 +7,17 @@ export function useReviewProfile(options?: { onSuccess?: () => void }) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: reviewProfile,
-		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: adminOnboardingKeys.all });
-			queryClient.invalidateQueries({ queryKey: instructorReviewKeys.all });
+		onSuccess: async () => {
+			await Promise.all([
+				queryClient.invalidateQueries({
+					queryKey: adminOnboardingKeys.all,
+					refetchType: "all",
+				}),
+				queryClient.invalidateQueries({
+					queryKey: instructorReviewKeys.all,
+					refetchType: "all",
+				}),
+			]);
 			options?.onSuccess?.();
 		},
 	});

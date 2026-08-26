@@ -22,14 +22,14 @@ import {
 import {
 	AnalyticsSection,
 	DashboardScaffold,
+	MetricBand,
 	RevenueByCourseChart,
 	RevenueTrendChart,
-	StatCardGrid,
 	type StatDef,
 } from "#/features/shared/dashboard";
 import { ScopeBanner } from "#/features/shared/organization/components/scope-banner";
 import { useOwnScope } from "#/features/shared/organization/use-permission";
-import { formatMoney } from "#/lib/format";
+import { formatMoney, formatNumber } from "#/lib/format";
 
 export const Route = createFileRoute("/_protected/admin/")({
 	component: AdminDashboard,
@@ -37,11 +37,10 @@ export const Route = createFileRoute("/_protected/admin/")({
 
 const ACTION_CARDS: StatDef<IAdminDashboardOverview>[] = [
 	{
-		title: "Payments to Verify",
+		title: "Payments to verify",
 		key: "pendingVerificationTransactions",
 		icon: ReceiptText,
 		urgent: true,
-		tone: "amber",
 		hint: (o) =>
 			o.pendingVerificationTransactions > 0
 				? "Proof submitted, awaiting review"
@@ -50,11 +49,10 @@ const ACTION_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		linkLabel: "Review payments",
 	},
 	{
-		title: "Instructor Applications",
+		title: "Instructor applications",
 		key: "pendingInstructorApplications",
 		icon: UserCheck,
 		urgent: true,
-		tone: "violet",
 		hint: (o) =>
 			o.pendingInstructorApplications > 0
 				? "Awaiting approval"
@@ -63,22 +61,20 @@ const ACTION_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		linkLabel: "Review applications",
 	},
 	{
-		title: "Refund Requests",
+		title: "Refund requests",
 		key: "pendingRefunds",
 		icon: Undo2,
 		urgent: true,
-		tone: "teal",
 		hint: (o) =>
 			o.pendingRefunds > 0 ? "Awaiting decision" : "No open requests",
 		link: { to: "/admin/refunds", search: { status: "pending" } },
 		linkLabel: "Review refunds",
 	},
 	{
-		title: "Course Review Requests",
+		title: "Course review requests",
 		key: "pendingCourseReviews",
 		icon: ClipboardCheck,
 		urgent: true,
-		tone: "emerald",
 		hint: (o) =>
 			o.pendingCourseReviews > 0
 				? "Submitted for review"
@@ -90,35 +86,32 @@ const ACTION_CARDS: StatDef<IAdminDashboardOverview>[] = [
 
 const STAT_CARDS: StatDef<IAdminDashboardOverview>[] = [
 	{
-		title: "Total Courses",
+		title: "Total courses",
 		key: "totalCourses",
 		icon: BookOpen,
-		tone: "primary",
-		hint: (o) => `${o.publishedCourses} published · ${o.draftCourses} draft`,
+		hint: (o) =>
+			`${formatNumber(o.publishedCourses)} published · ${formatNumber(o.draftCourses)} draft`,
 		link: { to: "/admin/courses" },
 	},
 	{
-		title: "Total Students",
+		title: "Total students",
 		key: "totalStudents",
 		icon: Users,
-		tone: "violet",
 		hint: () => "Active learners",
 		link: { to: "/admin/students" },
 	},
 	{
-		title: "Total Enrollments",
+		title: "Total enrollments",
 		key: "totalEnrollments",
 		icon: GraduationCap,
-		tone: "teal",
 		hint: (o) =>
-			`${o.activeEnrollments} active · ${o.completedEnrollments} completed`,
+			`${formatNumber(o.activeEnrollments)} active · ${formatNumber(o.completedEnrollments)} completed`,
 		link: { to: "/admin/enrollments" },
 	},
 	{
-		title: "Total Revenue",
+		title: "Total revenue",
 		key: "totalRevenue",
 		icon: DollarSign,
-		tone: "emerald",
 		format: formatMoney,
 		hint: () => "All time",
 		revenueTrend: true,
@@ -163,25 +156,35 @@ function AdminDashboard() {
 			>
 				<h2
 					id="needs-attention"
-					className="text-sm font-medium text-muted-foreground"
+					className="font-medium text-muted-foreground text-sm"
 				>
 					Needs attention
 				</h2>
-				<StatCardGrid
+				<MetricBand
 					stats={actionCards}
 					overview={data}
-					className="sm:grid-cols-3 xl:grid-cols-4"
+					className="xl:grid-cols-4"
 					tourId={null}
 				/>
 			</section>
 
-			<StatCardGrid
-				stats={STAT_CARDS}
-				overview={data}
-				revenueSeries={revenue?.byMonth}
-				className="xl:grid-cols-4"
-				animationOffset={actionCards.length}
-			/>
+			<section
+				aria-labelledby="platform-totals"
+				className="flex flex-col gap-3"
+			>
+				<h2
+					id="platform-totals"
+					className="font-medium text-muted-foreground text-sm"
+				>
+					Totals
+				</h2>
+				<MetricBand
+					stats={STAT_CARDS}
+					overview={data}
+					revenueSeries={revenue?.byMonth}
+					className="xl:grid-cols-4"
+				/>
+			</section>
 
 			<AnalyticsSection>
 				<RevenueTrendChart data={revenue?.byMonth ?? []} />

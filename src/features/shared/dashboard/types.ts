@@ -1,6 +1,5 @@
 import type { LinkProps } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
-import type { StatTone } from "#/components/shared/stat-card";
 
 export interface DashboardOverviewBase {
 	totalCourses: number;
@@ -23,7 +22,6 @@ export interface StatDef<T> {
 	link?: Pick<LinkProps, "to" | "search">;
 	linkLabel?: string;
 	urgent?: boolean;
-	tone?: StatTone;
 }
 
 export interface MonthlyRevenuePoint {

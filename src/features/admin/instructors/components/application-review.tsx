@@ -11,6 +11,7 @@ import type {
 	IAdminInstructorDocument,
 	IAdminInstructorProfile,
 } from "../types";
+import { KycReview } from "./kyc-review";
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
 	return (
@@ -165,6 +166,20 @@ export function ApplicationReview({
 					/>
 				</CardContent>
 			</Card>
+
+			<KycReview
+				legalName={profile.legalName ?? null}
+				dateOfBirth={profile.dateOfBirth ?? null}
+				identityDocument={
+					documents.find((d) => d.documentType === "personal") ?? null
+				}
+				addressLine={profile.addressLine ?? null}
+				city={profile.city ?? null}
+				state={profile.state ?? null}
+				postalCode={profile.postalCode ?? null}
+				country={profile.country ?? null}
+				kycStatus={profile.kycStatus ?? "unsubmitted"}
+			/>
 
 			<Card>
 				<CardHeader>

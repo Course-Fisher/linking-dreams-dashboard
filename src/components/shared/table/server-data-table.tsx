@@ -32,6 +32,7 @@ interface ServerDataTableProps<TData, TValue> {
   onRowClick?: (row: TData) => void;
   toolbar?: ReactNode;
   actions?: ReactNode;
+  emptyMessage?: ReactNode;
   footer?: ReactNode;
 	renderMobileItem?: (row: TData, cells: any[]) => ReactNode;
 	renderMobileItemFooter?: (row: TData) => ReactNode;
@@ -50,6 +51,7 @@ export function ServerDataTable<TData, TValue>({
   onRowClick,
   toolbar,
   actions,
+  emptyMessage,
   footer,
 	renderMobileItem,
 	renderMobileItemFooter,
@@ -91,6 +93,7 @@ export function ServerDataTable<TData, TValue>({
           columns={columns}
           data={data}
           onRowClick={onRowClick}
+          emptyMessage={emptyMessage}
           renderItem={renderMobileItem}
           renderItemFooter={renderMobileItemFooter}
           maxTitleCells={maxMobileTitleCells}
@@ -149,11 +152,12 @@ export function ServerDataTable<TData, TValue>({
               ))
             ) : (
               <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  No matches, try a different search or filter.
+                <TableCell colSpan={columns.length} className="text-center">
+                  {emptyMessage ?? (
+                    <span className="flex h-24 items-center justify-center text-sm text-muted-foreground">
+                      No matches, try a different search or filter.
+                    </span>
+                  )}
                 </TableCell>
               </TableRow>
             )}

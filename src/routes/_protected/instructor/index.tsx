@@ -22,12 +22,12 @@ import {
 	DashboardScaffold,
 	EMPTY_DASHBOARD_OVERVIEW,
 	EnrollmentTrendChart,
+	MetricBand,
 	RevenueByCourseChart,
 	RevenueTrendChart,
-	StatCardGrid,
 	type StatDef,
 } from "#/features/shared/dashboard";
-import { formatMoney } from "#/lib/format";
+import { formatMoney, formatNumber } from "#/lib/format";
 
 export const Route = createFileRoute("/_protected/instructor/")({
 	component: InstructorDashboard,
@@ -35,14 +35,15 @@ export const Route = createFileRoute("/_protected/instructor/")({
 
 const STAT_CARDS: StatDef<IInstructorDashboardOverview>[] = [
 	{
-		title: "My Courses",
+		title: "Courses",
 		key: "totalCourses",
 		icon: BookOpen,
-		hint: (o) => `${o.publishedCourses} published · ${o.draftCourses} draft`,
+		hint: (o) =>
+			`${formatNumber(o.publishedCourses)} published · ${formatNumber(o.draftCourses)} draft`,
 		link: { to: "/instructor/courses" },
 	},
 	{
-		title: "My Students",
+		title: "Students",
 		key: "totalStudents",
 		icon: Users,
 		hint: () => "Enrolled in your courses",
@@ -53,11 +54,11 @@ const STAT_CARDS: StatDef<IInstructorDashboardOverview>[] = [
 		key: "totalEnrollments",
 		icon: GraduationCap,
 		hint: (o) =>
-			`${o.activeEnrollments} active · ${o.completedEnrollments} completed`,
+			`${formatNumber(o.activeEnrollments)} active · ${formatNumber(o.completedEnrollments)} completed`,
 		link: { to: "/instructor/enrollments" },
 	},
 	{
-		title: "My Revenue",
+		title: "Revenue",
 		key: "totalRevenue",
 		icon: DollarSign,
 		format: formatMoney,
@@ -141,12 +142,23 @@ function InstructorDashboard() {
 			description="Courses, students, and earnings in one place."
 			isLoading={!canViewDashboard || isLoading}
 		>
-			<StatCardGrid
-				stats={STAT_CARDS}
-				overview={overview ?? EMPTY_OVERVIEW}
-				revenueSeries={revenue?.byMonth}
-				className="xl:grid-cols-4"
-			/>
+			<section
+				aria-labelledby="teaching-totals"
+				className="flex flex-col gap-3"
+			>
+				<h2
+					id="teaching-totals"
+					className="font-medium text-muted-foreground text-sm"
+				>
+					Totals
+				</h2>
+				<MetricBand
+					stats={STAT_CARDS}
+					overview={overview ?? EMPTY_OVERVIEW}
+					revenueSeries={revenue?.byMonth}
+					className="xl:grid-cols-4"
+				/>
+			</section>
 
 			<AnalyticsSection
 				hasData={hasAnalytics}

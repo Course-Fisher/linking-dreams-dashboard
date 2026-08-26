@@ -58,19 +58,20 @@ const AdminInstructorsView = () => {
 			title="Teachers"
 			description="Approved teachers and onboarding applications, filtered by status."
 			isLoading={isLoading}
-			isEmpty={!hasFilters && teachers.length === 0}
 			loading={
 				<LoadingState art={<InstructorsEmptyArt />} text="Loading teachers…" />
-			}
-			empty={
-				<EmptyState
-					art={<InstructorsEmptyArt />}
-					title={EMPTY_TITLES[status]}
-				/>
 			}
 		>
 			<ServerDataTable
 				columns={columns}
+				emptyMessage={
+					hasFilters ? undefined : (
+						<EmptyState
+							art={<InstructorsEmptyArt />}
+							title={EMPTY_TITLES[status]}
+						/>
+					)
+				}
 				data={teachers}
 				page={page}
 				hasMore={data?.hasMore ?? false}
