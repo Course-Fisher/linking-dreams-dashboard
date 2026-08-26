@@ -157,78 +157,80 @@ export function CourseDetailView<CourseKey extends QueryKey>({
 	return (
 		<div className="flex min-h-0 flex-1 flex-col gap-4">
 			<header className="flex flex-col gap-4 sm:flex-row sm:items-start">
-				<div className="aspect-video w-full shrink-0 overflow-hidden rounded-lg border bg-muted sm:w-56">
-					{course?.thumbnail ? (
-						<img
-							src={course.thumbnail}
-							alt=""
-							className="size-full object-cover"
-						/>
-					) : (
-						<div className="flex size-full items-center justify-center text-muted-foreground">
-							<ImageIcon className="size-6" />
-						</div>
-					)}
-				</div>
-
-				<div className="flex min-w-0 flex-1 flex-col gap-2">
-					{isLoading ? (
-						<Skeleton className="h-7 w-72" />
-					) : (
-						<h1 className="font-bold text-xl tracking-[-0.02em] break-words sm:text-2xl">
-							{course?.title ?? "Course"}
-						</h1>
-					)}
-
-					{course?.subtitle && (
-						<p className="max-w-[70ch] text-muted-foreground text-xs/relaxed">
-							{course.subtitle}
-						</p>
-					)}
-
-					{course && (
-						<div className="flex flex-wrap items-center gap-2">
-							<Badge variant={course.isPublished ? "success" : "neutral"}>
-								{course.isPublished ? "Published" : "Draft"}
-							</Badge>
-							{!course.isPublished && course.status !== "draft" && (
-								<Badge variant={STATUS_VARIANT[course.status] ?? "neutral"}>
-									{course.status === "pending"
-										? "In review"
-										: course.status === "reviewed"
-											? "Reviewed"
-											: "Rejected"}
-								</Badge>
-							)}
-							{course.isFeatured && <Badge variant="info">Featured</Badge>}
-							{course.category && (
-								<Badge variant="neutral">{course.category.title}</Badge>
-							)}
-						</div>
-					)}
-
-					{course && (
-						<MetaRow
-							items={[
-								course.level ? LEVEL_LABEL[course.level] : null,
-								course.type ? TYPE_LABEL[course.type] : null,
-								course.language,
-								`${course.sectionsCount ?? 0} sections`,
-								`Updated ${formatDate(course.updatedAt ?? course.createdAt)}`,
-							]}
-						/>
-					)}
-
-					<div className="mt-1 flex flex-wrap items-baseline gap-2">
-						<span className="text-muted-foreground text-xs">Price</span>
-						<span className="font-bold text-lg tabular-nums tracking-[-0.02em]">
-							{price}
-						</span>
-						{struck && (
-							<span className="text-muted-foreground text-xs line-through tabular-nums">
-								{struck}
-							</span>
+				<div className="flex items-start gap-3 sm:contents">
+					<div className="aspect-video w-28 shrink-0 overflow-hidden rounded-lg border bg-muted sm:w-56">
+						{course?.thumbnail ? (
+							<img
+								src={course.thumbnail}
+								alt=""
+								className="size-full object-cover"
+							/>
+						) : (
+							<div className="flex size-full items-center justify-center text-muted-foreground">
+								<ImageIcon className="size-6" />
+							</div>
 						)}
+					</div>
+
+					<div className="flex min-w-0 flex-1 flex-col gap-2">
+						{isLoading ? (
+							<Skeleton className="h-7 w-72" />
+						) : (
+							<h1 className="font-bold text-xl tracking-[-0.02em] break-words sm:text-2xl">
+								{course?.title ?? "Course"}
+							</h1>
+						)}
+
+						{course?.subtitle && (
+							<p className="max-w-[70ch] text-muted-foreground text-xs/relaxed">
+								{course.subtitle}
+							</p>
+						)}
+
+						{course && (
+							<div className="flex flex-wrap items-center gap-2">
+								<Badge variant={course.isPublished ? "success" : "neutral"}>
+									{course.isPublished ? "Published" : "Draft"}
+								</Badge>
+								{!course.isPublished && course.status !== "draft" && (
+									<Badge variant={STATUS_VARIANT[course.status] ?? "neutral"}>
+										{course.status === "pending"
+											? "In review"
+											: course.status === "reviewed"
+												? "Reviewed"
+												: "Rejected"}
+									</Badge>
+								)}
+								{course.isFeatured && <Badge variant="info">Featured</Badge>}
+								{course.category && (
+									<Badge variant="neutral">{course.category.title}</Badge>
+								)}
+							</div>
+						)}
+
+						{course && (
+							<MetaRow
+								items={[
+									course.level ? LEVEL_LABEL[course.level] : null,
+									course.type ? TYPE_LABEL[course.type] : null,
+									course.language,
+									`${course.sectionsCount ?? 0} sections`,
+									`Updated ${formatDate(course.updatedAt ?? course.createdAt)}`,
+								]}
+							/>
+						)}
+
+						<div className="mt-1 flex flex-wrap items-baseline gap-2">
+							<span className="text-muted-foreground text-xs">Price</span>
+							<span className="font-bold text-lg tabular-nums tracking-[-0.02em]">
+								{price}
+							</span>
+							{struck && (
+								<span className="text-muted-foreground text-xs line-through tabular-nums">
+									{struck}
+								</span>
+							)}
+						</div>
 					</div>
 				</div>
 
@@ -247,7 +249,7 @@ export function CourseDetailView<CourseKey extends QueryKey>({
 				defaultValue="overview"
 				className="flex min-h-0 flex-1 flex-col gap-4"
 			>
-				<TabsList className="w-full">
+				<TabsList className="justify-start">
 					<TabsTrigger value="overview">Overview</TabsTrigger>
 					<TabsTrigger value="curriculum">Curriculum</TabsTrigger>
 					<TabsTrigger value="modules">Modules</TabsTrigger>
@@ -256,7 +258,7 @@ export function CourseDetailView<CourseKey extends QueryKey>({
 					<TabsTrigger value="chat" className="gap-1.5">
 						Group chat
 						{unreadCount > 0 && (
-							<span className="badge-info rounded-sm px-1 py-px font-medium text-[11px] tabular-nums">
+							<span className="badge-info rounded-sm px-1 py-px font-medium text-xs tabular-nums">
 								{unreadCount}
 							</span>
 						)}
@@ -268,7 +270,6 @@ export function CourseDetailView<CourseKey extends QueryKey>({
 					className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]"
 				>
 					<ListCard
-						fill={false}
 						title="About this course"
 						description="What students see on the course page."
 					>
@@ -277,12 +278,12 @@ export function CourseDetailView<CourseKey extends QueryKey>({
 							course?.whatYouWillLearn ||
 							course?.requirements ? (
 								<>
-									<Prose title="Description" body={course?.description} />
-									<Prose
+									<Paragraphs body={course?.description} />
+									<Points
 										title="What students will learn"
 										body={course?.whatYouWillLearn}
 									/>
-									<Prose title="Requirements" body={course?.requirements} />
+									<Points title="Requirements" body={course?.requirements} />
 								</>
 							) : (
 								<p className="text-muted-foreground text-xs">
@@ -292,7 +293,7 @@ export function CourseDetailView<CourseKey extends QueryKey>({
 						</div>
 					</ListCard>
 
-					<ListCard fill={false} title="Details">
+					<ListCard title="Details">
 						<dl className="flex flex-col divide-y py-1">
 							<DetailRow
 								label="Instructor"

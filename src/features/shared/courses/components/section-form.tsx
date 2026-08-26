@@ -4,7 +4,7 @@ import {
 	sectionSchema,
 } from "#/features/shared/sections/schema";
 import type { ISection } from "#/features/shared/sections/types";
-import { FormPanel } from "./stepper/form-panel";
+import { FormStepper, type StepDef } from "./stepper/form-stepper";
 import { SectionDetailsArt } from "./stepper/illustrations";
 
 interface SectionFormProps {
@@ -16,16 +16,16 @@ interface SectionFormProps {
 	courseIsPublished?: boolean;
 }
 
+type SectionValues = ICreateSectionPayload;
+
 export function SectionForm({
 	initialValues,
 	onSubmit,
 	isPending,
 	onCancel,
 	courseIsFree = false,
-	courseIsPublished = false,
 }: SectionFormProps) {
 	const isEdit = !!initialValues;
-	const priceLocked = courseIsPublished;
 
 	const form = useAppForm({
 		defaultValues: {
@@ -38,21 +38,16 @@ export function SectionForm({
 		onSubmit: async ({ value }) => onSubmit(value),
 	});
 
-	return (
-		<form.Subscribe selector={(s) => s.values.title}>
-			{(title) => (
-				<FormPanel
-					art={SectionDetailsArt}
-					eyebrow={isEdit ? "Edit section" : "New section"}
-					title={isEdit ? "Edit this section" : "Add a section"}
-					description="Group related lessons under a clear heading."
-					submitLabel={isEdit ? "Save" : "Create"}
-					pendingLabel={isEdit ? "Saving…" : "Creating…"}
-					isPending={isPending}
-					canSubmit={title.trim().length > 0}
-					onSubmit={() => form.handleSubmit()}
-					onCancel={onCancel}
-				>
+	const steps: StepDef<SectionValues>[] = [
+		{
+			key: "title",
+			eyebrow: "Details",
+			title: "Name this section",
+			description: "Group related lessons under a clear heading.",
+			art: SectionDetailsArt,
+			canAdvance: (v) => v.title.trim().length > 0,
+			render: () => (
+				<>
 					<form.AppField name="title">
 						{(field) => (
 							<field.TextField
@@ -62,7 +57,6 @@ export function SectionForm({
 							/>
 						)}
 					</form.AppField>
-
 					<form.AppField name="description">
 						{(field) => (
 							<field.TextareaField
@@ -73,24 +67,24 @@ export function SectionForm({
 							/>
 						)}
 					</form.AppField>
+				</>
+			),
+		},
+	];
 
-					{!courseIsFree && (
-						<form.AppField name="price">
-							{(field) => (
-								<field.NumberField
-									label="Individual price"
-									description={
-										priceLocked
-											? "Locked, pricing can't change once the course is published."
-											: "Optional, set a price to let students buy just this section. Leave blank for whole-course only."
-									}
-									min={0}
-									disabled={priceLocked}
-								/>
-							)}
-						</form.AppField>
-					)}
-				</FormPanel>
+	return (
+		<form.Subscribe selector={(s) => s.values}>
+			{(values) => (
+				<FormStepper<SectionValues>
+					steps={steps}
+					values={values}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
+					pendingLabel={isEdit ? "Saving…" : "Creating…"}
+					isPending={isPending}
+					onComplete={() => form.handleSubmit()}
+					onCancel={() => onCancel?.()}
+				/>
 			)}
 		</form.Subscribe>
 	);

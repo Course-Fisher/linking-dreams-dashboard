@@ -4,7 +4,7 @@ import {
 	lessonSchema,
 } from "#/features/shared/lessons/schema";
 import type { ILesson } from "#/features/shared/lessons/types";
-import { FormPanel } from "./stepper/form-panel";
+import { FormStepper, type StepDef } from "./stepper/form-stepper";
 import { LessonBasicsArt } from "./stepper/illustrations";
 
 interface LessonFormProps {
@@ -13,6 +13,8 @@ interface LessonFormProps {
 	isPending: boolean;
 	onCancel?: () => void;
 }
+
+type LessonValues = ICreateLessonPayload;
 
 export function LessonForm({
 	initialValues,
@@ -36,21 +38,16 @@ export function LessonForm({
 		onSubmit: async ({ value }) => onSubmit(value),
 	});
 
-	return (
-		<form.Subscribe selector={(s) => s.values.title}>
-			{(title) => (
-				<FormPanel
-					art={LessonBasicsArt}
-					eyebrow={isEdit ? "Edit lesson" : "New lesson"}
-					title={isEdit ? "Edit this lesson" : "Add a lesson"}
-					description="Give the lesson a title, and a video link if you have one."
-					submitLabel={isEdit ? "Save" : "Create"}
-					pendingLabel={isEdit ? "Saving…" : "Creating…"}
-					isPending={isPending}
-					canSubmit={title.trim().length > 0}
-					onSubmit={() => form.handleSubmit()}
-					onCancel={onCancel}
-				>
+	const steps: StepDef<LessonValues>[] = [
+		{
+			key: "basics",
+			eyebrow: "Basics",
+			title: "What's this lesson?",
+			description: "Give the lesson a title.",
+			art: LessonBasicsArt,
+			canAdvance: (v) => v.title.trim().length > 0,
+			render: () => (
+				<>
 					<form.AppField name="title">
 						{(field) => (
 							<field.TextField
@@ -60,7 +57,6 @@ export function LessonForm({
 							/>
 						)}
 					</form.AppField>
-
 					<form.AppField name="description">
 						{(field) => (
 							<field.TextareaField
@@ -71,17 +67,24 @@ export function LessonForm({
 							/>
 						)}
 					</form.AppField>
+				</>
+			),
+		},
+	];
 
-					<form.AppField name="videoUrl">
-						{(field) => (
-							<field.TextField
-								label="Video URL"
-								description="Optional, paste a hosted video URL for this lesson."
-								placeholder="https://..."
-							/>
-						)}
-					</form.AppField>
-				</FormPanel>
+	return (
+		<form.Subscribe selector={(s) => s.values}>
+			{(values) => (
+				<FormStepper<LessonValues>
+					steps={steps}
+					values={values}
+					eyebrow={isEdit ? "Edit" : "Create"}
+					submitLabel={isEdit ? "Save" : "Create"}
+					pendingLabel={isEdit ? "Saving…" : "Creating…"}
+					isPending={isPending}
+					onComplete={() => form.handleSubmit()}
+					onCancel={() => onCancel?.()}
+				/>
 			)}
 		</form.Subscribe>
 	);

@@ -22,10 +22,17 @@ import {
 	type IOfferChoice,
 	isSlotType,
 } from "#/features/shared/course-modules/types";
-import { FormPanel } from "#/features/shared/courses/components/stepper/form-panel";
+import {
+	FormStepper,
+	type StepDef,
+} from "#/features/shared/courses/components/stepper/form-stepper";
 import {
 	LessonBasicsArt,
+	LinkArt,
+	OfferChoicesArt,
+	OfferImageArt,
 	OfferLayoutArt,
+	ScheduleArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 import { getCourseScheduleOptions } from "#/features/shared/courses/queries";
 import { usePersona } from "#/features/shared/organization/current-access-context";
@@ -189,12 +196,12 @@ function ModuleFormFields({
 	canManageOffers = false,
 }: ModuleFormProps) {
 	const isEdit = !!initialValues;
-	const persona = usePersona();
 
 	const createCourseMutation = useCreateCourseModule(courseId, onSuccess);
 	const createOfferMutation = useCreateOfferModule(courseId, onSuccess);
 	const updateMutation = useUpdateCourseModule(courseId, onSuccess);
 	const updateOfferMutation = useUpdateModuleOffer(courseId, onSuccess);
+	const persona = usePersona();
 	const { data: courseSchedule } = useQuery(
 		getCourseScheduleOptions(persona, courseId),
 	);
@@ -243,214 +250,269 @@ function ModuleFormFields({
 		},
 	});
 
-	function canSubmit(values: ModuleValues): boolean {
+	function buildSteps(values: ModuleValues): StepDef<ModuleValues>[] {
 		const isOffer = isSlotType(values.type);
-		if (values.title.trim().length === 0) return false;
-		if (!values.status?.trim()) return false;
-		if (!values.description?.trim()) return false;
+		const layout = values.offerData?.layout;
+		const steps: StepDef<ModuleValues>[] = [];
+
+		if (!isEdit && canManageOffers) {
+			steps.push({
+				key: "type",
+				eyebrow: isEdit ? "Edit" : "New",
+				title: "What kind of live class is this?",
+				description:
+					"Choose how this slot behaves, the rest of the form follows from it.",
+				art: LessonBasicsArt,
+				canAdvance: () => true,
+				render: () => (
+					<form.AppField name="type">
+						{(field) => <field.RadioGroupField options={TYPE_OPTIONS} />}
+					</form.AppField>
+				),
+			});
+		}
+
+		steps.push({
+			key: "details",
+			eyebrow: isEdit ? "Edit" : "New",
+			title: isEdit
+				? "Edit this class"
+				: isOffer
+					? "Name this offer"
+					: "Name this live class",
+			description: isOffer
+				? "Give it a title and status."
+				: "Give it a title, when it runs, and status.",
+			art: LessonBasicsArt,
+			canAdvance: (v) =>
+				v.title.trim().length > 0 &&
+				!!v.status?.trim() &&
+				(!isOffer || OFFER_STATUSES.includes(v.status)) &&
+				(isOffer ||
+					v.status !== "cancelled" ||
+					!!v.cancellationReason?.trim()) &&
+				(isOffer || (!!v.liveStartedAt?.trim() && !!v.liveEndedAt?.trim())),
+			render: () => (
+				<>
+					<form.AppField name="title">
+						{(field) => (
+							<field.TextField
+								label="Title"
+								placeholder={isOffer ? "Offer title" : "Live class title"}
+								autoFocus
+							/>
+						)}
+					</form.AppField>
+					{!isOffer && (
+						<>
+							<form.AppField
+								name="date"
+								listeners={{
+									onChange: ({ value }) => {
+										if (!value) return;
+										form.setFieldValue(
+											"liveStartedAt",
+											mergeDayAndHour(
+												value,
+												courseSchedule?.startHour ?? DEFAULT_START_HOUR,
+											),
+										);
+										form.setFieldValue(
+											"liveEndedAt",
+											mergeDayAndHour(
+												value,
+												courseSchedule?.endHour ?? DEFAULT_END_HOUR,
+											),
+										);
+									},
+								}}
+							>
+								{(field) => (
+									<field.DateField
+										label="Date"
+										description={
+											courseSchedule?.startHour && courseSchedule?.endHour
+												? `Picking a day sets the window to the course's class hours, ${courseSchedule.startHour.slice(0, 5)}-${courseSchedule.endHour.slice(0, 5)}. Adjust either end below if this one differs.`
+												: "Picking a day sets the window to the course's class hours. Adjust either end below if this one differs."
+										}
+									/>
+								)}
+							</form.AppField>
+							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+								<form.AppField name="liveStartedAt">
+									{(field) => <field.DateTimeField label="Starts" />}
+								</form.AppField>
+								<form.AppField name="liveEndedAt">
+									{(field) => <field.DateTimeField label="Ends" />}
+								</form.AppField>
+							</div>
+						</>
+					)}
+					<form.AppField name="status">
+						{(field) => (
+							<field.SelectField
+								label="Status"
+								placeholder="Select status"
+								options={isOffer ? OFFER_STATUS_OPTIONS : STATUS_OPTIONS}
+							/>
+						)}
+					</form.AppField>
+					{!isOffer && (
+						<form.Subscribe selector={(s) => s.values.status}>
+							{(status) =>
+								status === "cancelled" ? (
+									<form.AppField name="cancellationReason">
+										{(field) => (
+											<field.TextField
+												label="Reason for cancelling"
+												placeholder="e.g. Teacher unwell, class moved to Friday"
+											/>
+										)}
+									</form.AppField>
+								) : null
+							}
+						</form.Subscribe>
+					)}
+				</>
+			),
+		});
+
+		steps.push({
+			key: "description",
+			eyebrow: "",
+			title: "What will this session cover?",
+			description: "",
+			art: ScheduleArt,
+			fullWidth: true,
+			multiline: true,
+			canAdvance: (v) => stripHtml(v.description).trim().length > 0,
+			render: () => (
+				<form.AppField name="description">
+					{(field) => (
+						<field.TextareaField
+							placeholder="What will this session cover?"
+							rows={6}
+						/>
+					)}
+				</form.AppField>
+			),
+		});
+
 		if (isOffer) {
-			if (!OFFER_STATUSES.includes(values.status)) return false;
-			if (!values.offerData?.layout) return false;
-			if (
-				values.offerData.layout === "choices" &&
-				filledChoices(values.offerData?.choices).length < MIN_FILLED_CHOICES
-			) {
-				return false;
+			steps.push({
+				key: "offerLayout",
+				eyebrow: "Offer",
+				title: "How should this offer appear?",
+				description:
+					"Choose the layout, the next step asks for what it needs.",
+				art: OfferLayoutArt,
+				canAdvance: (v) => !!v.offerData?.layout,
+				render: () => (
+					<form.AppField name="offerData.layout">
+						{(field) => <field.RadioGroupField options={LAYOUT_OPTIONS} />}
+					</form.AppField>
+				),
+			});
+
+			if (layout === "choices") {
+				steps.push({
+					key: "offerChoices",
+					eyebrow: "Offer",
+					title: "Add the choices",
+					description: `What a student can pick from, at least ${MIN_FILLED_CHOICES} of the ${CHOICE_SLOTS} slots.`,
+					art: OfferChoicesArt,
+					canAdvance: (v) =>
+						filledChoices(v.offerData?.choices).length >= MIN_FILLED_CHOICES,
+					render: () => (
+						<form.AppField name="offerData.choices">
+							{(field) => (
+								<OfferChoicesEditor
+									value={field.state.value ?? []}
+									onChange={field.handleChange}
+								/>
+							)}
+						</form.AppField>
+					),
+				});
 			}
-			return true;
+
+			steps.push({
+				key: "offerImage",
+				eyebrow: "Offer",
+				title: "Add an image",
+				description: "Optional, a banner shown with the offer.",
+				art: OfferImageArt,
+				canAdvance: () => true,
+				render: () => (
+					<form.AppField name="offerData.image">
+						{(field) => (
+							<field.AttachmentImageField
+								label="Image"
+								folder="course-modules"
+								uploadLabel="Upload image"
+							/>
+						)}
+					</form.AppField>
+				),
+			});
+		} else {
+			steps.push({
+				key: "links",
+				eyebrow: "Links",
+				title: "Where does it happen?",
+				description:
+					"Add the live join link and, once available, the recording link, both optional.",
+				art: LinkArt,
+				canAdvance: () => true,
+				render: () => (
+					<>
+						<form.AppField name="joinClassUrl">
+							{(field) => (
+								<field.TextField
+									label="Join class URL"
+									placeholder="https://..."
+								/>
+							)}
+						</form.AppField>
+						<form.AppField name="recordedClassUrl">
+							{(field) => (
+								<field.TextField
+									label="Recording URL"
+									placeholder="https://..."
+								/>
+							)}
+						</form.AppField>
+					</>
+				),
+			});
 		}
-		if (values.status === "cancelled" && !values.cancellationReason?.trim()) {
-			return false;
-		}
-		return !!values.liveStartedAt?.trim() && !!values.liveEndedAt?.trim();
+
+		return steps;
 	}
 
 	return (
 		<form.Subscribe selector={(s) => s.values}>
 			{(values) => {
-				const isOffer = isSlotType(values.type);
-				const layout = values.offerData?.layout;
+				const isSlot = isSlotType(values.type);
 				const isMutationPending = externalPending
 					? externalPending
 					: isEdit
 						? updateMutation.isPending || updateOfferMutation.isPending
-						: isOffer
+						: isSlot
 							? createOfferMutation.isPending
 							: createCourseMutation.isPending;
 
 				return (
-					<FormPanel
-						art={isOffer ? OfferLayoutArt : LessonBasicsArt}
-						eyebrow={isEdit ? "Edit" : isOffer ? "Offer" : "Schedule"}
-						title={
-							isEdit
-								? "Edit this class"
-								: isOffer
-									? "Create an offer"
-									: "Schedule a live class"
-						}
-						description={
-							isOffer
-								? "Give it a title, describe it, and choose how it appears."
-								: "Give it a title, when it runs, and what it covers."
-						}
-						submitLabel={isEdit ? "Save" : isOffer ? "Create offer" : "Create"}
+					<FormStepper<ModuleValues>
+						steps={buildSteps(values)}
+						values={values}
+						eyebrow={isEdit ? "Edit" : isSlot ? "Offer" : "Schedule"}
+						submitLabel={isEdit ? "Save" : isSlot ? "Create offer" : "Create"}
 						pendingLabel={isEdit ? "Saving…" : "Creating…"}
 						isPending={isMutationPending}
-						canSubmit={canSubmit(values)}
-						onSubmit={() => form.handleSubmit()}
-						onCancel={onCancel}
-					>
-						{!isEdit && canManageOffers && (
-							<form.AppField name="type">
-								{(field) => (
-									<field.RadioGroupField label="Type" options={TYPE_OPTIONS} />
-								)}
-							</form.AppField>
-						)}
-
-						<form.AppField name="title">
-							{(field) => (
-								<field.TextField
-									label="Title"
-									placeholder={isOffer ? "Offer title" : "Live class title"}
-									autoFocus
-								/>
-							)}
-						</form.AppField>
-
-						<form.AppField name="description">
-							{(field) => (
-								<field.TextareaField
-									label="Description"
-									placeholder="What will this session cover?"
-									rows={6}
-								/>
-							)}
-						</form.AppField>
-
-						{!isOffer && (
-							<>
-								<form.AppField
-									name="date"
-									listeners={{
-										onChange: ({ value }) => {
-											if (!value) return;
-											form.setFieldValue(
-												"liveStartedAt",
-												mergeDayAndHour(
-													value,
-													courseSchedule?.startHour ?? DEFAULT_START_HOUR,
-												),
-											);
-											form.setFieldValue(
-												"liveEndedAt",
-												mergeDayAndHour(
-													value,
-													courseSchedule?.endHour ?? DEFAULT_END_HOUR,
-												),
-											);
-										},
-									}}
-								>
-									{(field) => (
-										<field.DateField
-											label="Date"
-											description={
-												courseSchedule?.startHour && courseSchedule?.endHour
-													? `Picking a day sets the window to the course's class hours, ${courseSchedule.startHour.slice(0, 5)}-${courseSchedule.endHour.slice(0, 5)}. Adjust either end below if this one differs.`
-													: "Picking a day sets the window to the course's class hours. Adjust either end below if this one differs."
-											}
-										/>
-									)}
-								</form.AppField>
-								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-									<form.AppField name="liveStartedAt">
-										{(field) => <field.DateTimeField label="Starts" />}
-									</form.AppField>
-									<form.AppField name="liveEndedAt">
-										{(field) => <field.DateTimeField label="Ends" />}
-									</form.AppField>
-								</div>
-							</>
-						)}
-
-						<form.AppField name="status">
-							{(field) => (
-								<field.SelectField
-									label="Status"
-									placeholder="Select status"
-									options={isOffer ? OFFER_STATUS_OPTIONS : STATUS_OPTIONS}
-								/>
-							)}
-						</form.AppField>
-
-						{!isOffer && values.status === "cancelled" && (
-							<form.AppField name="cancellationReason">
-								{(field) => (
-									<field.TextField
-										label="Reason for cancelling"
-										placeholder="e.g. Teacher unwell, class moved to Friday"
-									/>
-								)}
-							</form.AppField>
-						)}
-
-						{isOffer && (
-							<>
-								<form.AppField name="offerData.layout">
-									{(field) => (
-										<field.RadioGroupField
-											label="Layout"
-											options={LAYOUT_OPTIONS}
-										/>
-									)}
-								</form.AppField>
-
-								{layout === "choices" && (
-									<form.AppField name="offerData.choices">
-										{(field) => (
-											<OfferChoicesEditor
-												value={field.state.value ?? []}
-												onChange={field.handleChange}
-											/>
-										)}
-									</form.AppField>
-								)}
-
-								<form.AppField name="offerData.image">
-									{(field) => (
-										<field.AttachmentImageField
-											label="Image"
-											folder="course-modules"
-											uploadLabel="Upload image"
-										/>
-									)}
-								</form.AppField>
-							</>
-						)}
-
-						{!isOffer && (
-							<>
-								<form.AppField name="joinClassUrl">
-									{(field) => (
-										<field.TextField
-											label="Join class URL"
-											placeholder="https://..."
-										/>
-									)}
-								</form.AppField>
-								<form.AppField name="recordedClassUrl">
-									{(field) => (
-										<field.TextField
-											label="Recording URL"
-											placeholder="https://..."
-										/>
-									)}
-								</form.AppField>
-							</>
-						)}
-					</FormPanel>
+						onComplete={() => form.handleSubmit()}
+						onCancel={() => onCancel?.()}
+					/>
 				);
 			}}
 		</form.Subscribe>
