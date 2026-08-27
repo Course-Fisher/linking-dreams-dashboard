@@ -4,6 +4,7 @@ import { BookOpen, DollarSign, GraduationCap, Users } from "lucide-react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { Button } from "#/components/ui/button";
+import { getInstructorAccessOptions } from "#/features/instructor/access/queries";
 import { AnalyticsEmptyArt } from "#/features/instructor/dashboard/components/dashboard-illustrations";
 import {
 	getInstructorDashboardEnrollmentTrendOptions,
@@ -16,7 +17,6 @@ import {
 	ReviewPendingArt,
 } from "#/features/instructor/onboarding/components/onboarding-illustrations";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
-import { getCurrentOrganizationOptions } from "#/features/instructor/organization/queries";
 import {
 	AnalyticsSection,
 	DashboardScaffold,
@@ -74,10 +74,10 @@ const EMPTY_OVERVIEW: IInstructorDashboardOverview = {
 };
 
 function InstructorDashboard() {
-	const { data: organization } = useQuery(getCurrentOrganizationOptions());
+	const { data: access } = useQuery(getInstructorAccessOptions());
 	const { data: profile } = useQuery(getProfileOptions());
 	const isApproved = profile?.verificationStatus === "approved";
-	const canViewDashboard = organization?.kind === "instructor" && isApproved;
+	const canViewDashboard = !!access?.hasFullAccess && isApproved;
 
 	const {
 		data: overview,

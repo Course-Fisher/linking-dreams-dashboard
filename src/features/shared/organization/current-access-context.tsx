@@ -1,9 +1,14 @@
 import { createContext, type ReactNode, useContext } from "react";
 import type { Persona } from "#/lib/persona";
-import type { IOrganization } from "./types";
+import type { IRoleScope } from "./types";
+
+export interface CurrentAccess {
+	permissions?: Record<string, string[]>;
+	scope?: IRoleScope | null;
+}
 
 interface CurrentAccessValue {
-	data: IOrganization | undefined;
+	data: CurrentAccess | undefined;
 	isSuccess: boolean;
 	persona: Persona;
 }

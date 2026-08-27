@@ -3,7 +3,7 @@ export interface IOrganization {
 	name: string;
 	slug: string;
 	logo?: string;
-	kind: "platform" | "instructor";
+	kind: "platform";
 	metadata?: Record<string, unknown>;
 	resources?: string[];
 	scopeAwareResources?: string[];

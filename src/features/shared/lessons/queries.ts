@@ -1,20 +1,20 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { OrganizationKind } from "#/features/shared/sections/services";
+import type { Persona } from "#/lib/persona";
 import { fetchSectionLessons } from "./services";
 
 export const lessonOptionsKeys = {
 	all: ["lesson-options"] as const,
-	list: (sectionId: string, kind?: string) =>
-		[...lessonOptionsKeys.all, sectionId, kind ?? "unknown"] as const,
+	list: (sectionId: string, persona?: string) =>
+		[...lessonOptionsKeys.all, sectionId, persona ?? "unknown"] as const,
 };
 
 export const getSectionLessonsOptions = (
 	sectionId: string,
-	kind?: OrganizationKind,
+	persona?: Persona,
 ) =>
 	queryOptions({
-		queryKey: lessonOptionsKeys.list(sectionId, kind),
+		queryKey: lessonOptionsKeys.list(sectionId, persona),
 		queryFn: () => fetchSectionLessons(sectionId),
-		enabled: !!kind && sectionId.length > 0,
+		enabled: sectionId.length > 0,
 		staleTime: 5 * 60 * 1000,
 	});

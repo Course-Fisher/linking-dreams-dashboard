@@ -1,14 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
+import type { Persona } from "#/lib/persona";
 import { sectionOptionsKeys } from "./constants";
-import { fetchCourseSections, type OrganizationKind } from "./services";
+import { fetchCourseSections } from "./services";
 
-export const getCourseSectionsOptions = (
-	courseId: string,
-	kind?: OrganizationKind,
-) =>
+export const getCourseSectionsOptions = (courseId: string, persona?: Persona) =>
 	queryOptions({
-		queryKey: sectionOptionsKeys.list(courseId, kind),
+		queryKey: sectionOptionsKeys.list(courseId, persona),
 		queryFn: () => fetchCourseSections(courseId),
-		enabled: !!kind && courseId.length > 0,
+		enabled: courseId.length > 0,
 		staleTime: 5 * 60 * 1000,
 	});

@@ -1,5 +1,5 @@
 import { useQueries } from "@tanstack/react-query";
-import { useCurrentAccess } from "#/features/shared/organization/current-access-context";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { useSectionOptions } from "#/features/shared/sections/hooks";
 import { getSectionLessonsOptions } from "./queries";
 
@@ -9,12 +9,12 @@ export interface LessonOption {
 }
 
 export function useLessonFieldOptions(courseId: string): LessonOption[] {
-	const { data: organization } = useCurrentAccess();
+	const persona = usePersona();
 	const { sections } = useSectionOptions(courseId);
 
 	const lessonQueries = useQueries({
 		queries: sections.map((section) =>
-			getSectionLessonsOptions(section.id, organization?.kind),
+			getSectionLessonsOptions(section.id, persona),
 		),
 	});
 

@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { NotFoundView } from "#/components/shared/not-found";
+import { getInstructorAccessOptions } from "#/features/instructor/access/queries";
 import InstructorSidebar from "#/features/instructor/layout/instructor-sidebar";
 import { getProfileOptions } from "#/features/instructor/onboarding/queries";
-import { getCurrentOrganizationOptions } from "#/features/instructor/organization/queries";
 import { CurrentAccessProvider } from "#/features/shared/organization/current-access-context";
 import { useTourAutostart } from "#/features/shared/tutorial";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
@@ -28,8 +28,8 @@ function RouteComponent() {
 	const navigate = useNavigate();
 	useNotificationsStream();
 
-	const { data: organization, isLoading: isOrgLoading } = useQuery({
-		...getCurrentOrganizationOptions(true),
+	const { data: access, isLoading: isAccessLoading } = useQuery({
+		...getInstructorAccessOptions(true),
 		enabled: !!session?.user,
 		retry: false,
 	});
@@ -39,14 +39,14 @@ function RouteComponent() {
 	});
 
 	const isApproved = profile?.verificationStatus === "approved";
-	const isOnboarded = organization?.kind === "instructor" && isApproved;
+	const isOnboarded = !!access?.hasFullAccess && isApproved;
 	const hasInstructorIntent =
 		!!profile || session?.user.accountType === "instructor";
 
 	useTourAutostart("instructor", isOnboarded);
 
 	useEffect(() => {
-		if (isPending || isOrgLoading || isProfileLoading) return;
+		if (isPending || isAccessLoading || isProfileLoading) return;
 
 		if (!session?.user) {
 			navigate({ to: "/login", replace: true });
@@ -63,7 +63,7 @@ function RouteComponent() {
 		}
 	}, [
 		isPending,
-		isOrgLoading,
+		isAccessLoading,
 		isProfileLoading,
 		session,
 		isOnboarded,
@@ -71,7 +71,7 @@ function RouteComponent() {
 		navigate,
 	]);
 
-	if (isPending || isOrgLoading || isProfileLoading || !session?.user) {
+	if (isPending || isAccessLoading || isProfileLoading || !session?.user) {
 		return <SessionVerifyingState />;
 	}
 
@@ -82,8 +82,8 @@ function RouteComponent() {
 	return (
 		<CurrentAccessProvider
 			value={{
-				data: organization,
-				isSuccess: !isOrgLoading && !!organization,
+				data: access,
+				isSuccess: !isAccessLoading && !!access,
 				persona: "instructor",
 			}}
 		>

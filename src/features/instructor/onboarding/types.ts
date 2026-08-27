@@ -32,7 +32,6 @@ export type IKycStatus = "unsubmitted" | "pending" | "approved" | "rejected";
 export interface IInstructorProfile {
 	id: number;
 	userId: string;
-	organizationId: string | null;
 	headline: string | null;
 	bio: string | null;
 	qualifications: string | null;

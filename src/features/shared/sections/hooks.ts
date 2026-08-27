@@ -1,9 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getCourseStudentsOptions } from "#/features/shared/courses/queries";
-import {
-	useCurrentAccess,
-	usePersona,
-} from "#/features/shared/organization/current-access-context";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { WHOLE_COURSE_VALUE } from "./constants";
 import { getCourseSectionsOptions } from "./queries";
 
@@ -13,9 +10,9 @@ export interface SectionOption {
 }
 
 export function useSectionOptions(courseId: string) {
-	const { data: organization } = useCurrentAccess();
+	const persona = usePersona();
 	const { data, isLoading } = useQuery(
-		getCourseSectionsOptions(courseId, organization?.kind),
+		getCourseSectionsOptions(courseId, persona),
 	);
 
 	const sections = data?.data ?? [];

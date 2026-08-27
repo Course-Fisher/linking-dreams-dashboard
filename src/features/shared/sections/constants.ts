@@ -4,8 +4,8 @@ export const ALL_SECTIONS_VALUE = "all";
 
 export const sectionOptionsKeys = {
 	all: ["section-options"] as const,
-	list: (courseId: string, kind?: string) =>
-		[...sectionOptionsKeys.all, courseId, kind ?? "unknown"] as const,
+	list: (courseId: string, persona?: string) =>
+		[...sectionOptionsKeys.all, courseId, persona ?? "unknown"] as const,
 };
 
 export function toSectionIdPayload(value?: string): number | undefined {

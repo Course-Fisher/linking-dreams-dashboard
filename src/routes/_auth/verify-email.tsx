@@ -13,7 +13,7 @@ import {
 	InputOTPSlot,
 } from "#/components/ui/input-otp";
 import { Spinner } from "#/components/ui/spinner";
-import { getCurrentOrganizationOptions as getInstructorAccessOptions } from "#/features/instructor/organization/queries";
+import { getInstructorAccessOptions } from "#/features/instructor/access/queries";
 import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
@@ -67,33 +67,26 @@ function VerifyEmailPage() {
 
 		toast.success("Email verified, welcome aboard!");
 
-		let organizationKind: string | undefined;
+		let home: "/admin" | "/instructor" | undefined;
 		try {
 			const organization = await queryClient.fetchQuery(
 				getCurrentOrganizationOptions(true),
 			);
-			organizationKind = organization?.kind;
+			if (organization?.kind === "platform") home = "/admin";
 		} catch {
 		}
 
-		if (organizationKind !== "platform") {
+		if (!home) {
 			try {
 				const instructorAccess = await queryClient.fetchQuery(
 					getInstructorAccessOptions(true),
 				);
-				if (instructorAccess?.kind === "instructor") {
-					organizationKind = "instructor";
-				}
+				if (instructorAccess?.hasFullAccess) home = "/instructor";
 			} catch {
 			}
 		}
 
-		const destination =
-			organizationKind === "platform"
-				? (redirect ?? "/admin")
-				: organizationKind === "instructor"
-					? (redirect ?? "/instructor")
-					: (redirect ?? "/onboarding");
+		const destination = redirect ?? home ?? "/onboarding";
 
 		navigate({ href: destination, replace: true });
 	};

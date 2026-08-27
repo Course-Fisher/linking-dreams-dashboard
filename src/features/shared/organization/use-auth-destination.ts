@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getCurrentOrganizationOptions as getInstructorAccessOptions } from "#/features/instructor/organization/queries";
+import { getInstructorAccessOptions } from "#/features/instructor/access/queries";
 import { getCurrentOrganizationOptions } from "#/features/shared/organization/queries";
 import { authClient } from "#/lib/auth-client";
 
@@ -48,7 +48,7 @@ export function useAuthDestination(redirect?: string): AuthDestination {
 	if (organization?.kind === "platform") {
 		return { status: "ready", to: redirect ?? "/admin" };
 	}
-	if (instructorAccess?.kind === "instructor") {
+	if (instructorAccess?.hasFullAccess) {
 		return { status: "ready", to: redirect ?? "/instructor" };
 	}
 
