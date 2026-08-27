@@ -13,12 +13,12 @@ import { ModuleBundleBoard } from "#/features/admin/course-modules/components/mo
 import { toMinor } from "#/features/admin/course-modules/components/price-split/money";
 import { PriceSplitBar } from "#/features/admin/course-modules/components/price-split/price-split-bar";
 import { PriceSplitDonut } from "#/features/admin/course-modules/components/price-split/price-split-donut";
+import { buildPriceSegments } from "#/features/admin/course-modules/components/price-split/segments";
 import { getCourseOptions } from "#/features/admin/courses/queries";
 import {
 	getCourseModulesOptions,
 	getModuleBundlesOptions,
 } from "#/features/shared/course-modules/queries";
-import { isSlotType } from "#/features/shared/course-modules/types";
 import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { usePersona } from "#/features/shared/organization/current-access-context";
 
@@ -55,6 +55,7 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 	const effectiveCoursePrice =
 		discounted > 0 && discounted < listPrice ? discounted : listPrice;
 	const targetMinor = course ? toMinor(effectiveCoursePrice) : 0;
+	const segments = buildPriceSegments(modules, bundlesQuery.data ?? []);
 
 	return (
 		<div className="flex h-full min-h-0 flex-1 flex-col gap-4">
@@ -102,15 +103,7 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 							bundles={bundlesQuery.data ?? []}
 							coursePrice={effectiveCoursePrice}
 						/>
-						<PriceSplitBar
-							segments={modules.map((module) => ({
-								id: module.id,
-								label: module.title,
-								minor: toMinor(module.price),
-								isOffer: isSlotType(module.type),
-							}))}
-							targetMinor={targetMinor}
-						/>
+						<PriceSplitBar segments={segments} targetMinor={targetMinor} />
 					</>
 				)}
 			</ListCard>
@@ -121,15 +114,7 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 				open={isSettlementOpen}
 				onOpenChange={setIsSettlementOpen}
 			>
-				<PriceSplitDonut
-					segments={modules.map((module) => ({
-						id: module.id,
-						label: module.title,
-						minor: toMinor(module.price),
-						isOffer: isSlotType(module.type),
-					}))}
-					targetMinor={targetMinor}
-				/>
+				<PriceSplitDonut segments={segments} targetMinor={targetMinor} />
 			</ViewDialog>
 		</div>
 	);

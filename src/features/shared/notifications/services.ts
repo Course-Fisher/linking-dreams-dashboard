@@ -26,6 +26,25 @@ export async function getNotifications(params?: {
 	return data;
 }
 
+export async function getAdminNotifications(params?: {
+	page?: number;
+	limit?: number;
+	type?: string | string[];
+	category?: string;
+	studentId?: string;
+	audience?: "student" | "instructor" | "admin";
+	isRead?: boolean;
+	broadcastId?: string;
+	sortBy?: "createdAt" | "type" | "isRead";
+	sortOrder?: "asc" | "desc";
+}): Promise<INotificationsPage> {
+	const { data } = await axiosInstance.get<INotificationsPage>(
+		"/admin/notifications",
+		{ params },
+	);
+	return data;
+}
+
 export interface INotificationFilterOptions {
 	persona: "admin" | "instructor" | "student";
 	categories: { value: string; label: string; types: string[] }[];

@@ -5,7 +5,7 @@ import {
 } from "#/features/shared/lessons/schema";
 import type { ILesson } from "#/features/shared/lessons/types";
 import { FormStepper, type StepDef } from "./stepper/form-stepper";
-import { LessonBasicsArt } from "./stepper/illustrations";
+import { LessonBasicsArt, LessonContentArt } from "./stepper/illustrations";
 
 interface LessonFormProps {
 	initialValues?: ILesson;
@@ -35,7 +35,11 @@ export function LessonForm({
 			isPublished: initialValues?.isPublished ?? false,
 		},
 		validators: { onSubmit: lessonSchema },
-		onSubmit: async ({ value }) => onSubmit(value),
+		onSubmit: async ({ value }) =>
+			onSubmit({
+				...value,
+				isFreePreview: value.videoUrl.trim().length > 0,
+			}),
 	});
 
 	const steps: StepDef<LessonValues>[] = [
@@ -68,6 +72,25 @@ export function LessonForm({
 						)}
 					</form.AppField>
 				</>
+			),
+		},
+		{
+			key: "video",
+			eyebrow: "Video",
+			title: "Add a video link",
+			description: "Optional, paste a hosted video URL for this lesson.",
+			art: LessonContentArt,
+			canAdvance: () => true,
+			render: () => (
+				<form.AppField name="videoUrl">
+					{(field) => (
+						<field.TextField
+							label="Video URL"
+							description="Optional"
+							placeholder="https://..."
+						/>
+					)}
+				</form.AppField>
 			),
 		},
 	];

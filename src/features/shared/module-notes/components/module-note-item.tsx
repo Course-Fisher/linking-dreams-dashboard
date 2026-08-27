@@ -124,7 +124,7 @@ export function ModuleNoteItem({
 					</>
 				}
 			>
-				<RichTextContent html={item.content} />
+				<RichTextContent html={item.content} className="whitespace-pre-wrap" />
 			</ModuleItemCard>
 
 			<ModuleNotePreviewDialog

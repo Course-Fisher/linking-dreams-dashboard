@@ -7,6 +7,7 @@ export type NotificationType =
 	| "course_rejected"
 	| "course_review_reply"
 	| "course_review_submitted"
+	| "course_price_split"
 	| "course_completed"
 	| "transaction_initiated"
 	| "transaction_completed"

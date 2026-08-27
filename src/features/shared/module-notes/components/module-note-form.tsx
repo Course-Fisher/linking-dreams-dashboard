@@ -3,13 +3,13 @@ import { useState } from "react";
 import { useAppForm } from "#/components/form";
 import { MultiFileUpload } from "#/components/shared/multi-file-upload";
 import { StudentPickerField } from "#/components/shared/student-picker-field";
+import { stripHtml } from "#/components/tiptap";
 import {
 	FormStepper,
 	type StepDef,
 } from "#/features/shared/courses/components/stepper/form-stepper";
 import {
 	AudienceArt,
-	LessonContentArt,
 	MegaphoneArt,
 	ResourceArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
@@ -74,7 +74,7 @@ export function ModuleNoteForm({
 	const form = useAppForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
-			content: initialValues?.content ?? "",
+			content: stripHtml(initialValues?.content ?? ""),
 			isPublished: initialValues?.isPublished ?? true,
 			scope: initialValues?.recipientIds?.length
 				? SPECIFIC_STUDENTS_VALUE
@@ -107,33 +107,36 @@ export function ModuleNoteForm({
 
 	const steps: StepDef<ModuleNoteValues>[] = [
 		{
-			key: "title",
+			key: "note",
 			eyebrow: "Note",
 			title: "What's the note about?",
-			description: "Give your note a clear, short title.",
+			description: "Give it a clear title and write the note.",
 			art: MegaphoneArt,
-			canAdvance: (v) => v.title.trim().length > 0,
-			render: () => (
-				<form.AppField name="title">
-					{(field) => (
-						<field.TextField label="Title" placeholder="Note title" autoFocus />
-					)}
-				</form.AppField>
-			),
-		},
-		{
-			key: "content",
-			eyebrow: "",
-			title: "Write the note",
-			description: "",
-			art: LessonContentArt,
-			canAdvance: (v) => v.content.trim().length > 0,
 			multiline: true,
 			fullWidth: true,
+			canAdvance: (v) =>
+				v.title.trim().length > 0 && v.content.trim().length > 0,
 			render: () => (
-				<form.AppField name="content">
-					{(field) => <field.RichTextField />}
-				</form.AppField>
+				<>
+					<form.AppField name="title">
+						{(field) => (
+							<field.TextField
+								label="Title"
+								placeholder="Note title"
+								autoFocus
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="content">
+						{(field) => (
+							<field.TextareaField
+								label="Note"
+								placeholder="Write the note…"
+								rows={10}
+							/>
+						)}
+					</form.AppField>
+				</>
 			),
 		},
 		{

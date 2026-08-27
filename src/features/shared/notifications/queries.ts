@@ -2,6 +2,7 @@ import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import type { Persona } from "#/lib/persona";
 import { notificationsKeys } from "./constants";
 import {
+	getAdminNotifications,
 	getNotificationFilters,
 	getNotifications,
 	getSendableNotificationTypes,
@@ -23,6 +24,25 @@ export const getNotificationsOptions = (params?: {
 	return queryOptions({
 		queryKey: notificationsKeys.list(params),
 		queryFn: () => getNotifications(params),
+		placeholderData: keepPreviousData,
+	});
+};
+
+export const getAdminNotificationsOptions = (params?: {
+	page?: number;
+	limit?: number;
+	type?: string | string[];
+	category?: string;
+	studentId?: string;
+	audience?: "student" | "instructor" | "admin";
+	isRead?: boolean;
+	broadcastId?: string;
+	sortBy?: "createdAt" | "type" | "isRead";
+	sortOrder?: "asc" | "desc";
+}) => {
+	return queryOptions({
+		queryKey: notificationsKeys.adminList(params),
+		queryFn: () => getAdminNotifications(params),
 		placeholderData: keepPreviousData,
 	});
 };

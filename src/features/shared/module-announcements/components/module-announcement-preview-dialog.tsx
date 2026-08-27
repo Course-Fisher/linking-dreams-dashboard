@@ -34,7 +34,10 @@ export function ModuleAnnouncementPreviewDialog({
 					</span>
 				</div>
 
-				<RichTextContent html={item.content} className="text-sm" />
+				<RichTextContent
+					html={item.content}
+					className="whitespace-pre-wrap text-sm"
+				/>
 
 				<AttachmentList files={item.files} />
 

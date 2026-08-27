@@ -2,18 +2,11 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import {
-	ChevronDownIcon,
-	ChevronUpIcon,
-	GripVerticalIcon,
-	PlayIcon,
-	SquareIcon,
-} from "lucide-react";
+import { GripVerticalIcon, PlayIcon, SquareIcon } from "lucide-react";
 import { useState } from "react";
 import { CreatorBadge } from "#/components/shared/creator-badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import type { ReorderControls } from "#/components/shared/draggable-list";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -57,12 +50,10 @@ export function ModuleItem({
 	item,
 	courseId,
 	onSelect,
-	reorder,
 }: {
 	item: ICourseModule;
 	courseId: string;
 	onSelect: (item: ICourseModule) => void;
-	reorder?: ReorderControls;
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -114,26 +105,6 @@ export function ModuleItem({
 					>
 						<GripVerticalIcon />
 					</Button>
-					{reorder && (
-						<div className="flex shrink-0 flex-col">
-							<IconAction
-								label={`Move "${item.title}" up`}
-								tooltip="Move up"
-								disabled={!reorder.canMoveUp}
-								onClick={reorder.moveUp}
-							>
-								<ChevronUpIcon />
-							</IconAction>
-							<IconAction
-								label={`Move "${item.title}" down`}
-								tooltip="Move down"
-								disabled={!reorder.canMoveDown}
-								onClick={reorder.moveDown}
-							>
-								<ChevronDownIcon />
-							</IconAction>
-						</div>
-					)}
 				</ItemMedia>
 
 				{isSlotType(item.type) ? (

@@ -7,7 +7,7 @@ import { Avatar, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Item, ItemGroup } from "#/components/ui/item";
-import { getNotificationsOptions } from "#/features/shared/notifications/queries";
+import { getAdminNotificationsOptions } from "#/features/shared/notifications/queries";
 import type { INotification } from "#/features/shared/notifications/types";
 import { formatDateTime } from "#/lib/date";
 import { TYPE_VARIANT } from "./columns";
@@ -26,7 +26,7 @@ export function BroadcastDetailDialog({
 	const [page, setPage] = useState(1);
 
 	const { data, isLoading, isFetching } = useQuery(
-		getNotificationsOptions({
+		getAdminNotificationsOptions({
 			broadcastId: notification.broadcastId ?? undefined,
 			page,
 			limit: RECIPIENTS_PAGE_SIZE,

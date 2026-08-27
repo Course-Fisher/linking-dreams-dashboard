@@ -3,13 +3,13 @@ import { useState } from "react";
 import { useAppForm } from "#/components/form";
 import { MultiFileUpload } from "#/components/shared/multi-file-upload";
 import { StudentPickerField } from "#/components/shared/student-picker-field";
+import { stripHtml } from "#/components/tiptap";
 import {
 	FormStepper,
 	type StepDef,
 } from "#/features/shared/courses/components/stepper/form-stepper";
 import {
 	AudienceArt,
-	LessonContentArt,
 	MegaphoneArt,
 	ResourceArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
@@ -77,7 +77,7 @@ export function ModuleAnnouncementForm({
 	const form = useAppForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
-			content: initialValues?.content ?? "",
+			content: stripHtml(initialValues?.content ?? ""),
 			url: initialValues?.url ?? "",
 			isPublished: initialValues?.isPublished ?? true,
 			scope: initialValues?.recipientIds?.length
@@ -112,13 +112,17 @@ export function ModuleAnnouncementForm({
 
 	const steps: StepDef<ModuleAnnouncementValues>[] = [
 		{
-			key: "title",
+			key: "message",
 			eyebrow: "Message",
 			title: "What do you want to say?",
-			description: "Give your announcement a clear, short title and link.",
+			description:
+				"Give it a clear title, the message, and a link if there is one.",
 			art: MegaphoneArt,
+			multiline: true,
+			fullWidth: true,
 			canAdvance: (v) =>
 				v.title.trim().length > 0 &&
+				v.content.trim().length > 0 &&
 				(v.url.trim() === "" || /^https?:\/\/\S+$/.test(v.url.trim())),
 			render: () => (
 				<>
@@ -128,6 +132,15 @@ export function ModuleAnnouncementForm({
 								label="Title"
 								placeholder="Announcement title"
 								autoFocus
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="content">
+						{(field) => (
+							<field.TextareaField
+								label="Message"
+								placeholder="Write the announcement…"
+								rows={8}
 							/>
 						)}
 					</form.AppField>
@@ -141,21 +154,6 @@ export function ModuleAnnouncementForm({
 						)}
 					</form.AppField>
 				</>
-			),
-		},
-		{
-			key: "content",
-			eyebrow: "",
-			title: "Write the message",
-			description: "",
-			art: LessonContentArt,
-			canAdvance: (v) => v.content.trim().length > 0,
-			multiline: true,
-			fullWidth: true,
-			render: () => (
-				<form.AppField name="content">
-					{(field) => <field.RichTextField />}
-				</form.AppField>
 			),
 		},
 		{

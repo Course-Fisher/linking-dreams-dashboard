@@ -47,13 +47,8 @@ export function ModuleList({
 			getItemId={(item) => item.id}
 			getItemLabel={(item) => item.title}
 			itemNoun="live class"
-			renderItem={(item, _index, reorder) => (
-				<ModuleItem
-					item={item}
-					courseId={courseId}
-					onSelect={onSelectModule}
-					reorder={reorder}
-				/>
+			renderItem={(item) => (
+				<ModuleItem item={item} courseId={courseId} onSelect={onSelectModule} />
 			)}
 			onReorder={handleReorder}
 			isPending={reorderMutation.isPending}

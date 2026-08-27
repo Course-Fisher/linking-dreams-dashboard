@@ -16,6 +16,7 @@ import {
 	VideoIcon,
 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { PublishToggleButton } from "#/components/shared/publish-toggle-button";
 import { Badge } from "#/components/ui/badge";
@@ -100,6 +101,19 @@ export function CourseBuilderLayout({
 
 	const updateMutation = useUpdateCourse();
 	const publishCourse = usePublishCourse(courseId);
+
+	const publishBlockedReason =
+		course.splitPercentage === null
+			? "Agree on a revenue split with the instructor before publishing."
+			: null;
+
+	const requestPublish = () => {
+		if (publishBlockedReason) {
+			toast.error(publishBlockedReason);
+			return;
+		}
+		setPublishAction("publish");
+	};
 	const rejectCourse = useRejectCourse(courseId);
 	const canUpdate = useHasPermission("courses", "update");
 	const [publishAction, setPublishAction] = useState<
@@ -194,9 +208,13 @@ export function CourseBuilderLayout({
 								</Button>
 								<Button
 									variant="default"
-									onClick={() => setActiveNav("review")}
+									onClick={requestPublish}
+									disabled={publishCourse.isPending}
 									className="w-full sm:w-auto"
 								>
+									{publishCourse.isPending && (
+										<Spinner data-icon="inline-start" />
+									)}
 									Publish
 								</Button>
 							</div>
@@ -209,15 +227,8 @@ export function CourseBuilderLayout({
 							</Badge>
 						) : (
 							<Button
-								onClick={() => setPublishAction("publish")}
-								disabled={
-									publishCourse.isPending || course.splitPercentage === null
-								}
-								title={
-									course.splitPercentage === null
-										? "Agree on a revenue split before publishing"
-										: undefined
-								}
+								onClick={requestPublish}
+								disabled={publishCourse.isPending}
 								className="w-full shrink-0 sm:w-auto"
 							>
 								{publishCourse.isPending && (

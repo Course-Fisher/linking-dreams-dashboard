@@ -10,7 +10,7 @@ import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { Button } from "#/components/ui/button";
 import { NotificationsEmptyArt } from "#/features/shared/notifications/components/notification-illustrations";
 import { useDeleteNotification } from "#/features/shared/notifications/mutations";
-import { getNotificationsOptions } from "#/features/shared/notifications/queries";
+import { getAdminNotificationsOptions } from "#/features/shared/notifications/queries";
 import type { INotification } from "#/features/shared/notifications/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { BroadcastDetailDialog } from "../components/broadcast-detail-dialog";
@@ -31,7 +31,7 @@ export function AdminNotificationsView() {
 	const canDelete = useHasPermission("notifications", "delete");
 
 	const { data, isLoading, isFetching } = useQuery(
-		getNotificationsOptions({
+		getAdminNotificationsOptions({
 			page: search.page,
 			type: search.type || undefined,
 			category: search.category === ALL ? undefined : search.category,

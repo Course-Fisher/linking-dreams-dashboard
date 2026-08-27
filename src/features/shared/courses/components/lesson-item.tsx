@@ -65,8 +65,6 @@ export function LessonItem({
 	onDelete,
 	isDeletePending,
 }: LessonItemProps) {
-	const hasContent = item.type === "video" ? !!item.videoUrl : !!item.content;
-
 	const {
 		attributes,
 		listeners,
@@ -147,13 +145,6 @@ export function LessonItem({
 							isPublished={item.isPublished}
 							onTogglePublish={onTogglePublish}
 							isTogglePending={isTogglePending}
-							publishBlockedReason={
-								hasContent
-									? undefined
-									: item.type === "video"
-										? "Add a video before publishing"
-										: "Add content before publishing"
-							}
 							onEdit={() => onEditOpenChange(true)}
 							onDelete={() => onDeleteOpenChange(true)}
 						/>

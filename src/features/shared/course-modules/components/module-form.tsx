@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { formatISO } from "date-fns";
+import { toast } from "sonner";
 import { useAppForm } from "#/components/form";
 import { stripHtml } from "#/components/tiptap";
 import { FieldDescription, FieldLegend, FieldSet } from "#/components/ui/field";
@@ -165,6 +166,37 @@ function mergeDayAndHour(day: string, hour: string): string {
 	return formatISO(new Date(y, mo - 1, d, h, mi, sec, 0));
 }
 
+function firstError(all: {
+	form: { errors: unknown[] };
+	fields: Record<string, { errors: unknown[] }>;
+}): string | null {
+	const messages = [
+		...all.form.errors,
+		...Object.values(all.fields).flatMap((field) => field.errors),
+	]
+		.map((error) =>
+			typeof error === "string"
+				? error
+				: ((error as { message?: string })?.message ?? ""),
+		)
+		.filter(Boolean);
+
+	return messages[0] ?? null;
+}
+
+function withClassWindow(
+	values: ModuleValues,
+	startHour: string,
+	endHour: string,
+): ModuleValues {
+	if (isSlotType(values.type) || !values.date.trim()) return values;
+	return {
+		...values,
+		liveStartedAt: mergeDayAndHour(values.date, startHour),
+		liveEndedAt: mergeDayAndHour(values.date, endHour),
+	};
+}
+
 function stripEmptySchedule(values: ModuleValues): ICreateModulePayload {
 	const { date: _date, ...next } = values;
 	if (!next.liveStartedAt?.trim()) delete next.liveStartedAt;
@@ -206,6 +238,10 @@ function ModuleFormFields({
 		getCourseScheduleOptions(persona, courseId),
 	);
 
+	const startHour = courseSchedule?.startHour ?? DEFAULT_START_HOUR;
+	const endHour = courseSchedule?.endHour ?? DEFAULT_END_HOUR;
+	const classWindow = `${startHour.slice(0, 5)}-${endHour.slice(0, 5)}`;
+
 	const form = useAppForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
@@ -225,9 +261,20 @@ function ModuleFormFields({
 			offerData: initialValues?.offerData ?? undefined,
 			cancellationReason: initialValues?.cancellationReason ?? "",
 		},
-		validators: { onSubmit: buildModuleSchema(courseSchedule) },
+		validators: {
+			onSubmit: buildModuleSchema(
+				courseSchedule,
+				initialValues?.liveStartedAt
+					? formatISO(new Date(initialValues.liveStartedAt), {
+							representation: "date",
+						})
+					: undefined,
+			),
+		},
 		onSubmit: async ({ value: submitted }) => {
-			const value = stripEmptySchedule(stripEmptyChoices(submitted));
+			const value = stripEmptySchedule(
+				stripEmptyChoices(withClassWindow(submitted, startHour, endHour)),
+			);
 
 			if (externalSubmit) {
 				externalSubmit(value);
@@ -291,7 +338,7 @@ function ModuleFormFields({
 				(isOffer ||
 					v.status !== "cancelled" ||
 					!!v.cancellationReason?.trim()) &&
-				(isOffer || (!!v.liveStartedAt?.trim() && !!v.liveEndedAt?.trim())),
+				(isOffer || !!v.date?.trim()),
 			render: () => (
 				<>
 					<form.AppField name="title">
@@ -305,47 +352,14 @@ function ModuleFormFields({
 					</form.AppField>
 					{!isOffer && (
 						<>
-							<form.AppField
-								name="date"
-								listeners={{
-									onChange: ({ value }) => {
-										if (!value) return;
-										form.setFieldValue(
-											"liveStartedAt",
-											mergeDayAndHour(
-												value,
-												courseSchedule?.startHour ?? DEFAULT_START_HOUR,
-											),
-										);
-										form.setFieldValue(
-											"liveEndedAt",
-											mergeDayAndHour(
-												value,
-												courseSchedule?.endHour ?? DEFAULT_END_HOUR,
-											),
-										);
-									},
-								}}
-							>
+							<form.AppField name="date">
 								{(field) => (
 									<field.DateField
 										label="Date"
-										description={
-											courseSchedule?.startHour && courseSchedule?.endHour
-												? `Picking a day sets the window to the course's class hours, ${courseSchedule.startHour.slice(0, 5)}-${courseSchedule.endHour.slice(0, 5)}. Adjust either end below if this one differs.`
-												: "Picking a day sets the window to the course's class hours. Adjust either end below if this one differs."
-										}
+										description={`Runs ${classWindow}, the course's class hours.`}
 									/>
 								)}
 							</form.AppField>
-							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-								<form.AppField name="liveStartedAt">
-									{(field) => <field.DateTimeField label="Starts" />}
-								</form.AppField>
-								<form.AppField name="liveEndedAt">
-									{(field) => <field.DateTimeField label="Ends" />}
-								</form.AppField>
-							</div>
 						</>
 					)}
 					<form.AppField name="status">
@@ -510,7 +524,11 @@ function ModuleFormFields({
 						submitLabel={isEdit ? "Save" : isSlot ? "Create offer" : "Create"}
 						pendingLabel={isEdit ? "Saving…" : "Creating…"}
 						isPending={isMutationPending}
-						onComplete={() => form.handleSubmit()}
+						onComplete={async () => {
+							await form.handleSubmit();
+							const failure = firstError(form.getAllErrors());
+							if (failure) toast.error(failure);
+						}}
 						onCancel={() => onCancel?.()}
 					/>
 				);

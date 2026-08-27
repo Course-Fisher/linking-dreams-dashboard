@@ -132,7 +132,7 @@ export function ModuleAnnouncementItem({
 					</>
 				}
 			>
-				<RichTextContent html={item.content} />
+				<RichTextContent html={item.content} className="whitespace-pre-wrap" />
 				{item.url && (
 					<a
 						href={item.url}

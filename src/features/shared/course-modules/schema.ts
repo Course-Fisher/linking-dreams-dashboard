@@ -21,6 +21,12 @@ export interface CourseWindow {
 	endTime?: string | null;
 }
 
+function sameDay(a: string, b: string) {
+	return (
+		startOfDay(new Date(a)).getTime() === startOfDay(new Date(b)).getTime()
+	);
+}
+
 function sameOrBefore(a: string, b: string) {
 	return startOfDay(new Date(a)) <= startOfDay(new Date(b));
 }
@@ -74,47 +80,40 @@ export const moduleSchema = z
 			path: ["offerData", "choices"],
 		},
 	)
-	.refine((v) => isSlotType(v.type) || v.liveStartedAt.trim().length > 0, {
-		message: "Start time is required",
-		path: ["liveStartedAt"],
-	})
-	.refine((v) => isSlotType(v.type) || v.liveEndedAt.trim().length > 0, {
-		message: "End time is required",
-		path: ["liveEndedAt"],
-	})
-	.refine(
-		(v) =>
-			!v.liveStartedAt.trim() ||
-			!v.liveEndedAt.trim() ||
-			new Date(v.liveStartedAt) < new Date(v.liveEndedAt),
-		{
-			message: "The class must end after it starts",
-			path: ["liveEndedAt"],
-		},
-	);
+	.refine((v) => isSlotType(v.type) || v.date.trim().length > 0, {
+		message: "Pick the day this class runs",
+		path: ["date"],
+	});
 
-export function buildModuleSchema(course: CourseWindow | undefined) {
+export function buildModuleSchema(
+	course: CourseWindow | undefined,
+	savedDate?: string,
+) {
+	const unchanged = (date: string) => !!savedDate && sameDay(date, savedDate);
+
 	return moduleSchema
 		.refine(
 			(v) =>
 				isSlotType(v.type) ||
-				!v.liveStartedAt.trim() ||
+				!v.date.trim() ||
 				!course?.startTime ||
-				sameOrBefore(course.startTime, v.liveStartedAt),
+				unchanged(v.date) ||
+				sameOrBefore(course.startTime, v.date),
 			{
-				message: "This class starts before the course does",
-				path: ["liveStartedAt"],
+				message: "This day falls before the course starts",
+				path: ["date"],
 			},
 		)
 		.refine(
 			(v) =>
 				isSlotType(v.type) ||
-				!v.liveEndedAt.trim() ||
+				!v.date.trim() ||
 				!course?.endTime ||
-				sameOrBefore(v.liveEndedAt, course.endTime),
+				unchanged(v.date) ||
+				sameOrBefore(v.date, course.endTime),
 			{
-				message: "This class ends after the course does",
-				path: ["liveEndedAt"],
+				message: "This day falls after the course ends",
+				path: ["date"],
 			},
 		);
 }

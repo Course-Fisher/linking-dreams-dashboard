@@ -24,6 +24,7 @@ import {
 	ReceiptIcon,
 	ShieldAlertIcon,
 	SparklesIcon,
+	SplitIcon,
 	StarIcon,
 	TagIcon,
 	TrophyIcon,
@@ -39,6 +40,9 @@ export const notificationsKeys = {
 	lists: () => [...notificationsKeys.all, "list"] as const,
 	list: (params?: Record<string, unknown>) =>
 		[...notificationsKeys.lists(), params] as const,
+	adminLists: () => [...notificationsKeys.all, "admin", "list"] as const,
+	adminList: (params?: Record<string, unknown>) =>
+		[...notificationsKeys.adminLists(), params] as const,
 	unreadCount: () => [...notificationsKeys.all, "unread"] as const,
 	detail: (id: string) => [...notificationsKeys.all, "detail", id] as const,
 	filters: () => [...notificationsKeys.all, "filters"] as const,
@@ -62,6 +66,7 @@ export const NOTIFICATION_TYPE_META: Record<
 	course_rejected: { label: "Course Rejected", icon: BanIcon },
 	course_review_reply: { label: "Review Reply", icon: MessageCircleReplyIcon },
 	course_review_submitted: { label: "Review Submitted", icon: StarIcon },
+	course_price_split: { label: "Price Split Updated", icon: SplitIcon },
 	course_completed: { label: "Course Completed", icon: TrophyIcon },
 	transaction_initiated: { label: "Payment Requested", icon: ReceiptIcon },
 	transaction_completed: { label: "Payment Verified", icon: BadgeCheckIcon },
