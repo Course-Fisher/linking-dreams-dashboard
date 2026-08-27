@@ -6,6 +6,10 @@ import { FieldGroup, FieldLegend, FieldSet } from "#/components/ui/field";
 import { coursesKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
+import {
+	COURSE_DURATION_UNIT_OPTIONS,
+	COURSE_DURATION_UNITS,
+} from "#/features/shared/courses/constants";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 const schema = z.object({
@@ -13,6 +17,8 @@ const schema = z.object({
 	endTime: z.string().nullable(),
 	startHour: z.string().nullable(),
 	endHour: z.string().nullable(),
+	durationValue: z.number().int().min(1).nullable(),
+	durationUnit: z.enum(COURSE_DURATION_UNITS).nullable(),
 });
 
 const FORM_ID = "course-timings-form";
@@ -30,6 +36,8 @@ export function TimingsTab({ course }: { course: ICourse }) {
 			endTime: course.endTime ?? null,
 			startHour: course.startHour ?? null,
 			endHour: course.endHour ?? null,
+			durationValue: course.durationValue ?? null,
+			durationUnit: course.durationUnit ?? null,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -43,7 +51,7 @@ export function TimingsTab({ course }: { course: ICourse }) {
 	return (
 		<ListCard
 			title="Schedule"
-			description="Class dates and daily time range."
+			description="How long the course runs, its class dates and daily time range."
 			footer={
 				canUpdate && (
 					<div className="flex w-full justify-end">
@@ -109,6 +117,34 @@ export function TimingsTab({ course }: { course: ICourse }) {
 											label="Daily end"
 											type="time"
 											placeholder="10:00"
+										/>
+									)}
+								</form.AppField>
+							</div>
+						</FieldGroup>
+					</FieldSet>
+
+					<FieldSet>
+						<FieldLegend>Course duration</FieldLegend>
+						<FieldGroup>
+							<div className="grid gap-4 sm:grid-cols-2">
+								<form.AppField name="durationValue">
+									{(field) => (
+										<field.NumberField
+											label="Length"
+											min={1}
+											placeholder="e.g. 3"
+											description="Shown next to the class window on the course page."
+										/>
+									)}
+								</form.AppField>
+
+								<form.AppField name="durationUnit">
+									{(field) => (
+										<field.SelectField
+											label="Unit"
+											placeholder="Select a unit"
+											options={[...COURSE_DURATION_UNIT_OPTIONS]}
 										/>
 									)}
 								</form.AppField>

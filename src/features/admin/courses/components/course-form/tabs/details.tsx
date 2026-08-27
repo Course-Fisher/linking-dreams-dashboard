@@ -12,6 +12,10 @@ import { coursesKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
+import {
+	COURSE_TYPE_OPTIONS,
+	COURSE_TYPES,
+} from "#/features/shared/courses/constants";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 const LANGUAGES = [
@@ -22,7 +26,7 @@ const LANGUAGES = [
 const schema = z.object({
 	categoryId: z.union([z.number(), z.undefined()]),
 	level: z.enum(["beginner", "intermediate", "advanced"]),
-	type: z.enum(["online", "offline", "private"]),
+	type: z.enum(COURSE_TYPES),
 	language: z.string(),
 	hasCertificate: z.boolean(),
 });
@@ -113,11 +117,7 @@ export function DetailsTab({ course }: { course: ICourse }) {
 									{(field) => (
 										<field.RadioGroupField
 											label="Course type"
-											options={[
-												{ label: "Online", value: "online" },
-												{ label: "Offline", value: "offline" },
-												{ label: "Private", value: "private" },
-											]}
+											options={[...COURSE_TYPE_OPTIONS]}
 										/>
 									)}
 								</form.AppField>

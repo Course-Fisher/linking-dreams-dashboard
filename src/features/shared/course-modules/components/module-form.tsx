@@ -58,32 +58,52 @@ const OFFER_STATUSES = OFFER_STATUS_OPTIONS.map((o) => o.value);
 
 const TYPE_OPTIONS = [
 	{
-		label: "Regular",
+		label: "Live class",
 		value: "regular",
-		description: "A normal live class, students join or watch the recording.",
+		description:
+			"A real teaching session on a set date. Students join live or watch the recording, and it counts toward attendance and progress.",
 	},
 	{
 		label: "Offer",
 		value: "offer",
 		description:
-			"A promotional slot in the schedule, an announcement or a set of choices, not a class session.",
+			"A deal the student can act on, a discount, an upgrade, or a short list of options they pick from. Can be linked to a coupon.",
 	},
 	{
 		label: "Payment",
 		value: "payment",
-		description: "A payment reminder slot shown in the day-wise strip.",
+		description:
+			"A reminder that money is due, the next instalment or an unpaid balance. Nudges the student to pay, nothing else.",
 	},
 	{
 		label: "Notification",
 		value: "notification",
-		description: "A general notice shown in the day-wise strip.",
+		description:
+			"Plain news for the class, a schedule change, an exam date, a holiday. No offer, no payment, no link out.",
 	},
 	{
 		label: "Ad",
 		value: "ad",
-		description: "An advertisement slot shown in the day-wise strip.",
+		description:
+			"A promotion for something outside this course, another course, an event, a sponsor. Usually an image and a link.",
 	},
 ];
+
+const SLOT_NOUN: Record<string, string> = {
+	regular: "live class",
+	offer: "offer",
+	payment: "payment reminder",
+	notification: "notice",
+	ad: "ad",
+};
+
+const SLOT_PLACEHOLDER: Record<string, string> = {
+	regular: "Live class title",
+	offer: "e.g. 20% off the next module",
+	payment: "e.g. Second instalment due",
+	notification: "e.g. No class on Friday, public holiday",
+	ad: "e.g. Advanced Python starts next month",
+};
 
 const LAYOUT_OPTIONS = [
 	{
@@ -306,9 +326,9 @@ function ModuleFormFields({
 			steps.push({
 				key: "type",
 				eyebrow: isEdit ? "Edit" : "New",
-				title: "What kind of live class is this?",
+				title: "What goes in this slot?",
 				description:
-					"Choose how this slot behaves, the rest of the form follows from it.",
+					"Only a live class is a real teaching session. The other four are notices in the day-wise strip, they differ by what the student is being asked to do.",
 				art: LessonBasicsArt,
 				canAdvance: () => true,
 				render: () => (
@@ -323,12 +343,10 @@ function ModuleFormFields({
 			key: "details",
 			eyebrow: isEdit ? "Edit" : "New",
 			title: isEdit
-				? "Edit this class"
-				: isOffer
-					? "Name this offer"
-					: "Name this live class",
+				? `Edit this ${SLOT_NOUN[values.type ?? "regular"] ?? "class"}`
+				: `Name this ${SLOT_NOUN[values.type ?? "regular"] ?? "live class"}`,
 			description: isOffer
-				? "Give it a title and status."
+				? `Give this ${SLOT_NOUN[values.type ?? "regular"] ?? "slot"} a title and status.`
 				: "Give it a title, when it runs, and status.",
 			art: LessonBasicsArt,
 			canAdvance: (v) =>
@@ -345,7 +363,10 @@ function ModuleFormFields({
 						{(field) => (
 							<field.TextField
 								label="Title"
-								placeholder={isOffer ? "Offer title" : "Live class title"}
+								placeholder={
+									SLOT_PLACEHOLDER[values.type ?? "regular"] ??
+									"Live class title"
+								}
 								autoFocus
 							/>
 						)}

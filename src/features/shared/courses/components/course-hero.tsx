@@ -10,6 +10,7 @@ import {
 	DialogTrigger,
 } from "#/components/ui/dialog";
 import type { ICourse } from "#/features/shared/courses/types";
+import { videoEmbedUrl } from "#/lib/video";
 import { StarRating } from "./star-rating";
 
 interface CourseHeroProps {
@@ -24,6 +25,7 @@ export function CourseHero({
 	reviewsCount,
 }: CourseHeroProps) {
 	const previewVideo = course.promotionalVideo || course.videoUrl;
+	const embedUrl = videoEmbedUrl(previewVideo);
 	const statusLabel = course.isPublished
 		? "Published"
 		: course.status === "pending"
@@ -79,14 +81,24 @@ export function CourseHero({
 							<DialogHeader>
 								<DialogTitle>{course.title}</DialogTitle>
 							</DialogHeader>
-							<video
-								src={previewVideo}
-								controls
-								autoPlay
-								className="aspect-video w-full rounded-md bg-black"
-							>
-								<track kind="captions" />
-							</video>
+							{embedUrl ? (
+								<iframe
+									src={embedUrl}
+									title={course.title}
+									allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+									allowFullScreen
+									className="aspect-video w-full rounded-md border-0 bg-black"
+								/>
+							) : (
+								<video
+									src={previewVideo}
+									controls
+									autoPlay
+									className="aspect-video w-full rounded-md bg-black"
+								>
+									<track kind="captions" />
+								</video>
+							)}
 						</DialogContent>
 					</Dialog>
 				) : (

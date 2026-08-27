@@ -14,9 +14,21 @@ import {
 	RolePermissionsArt,
 } from "./organization-illustrations";
 
+const USERNAME_PATTERN = /^[a-zA-Z0-9_.]+$/;
+
+const usernameField = z
+	.string()
+	.min(3, "Username must be at least 3 characters")
+	.max(30, "Username must be at most 30 characters")
+	.regex(
+		USERNAME_PATTERN,
+		"Letters, numbers, underscores and dots only, no spaces",
+	);
+
 const editSchema = z.object({
 	name: z.string(),
 	email: z.string(),
+	username: z.union([usernameField, z.literal("")]),
 	password: z.string(),
 	designation: z.string(),
 	department: z.string(),
@@ -35,6 +47,7 @@ type MemberFormShape = z.infer<typeof editSchema>;
 export type MemberFormValues = {
 	name: string;
 	email: string;
+	username?: string;
 	password: string;
 	designation?: string;
 	department?: string;
@@ -69,6 +82,7 @@ export function MemberFormDialog({
 		defaultValues: {
 			name: member?.user.name ?? "",
 			email: member?.user.email ?? "",
+			username: member?.username ?? "",
 			password: "",
 			designation: member?.designation ?? "",
 			department: member?.department ?? "",
@@ -80,6 +94,7 @@ export function MemberFormDialog({
 			onSubmit({
 				name: value.name,
 				email: value.email,
+				username: value.username || undefined,
 				password: value.password,
 				designation: value.designation || undefined,
 				department: value.department || undefined,
@@ -97,11 +112,13 @@ export function MemberFormDialog({
 			eyebrow: "Account",
 			title: "Create the sign-in",
 			description:
-				"No email is sent. Give these to the member yourself, they can sign in straight away.",
+				"No email is sent. Give the username and password to the member yourself, they sign in with those at the admin console.",
 			art: MemberCredentialsArt,
 			canAdvance: (v) =>
 				v.name.trim().length > 0 &&
 				/^\S+@\S+\.\S+$/.test(v.email) &&
+				USERNAME_PATTERN.test(v.username) &&
+				v.username.length >= 3 &&
 				v.password.length >= 8,
 			render: () => (
 				<FieldGroup>
@@ -114,11 +131,21 @@ export function MemberFormDialog({
 							/>
 						)}
 					</form.AppField>
+					<form.AppField name="username">
+						{(field) => (
+							<field.TextField
+								label="Username"
+								placeholder="jane.sharma"
+								description="What they type to sign in. Not case-sensitive."
+							/>
+						)}
+					</form.AppField>
 					<form.AppField name="email">
 						{(field) => (
 							<field.TextField
 								label="Email address"
 								placeholder="teammate@example.com"
+								description="Not used to sign in, kept for password resets and notices."
 							/>
 						)}
 					</form.AppField>
@@ -140,11 +167,25 @@ export function MemberFormDialog({
 		key: "profile",
 		eyebrow: "Profile",
 		title: "Where they sit",
-		description: "Job title, department, and who they report to. All optional.",
+		description: isEdit
+			? "Sign-in name, job title, department, and who they report to."
+			: "Job title, department, and who they report to. All optional.",
 		art: MemberProfileArt,
-		canAdvance: () => true,
+		canAdvance: (v) =>
+			!isEdit || v.username === "" || USERNAME_PATTERN.test(v.username),
 		render: () => (
 			<FieldGroup>
+				{isEdit && (
+					<form.AppField name="username">
+						{(field) => (
+							<field.TextField
+								label="Username"
+								placeholder="jane.sharma"
+								description="What they type to sign in. Changing it signs them in under the new name from now on."
+							/>
+						)}
+					</form.AppField>
+				)}
 				<form.AppField name="designation">
 					{(field) => (
 						<field.TextField

@@ -1,8 +1,10 @@
 import {
 	BarChart3Icon,
 	BookOpenIcon,
+	CalendarClockIcon,
 	CalendarIcon,
 	CircleCheckIcon,
+	ClockIcon,
 	FolderIcon,
 	TagIcon,
 } from "lucide-react";
@@ -15,6 +17,10 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { Separator } from "#/components/ui/separator";
+import {
+	COURSE_TYPE_LABEL,
+	formatCourseDuration,
+} from "#/features/shared/courses/constants";
 import type { ICourse } from "#/features/shared/courses/types";
 import { formatDate } from "#/lib/date";
 import { formatMoney, formatNumber } from "#/lib/format";
@@ -50,6 +56,14 @@ export function CourseSidebar({ course, lecturesCount }: CourseSidebarProps) {
 	const hasDiscount =
 		!course.isFree && discounted > 0 && discounted < listPrice;
 	const effectivePrice = hasDiscount ? discounted : listPrice;
+	const duration = formatCourseDuration(
+		course.durationValue,
+		course.durationUnit,
+	);
+	const classHours =
+		course.startHour && course.endHour
+			? `${course.startHour.slice(0, 5)} - ${course.endHour.slice(0, 5)}`
+			: null;
 
 	return (
 		<Card className="py-4 lg:sticky lg:top-4">
@@ -62,7 +76,7 @@ export function CourseSidebar({ course, lecturesCount }: CourseSidebarProps) {
 							<span className="text-3xl font-bold">
 								{formatNumber(effectivePrice)}
 							</span>
-							<span className="text-sm text-muted-foreground">USD</span>
+							<span className="text-sm text-muted-foreground">NPR</span>
 							{hasDiscount && (
 								<span className="text-sm text-muted-foreground line-through">
 									{formatMoney(course.price)}
@@ -98,10 +112,26 @@ export function CourseSidebar({ course, lecturesCount }: CourseSidebarProps) {
 						</li>
 					)}
 					{course.type && (
-						<li className="flex items-center gap-2 capitalize">
+						<li className="flex items-center gap-2">
 							<CircleCheckIcon className="size-4 shrink-0 text-muted-foreground" />
 							<span className="text-muted-foreground">Format:</span>
-							<span className="font-medium">{course.type}</span>
+							<span className="font-medium">
+								{COURSE_TYPE_LABEL[course.type] ?? course.type}
+							</span>
+						</li>
+					)}
+					{duration && (
+						<li className="flex items-center gap-2">
+							<ClockIcon className="size-4 shrink-0 text-muted-foreground" />
+							<span className="text-muted-foreground">Duration:</span>
+							<span className="font-medium">{duration}</span>
+						</li>
+					)}
+					{classHours && (
+						<li className="flex items-center gap-2">
+							<CalendarClockIcon className="size-4 shrink-0 text-muted-foreground" />
+							<span className="text-muted-foreground">Class hours:</span>
+							<span className="font-medium">{classHours}</span>
 						</li>
 					)}
 					{course.resources && course.resources.length > 0 && (

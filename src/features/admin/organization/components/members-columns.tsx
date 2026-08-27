@@ -188,6 +188,13 @@ export const memberColumns: ColumnDef<IMember>[] = [
 		),
 	},
 	{
+		id: "username",
+		accessorFn: (member) => member.username ?? "-",
+		header: ({ column }) => (
+			<DataTableColumnHeader column={column} title="Username" />
+		),
+	},
+	{
 		id: "email",
 		accessorFn: (member) => member.user.email,
 		header: ({ column }) => (

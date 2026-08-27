@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COURSE_TYPES } from "#/features/shared/courses/constants";
 
 export const courseSchema = z.object({
 	title: z.string().min(1, "Title is required"),
@@ -12,7 +13,7 @@ export const courseSchema = z.object({
 	isFree: z.boolean(),
 	categoryId: z.number().optional(),
 	level: z.enum(["beginner", "intermediate", "advanced"]),
-	type: z.enum(["online", "offline", "private"]),
+	type: z.enum(COURSE_TYPES),
 	isFeatured: z.boolean(),
 	promotionalVideo: z.string().optional(),
 	thumbnail: z.string().optional(),

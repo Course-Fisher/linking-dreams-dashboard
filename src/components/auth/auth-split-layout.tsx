@@ -85,7 +85,7 @@ export function AuthBrandPanel() {
 
 			<Link to="/" className="relative z-10 inline-flex flex-col gap-1.5">
 				<span className="text-sm font-bold tracking-[0.04em]">
-					Linking Dreams
+					Coursefisher
 				</span>
 				<span className="h-px w-10 bg-[#4fb8b2]" />
 			</Link>
@@ -162,7 +162,7 @@ export function AuthFormPanel({
 
 			<div className="relative flex items-center gap-2 p-6 lg:hidden">
 				<span className="text-sm font-bold tracking-[0.04em]">
-					Linking Dreams
+					Coursefisher
 				</span>
 			</div>
 			<div className="relative flex w-full flex-1 justify-center px-6 py-10">

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COURSE_TYPES } from "#/features/shared/courses/constants";
 
 const coerceOptionalNumber = () =>
 	z.coerce.number().min(0).nullable().optional();
@@ -17,7 +18,7 @@ export const courseSchema = z.object({
 	categoryId: z.number().nullable().optional(),
 	isFeatured: z.boolean().optional(),
 	level: z.enum(["beginner", "intermediate", "advanced"]).optional(),
-	type: z.enum(["online", "offline", "private"]).optional(),
+	type: z.enum(COURSE_TYPES).optional(),
 	promotionalVideo: z.string().nullable().optional(),
 	language: z.string().optional(),
 	captions: z.array(z.string()).optional(),

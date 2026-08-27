@@ -19,6 +19,10 @@ import {
 	getChatUnreadForCourseOptions,
 } from "#/features/shared/course-chat";
 import { ModuleMatrix } from "#/features/shared/course-modules/components/module-matrix";
+import {
+	COURSE_TYPE_LABEL,
+	formatCourseDuration,
+} from "#/features/shared/courses/constants";
 import type { ICourse } from "#/features/shared/courses/types";
 import { formatDate } from "#/lib/date";
 import { formatMoney } from "#/lib/format";
@@ -41,11 +45,7 @@ const LEVEL_LABEL: Record<string, string> = {
 	advanced: "Advanced",
 };
 
-const TYPE_LABEL: Record<string, string> = {
-	online: "Online",
-	offline: "In person",
-	private: "Private",
-};
+const TYPE_LABEL = COURSE_TYPE_LABEL as Record<string, string>;
 
 const STATUS_VARIANT: Record<
 	string,
@@ -318,6 +318,15 @@ export function CourseDetailView<CourseKey extends QueryKey>({
 									course?.startTime
 										? `${formatDate(course.startTime)} - ${formatDate(course.endTime)}`
 										: "-"
+								}
+							/>
+							<DetailRow
+								label="Duration"
+								value={
+									formatCourseDuration(
+										course?.durationValue,
+										course?.durationUnit,
+									) ?? "-"
 								}
 							/>
 							<DetailRow label="Class hours" value={schedule ?? "-"} />

@@ -1,3 +1,8 @@
+import type {
+	CourseDurationUnit,
+	CourseType,
+} from "#/features/shared/courses/constants";
+
 export interface ICourse {
 	id: string;
 	title: string;
@@ -11,7 +16,7 @@ export interface ICourse {
 	price: number;
 	discountedPrice: number;
 	level?: "beginner" | "intermediate" | "advanced";
-	type?: "online" | "offline" | "private";
+	type?: CourseType;
 	isPublished: boolean;
 	status: "draft" | "pending" | "reviewed" | "rejected";
 	splitPercentage: string | null;
@@ -32,6 +37,8 @@ export interface ICourse {
 	endTime?: string;
 	startHour?: string;
 	endHour?: string;
+	durationValue?: number | null;
+	durationUnit?: CourseDurationUnit | null;
 	createdAt: string;
 	updatedAt?: string;
 	sectionsCount?: number;

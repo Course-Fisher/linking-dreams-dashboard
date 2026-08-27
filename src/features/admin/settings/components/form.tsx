@@ -86,10 +86,7 @@ function GeneralTab({ settings }: { settings: IAppSettings }) {
 					<FieldGroup>
 						<form.AppField name="siteName">
 							{(field) => (
-								<field.TextField
-									label="Site name"
-									placeholder="Linking Dreams"
-								/>
+								<field.TextField label="Site name" placeholder="Coursefisher" />
 							)}
 						</form.AppField>
 						<form.AppField name="siteDescription">
@@ -333,7 +330,7 @@ function SeoTab({ settings }: { settings: IAppSettings }) {
 							{(field) => (
 								<field.TextField
 									label="SEO title"
-									placeholder="Linking Dreams, Learn without limits"
+									placeholder="Coursefisher, Learn without limits"
 								/>
 							)}
 						</form.AppField>

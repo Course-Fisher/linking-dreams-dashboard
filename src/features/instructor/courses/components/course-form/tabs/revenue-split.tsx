@@ -18,9 +18,14 @@ import { formatMoney } from "#/lib/format";
 export function RevenueSplitTab({ course }: { course: ICourse }) {
 	const hasSplit = course.splitPercentage != null;
 	const percentage = Number(course.splitPercentage ?? 0);
-	const coursePriceMinor = toMinor(course.price);
-	const teacherMinor = Math.round(coursePriceMinor * (percentage / 100));
-	const companyMinor = coursePriceMinor - teacherMinor;
+	const listPriceMinor = toMinor(course.price);
+	const discountedMinor = toMinor(course.discountedPrice);
+	const payableMinor =
+		discountedMinor > 0 && discountedMinor < listPriceMinor
+			? discountedMinor
+			: listPriceMinor;
+	const teacherMinor = Math.round(payableMinor * (percentage / 100));
+	const companyMinor = payableMinor - teacherMinor;
 
 	const chartConfig = {
 		teacher: { label: "Teacher", color: "var(--price-split-1)" },
@@ -43,7 +48,7 @@ export function RevenueSplitTab({ course }: { course: ICourse }) {
 	return (
 		<ListCard
 			title="Revenue split"
-			description="The share of every full-price enrollment you keep, as agreed with the platform. Set by the admin team."
+			description="The share of every enrollment you keep, as agreed with the platform. Calculated on the price a student actually pays, the discounted price when one is set. Set by the admin team."
 		>
 			{course.isFree ? (
 				<p className="flex flex-1 items-center justify-center py-8 text-sm text-muted-foreground">

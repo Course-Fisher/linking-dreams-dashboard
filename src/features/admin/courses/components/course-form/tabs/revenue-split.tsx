@@ -29,9 +29,14 @@ export function RevenueSplitTab({ course }: { course: ICourse }) {
 
 	const hasSplit = course.splitPercentage != null;
 	const percentage = Number(course.splitPercentage ?? 0);
-	const coursePriceMinor = toMinor(course.price);
-	const teacherMinor = Math.round(coursePriceMinor * (percentage / 100));
-	const companyMinor = coursePriceMinor - teacherMinor;
+	const listPriceMinor = toMinor(course.price);
+	const discountedMinor = toMinor(course.discountedPrice);
+	const payableMinor =
+		discountedMinor > 0 && discountedMinor < listPriceMinor
+			? discountedMinor
+			: listPriceMinor;
+	const teacherMinor = Math.round(payableMinor * (percentage / 100));
+	const companyMinor = payableMinor - teacherMinor;
 
 	const chartConfig = {
 		teacher: { label: "Teacher", color: "var(--price-split-1)" },
@@ -54,7 +59,7 @@ export function RevenueSplitTab({ course }: { course: ICourse }) {
 	return (
 		<ListCard
 			title="Revenue split"
-			description="The share of every full-price enrollment the teacher keeps, as agreed outside the app. Feeds the teacher's ledger in Finance."
+			description="The share of every enrollment the teacher keeps, as agreed outside the app. Calculated on the price a student actually pays, the discounted price when one is set. Feeds the teacher's ledger in Finance."
 			action={
 				canUpdate && (
 					<Button size="sm" variant="outline" onClick={() => setIsOpen(true)}>

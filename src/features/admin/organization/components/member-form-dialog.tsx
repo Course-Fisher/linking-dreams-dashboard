@@ -28,6 +28,7 @@ export function MemberFormDialog({
 		mutationFn: async (value: {
 			name: string;
 			email: string;
+			username?: string;
 			password: string;
 			designation?: string;
 			department?: string;
@@ -38,6 +39,10 @@ export function MemberFormDialog({
 				return updateConfig.mutationFn({
 					memberId: member.id,
 					payload: {
+						username:
+							value.username && value.username !== member.username
+								? value.username
+								: undefined,
 						designation: value.designation,
 						department: value.department,
 						lineManagerId: value.lineManagerId,
@@ -48,6 +53,7 @@ export function MemberFormDialog({
 			return createConfig.mutationFn({
 				name: value.name,
 				email: value.email,
+				username: value.username ?? "",
 				password: value.password,
 				role: value.role,
 				designation: value.designation,

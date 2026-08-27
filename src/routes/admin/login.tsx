@@ -26,7 +26,10 @@ export const Route = createFileRoute("/admin/login")({
 });
 
 const formSchema = z.object({
-	email: z.email("Please enter a valid email address."),
+	username: z
+		.string()
+		.min(3, "Username must be at least 3 characters.")
+		.max(30, "Username must be at most 30 characters."),
 	password: z
 		.string()
 		.min(6, "Password must be at least 6 characters.")
@@ -57,7 +60,7 @@ function RouteComponent() {
 
 	const form = useAppForm({
 		defaultValues: {
-			email: "",
+			username: "",
 			password: "",
 		},
 		validators: {
@@ -66,8 +69,8 @@ function RouteComponent() {
 		onSubmit: async ({ value }) => {
 			setFormError(null);
 
-			const { error } = await authClient.signIn.email({
-				email: value.email,
+			const { error } = await authClient.signIn.username({
+				username: value.username,
 				password: value.password,
 			});
 
@@ -87,7 +90,7 @@ function RouteComponent() {
 					<span className="font-mono text-xs tracking-[0.2em] text-emerald-400/90">
 						[ ADMIN<span className="animate-pulse">_</span> ]
 					</span>
-					<h1 className="mt-3 text-lg font-bold text-white">Linking Dreams</h1>
+					<h1 className="mt-3 text-lg font-bold text-white">Coursefisher</h1>
 					<p className="mt-1 text-xs text-white/40">
 						Platform administration console
 					</p>
@@ -111,7 +114,7 @@ function RouteComponent() {
 						}}
 					>
 						<FieldGroup>
-							<form.AppField name="email">
+							<form.AppField name="username">
 								{(field) => {
 									const isInvalid =
 										field.state.meta.isTouched && !field.state.meta.isValid;
@@ -121,7 +124,7 @@ function RouteComponent() {
 												htmlFor={field.name}
 												className="font-mono text-xs tracking-wide text-white/60 uppercase"
 											>
-												Email
+												Username
 											</FieldLabel>
 											<Input
 												id={field.name}
@@ -130,9 +133,11 @@ function RouteComponent() {
 												onBlur={field.handleBlur}
 												onChange={(e) => field.handleChange(e.target.value)}
 												aria-invalid={isInvalid}
-												type="email"
-												placeholder="admin@linkingdreams.com"
-												autoComplete="email"
+												type="text"
+												placeholder="admin"
+												autoComplete="username"
+												autoCapitalize="none"
+												spellCheck={false}
 												className="border-white/10 bg-black/30 text-white placeholder:text-white/30 focus-visible:border-emerald-400/50 focus-visible:ring-emerald-400/20"
 											/>
 											{isInvalid && (

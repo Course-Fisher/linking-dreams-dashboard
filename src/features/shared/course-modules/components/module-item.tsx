@@ -34,6 +34,7 @@ import {
 	RowActions,
 } from "#/features/shared/courses/components/row-actions";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
+import { formatDate } from "#/lib/date";
 import { cn } from "#/lib/utils";
 
 export const SLOT_BADGE: Record<
@@ -148,9 +149,19 @@ export function ModuleItem({
 								<ModuleStatusBadge status={item.status} />
 								{!item.isPublished && <Badge variant="neutral">Draft</Badge>}
 								<CreatorBadge isAdminCreated={item.isAdminCreated} />
+								{!item.liveStartedAt && (
+									<Badge variant="warning">No date</Badge>
+								)}
 							</ItemTitle>
 							<ItemDescription>
-								{item.price != null && `Price: ${item.price}`}
+								{[
+									item.liveStartedAt
+										? formatDate(item.liveStartedAt)
+										: "Not scheduled, students see it without a day",
+									item.price != null ? `Price: ${item.price}` : null,
+								]
+									.filter(Boolean)
+									.join(" · ")}
 							</ItemDescription>
 						</ItemContent>
 					</button>

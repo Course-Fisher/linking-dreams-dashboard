@@ -30,6 +30,7 @@ export interface IMember {
 	department: string | null;
 	lineManagerId: string | null;
 	suspended: boolean;
+	username: string | null;
 	user: {
 		id: string;
 		email: string;
@@ -39,6 +40,7 @@ export interface IMember {
 }
 
 export type IUpdateMemberProfilePayload = {
+	username?: string;
 	designation?: string;
 	department?: string;
 	lineManagerId?: string | null;
@@ -79,6 +81,7 @@ export interface IInvitation {
 export type ICreateMemberPayload = {
 	name: string;
 	email: string;
+	username: string;
 	password: string;
 	role?: string;
 	designation?: string;

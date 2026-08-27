@@ -38,7 +38,7 @@ export function AuthBrandGraphic({
 			initial={reduce ? "shown" : "hidden"}
 			animate="shown"
 		>
-			<title>Linking Dreams</title>
+			<title>Coursefisher</title>
 
 			<defs>
 				<radialGradient id="auth-core-glow" cx="50%" cy="50%" r="50%">

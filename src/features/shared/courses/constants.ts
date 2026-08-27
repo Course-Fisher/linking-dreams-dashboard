@@ -17,3 +17,49 @@ export const courseScheduleKeys = {
 	detail: (persona: Persona, courseId: string) =>
 		[...courseScheduleKeys.all, persona, courseId] as const,
 };
+
+export const COURSE_TYPES = [
+	"online",
+	"offline",
+	"private",
+	"blended",
+	"video",
+	"physical",
+] as const;
+
+export type CourseType = (typeof COURSE_TYPES)[number];
+
+export const COURSE_TYPE_LABEL: Record<CourseType, string> = {
+	online: "Online",
+	offline: "In person",
+	private: "Private",
+	blended: "Blended",
+	video: "Video",
+	physical: "Physical",
+};
+
+export const COURSE_TYPE_OPTIONS = [
+	{ label: "Blended", value: "blended" },
+	{ label: "Online", value: "online" },
+	{ label: "Video", value: "video" },
+	{ label: "Physical", value: "physical" },
+] as const;
+
+export const COURSE_DURATION_UNITS = ["days", "weeks", "months"] as const;
+
+export type CourseDurationUnit = (typeof COURSE_DURATION_UNITS)[number];
+
+export const COURSE_DURATION_UNIT_OPTIONS = [
+	{ label: "Days", value: "days" },
+	{ label: "Weeks", value: "weeks" },
+	{ label: "Months", value: "months" },
+] as const;
+
+export function formatCourseDuration(
+	value: number | null | undefined,
+	unit: CourseDurationUnit | null | undefined,
+): string | null {
+	if (!value || !unit) return null;
+	const singular = unit.slice(0, -1);
+	return `${value} ${value === 1 ? singular : unit}`;
+}

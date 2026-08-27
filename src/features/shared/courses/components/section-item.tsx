@@ -136,11 +136,6 @@ export function SectionItem({
 								isPublished={item.isPublished}
 								onTogglePublish={onTogglePublish}
 								isTogglePending={isTogglePending}
-								publishBlockedReason={
-									(item.lessonsCount ?? 0) === 0
-										? "Add a lesson before publishing"
-										: undefined
-								}
 								onEdit={() => onEditOpenChange(true)}
 								onDelete={() => onDeleteOpenChange(true)}
 							/>

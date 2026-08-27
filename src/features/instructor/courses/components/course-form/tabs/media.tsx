@@ -72,7 +72,8 @@ export function MediaTab({ course }: { course: ICourse }) {
 						{(field) => (
 							<field.TextField
 								label="Promotional Video URL"
-								placeholder="https://"
+								placeholder="https://youtube.com/watch?v=…"
+								description="A YouTube or Vimeo link, or a direct link to a video file."
 								prefix={<LinkIcon />}
 							/>
 						)}

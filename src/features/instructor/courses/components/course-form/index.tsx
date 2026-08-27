@@ -11,6 +11,11 @@ import { coursesKeys } from "#/features/instructor/courses/constants";
 import { useCreateCourse } from "#/features/instructor/courses/mutations";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import {
+	COURSE_TYPE_OPTIONS,
+	COURSE_TYPES,
+	type CourseType,
+} from "#/features/shared/courses/constants";
+import {
 	DescribeArt,
 	MediaArt,
 	PricingArt,
@@ -24,7 +29,7 @@ const schema = z
 		description: z.string(),
 		categoryId: z.union([z.number(), z.undefined()]),
 		level: z.enum(["beginner", "intermediate", "advanced"]),
-		type: z.enum(["online", "offline", "private"]),
+		type: z.enum(COURSE_TYPES),
 		thumbnail: z.string(),
 		promotionalVideo: z.string(),
 		isFree: z.boolean(),
@@ -153,7 +158,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 			description: "",
 			categoryId: undefined as number | undefined,
 			level: "beginner" as "beginner" | "intermediate" | "advanced",
-			type: "online" as "online" | "offline" | "private",
+			type: "online" as CourseType,
 			thumbnail: "",
 			promotionalVideo: "",
 			isFree: false,
@@ -320,11 +325,7 @@ export function CourseForm({ onSuccess }: { onSuccess?: () => void }) {
 													<field.SelectField
 														label="Course type"
 														placeholder="Select a type"
-														options={[
-															{ label: "Online", value: "online" },
-															{ label: "Offline", value: "offline" },
-															{ label: "Private", value: "private" },
-														]}
+														options={[...COURSE_TYPE_OPTIONS]}
 													/>
 												)}
 											</form.AppField>
