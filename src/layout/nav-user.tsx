@@ -23,6 +23,7 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from "#/components/ui/sidebar.tsx";
+import { usePersona } from "#/features/shared/organization/current-access-context";
 import { usePermissions } from "#/features/shared/organization/use-permission";
 import { useSignOut } from "#/hooks/use-sign-out";
 import { type MessageKey, useTranslation } from "#/lib/i18n";
@@ -56,6 +57,11 @@ export function NavUser({
 			!link.resource ||
 			(isReady && can(link.resource, link.navAction ?? "read")),
 	);
+	const persona = usePersona();
+	const handle =
+		persona === "admin"
+			? (user.displayUsername ?? user.username ?? user.email)
+			: user.email;
 	const initials = user.name
 		.split(" ")
 		.map((part) => part[0])
@@ -80,7 +86,7 @@ export function NavUser({
 							</Avatar>
 							<div className="grid flex-1 text-left text-sm leading-tight">
 								<span className="truncate font-medium">{user.name}</span>
-								<span className="truncate text-xs">{user.email}</span>
+								<span className="truncate text-xs">{handle}</span>
 							</div>
 							<ChevronsUpDownIcon className="ml-auto size-4" />
 						</SidebarMenuButton>
@@ -101,7 +107,7 @@ export function NavUser({
 								</Avatar>
 								<div className="grid flex-1 text-left text-sm leading-tight">
 									<span className="truncate font-medium">{user.name}</span>
-									<span className="truncate text-xs">{user.email}</span>
+									<span className="truncate text-xs">{handle}</span>
 								</div>
 							</div>
 						</DropdownMenuLabel>

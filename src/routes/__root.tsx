@@ -30,6 +30,8 @@ export interface IUser {
 	email: string;
 	name: string;
 	role: string;
+	username?: string | null;
+	displayUsername?: string | null;
 	accountType?: string | null;
 	image?: string | null;
 }
