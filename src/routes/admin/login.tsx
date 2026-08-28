@@ -43,12 +43,13 @@ function RouteComponent() {
 		rawRedirect?.startsWith("/login") || rawRedirect?.startsWith("/admin/login")
 			? undefined
 			: rawRedirect;
-	const { data: session } = authClient.useSession();
+	const { data: session, isPending: isSessionPending } =
+		authClient.useSession();
 	const [formError, setFormError] = useState<string | null>(null);
 
 	const { data: organization } = useQuery({
 		...getCurrentOrganizationOptions(),
-		enabled: !!session?.user,
+		enabled: !isSessionPending && !!session?.user,
 		retry: false,
 	});
 
