@@ -9,9 +9,9 @@ export function useSignOut(loginPath: "/login" | "/admin/login" = "/login") {
 	const signOut = async () => {
 		await authClient.signOut({
 			fetchOptions: {
-				onSuccess: () => {
+				onSuccess: async () => {
+					await navigate({ to: loginPath, replace: true, search: {} });
 					queryClient.clear();
-					navigate({ to: loginPath, replace: true, search: {} });
 				},
 			},
 		});
