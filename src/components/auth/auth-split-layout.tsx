@@ -84,9 +84,13 @@ export function AuthBrandPanel() {
 			/>
 
 			<Link to="/" className="relative z-10 inline-flex flex-col gap-1.5">
-				<span className="text-sm font-bold tracking-[0.04em]">
-					Coursefisher
-				</span>
+				<img
+					src="/logo.svg"
+					alt="Coursefisher"
+					width={132}
+					height={50}
+					className="h-10 w-auto"
+				/>
 				<span className="h-px w-10 bg-[#4fb8b2]" />
 			</Link>
 

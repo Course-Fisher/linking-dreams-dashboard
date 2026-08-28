@@ -29,12 +29,17 @@ export function BrandLogo() {
 
 	return (
 		<>
-			<div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-				<BrandMark className="size-5" />
+			<div className="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg">
+				<img
+					src="/favicon.svg"
+					alt=""
+					aria-hidden="true"
+					className="size-full object-contain"
+				/>
 			</div>
 			<div className="grid flex-1 text-left leading-tight">
 				<span className="truncate font-heading text-sm font-bold tracking-tight">
-					Linking <span className="text-sidebar-primary">Dreams</span>
+					Course<span className="text-sidebar-primary">fisher</span>
 				</span>
 				<span className="truncate text-[11px] text-sidebar-foreground/60">
 					{t("brand.tagline")}

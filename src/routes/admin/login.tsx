@@ -91,7 +91,13 @@ function RouteComponent() {
 					<span className="font-mono text-xs tracking-[0.2em] text-emerald-400/90">
 						[ ADMIN<span className="animate-pulse">_</span> ]
 					</span>
-					<h1 className="mt-3 text-lg font-bold text-white">Coursefisher</h1>
+					<img
+						src="/logo.svg"
+						alt="Coursefisher"
+						width={185}
+						height={70}
+						className="mx-auto mt-3 h-14 w-auto"
+					/>
 					<p className="mt-1 text-xs text-white/40">
 						Platform administration console
 					</p>
