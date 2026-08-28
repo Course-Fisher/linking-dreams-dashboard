@@ -10,8 +10,12 @@ export type AuthDestination =
 	| { status: "no-workspace"; isError: boolean };
 
 export function useAuthDestination(redirect?: string): AuthDestination {
-	const { data: session, isPending: isSessionPending } =
-		authClient.useSession();
+	const {
+		data: session,
+		isPending: isSessionPending,
+		isRefetching: isSessionRefetching,
+	} = authClient.useSession();
+	const hasSettledSession = !isSessionRefetching && !!session?.user;
 
 	const isApprovedInstructor = session?.user?.role === "instructor";
 
@@ -22,7 +26,7 @@ export function useAuthDestination(redirect?: string): AuthDestination {
 		fetchStatus: orgFetchStatus,
 	} = useQuery({
 		...getCurrentOrganizationOptions(true),
-		enabled: !!session?.user && !isApprovedInstructor,
+		enabled: hasSettledSession && !isApprovedInstructor,
 		retry: false,
 	});
 
@@ -33,7 +37,7 @@ export function useAuthDestination(redirect?: string): AuthDestination {
 		fetchStatus: instructorFetchStatus,
 	} = useQuery({
 		...getInstructorAccessOptions(true),
-		enabled: !!session?.user,
+		enabled: hasSettledSession,
 		retry: false,
 	});
 
