@@ -4,7 +4,6 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { getInstructorAccessOptions } from "#/features/instructor/access/queries";
 import InstructorFinanceView from "#/features/instructor/finance/views";
 import { ReviewPendingArt } from "#/features/instructor/onboarding/components/onboarding-illustrations";
-import { getProfileOptions } from "#/features/instructor/onboarding/queries";
 
 export const Route = createFileRoute("/_protected/instructor/finance/")({
 	component: RouteComponent,
@@ -15,9 +14,7 @@ export const Route = createFileRoute("/_protected/instructor/finance/")({
 
 function RouteComponent() {
 	const { data: access } = useQuery(getInstructorAccessOptions());
-	const { data: profile } = useQuery(getProfileOptions());
-	const canView =
-		!!access?.hasFullAccess && profile?.verificationStatus === "approved";
+	const canView = !!access?.hasFullAccess;
 
 	if (!canView) {
 		return (

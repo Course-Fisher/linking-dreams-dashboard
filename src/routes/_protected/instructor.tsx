@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { NotFoundView } from "#/components/shared/not-found";
 import { getInstructorAccessOptions } from "#/features/instructor/access/queries";
 import InstructorSidebar from "#/features/instructor/layout/instructor-sidebar";
-import { getProfileOptions } from "#/features/instructor/onboarding/queries";
 import { CurrentAccessProvider } from "#/features/shared/organization/current-access-context";
 import { useTourAutostart } from "#/features/shared/tutorial";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
@@ -33,20 +32,14 @@ function RouteComponent() {
 		enabled: !!session?.user,
 		retry: false,
 	});
-	const { data: profile, isLoading: isProfileLoading } = useQuery({
-		...getProfileOptions(),
-		enabled: !!session?.user,
-	});
-
-	const isApproved = profile?.verificationStatus === "approved";
-	const isOnboarded = !!access?.hasFullAccess && isApproved;
+	const isOnboarded = !!access?.hasFullAccess;
 	const hasInstructorIntent =
-		!!profile || session?.user.accountType === "instructor";
+		!!access || session?.user.accountType === "instructor";
 
 	useTourAutostart("instructor", isOnboarded);
 
 	useEffect(() => {
-		if (isPending || isAccessLoading || isProfileLoading) return;
+		if (isPending || isAccessLoading) return;
 
 		if (!session?.user) {
 			navigate({ to: "/login", replace: true });
@@ -64,14 +57,13 @@ function RouteComponent() {
 	}, [
 		isPending,
 		isAccessLoading,
-		isProfileLoading,
 		session,
 		isOnboarded,
 		hasInstructorIntent,
 		navigate,
 	]);
 
-	if (isPending || isAccessLoading || isProfileLoading || !session?.user) {
+	if (isPending || isAccessLoading || !session?.user) {
 		return <SessionVerifyingState />;
 	}
 
@@ -91,9 +83,7 @@ function RouteComponent() {
 				sidebar={
 					<InstructorSidebar
 						user={session.user as IUser}
-						profileImage={
-							(session.user as IUser).image ?? profile?.profileImage
-						}
+						profileImage={(session.user as IUser).image}
 						isOnboarded={isOnboarded}
 					/>
 				}

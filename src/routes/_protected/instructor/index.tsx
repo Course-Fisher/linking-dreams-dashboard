@@ -75,9 +75,11 @@ const EMPTY_OVERVIEW: IInstructorDashboardOverview = {
 
 function InstructorDashboard() {
 	const { data: access } = useQuery(getInstructorAccessOptions());
-	const { data: profile } = useQuery(getProfileOptions());
-	const isApproved = profile?.verificationStatus === "approved";
-	const canViewDashboard = !!access?.hasFullAccess && isApproved;
+	const canViewDashboard = !!access?.hasFullAccess;
+	const { data: profile } = useQuery({
+		...getProfileOptions(),
+		enabled: !canViewDashboard,
+	});
 
 	const {
 		data: overview,

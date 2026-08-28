@@ -13,6 +13,8 @@ export function useAuthDestination(redirect?: string): AuthDestination {
 	const { data: session, isPending: isSessionPending } =
 		authClient.useSession();
 
+	const isApprovedInstructor = session?.user?.role === "instructor";
+
 	const {
 		data: organization,
 		isPending: isOrgPending,
@@ -20,7 +22,7 @@ export function useAuthDestination(redirect?: string): AuthDestination {
 		fetchStatus: orgFetchStatus,
 	} = useQuery({
 		...getCurrentOrganizationOptions(true),
-		enabled: !!session?.user,
+		enabled: !!session?.user && !isApprovedInstructor,
 		retry: false,
 	});
 
