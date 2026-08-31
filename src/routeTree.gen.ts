@@ -9,9 +9,12 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DeleteAccountIndexRouteImport } from './routes/delete-account/index'
+import { Route as DeleteAccountConfirmRouteImport } from './routes/delete-account/confirm'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as ProtectedOnboardingRouteImport } from './routes/_protected/onboarding'
 import { Route as ProtectedInstructorRouteImport } from './routes/_protected/instructor'
@@ -87,6 +90,11 @@ import { Route as ProtectedAdminCoursesCourseIdSectionsSectionIdRouteRouteImport
 import { Route as ProtectedInstructorCoursesCourseIdSectionsSectionIdIndexRouteImport } from './routes/_protected/instructor/courses/$courseId/sections/$sectionId/index'
 import { Route as ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRouteImport } from './routes/_protected/admin/courses/$courseId/sections/$sectionId/index'
 
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProtectedRoute = ProtectedRouteImport.update({
   id: '/_protected',
   getParentRoute: () => rootRouteImport,
@@ -98,6 +106,16 @@ const AuthRoute = AuthRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteAccountIndexRoute = DeleteAccountIndexRouteImport.update({
+  id: '/delete-account/',
+  path: '/delete-account/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteAccountConfirmRoute = DeleteAccountConfirmRouteImport.update({
+  id: '/delete-account/confirm',
+  path: '/delete-account/confirm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
@@ -538,6 +556,7 @@ const ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/accept-invite': typeof AuthAcceptInviteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
@@ -548,6 +567,8 @@ export interface FileRoutesByFullPath {
   '/instructor': typeof ProtectedInstructorRouteWithChildren
   '/onboarding': typeof ProtectedOnboardingRoute
   '/admin/login': typeof AdminLoginRoute
+  '/delete-account/confirm': typeof DeleteAccountConfirmRoute
+  '/delete-account/': typeof DeleteAccountIndexRoute
   '/admin/courses': typeof ProtectedAdminCoursesRouteRouteWithChildren
   '/admin/enrollments': typeof ProtectedAdminEnrollmentsRouteRouteWithChildren
   '/admin/finance': typeof ProtectedAdminFinanceRouteRouteWithChildren
@@ -615,6 +636,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/accept-invite': typeof AuthAcceptInviteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
@@ -623,6 +645,8 @@ export interface FileRoutesByTo {
   '/verify-email': typeof AuthVerifyEmailRoute
   '/onboarding': typeof ProtectedOnboardingRoute
   '/admin/login': typeof AdminLoginRoute
+  '/delete-account/confirm': typeof DeleteAccountConfirmRoute
+  '/delete-account': typeof DeleteAccountIndexRoute
   '/admin': typeof ProtectedAdminIndexRoute
   '/instructor': typeof ProtectedInstructorIndexRoute
   '/admin/categories/create': typeof ProtectedAdminCategoriesCreateRoute
@@ -679,6 +703,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteWithChildren
   '/_protected': typeof ProtectedRouteWithChildren
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/_auth/accept-invite': typeof AuthAcceptInviteRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
@@ -689,6 +714,8 @@ export interface FileRoutesById {
   '/_protected/instructor': typeof ProtectedInstructorRouteWithChildren
   '/_protected/onboarding': typeof ProtectedOnboardingRoute
   '/admin/login': typeof AdminLoginRoute
+  '/delete-account/confirm': typeof DeleteAccountConfirmRoute
+  '/delete-account/': typeof DeleteAccountIndexRoute
   '/_protected/admin/courses': typeof ProtectedAdminCoursesRouteRouteWithChildren
   '/_protected/admin/enrollments': typeof ProtectedAdminEnrollmentsRouteRouteWithChildren
   '/_protected/admin/finance': typeof ProtectedAdminFinanceRouteRouteWithChildren
@@ -758,6 +785,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/privacy-policy'
     | '/accept-invite'
     | '/forgot-password'
     | '/login'
@@ -768,6 +796,8 @@ export interface FileRouteTypes {
     | '/instructor'
     | '/onboarding'
     | '/admin/login'
+    | '/delete-account/confirm'
+    | '/delete-account/'
     | '/admin/courses'
     | '/admin/enrollments'
     | '/admin/finance'
@@ -835,6 +865,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/privacy-policy'
     | '/accept-invite'
     | '/forgot-password'
     | '/login'
@@ -843,6 +874,8 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/onboarding'
     | '/admin/login'
+    | '/delete-account/confirm'
+    | '/delete-account'
     | '/admin'
     | '/instructor'
     | '/admin/categories/create'
@@ -898,6 +931,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_auth'
     | '/_protected'
+    | '/privacy-policy'
     | '/_auth/accept-invite'
     | '/_auth/forgot-password'
     | '/_auth/login'
@@ -908,6 +942,8 @@ export interface FileRouteTypes {
     | '/_protected/instructor'
     | '/_protected/onboarding'
     | '/admin/login'
+    | '/delete-account/confirm'
+    | '/delete-account/'
     | '/_protected/admin/courses'
     | '/_protected/admin/enrollments'
     | '/_protected/admin/finance'
@@ -978,11 +1014,21 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRouteWithChildren
   ProtectedRoute: typeof ProtectedRouteWithChildren
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  DeleteAccountConfirmRoute: typeof DeleteAccountConfirmRoute
+  DeleteAccountIndexRoute: typeof DeleteAccountIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_protected': {
       id: '/_protected'
       path: ''
@@ -1002,6 +1048,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-account/': {
+      id: '/delete-account/'
+      path: '/delete-account'
+      fullPath: '/delete-account/'
+      preLoaderRoute: typeof DeleteAccountIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-account/confirm': {
+      id: '/delete-account/confirm'
+      path: '/delete-account/confirm'
+      fullPath: '/delete-account/confirm'
+      preLoaderRoute: typeof DeleteAccountConfirmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/login': {
@@ -1913,7 +1973,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRouteWithChildren,
   ProtectedRoute: ProtectedRouteWithChildren,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   AdminLoginRoute: AdminLoginRoute,
+  DeleteAccountConfirmRoute: DeleteAccountConfirmRoute,
+  DeleteAccountIndexRoute: DeleteAccountIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
