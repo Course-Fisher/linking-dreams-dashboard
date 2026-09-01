@@ -33,7 +33,7 @@ export function BrandLogo() {
 			/>
 			<img
 				src="/logo.svg"
-				alt="Linking Dreams"
+				alt="Coursefisher"
 				className="h-8 w-auto max-w-full object-contain group-data-[collapsible=icon]:hidden"
 			/>
 		</>

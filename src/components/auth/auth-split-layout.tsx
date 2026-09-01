@@ -165,9 +165,13 @@ export function AuthFormPanel({
 			</div>
 
 			<div className="relative flex items-center gap-2 p-6 lg:hidden">
-				<span className="text-sm font-bold tracking-[0.04em]">
-					Coursefisher
-				</span>
+				<img
+					src="/logo.svg"
+					alt="Coursefisher"
+					width={106}
+					height={40}
+					className="h-8 w-auto"
+				/>
 			</div>
 			<div className="relative flex w-full flex-1 justify-center px-6 py-10">
 				<div className={cn("my-auto w-full max-w-sm", contentClassName)}>

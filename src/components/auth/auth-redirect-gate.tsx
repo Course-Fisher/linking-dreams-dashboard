@@ -1,9 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import {
-	FeatureLoadingArt,
-	featureGlyphs,
-} from "#/components/shared/empty-state-art";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Button } from "#/components/ui/button";
 import {
@@ -84,15 +80,7 @@ export function AuthRedirectGate({
 
 	return (
 		<div className="flex min-h-[60svh] flex-col">
-			<LoadingState
-				art={
-					<FeatureLoadingArt
-						glyph={featureGlyphs.session}
-						label={loadingLabel}
-					/>
-				}
-				text={`${loadingLabel}…`}
-			/>
+			<LoadingState text={`${loadingLabel}…`} />
 		</div>
 	);
 }
