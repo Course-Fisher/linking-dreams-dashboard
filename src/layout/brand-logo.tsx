@@ -1,5 +1,3 @@
-import { useTranslation } from "#/lib/i18n";
-
 export function BrandMark({ className }: { className?: string }) {
 	return (
 		<svg
@@ -25,26 +23,19 @@ export function BrandMark({ className }: { className?: string }) {
 }
 
 export function BrandLogo() {
-	const { t } = useTranslation();
-
 	return (
 		<>
-			<div className="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg">
-				<img
-					src="/favicon.svg"
-					alt=""
-					aria-hidden="true"
-					className="size-full object-contain"
-				/>
-			</div>
-			<div className="grid flex-1 text-left leading-tight">
-				<span className="truncate font-heading text-sm font-bold tracking-tight">
-					Course<span className="text-sidebar-primary">fisher</span>
-				</span>
-				<span className="truncate text-[11px] text-sidebar-foreground/60">
-					{t("brand.tagline")}
-				</span>
-			</div>
+			<img
+				src="/favicon.svg"
+				alt=""
+				aria-hidden="true"
+				className="hidden size-8 shrink-0 object-contain group-data-[collapsible=icon]:block"
+			/>
+			<img
+				src="/logo.svg"
+				alt="Linking Dreams"
+				className="h-8 w-auto max-w-full object-contain group-data-[collapsible=icon]:hidden"
+			/>
 		</>
 	);
 }

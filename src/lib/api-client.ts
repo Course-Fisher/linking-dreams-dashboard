@@ -53,6 +53,10 @@ api.interceptors.response.use(
 		if (error.config?.headers.get("X-Silent-Error") === "true") {
 			return Promise.reject(error);
 		}
+		const method = (error.config?.method ?? "get").toLowerCase();
+		if (method === "get" || method === "head") {
+			return Promise.reject(error);
+		}
 		const message =
 			error.response?.data?.message || fallbackMessages["errors.generic"];
 		toast.error(message);
