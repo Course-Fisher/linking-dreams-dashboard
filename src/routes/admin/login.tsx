@@ -83,12 +83,12 @@ function RouteComponent() {
 	});
 
 	return (
-		<div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-neutral-950 p-6">
+		<div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-[#16050c] p-6">
 			<div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-size-[36px_36px] mask-[radial-gradient(ellipse_70%_60%_at_50%_40%,black_40%,transparent_100%)]" />
 
 			<div className="relative z-10 w-full max-w-sm">
 				<div className="mb-8 text-center">
-					<span className="font-mono text-xs tracking-[0.2em] text-emerald-400/90">
+					<span className="font-mono text-xs tracking-[0.2em] text-primary/90">
 						[ ADMIN<span className="animate-pulse">_</span> ]
 					</span>
 					<img
@@ -137,7 +137,7 @@ function RouteComponent() {
 												autoComplete="username"
 												autoCapitalize="none"
 												spellCheck={false}
-												className="border-white/10 bg-black/30 text-white placeholder:text-white/30 focus-visible:border-emerald-400/50 focus-visible:ring-emerald-400/20"
+												className="border-white/10 bg-black/30 text-white placeholder:text-white/30 focus-visible:border-primary/50 focus-visible:ring-primary/20"
 											/>
 											{isInvalid && (
 												<FieldError errors={field.state.meta.errors} />
@@ -168,7 +168,7 @@ function RouteComponent() {
 												aria-invalid={isInvalid}
 												placeholder="••••••••"
 												autoComplete="current-password"
-												className="border-white/10 bg-black/30 focus-within:border-emerald-400/50 has-[[data-slot=input-group-control]:focus-visible]:border-emerald-400/50 has-[[data-slot=input-group-control]:focus-visible]:ring-emerald-400/20"
+												className="border-white/10 bg-black/30 focus-within:border-primary/50 has-[[data-slot=input-group-control]:focus-visible]:border-primary/50 has-[[data-slot=input-group-control]:focus-visible]:ring-primary/20"
 												inputClassName="text-white placeholder:text-white/30"
 												toggleClassName="text-white/50 hover:text-white"
 											/>
@@ -181,7 +181,7 @@ function RouteComponent() {
 							</form.AppField>
 
 							<form.AppForm>
-								<form.SubmitButton className="w-full bg-emerald-500 text-neutral-950 hover:bg-emerald-400">
+								<form.SubmitButton className="w-full">
 									Sign in
 								</form.SubmitButton>
 							</form.AppForm>

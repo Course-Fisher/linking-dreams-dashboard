@@ -16,11 +16,7 @@ import { AnalyticsEmptyArt } from "#/features/instructor/dashboard/components/da
 import { NeedsAttention } from "#/features/instructor/dashboard/components/needs-attention";
 import { TeachingNow } from "#/features/instructor/dashboard/components/teaching-now";
 import { YourCourses } from "#/features/instructor/dashboard/components/your-courses";
-import {
-	getInstructorDashboardEnrollmentTrendOptions,
-	getInstructorDashboardOverviewOptions,
-	getInstructorDashboardRevenueOptions,
-} from "#/features/instructor/dashboard/queries";
+import { getInstructorHomeOptions } from "#/features/instructor/dashboard/queries";
 import type { IInstructorDashboardOverview } from "#/features/instructor/dashboard/types";
 import {
 	ApplicationRejectedArt,
@@ -125,21 +121,17 @@ function InstructorDashboard() {
 	});
 
 	const {
-		data: overview,
+		data: home,
 		isLoading,
 		error,
 	} = useQuery({
-		...getInstructorDashboardOverviewOptions(),
+		...getInstructorHomeOptions(),
 		enabled: canViewDashboard,
 	});
-	const { data: revenue } = useQuery({
-		...getInstructorDashboardRevenueOptions(),
-		enabled: canViewDashboard,
-	});
-	const { data: enrollmentTrend } = useQuery({
-		...getInstructorDashboardEnrollmentTrendOptions(),
-		enabled: canViewDashboard,
-	});
+
+	const overview = home?.overview;
+	const revenue = home?.revenue;
+	const enrollmentTrend = home?.enrollmentTrend;
 
 	if (!canViewDashboard) {
 		const status = profile?.verificationStatus;
@@ -198,11 +190,11 @@ function InstructorDashboard() {
 					</Button>
 				}
 			>
-				<TeachingNow />
+				<TeachingNow data={home?.teaching} isLoading={isLoading} />
 			</Section>
 
 			<Section id="needs-attention" title="Needs your attention">
-				<NeedsAttention />
+				<NeedsAttention data={home?.actionItems} isLoading={isLoading} />
 			</Section>
 
 			<Section
@@ -216,7 +208,7 @@ function InstructorDashboard() {
 					</Button>
 				}
 			>
-				<YourCourses />
+				<YourCourses courses={home?.courses ?? []} isLoading={isLoading} />
 			</Section>
 
 			<Section id="teaching-totals" title="Totals">

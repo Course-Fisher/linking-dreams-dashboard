@@ -18,6 +18,7 @@ import type {
 	IInstructorClassesParams,
 	IInstructorDashboardOverview,
 	IInstructorDashboardRevenue,
+	IInstructorHome,
 	ITeachingToday,
 } from "./types";
 
@@ -88,26 +89,19 @@ export const fetchInstructorDashboardTransactions = async (
 	return data;
 };
 
-export const fetchInstructorTeachingToday = async () => {
-	const { data } = await axiosInstance.get<ITeachingToday>(
-		"/instructor/dashboard/teaching-today",
-	);
-	return data;
-};
-
-export const fetchInstructorActionItems = async () => {
-	const { data } = await axiosInstance.get<IInstructorActionItems>(
-		"/instructor/dashboard/action-items",
-	);
-	return data;
-};
-
 export const fetchInstructorClasses = async (
 	params?: IInstructorClassesParams,
 ) => {
 	const { data } = await axiosInstance.get<IInstructorClassesPage>(
 		"/instructor/dashboard/classes",
 		{ params },
+	);
+	return data;
+};
+
+export const fetchInstructorHome = async () => {
+	const { data } = await axiosInstance.get<IInstructorHome>(
+		"/instructor/dashboard/home",
 	);
 	return data;
 };

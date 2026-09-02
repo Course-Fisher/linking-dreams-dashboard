@@ -1,10 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CalendarDaysIcon, RadioIcon } from "lucide-react";
 import { Button } from "#/components/ui/button";
 import { Skeleton } from "#/components/ui/skeleton";
-import { getInstructorTeachingTodayOptions } from "../queries";
-import type { IInstructorClass } from "../types";
+import type { IInstructorClass, ITeachingToday } from "../types";
 import { ClassCard } from "./class-card";
 
 function Group({
@@ -35,9 +33,13 @@ function Group({
 	);
 }
 
-export function TeachingNow() {
-	const { data, isLoading } = useQuery(getInstructorTeachingTodayOptions());
-
+export function TeachingNow({
+	data,
+	isLoading,
+}: {
+	data: ITeachingToday | undefined;
+	isLoading: boolean;
+}) {
 	if (isLoading) {
 		return (
 			<div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">

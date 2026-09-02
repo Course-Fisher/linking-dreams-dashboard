@@ -1,19 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { BookOpenIcon, PlusIcon } from "lucide-react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Skeleton } from "#/components/ui/skeleton";
+import type { ICourse } from "#/features/instructor/courses/types";
 import { CourseReadinessBadge } from "#/features/shared/courses/components/readiness-badge";
-import { getInstructorDashboardCoursesOptions } from "../queries";
 
-const PREVIEW_LIMIT = 6;
-
-export function YourCourses() {
-	const { data, isLoading } = useQuery(
-		getInstructorDashboardCoursesOptions({ limit: PREVIEW_LIMIT }),
-	);
-
+export function YourCourses({
+	courses,
+	isLoading,
+}: {
+	courses: ICourse[];
+	isLoading: boolean;
+}) {
 	if (isLoading) {
 		return (
 			<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -23,8 +22,6 @@ export function YourCourses() {
 			</div>
 		);
 	}
-
-	const courses = data?.data ?? [];
 
 	if (courses.length === 0) {
 		return (

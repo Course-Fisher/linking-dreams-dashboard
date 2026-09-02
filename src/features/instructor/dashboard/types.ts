@@ -1,3 +1,4 @@
+import type { ICourse } from "#/features/instructor/courses/types";
 import type { ModuleStatus } from "#/features/shared/course-modules/types";
 import type {
 	DashboardOverviewBase,
@@ -59,4 +60,13 @@ export interface IInstructorClassesPage {
 		total: number;
 		totalPages: number;
 	};
+}
+
+export interface IInstructorHome {
+	overview: IInstructorDashboardOverview;
+	revenue: IInstructorDashboardRevenue;
+	enrollmentTrend: IEnrollmentTrend[];
+	teaching: ITeachingToday;
+	actionItems: IInstructorActionItems;
+	courses: ICourse[];
 }

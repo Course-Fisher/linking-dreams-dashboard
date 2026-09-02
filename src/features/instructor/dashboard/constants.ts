@@ -13,9 +13,7 @@ export const instructorDashboardKeys = {
 		[...instructorDashboardKeys.all, "enrollments", params] as const,
 	transactions: (params?: Record<string, unknown>) =>
 		[...instructorDashboardKeys.all, "transactions", params] as const,
-	teachingToday: () =>
-		[...instructorDashboardKeys.all, "teachingToday"] as const,
-	actionItems: () => [...instructorDashboardKeys.all, "actionItems"] as const,
+	home: () => [...instructorDashboardKeys.all, "home"] as const,
 	classes: (params?: Record<string, unknown>) =>
 		[...instructorDashboardKeys.all, "classes", params] as const,
 };

@@ -20,8 +20,6 @@ const BRAND_COPY = {
 				for it.
 			</>
 		),
-		quote: "The platform paid for itself within my first cohort.",
-		quoteBy: "Instructor, Web Development Bootcamp",
 	},
 	login: {
 		overline: "Welcome back",
@@ -34,8 +32,6 @@ const BRAND_COPY = {
 				left off.
 			</>
 		),
-		quote: "Logging back in takes ten seconds, my students never notice I was gone.",
-		quoteBy: "Instructor, UI/UX Design Track",
 	},
 	onboarding: {
 		overline: "Instructor onboarding",
@@ -48,8 +44,6 @@ const BRAND_COPY = {
 				ready.
 			</>
 		),
-		quote: "Submitting my profile took two minutes, I was teaching my first cohort that month.",
-		quoteBy: "Instructor, Data Science Fundamentals",
 	},
 } as const;
 
@@ -70,11 +64,8 @@ export function AuthBrandPanel() {
 	const copy = BRAND_COPY[variant];
 
 	return (
-		<div className="relative hidden overflow-hidden border-[#4fb8b2] bg-[#0f2b30] text-[#f3faf5] lg:flex lg:w-[42%] lg:flex-col lg:justify-between lg:border-r-2 lg:p-12">
-			<AuthBrandGraphic
-				variant={variant === "login" ? "login" : "signup"}
-				className="absolute inset-y-0 right-0 h-full w-[92%] opacity-90"
-			/>
+		<div className="relative hidden overflow-hidden bg-[#16050c] text-[#fef6f9] lg:flex lg:w-[44%] lg:flex-col lg:justify-between lg:p-12">
+			<AuthBrandGraphic className="absolute inset-y-0 right-0 h-full w-[92%]" />
 
 			<div
 				className={cn(
@@ -83,7 +74,7 @@ export function AuthBrandPanel() {
 				)}
 			/>
 
-			<Link to="/" className="relative z-10 inline-flex flex-col gap-1.5">
+			<Link to="/" className="relative z-10 inline-block">
 				<img
 					src="/logo.svg"
 					alt="Coursefisher"
@@ -91,40 +82,19 @@ export function AuthBrandPanel() {
 					height={50}
 					className="h-10 w-auto"
 				/>
-				<span className="h-px w-10 bg-[#4fb8b2]" />
 			</Link>
 
 			<div className="relative z-10 max-w-md">
-				<span
-					className={cn(
-						DISPLAY_FONT,
-						"block text-[5.5rem] leading-none text-[#4fb8b2] opacity-15",
-					)}
-					aria-hidden
-				>
-					&ldquo;
-				</span>
-				<span className="-mt-10 block text-xs font-bold tracking-[0.24em] text-[#f3faf5]/55 uppercase">
+				<span className="block text-xs font-bold tracking-[0.24em] text-[#d22c83] uppercase">
 					{copy.overline}
 				</span>
 				<p
 					className={cn(
 						DISPLAY_FONT,
-						"mt-4 text-[2.6rem] leading-[1.08] font-medium tracking-[-0.01em]",
+						"mt-3 text-[2.75rem] leading-[1.08] font-medium tracking-[-0.01em]",
 					)}
 				>
 					{copy.headline}
-				</p>
-				<p
-					className={cn(
-						DISPLAY_FONT,
-						"mt-6 text-base leading-relaxed text-[#f3faf5]/70 italic",
-					)}
-				>
-					&ldquo;{copy.quote}&rdquo;
-				</p>
-				<p className="mt-2 text-xs tracking-wide text-[#f3faf5]/45">
-					- {copy.quoteBy}
 				</p>
 			</div>
 
@@ -132,12 +102,12 @@ export function AuthBrandPanel() {
 				{STATS.map((stat, i) => (
 					<div
 						key={stat.label}
-						className={i > 0 ? "border-l border-[#f3faf5]/20 pl-6" : undefined}
+						className={i > 0 ? "border-l border-[#fef6f9]/15 pl-6" : undefined}
 					>
-						<div className={cn(DISPLAY_FONT, "text-2xl font-medium")}>
+						<div className={cn(DISPLAY_FONT, "text-xl font-medium")}>
 							{stat.value}
 						</div>
-						<div className="mt-1 text-[0.65rem] tracking-[0.1em] text-[#f3faf5]/50 uppercase">
+						<div className="mt-1 text-[0.65rem] tracking-[0.1em] text-[#fef6f9]/45 uppercase">
 							{stat.label}
 						</div>
 					</div>
@@ -160,8 +130,7 @@ export function AuthFormPanel({
 				className="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden"
 				aria-hidden
 			>
-				<div className="absolute -top-40 -right-40 h-96 w-96 transform-gpu rounded-full bg-[#4fb8b2]/[0.08] blur-3xl dark:bg-[#4fb8b2]/20" />
-				<div className="absolute -bottom-48 -left-24 h-72 w-72 transform-gpu rounded-full bg-[#4fb8b2]/[0.05] blur-3xl dark:bg-[#4fb8b2]/[0.12]" />
+				<div className="absolute -top-40 -right-40 h-96 w-96 transform-gpu rounded-full bg-primary/[0.06] blur-3xl dark:bg-primary/15" />
 			</div>
 
 			<div className="relative flex items-center gap-2 p-6 lg:hidden">

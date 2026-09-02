@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
 	CheckCircle2Icon,
@@ -10,7 +9,6 @@ import {
 } from "lucide-react";
 import { Skeleton } from "#/components/ui/skeleton";
 import { formatNumber } from "#/lib/format";
-import { getInstructorActionItemsOptions } from "../queries";
 import type { IInstructorActionItems } from "../types";
 
 type Item = {
@@ -53,9 +51,13 @@ const ITEMS: Item[] = [
 	},
 ];
 
-export function NeedsAttention() {
-	const { data, isLoading } = useQuery(getInstructorActionItemsOptions());
-
+export function NeedsAttention({
+	data,
+	isLoading,
+}: {
+	data: IInstructorActionItems | undefined;
+	isLoading: boolean;
+}) {
 	if (isLoading) {
 		return (
 			<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
