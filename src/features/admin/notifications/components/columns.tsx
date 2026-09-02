@@ -1,6 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { TrashIcon } from "lucide-react";
-import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -69,9 +68,8 @@ export function getNotificationColumns({
 		},
 		{
 			accessorKey: "type",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Type" />
-			),
+			header: "Type",
+			enableSorting: false,
 			cell: ({ row }) => (
 				<Badge variant={TYPE_VARIANT[row.original.type] ?? "neutral"}>
 					{row.original.type.replace(/_/g, " ")}
@@ -80,9 +78,8 @@ export function getNotificationColumns({
 		},
 		{
 			accessorKey: "isRead",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Status" />
-			),
+			header: "Status",
+			enableSorting: false,
 			cell: ({ row }) => {
 				const count = row.original.recipientCount ?? 1;
 				if (count > 1) {
@@ -101,9 +98,8 @@ export function getNotificationColumns({
 		},
 		{
 			accessorKey: "createdAt",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="When" />
-			),
+			header: "When",
+			enableSorting: false,
 			cell: ({ row }) => formatDateTime(row.original.createdAt),
 		},
 	];

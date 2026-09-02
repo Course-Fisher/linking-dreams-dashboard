@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MemberFormDialog as SharedMemberFormDialog } from "#/features/shared/organization/components/member-form-dialog";
 import { organizationKeys } from "../constants";
 import { useCreateMember, useUpdateMemberProfile } from "../mutations";
-import { getMembersOptions, getRolesOptions } from "../queries";
+import { getRolesOptions } from "../queries";
 import type { IMember } from "../types";
 import { SEED_ROLES } from "./roles-columns";
 
@@ -19,7 +19,6 @@ export function MemberFormDialog({
 }: MemberFormDialogProps) {
 	const queryClient = useQueryClient();
 	const { data: roles } = useQuery(getRolesOptions());
-	const { data: members } = useQuery(getMembersOptions());
 
 	const createConfig = useCreateMember();
 	const updateConfig = useUpdateMemberProfile();
@@ -30,9 +29,6 @@ export function MemberFormDialog({
 			email: string;
 			username?: string;
 			password: string;
-			designation?: string;
-			department?: string;
-			lineManagerId?: string | null;
 			role: string;
 		}) => {
 			if (member) {
@@ -43,9 +39,6 @@ export function MemberFormDialog({
 							value.username && value.username !== member.username
 								? value.username
 								: undefined,
-						designation: value.designation,
-						department: value.department,
-						lineManagerId: value.lineManagerId,
 						role: value.role,
 					},
 				});
@@ -56,9 +49,6 @@ export function MemberFormDialog({
 				username: value.username ?? "",
 				password: value.password,
 				role: value.role,
-				designation: value.designation,
-				department: value.department,
-				lineManagerId: value.lineManagerId ?? undefined,
 			});
 		},
 		onSuccess: () => {
@@ -77,12 +67,6 @@ export function MemberFormDialog({
 				.map((role) => ({
 					label: role.role,
 					value: role.role,
-				}))}
-			memberOptions={(members ?? [])
-				.filter((candidate) => candidate.id !== member?.id)
-				.map((candidate) => ({
-					label: candidate.user.name || candidate.user.email,
-					value: candidate.id,
 				}))}
 			isPending={mutation.isPending}
 			onSubmit={(value) => mutation.mutate(value)}

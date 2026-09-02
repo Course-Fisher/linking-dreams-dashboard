@@ -1,6 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { AwardIcon, DownloadIcon } from "lucide-react";
-import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -49,9 +48,8 @@ export function getIssuedCertificateColumns(): ColumnDef<ICertificate>[] {
 		{
 			id: "issuedAt",
 			accessorKey: "issuedAt",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Issued" />
-			),
+			header: "Issued",
+			enableSorting: false,
 			cell: ({ row }) => formatDate(row.original.issuedAt),
 		},
 		{

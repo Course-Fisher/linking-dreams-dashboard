@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { DraggableList } from "#/components/shared/draggable-list";
+import { Accordion } from "#/components/ui/accordion";
 import { sectionsKeys } from "#/features/admin/courses/constants";
 import { useReorderSections } from "#/features/admin/courses/mutations";
 import type { ISection } from "#/features/admin/courses/types";
@@ -12,7 +13,6 @@ interface SectionListProps {
 	courseId: string;
 	courseIsFree?: boolean;
 	courseIsPublished?: boolean;
-	onSelectSection: (section: ISection) => void;
 }
 
 export function SectionList({
@@ -20,7 +20,6 @@ export function SectionList({
 	courseId,
 	courseIsFree,
 	courseIsPublished,
-	onSelectSection,
 }: SectionListProps) {
 	const queryClient = useQueryClient();
 	const reorderMutation = useReorderSections(courseId);
@@ -41,7 +40,7 @@ export function SectionList({
 	}
 
 	return (
-		<div className="flex flex-col gap-2">
+		<Accordion type="single" collapsible className="flex flex-col gap-2">
 			<DraggableList
 				items={sections}
 				getItemId={(item) => item.id}
@@ -51,7 +50,6 @@ export function SectionList({
 					<SectionItem
 						item={item}
 						index={index}
-						onSelect={onSelectSection}
 						courseIsFree={courseIsFree}
 						courseIsPublished={courseIsPublished}
 					/>
@@ -59,6 +57,6 @@ export function SectionList({
 				onReorder={handleReorder}
 				isPending={reorderMutation.isPending}
 			/>
-		</div>
+		</Accordion>
 	);
 }

@@ -11,7 +11,7 @@ import {
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
 import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-illustrations";
-import { SettlementDetailSheet } from "#/features/shared/finance/components/settlement-detail-sheet";
+import { SettlementDetailDialog } from "#/features/shared/finance/components/settlement-detail-dialog";
 import { getSettlementsOptions } from "#/features/shared/finance/queries";
 import type { ISettlement } from "#/features/shared/finance/types";
 import { formatDateTime } from "#/lib/date";
@@ -122,7 +122,7 @@ export function SettlementHistoryTable({
 				onRowClick={setSelected}
 			/>
 			{selected && (
-				<SettlementDetailSheet
+				<SettlementDetailDialog
 					key={selected.id}
 					settlement={selected}
 					viewerRole={viewerRole}

@@ -66,7 +66,7 @@ export function CertificateDesignView({ courseId }: CertificatesViewProps) {
 					</div>
 				}
 				isLoading={isLoading}
-				isEmpty={!isLoading && certificates.length === 0}
+				isEmpty={!isLoading && certificates.length === 0 && page === 1}
 				empty={
 					<EmptyState
 						icon={<AwardIcon className="size-6" />}

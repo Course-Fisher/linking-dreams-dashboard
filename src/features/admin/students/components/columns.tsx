@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
-import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import type { IStudent } from "#/features/admin/students/types";
@@ -44,16 +43,14 @@ export const studentColumns = (
 ): ColumnDef<IStudent>[] => [
 	{
 		accessorKey: "name",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Name" />
-		),
+		header: "Name",
+		enableSorting: false,
 		cell: ({ row }) => <StudentNameCell student={row.original} />,
 	},
 	{
 		accessorKey: "createdAt",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Joined" />
-		),
+		header: "Joined",
+		enableSorting: false,
 		cell: ({ row }) => formatDate(row.original.createdAt),
 	},
 	{

@@ -23,13 +23,6 @@ export function LessonItem({ item, sectionId }: LessonItemProps) {
 	return (
 		<SharedLessonItem
 			item={item}
-			onTogglePublish={() =>
-				updateMutation.mutate({
-					id: item.id,
-					data: { isPublished: !item.isPublished },
-				})
-			}
-			isTogglePending={updateMutation.isPending}
 			isEditOpen={isEditOpen}
 			onEditOpenChange={setIsEditOpen}
 			onEditSubmit={(values) =>

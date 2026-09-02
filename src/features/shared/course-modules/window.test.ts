@@ -58,13 +58,17 @@ describe("module date vs course window", () => {
 	});
 
 	it("accepts an in-window date either way", () => {
-		expect(check(buildModuleSchema(course, undefined), "2026-09-15")).toBeNull();
+		expect(
+			check(buildModuleSchema(course, undefined), "2026-09-15"),
+		).toBeNull();
 		expect(
 			check(buildModuleSchema(course, "2026-11-10"), "2026-09-15"),
 		).toBeNull();
 	});
 
 	it("is unaffected when the course has no window", () => {
-		expect(check(buildModuleSchema(undefined, undefined), "2030-01-01")).toBeNull();
+		expect(
+			check(buildModuleSchema(undefined, undefined), "2030-01-01"),
+		).toBeNull();
 	});
 });

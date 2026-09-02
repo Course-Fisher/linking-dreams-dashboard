@@ -27,7 +27,7 @@ import {
 	getChatUnreadForCourseOptions,
 } from "../queries";
 import type { IChatMessageRow } from "../types";
-import { ChatMembersSheet } from "./chat-members-sheet";
+import { ChatMembersDialog } from "./chat-members-dialog";
 import { ChatMessageActions } from "./chat-message-actions";
 import { ChatMessageBody } from "./chat-message-body";
 
@@ -132,7 +132,7 @@ export function CourseChatPanel({
 	return (
 		<div className={cn("flex min-h-0 flex-1 flex-col gap-3", className)}>
 			<div className="flex shrink-0 items-center gap-2">
-				<ChatMembersSheet courseId={courseId} />
+				<ChatMembersDialog courseId={courseId} />
 				{unread && unread.unreadCount > 0 && (
 					<Badge variant="info">{unread.unreadCount} unread</Badge>
 				)}

@@ -82,15 +82,25 @@ export function LessonForm({
 			art: LessonContentArt,
 			canAdvance: () => true,
 			render: () => (
-				<form.AppField name="videoUrl">
-					{(field) => (
-						<field.TextField
-							label="Video URL"
-							description="Optional"
-							placeholder="https://..."
-						/>
-					)}
-				</form.AppField>
+				<>
+					<form.AppField name="videoUrl">
+						{(field) => (
+							<field.TextField
+								label="Video URL"
+								description="Optional"
+								placeholder="https://..."
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="isPublished">
+						{(field) => (
+							<field.SwitchField
+								title="Published"
+								description="Published lessons are visible to enrolled students."
+							/>
+						)}
+					</form.AppField>
+				</>
 			),
 		},
 	];

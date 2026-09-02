@@ -1,6 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { PencilIcon } from "lucide-react";
-import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -56,13 +55,8 @@ export function getTransactionColumns(
 		{
 			id: "amount",
 			accessorKey: "amount",
-			header: ({ column }) => (
-				<DataTableColumnHeader
-					column={column}
-					title="Amount"
-					className="justify-end"
-				/>
-			),
+			header: () => <div className="justify-end">Amount</div>,
+			enableSorting: false,
 			cell: ({ row }) => (
 				<div className="text-right">{formatMoney(row.original.amount)}</div>
 			),
@@ -70,9 +64,8 @@ export function getTransactionColumns(
 		{
 			id: "status",
 			accessorKey: "status",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Status" />
-			),
+			header: "Status",
+			enableSorting: false,
 			cell: ({ row }) => (
 				<>
 					<Badge
@@ -93,9 +86,8 @@ export function getTransactionColumns(
 		{
 			id: "createdAt",
 			accessorKey: "createdAt",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Requested" />
-			),
+			header: "Requested",
+			enableSorting: false,
 			cell: ({ row }) => (
 				<span className="text-sm text-muted-foreground">
 					{formatDateTime(row.original.createdAt)}

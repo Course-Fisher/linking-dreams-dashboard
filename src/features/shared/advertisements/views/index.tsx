@@ -10,10 +10,7 @@ import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { Button } from "#/components/ui/button";
-import {
-	AdvertisementFilters,
-	isAdvertisementsFiltered,
-} from "#/features/shared/advertisements/components/advertisement-filters";
+import { AdvertisementFilters } from "#/features/shared/advertisements/components/advertisement-filters";
 import { getAdvertisementColumns } from "#/features/shared/advertisements/components/columns";
 import { AdvertisementDetailDialog } from "#/features/shared/advertisements/components/detail-dialog";
 import { AdvertisementForm } from "#/features/shared/advertisements/components/form";
@@ -54,7 +51,6 @@ export function AdvertisementsView() {
 		}),
 	);
 	const advertisements = data?.data ?? [];
-	const isFiltered = isAdvertisementsFiltered(search);
 
 	const deleteMutation = useMutation({
 		...useDeleteAdvertisement(() => {
@@ -90,17 +86,10 @@ export function AdvertisementsView() {
 				title="Advertisements"
 				description="Manage advertisements shown across the site, pick a type, placement, and (optionally) a course to attach it to."
 				isLoading={isLoading}
-				isEmpty={!isFiltered && advertisements.length === 0}
 				loading={
 					<LoadingState
 						art={<GenericEmptyArt />}
 						text="Loading advertisements…"
-					/>
-				}
-				empty={
-					<EmptyState
-						art={<GenericEmptyArt />}
-						title="No advertisements yet, create one to feature it on a screen."
 					/>
 				}
 			>
@@ -116,6 +105,12 @@ export function AdvertisementsView() {
 						});
 					}}
 					isFetching={isFetching}
+					emptyMessage={
+						<EmptyState
+							art={<GenericEmptyArt />}
+							title="No advertisements yet, create one to feature it on a screen."
+						/>
+					}
 					toolbar={<AdvertisementFilters />}
 					actions={
 						canCreate && (

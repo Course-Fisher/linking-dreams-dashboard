@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
-import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import type { IStudent } from "#/features/instructor/students/types";
 import { formatDate } from "#/lib/date";
 
@@ -22,22 +21,19 @@ function StudentNameCell({ student }: { student: IStudent }) {
 export const instructorStudentColumns: ColumnDef<IStudent>[] = [
 	{
 		accessorKey: "name",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Name" />
-		),
+		header: "Name",
+		enableSorting: false,
 		cell: ({ row }) => <StudentNameCell student={row.original} />,
 	},
 	{
 		accessorKey: "email",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Email" />
-		),
+		header: "Email",
+		enableSorting: false,
 	},
 	{
 		accessorKey: "createdAt",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Joined" />
-		),
+		header: "Joined",
+		enableSorting: false,
 		cell: ({ row }) => formatDate(row.original.createdAt),
 	},
 ];

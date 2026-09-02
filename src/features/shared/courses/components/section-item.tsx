@@ -2,30 +2,39 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVerticalIcon } from "lucide-react";
-import { CreatorBadge } from "#/components/shared/creator-badge";
+import { GripVerticalIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import type { ReactNode } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import {
+	AccordionContent,
+	AccordionItem,
+	AccordionTrigger,
+} from "#/components/ui/accordion";
 import { Badge } from "#/components/ui/badge";
-import { Button } from "#/components/ui/button";
 import {
 	Item,
 	ItemActions,
 	ItemContent,
 	ItemDescription,
+	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
+import {
+	PUBLISH_MEDIA,
+	PUBLISH_ROW,
+	publishStyle,
+} from "#/features/shared/courses/components/publish-styles";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import type { ICreateSectionPayload } from "#/features/shared/sections/schema";
 import type { ISection } from "#/features/shared/sections/types";
 import { cn } from "#/lib/utils";
-import { RowActions } from "./row-actions";
+import { IconAction } from "./row-actions";
 import { SectionForm } from "./section-form";
 
 interface SectionItemProps {
 	item: ISection;
 	index: number;
-	onTogglePublish: () => void;
-	isTogglePending?: boolean;
 	isEditOpen: boolean;
 	onEditOpenChange: (open: boolean) => void;
 	onEditSubmit: (values: ICreateSectionPayload) => void;
@@ -34,15 +43,13 @@ interface SectionItemProps {
 	onDeleteOpenChange: (open: boolean) => void;
 	onDelete: () => void;
 	isDeletePending: boolean;
-	onSelect: () => void;
+	lessons?: ReactNode;
 	courseIsFree?: boolean;
 	courseIsPublished?: boolean;
 }
 
 export function SectionItem({
 	item,
-	onTogglePublish,
-	isTogglePending,
 	isEditOpen,
 	onEditOpenChange,
 	onEditSubmit,
@@ -51,10 +58,14 @@ export function SectionItem({
 	onDeleteOpenChange,
 	onDelete,
 	isDeletePending,
-	onSelect,
+	lessons,
 	courseIsFree,
 	courseIsPublished,
 }: SectionItemProps) {
+	const canUpdate = useHasPermission("courses", "update");
+	const canDelete = useHasPermission("courses", "delete");
+	const tone = publishStyle(item.isPublished);
+
 	const {
 		attributes,
 		listeners,
@@ -77,71 +88,84 @@ export function SectionItem({
 				style={style}
 				className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300"
 			>
-				<div
+				<AccordionItem
+					value={String(item.id)}
 					className={cn(
-						"group rounded-lg border bg-card transition-colors duration-200",
-						"hover:border-primary/30",
-						item.isPublished && "border-primary/40",
+						"group rounded-lg border transition-colors duration-200",
+						PUBLISH_ROW[tone],
 						isDragging && "border-primary/50 ring-2 ring-primary/20",
 					)}
 				>
-					<div className="flex w-full items-center justify-between gap-1.5 pr-2 pl-1">
-						<div className="flex min-w-0 flex-1 items-center gap-1.5">
-							<Button
-								type="button"
-								variant="ghost"
-								size="icon-sm"
-								{...attributes}
-								{...listeners}
-								aria-label={`Drag to reorder section "${item.title}"`}
-								className="shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing"
-							>
+					<Item variant="default" className="border-none bg-transparent">
+						<ItemMedia
+							variant="icon"
+							title={
+								item.isAdminCreated == null
+									? `Drag to reorder "${item.title}"`
+									: `${item.isAdminCreated ? "Created by an admin" : "Created by the instructor"}, drag to reorder`
+							}
+							aria-label={`Drag to reorder section "${item.title}"`}
+							className={cn(
+								"size-6 cursor-grab touch-none rounded-full border font-semibold text-[11px] active:cursor-grabbing",
+								PUBLISH_MEDIA[tone],
+							)}
+							{...attributes}
+							{...listeners}
+						>
+							{item.isAdminCreated == null ? (
 								<GripVerticalIcon />
-							</Button>
+							) : item.isAdminCreated ? (
+								"A"
+							) : (
+								"I"
+							)}
+						</ItemMedia>
 
-							<button
-								type="button"
-								onClick={onSelect}
-								className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
-							>
-								<Item
-									variant="default"
-									className="w-full gap-3 border-none bg-transparent p-0"
+						<AccordionTrigger className="min-w-0 border-none p-0 hover:no-underline **:data-[slot=accordion-trigger-icon]:hidden">
+							<ItemContent>
+								<ItemTitle>
+									<span className="truncate">
+										{item.order}. {item.title}
+									</span>
+									<Badge variant="neutral" className="shrink-0">
+										{item.lessonsCount}{" "}
+										{item.lessonsCount === 1 ? "lesson" : "lessons"}
+									</Badge>
+								</ItemTitle>
+								{item.description && (
+									<ItemDescription>{item.description}</ItemDescription>
+								)}
+							</ItemContent>
+						</AccordionTrigger>
+
+						<ItemActions className="ml-auto">
+							{canUpdate && (
+								<IconAction
+									label={`Edit section "${item.title}"`}
+									tooltip="Edit"
+									onClick={() => onEditOpenChange(true)}
 								>
-									<ItemContent>
-										<ItemTitle>
-											<span className="truncate">
-												{item.order}. {item.title}
-											</span>
-											<Badge
-												variant={item.isPublished ? "success" : "neutral"}
-												className="shrink-0"
-											>
-												{item.isPublished ? "Published" : "Draft"}
-											</Badge>
-											<CreatorBadge isAdminCreated={item.isAdminCreated} />
-										</ItemTitle>
-										<ItemDescription>
-											{item.lessonsCount}{" "}
-											{item.lessonsCount === 1 ? "lesson" : "lessons"}
-										</ItemDescription>
-									</ItemContent>
-								</Item>
-							</button>
-						</div>
+									<PencilIcon />
+								</IconAction>
+							)}
 
-						<ItemActions>
-							<RowActions
-								noun="section"
-								isPublished={item.isPublished}
-								onTogglePublish={onTogglePublish}
-								isTogglePending={isTogglePending}
-								onEdit={() => onEditOpenChange(true)}
-								onDelete={() => onDeleteOpenChange(true)}
-							/>
+							{canDelete && (
+								<IconAction
+									label={`Delete section "${item.title}"`}
+									tooltip="Delete"
+									onClick={() => onDeleteOpenChange(true)}
+									destructive
+								>
+									<Trash2Icon />
+								</IconAction>
+							)}
 						</ItemActions>
-					</div>
-				</div>
+					</Item>
+
+					<AccordionContent className="border-t bg-background/40 px-3 py-3">
+						{lessons}
+					</AccordionContent>
+				</AccordionItem>
 			</div>
 
 			<FormDialog

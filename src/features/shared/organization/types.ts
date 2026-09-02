@@ -26,9 +26,6 @@ export interface IMember {
 	userId: string;
 	role: string;
 	createdAt: string;
-	designation: string | null;
-	department: string | null;
-	lineManagerId: string | null;
 	suspended: boolean;
 	username: string | null;
 	user: {
@@ -41,9 +38,6 @@ export interface IMember {
 
 export type IUpdateMemberProfilePayload = {
 	username?: string;
-	designation?: string;
-	department?: string;
-	lineManagerId?: string | null;
 	role?: string;
 };
 
@@ -84,9 +78,6 @@ export type ICreateMemberPayload = {
 	username: string;
 	password: string;
 	role?: string;
-	designation?: string;
-	department?: string;
-	lineManagerId?: string;
 };
 
 export interface IScopeCategoryOption {

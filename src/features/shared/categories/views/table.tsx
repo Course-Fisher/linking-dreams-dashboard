@@ -156,7 +156,7 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 					)
 				}
 				isLoading={isLoading}
-				isEmpty={!search && categories.length === 0}
+				isEmpty={!search && categories.length === 0 && page === 1}
 				loading={
 					<LoadingState
 						art={<CategoriesEmptyArt />}

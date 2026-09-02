@@ -3,7 +3,6 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { RoleViewDialog } from "#/features/shared/organization/components/role-view-dialog";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
@@ -96,17 +95,15 @@ export const roleColumns: ColumnDef<IOrganizationRole>[] = [
 	{
 		id: "role",
 		accessorKey: "role",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Role" />
-		),
+		header: "Role",
+		enableSorting: false,
 		cell: ({ row }) => <RoleNameCell role={row.original} />,
 	},
 	{
 		id: "permissions",
 		accessorFn: (role) => Object.values(role.permission ?? {}).flat().length,
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Permissions" />
-		),
+		header: "Permissions",
+		enableSorting: false,
 		cell: ({ row }) => {
 			const count = Object.values(row.original.permission ?? {}).flat().length;
 			return (

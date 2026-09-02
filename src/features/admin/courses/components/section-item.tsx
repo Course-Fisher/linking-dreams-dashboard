@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SectionLessonsPanel } from "#/features/admin/courses/components/section-lessons-panel";
 import {
 	useDeleteSection,
 	useUpdateSection,
@@ -11,13 +12,11 @@ import { SectionItem as SharedSectionItem } from "#/features/shared/courses/comp
 export function SectionItem({
 	item,
 	index,
-	onSelect,
 	courseIsFree,
 	courseIsPublished,
 }: {
 	item: ISection;
 	index: number;
-	onSelect: (item: ISection) => void;
 	courseIsFree?: boolean;
 	courseIsPublished?: boolean;
 }) {
@@ -35,14 +34,7 @@ export function SectionItem({
 		<SharedSectionItem
 			item={item}
 			index={index}
-			onSelect={() => onSelect(item)}
-			onTogglePublish={() =>
-				updateMutation.mutate({
-					id: item.id,
-					data: { isPublished: !item.isPublished },
-				})
-			}
-			isTogglePending={updateMutation.isPending}
+			lessons={<SectionLessonsPanel sectionId={String(item.id)} />}
 			isEditOpen={isEditOpen}
 			onEditOpenChange={setIsEditOpen}
 			onEditSubmit={(values) =>

@@ -111,12 +111,6 @@ export function TransactionsView() {
 	);
 
 	const transactions = data?.data ?? [];
-	const hasFilters =
-		!!status ||
-		!!courseId ||
-		!!categoryId ||
-		!!instructorId ||
-		purchaseType !== ALL;
 
 	const resetPage = () => setPage(1);
 
@@ -135,14 +129,6 @@ export function TransactionsView() {
 			>
 				<ServerDataTable
 					columns={getTransactionColumns({ onEdit: setEditTransaction })}
-					emptyMessage={
-						hasFilters ? undefined : (
-							<EmptyState
-								art={<TransactionsEmptyArt />}
-								title="No transactions yet, they'll show up here once students check out."
-							/>
-						)
-					}
 					data={transactions}
 					page={page}
 					hasMore={data?.hasMore ?? false}
@@ -156,6 +142,12 @@ export function TransactionsView() {
 						resetPage();
 					}}
 					onRowClick={setSelected}
+					emptyMessage={
+						<EmptyState
+							art={<TransactionsEmptyArt />}
+							title="No transactions yet, they'll show up here once students check out."
+						/>
+					}
 					toolbar={
 						<>
 							<Combobox

@@ -64,7 +64,6 @@ export function RefundsView({
 	);
 
 	const refunds = data?.data ?? [];
-	const hasFilters = !!status;
 
 	return (
 		<>
@@ -78,20 +77,18 @@ export function RefundsView({
 			>
 				<ServerDataTable
 					columns={refundColumns}
-					emptyMessage={
-						hasFilters ? undefined : (
-							<EmptyState
-								art={<RefundEmptyArt />}
-								title="No refund requests, they'll show up here once students submit one."
-							/>
-						)
-					}
 					data={refunds}
 					page={page}
 					hasMore={data?.hasMore ?? false}
 					onPageChange={setPage}
 					isFetching={isFetching}
 					onRowClick={setSelected}
+					emptyMessage={
+						<EmptyState
+							art={<RefundEmptyArt />}
+							title="No refund requests, they'll show up here once students submit one."
+						/>
+					}
 					toolbar={
 						<SelectFilter
 							value={statusFilter}

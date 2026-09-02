@@ -27,6 +27,7 @@ interface ListCardProps {
 	contentClassName?: string;
 	fill?: boolean;
 	scrollBody?: boolean;
+	bare?: boolean;
 	children: ReactNode;
 }
 
@@ -46,8 +47,32 @@ export function ListCard({
 	contentClassName,
 	fill = true,
 	scrollBody = true,
+	bare = false,
 	children,
 }: ListCardProps) {
+	const body =
+		isLoading || isError || isEmpty ? (
+			<div
+				className={cn(
+					"flex flex-1 flex-col",
+					!bare && "px-(--card-spacing)",
+					!fill && !bare && "py-(--card-spacing)",
+				)}
+			>
+				{isLoading ? loading : isError ? error : empty}
+			</div>
+		) : null;
+
+	if (bare) {
+		return (
+			<div className={cn("flex flex-col", fill && "flex-1", className)}>
+				{meta}
+				{body ?? children}
+				{footer}
+			</div>
+		);
+	}
+
 	return (
 		<div
 			className={cn(

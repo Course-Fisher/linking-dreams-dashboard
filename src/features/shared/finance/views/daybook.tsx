@@ -94,7 +94,7 @@ export function DaybookView({
 				</Button>
 			}
 		>
-			<div className="flex flex-col gap-4">
+			<div className="flex min-h-full flex-1 flex-col gap-4">
 				<DaybookSummary
 					summary={summary}
 					isLoading={isSummaryLoading}

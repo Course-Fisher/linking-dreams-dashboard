@@ -7,9 +7,9 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { Button } from "#/components/ui/button";
 import { getLessonsOptions } from "#/features/admin/courses/queries";
 import { LessonsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { AddLectureDialog } from "./add-lecture-dialog";
 import { LessonList } from "./lesson-list";
@@ -30,10 +30,13 @@ export function SectionLessonsPanel({ sectionId }: { sectionId: string }) {
 				description="Lectures within this section. Drag to reorder."
 				action={
 					canCreate && (
-						<Button onClick={() => setIsAddOpen(true)}>
+						<IconAction
+							label="Add lecture"
+							tooltip="Add lecture"
+							onClick={() => setIsAddOpen(true)}
+						>
 							<PlusIcon />
-							Add lecture
-						</Button>
+						</IconAction>
 					)
 				}
 				isLoading={isLoading}

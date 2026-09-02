@@ -25,61 +25,60 @@ export function BannersView() {
 	const banners = data?.pages.flatMap((page) => page.data) ?? [];
 
 	return (
-		<ListCard
-			title="Banners"
-			description="Promotional banners shown on the home page."
-			action={
-				canCreate ? (
-					<Button onClick={() => setIsCreateOpen(true)}>
-						<PlusIcon />
-						Create
-					</Button>
-				) : undefined
-			}
-			isLoading={isLoading}
-			loading={
-				<LoadingState art={<BannerEmptyArt />} text="Loading banners…" />
-			}
-		>
-			<div className="flex flex-col gap-4">
-				{banners.length === 0 ? (
+		<>
+			<ListCard
+				title="Banners"
+				description="Promotional banners shown on the home page."
+				action={
+					canCreate ? (
+						<Button onClick={() => setIsCreateOpen(true)}>
+							<PlusIcon />
+							Create
+						</Button>
+					) : undefined
+				}
+				isLoading={isLoading}
+				loading={
+					<LoadingState art={<BannerEmptyArt />} text="Loading banners…" />
+				}
+				isEmpty={banners.length === 0}
+				empty={
 					<EmptyState
 						art={<BannerEmptyArt />}
 						title="No banners yet, create one to feature it on the home page."
 					/>
-				) : (
-					<>
-						<div className={GRID}>
-							{banners.map((banner) => (
-								<BannerItem key={banner.id} item={banner} />
-							))}
+				}
+			>
+				<div className="flex flex-col gap-4">
+					<div className={GRID}>
+						{banners.map((banner) => (
+							<BannerItem key={banner.id} item={banner} />
+						))}
+					</div>
+					{hasNextPage && (
+						<div className="flex w-full justify-center">
+							<Button
+								variant="outline"
+								onClick={() => fetchNextPage()}
+								disabled={isFetchingNextPage}
+							>
+								{isFetchingNextPage ? <Spinner className="mr-2" /> : null}
+								Load More
+							</Button>
 						</div>
-						{hasNextPage && (
-							<div className="flex w-full justify-center">
-								<Button
-									variant="outline"
-									onClick={() => fetchNextPage()}
-									disabled={isFetchingNextPage}
-								>
-									{isFetchingNextPage ? <Spinner className="mr-2" /> : null}
-									Load More
-								</Button>
-							</div>
-						)}
-					</>
-				)}
-
-				{isCreateOpen && (
-					<CreateDialogV2
-						title="New Banner"
-						description="Manage banners"
-						isOpen={isCreateOpen}
-						onOpenChange={setIsCreateOpen}
-					>
-						<BannerForm onSuccess={() => setIsCreateOpen(false)} />
-					</CreateDialogV2>
-				)}
-			</div>
-		</ListCard>
+					)}
+				</div>
+			</ListCard>
+			{isCreateOpen && (
+				<CreateDialogV2
+					title="New Banner"
+					description="Manage banners"
+					isOpen={isCreateOpen}
+					onOpenChange={setIsCreateOpen}
+				>
+					<BannerForm onSuccess={() => setIsCreateOpen(false)} />
+				</CreateDialogV2>
+			)}
+		</>
 	);
 }

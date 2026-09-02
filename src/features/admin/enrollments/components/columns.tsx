@@ -1,5 +1,4 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Avatar, AvatarFallback } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import {
@@ -64,9 +63,8 @@ const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 	{
 		id: "status",
 		accessorKey: "status",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Status" />
-		),
+		header: "Status",
+		enableSorting: false,
 		cell: ({ row }) => (
 			<Badge
 				variant={enrollmentStatusVariant(row.original.status)}
@@ -108,9 +106,8 @@ const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 	{
 		id: "enrolledAt",
 		accessorKey: "enrolledAt",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Enrolled" />
-		),
+		header: "Enrolled",
+		enableSorting: false,
 		cell: ({ row }) => (
 			<span className="text-sm text-muted-foreground">
 				{formatDateTime(row.original.enrolledAt)}
@@ -120,13 +117,8 @@ const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 	{
 		id: "pricePaid",
 		accessorKey: "pricePaid",
-		header: ({ column }) => (
-			<DataTableColumnHeader
-				column={column}
-				title="Price"
-				className="justify-end"
-			/>
-		),
+		header: () => <div className="justify-end">Price</div>,
+		enableSorting: false,
 		cell: ({ row }) => (
 			<div className="text-sm">{formatMoney(row.original.pricePaid)}</div>
 		),

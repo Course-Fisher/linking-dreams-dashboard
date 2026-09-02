@@ -9,14 +9,21 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { Button } from "#/components/ui/button";
 import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
 import { ModuleList } from "#/features/shared/course-modules/components/module-list";
+import { ModuleViewList } from "#/features/shared/course-modules/components/module-view-list";
 import { getCourseModulesOptions } from "#/features/shared/course-modules/queries";
 import { SessionsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { usePersona } from "#/features/shared/organization/current-access-context";
 
-export function ModulesPage({ courseId }: { courseId: string }) {
+export function ModulesPage({
+	courseId,
+	readOnly = false,
+}: {
+	courseId: string;
+	readOnly?: boolean;
+}) {
 	const persona = usePersona();
 	const navigate = useNavigate();
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -26,18 +33,27 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 		isError,
 		refetch,
 	} = useQuery(getCourseModulesOptions(persona, courseId));
-	const modules = modulesPage?.data ?? [];
+	const allModules = modulesPage?.data ?? [];
+	const modules = readOnly
+		? allModules.filter((module) => module.isPublished)
+		: allModules;
 
 	return (
 		<>
 			<ListCard
+				bare={readOnly}
 				title="Live Classes"
 				description="Scheduled and recorded live classes for this course."
 				action={
-					<Button onClick={() => setIsCreateOpen(true)}>
-						<PlusIcon />
-						Schedule
-					</Button>
+					readOnly ? undefined : (
+						<IconAction
+							label="Schedule a live class"
+							tooltip="Schedule a live class"
+							onClick={() => setIsCreateOpen(true)}
+						>
+							<PlusIcon />
+						</IconAction>
+					)
 				}
 				isLoading={isLoading}
 				isError={isError}
@@ -61,16 +77,29 @@ export function ModulesPage({ courseId }: { courseId: string }) {
 					/>
 				}
 			>
-				<ModuleList
-					modules={modules}
-					courseId={courseId}
-					onSelectModule={(module) =>
-						navigate({
-							to: "/instructor/courses/$courseId/modules/$moduleId",
-							params: { courseId, moduleId: module.id },
-						})
-					}
-				/>
+				{readOnly ? (
+					<ModuleViewList
+						modules={modules}
+						courseId={courseId}
+						onSelectModule={(module) =>
+							navigate({
+								to: "/instructor/courses/$courseId/modules/$moduleId",
+								params: { courseId, moduleId: module.id },
+							})
+						}
+					/>
+				) : (
+					<ModuleList
+						modules={modules}
+						courseId={courseId}
+						onSelectModule={(module) =>
+							navigate({
+								to: "/instructor/courses/$courseId/modules/$moduleId",
+								params: { courseId, moduleId: module.id },
+							})
+						}
+					/>
+				)}
 			</ListCard>
 
 			<FormDialog

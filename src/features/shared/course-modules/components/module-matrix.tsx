@@ -20,7 +20,13 @@ import {
 import { getModuleMatrixOptions } from "#/features/shared/course-modules/queries";
 import { usePersona } from "#/features/shared/organization/current-access-context";
 
-export function ModuleMatrix({ courseId }: { courseId: string }) {
+export function ModuleMatrix({
+	courseId,
+	bare = false,
+}: {
+	courseId: string;
+	bare?: boolean;
+}) {
 	const persona = usePersona();
 	const { data, isLoading, isError, refetch } = useQuery(
 		getModuleMatrixOptions(persona, courseId),
@@ -31,6 +37,7 @@ export function ModuleMatrix({ courseId }: { courseId: string }) {
 
 	return (
 		<ListCard
+			bare={bare}
 			title="Attendance & payments"
 			description="Every enrolled student against every live class, who paid for what, and who showed up."
 			isLoading={isLoading}

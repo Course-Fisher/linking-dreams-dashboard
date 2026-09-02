@@ -67,6 +67,14 @@ export function SectionForm({
 							/>
 						)}
 					</form.AppField>
+					<form.AppField name="isPublished">
+						{(field) => (
+							<field.SwitchField
+								title="Published"
+								description="Published sections are visible to enrolled students."
+							/>
+						)}
+					</form.AppField>
 				</>
 			),
 		},

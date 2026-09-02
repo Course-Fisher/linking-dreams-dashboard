@@ -69,7 +69,6 @@ export function EnrollmentsView() {
 	);
 
 	const enrollments = data?.data ?? [];
-	const hasFilters = !!status || !!courseId;
 
 	const moduleColumns = useMemo(
 		() =>
@@ -91,17 +90,10 @@ export function EnrollmentsView() {
 				title="Enrollments"
 				description="Student enrollments and their payment details"
 				isLoading={isLoading}
-				isEmpty={!isError && !hasFilters && enrollments.length === 0}
 				loading={
 					<LoadingState
 						art={<EnrollmentsEmptyArt />}
 						text="Loading enrollments…"
-					/>
-				}
-				empty={
-					<EmptyState
-						art={<EnrollmentsEmptyArt />}
-						title="No enrollments found, they'll show up here once students join."
 					/>
 				}
 			>
@@ -127,6 +119,12 @@ export function EnrollmentsView() {
 							resetPage();
 						}}
 						onRowClick={setSelected}
+						emptyMessage={
+							<EmptyState
+								art={<EnrollmentsEmptyArt />}
+								title="No enrollments found, they'll show up here once students join."
+							/>
+						}
 						toolbar={
 							<>
 								<Combobox

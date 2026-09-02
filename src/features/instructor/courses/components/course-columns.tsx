@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
 import { SquarePenIcon, Trash2Icon } from "lucide-react";
-import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import type { ICourse } from "#/features/shared/courses/types";
@@ -13,9 +12,8 @@ export function getInstructorCourseColumns(
 	return [
 		{
 			id: "title",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Course" />
-			),
+			header: "Course",
+			enableSorting: false,
 			cell: ({ row }) => (
 				<Link
 					to="/instructor/courses/$courseId/edit"
@@ -34,9 +32,8 @@ export function getInstructorCourseColumns(
 		},
 		{
 			id: "price",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Price" />
-			),
+			header: "Price",
+			enableSorting: false,
 			cell: ({ row }) =>
 				row.original.isFree ? (
 					<Badge variant="outline">Free</Badge>
@@ -61,9 +58,8 @@ export function getInstructorCourseColumns(
 		},
 		{
 			id: "createdAt",
-			header: ({ column }) => (
-				<DataTableColumnHeader column={column} title="Created" />
-			),
+			header: "Created",
+			enableSorting: false,
 			cell: ({ row }) => formatDate(row.original.createdAt),
 		},
 		{

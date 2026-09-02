@@ -38,15 +38,8 @@ const AdminStudentsView = () => {
 			title="Student Directory"
 			description="View and manage students registered on the platform."
 			isLoading={isLoading}
-			isEmpty={!isError && !search && students.length === 0}
 			loading={
 				<LoadingState art={<StudentsEmptyArt />} text="Loading students…" />
-			}
-			empty={
-				<EmptyState
-					art={<StudentsEmptyArt />}
-					title="No students found, they'll appear here once they register."
-				/>
 			}
 		>
 			{isError ? (
@@ -69,6 +62,12 @@ const AdminStudentsView = () => {
 						);
 						setPage(1);
 					}}
+					emptyMessage={
+						<EmptyState
+							art={<StudentsEmptyArt />}
+							title="No students found, they'll appear here once they register."
+						/>
+					}
 					toolbar={
 						<SearchInput
 							placeholder="Search students..."

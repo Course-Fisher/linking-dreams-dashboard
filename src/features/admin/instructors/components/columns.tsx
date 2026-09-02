@@ -3,7 +3,6 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { CheckCircleIcon, XCircleIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { RejectInstructorDialog } from "#/features/admin/instructors/components/reject-dialog";
@@ -136,9 +135,8 @@ const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 	},
 	{
 		id: "status",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="STATUS" />
-		),
+		header: "STATUS",
+		enableSorting: false,
 		cell: ({ row }) => (
 			<Badge
 				variant={statusBadgeVariant[row.original.verificationStatus]}
@@ -150,16 +148,14 @@ const baseColumns: ColumnDef<IAdminInstructorProfile>[] = [
 	},
 	{
 		accessorKey: "createdAt",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="JOINED" />
-		),
+		header: "JOINED",
+		enableSorting: false,
 		cell: ({ row }) => formatDateTime(row.original?.createdAt),
 	},
 	{
 		accessorKey: "verifiedAt",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="APPROVED" />
-		),
+		header: "APPROVED",
+		enableSorting: false,
 		cell: ({ row }) => formatDateTime(row.original?.verifiedAt),
 	},
 ];

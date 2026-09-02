@@ -345,18 +345,10 @@ function ModuleFormFields({
 			title: isEdit
 				? `Edit this ${SLOT_NOUN[values.type ?? "regular"] ?? "class"}`
 				: `Name this ${SLOT_NOUN[values.type ?? "regular"] ?? "live class"}`,
-			description: isOffer
-				? `Give this ${SLOT_NOUN[values.type ?? "regular"] ?? "slot"} a title and status.`
-				: "Give it a title, when it runs, and status.",
+			description: "Give it a title and say what it covers.",
 			art: LessonBasicsArt,
 			canAdvance: (v) =>
-				v.title.trim().length > 0 &&
-				!!v.status?.trim() &&
-				(!isOffer || OFFER_STATUSES.includes(v.status)) &&
-				(isOffer ||
-					v.status !== "cancelled" ||
-					!!v.cancellationReason?.trim()) &&
-				(isOffer || !!v.date?.trim()),
+				v.title.trim().length > 0 && stripHtml(v.description).trim().length > 0,
 			render: () => (
 				<>
 					<form.AppField name="title">
@@ -371,65 +363,16 @@ function ModuleFormFields({
 							/>
 						)}
 					</form.AppField>
-					{!isOffer && (
-						<>
-							<form.AppField name="date">
-								{(field) => (
-									<field.DateField
-										label="Date"
-										description={`Runs ${classWindow}, the course's class hours.`}
-									/>
-								)}
-							</form.AppField>
-						</>
-					)}
-					<form.AppField name="status">
+					<form.AppField name="description">
 						{(field) => (
-							<field.SelectField
-								label="Status"
-								placeholder="Select status"
-								options={isOffer ? OFFER_STATUS_OPTIONS : STATUS_OPTIONS}
+							<field.TextareaField
+								label="Description"
+								placeholder="What will this session cover?"
+								rows={6}
 							/>
 						)}
 					</form.AppField>
-					{!isOffer && (
-						<form.Subscribe selector={(s) => s.values.status}>
-							{(status) =>
-								status === "cancelled" ? (
-									<form.AppField name="cancellationReason">
-										{(field) => (
-											<field.TextField
-												label="Reason for cancelling"
-												placeholder="e.g. Teacher unwell, class moved to Friday"
-											/>
-										)}
-									</form.AppField>
-								) : null
-							}
-						</form.Subscribe>
-					)}
 				</>
-			),
-		});
-
-		steps.push({
-			key: "description",
-			eyebrow: "",
-			title: "What will this session cover?",
-			description: "",
-			art: ScheduleArt,
-			fullWidth: true,
-			multiline: true,
-			canAdvance: (v) => stripHtml(v.description).trim().length > 0,
-			render: () => (
-				<form.AppField name="description">
-					{(field) => (
-						<field.TextareaField
-							placeholder="What will this session cover?"
-							rows={6}
-						/>
-					)}
-				</form.AppField>
 			),
 		});
 
@@ -493,18 +436,26 @@ function ModuleFormFields({
 		} else {
 			steps.push({
 				key: "links",
-				eyebrow: "Links",
-				title: "Where does it happen?",
+				eyebrow: "Schedule",
+				title: "When and where does it happen?",
 				description:
-					"Add the live join link and, once available, the recording link, both optional.",
+					"Pick the day, then add the meeting link and, once available, the recording link.",
 				art: LinkArt,
-				canAdvance: () => true,
+				canAdvance: (v) => !!v.date?.trim(),
 				render: () => (
 					<>
+						<form.AppField name="date">
+							{(field) => (
+								<field.DateField
+									label="Date"
+									description={`Runs ${classWindow}, the course's class hours.`}
+								/>
+							)}
+						</form.AppField>
 						<form.AppField name="joinClassUrl">
 							{(field) => (
 								<field.TextField
-									label="Join class URL"
+									label="Meeting URL"
 									placeholder="https://..."
 								/>
 							)}
@@ -521,6 +472,65 @@ function ModuleFormFields({
 				),
 			});
 		}
+
+		steps.push({
+			key: "publish",
+			eyebrow: "Publish",
+			title: "Publish and set the status",
+			description:
+				"Only published classes are visible to students, and only they can carry a status.",
+			art: ScheduleArt,
+			canAdvance: (v) =>
+				!v.isPublished ||
+				(!!v.status?.trim() &&
+					(!isOffer || OFFER_STATUSES.includes(v.status)) &&
+					(isOffer ||
+						v.status !== "cancelled" ||
+						!!v.cancellationReason?.trim())),
+			render: () => (
+				<>
+					<form.AppField name="isPublished">
+						{(field) => (
+							<field.SwitchField
+								title="Published"
+								description="Published classes are visible to enrolled students."
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="status">
+						{(field) => (
+							<field.SelectField
+								label="Status"
+								placeholder="Select status"
+								description={
+									values.isPublished
+										? undefined
+										: "Publish this class to set its status."
+								}
+								disabled={!values.isPublished}
+								options={isOffer ? OFFER_STATUS_OPTIONS : STATUS_OPTIONS}
+							/>
+						)}
+					</form.AppField>
+					{!isOffer && values.isPublished && (
+						<form.Subscribe selector={(s) => s.values.status}>
+							{(status) =>
+								status === "cancelled" ? (
+									<form.AppField name="cancellationReason">
+										{(field) => (
+											<field.TextField
+												label="Reason for cancelling"
+												placeholder="e.g. Teacher unwell, class moved to Friday"
+											/>
+										)}
+									</form.AppField>
+								) : null
+							}
+						</form.Subscribe>
+					)}
+				</>
+			),
+		});
 
 		return steps;
 	}

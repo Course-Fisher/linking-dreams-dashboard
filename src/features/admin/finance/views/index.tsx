@@ -1,15 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import {
-	ResponsiveSheet,
-	ResponsiveSheetContent,
-	ResponsiveSheetDescription,
-	ResponsiveSheetHeader,
-	ResponsiveSheetTitle,
-} from "#/components/shared/responsive-sheet";
 import { DataTable } from "#/components/shared/table/data-table";
 import { getFinanceColumns } from "#/features/admin/finance/components/balance-columns";
 import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-illustrations";
@@ -73,31 +67,27 @@ export function AdminFinanceView() {
 				/>
 			</ListCard>
 
-			<ResponsiveSheet
-				open={!!selected}
-				onOpenChange={(open) => !open && setSelected(null)}
-			>
-				<ResponsiveSheetContent className="sm:max-w-lg">
-					<ResponsiveSheetHeader>
-						<ResponsiveSheetTitle>{selected?.name}</ResponsiveSheetTitle>
-						<ResponsiveSheetDescription>
-							Outstanding balance and payout history
-						</ResponsiveSheetDescription>
-					</ResponsiveSheetHeader>
-					{selected && <AccountSheet balance={selected} />}
-				</ResponsiveSheetContent>
-			</ResponsiveSheet>
+			{selected && (
+				<ViewDialog
+					title={selected.name}
+					description="Outstanding balance and payout history"
+					open={!!selected}
+					onOpenChange={(open) => !open && setSelected(null)}
+				>
+					<AccountDetail balance={selected} />
+				</ViewDialog>
+			)}
 		</>
 	);
 }
 
-function AccountSheet({ balance }: { balance: IInstructorBalance }) {
+function AccountDetail({ balance }: { balance: IInstructorBalance }) {
 	const { data: preview, isLoading } = useQuery(
 		getPayoutPreviewOptions("admin", balance.instructorId),
 	);
 
 	return (
-		<div className="flex flex-col gap-6 overflow-y-auto px-4 pb-4">
+		<div className="flex flex-col gap-6">
 			<section className="flex flex-col gap-2">
 				<h3 className="font-medium text-sm">Next payout</h3>
 				<PayoutBreakdown preview={preview} isLoading={isLoading} />

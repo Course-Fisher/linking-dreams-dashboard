@@ -2,16 +2,9 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import {
-	ClockIcon,
-	FileTextIcon,
-	GripVerticalIcon,
-	PlayIcon,
-} from "lucide-react";
-import { CreatorBadge } from "#/components/shared/creator-badge";
+import { GripVerticalIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { Badge } from "#/components/ui/badge";
 import {
 	Item,
 	ItemActions,
@@ -20,16 +13,20 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
+import {
+	PUBLISH_MEDIA,
+	PUBLISH_ROW,
+	publishStyle,
+} from "#/features/shared/courses/components/publish-styles";
 import type { ICreateLessonPayload } from "#/features/shared/lessons/schema";
 import type { ILesson } from "#/features/shared/lessons/types";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { cn } from "#/lib/utils";
 import { LessonForm } from "./lesson-form";
-import { RowActions } from "./row-actions";
+import { IconAction } from "./row-actions";
 
 interface LessonItemProps {
 	item: ILesson;
-	onTogglePublish: () => void;
-	isTogglePending?: boolean;
 	isEditOpen: boolean;
 	onEditOpenChange: (open: boolean) => void;
 	onEditSubmit: (values: ICreateLessonPayload) => void;
@@ -40,22 +37,8 @@ interface LessonItemProps {
 	isDeletePending: boolean;
 }
 
-const TYPE_META = {
-	video: { label: "Video", icon: PlayIcon },
-	article: { label: "Article", icon: FileTextIcon },
-} as const;
-
-function formatDuration(seconds?: number) {
-	if (!seconds) return null;
-	const mins = Math.floor(seconds / 60);
-	const secs = Math.round(seconds % 60);
-	return `${mins}:${String(secs).padStart(2, "0")}`;
-}
-
 export function LessonItem({
 	item,
-	onTogglePublish,
-	isTogglePending,
 	isEditOpen,
 	onEditOpenChange,
 	onEditSubmit,
@@ -65,6 +48,10 @@ export function LessonItem({
 	onDelete,
 	isDeletePending,
 }: LessonItemProps) {
+	const canUpdate = useHasPermission("courses", "update");
+	const canDelete = useHasPermission("courses", "delete");
+	const tone = publishStyle(item.isPublished);
+
 	const {
 		attributes,
 		listeners,
@@ -80,74 +67,72 @@ export function LessonItem({
 		...(isDragging ? { opacity: 0.6 } : {}),
 	};
 
-	const meta = TYPE_META[item.type] ?? TYPE_META.video;
-	const duration = formatDuration(item.videoDuration);
-
 	return (
 		<>
 			<div
 				ref={setNodeRef}
 				style={style}
 				className={cn(
-					"rounded-lg border",
-					item.isPublished && "border-primary/40",
+					"rounded-lg border transition-colors duration-200",
+					PUBLISH_ROW[tone],
 				)}
 			>
-				<Item
-					variant={item.isPublished ? "default" : "muted"}
-					className="border-none"
-				>
+				<Item variant="default" className="border-none bg-transparent">
 					<ItemMedia
 						variant="icon"
+						title={
+							item.isAdminCreated == null
+								? `Drag to reorder "${item.title}"`
+								: `${item.isAdminCreated ? "Created by an admin" : "Created by the instructor"}, drag to reorder`
+						}
 						aria-label={`Drag to reorder lesson "${item.title}"`}
+						className={cn(
+							"size-6 cursor-grab touch-none rounded-full border font-semibold text-[11px] active:cursor-grabbing",
+							PUBLISH_MEDIA[tone],
+						)}
 						{...attributes}
 						{...listeners}
 					>
-						<GripVerticalIcon className="cursor-grab active:cursor-grabbing" />
+						{item.isAdminCreated == null ? (
+							<GripVerticalIcon />
+						) : item.isAdminCreated ? (
+							"A"
+						) : (
+							"I"
+						)}
 					</ItemMedia>
+
 					<ItemContent>
 						<ItemTitle>
-							<button
-								type="button"
-								onClick={() => onEditOpenChange(true)}
-								className="flex min-w-0 items-center gap-1.5 truncate text-left hover:underline"
-							>
-								<span className="truncate">
-									{item.order}. {item.title}
-								</span>
-							</button>
-							{item.isFreePreview && (
-								<Badge variant="info" className="shrink-0">
-									Free preview
-								</Badge>
-							)}
-							<Badge
-								variant={item.isPublished ? "success" : "neutral"}
-								className="shrink-0"
-							>
-								{item.isPublished ? "Published" : "Draft"}
-							</Badge>
-							<CreatorBadge isAdminCreated={item.isAdminCreated} />
+							<span className="truncate">
+								{item.order}. {item.title}
+							</span>
 						</ItemTitle>
-						<ItemDescription>
-							{meta.label}
-							{duration && (
-								<>
-									{" · "}
-									<ClockIcon className="mb-0.5 inline size-3" /> {duration}
-								</>
-							)}
-						</ItemDescription>
+						{item.description && (
+							<ItemDescription>{item.description}</ItemDescription>
+						)}
 					</ItemContent>
 					<ItemActions>
-						<RowActions
-							noun="lesson"
-							isPublished={item.isPublished}
-							onTogglePublish={onTogglePublish}
-							isTogglePending={isTogglePending}
-							onEdit={() => onEditOpenChange(true)}
-							onDelete={() => onDeleteOpenChange(true)}
-						/>
+						{canUpdate && (
+							<IconAction
+								label={`Edit lesson "${item.title}"`}
+								tooltip="Edit"
+								onClick={() => onEditOpenChange(true)}
+							>
+								<PencilIcon />
+							</IconAction>
+						)}
+
+						{canDelete && (
+							<IconAction
+								label={`Delete lesson "${item.title}"`}
+								tooltip="Delete"
+								onClick={() => onDeleteOpenChange(true)}
+								destructive
+							>
+								<Trash2Icon />
+							</IconAction>
+						)}
 					</ItemActions>
 				</Item>
 			</div>

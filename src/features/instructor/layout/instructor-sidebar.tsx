@@ -3,7 +3,6 @@
 import { Link } from "@tanstack/react-router";
 import {
 	BookOpenIcon,
-	CircleHelpIcon,
 	FingerprintIcon,
 	GraduationCapIcon,
 	KeyRoundIcon,
@@ -14,7 +13,6 @@ import {
 	UserCircleIcon,
 	WalletIcon,
 } from "lucide-react";
-import { useState } from "react";
 import {
 	Sidebar,
 	SidebarContent,
@@ -24,8 +22,6 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
-import { useTutorialPreferenceStore } from "#/features/shared/tutorial";
-import { HowItWorksDialog } from "#/features/shared/tutorial/components/how-it-works-dialog";
 import { BrandLogo } from "#/layout/brand-logo";
 import { NavSecondary } from "#/layout/nav-secondary";
 import { NavUser } from "#/layout/nav-user.tsx";
@@ -95,11 +91,6 @@ const InstructorSidebar = ({
 	profileImage?: string | null;
 	isOnboarded: boolean;
 }) => {
-	const [tutorialOpen, setTutorialOpen] = useState(false);
-	const howItWorksEnabled = useTutorialPreferenceStore(
-		(s) => s.howItWorksEnabled,
-	);
-	const howItWorksSeen = useTutorialPreferenceStore((s) => s.howItWorksSeen);
 	return (
 		<Sidebar variant="inset" collapsible="icon" {...props}>
 			<SidebarHeader>
@@ -120,18 +111,7 @@ const InstructorSidebar = ({
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
-					items={[
-						...data.teaching,
-						...(howItWorksEnabled && !howItWorksSeen
-							? [
-									{
-										titleKey: "nav.howItWorks" as const,
-										icon: <CircleHelpIcon />,
-										onClick: () => setTutorialOpen(true),
-									},
-								]
-							: []),
-					]}
+					items={data.teaching}
 					titleKey="nav.group.teaching"
 					disabled={!isOnboarded}
 				/>
@@ -174,7 +154,6 @@ const InstructorSidebar = ({
 					]}
 				/>
 			</SidebarFooter>
-			<HowItWorksDialog open={tutorialOpen} onOpenChange={setTutorialOpen} />
 		</Sidebar>
 	);
 };

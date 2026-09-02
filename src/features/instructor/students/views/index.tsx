@@ -38,15 +38,8 @@ const InstructorStudentsView = () => {
 			title="My Students"
 			description="View and manage students enrolled in your courses."
 			isLoading={isLoading}
-			isEmpty={!isError && !search && students.length === 0}
 			loading={
 				<LoadingState art={<StudentsEmptyArt />} text="Loading students…" />
-			}
-			empty={
-				<EmptyState
-					art={<StudentsEmptyArt />}
-					title="No students found, they'll appear here once they enroll."
-				/>
 			}
 		>
 			{isError ? (
@@ -69,6 +62,12 @@ const InstructorStudentsView = () => {
 						);
 						setPage(1);
 					}}
+					emptyMessage={
+						<EmptyState
+							art={<StudentsEmptyArt />}
+							title="No students found, they'll appear here once they enroll."
+						/>
+					}
 					toolbar={
 						<SearchInput
 							placeholder="Search students..."

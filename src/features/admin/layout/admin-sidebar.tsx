@@ -1,8 +1,6 @@
 "use client";
 
 import { Link } from "@tanstack/react-router";
-import { CircleHelpIcon } from "lucide-react";
-import { useState } from "react";
 import {
 	Sidebar,
 	SidebarContent,
@@ -13,8 +11,6 @@ import {
 	SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
 import { menusForGroup } from "#/features/shared/organization/menus";
-import { useTutorialPreferenceStore } from "#/features/shared/tutorial";
-import { HowItWorksDialog } from "#/features/shared/tutorial/components/how-it-works-dialog";
 import { BrandLogo } from "#/layout/brand-logo";
 import { NavSecondary } from "#/layout/nav-secondary";
 import { NavUser } from "#/layout/nav-user.tsx";
@@ -32,11 +28,6 @@ const AdminSidebar = ({
 	user,
 	...props
 }: React.ComponentProps<typeof Sidebar> & { user: IUser }) => {
-	const [tutorialOpen, setTutorialOpen] = useState(false);
-	const howItWorksEnabled = useTutorialPreferenceStore(
-		(s) => s.howItWorksEnabled,
-	);
-	const howItWorksSeen = useTutorialPreferenceStore((s) => s.howItWorksSeen);
 	return (
 		<Sidebar variant="inset" collapsible="icon" {...props}>
 			<SidebarHeader>
@@ -52,21 +43,7 @@ const AdminSidebar = ({
 			</SidebarHeader>
 			<SidebarContent>
 				<NavSecondary items={overview} titleKey="nav.group.overview" />
-				<NavSecondary
-					items={[
-						...learning,
-						...(howItWorksEnabled && !howItWorksSeen
-							? [
-									{
-										titleKey: "nav.howItWorks" as const,
-										icon: <CircleHelpIcon />,
-										onClick: () => setTutorialOpen(true),
-									},
-								]
-							: []),
-					]}
-					titleKey="nav.group.learning"
-				/>
+				<NavSecondary items={learning} titleKey="nav.group.learning" />
 				<NavSecondary items={finance} titleKey="nav.group.finance" />
 				<NavSecondary items={people} titleKey="nav.group.people" />
 				<NavSecondary
@@ -86,7 +63,6 @@ const AdminSidebar = ({
 					links={userLinks}
 				/>
 			</SidebarFooter>
-			<HowItWorksDialog open={tutorialOpen} onOpenChange={setTutorialOpen} />
 		</Sidebar>
 	);
 };

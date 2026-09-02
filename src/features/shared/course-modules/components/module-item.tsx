@@ -2,13 +2,11 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVerticalIcon, PlayIcon, SquareIcon } from "lucide-react";
+import { GripVerticalIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
-import { CreatorBadge } from "#/components/shared/creator-badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { Badge } from "#/components/ui/badge";
-import { Button } from "#/components/ui/button";
 import {
 	Item,
 	ItemActions,
@@ -18,21 +16,17 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { ModuleForm } from "#/features/shared/course-modules/components/module-form";
-import { ModuleStatusBadge } from "#/features/shared/course-modules/components/module-status-badge";
 import {
-	useDeleteCourseModule,
-	useUpdateCourseModule,
-} from "#/features/shared/course-modules/mutations";
+	MODULE_STATUS_MEDIA,
+	MODULE_STATUS_ROW,
+} from "#/features/shared/course-modules/components/module-status-badge";
+import { useDeleteCourseModule } from "#/features/shared/course-modules/mutations";
 import {
 	type ICourseModule,
 	isSlotType,
 	type ModuleType,
 } from "#/features/shared/course-modules/types";
-import { moduleLifecycleAction } from "#/features/shared/course-modules/utils";
-import {
-	IconAction,
-	RowActions,
-} from "#/features/shared/courses/components/row-actions";
+import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDate } from "#/lib/date";
 import { cn } from "#/lib/utils";
@@ -59,11 +53,9 @@ export function ModuleItem({
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-	const toggleMutation = useUpdateCourseModule(courseId);
-	const statusMutation = useUpdateCourseModule(courseId);
 	const canUpdate = useHasPermission("courses", "update");
+	const canDelete = useHasPermission("courses", "delete");
 
-	const lifecycle = moduleLifecycleAction(item);
 	const deleteMutation = useDeleteCourseModule(courseId, () =>
 		setIsDeleteOpen(false),
 	);
@@ -90,22 +82,33 @@ export function ModuleItem({
 				style={style}
 				variant="outline"
 				className={cn(
-					"transition-colors duration-200 hover:border-primary/30",
-					item.isPublished && "border-primary/40",
+					"transition-colors duration-200",
+					MODULE_STATUS_ROW[item.status] ?? "border-border bg-card",
+					!item.isPublished && "opacity-75",
 				)}
 			>
-				<ItemMedia>
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-sm"
-						aria-label={`Drag to reorder live class "${item.title}"`}
-						className="shrink-0 cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
-						{...attributes}
-						{...listeners}
-					>
+				<ItemMedia
+					variant="icon"
+					title={
+						item.isAdminCreated == null
+							? `Drag to reorder "${item.title}"`
+							: `${item.isAdminCreated ? "Created by an admin" : "Created by the instructor"}, drag to reorder`
+					}
+					aria-label={`Drag to reorder live class "${item.title}"`}
+					className={cn(
+						"size-6 cursor-grab touch-none rounded-full border font-semibold text-[11px] active:cursor-grabbing",
+						MODULE_STATUS_MEDIA[item.status],
+					)}
+					{...attributes}
+					{...listeners}
+				>
+					{item.isAdminCreated == null ? (
 						<GripVerticalIcon />
-					</Button>
+					) : item.isAdminCreated ? (
+						"A"
+					) : (
+						"I"
+					)}
 				</ItemMedia>
 
 				{isSlotType(item.type) ? (
@@ -115,8 +118,6 @@ export function ModuleItem({
 								<span className="truncate">
 									{item.order}. {item.title}
 								</span>
-								<ModuleStatusBadge status={item.status} />
-								{!item.isPublished && <Badge variant="neutral">Draft</Badge>}
 								<Badge
 									variant={
 										SLOT_BADGE[item.type as Exclude<ModuleType, "regular">]
@@ -128,7 +129,6 @@ export function ModuleItem({
 											.label
 									}
 								</Badge>
-								<CreatorBadge isAdminCreated={item.isAdminCreated} />
 							</ItemTitle>
 							<ItemDescription>
 								{item.price != null && `Price: ${item.price}`}
@@ -146,9 +146,6 @@ export function ModuleItem({
 								<span className="truncate">
 									{item.order}. {item.title}
 								</span>
-								<ModuleStatusBadge status={item.status} />
-								{!item.isPublished && <Badge variant="neutral">Draft</Badge>}
-								<CreatorBadge isAdminCreated={item.isAdminCreated} />
 								{!item.liveStartedAt && (
 									<Badge variant="warning">No date</Badge>
 								)}
@@ -167,43 +164,29 @@ export function ModuleItem({
 					</button>
 				)}
 
-				<ItemActions>
-					{canUpdate && lifecycle && (
+				<ItemActions className="ml-auto">
+					{canUpdate && (
 						<IconAction
-							label={`${lifecycle.label} "${item.title}"`}
-							tooltip={lifecycle.label}
-							onClick={() =>
-								statusMutation.mutate({
-									id: item.id,
-									data: { status: lifecycle.next },
-								})
-							}
-							disabled={statusMutation.isPending}
-							isPending={statusMutation.isPending}
+							label={`Edit "${item.title}"`}
+							tooltip="Edit"
+							onClick={() => setIsEditOpen(true)}
 						>
-							{lifecycle.next === "live" ? (
-								<PlayIcon className="text-success" />
-							) : (
-								<SquareIcon />
-							)}
+							<PencilIcon />
 						</IconAction>
 					)}
-					<RowActions
-						noun="live class"
-						isPublished={item.isPublished}
-						onTogglePublish={() =>
-							toggleMutation.mutate({
-								id: item.id,
-								data: { isPublished: !item.isPublished },
-							})
-						}
-						isTogglePending={toggleMutation.isPending}
-						onEdit={() => setIsEditOpen(true)}
-						onDelete={() => setIsDeleteOpen(true)}
-					/>
+
+					{canDelete && (
+						<IconAction
+							label={`Delete "${item.title}"`}
+							tooltip="Delete"
+							onClick={() => setIsDeleteOpen(true)}
+							destructive
+						>
+							<Trash2Icon />
+						</IconAction>
+					)}
 				</ItemActions>
 			</Item>
-
 			<FormDialog
 				title="Edit live class"
 				description="Update the live class details"

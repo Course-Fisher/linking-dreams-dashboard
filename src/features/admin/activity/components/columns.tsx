@@ -1,5 +1,4 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { ACTION_VARIANT } from "#/features/admin/activity/constants";
 import type { IActivityLog } from "#/features/admin/activity/types";
@@ -28,9 +27,8 @@ export const activityColumns: ColumnDef<IActivityLog>[] = [
 	},
 	{
 		accessorKey: "action",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Action" />
-		),
+		header: "Action",
+		enableSorting: false,
 		cell: ({ row }) => (
 			<Badge
 				variant={ACTION_VARIANT[row.original.action] ?? "neutral"}
@@ -42,26 +40,14 @@ export const activityColumns: ColumnDef<IActivityLog>[] = [
 	},
 	{
 		accessorKey: "resource",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Area" />
-		),
+		header: "Area",
+		enableSorting: false,
 		cell: ({ row }) => resourceLabel(row.original.resource),
 	},
 	{
-		id: "record",
-		header: "Record",
-		enableSorting: false,
-		cell: ({ row }) => (
-			<span className="text-muted-foreground tabular-nums">
-				{row.original.entityId ?? "-"}
-			</span>
-		),
-	},
-	{
 		accessorKey: "createdAt",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="When" />
-		),
+		header: "When",
+		enableSorting: false,
 		cell: ({ row }) => formatDateTime(row.original.createdAt),
 	},
 ];

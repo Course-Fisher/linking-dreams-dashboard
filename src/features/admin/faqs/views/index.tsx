@@ -134,7 +134,6 @@ export function FaqsView() {
 	const { data: categories } = useQuery(getFaqCategoriesOptions());
 
 	const faqs = data?.data ?? [];
-	const isFiltered = !!search || category !== ALL || status !== ALL;
 
 	const columns = getFaqColumns(
 		canUpdate || canDelete
@@ -155,14 +154,7 @@ export function FaqsView() {
 				title="FAQs"
 				description="Questions and answers shown on the public help page"
 				isLoading={isLoading}
-				isEmpty={!isFiltered && faqs.length === 0}
 				loading={<LoadingState art={<FaqEmptyArt />} text="Loading FAQs…" />}
-				empty={
-					<EmptyState
-						art={<FaqEmptyArt />}
-						title="No FAQs yet, add your first question to start building the help page."
-					/>
-				}
 			>
 				<ServerDataTable
 					columns={columns}
@@ -171,6 +163,12 @@ export function FaqsView() {
 					hasMore={data?.hasMore ?? false}
 					onPageChange={setPage}
 					isFetching={isFetching}
+					emptyMessage={
+						<EmptyState
+							art={<FaqEmptyArt />}
+							title="No FAQs yet, add your first question to start building the help page."
+						/>
+					}
 					toolbar={
 						<>
 							<SearchInput

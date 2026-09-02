@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { LayersIcon, PlayIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
@@ -9,12 +8,13 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { Button } from "#/components/ui/button";
 import { SectionForm } from "#/features/instructor/courses/components/section-form";
 import { SectionList } from "#/features/instructor/courses/components/section-list";
 import { useCreateSection } from "#/features/instructor/courses/mutations";
 import { getSectionsOptions } from "#/features/instructor/courses/queries";
 import { CurriculumEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { IconAction } from "#/features/shared/courses/components/row-actions";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 
 export function CourseSectionTab({
 	courseId,
@@ -25,11 +25,11 @@ export function CourseSectionTab({
 	courseIsFree?: boolean;
 	courseIsPublished?: boolean;
 }) {
-	const navigate = useNavigate();
 	const [isOpen, setIsOpen] = useState(false);
 	const { data, isLoading, isError, refetch } = useQuery(
 		getSectionsOptions(courseId),
 	);
+	const canCreate = useHasPermission("courses", "create");
 	const createMutation = useCreateSection(courseId, () => setIsOpen(false));
 
 	const sections = data?.data ?? [];
@@ -39,17 +39,20 @@ export function CourseSectionTab({
 		0,
 	);
 
-	const addSectionDialog = (
+	const addSectionDialog = canCreate && (
 		<FormDialog
 			title="Add section"
 			description="Group related lessons into a section of your course."
 			open={isOpen}
 			onOpenChange={setIsOpen}
 			trigger={
-				<Button className="gap-1.5">
-					<PlusIcon className="size-4" />
-					Add section
-				</Button>
+				<IconAction
+					label="Add section"
+					tooltip="Add section"
+					onClick={() => setIsOpen(true)}
+				>
+					<PlusIcon />
+				</IconAction>
 			}
 		>
 			<SectionForm
@@ -111,12 +114,6 @@ export function CourseSectionTab({
 				courseId={courseId}
 				courseIsFree={courseIsFree}
 				courseIsPublished={courseIsPublished}
-				onSelectSection={(section) =>
-					navigate({
-						to: "/instructor/courses/$courseId/sections/$sectionId",
-						params: { courseId, sectionId: section.id },
-					})
-				}
 			/>
 		</ListCard>
 	);

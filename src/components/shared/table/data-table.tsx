@@ -91,13 +91,17 @@ export function DataTable<TData, TValue>({
     ? serverPagination.canPrev
     : table.getCanPreviousPage();
   const showPagination = data.length > 0 || canGoBack;
+  const isBlank = table.getRowModel().rows.length === 0;
 
   return (
-    <div>
+    <div className="flex min-h-full flex-1 flex-col">
       {(searchKey || toolbar || actions) && (
         <div className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
           {(searchKey || toolbar) && (
-            <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center [&>*]:w-full sm:[&>*]:w-auto">
+            <fieldset
+              disabled={data.length === 0}
+              className="flex flex-1 flex-col gap-2 disabled:opacity-50 sm:flex-row sm:items-center [&>*]:w-full sm:[&>*]:w-auto"
+            >
               {searchKey && (
                 <SearchInput
                   placeholder={searchPlaceholder}
@@ -108,75 +112,87 @@ export function DataTable<TData, TValue>({
                 />
               )}
               {toolbar}
-            </div>
+            </fieldset>
           )}
           {actions && (
             <div className="flex flex-wrap items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div>
           )}
         </div>
       )}
-      <div className="block sm:hidden">
-        <MobileDataView
-          columns={columns}
-          data={data}
-          emptyMessage={emptyMessage}
-          renderItem={renderMobileItem}
-          renderItemFooter={renderMobileItemFooter}
-          maxTitleCells={maxMobileTitleCells}
-        />
-      </div>
+      {isBlank ? (
+        <div className="flex min-h-64 flex-1 flex-col items-center justify-center">
+          {emptyMessage ?? (
+            <span className="text-sm text-muted-foreground">
+              No matches, try a different search or filter.
+            </span>
+          )}
+        </div>
+      ) : (
+        <>
+        <div className="block sm:hidden">
+          <MobileDataView
+            columns={columns}
+            data={data}
+            emptyMessage={emptyMessage}
+            renderItem={renderMobileItem}
+            renderItemFooter={renderMobileItemFooter}
+            maxTitleCells={maxMobileTitleCells}
+          />
+        </div>
 
-      <TableShell className="hidden sm:block">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext(),
-                          )}
-                    </TableHead>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
+        <TableShell className="hidden sm:block">
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => {
+                    return (
+                      <TableHead key={header.id}>
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.header,
+                              header.getContext(),
+                            )}
+                      </TableHead>
+                    );
+                  })}
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="text-center">
-                  {emptyMessage ?? (
-                    <span className="flex h-24 items-center justify-center text-sm text-muted-foreground">
-                      No matches, try a different search or filter.
-                    </span>
-                  )}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </TableShell>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={columns.length} className="text-center">
+                    {emptyMessage ?? (
+                      <span className="flex h-24 items-center justify-center text-sm text-muted-foreground">
+                        No matches, try a different search or filter.
+                      </span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableShell>
+        </>
+      )}
       {showPagination && (
       <div className="flex items-center justify-end gap-2 py-4">
         {serverPagination?.page !== undefined && (

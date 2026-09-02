@@ -57,8 +57,8 @@ interface RowActionsProps {
 	onTogglePublish: () => void;
 	isTogglePending?: boolean;
 	publishBlockedReason?: string;
-	onEdit: () => void;
-	onDelete: () => void;
+	onEdit?: () => void;
+	onDelete?: () => void;
 	noun: string;
 }
 
@@ -74,8 +74,10 @@ export function RowActions({
 	const canUpdate = useHasPermission("courses", "update");
 	const canDelete = useHasPermission("courses", "delete");
 	const publishBlocked = !isPublished && !!publishBlockedReason;
+	const showEdit = canUpdate && !!onEdit;
+	const showDelete = canDelete && !!onDelete;
 
-	if (!canUpdate && !canDelete) return null;
+	if (!canUpdate && !showDelete) return null;
 
 	return (
 		<div className="flex shrink-0 items-center gap-0.5">
@@ -103,13 +105,13 @@ export function RowActions({
 				</IconAction>
 			)}
 
-			{canUpdate && (
+			{showEdit && (
 				<IconAction label={`Edit ${noun}`} tooltip="Edit" onClick={onEdit}>
 					<PencilIcon />
 				</IconAction>
 			)}
 
-			{canDelete && (
+			{showDelete && (
 				<IconAction
 					label={`Delete ${noun}`}
 					tooltip="Delete"

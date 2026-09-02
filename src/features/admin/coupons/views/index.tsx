@@ -44,7 +44,7 @@ export function CouponsView() {
 					)
 				}
 				isLoading={isLoading}
-				isEmpty={coupons.length === 0}
+				isEmpty={coupons.length === 0 && page === 1}
 				loading={
 					<LoadingState art={<CouponEmptyArt />} text="Loading coupons…" />
 				}

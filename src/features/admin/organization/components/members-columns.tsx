@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
-import { DataTableColumnHeader } from "#/components/shared/table/column-header";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -183,45 +182,33 @@ export const memberColumns: ColumnDef<IMember>[] = [
 	{
 		id: "name",
 		accessorFn: (member) => member.user.name,
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Name" />
-		),
+		header: "Name",
+		enableSorting: false,
 	},
 	{
 		id: "username",
 		accessorFn: (member) => member.username ?? "-",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Username" />
-		),
+		header: "Username",
+		enableSorting: false,
 	},
 	{
 		id: "email",
 		accessorFn: (member) => member.user.email,
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Email" />
-		),
-	},
-	{
-		id: "designation",
-		accessorFn: (member) => member.designation ?? "-",
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Designation" />
-		),
+		header: "Email",
+		enableSorting: false,
 	},
 	{
 		id: "role",
 		accessorFn: (member) => member.role,
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Role" />
-		),
+		header: "Role",
+		enableSorting: false,
 		cell: ({ row }) => <MemberRoleCell member={row.original} />,
 	},
 	{
 		id: "status",
 		accessorFn: (member) => (member.suspended ? "Suspended" : "Active"),
-		header: ({ column }) => (
-			<DataTableColumnHeader column={column} title="Status" />
-		),
+		header: "Status",
+		enableSorting: false,
 		cell: ({ row }) =>
 			row.original.suspended ? (
 				<Badge variant="destructive">Suspended</Badge>

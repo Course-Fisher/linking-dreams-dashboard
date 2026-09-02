@@ -30,9 +30,6 @@ const editSchema = z.object({
 	email: z.string(),
 	username: z.union([usernameField, z.literal("")]),
 	password: z.string(),
-	designation: z.string(),
-	department: z.string(),
-	lineManagerId: z.string(),
 	role: z.string().min(1, "Select a role"),
 });
 
@@ -49,9 +46,6 @@ export type MemberFormValues = {
 	email: string;
 	username?: string;
 	password: string;
-	designation?: string;
-	department?: string;
-	lineManagerId?: string | null;
 	role: string;
 };
 
@@ -62,7 +56,6 @@ interface MemberFormDialogProps {
 	onOpenChange: (open: boolean) => void;
 	member?: IMember;
 	roleOptions: Option[];
-	memberOptions: Option[];
 	onSubmit: (value: MemberFormValues) => void;
 	isPending?: boolean;
 }
@@ -72,7 +65,6 @@ export function MemberFormDialog({
 	onOpenChange,
 	member,
 	roleOptions,
-	memberOptions,
 	onSubmit,
 	isPending,
 }: MemberFormDialogProps) {
@@ -84,9 +76,6 @@ export function MemberFormDialog({
 			email: member?.user.email ?? "",
 			username: member?.username ?? "",
 			password: "",
-			designation: member?.designation ?? "",
-			department: member?.department ?? "",
-			lineManagerId: member?.lineManagerId ?? "",
 			role: member?.role ?? "member",
 		},
 		validators: { onSubmit: isEdit ? editSchema : createSchema },
@@ -96,9 +85,6 @@ export function MemberFormDialog({
 				email: value.email,
 				username: value.username || undefined,
 				password: value.password,
-				designation: value.designation || undefined,
-				department: value.department || undefined,
-				lineManagerId: value.lineManagerId || (isEdit ? null : undefined),
 				role: value.role,
 			});
 		},
@@ -167,9 +153,7 @@ export function MemberFormDialog({
 		key: "profile",
 		eyebrow: "Profile",
 		title: "Where they sit",
-		description: isEdit
-			? "Sign-in name, job title, department, and who they report to."
-			: "Job title, department, and who they report to. All optional.",
+		description: "The name they use to sign in.",
 		art: MemberProfileArt,
 		canAdvance: (v) =>
 			!isEdit || v.username === "" || USERNAME_PATTERN.test(v.username),
@@ -186,29 +170,6 @@ export function MemberFormDialog({
 						)}
 					</form.AppField>
 				)}
-				<form.AppField name="designation">
-					{(field) => (
-						<field.TextField
-							label="Designation"
-							placeholder="Course Coordinator"
-						/>
-					)}
-				</form.AppField>
-				<form.AppField name="department">
-					{(field) => (
-						<field.TextField label="Department" placeholder="Academics" />
-					)}
-				</form.AppField>
-				<form.AppField name="lineManagerId">
-					{(field) => (
-						<field.ComboboxField
-							label="Line manager"
-							items={memberOptions}
-							placeholder="Search a team member"
-							emptyText="No other members"
-						/>
-					)}
-				</form.AppField>
 			</FieldGroup>
 		),
 	});
