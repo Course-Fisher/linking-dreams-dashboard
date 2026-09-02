@@ -7,6 +7,7 @@ import {
 	SidebarMenu,
 	SidebarMenuButton,
 	SidebarMenuItem,
+	useSidebar,
 } from "#/components/ui/sidebar.tsx";
 import { usePermissions } from "#/features/shared/organization/use-permission";
 import { type MessageKey, useTranslation } from "#/lib/i18n";
@@ -37,6 +38,11 @@ export function NavSecondary({
 	const location = useLocation();
 	const { t } = useTranslation();
 	const { can, isReady } = usePermissions();
+	const { isMobile, setOpenMobile } = useSidebar();
+
+	const closeOnMobile = () => {
+		if (isMobile) setOpenMobile(false);
+	};
 
 	const visible = items.filter(
 		(item) => !item.resource || can(item.resource, item.navAction ?? "read"),
@@ -81,7 +87,10 @@ export function NavSecondary({
 									<SidebarMenuButton
 										tooltip={title}
 										className={menuButtonClass}
-										onClick={item.onClick}
+										onClick={() => {
+											closeOnMobile();
+											item.onClick();
+										}}
 									>
 										<span className={iconClass}>{item.icon}</span>
 										<span>{title}</span>
@@ -93,7 +102,7 @@ export function NavSecondary({
 										tooltip={title}
 										className={menuButtonClass}
 									>
-										<Link to={item.url}>
+										<Link to={item.url} onClick={closeOnMobile}>
 											<span className={iconClass}>{item.icon}</span>
 											<span>{title}</span>
 										</Link>

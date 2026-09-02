@@ -1,8 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { toast } from "sonner";
 import * as z from "zod";
 
-import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
 import { PasswordInput } from "#/components/auth/password-input";
 import {
@@ -44,7 +43,6 @@ const formSchema = z
 function SignupPage() {
 	const navigate = useNavigate();
 	const { t } = useTranslation();
-	const [formError, setFormError] = useState<string | null>(null);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -57,8 +55,6 @@ function SignupPage() {
 			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
-			setFormError(null);
-
 			const { error } = await authClient.signUp.email({
 				name: value.name,
 				email: value.email,
@@ -67,7 +63,7 @@ function SignupPage() {
 			});
 
 			if (error) {
-				setFormError(error.message ?? t("auth.signup.genericError"));
+				toast.error(error.message ?? t("auth.signup.genericError"));
 				return;
 			}
 
@@ -85,10 +81,6 @@ function SignupPage() {
 				title={t("auth.signup.title")}
 				description={t("auth.signup.description")}
 			/>
-
-			{formError && (
-				<AuthErrorAlert title={t("auth.signup.failed")} message={formError} />
-			)}
 
 			<form
 				id="signup-form"

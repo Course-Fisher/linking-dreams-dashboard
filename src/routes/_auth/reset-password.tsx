@@ -1,9 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 import { toast } from "sonner";
 import * as z from "zod";
 
-import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
 import { PasswordInput } from "#/components/auth/password-input";
 import { useAppForm } from "#/components/form";
@@ -40,7 +38,6 @@ function ResetPasswordPage() {
 	const navigate = useNavigate();
 	const { t } = useTranslation();
 	const { token } = Route.useSearch();
-	const [formError, setFormError] = useState<string | null>(null);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -51,15 +48,13 @@ function ResetPasswordPage() {
 			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
-			setFormError(null);
-
 			const { error } = await authClient.resetPassword({
 				newPassword: value.password,
 				token,
 			});
 
 			if (error) {
-				setFormError(error.message ?? t("auth.reset.genericError"));
+				toast.error(error.message ?? t("auth.reset.genericError"));
 				return;
 			}
 
@@ -90,10 +85,6 @@ function ResetPasswordPage() {
 				title={t("auth.reset.title")}
 				description={t("auth.reset.description")}
 			/>
-
-			{formError && (
-				<AuthErrorAlert title={t("auth.reset.failed")} message={formError} />
-			)}
 
 			<form
 				id="reset-password-form"

@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import * as z from "zod";
 
-import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
@@ -22,7 +22,6 @@ function AcceptInvitePage() {
 	const { id } = Route.useSearch();
 	const { data: session, isPending: isSessionPending } =
 		authClient.useSession();
-	const [error, setError] = useState<string | null>(null);
 	const [isAccepting, setIsAccepting] = useState(false);
 	const [accepted, setAccepted] = useState(false);
 
@@ -34,7 +33,7 @@ function AcceptInvitePage() {
 			.acceptInvitation({ invitationId: id })
 			.then(({ error: acceptError }) => {
 				if (acceptError) {
-					setError(acceptError.message ?? "Could not accept invitation");
+					toast.error(acceptError.message ?? "Could not accept invitation");
 					return;
 				}
 				setAccepted(true);
@@ -103,9 +102,6 @@ function AcceptInvitePage() {
 				title={isAccepting ? "Accepting invitation…" : "Accept invitation"}
 				description="Joining the team you were invited to."
 			/>
-			{error && (
-				<AuthErrorAlert title="Couldn't accept invite" message={error} />
-			)}
 			{isAccepting && (
 				<div className="flex justify-center py-4">
 					<Spinner />

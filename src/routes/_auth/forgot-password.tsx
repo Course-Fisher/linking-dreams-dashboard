@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "sonner";
 import * as z from "zod";
 
-import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
 import { useAppForm } from "#/components/form";
 import { Button } from "#/components/ui/button";
@@ -21,7 +21,6 @@ const formSchema = z.object({
 function ForgotPasswordPage() {
 	const { t } = useTranslation();
 	const [sentTo, setSentTo] = useState<string | null>(null);
-	const [formError, setFormError] = useState<string | null>(null);
 
 	const form = useAppForm({
 		defaultValues: {
@@ -31,15 +30,13 @@ function ForgotPasswordPage() {
 			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
-			setFormError(null);
-
 			const { error } = await authClient.requestPasswordReset({
 				email: value.email,
 				redirectTo: `${window.location.origin}/reset-password`,
 			});
 
 			if (error) {
-				setFormError(error.message ?? t("auth.forgot.genericError"));
+				toast.error(error.message ?? t("auth.forgot.genericError"));
 				return;
 			}
 
@@ -82,10 +79,6 @@ function ForgotPasswordPage() {
 				title={t("auth.forgot.title")}
 				description={t("auth.forgot.description")}
 			/>
-
-			{formError && (
-				<AuthErrorAlert title={t("auth.forgot.failed")} message={formError} />
-			)}
 
 			<form
 				id="forgot-password-form"

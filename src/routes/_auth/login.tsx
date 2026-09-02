@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { toast } from "sonner";
 import * as z from "zod";
-import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { AuthRedirectGate } from "#/components/auth/auth-redirect-gate";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
 import { PasskeySignInButton } from "#/components/auth/passkey-sign-in-button";
@@ -42,7 +41,6 @@ function RouteComponent() {
 		rawRedirect?.startsWith("/login") || rawRedirect?.startsWith("/admin/login")
 			? undefined
 			: rawRedirect;
-	const [formError, setFormError] = useState<string | null>(null);
 	const destination = useAuthDestination(redirect);
 
 	const form = useAppForm({
@@ -54,8 +52,6 @@ function RouteComponent() {
 			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
-			setFormError(null);
-
 			const { error } = await authClient.signIn.email({
 				email: value.email,
 				password: value.password,
@@ -77,7 +73,7 @@ function RouteComponent() {
 					return;
 				}
 
-				setFormError(error.message ?? t("auth.login.genericError"));
+				toast.error(error.message ?? t("auth.login.genericError"));
 				return;
 			}
 		},
@@ -99,10 +95,6 @@ function RouteComponent() {
 				title={t("auth.login.title")}
 				description={t("auth.login.description")}
 			/>
-
-			{formError && (
-				<AuthErrorAlert title={t("auth.login.failed")} message={formError} />
-			)}
 
 			<form
 				id="login-form"
@@ -176,7 +168,7 @@ function RouteComponent() {
 			</div>
 
 			<div className="space-y-2">
-				<PasskeySignInButton onError={setFormError} />
+				<PasskeySignInButton onError={toast.error} />
 			</div>
 
 			<p className="mt-6 text-center text-sm text-muted-foreground">

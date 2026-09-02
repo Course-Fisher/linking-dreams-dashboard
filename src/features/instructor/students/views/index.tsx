@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { SortingState } from "@tanstack/react-table";
-import { useState } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { StudentsEmptyArt } from "#/components/shared/empty-state-art";
 import { ErrorState } from "#/components/shared/error-state";
@@ -10,22 +10,23 @@ import { SearchInput } from "#/components/shared/search-input";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { instructorStudentColumns } from "#/features/instructor/students/components/columns";
 import { getInstructorStudentsPageOptions } from "#/features/instructor/students/queries";
+import type { IStudentsListSearch } from "#/features/instructor/students/schema";
 import type { StudentSortField } from "#/features/instructor/students/services";
 
 const InstructorStudentsView = () => {
-	const [search, setSearch] = useState("");
-	const [page, setPage] = useState(1);
-	const [sorting, setSorting] = useState<SortingState>([
-		{ id: "createdAt", desc: true },
-	]);
+	const navigate = useNavigate({ from: "/instructor/students/" });
+	const { search, page, sortBy, sortOrder } = useSearch({
+		from: "/_protected/instructor/students/",
+	});
 
-	const sort = sorting[0];
+	const sorting: SortingState = [{ id: sortBy, desc: sortOrder === "desc" }];
+
 	const { data, isLoading, isError, refetch, isFetching } = useQuery(
 		getInstructorStudentsPageOptions(
 			{
 				...(search ? { search } : {}),
-				sortBy: sort?.id as StudentSortField | undefined,
-				sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
+				sortBy: sortBy as StudentSortField,
+				sortOrder,
 			},
 			page,
 		),
@@ -53,14 +54,28 @@ const InstructorStudentsView = () => {
 					data={students}
 					page={page}
 					hasMore={data?.hasMore ?? false}
-					onPageChange={setPage}
+					onPageChange={(next) =>
+						navigate({
+							search: (prev) => ({ ...prev, page: next }),
+							replace: true,
+						})
+					}
 					isFetching={isFetching}
 					sorting={sorting}
 					onSortingChange={(updater) => {
-						setSorting((prev) =>
-							typeof updater === "function" ? updater(prev) : updater,
-						);
-						setPage(1);
+						const next =
+							typeof updater === "function" ? updater(sorting) : updater;
+						const first = next[0];
+						if (!first) return;
+						navigate({
+							search: (prev) => ({
+								...prev,
+								sortBy: first.id as IStudentsListSearch["sortBy"],
+								sortOrder: first.desc ? "desc" : "asc",
+								page: 1,
+							}),
+							replace: true,
+						});
 					}}
 					emptyMessage={
 						<EmptyState
@@ -71,10 +86,13 @@ const InstructorStudentsView = () => {
 					toolbar={
 						<SearchInput
 							placeholder="Search students..."
-							onSearch={(value) => {
-								setSearch(value);
-								setPage(1);
-							}}
+							defaultValue={search}
+							onSearch={(value) =>
+								navigate({
+									search: (prev) => ({ ...prev, search: value, page: 1 }),
+									replace: true,
+								})
+							}
 							className="w-full sm:w-64"
 						/>
 					}

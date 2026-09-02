@@ -3,6 +3,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { SquarePenIcon, Trash2Icon } from "lucide-react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { CourseReadinessBadge } from "#/features/shared/courses/components/readiness-badge";
 import type { ICourse } from "#/features/shared/courses/types";
 import { formatDate } from "#/lib/date";
 
@@ -46,13 +47,14 @@ export function getInstructorCourseColumns(
 			header: "Status",
 			enableSorting: false,
 			cell: ({ row }) => (
-				<div className="flex flex-wrap gap-1">
+				<div className="flex flex-wrap items-center gap-1">
 					<Badge variant={row.original.isPublished ? "default" : "secondary"}>
 						{row.original.isPublished ? "Published" : "Draft"}
 					</Badge>
 					{!row.original.isPublished && row.original.status === "pending" && (
 						<Badge variant="outline">Pending review</Badge>
 					)}
+					<CourseReadinessBadge course={row.original} />
 				</div>
 			),
 		},

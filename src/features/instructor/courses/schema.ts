@@ -1,4 +1,22 @@
 import { z } from "zod";
+
+export const ALL = "all";
+
+export const coursesListSearchSchema = z.object({
+	search: z.string().catch("").default(""),
+	status: z.enum([ALL, "published", "draft"]).catch(ALL).default(ALL),
+	review: z.enum([ALL, "draft", "pending", "reviewed"]).catch(ALL).default(ALL),
+	category: z.string().catch(ALL).default(ALL),
+	page: z.number().int().min(1).catch(1).default(1),
+	sortBy: z
+		.enum(["title", "price", "createdAt", "status"])
+		.catch("createdAt")
+		.default("createdAt"),
+	sortOrder: z.enum(["asc", "desc"]).catch("desc").default("desc"),
+});
+
+export type ICoursesListSearch = z.infer<typeof coursesListSearchSchema>;
+
 import { COURSE_TYPES } from "#/features/shared/courses/constants";
 
 const coerceOptionalNumber = () =>

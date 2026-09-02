@@ -42,10 +42,10 @@ import { useSubmitForReview } from "#/features/shared/course-review/mutations";
 import { getReviewThreadOptions } from "#/features/shared/course-review/queries";
 import type { IReviewEvent } from "#/features/shared/course-review/types";
 import {
-	type CourseBuilderCheck,
 	type CourseBuilderNavGroup,
 	CourseBuilderLayout as SharedCourseBuilderLayout,
 } from "#/features/shared/courses/components/course-builder-layout";
+import { courseReadiness } from "#/features/shared/courses/readiness";
 import { DEFAULT_COURSE_BUILDER_TAB } from "./builder-tabs";
 
 const routeApi = getRouteApi("/_protected/instructor/courses/$courseId/edit");
@@ -85,14 +85,6 @@ const ALL_NAV_KEYS: NavKey[] = NAV_GROUPS.flatMap((g) =>
 	g.items.map((i) => i.key as NavKey),
 );
 
-const SETUP_TRACK: NavKey[] = [
-	"info",
-	"details",
-	"media",
-	"pricing",
-	"curriculum",
-];
-
 const NAV_LABELS = new Map<NavKey, string>(
 	NAV_GROUPS.flatMap((g) => g.items.map((i) => [i.key as NavKey, i.label])),
 );
@@ -121,33 +113,9 @@ export function CourseBuilderLayout({
 		navigate({ search: (prev) => ({ ...prev, tab: key }), replace: true });
 	};
 
-	const checks: CourseBuilderCheck<NavKey>[] = [
-		{ label: "Title", navKey: "info", done: course.title.length > 0 },
-		{ label: "Description", navKey: "info", done: !!course.description },
-		{
-			label: "Category",
-			navKey: "details",
-			done: course.categoryId != null || course.category != null,
-		},
-		{ label: "Thumbnail", navKey: "media", done: !!course.thumbnail },
-		{
-			label: "Pricing",
-			navKey: "pricing",
-			done: course.isFree || course.price > 0,
-		},
-		{
-			label: "Curriculum",
-			navKey: "curriculum",
-			done: (course.sectionsCount ?? 0) > 0,
-		},
-	];
-
-	const nextKey = SETUP_TRACK.find((key) => {
-		const steps = checks.filter((c) => c.navKey === key);
-		return steps.length > 0 && !steps.every((c) => c.done);
-	});
+	const { checks, nextKey } = courseReadiness(course);
 	const nextStep = nextKey
-		? { key: nextKey, label: NAV_LABELS.get(nextKey) ?? "" }
+		? { key: nextKey as NavKey, label: NAV_LABELS.get(nextKey as NavKey) ?? "" }
 		: undefined;
 
 	function renderContent(key: NavKey) {
@@ -205,7 +173,7 @@ export function CourseBuilderLayout({
 						<Button
 							variant="outline"
 							onClick={() => setActiveNav(nextStep.key)}
-							className="hidden sm:inline-flex"
+							className="w-full sm:w-auto"
 						>
 							Next: {nextStep.label}
 							<ChevronRightIcon className="size-4" />

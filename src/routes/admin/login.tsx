@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { toast } from "sonner";
 import * as z from "zod";
-import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { PasskeySignInButton } from "#/components/auth/passkey-sign-in-button";
 import { PasswordInput } from "#/components/auth/password-input";
 import { useAppForm } from "#/components/form";
@@ -48,7 +48,6 @@ function RouteComponent() {
 		isPending: isSessionPending,
 		isRefetching: isSessionRefetching,
 	} = authClient.useSession();
-	const [formError, setFormError] = useState<string | null>(null);
 
 	const { data: organization } = useQuery({
 		...getCurrentOrganizationOptions(),
@@ -71,15 +70,13 @@ function RouteComponent() {
 			onSubmit: formSchema,
 		},
 		onSubmit: async ({ value }) => {
-			setFormError(null);
-
 			const { error } = await authClient.signIn.username({
 				username: value.username,
 				password: value.password,
 			});
 
 			if (error) {
-				setFormError(error.message ?? "Error while login");
+				toast.error(error.message ?? "Error while login");
 				return;
 			}
 		},
@@ -105,14 +102,6 @@ function RouteComponent() {
 						Platform administration console
 					</p>
 				</div>
-
-				{formError && (
-					<AuthErrorAlert
-						title="Couldn't sign in"
-						message={formError}
-						className="border-red-500/20 bg-red-500/10 text-red-300 **:data-[slot=alert-description]:text-red-300/80!"
-					/>
-				)}
 
 				<div className="rounded-xl border border-white/10 bg-white/3 p-6 shadow-2xl shadow-black/40 backdrop-blur-sm">
 					<form
@@ -201,7 +190,7 @@ function RouteComponent() {
 
 					<div className="mt-4 space-y-2">
 						<PasskeySignInButton
-							onError={setFormError}
+							onError={toast.error}
 							className="border-white/10 bg-black/30 text-white hover:bg-white/10"
 						/>
 					</div>

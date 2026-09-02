@@ -1,34 +1,40 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import * as z from "zod";
 import { InstructorClassesView } from "#/features/instructor/dashboard/views/classes";
+import { searchDefaults } from "#/lib/search-defaults";
 
 const searchSchema = z.object({
-	status: z.string().optional().catch(undefined),
-	page: z.number().optional().catch(undefined),
+	status: z.string().catch("all").default("all"),
+	courseId: z.string().catch("").default(""),
+	page: z.number().int().min(1).catch(1).default(1),
 });
 
 export const Route = createFileRoute("/_protected/instructor/classes/")({
 	component: RouteComponent,
 	validateSearch: searchSchema,
+	search: {
+		middlewares: [stripSearchParams(searchDefaults(searchSchema))],
+	},
 	staticData: {
 		breadcrumb: "Classes",
 	},
 });
 
 function RouteComponent() {
-	const { status = "all", page = 1 } = Route.useSearch();
+	const { status, courseId, page } = Route.useSearch();
 	const navigate = Route.useNavigate();
+
+	const patch = (next: Partial<z.infer<typeof searchSchema>>) =>
+		navigate({ search: (prev) => ({ ...prev, ...next }), replace: true });
 
 	return (
 		<InstructorClassesView
 			status={status}
+			courseId={courseId}
 			page={page}
-			onStatusChange={(next) =>
-				navigate({ search: (prev) => ({ ...prev, status: next }) })
-			}
-			onPageChange={(next) =>
-				navigate({ search: (prev) => ({ ...prev, page: next }) })
-			}
+			onStatusChange={(next) => patch({ status: next })}
+			onCourseChange={(next) => patch({ courseId: next })}
+			onPageChange={(next) => patch({ page: next })}
 		/>
 	);
 }

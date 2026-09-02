@@ -48,7 +48,7 @@ export function NavUser({
 	loginPath?: "/login" | "/admin/login";
 	links?: NavLink[];
 }) {
-	const { isMobile } = useSidebar();
+	const { isMobile, setOpenMobile } = useSidebar();
 	const handleSignOut = useSignOut(loginPath);
 	const { t } = useTranslation();
 	const { can, isReady } = usePermissions();
@@ -117,7 +117,12 @@ export function NavUser({
 								<DropdownMenuGroup>
 									{visibleLinks.map((link) => (
 										<DropdownMenuItem key={link.url} asChild>
-											<Link to={link.url}>
+											<Link
+												to={link.url}
+												onClick={() => {
+													if (isMobile) setOpenMobile(false);
+												}}
+											>
 												{link.icon}
 												{t(link.titleKey)}
 											</Link>

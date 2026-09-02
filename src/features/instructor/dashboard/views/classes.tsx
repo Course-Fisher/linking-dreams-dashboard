@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Combobox } from "#/components/shared/combobox";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
@@ -8,6 +9,7 @@ import { Button } from "#/components/ui/button";
 import { ClassCard } from "#/features/instructor/dashboard/components/class-card";
 import { AnalyticsEmptyArt } from "#/features/instructor/dashboard/components/dashboard-illustrations";
 import { getInstructorClassesOptions } from "#/features/instructor/dashboard/queries";
+import { getInstructorEnrollmentCourseOptions } from "#/features/instructor/enrollments/queries";
 import { MODULE_STATUSES } from "#/features/shared/course-modules/types";
 
 const STATUS_ITEMS = [
@@ -20,20 +22,31 @@ const STATUS_ITEMS = [
 
 interface ClassesViewProps {
 	status: string;
+	courseId: string;
 	page: number;
 	onStatusChange: (status: string) => void;
+	onCourseChange: (courseId: string) => void;
 	onPageChange: (page: number) => void;
 }
 
 export function InstructorClassesView({
 	status,
+	courseId,
 	page,
 	onStatusChange,
+	onCourseChange,
 	onPageChange,
 }: ClassesViewProps) {
 	const { data, isLoading, isError, refetch } = useQuery(
-		getInstructorClassesOptions({ status, page, limit: 20 }),
+		getInstructorClassesOptions({
+			status,
+			courseId: courseId || undefined,
+			page,
+			limit: 20,
+		}),
 	);
+	const { data: courseOptions = [], isLoading: courseOptionsLoading } =
+		useQuery(getInstructorEnrollmentCourseOptions());
 
 	const classes = data?.data ?? [];
 	const totalPages = data?.meta?.totalPages ?? 1;
@@ -47,15 +60,29 @@ export function InstructorClassesView({
 				<LoadingState art={<AnalyticsEmptyArt />} text="Loading classes…" />
 			}
 			action={
-				<SelectFilter
-					value={status}
-					onValueChange={(next) => {
-						onStatusChange(next);
-						onPageChange(1);
-					}}
-					items={STATUS_ITEMS}
-					placeholder="Status"
-				/>
+				<div className="flex flex-col gap-2 sm:flex-row">
+					<Combobox
+						items={courseOptions}
+						value={courseId}
+						onSelect={(next) => {
+							onCourseChange(next);
+							onPageChange(1);
+						}}
+						placeholder="All courses"
+						emptyText="No courses found"
+						isLoading={courseOptionsLoading}
+						className="w-full sm:w-56"
+					/>
+					<SelectFilter
+						value={status}
+						onValueChange={(next) => {
+							onStatusChange(next);
+							onPageChange(1);
+						}}
+						items={STATUS_ITEMS}
+						placeholder="Status"
+					/>
+				</div>
 			}
 			footer={
 				totalPages > 1 ? (

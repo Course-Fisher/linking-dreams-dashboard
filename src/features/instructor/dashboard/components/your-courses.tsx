@@ -4,6 +4,7 @@ import { BookOpenIcon, PlusIcon } from "lucide-react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Skeleton } from "#/components/ui/skeleton";
+import { CourseReadinessBadge } from "#/features/shared/courses/components/readiness-badge";
 import { getInstructorDashboardCoursesOptions } from "../queries";
 
 const PREVIEW_LIMIT = 6;
@@ -68,9 +69,11 @@ export function YourCourses() {
 							{course.sectionsCount ?? 0} sections
 						</span>
 					</span>
-					<Badge variant={course.isPublished ? "success" : "neutral"}>
-						{course.isPublished ? "Live" : "Draft"}
-					</Badge>
+					{course.isPublished ? (
+						<Badge variant="success">Live</Badge>
+					) : (
+						<CourseReadinessBadge course={course} linkToNextStep={false} />
+					)}
 				</Link>
 			))}
 		</div>

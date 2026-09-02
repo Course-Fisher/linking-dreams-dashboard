@@ -11,6 +11,10 @@ import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
+import {
+	ALL,
+	type IEnrollmentsListSearch,
+} from "#/features/instructor/enrollments/schema";
 import { MatrixLegend } from "#/features/shared/course-modules/components/matrix-cell";
 import { EnrollmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { enrollmentColumnsFor } from "../components/columns";
@@ -23,25 +27,27 @@ import {
 import type { EnrollmentSortBy, IEnrollment } from "../types";
 
 const STATUS_ITEMS = [
-	{ value: "all", label: "All Status" },
+	{ value: ALL, label: "All Status" },
 	{ value: "active", label: "Active" },
 	{ value: "completed", label: "Completed" },
 	{ value: "cancelled", label: "Cancelled" },
 	{ value: "refunded", label: "Refunded" },
 ];
 
-const DEFAULT_SORTING: SortingState = [{ id: "enrolledAt", desc: true }];
-
 export function EnrollmentsView() {
-	const navigate = useNavigate();
-	const { enrollmentId } = useSearch({ strict: false }) as {
-		enrollmentId?: string;
-	};
-	const [statusFilter, setStatusFilter] = useState("");
-	const [courseId, setCourseId] = useState("");
-	const [page, setPage] = useState(1);
-	const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
+	const navigate = useNavigate({ from: "/instructor/enrollments/" });
+	const { enrollmentId, status, courseId, page, sortBy, sortOrder } = useSearch(
+		{ from: "/_protected/instructor/enrollments/" },
+	);
 	const [selected, setSelected] = useState<IEnrollment | null>(null);
+
+	const sorting: SortingState = [{ id: sortBy, desc: sortOrder === "desc" }];
+
+	const patch = (next: Partial<IEnrollmentsListSearch>) =>
+		navigate({
+			search: (prev) => ({ ...prev, page: 1, ...next }),
+			replace: true,
+		});
 
 	const { data: linkedEnrollment } = useQuery({
 		...getInstructorEnrollmentOptions(enrollmentId ?? ""),
@@ -51,19 +57,15 @@ export function EnrollmentsView() {
 		if (linkedEnrollment) setSelected(linkedEnrollment);
 	}, [linkedEnrollment]);
 
-	const status =
-		statusFilter && statusFilter !== "all" ? statusFilter : undefined;
-	const sort = sorting[0];
-
 	const { data: courseOptions = [], isLoading: courseOptionsLoading } =
 		useQuery(getInstructorEnrollmentCourseOptions());
 
 	const { data, isLoading, isError, isFetching, refetch } = useQuery(
 		getInstructorEnrollmentsPageOptions({
-			status,
+			status: status === ALL ? undefined : status,
 			courseId: courseId || undefined,
-			sortBy: sort?.id as EnrollmentSortBy | undefined,
-			sortOrder: sort ? (sort.desc ? "desc" : "asc") : undefined,
+			sortBy: sortBy as EnrollmentSortBy,
+			sortOrder,
 			page,
 		}),
 	);
@@ -81,8 +83,6 @@ export function EnrollmentsView() {
 		() => enrollmentColumnsFor(moduleColumns),
 		[moduleColumns],
 	);
-
-	const resetPage = () => setPage(1);
 
 	return (
 		<>
@@ -109,14 +109,23 @@ export function EnrollmentsView() {
 						data={enrollments}
 						page={page}
 						hasMore={data?.hasMore ?? false}
-						onPageChange={setPage}
+						onPageChange={(next) =>
+							navigate({
+								search: (prev) => ({ ...prev, page: next }),
+								replace: true,
+							})
+						}
 						isFetching={isFetching}
 						sorting={sorting}
 						onSortingChange={(updater) => {
-							setSorting((prev) =>
-								typeof updater === "function" ? updater(prev) : updater,
-							);
-							resetPage();
+							const next =
+								typeof updater === "function" ? updater(sorting) : updater;
+							const first = next[0];
+							if (!first) return;
+							patch({
+								sortBy: first.id as IEnrollmentsListSearch["sortBy"],
+								sortOrder: first.desc ? "desc" : "asc",
+							});
 						}}
 						onRowClick={setSelected}
 						emptyMessage={
@@ -130,21 +139,17 @@ export function EnrollmentsView() {
 								<Combobox
 									items={courseOptions}
 									value={courseId}
-									onSelect={(value) => {
-										setCourseId(value);
-										resetPage();
-									}}
+									onSelect={(value) => patch({ courseId: value })}
 									placeholder="Filter by course"
 									emptyText="No courses found"
 									isLoading={courseOptionsLoading}
 									className="w-full sm:w-64"
 								/>
 								<SelectFilter
-									value={statusFilter}
-									onValueChange={(value) => {
-										setStatusFilter(value);
-										resetPage();
-									}}
+									value={status}
+									onValueChange={(value) =>
+										patch({ status: value as IEnrollmentsListSearch["status"] })
+									}
 									placeholder="Filter by status"
 									items={STATUS_ITEMS}
 								/>

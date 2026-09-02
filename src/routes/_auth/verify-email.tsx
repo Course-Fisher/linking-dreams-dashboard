@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import * as z from "zod";
 
-import { AuthErrorAlert } from "#/components/auth/auth-error-alert";
 import { AuthFormHeader } from "#/components/auth/auth-split-layout";
 import { Button } from "#/components/ui/button";
 import {
@@ -38,7 +37,6 @@ function VerifyEmailPage() {
 	const [otp, setOtp] = useState("");
 	const [isVerifying, setIsVerifying] = useState(false);
 	const [isResending, setIsResending] = useState(false);
-	const [error, setError] = useState<string | null>(null);
 	const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
 
 	useEffect(() => {
@@ -51,7 +49,6 @@ function VerifyEmailPage() {
 		if (!email || isVerifying) return;
 
 		setIsVerifying(true);
-		setError(null);
 
 		const { error: verifyError } = await authClient.emailOtp.verifyEmail({
 			email,
@@ -59,7 +56,9 @@ function VerifyEmailPage() {
 		});
 
 		if (verifyError) {
-			setError(verifyError.message ?? "That code is invalid or has expired.");
+			toast.error(
+				verifyError.message ?? "That code is invalid or has expired.",
+			);
 			setOtp("");
 			setIsVerifying(false);
 			return;
@@ -95,7 +94,6 @@ function VerifyEmailPage() {
 		if (!email || cooldown > 0 || isResending) return;
 
 		setIsResending(true);
-		setError(null);
 
 		const { error: resendError } =
 			await authClient.emailOtp.sendVerificationOtp({
@@ -106,7 +104,7 @@ function VerifyEmailPage() {
 		setIsResending(false);
 
 		if (resendError) {
-			setError(resendError.message ?? "Could not resend the code.");
+			toast.error(resendError.message ?? "Could not resend the code.");
 			return;
 		}
 
@@ -136,8 +134,6 @@ function VerifyEmailPage() {
 				title="Verify your email"
 				description={`Enter the 6-digit code we sent to ${email}.`}
 			/>
-
-			{error && <AuthErrorAlert title="Verification failed" message={error} />}
 
 			<div className="flex flex-col items-center gap-6">
 				<InputOTP

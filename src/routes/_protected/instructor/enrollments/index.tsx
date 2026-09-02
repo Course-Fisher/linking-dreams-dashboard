@@ -1,20 +1,14 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import * as z from "zod";
+import { enrollmentsListSearchSchema } from "#/features/instructor/enrollments/schema";
 import { EnrollmentsView } from "#/features/instructor/enrollments/views";
 import { searchDefaults } from "#/lib/search-defaults";
 
-const searchSchema = z.object({
-	enrollmentId: z.string().optional().catch(undefined),
-});
-
 export const Route = createFileRoute("/_protected/instructor/enrollments/")({
-	component: RouteComponent,
-	validateSearch: searchSchema,
+	component: EnrollmentsView,
+	validateSearch: enrollmentsListSearchSchema,
 	search: {
-		middlewares: [stripSearchParams(searchDefaults(searchSchema))],
+		middlewares: [
+			stripSearchParams(searchDefaults(enrollmentsListSearchSchema)),
+		],
 	},
 });
-
-function RouteComponent() {
-	return <EnrollmentsView />;
-}
