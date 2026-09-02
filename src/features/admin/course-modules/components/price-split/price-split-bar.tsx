@@ -28,8 +28,6 @@ export function PriceSplitBar({
 	segments: PriceSplitSegment[];
 	targetMinor: number;
 }) {
-	const offers = segments.filter((segment) => segment.isOffer);
-
 	let cursor = 0;
 	const bars = segments
 		.filter((segment) => !segment.isOffer)

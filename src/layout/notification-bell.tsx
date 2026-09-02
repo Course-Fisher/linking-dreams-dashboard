@@ -18,6 +18,8 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
+import { notificationsSearchSchema } from "#/features/admin/notifications/schema";
+import { instructorNotificationsSearchSchema } from "#/features/instructor/notifications/schema";
 import { NotificationsEmptyArt } from "#/features/shared/notifications/components/notification-illustrations";
 import { NotificationItem } from "#/features/shared/notifications/components/notification-item";
 import { useMarkAllNotificationsRead } from "#/features/shared/notifications/mutations";
@@ -28,6 +30,7 @@ import {
 } from "#/features/shared/notifications/queries";
 import { formatNumber } from "#/lib/format";
 import { type MessageKey, useTranslation } from "#/lib/i18n";
+import { searchDefaults } from "#/lib/search-defaults";
 
 const READ_FILTERS = [
 	{ value: "all", labelKey: "common.all" },
@@ -203,16 +206,23 @@ export function NotificationBell({
 							className="w-full justify-center text-xs"
 							asChild
 						>
-							<Link
-								to={
-									userRole === "admin"
-										? "/admin/notifications"
-										: "/instructor/notifications"
-								}
-								onClick={() => setOpen(false)}
-							>
-								{t("notifications.viewAll")}
-							</Link>
+							{userRole === "admin" ? (
+								<Link
+									to="/admin/notifications"
+									search={searchDefaults(notificationsSearchSchema)}
+									onClick={() => setOpen(false)}
+								>
+									{t("notifications.viewAll")}
+								</Link>
+							) : (
+								<Link
+									to="/instructor/notifications"
+									search={searchDefaults(instructorNotificationsSearchSchema)}
+									onClick={() => setOpen(false)}
+								>
+									{t("notifications.viewAll")}
+								</Link>
+							)}
 						</Button>
 					</div>
 				)}

@@ -6,6 +6,8 @@ import type {
 } from "#/types";
 import { instructorDashboardKeys } from "./constants";
 import {
+	fetchInstructorActionItems,
+	fetchInstructorClasses,
 	fetchInstructorDashboardCourses,
 	fetchInstructorDashboardEnrollments,
 	fetchInstructorDashboardEnrollmentTrend,
@@ -13,7 +15,9 @@ import {
 	fetchInstructorDashboardRevenue,
 	fetchInstructorDashboardStudents,
 	fetchInstructorDashboardTransactions,
+	fetchInstructorTeachingToday,
 } from "./services";
+import type { IInstructorClassesParams } from "./types";
 
 export const getInstructorDashboardOverviewOptions = () => {
 	return queryOptions({
@@ -83,5 +87,32 @@ export const getInstructorDashboardTransactionsOptions = (
 		queryKey: instructorDashboardKeys.transactions(params),
 		queryFn: () => fetchInstructorDashboardTransactions(params),
 		staleTime: 2 * 60 * 1000,
+	});
+};
+
+export const getInstructorTeachingTodayOptions = () => {
+	return queryOptions({
+		queryKey: instructorDashboardKeys.teachingToday(),
+		queryFn: fetchInstructorTeachingToday,
+		staleTime: 30 * 1000,
+		refetchInterval: 60 * 1000,
+	});
+};
+
+export const getInstructorActionItemsOptions = () => {
+	return queryOptions({
+		queryKey: instructorDashboardKeys.actionItems(),
+		queryFn: fetchInstructorActionItems,
+		staleTime: 60 * 1000,
+	});
+};
+
+export const getInstructorClassesOptions = (
+	params?: IInstructorClassesParams,
+) => {
+	return queryOptions({
+		queryKey: instructorDashboardKeys.classes(params),
+		queryFn: () => fetchInstructorClasses(params),
+		staleTime: 30 * 1000,
 	});
 };

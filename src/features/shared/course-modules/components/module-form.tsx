@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { formatISO } from "date-fns";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import { useAppForm } from "#/components/form";
 import { stripHtml } from "#/components/tiptap";
@@ -11,6 +12,7 @@ import {
 	useUpdateCourseModule,
 	useUpdateModuleOffer,
 } from "#/features/shared/course-modules/mutations";
+import { getCourseModulesOptions } from "#/features/shared/course-modules/queries";
 import {
 	buildModuleSchema,
 	CHOICE_SLOTS,
@@ -23,6 +25,7 @@ import {
 	type IOfferChoice,
 	isSlotType,
 } from "#/features/shared/course-modules/types";
+import { lastUsedJoinUrl } from "#/features/shared/course-modules/utils";
 import {
 	FormStepper,
 	type StepDef,
@@ -258,6 +261,12 @@ function ModuleFormFields({
 		getCourseScheduleOptions(persona, courseId),
 	);
 
+	const { data: existingModules } = useQuery({
+		...getCourseModulesOptions(persona, courseId),
+		enabled: !initialValues,
+	});
+	const inheritedJoinUrl = lastUsedJoinUrl(existingModules?.data);
+
 	const startHour = courseSchedule?.startHour ?? DEFAULT_START_HOUR;
 	const endHour = courseSchedule?.endHour ?? DEFAULT_END_HOUR;
 	const classWindow = `${startHour.slice(0, 5)}-${endHour.slice(0, 5)}`;
@@ -266,7 +275,7 @@ function ModuleFormFields({
 		defaultValues: {
 			title: initialValues?.title ?? "",
 			description: stripHtml(initialValues?.description ?? ""),
-			joinClassUrl: initialValues?.joinClassUrl ?? "",
+			joinClassUrl: initialValues?.joinClassUrl ?? inheritedJoinUrl ?? "",
 			recordedClassUrl: initialValues?.recordedClassUrl ?? "",
 			date: initialValues?.liveStartedAt
 				? formatISO(new Date(initialValues.liveStartedAt), {
@@ -316,6 +325,14 @@ function ModuleFormFields({
 			}
 		},
 	});
+
+	useEffect(() => {
+		if (isEdit || !inheritedJoinUrl) return;
+		const field = form.getFieldMeta("joinClassUrl");
+		if (field?.isTouched) return;
+		if (form.getFieldValue("joinClassUrl")) return;
+		form.setFieldValue("joinClassUrl", inheritedJoinUrl);
+	}, [form, inheritedJoinUrl, isEdit]);
 
 	function buildSteps(values: ModuleValues): StepDef<ModuleValues>[] {
 		const isOffer = isSlotType(values.type);
@@ -457,6 +474,11 @@ function ModuleFormFields({
 								<field.TextField
 									label="Meeting URL"
 									placeholder="https://..."
+									description={
+										!isEdit && inheritedJoinUrl
+											? "Carried over from your last class, change it if this one meets somewhere else."
+											: undefined
+									}
 								/>
 							)}
 						</form.AppField>

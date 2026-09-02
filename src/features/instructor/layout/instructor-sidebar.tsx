@@ -2,15 +2,18 @@
 
 import { Link } from "@tanstack/react-router";
 import {
+	BellIcon,
 	BookOpenIcon,
 	FingerprintIcon,
 	GraduationCapIcon,
 	KeyRoundIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
+	RadioIcon,
 	SettingsIcon,
 	TagIcon,
 	UserCircleIcon,
+	UsersIcon,
 	WalletIcon,
 } from "lucide-react";
 import {
@@ -36,12 +39,18 @@ type SidebarLink = {
 };
 
 const data = {
-	overview: [
+	today: [
 		{
 			titleKey: "nav.dashboard",
 			url: "/instructor",
 			icon: <LayoutDashboardIcon />,
 			tourId: "nav-dashboard",
+		},
+		{
+			titleKey: "nav.classes",
+			url: "/instructor/classes",
+			icon: <RadioIcon />,
+			tourId: "nav-classes",
 		},
 	],
 	teaching: [
@@ -60,6 +69,12 @@ const data = {
 	],
 	people: [
 		{
+			titleKey: "nav.students",
+			url: "/instructor/students",
+			icon: <UsersIcon />,
+			tourId: "nav-students",
+		},
+		{
 			titleKey: "nav.enrollments",
 			url: "/instructor/enrollments",
 			icon: <GraduationCapIcon />,
@@ -77,6 +92,13 @@ const data = {
 			titleKey: "nav.statement",
 			url: "/instructor/finance/statement",
 			icon: <BookOpenIcon />,
+		},
+	],
+	communication: [
+		{
+			titleKey: "nav.notifications",
+			url: "/instructor/notifications",
+			icon: <BellIcon />,
 		},
 	],
 } satisfies Record<string, SidebarLink[]>;
@@ -106,8 +128,8 @@ const InstructorSidebar = ({
 			</SidebarHeader>
 			<SidebarContent>
 				<NavSecondary
-					items={data.overview}
-					titleKey="nav.group.overview"
+					items={data.today}
+					titleKey="nav.group.today"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
@@ -117,12 +139,17 @@ const InstructorSidebar = ({
 				/>
 				<NavSecondary
 					items={data.people}
-					titleKey="nav.group.enrollments"
+					titleKey="nav.group.people"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
 					items={data.finance}
 					titleKey="nav.group.finance"
+					disabled={!isOnboarded}
+				/>
+				<NavSecondary
+					items={data.communication}
+					titleKey="nav.group.communication"
 					disabled={!isOnboarded}
 				/>
 			</SidebarContent>

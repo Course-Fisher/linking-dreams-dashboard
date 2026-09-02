@@ -11,6 +11,7 @@ import {
 	DrawerTrigger,
 } from "#/components/ui/drawer";
 import { CustomiseSheet } from "#/features/shared/ui-preferences/components/customise-sheet";
+import { CommandPalette } from "#/layout/command-palette";
 import { NotificationBell } from "#/layout/notification-bell";
 import { useTranslation } from "#/lib/i18n";
 
@@ -23,6 +24,8 @@ export function HeaderTools({
 
 	return (
 		<div data-tour="header-tools" className="flex items-center gap-1 sm:gap-2">
+			<CommandPalette userRole={userRole} />
+
 			<div className="md:hidden">
 				<Drawer>
 					<DrawerTrigger asChild>

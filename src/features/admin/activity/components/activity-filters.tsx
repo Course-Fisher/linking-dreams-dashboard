@@ -156,7 +156,7 @@ function buildGroups(
 
 export function ActivityFilters() {
 	const search = useSearch({ from: "/_protected/admin/activity/" });
-	const navigate = useNavigate();
+	const navigate = useNavigate({ from: "/admin/activity/" });
 
 	const { data: filters } = useQuery(getActivityFiltersOptions());
 

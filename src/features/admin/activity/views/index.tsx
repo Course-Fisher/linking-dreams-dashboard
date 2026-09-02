@@ -13,7 +13,7 @@ import { activityColumns } from "../components/columns";
 
 export function AdminActivityView() {
 	const search = useSearch({ from: "/_protected/admin/activity/" });
-	const navigate = useNavigate();
+	const navigate = useNavigate({ from: "/admin/activity/" });
 
 	const [sorting, setSorting] = useState<SortingState>([
 		{ id: "createdAt", desc: true },

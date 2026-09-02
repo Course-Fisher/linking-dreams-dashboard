@@ -1,6 +1,6 @@
 // GENERATED FILE — do not edit.
 //
-// Mirrors the English catalog at backend/scripts/seed/translations/en.ts.
+// Mirrors the English catalog at backend/scripts/seed/locales/en.ts.
 // Regenerate with:  bun run i18n:sync
 //
 // This is the compile-time key list and the offline fallback. At runtime the
@@ -111,6 +111,7 @@ export const fallbackMessages = {
 	"nav.banners": "Banners",
 	"nav.categories": "Categories",
 	"nav.changePassword": "Change password",
+	"nav.classes": "Classes",
 	"nav.coupons": "Coupons",
 	"nav.courses": "Courses",
 	"nav.dashboard": "Dashboard",
@@ -127,6 +128,7 @@ export const fallbackMessages = {
 	"nav.group.overview": "Overview",
 	"nav.group.people": "People",
 	"nav.group.teaching": "Courses",
+	"nav.group.today": "Today",
 	"nav.howItWorks": "How it works",
 	"nav.instructors": "Teachers",
 	"nav.ledger": "Ledger",
@@ -138,6 +140,7 @@ export const fallbackMessages = {
 	"nav.roles": "Roles",
 	"nav.settings": "Settings",
 	"nav.statement": "Statement",
+	"nav.students": "Students",
 	"nav.team": "Team",
 	"nav.transactions": "Transactions",
 	"nav.users": "Users",

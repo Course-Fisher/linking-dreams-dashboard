@@ -13,8 +13,12 @@ import type {
 import { axiosInstance } from "@/lib/api-client";
 import type {
 	IEnrollmentTrend,
+	IInstructorActionItems,
+	IInstructorClassesPage,
+	IInstructorClassesParams,
 	IInstructorDashboardOverview,
 	IInstructorDashboardRevenue,
+	ITeachingToday,
 } from "./types";
 
 export const fetchInstructorDashboardOverview = async () => {
@@ -79,6 +83,30 @@ export const fetchInstructorDashboardTransactions = async (
 ) => {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ITransaction>>(
 		"/instructor/dashboard/transactions",
+		{ params },
+	);
+	return data;
+};
+
+export const fetchInstructorTeachingToday = async () => {
+	const { data } = await axiosInstance.get<ITeachingToday>(
+		"/instructor/dashboard/teaching-today",
+	);
+	return data;
+};
+
+export const fetchInstructorActionItems = async () => {
+	const { data } = await axiosInstance.get<IInstructorActionItems>(
+		"/instructor/dashboard/action-items",
+	);
+	return data;
+};
+
+export const fetchInstructorClasses = async (
+	params?: IInstructorClassesParams,
+) => {
+	const { data } = await axiosInstance.get<IInstructorClassesPage>(
+		"/instructor/dashboard/classes",
 		{ params },
 	);
 	return data;

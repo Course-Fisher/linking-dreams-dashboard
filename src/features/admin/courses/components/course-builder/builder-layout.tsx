@@ -153,7 +153,7 @@ export function CourseBuilderLayout({
 			case "revenueSplit":
 				return <RevenueSplitTab course={course} />;
 			case "review":
-				return <CourseReviewTab course={course} courseId={courseId} />;
+				return <CourseReviewTab courseId={courseId} />;
 			case "timings":
 				return <TimingsTab course={course} />;
 			case "curriculum":

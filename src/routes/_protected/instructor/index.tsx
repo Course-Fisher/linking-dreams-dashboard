@@ -1,11 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, DollarSign, GraduationCap, Users } from "lucide-react";
+import {
+	BookOpen,
+	DollarSign,
+	GraduationCap,
+	PlusIcon,
+	Users,
+} from "lucide-react";
+import type { ReactNode } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { Button } from "#/components/ui/button";
 import { getInstructorAccessOptions } from "#/features/instructor/access/queries";
 import { AnalyticsEmptyArt } from "#/features/instructor/dashboard/components/dashboard-illustrations";
+import { NeedsAttention } from "#/features/instructor/dashboard/components/needs-attention";
+import { TeachingNow } from "#/features/instructor/dashboard/components/teaching-now";
+import { YourCourses } from "#/features/instructor/dashboard/components/your-courses";
 import {
 	getInstructorDashboardEnrollmentTrendOptions,
 	getInstructorDashboardOverviewOptions,
@@ -27,6 +37,7 @@ import {
 	RevenueTrendChart,
 	type StatDef,
 } from "#/features/shared/dashboard";
+import { authClient } from "#/lib/auth-client";
 import { formatMoney, formatNumber } from "#/lib/format";
 
 export const Route = createFileRoute("/_protected/instructor/")({
@@ -73,7 +84,39 @@ const EMPTY_OVERVIEW: IInstructorDashboardOverview = {
 	averageRating: "0",
 };
 
+function greeting() {
+	const hour = new Date().getHours();
+	if (hour < 12) return "Good morning";
+	if (hour < 17) return "Good afternoon";
+	return "Good evening";
+}
+
+function Section({
+	id,
+	title,
+	action,
+	children,
+}: {
+	id: string;
+	title: string;
+	action?: ReactNode;
+	children: ReactNode;
+}) {
+	return (
+		<section aria-labelledby={id} className="flex flex-col gap-3">
+			<div className="flex items-center justify-between gap-2">
+				<h2 id={id} className="font-medium text-muted-foreground text-sm">
+					{title}
+				</h2>
+				{action}
+			</div>
+			{children}
+		</section>
+	);
+}
+
 function InstructorDashboard() {
+	const { data: session } = authClient.useSession();
 	const { data: access } = useQuery(getInstructorAccessOptions());
 	const canViewDashboard = !!access?.hasFullAccess;
 	const { data: profile } = useQuery({
@@ -138,29 +181,52 @@ function InstructorDashboard() {
 	const hasEnrollTrend = (enrollmentTrend?.length ?? 0) > 0;
 	const hasAnalytics = hasRevenueTrend || hasRevenueByCourse || hasEnrollTrend;
 
+	const firstName = session?.user?.name?.split(" ")[0];
+
 	return (
 		<DashboardScaffold
-			title="Your teaching at a glance"
-			description="Courses, students, and earnings in one place."
+			title={firstName ? `${greeting()}, ${firstName}` : greeting()}
+			description="Your classes, what needs you, and how your courses are doing."
 			isLoading={!canViewDashboard || isLoading}
 		>
-			<section
-				aria-labelledby="teaching-totals"
-				className="flex flex-col gap-3"
+			<Section
+				id="teaching-now"
+				title="Your classes"
+				action={
+					<Button asChild size="sm" variant="ghost">
+						<Link to="/instructor/classes">View all classes</Link>
+					</Button>
+				}
 			>
-				<h2
-					id="teaching-totals"
-					className="font-medium text-muted-foreground text-sm"
-				>
-					Totals
-				</h2>
+				<TeachingNow />
+			</Section>
+
+			<Section id="needs-attention" title="Needs your attention">
+				<NeedsAttention />
+			</Section>
+
+			<Section
+				id="your-courses"
+				title="Your courses"
+				action={
+					<Button asChild size="sm" variant="ghost">
+						<Link to="/instructor/courses/create">
+							<PlusIcon /> New course
+						</Link>
+					</Button>
+				}
+			>
+				<YourCourses />
+			</Section>
+
+			<Section id="teaching-totals" title="Totals">
 				<MetricBand
 					stats={STAT_CARDS}
 					overview={overview ?? EMPTY_OVERVIEW}
 					revenueSeries={revenue?.byMonth}
 					className="xl:grid-cols-4"
 				/>
-			</section>
+			</Section>
 
 			<AnalyticsSection
 				hasData={hasAnalytics}

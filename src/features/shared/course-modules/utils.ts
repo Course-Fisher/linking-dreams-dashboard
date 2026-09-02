@@ -42,3 +42,13 @@ export function moduleLifecycleAction(
 	}
 	return null;
 }
+
+export function lastUsedJoinUrl(
+	modules: Pick<ICourseModule, "order" | "type" | "joinClassUrl">[] | undefined,
+): string | undefined {
+	if (!modules?.length) return undefined;
+
+	return modules
+		.filter((item) => !isSlotType(item.type) && !!item.joinClassUrl?.trim())
+		.sort((a, b) => b.order - a.order)[0]?.joinClassUrl;
+}

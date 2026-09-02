@@ -1,19 +1,12 @@
 "use client";
 
 import { ListCard } from "#/components/shared/list-card";
-import type { ICourse } from "#/features/instructor/courses/types";
 import { ReviewThread } from "#/features/shared/course-review/components/review-thread";
 import type { ReviewRole } from "#/features/shared/course-review/services";
 
 const role: ReviewRole = "instructor";
 
-export function CourseReviewTab({
-	course,
-	courseId,
-}: {
-	course: ICourse;
-	courseId: string;
-}) {
+export function CourseReviewTab({ courseId }: { courseId: string }) {
 	return (
 		<ListCard
 			title="Review"

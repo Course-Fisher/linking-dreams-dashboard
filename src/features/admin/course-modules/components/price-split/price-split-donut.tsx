@@ -25,7 +25,6 @@ export function PriceSplitDonut({
 	segments: PriceSplitSegment[];
 	targetMinor: number;
 }) {
-	const offers = segments.filter((segment) => segment.isOffer);
 	const visible = segments.filter(
 		(segment) => !segment.isOffer && segment.minor > 0,
 	);

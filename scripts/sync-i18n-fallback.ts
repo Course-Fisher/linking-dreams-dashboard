@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..");
-const backendCatalog = resolve(repoRoot, "../backend/scripts/seed/translations/en.ts");
+const backendCatalog = resolve(repoRoot, "../backend/scripts/seed/locales/en.ts");
 const outputPath = join(repoRoot, "src/lib/i18n/messages.generated.ts");
 
 const { en } = (await import(backendCatalog)) as {
@@ -19,7 +19,7 @@ const body = entries
 
 const source = `// GENERATED FILE, do not edit.
 //
-// Mirrors the English catalog at backend/scripts/seed/translations/en.ts.
+// Mirrors the English catalog at backend/scripts/seed/locales/en.ts.
 // Regenerate with:  bun run i18n:sync
 //
 // This is the compile-time key list and the offline fallback. At runtime the
