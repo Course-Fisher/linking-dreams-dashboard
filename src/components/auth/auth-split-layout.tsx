@@ -22,7 +22,7 @@ const BRAND_COPY = {
 		),
 	},
 	login: {
-		overline: "Welcome back",
+		overline: "Good to see you",
 		headline: (
 			<>
 				Pick up right
@@ -45,11 +45,30 @@ const BRAND_COPY = {
 			</>
 		),
 	},
+	account: {
+		overline: "Account access",
+		headline: (
+			<>
+				We'll get you
+				<br />
+				back into your
+				<br />
+				classroom.
+			</>
+		),
+	},
 } as const;
 
 type BrandVariant = keyof typeof BRAND_COPY;
 
 const DISPLAY_FONT = "[font-family:'Fraunces',ui-serif,Georgia,serif]";
+
+const ACCOUNT_ROUTES = [
+	"/forgot-password",
+	"/reset-password",
+	"/verify-email",
+	"/accept-invite",
+];
 
 const GRAIN_BG =
 	"bg-[url('data:image/svg+xml,%3Csvg_xmlns=%27http://www.w3.org/2000/svg%27_width=%27160%27_height=%27160%27%3E%3Cfilter_id=%27n%27%3E%3CfeTurbulence_type=%27fractalNoise%27_baseFrequency=%270.85%27_numOctaves=%272%27_stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect_width=%27100%25%27_height=%27100%25%27_filter=%27url(%23n)%27_opacity=%270.5%27/%3E%3C/svg%3E')]";
@@ -60,7 +79,9 @@ export function AuthBrandPanel() {
 		? "login"
 		: pathname.startsWith("/onboarding")
 			? "onboarding"
-			: "signup";
+			: ACCOUNT_ROUTES.some((route) => pathname.startsWith(route))
+				? "account"
+				: "signup";
 	const copy = BRAND_COPY[variant];
 
 	return (

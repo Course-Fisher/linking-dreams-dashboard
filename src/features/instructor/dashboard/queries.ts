@@ -6,9 +6,7 @@ import type {
 } from "#/types";
 import { instructorDashboardKeys } from "./constants";
 import {
-	fetchInstructorActionItems,
 	fetchInstructorClasses,
-	fetchInstructorHome,
 	fetchInstructorDashboardCourses,
 	fetchInstructorDashboardEnrollments,
 	fetchInstructorDashboardEnrollmentTrend,
@@ -16,7 +14,7 @@ import {
 	fetchInstructorDashboardRevenue,
 	fetchInstructorDashboardStudents,
 	fetchInstructorDashboardTransactions,
-	fetchInstructorTeachingToday,
+	fetchInstructorHome,
 } from "./services";
 import type { IInstructorClassesParams, IInstructorHome } from "./types";
 

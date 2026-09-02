@@ -13,13 +13,11 @@ import type {
 import { axiosInstance } from "@/lib/api-client";
 import type {
 	IEnrollmentTrend,
-	IInstructorActionItems,
 	IInstructorClassesPage,
 	IInstructorClassesParams,
 	IInstructorDashboardOverview,
 	IInstructorDashboardRevenue,
 	IInstructorHome,
-	ITeachingToday,
 } from "./types";
 
 export const fetchInstructorDashboardOverview = async () => {
