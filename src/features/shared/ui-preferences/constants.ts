@@ -61,7 +61,7 @@ export const ACCENT_OPTIONS: (Option<Accent> & { swatch: string })[] = [
 	{ value: "teal", label: "Teal", swatch: "oklch(0.584 0.108 182.5)" },
 	{ value: "blue", label: "Blue", swatch: "oklch(0.584 0.183 259.8)" },
 	{ value: "violet", label: "Violet", swatch: "oklch(0.584 0.216 292.7)" },
-	{ value: "rose", label: "Rose", swatch: "oklch(0.584 0.203 16.4)" },
+	{ value: "rose", label: "Rose", swatch: "oklch(0.584 0.203 354.3)" },
 	{ value: "amber", label: "Amber", swatch: "oklch(0.584 0.132 75.8)" },
 	{ value: "emerald", label: "Emerald", swatch: "oklch(0.584 0.132 163.2)" },
 	{ value: "slate", label: "Slate", swatch: "oklch(0.554 0.041 257.4)" },

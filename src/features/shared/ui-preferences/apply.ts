@@ -37,7 +37,7 @@ const ACCENT_HUES: Record<string, number> = {
 	teal: 182.5,
 	blue: 259.8,
 	violet: 292.7,
-	rose: 16.4,
+	rose: 354.3,
 	amber: 75.8,
 	emerald: 163.2,
 	slate: 257.4,
