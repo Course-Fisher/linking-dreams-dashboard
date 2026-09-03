@@ -30,9 +30,11 @@ const READ_WRITE = ["read", "update"] as const;
 
 export type MenuGroup =
 	| "overview"
-	| "learning"
+	| "catalog"
+	| "instructors"
+	| "students"
 	| "finance"
-	| "people"
+	| "marketing"
 	| "communication"
 	| "administration"
 	| "user";
@@ -65,7 +67,7 @@ export const MENUS: readonly MenuModule[] = [
 		titleKey: "nav.courses",
 		url: "/admin/courses",
 		icon: <LibraryIcon />,
-		group: "learning",
+		group: "catalog",
 		actions: CRUD,
 		scoped: true,
 		tourId: "nav-courses",
@@ -75,7 +77,7 @@ export const MENUS: readonly MenuModule[] = [
 		titleKey: "nav.categories",
 		url: "/admin/categories",
 		icon: <TagIcon />,
-		group: "learning",
+		group: "catalog",
 		actions: CRUD,
 		tourId: "nav-categories",
 	},
@@ -84,7 +86,7 @@ export const MENUS: readonly MenuModule[] = [
 		titleKey: "nav.advertisements",
 		url: "/admin/advertisements",
 		icon: <MegaphoneIcon />,
-		group: "learning",
+		group: "marketing",
 		actions: CRUD,
 	},
 	{
@@ -92,7 +94,7 @@ export const MENUS: readonly MenuModule[] = [
 		titleKey: "nav.banners",
 		url: "/admin/banners",
 		icon: <GalleryHorizontalIcon />,
-		group: "learning",
+		group: "marketing",
 		actions: CRUD,
 	},
 
@@ -151,7 +153,7 @@ export const MENUS: readonly MenuModule[] = [
 		titleKey: "nav.users",
 		url: "/admin/students",
 		icon: <GroupIcon />,
-		group: "people",
+		group: "students",
 		actions: CRUD,
 		tourId: "nav-students",
 	},
@@ -160,7 +162,7 @@ export const MENUS: readonly MenuModule[] = [
 		titleKey: "nav.enrollments",
 		url: "/admin/enrollments",
 		icon: <GraduationCapIcon />,
-		group: "people",
+		group: "students",
 		actions: CRUD,
 		scoped: true,
 		tourId: "nav-enrollments",
@@ -170,7 +172,7 @@ export const MENUS: readonly MenuModule[] = [
 		titleKey: "nav.instructors",
 		url: "/admin/instructors",
 		icon: <PresentationIcon />,
-		group: "people",
+		group: "instructors",
 		actions: CRUD,
 		tourId: "nav-instructors",
 	},
@@ -280,9 +282,11 @@ export const MENU_GROUPS: {
 	titleKey: MessageKey;
 }[] = [
 	{ group: "overview", titleKey: "nav.group.overview" },
-	{ group: "learning", titleKey: "nav.group.learning" },
+	{ group: "catalog", titleKey: "nav.group.catalog" },
+	{ group: "instructors", titleKey: "nav.group.instructors" },
+	{ group: "students", titleKey: "nav.group.students" },
 	{ group: "finance", titleKey: "nav.group.finance" },
-	{ group: "people", titleKey: "nav.group.people" },
+	{ group: "marketing", titleKey: "nav.group.marketing" },
 	{ group: "communication", titleKey: "nav.group.communication" },
 	{ group: "administration", titleKey: "nav.group.administration" },
 	{ group: "user", titleKey: "nav.group.account" },

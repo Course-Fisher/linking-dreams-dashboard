@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { NotFoundView } from "#/components/shared/not-found";
+import { SectionBoundary } from "#/components/shared/section-boundary";
 import { getInstructorAccessOptions } from "#/features/instructor/access/queries";
 import InstructorSidebar from "#/features/instructor/layout/instructor-sidebar";
 import { CurrentAccessProvider } from "#/features/shared/organization/current-access-context";
@@ -89,7 +90,9 @@ function RouteComponent() {
 				}
 				userRole="instructor"
 			>
-				<Outlet />
+				<SectionBoundary>
+					<Outlet />
+				</SectionBoundary>
 			</RoleShell>
 		</CurrentAccessProvider>
 	);

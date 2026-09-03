@@ -10,6 +10,7 @@ import {
 import type { ReactNode } from "react";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
+import { SectionBoundary } from "#/components/shared/section-boundary";
 import { Button } from "#/components/ui/button";
 import { getInstructorAccessOptions } from "#/features/instructor/access/queries";
 import { AnalyticsEmptyArt } from "#/features/instructor/dashboard/components/dashboard-illustrations";
@@ -190,11 +191,15 @@ function InstructorDashboard() {
 					</Button>
 				}
 			>
-				<TeachingNow data={home?.teaching} isLoading={isLoading} />
+				<SectionBoundary text="Your classes could not be loaded.">
+					<TeachingNow data={home?.teaching} isLoading={isLoading} />
+				</SectionBoundary>
 			</Section>
 
 			<Section id="needs-attention" title="Needs your attention">
-				<NeedsAttention data={home?.actionItems} isLoading={isLoading} />
+				<SectionBoundary>
+					<NeedsAttention data={home?.actionItems} isLoading={isLoading} />
+				</SectionBoundary>
 			</Section>
 
 			<Section
@@ -208,35 +213,43 @@ function InstructorDashboard() {
 					</Button>
 				}
 			>
-				<YourCourses courses={home?.courses ?? []} isLoading={isLoading} />
+				<SectionBoundary text="Your courses could not be loaded.">
+					<YourCourses courses={home?.courses ?? []} isLoading={isLoading} />
+				</SectionBoundary>
 			</Section>
 
 			<Section id="teaching-totals" title="Totals">
-				<MetricBand
-					stats={STAT_CARDS}
-					overview={overview ?? EMPTY_OVERVIEW}
-					revenueSeries={revenue?.byMonth}
-					className="xl:grid-cols-4"
-				/>
+				<SectionBoundary>
+					<MetricBand
+						stats={STAT_CARDS}
+						overview={overview ?? EMPTY_OVERVIEW}
+						revenueSeries={revenue?.byMonth}
+						className="xl:grid-cols-4"
+					/>
+				</SectionBoundary>
 			</Section>
 
-			<AnalyticsSection
-				hasData={hasAnalytics}
-				emptyArt={<AnalyticsEmptyArt />}
-				emptyTitle="No analytics yet, trends appear once students start enrolling."
-				gridClassName="md:grid-cols-2 lg:grid-cols-3"
-			>
-				{hasRevenueTrend && <RevenueTrendChart data={revenue?.byMonth ?? []} />}
-				{hasRevenueByCourse && (
-					<RevenueByCourseChart
-						data={revenue?.byCourse ?? []}
-						description="Revenue breakdown across your courses"
-					/>
-				)}
-				{hasEnrollTrend && (
-					<EnrollmentTrendChart data={enrollmentTrend ?? []} />
-				)}
-			</AnalyticsSection>
+			<SectionBoundary text="Analytics could not be loaded.">
+				<AnalyticsSection
+					hasData={hasAnalytics}
+					emptyArt={<AnalyticsEmptyArt />}
+					emptyTitle="No analytics yet, trends appear once students start enrolling."
+					gridClassName="md:grid-cols-2 lg:grid-cols-3"
+				>
+					{hasRevenueTrend && (
+						<RevenueTrendChart data={revenue?.byMonth ?? []} />
+					)}
+					{hasRevenueByCourse && (
+						<RevenueByCourseChart
+							data={revenue?.byCourse ?? []}
+							description="Revenue breakdown across your courses"
+						/>
+					)}
+					{hasEnrollTrend && (
+						<EnrollmentTrendChart data={enrollmentTrend ?? []} />
+					)}
+				</AnalyticsSection>
+			</SectionBoundary>
 		</DashboardScaffold>
 	);
 }

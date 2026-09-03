@@ -17,9 +17,11 @@ import { NavUser } from "#/layout/nav-user.tsx";
 import type { IUser } from "#/routes/__root";
 
 const overview = menusForGroup("overview");
-const learning = menusForGroup("learning");
+const catalog = menusForGroup("catalog");
+const instructors = menusForGroup("instructors");
+const students = menusForGroup("students");
 const finance = menusForGroup("finance");
-const people = menusForGroup("people");
+const marketing = menusForGroup("marketing");
 const communication = menusForGroup("communication");
 const administration = menusForGroup("administration");
 const userLinks = menusForGroup("user");
@@ -43,9 +45,11 @@ const AdminSidebar = ({
 			</SidebarHeader>
 			<SidebarContent>
 				<NavSecondary items={overview} titleKey="nav.group.overview" />
-				<NavSecondary items={learning} titleKey="nav.group.learning" />
+				<NavSecondary items={catalog} titleKey="nav.group.catalog" />
+				<NavSecondary items={instructors} titleKey="nav.group.instructors" />
+				<NavSecondary items={students} titleKey="nav.group.students" />
 				<NavSecondary items={finance} titleKey="nav.group.finance" />
-				<NavSecondary items={people} titleKey="nav.group.people" />
+				<NavSecondary items={marketing} titleKey="nav.group.marketing" />
 				<NavSecondary
 					items={communication}
 					titleKey="nav.group.communication"

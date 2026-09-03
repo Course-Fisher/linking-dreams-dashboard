@@ -53,7 +53,7 @@ const data = {
 			tourId: "nav-classes",
 		},
 	],
-	teaching: [
+	catalog: [
 		{
 			titleKey: "nav.courses",
 			url: "/instructor/courses",
@@ -67,7 +67,7 @@ const data = {
 			tourId: "nav-categories",
 		},
 	],
-	people: [
+	students: [
 		{
 			titleKey: "nav.students",
 			url: "/instructor/students",
@@ -133,13 +133,13 @@ const InstructorSidebar = ({
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
-					items={data.teaching}
-					titleKey="nav.group.teaching"
+					items={data.catalog}
+					titleKey="nav.group.catalog"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary
-					items={data.people}
-					titleKey="nav.group.people"
+					items={data.students}
+					titleKey="nav.group.students"
 					disabled={!isOnboarded}
 				/>
 				<NavSecondary

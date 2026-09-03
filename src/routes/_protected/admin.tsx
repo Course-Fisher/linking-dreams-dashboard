@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { NotFoundView } from "#/components/shared/not-found";
+import { SectionBoundary } from "#/components/shared/section-boundary";
 import AdminSidebar from "#/features/admin/layout/admin-sidebar";
 import { getCurrentOrganizationOptions } from "#/features/admin/organization/queries";
 import { CurrentAccessProvider } from "#/features/shared/organization/current-access-context";
@@ -105,7 +106,9 @@ function RouteComponent() {
 				sidebar={<AdminSidebar user={session.user as IUser} />}
 				userRole="admin"
 			>
-				{isForbidden ? <NotFoundView homeHref="/admin" /> : <Outlet />}
+				<SectionBoundary>
+					{isForbidden ? <NotFoundView homeHref="/admin" /> : <Outlet />}
+				</SectionBoundary>
 			</RoleShell>
 		</CurrentAccessProvider>
 	);
