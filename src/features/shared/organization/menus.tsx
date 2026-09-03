@@ -10,6 +10,7 @@ import {
 	LayoutDashboardIcon,
 	LibraryIcon,
 	MegaphoneIcon,
+	MessagesSquareIcon,
 	PresentationIcon,
 	ReceiptTextIcon,
 	RotateCcwIcon,
@@ -177,6 +178,12 @@ export const MENUS: readonly MenuModule[] = [
 		tourId: "nav-instructors",
 	},
 
+	{
+		titleKey: "nav.chats",
+		url: "/admin/chats",
+		icon: <MessagesSquareIcon />,
+		group: "communication",
+	},
 	{
 		resource: "notifications",
 		titleKey: "nav.notifications",

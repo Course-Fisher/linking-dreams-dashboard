@@ -1,6 +1,8 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import type { Persona } from "#/lib/persona";
 import { courseChatKeys } from "./constants";
 import {
+	fetchChatCourses,
 	getChatMembers,
 	getChatMessages,
 	getChatUnread,
@@ -41,4 +43,11 @@ export const getChatMembersOptions = (courseId: string) =>
 			lastPage.hasMore ? allPages.length + 1 : undefined,
 		staleTime: 5 * 60 * 1000,
 		enabled: courseId.length > 0,
+	});
+
+export const getChatCoursesOptions = (persona: Persona) =>
+	queryOptions({
+		queryKey: courseChatKeys.courses(persona),
+		queryFn: () => fetchChatCourses(persona),
+		staleTime: 5 * 60 * 1000,
 	});

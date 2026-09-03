@@ -11,9 +11,13 @@ export const courseChatKeys = {
 		[...courseChatKeys.all, "unread", id(courseId)] as const,
 	members: (courseId: Id) =>
 		[...courseChatKeys.all, "members", id(courseId)] as const,
+	courses: (persona: string) =>
+		[...courseChatKeys.all, "courses", persona] as const,
 };
 
 export const CHAT_PAGE_SIZE = 30;
+
+export const CHAT_COURSES_LIMIT = 100;
 
 export const MEMBERS_PAGE_SIZE = 50;
 

@@ -9,6 +9,7 @@ import {
 	KeyRoundIcon,
 	LayoutDashboardIcon,
 	LibraryIcon,
+	MessagesSquareIcon,
 	RadioIcon,
 	SettingsIcon,
 	TagIcon,
@@ -95,6 +96,11 @@ const data = {
 		},
 	],
 	communication: [
+		{
+			titleKey: "nav.chats",
+			url: "/instructor/chats",
+			icon: <MessagesSquareIcon />,
+		},
 		{
 			titleKey: "nav.notifications",
 			url: "/instructor/notifications",

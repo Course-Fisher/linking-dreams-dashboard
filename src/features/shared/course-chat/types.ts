@@ -40,3 +40,9 @@ export interface IChatDeletedEvent {
 	id: number;
 	courseId: number;
 }
+
+export interface IChatCourse {
+	id: number | string;
+	title: string;
+	thumbnail?: string | null;
+}

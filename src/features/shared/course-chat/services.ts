@@ -1,7 +1,18 @@
 import type { IPagedResponse } from "#/features/shared/enrollments/types";
 import { axiosInstance } from "#/lib/api-client";
-import { CHAT_PAGE_SIZE, MEMBERS_PAGE_SIZE } from "./constants";
-import type { IChatMember, IChatMessageRow, IChatUnread } from "./types";
+import { type Persona, personaPath } from "#/lib/persona";
+import type { IPaginatedResponse } from "#/types";
+import {
+	CHAT_COURSES_LIMIT,
+	CHAT_PAGE_SIZE,
+	MEMBERS_PAGE_SIZE,
+} from "./constants";
+import type {
+	IChatCourse,
+	IChatMember,
+	IChatMessageRow,
+	IChatUnread,
+} from "./types";
 
 export async function getChatMessages(
 	courseId: string,
@@ -81,4 +92,12 @@ export async function getChatMembers(
 		{ params: { limit: MEMBERS_PAGE_SIZE, ...params } },
 	);
 	return data;
+}
+
+export async function fetchChatCourses(persona: Persona) {
+	const { data } = await axiosInstance.get<IPaginatedResponse<IChatCourse>>(
+		personaPath(persona, "/dashboard/courses"),
+		{ params: { limit: CHAT_COURSES_LIMIT } },
+	);
+	return data.data;
 }
