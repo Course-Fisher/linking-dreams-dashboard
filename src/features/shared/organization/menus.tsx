@@ -100,15 +100,6 @@ export const MENUS: readonly MenuModule[] = [
 	},
 
 	{
-		resource: "finance",
-		titleKey: "nav.balances",
-		url: "/admin/finance",
-		icon: <WalletIcon />,
-		group: "finance",
-		actions: READ_WRITE,
-		tourId: "nav-finance",
-	},
-	{
 		resource: "finance_daybook",
 		titleKey: "nav.daybook",
 		url: "/admin/finance/daybook",
@@ -176,6 +167,15 @@ export const MENUS: readonly MenuModule[] = [
 		group: "instructors",
 		actions: CRUD,
 		tourId: "nav-instructors",
+	},
+	{
+		resource: "finance",
+		titleKey: "nav.balances",
+		url: "/admin/finance",
+		icon: <WalletIcon />,
+		group: "instructors",
+		actions: READ_WRITE,
+		tourId: "nav-finance",
 	},
 
 	{
