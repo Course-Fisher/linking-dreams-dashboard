@@ -1,0 +1,120 @@
+import {
+	BellIcon,
+	BookOpenIcon,
+	GraduationCapIcon,
+	LayoutDashboardIcon,
+	LibraryIcon,
+	MessagesSquareIcon,
+	RadioIcon,
+	TagIcon,
+	UsersIcon,
+	WalletIcon,
+} from "lucide-react";
+import type * as React from "react";
+import type { MessageKey } from "#/lib/i18n";
+
+export type SidebarLink = {
+	titleKey: MessageKey;
+	url: string;
+	icon: React.ReactNode;
+	tourId?: string;
+	keywords?: string;
+};
+
+export type SidebarGroupDef = {
+	titleKey: MessageKey;
+	items: SidebarLink[];
+};
+
+export const INSTRUCTOR_NAV: SidebarGroupDef[] = [
+	{
+		titleKey: "nav.group.today",
+		items: [
+			{
+				titleKey: "nav.dashboard",
+				url: "/instructor",
+				icon: <LayoutDashboardIcon />,
+				tourId: "nav-dashboard",
+				keywords: "home overview",
+			},
+			{
+				titleKey: "nav.classes",
+				url: "/instructor/classes",
+				icon: <RadioIcon />,
+				tourId: "nav-classes",
+				keywords: "live join attendance session meeting",
+			},
+		],
+	},
+	{
+		titleKey: "nav.group.catalog",
+		items: [
+			{
+				titleKey: "nav.courses",
+				url: "/instructor/courses",
+				icon: <LibraryIcon />,
+				tourId: "nav-courses",
+				keywords: "lessons sections curriculum",
+			},
+			{
+				titleKey: "nav.categories",
+				url: "/instructor/categories",
+				icon: <TagIcon />,
+				tourId: "nav-categories",
+			},
+		],
+	},
+	{
+		titleKey: "nav.group.students",
+		items: [
+			{
+				titleKey: "nav.students",
+				url: "/instructor/students",
+				icon: <UsersIcon />,
+				tourId: "nav-students",
+				keywords: "learners roster",
+			},
+			{
+				titleKey: "nav.enrollments",
+				url: "/instructor/enrollments",
+				icon: <GraduationCapIcon />,
+				tourId: "nav-enrollments",
+			},
+		],
+	},
+	{
+		titleKey: "nav.group.finance",
+		items: [
+			{
+				titleKey: "nav.finance",
+				url: "/instructor/finance",
+				icon: <WalletIcon />,
+				tourId: "nav-finance",
+				keywords: "earnings payouts revenue balance",
+			},
+			{
+				titleKey: "nav.statement",
+				url: "/instructor/finance/statement",
+				icon: <BookOpenIcon />,
+				keywords: "daybook entries",
+			},
+		],
+	},
+	{
+		titleKey: "nav.group.communication",
+		items: [
+			{
+				titleKey: "nav.chats",
+				url: "/instructor/chats",
+				icon: <MessagesSquareIcon />,
+				keywords: "messages room class",
+			},
+			{
+				titleKey: "nav.notifications",
+				url: "/instructor/notifications",
+				icon: <BellIcon />,
+				keywords: "announcements alerts",
+			},
+		],
+	},
+];

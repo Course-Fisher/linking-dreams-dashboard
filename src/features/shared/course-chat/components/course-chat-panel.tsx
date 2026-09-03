@@ -110,12 +110,20 @@ export function CourseChatPanel({
 		[messages, session?.user.id, canManage, remove],
 	);
 
+	const shell = "flex min-h-0 flex-1 flex-col gap-3 p-3";
+
 	if (isLoading) {
-		return <LoadingState art={<QaEmptyArt />} text="Loading chat…" />;
+		return (
+			<div className={cn(shell, className)}>
+				<LoadingState art={<QaEmptyArt />} text="Loading chat…" />
+			</div>
+		);
 	}
 	if (isError) {
 		return (
-			<ErrorState text="Couldn't load the chat." reset={() => refetch()} />
+			<div className={cn(shell, className)}>
+				<ErrorState text="Couldn't load the chat." reset={() => refetch()} />
+			</div>
 		);
 	}
 
@@ -130,7 +138,7 @@ export function CourseChatPanel({
 	}
 
 	return (
-		<div className={cn("flex min-h-0 flex-1 flex-col gap-3", className)}>
+		<div className={cn(shell, className)}>
 			<div className="flex shrink-0 items-center gap-2">
 				<ChatMembersDialog courseId={courseId} />
 				{unread && unread.unreadCount > 0 && (

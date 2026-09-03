@@ -5,6 +5,15 @@ import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemGroup,
+	ItemMedia,
+	ItemTitle,
+} from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
 import { getChatMembersOptions } from "../queries";
 
@@ -52,22 +61,31 @@ export function ChatMembersDialog({ courseId }: { courseId: string }) {
 				) : undefined
 			}
 		>
-			<ul className="flex flex-col gap-2">
+			<ItemGroup className="gap-1">
 				{members.map((member) => (
-					<li key={member.id} className="flex items-center gap-2">
-						<Avatar size="sm">
-							{member.image && <AvatarImage src={member.image} alt="" />}
-							<AvatarFallback>{initials(member.name)}</AvatarFallback>
-						</Avatar>
-						<span className="min-w-0 flex-1 truncate text-sm">
-							{member.name}
-						</span>
+					<Item key={member.id} size="sm">
+						<ItemMedia>
+							<Avatar size="sm">
+								{member.image && <AvatarImage src={member.image} alt="" />}
+								<AvatarFallback>{initials(member.name)}</AvatarFallback>
+							</Avatar>
+						</ItemMedia>
+						<ItemContent>
+							<ItemTitle>{member.name}</ItemTitle>
+							<ItemDescription>
+								{member.role === "instructor"
+									? "Teaches this course"
+									: "Student"}
+							</ItemDescription>
+						</ItemContent>
 						{member.role === "instructor" && (
-							<Badge variant="info">Instructor</Badge>
+							<ItemActions>
+								<Badge variant="info">Instructor</Badge>
+							</ItemActions>
 						)}
-					</li>
+					</Item>
 				))}
-			</ul>
+			</ItemGroup>
 		</ViewDialog>
 	);
 }

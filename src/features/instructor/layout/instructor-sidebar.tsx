@@ -2,20 +2,10 @@
 
 import { Link } from "@tanstack/react-router";
 import {
-	BellIcon,
-	BookOpenIcon,
 	FingerprintIcon,
-	GraduationCapIcon,
 	KeyRoundIcon,
-	LayoutDashboardIcon,
-	LibraryIcon,
-	MessagesSquareIcon,
-	RadioIcon,
 	SettingsIcon,
-	TagIcon,
 	UserCircleIcon,
-	UsersIcon,
-	WalletIcon,
 } from "lucide-react";
 import {
 	Sidebar,
@@ -26,88 +16,11 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "#/components/ui/sidebar.tsx";
+import { INSTRUCTOR_NAV } from "#/features/instructor/layout/nav-items";
 import { BrandLogo } from "#/layout/brand-logo";
 import { NavSecondary } from "#/layout/nav-secondary";
 import { NavUser } from "#/layout/nav-user.tsx";
-import type { MessageKey } from "#/lib/i18n";
 import type { IUser } from "#/routes/__root";
-
-type SidebarLink = {
-	titleKey: MessageKey;
-	url: string;
-	icon: React.ReactNode;
-	tourId?: string;
-};
-
-const data = {
-	today: [
-		{
-			titleKey: "nav.dashboard",
-			url: "/instructor",
-			icon: <LayoutDashboardIcon />,
-			tourId: "nav-dashboard",
-		},
-		{
-			titleKey: "nav.classes",
-			url: "/instructor/classes",
-			icon: <RadioIcon />,
-			tourId: "nav-classes",
-		},
-	],
-	catalog: [
-		{
-			titleKey: "nav.courses",
-			url: "/instructor/courses",
-			icon: <LibraryIcon />,
-			tourId: "nav-courses",
-		},
-		{
-			titleKey: "nav.categories",
-			url: "/instructor/categories",
-			icon: <TagIcon />,
-			tourId: "nav-categories",
-		},
-	],
-	students: [
-		{
-			titleKey: "nav.students",
-			url: "/instructor/students",
-			icon: <UsersIcon />,
-			tourId: "nav-students",
-		},
-		{
-			titleKey: "nav.enrollments",
-			url: "/instructor/enrollments",
-			icon: <GraduationCapIcon />,
-			tourId: "nav-enrollments",
-		},
-	],
-	finance: [
-		{
-			titleKey: "nav.finance",
-			url: "/instructor/finance",
-			icon: <WalletIcon />,
-			tourId: "nav-finance",
-		},
-		{
-			titleKey: "nav.statement",
-			url: "/instructor/finance/statement",
-			icon: <BookOpenIcon />,
-		},
-	],
-	communication: [
-		{
-			titleKey: "nav.chats",
-			url: "/instructor/chats",
-			icon: <MessagesSquareIcon />,
-		},
-		{
-			titleKey: "nav.notifications",
-			url: "/instructor/notifications",
-			icon: <BellIcon />,
-		},
-	],
-} satisfies Record<string, SidebarLink[]>;
 
 const InstructorSidebar = ({
 	user,
@@ -133,31 +46,14 @@ const InstructorSidebar = ({
 				</SidebarMenu>
 			</SidebarHeader>
 			<SidebarContent>
-				<NavSecondary
-					items={data.today}
-					titleKey="nav.group.today"
-					disabled={!isOnboarded}
-				/>
-				<NavSecondary
-					items={data.catalog}
-					titleKey="nav.group.catalog"
-					disabled={!isOnboarded}
-				/>
-				<NavSecondary
-					items={data.students}
-					titleKey="nav.group.students"
-					disabled={!isOnboarded}
-				/>
-				<NavSecondary
-					items={data.finance}
-					titleKey="nav.group.finance"
-					disabled={!isOnboarded}
-				/>
-				<NavSecondary
-					items={data.communication}
-					titleKey="nav.group.communication"
-					disabled={!isOnboarded}
-				/>
+				{INSTRUCTOR_NAV.map((group) => (
+					<NavSecondary
+						key={group.titleKey}
+						items={group.items}
+						titleKey={group.titleKey}
+						disabled={!isOnboarded}
+					/>
+				))}
 			</SidebarContent>
 			<SidebarFooter>
 				<NavUser

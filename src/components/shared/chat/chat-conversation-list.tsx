@@ -55,8 +55,10 @@ export function ChatConversationList({
 							size="sm"
 							variant={isActive ? "muted" : "default"}
 							className={cn(
-								"cursor-pointer transition-colors hover:bg-muted/50",
-								isActive && "bg-accent text-accent-foreground",
+								"relative cursor-pointer text-left transition-colors",
+								isActive
+									? "bg-primary/10 ring-1 ring-primary/25 before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary hover:bg-primary/15"
+									: "hover:bg-muted/60",
 							)}
 						>
 							<button
@@ -73,7 +75,12 @@ export function ChatConversationList({
 									</Avatar>
 								</ItemMedia>
 								<ItemContent>
-									<ItemTitle className="w-full justify-between gap-2">
+									<ItemTitle
+										className={cn(
+											"w-full justify-between gap-2",
+											isActive && "text-foreground",
+										)}
+									>
 										<span className="truncate">{conversation.title}</span>
 										{conversation.timestamp && (
 											<span className="shrink-0 font-normal text-muted-foreground">

@@ -1,19 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
-import {
-	BellIcon,
-	GraduationCapIcon,
-	LayoutDashboardIcon,
-	LibraryIcon,
-	PlusIcon,
-	RadioIcon,
-	SearchIcon,
-	SettingsIcon,
-	TagIcon,
-	UserCircleIcon,
-	UsersIcon,
-	WalletIcon,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { PlusIcon, SearchIcon } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "#/components/ui/button";
 import {
 	CommandDialog,
@@ -26,80 +13,50 @@ import {
 	CommandShortcut,
 } from "#/components/ui/command";
 import { Kbd } from "#/components/ui/kbd";
+import { INSTRUCTOR_NAV } from "#/features/instructor/layout/nav-items";
+import {
+	MENU_GROUPS,
+	type MenuGroup,
+	menusForGroup,
+} from "#/features/shared/organization/menus";
+import { usePermissions } from "#/features/shared/organization/use-permission";
+import { type MessageKey, useTranslation } from "#/lib/i18n";
 
 type Entry = {
-	label: string;
-	to: string;
+	titleKey: MessageKey;
+	url: string;
 	icon: React.ReactNode;
 	keywords?: string;
+	resource?: string;
+	navAction?: string;
+	shortcut?: string;
 };
 
-const INSTRUCTOR_GO: Entry[] = [
-	{ label: "Dashboard", to: "/instructor", icon: <LayoutDashboardIcon /> },
-	{
-		label: "Classes",
-		to: "/instructor/classes",
-		icon: <RadioIcon />,
-		keywords: "live class join attendance session",
-	},
-	{ label: "Courses", to: "/instructor/courses", icon: <LibraryIcon /> },
-	{ label: "Categories", to: "/instructor/categories", icon: <TagIcon /> },
-	{
-		label: "Students",
-		to: "/instructor/students",
-		icon: <UsersIcon />,
-		keywords: "learners roster",
-	},
-	{
-		label: "Enrollments",
-		to: "/instructor/enrollments",
-		icon: <GraduationCapIcon />,
-	},
-	{
-		label: "Finance",
-		to: "/instructor/finance",
-		icon: <WalletIcon />,
-		keywords: "earnings payouts revenue",
-	},
-	{
-		label: "Statement",
-		to: "/instructor/finance/statement",
-		icon: <WalletIcon />,
-	},
-	{
-		label: "Notifications",
-		to: "/instructor/notifications",
-		icon: <BellIcon />,
-	},
-	{ label: "Profile", to: "/instructor/profile", icon: <UserCircleIcon /> },
-	{ label: "Settings", to: "/instructor/settings", icon: <SettingsIcon /> },
-];
+type Group = { titleKey: MessageKey; items: Entry[] };
 
 const INSTRUCTOR_ACTIONS: Entry[] = [
 	{
-		label: "Create a course",
-		to: "/instructor/courses/create",
+		titleKey: "nav.createCourse",
+		url: "/instructor/courses/create",
 		icon: <PlusIcon />,
-		keywords: "new add",
+		keywords: "new add course",
 	},
 ];
 
-const ADMIN_GO: Entry[] = [
-	{ label: "Dashboard", to: "/admin", icon: <LayoutDashboardIcon /> },
-	{ label: "Courses", to: "/admin/courses", icon: <LibraryIcon /> },
-	{ label: "Categories", to: "/admin/categories", icon: <TagIcon /> },
-	{ label: "Students", to: "/admin/students", icon: <UsersIcon /> },
-	{ label: "Teachers", to: "/admin/instructors", icon: <UsersIcon /> },
-	{
-		label: "Enrollments",
-		to: "/admin/enrollments",
-		icon: <GraduationCapIcon />,
-	},
-	{ label: "Transactions", to: "/admin/transactions", icon: <WalletIcon /> },
-	{ label: "Finance", to: "/admin/finance", icon: <WalletIcon /> },
-	{ label: "Notifications", to: "/admin/notifications", icon: <BellIcon /> },
-	{ label: "Settings", to: "/admin/settings", icon: <SettingsIcon /> },
-];
+function adminGroups(): Group[] {
+	return MENU_GROUPS.filter((group) => group.group !== "other")
+		.map(({ group, titleKey }) => ({
+			titleKey,
+			items: menusForGroup(group as MenuGroup).map((menu) => ({
+				titleKey: menu.titleKey,
+				url: menu.url,
+				icon: menu.icon,
+				resource: menu.resource,
+				navAction: menu.navAction,
+			})),
+		}))
+		.filter((group) => group.items.length > 0);
+}
 
 export function CommandPalette({
 	userRole,
@@ -108,6 +65,8 @@ export function CommandPalette({
 }) {
 	const [open, setOpen] = useState(false);
 	const navigate = useNavigate();
+	const { t } = useTranslation();
+	const { can } = usePermissions();
 
 	useEffect(() => {
 		const onKeyDown = (event: KeyboardEvent) => {
@@ -120,12 +79,51 @@ export function CommandPalette({
 		return () => document.removeEventListener("keydown", onKeyDown);
 	}, []);
 
-	const destinations = userRole === "admin" ? ADMIN_GO : INSTRUCTOR_GO;
+	const groups = useMemo<Group[]>(() => {
+		const source: Group[] =
+			userRole === "admin"
+				? adminGroups()
+				: INSTRUCTOR_NAV.map((group) => ({
+						titleKey: group.titleKey,
+						items: group.items.map((item) => ({
+							titleKey: item.titleKey,
+							url: item.url,
+							icon: item.icon,
+							keywords: item.keywords,
+						})),
+					}));
+
+		return source
+			.map((group) => ({
+				...group,
+				items: group.items.filter(
+					(item) =>
+						!item.resource || can(item.resource, item.navAction ?? "read"),
+				),
+			}))
+			.filter((group) => group.items.length > 0);
+	}, [userRole, can]);
+
 	const actions = userRole === "admin" ? [] : INSTRUCTOR_ACTIONS;
 
-	const go = (to: string) => {
+	const go = (url: string) => {
 		setOpen(false);
-		navigate({ to: to as never });
+		navigate({ to: url as never });
+	};
+
+	const renderItem = (entry: Entry) => {
+		const label = t(entry.titleKey);
+		return (
+			<CommandItem
+				key={entry.url}
+				value={`${label} ${entry.keywords ?? ""}`}
+				onSelect={() => go(entry.url)}
+			>
+				{entry.icon}
+				<span>{label}</span>
+				{entry.shortcut && <CommandShortcut>{entry.shortcut}</CommandShortcut>}
+			</CommandItem>
+		);
 	};
 
 	return (
@@ -133,17 +131,17 @@ export function CommandPalette({
 			<Button
 				variant="outline"
 				size="sm"
-				className="hidden h-8 gap-2 text-muted-foreground md:inline-flex"
+				className="hidden h-8 w-56 justify-start gap-2 px-2.5 text-muted-foreground md:inline-flex"
 				onClick={() => setOpen(true)}
 			>
 				<SearchIcon className="size-3.5" />
-				<span className="text-xs">Search</span>
-				<Kbd className="ml-2">⌘K</Kbd>
+				<span className="text-xs">{t("common.search")}</span>
+				<Kbd className="ml-auto">⌘K</Kbd>
 			</Button>
 			<Button
 				variant="ghost"
 				size="icon-sm"
-				aria-label="Search"
+				aria-label={t("common.search")}
 				className="md:hidden"
 				onClick={() => setOpen(true)}
 			>
@@ -153,42 +151,30 @@ export function CommandPalette({
 			<CommandDialog
 				open={open}
 				onOpenChange={setOpen}
-				title="Search"
+				title={t("common.search")}
 				description="Jump to a screen or start a task"
 			>
 				<CommandInput placeholder="Go to a screen, or start something…" />
 				<CommandList>
 					<CommandEmpty>Nothing matches that.</CommandEmpty>
+
 					{actions.length > 0 && (
 						<>
 							<CommandGroup heading="Actions">
-								{actions.map((entry) => (
-									<CommandItem
-										key={entry.to}
-										value={`${entry.label} ${entry.keywords ?? ""}`}
-										onSelect={() => go(entry.to)}
-									>
-										{entry.icon}
-										{entry.label}
-									</CommandItem>
-								))}
+								{actions.map(renderItem)}
 							</CommandGroup>
 							<CommandSeparator />
 						</>
 					)}
-					<CommandGroup heading="Go to">
-						{destinations.map((entry) => (
-							<CommandItem
-								key={entry.to}
-								value={`${entry.label} ${entry.keywords ?? ""}`}
-								onSelect={() => go(entry.to)}
-							>
-								{entry.icon}
-								{entry.label}
-								<CommandShortcut>{entry.to}</CommandShortcut>
-							</CommandItem>
-						))}
-					</CommandGroup>
+
+					{groups.map((group, index) => (
+						<div key={group.titleKey}>
+							{index > 0 && <CommandSeparator />}
+							<CommandGroup heading={t(group.titleKey)}>
+								{group.items.map(renderItem)}
+							</CommandGroup>
+						</div>
+					))}
 				</CommandList>
 			</CommandDialog>
 		</>

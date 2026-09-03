@@ -115,6 +115,7 @@ export const fallbackMessages = {
 	"nav.classes": "Classes",
 	"nav.coupons": "Coupons",
 	"nav.courses": "Courses",
+	"nav.createCourse": "Create a course",
 	"nav.dashboard": "Dashboard",
 	"nav.daybook": "Daybook",
 	"nav.enrollments": "Enrollments",
