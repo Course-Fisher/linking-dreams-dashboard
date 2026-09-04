@@ -49,40 +49,42 @@ function OfferResponsesTab({
 	);
 
 	return (
-		<div className="flex flex-col gap-3">
-			<Table>
-				<TableHeader>
-					<TableRow>
-						<TableHead>Student</TableHead>
-						<TableHead>Choice</TableHead>
-						<TableHead>Responded at</TableHead>
-					</TableRow>
-				</TableHeader>
-				<TableBody>
-					{responses?.length === 0 && (
+		<Card className="min-h-0 flex-1">
+			<CardContent className="flex flex-col gap-3 overflow-x-auto">
+				<Table>
+					<TableHeader>
 						<TableRow>
-							<TableCell
-								colSpan={3}
-								className="text-center text-muted-foreground"
-							>
-								No responses yet
-							</TableCell>
+							<TableHead>Student</TableHead>
+							<TableHead>Choice</TableHead>
+							<TableHead>Responded at</TableHead>
 						</TableRow>
-					)}
-					{responses?.map((response) => (
-						<TableRow key={response.id}>
-							<TableCell>
-								{response.student?.name ?? response.studentId}
-							</TableCell>
-							<TableCell>{response.choiceId ?? "CTA click"}</TableCell>
-							<TableCell>
-								{new Date(response.createdAt).toLocaleString()}
-							</TableCell>
-						</TableRow>
-					))}
-				</TableBody>
-			</Table>
-		</div>
+					</TableHeader>
+					<TableBody>
+						{responses?.length === 0 && (
+							<TableRow>
+								<TableCell
+									colSpan={3}
+									className="text-center text-muted-foreground"
+								>
+									No responses yet
+								</TableCell>
+							</TableRow>
+						)}
+						{responses?.map((response) => (
+							<TableRow key={response.id}>
+								<TableCell>
+									{response.student?.name ?? response.studentId}
+								</TableCell>
+								<TableCell>{response.choiceId ?? "CTA click"}</TableCell>
+								<TableCell>
+									{new Date(response.createdAt).toLocaleString()}
+								</TableCell>
+							</TableRow>
+						))}
+					</TableBody>
+				</Table>
+			</CardContent>
+		</Card>
 	);
 }
 
@@ -157,81 +159,73 @@ export function ModuleDetailPage({
 					<ModuleStudentsPanel courseId={courseId} moduleId={moduleId} />
 				</div>
 
-				<Card className="h-full min-h-0 flex-1 py-4">
-					<CardContent className="flex min-h-0 flex-1 flex-col gap-3 p-0">
-						<Tabs
-							value={tab}
-							onValueChange={(value) => onTabChange(value as ModuleDetailTab)}
-							className="flex min-h-0 flex-1 flex-col gap-3"
-						>
-							<div className="shrink-0 overflow-x-auto px-4">
-								<TabsList>
-									{tabs.map(({ value, label, icon: Icon }) => (
-										<TabsTrigger key={value} value={value}>
-											<Icon aria-hidden />
-											{label}
-										</TabsTrigger>
-									))}
-								</TabsList>
-							</div>
+				<div className="flex min-h-0 flex-1 flex-col">
+					<Tabs
+						value={tab}
+						onValueChange={(value) => onTabChange(value as ModuleDetailTab)}
+						className="flex min-h-0 flex-1 flex-col gap-3"
+					>
+						<div className="shrink-0 overflow-x-auto">
+							<TabsList>
+								{tabs.map(({ value, label, icon: Icon }) => (
+									<TabsTrigger key={value} value={value}>
+										<Icon aria-hidden />
+										{label}
+									</TabsTrigger>
+								))}
+							</TabsList>
+						</div>
 
-							<div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
+						<div className="flex min-h-0 flex-1 flex-col">
+							<TabsContent
+								value="notes"
+								className="mt-0 flex h-full min-h-96 flex-col"
+							>
+								<ModuleNotesTab moduleId={moduleId} courseId={courseId} />
+							</TabsContent>
+
+							<TabsContent
+								value="resources"
+								className="mt-0 flex h-full min-h-96 flex-col"
+							>
+								<ModuleResourcesTab moduleId={moduleId} courseId={courseId} />
+							</TabsContent>
+
+							<TabsContent
+								value="assignments"
+								className="mt-0 flex h-full min-h-96 flex-col"
+							>
+								<ModuleAssignmentsTab moduleId={moduleId} courseId={courseId} />
+							</TabsContent>
+
+							<TabsContent
+								value="announcements"
+								className="mt-0 flex h-full min-h-96 flex-col"
+							>
+								<ModuleAnnouncementsTab
+									moduleId={moduleId}
+									courseId={courseId}
+								/>
+							</TabsContent>
+
+							<TabsContent
+								value="progress"
+								className="mt-0 flex h-full min-h-96 flex-col"
+							>
+								<ModuleProgressTab moduleId={moduleId} />
+							</TabsContent>
+
+							{courseModule.type === "offer" && canViewResponses && (
 								<TabsContent
-									value="notes"
+									value="responses"
 									className="mt-0 flex h-full min-h-96 flex-col"
 								>
-									<ModuleNotesTab moduleId={moduleId} courseId={courseId} />
+									<OfferResponsesTab courseId={courseId} moduleId={moduleId} />
 								</TabsContent>
-
-								<TabsContent
-									value="resources"
-									className="mt-0 flex h-full min-h-96 flex-col"
-								>
-									<ModuleResourcesTab moduleId={moduleId} courseId={courseId} />
-								</TabsContent>
-
-								<TabsContent
-									value="assignments"
-									className="mt-0 flex h-full min-h-96 flex-col"
-								>
-									<ModuleAssignmentsTab
-										moduleId={moduleId}
-										courseId={courseId}
-									/>
-								</TabsContent>
-
-								<TabsContent
-									value="announcements"
-									className="mt-0 flex h-full min-h-96 flex-col"
-								>
-									<ModuleAnnouncementsTab
-										moduleId={moduleId}
-										courseId={courseId}
-									/>
-								</TabsContent>
-
-								<TabsContent
-									value="progress"
-									className="mt-0 flex h-full min-h-96 flex-col"
-								>
-									<ModuleProgressTab moduleId={moduleId} />
-								</TabsContent>
-
-								{courseModule.type === "offer" && canViewResponses && (
-									<TabsContent
-										value="responses"
-										className="mt-0 flex h-full min-h-96 flex-col"
-									>
-										<OfferResponsesTab
-											courseId={courseId}
-											moduleId={moduleId}
-										/>
-									</TabsContent>
-								)}
-							</div>
-						</Tabs>
-					</CardContent>
-				</Card>
+							)}
+						</div>
+					</Tabs>
+				</div>
 			</div>
 		</Card>
 	);

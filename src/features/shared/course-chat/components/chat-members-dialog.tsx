@@ -15,6 +15,7 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
+import { cn } from "#/lib/utils";
 import { getChatMembersOptions } from "../queries";
 
 function initials(name: string): string {
@@ -61,30 +62,52 @@ export function ChatMembersDialog({ courseId }: { courseId: string }) {
 				) : undefined
 			}
 		>
-			<ItemGroup className="gap-1">
-				{members.map((member) => (
-					<Item key={member.id} size="sm">
-						<ItemMedia>
-							<Avatar size="sm">
-								{member.image && <AvatarImage src={member.image} alt="" />}
-								<AvatarFallback>{initials(member.name)}</AvatarFallback>
-							</Avatar>
-						</ItemMedia>
-						<ItemContent>
-							<ItemTitle>{member.name}</ItemTitle>
-							<ItemDescription>
-								{member.role === "instructor"
-									? "Teaches this course"
-									: "Student"}
-							</ItemDescription>
-						</ItemContent>
-						{member.role === "instructor" && (
+			<ItemGroup className="gap-2">
+				{members.map((member) => {
+					const isInstructor = member.role === "instructor";
+					return (
+						<Item
+							key={member.id}
+							size="sm"
+							variant="outline"
+							className={cn(
+								isInstructor
+									? "border-info-soft-foreground/40 bg-linear-to-r from-info-soft to-transparent"
+									: "bg-card",
+							)}
+						>
+							<ItemMedia>
+								<Avatar
+									size="sm"
+									className={cn(
+										isInstructor &&
+											"ring-1 ring-info-soft-foreground/40 ring-offset-1 ring-offset-background",
+									)}
+								>
+									{member.image && <AvatarImage src={member.image} alt="" />}
+									<AvatarFallback
+										className={cn(
+											isInstructor && "bg-info-soft text-info-soft-foreground",
+										)}
+									>
+										{initials(member.name)}
+									</AvatarFallback>
+								</Avatar>
+							</ItemMedia>
+							<ItemContent>
+								<ItemTitle>{member.name}</ItemTitle>
+								<ItemDescription>
+									{isInstructor ? "Teaches this course" : "Student"}
+								</ItemDescription>
+							</ItemContent>
 							<ItemActions>
-								<Badge variant="info">Instructor</Badge>
+								<Badge variant={isInstructor ? "info" : "outline"}>
+									{isInstructor ? "Instructor" : "Student"}
+								</Badge>
 							</ItemActions>
-						)}
-					</Item>
-				))}
+						</Item>
+					);
+				})}
 			</ItemGroup>
 		</ViewDialog>
 	);

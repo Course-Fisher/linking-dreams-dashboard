@@ -7,6 +7,11 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
+import {
+	PUBLISH_MEDIA,
+	PUBLISH_ROW,
+	publishStyle,
+} from "#/features/shared/courses/components/publish-styles";
 import { cn } from "#/lib/utils";
 
 interface ModuleItemCardProps {
@@ -19,6 +24,8 @@ interface ModuleItemCardProps {
 	onClick?: () => void;
 	dragHandleProps?: Record<string, unknown>;
 	className?: string;
+	isPublished?: boolean | null;
+	isAdminCreated?: boolean | null;
 }
 
 export function ModuleItemCard({
@@ -31,11 +38,39 @@ export function ModuleItemCard({
 	onClick,
 	dragHandleProps,
 	className,
+	isPublished,
+	isAdminCreated,
 }: ModuleItemCardProps) {
+	const toned = isPublished != null;
+	const tone = publishStyle(isPublished);
+	const hasCreator = isAdminCreated != null;
+
 	return (
-		<div className={cn("rounded-lg border", className)} {...dragHandleProps}>
-			<Item className="border-none">
-				<ItemMedia variant="icon">{icon}</ItemMedia>
+		<div
+			className={cn(
+				"rounded-lg border transition-colors duration-200",
+				toned ? PUBLISH_ROW[tone] : "hover:border-primary/30",
+				className,
+			)}
+			{...dragHandleProps}
+		>
+			<Item className="border-none bg-transparent">
+				<ItemMedia
+					variant="icon"
+					title={
+						hasCreator
+							? isAdminCreated
+								? "Created by an admin"
+								: "Created by the instructor"
+							: undefined
+					}
+					className={cn(
+						"size-7 rounded-full border font-semibold text-[11px]",
+						toned ? PUBLISH_MEDIA[tone] : "bg-muted text-muted-foreground",
+					)}
+				>
+					{hasCreator ? (isAdminCreated ? "A" : "I") : icon}
+				</ItemMedia>
 				<ItemContent>
 					<ItemTitle className="min-w-0">
 						{onClick ? (

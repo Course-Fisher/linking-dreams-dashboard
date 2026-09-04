@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
-import { FieldGroup } from "#/components/ui/field";
+import { FieldGroup, FieldSeparator } from "#/components/ui/field";
 import { coursesKeys } from "#/features/admin/courses/constants";
 import { useUpdateCourse } from "#/features/admin/courses/mutations";
 import type { ICourse } from "#/features/admin/courses/types";
@@ -10,6 +10,7 @@ import { useHasPermission } from "#/features/shared/organization/use-permission"
 
 const schema = z.object({
 	whatYouWillLearn: z.string(),
+	hasCertificate: z.boolean(),
 });
 
 const FORM_ID = "course-what-you-will-learn-form";
@@ -24,6 +25,7 @@ export function WhatYouWillLearnTab({ course }: { course: ICourse }) {
 	const form = useAppForm({
 		defaultValues: {
 			whatYouWillLearn: course.whatYouWillLearn ?? "",
+			hasCertificate: course.hasCertificate ?? false,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -63,6 +65,17 @@ export function WhatYouWillLearnTab({ course }: { course: ICourse }) {
 						<form.AppField name="whatYouWillLearn">
 							{(field) => (
 								<field.RichTextField tooltip="The concrete skills a student will walk away with. Start each line with a verb, e.g. &quot;Build a REST API&quot;." />
+							)}
+						</form.AppField>
+
+						<FieldSeparator />
+
+						<form.AppField name="hasCertificate">
+							{(field) => (
+								<field.SwitchField
+									title="Certificate of completion"
+									description="Students receive a certificate upon finishing the course."
+								/>
 							)}
 						</form.AppField>
 					</FieldGroup>

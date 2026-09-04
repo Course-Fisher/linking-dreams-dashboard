@@ -3,7 +3,7 @@ import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
-import { FieldGroup } from "#/components/ui/field";
+import { FieldGroup, FieldSeparator } from "#/components/ui/field";
 import { formatDateTime } from "#/lib/date";
 
 export interface ICoursePricing {
@@ -151,7 +151,7 @@ export function CoursePricingForm({
 		>
 			<ListCard
 				title="Pricing"
-				description="Set whether this course is free or paid."
+				description="Set whether this course is free or paid, and run an optional discount."
 			>
 				<FieldGroup>
 					{locked && (
@@ -178,111 +178,108 @@ export function CoursePricingForm({
 					<form.Subscribe selector={(state) => state.values.isFree}>
 						{(isFree) =>
 							!isFree && (
-								<form.AppField name="price">
-									{(field) => (
-										<field.NumberField
-											label="Price"
-											min={0}
-											description="What a student pays without any discount."
-											disabled={locked}
-										/>
-									)}
-								</form.AppField>
+								<>
+									<div className="grid gap-4 sm:grid-cols-2">
+										<form.AppField name="price">
+											{(field) => (
+												<field.NumberField
+													label="Price"
+													min={0}
+													description="What a student pays without any discount."
+													disabled={locked}
+												/>
+											)}
+										</form.AppField>
+									</div>
+
+									<FieldSeparator />
+
+									<form.AppField name="hasDiscount">
+										{(field) => (
+											<field.SwitchField
+												title="Offer a discount"
+												description="Run a promotional price, for a limited time if you want."
+												disabled={locked}
+											/>
+										)}
+									</form.AppField>
+
+									<form.Subscribe
+										selector={(state) => state.values.hasDiscount}
+									>
+										{(hasDiscount) =>
+											hasDiscount && (
+												<div className="flex flex-col gap-4">
+													<div className="grid gap-4 sm:grid-cols-2">
+														<form.AppField name="discountedPrice">
+															{(field) => (
+																<field.NumberField
+																	label="Discounted price"
+																	min={0}
+																	description="Must be lower than the price."
+																	disabled={locked}
+																/>
+															)}
+														</form.AppField>
+													</div>
+
+													<div className="grid gap-4 sm:grid-cols-2">
+														<form.AppField name="discountStartsAt">
+															{(field) => (
+																<field.DateTimeField
+																	label="Starts"
+																	placeholder="Immediately"
+																	description="Leave empty to start right away."
+																	clearable
+																	disabled={locked}
+																/>
+															)}
+														</form.AppField>
+
+														<form.AppField name="discountEndsAt">
+															{(field) => (
+																<field.DateTimeField
+																	label="Ends"
+																	placeholder="No end date"
+																	description="Leave empty to run indefinitely."
+																	clearable
+																	disabled={locked}
+																/>
+															)}
+														</form.AppField>
+													</div>
+
+													<form.Subscribe
+														selector={(state) => [
+															state.values.discountStartsAt,
+															state.values.discountEndsAt,
+														]}
+													>
+														{([startsAt, endsAt]) => {
+															const status = windowStatus(startsAt, endsAt);
+															return status.tone === "warning" ? (
+																<Alert variant="warning">
+																	<AlertDescription>
+																		{status.text}
+																	</AlertDescription>
+																</Alert>
+															) : (
+																<p className="text-sm text-muted-foreground">
+																	{status.text}
+																</p>
+															);
+														}}
+													</form.Subscribe>
+												</div>
+											)
+										}
+									</form.Subscribe>
+								</>
 							)
 						}
 					</form.Subscribe>
 				</FieldGroup>
 			</ListCard>
-
-			<form.Subscribe selector={(state) => state.values.isFree}>
-				{(isFree) =>
-					!isFree && (
-						<ListCard
-							title="Discount"
-							description="Optional. Run a promotional price, for a limited time if you want."
-						>
-							<FieldGroup>
-								<form.AppField name="hasDiscount">
-									{(field) => (
-										<field.SwitchField
-											title="Offer a discount"
-											description="Leave this off to sell at the full price"
-											disabled={locked}
-										/>
-									)}
-								</form.AppField>
-
-								<form.Subscribe selector={(state) => state.values.hasDiscount}>
-									{(hasDiscount) =>
-										hasDiscount && (
-											<div className="flex flex-col gap-4">
-												<form.AppField name="discountedPrice">
-													{(field) => (
-														<field.NumberField
-															label="Discounted price"
-															min={0}
-															description="Must be lower than the price."
-															disabled={locked}
-														/>
-													)}
-												</form.AppField>
-
-												<div className="grid gap-4 sm:grid-cols-2">
-													<form.AppField name="discountStartsAt">
-														{(field) => (
-															<field.DateTimeField
-																label="Starts"
-																placeholder="Immediately"
-																description="Leave empty to start right away."
-																clearable
-																disabled={locked}
-															/>
-														)}
-													</form.AppField>
-
-													<form.AppField name="discountEndsAt">
-														{(field) => (
-															<field.DateTimeField
-																label="Ends"
-																placeholder="No end date"
-																description="Leave empty to run indefinitely."
-																clearable
-																disabled={locked}
-															/>
-														)}
-													</form.AppField>
-												</div>
-
-												<form.Subscribe
-													selector={(state) => [
-														state.values.discountStartsAt,
-														state.values.discountEndsAt,
-													]}
-												>
-													{([startsAt, endsAt]) => {
-														const status = windowStatus(startsAt, endsAt);
-														return status.tone === "warning" ? (
-															<Alert variant="warning">
-																<AlertDescription>
-																	{status.text}
-																</AlertDescription>
-															</Alert>
-														) : (
-															<p className="text-sm text-muted-foreground">
-																{status.text}
-															</p>
-														);
-													}}
-												</form.Subscribe>
-											</div>
-										)
-									}
-								</form.Subscribe>
-							</FieldGroup>
-						</ListCard>
-					)
-				}
-			</form.Subscribe>
 
 			{!locked && (
 				<div className="flex justify-end">

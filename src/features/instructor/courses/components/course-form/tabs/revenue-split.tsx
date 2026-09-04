@@ -3,8 +3,6 @@ import { ListCard } from "#/components/shared/list-card";
 import {
 	type ChartConfig,
 	ChartContainer,
-	ChartLegend,
-	ChartLegendContent,
 	ChartTooltip,
 	ChartTooltipContent,
 } from "#/components/ui/chart";
@@ -75,10 +73,6 @@ export function RevenueSplitTab({ course }: { course: ICourse }) {
 								}
 							/>
 							<Pie data={chartData} dataKey="value" nameKey="name" />
-							<ChartLegend
-								content={<ChartLegendContent />}
-								verticalAlign="bottom"
-							/>
 						</PieChart>
 					</ChartContainer>
 					<div className="grid w-full max-w-xs grid-cols-2 gap-4 rounded-lg border bg-muted/30 p-4">

@@ -8,6 +8,7 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
+import { UnsavedHint } from "#/components/shared/unsaved-hint";
 import { Button } from "#/components/ui/button";
 import { ModuleBundleBoard } from "#/features/admin/course-modules/components/module-bundle-board";
 import { toMinor } from "#/features/admin/course-modules/components/price-split/money";
@@ -59,6 +60,7 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 
 	return (
 		<div className="flex h-full min-h-0 flex-1 flex-col gap-4">
+			<UnsavedHint />
 			<ListCard
 				title="Price-split bundles"
 				description="Drag live classes into a group to bundle them for a single price; whatever's left over stays its own purchase."

@@ -55,6 +55,7 @@ import {
   TooltipTrigger,
 } from "#/components/ui/tooltip";
 import { formatDateTime } from "#/lib/date";
+import { cn } from "#/lib/utils";
 import { useFieldContext } from "./contexts";
 
 function useInvalid(meta: { isTouched: boolean; isValid: boolean }) {
@@ -601,6 +602,7 @@ interface RadioOption {
 interface RadioGroupFieldProps extends BaseFieldProps {
   options: RadioOption[];
   disabled?: boolean;
+  orientation?: "vertical" | "horizontal";
 }
 
 export function RadioGroupField({
@@ -609,9 +611,11 @@ export function RadioGroupField({
   className,
   options,
   disabled,
+  orientation = "vertical",
 }: RadioGroupFieldProps) {
   const field = useFieldContext<string>();
   const isInvalid = useInvalid(field.state.meta);
+  const isHorizontal = orientation === "horizontal";
 
   return (
     <Field data-invalid={isInvalid} className={className}>
@@ -621,14 +625,19 @@ export function RadioGroupField({
         onValueChange={(val) => field.handleChange(val)}
         disabled={disabled}
         aria-invalid={isInvalid}
+        className={cn(isHorizontal && "flex flex-row flex-wrap gap-2")}
       >
         {options.map((option) => (
           <FieldLabel
             key={option.value}
             htmlFor={`${field.name}-${option.value}`}
+            className={cn(isHorizontal && "w-auto flex-none")}
           >
-            <Field orientation="horizontal">
-              <FieldContent>
+            <Field
+              orientation="horizontal"
+              className={cn(isHorizontal && "w-auto")}
+            >
+              <FieldContent className={cn(isHorizontal && "flex-none")}>
                 <FieldTitle>{option.label}</FieldTitle>
                 {option.description && (
                   <FieldDescription>{option.description}</FieldDescription>

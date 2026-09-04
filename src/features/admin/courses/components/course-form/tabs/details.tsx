@@ -28,7 +28,6 @@ const schema = z.object({
 	level: z.enum(["beginner", "intermediate", "advanced"]),
 	type: z.enum(COURSE_TYPES),
 	language: z.string(),
-	hasCertificate: z.boolean(),
 });
 
 const FORM_ID = "course-details-form";
@@ -47,7 +46,6 @@ export function DetailsTab({ course }: { course: ICourse }) {
 			level: course.level ?? "beginner",
 			type: course.type ?? "online",
 			language: course.language ?? "English",
-			hasCertificate: course.hasCertificate ?? false,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -99,29 +97,29 @@ export function DetailsTab({ course }: { course: ICourse }) {
 								)}
 							</form.AppField>
 
-							<div className="grid gap-4 sm:grid-cols-2">
-								<form.AppField name="level">
-									{(field) => (
-										<field.RadioGroupField
-											label="Level"
-											options={[
-												{ label: "Beginner", value: "beginner" },
-												{ label: "Intermediate", value: "intermediate" },
-												{ label: "Advanced", value: "advanced" },
-											]}
-										/>
-									)}
-								</form.AppField>
+							<form.AppField name="level">
+								{(field) => (
+									<field.RadioGroupField
+										label="Level"
+										orientation="horizontal"
+										options={[
+											{ label: "Beginner", value: "beginner" },
+											{ label: "Intermediate", value: "intermediate" },
+											{ label: "Advanced", value: "advanced" },
+										]}
+									/>
+								)}
+							</form.AppField>
 
-								<form.AppField name="type">
-									{(field) => (
-										<field.RadioGroupField
-											label="Course type"
-											options={[...COURSE_TYPE_OPTIONS]}
-										/>
-									)}
-								</form.AppField>
-							</div>
+							<form.AppField name="type">
+								{(field) => (
+									<field.RadioGroupField
+										label="Course type"
+										orientation="horizontal"
+										options={[...COURSE_TYPE_OPTIONS]}
+									/>
+								)}
+							</form.AppField>
 						</FieldGroup>
 					</FieldSet>
 
@@ -138,21 +136,6 @@ export function DetailsTab({ course }: { course: ICourse }) {
 											label: l.label,
 											value: l.value,
 										}))}
-									/>
-								)}
-							</form.AppField>
-						</FieldGroup>
-					</FieldSet>
-
-					<FieldSeparator />
-
-					<FieldSet>
-						<FieldGroup>
-							<form.AppField name="hasCertificate">
-								{(field) => (
-									<field.SwitchField
-										title="Certificate of completion"
-										description="Students receive a certificate upon finishing the course."
 									/>
 								)}
 							</form.AppField>

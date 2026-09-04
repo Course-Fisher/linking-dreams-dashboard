@@ -5,7 +5,6 @@ import { CSS } from "@dnd-kit/utilities";
 import { DownloadIcon, EditIcon, FileIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
-import { CreatorBadge } from "#/components/shared/creator-badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
@@ -106,7 +105,7 @@ export function ModuleResourceItem({
 					className="cursor-grab active:cursor-grabbing"
 					icon={<FileIcon className="size-4 shrink-0" />}
 					title={item.title}
-					badges={<CreatorBadge isAdminCreated={item.isAdminCreated} />}
+					isAdminCreated={item.isAdminCreated}
 					description={subtitle(item)}
 					onClick={() => setIsPreviewOpen(true)}
 					dragHandleProps={{ ...attributes, ...listeners }}
