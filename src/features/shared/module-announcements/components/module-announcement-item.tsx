@@ -3,7 +3,6 @@
 import {
 	CheckIcon,
 	EditIcon,
-	ExternalLinkIcon,
 	MegaphoneIcon,
 	TrashIcon,
 	XIcon,
@@ -13,7 +12,7 @@ import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
-import { RichTextContent } from "#/components/tiptap";
+import { stripHtml } from "#/components/tiptap";
 import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { ModuleAnnouncementForm } from "#/features/shared/module-announcements/components/module-announcement-form";
 import { ModuleAnnouncementPreviewDialog } from "#/features/shared/module-announcements/components/module-announcement-preview-dialog";
@@ -70,6 +69,7 @@ export function ModuleAnnouncementItem({
 			<ModuleItemCard
 				icon={<MegaphoneIcon className="size-4 shrink-0" />}
 				title={item.title}
+				description={stripHtml(item.content) || (item.url ?? undefined)}
 				isPublished={item.isPublished}
 				isAdminCreated={item.isAdminCreated}
 				onClick={() => setIsPreviewOpen(true)}
@@ -131,20 +131,7 @@ export function ModuleAnnouncementItem({
 						)}
 					</>
 				}
-			>
-				<RichTextContent html={item.content} className="whitespace-pre-wrap" />
-				{item.url && (
-					<a
-						href={item.url}
-						target="_blank"
-						rel="noopener noreferrer"
-						className="mt-2 inline-flex max-w-full items-center gap-1.5 text-xs underline underline-offset-2 hover:no-underline"
-					>
-						<ExternalLinkIcon className="size-3 shrink-0" />
-						<span className="truncate">{item.url}</span>
-					</a>
-				)}
-			</ModuleItemCard>
+			/>
 
 			<ModuleAnnouncementPreviewDialog
 				item={item}

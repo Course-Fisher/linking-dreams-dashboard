@@ -12,7 +12,7 @@ import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
-import { RichTextContent } from "#/components/tiptap";
+import { stripHtml } from "#/components/tiptap";
 import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { ModuleNoteForm } from "#/features/shared/module-notes/components/module-note-form";
 import { ModuleNotePreviewDialog } from "#/features/shared/module-notes/components/module-note-preview-dialog";
@@ -66,6 +66,7 @@ export function ModuleNoteItem({
 			<ModuleItemCard
 				icon={<StickyNoteIcon className="size-4 shrink-0" />}
 				title={item.title}
+				description={stripHtml(item.content) || undefined}
 				isPublished={item.isPublished}
 				isAdminCreated={item.isAdminCreated}
 				onClick={() => setIsPreviewOpen(true)}
@@ -123,9 +124,7 @@ export function ModuleNoteItem({
 						)}
 					</>
 				}
-			>
-				<RichTextContent html={item.content} className="whitespace-pre-wrap" />
-			</ModuleItemCard>
+			/>
 
 			<ModuleNotePreviewDialog
 				item={item}

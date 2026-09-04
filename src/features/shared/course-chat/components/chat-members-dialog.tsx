@@ -2,6 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { UsersIcon } from "lucide-react";
 import { useState } from "react";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
+import { ROLE_AVATAR, ROLE_ROW } from "#/components/shared/role-row";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -15,7 +16,6 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import { Spinner } from "#/components/ui/spinner";
-import { cn } from "#/lib/utils";
 import { getChatMembersOptions } from "../queries";
 
 function initials(name: string): string {
@@ -65,31 +65,18 @@ export function ChatMembersDialog({ courseId }: { courseId: string }) {
 			<ItemGroup className="gap-2">
 				{members.map((member) => {
 					const isInstructor = member.role === "instructor";
+					const tone = isInstructor ? "instructor" : "student";
 					return (
 						<Item
 							key={member.id}
 							size="sm"
 							variant="outline"
-							className={cn(
-								isInstructor
-									? "border-info-soft-foreground/40 bg-linear-to-r from-info-soft to-transparent"
-									: "bg-card",
-							)}
+							className={ROLE_ROW[tone]}
 						>
 							<ItemMedia>
-								<Avatar
-									size="sm"
-									className={cn(
-										isInstructor &&
-											"ring-1 ring-info-soft-foreground/40 ring-offset-1 ring-offset-background",
-									)}
-								>
+								<Avatar size="sm">
 									{member.image && <AvatarImage src={member.image} alt="" />}
-									<AvatarFallback
-										className={cn(
-											isInstructor && "bg-info-soft text-info-soft-foreground",
-										)}
-									>
+									<AvatarFallback className={ROLE_AVATAR[tone]}>
 										{initials(member.name)}
 									</AvatarFallback>
 								</Avatar>
@@ -97,7 +84,9 @@ export function ChatMembersDialog({ courseId }: { courseId: string }) {
 							<ItemContent>
 								<ItemTitle>{member.name}</ItemTitle>
 								<ItemDescription>
-									{isInstructor ? "Teaches this course" : "Student"}
+									{isInstructor
+										? "Teaches this course"
+										: (member.email ?? "Student")}
 								</ItemDescription>
 							</ItemContent>
 							<ItemActions>

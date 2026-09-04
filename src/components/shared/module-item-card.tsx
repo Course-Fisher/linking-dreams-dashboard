@@ -49,7 +49,9 @@ export function ModuleItemCard({
 		<div
 			className={cn(
 				"rounded-lg border transition-colors duration-200",
-				toned ? PUBLISH_ROW[tone] : "hover:border-primary/30",
+				toned
+					? PUBLISH_ROW[tone]
+					: "bg-linear-to-r from-muted/60 to-transparent hover:border-primary/30",
 				className,
 			)}
 			{...dragHandleProps}

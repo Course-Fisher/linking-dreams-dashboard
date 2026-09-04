@@ -12,7 +12,6 @@ import { UnsavedHint } from "#/components/shared/unsaved-hint";
 import { Button } from "#/components/ui/button";
 import { ModuleBundleBoard } from "#/features/admin/course-modules/components/module-bundle-board";
 import { toMinor } from "#/features/admin/course-modules/components/price-split/money";
-import { PriceSplitBar } from "#/features/admin/course-modules/components/price-split/price-split-bar";
 import { PriceSplitDonut } from "#/features/admin/course-modules/components/price-split/price-split-donut";
 import { buildPriceSegments } from "#/features/admin/course-modules/components/price-split/segments";
 import { getCourseOptions } from "#/features/admin/courses/queries";
@@ -98,15 +97,12 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 				contentClassName="gap-6"
 			>
 				{course && (
-					<>
-						<ModuleBundleBoard
-							courseId={courseId}
-							modules={modules}
-							bundles={bundlesQuery.data ?? []}
-							coursePrice={effectiveCoursePrice}
-						/>
-						<PriceSplitBar segments={segments} targetMinor={targetMinor} />
-					</>
+					<ModuleBundleBoard
+						courseId={courseId}
+						modules={modules}
+						bundles={bundlesQuery.data ?? []}
+						coursePrice={effectiveCoursePrice}
+					/>
 				)}
 			</ListCard>
 

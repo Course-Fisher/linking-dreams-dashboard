@@ -119,7 +119,6 @@ export function ModuleAnnouncementForm({
 				"Give it a clear title, the message, and a link if there is one.",
 			art: MegaphoneArt,
 			multiline: true,
-			fullWidth: true,
 			canAdvance: (v) =>
 				v.title.trim().length > 0 &&
 				v.content.trim().length > 0 &&
@@ -140,7 +139,7 @@ export function ModuleAnnouncementForm({
 							<field.TextareaField
 								label="Message"
 								placeholder="Write the announcement…"
-								rows={8}
+								rows={6}
 							/>
 						)}
 					</form.AppField>

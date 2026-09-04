@@ -667,6 +667,65 @@ export function MegaphoneArt({ className }: ArtProps) {
 	);
 }
 
+export function NoteArt({ className }: ArtProps) {
+	return (
+		<ArtSvg label="Write your note" className={className}>
+			<motion.g variants={popIn}>
+				<Floaty amount={6} duration={6}>
+					<g transform="rotate(-6 120 96)">
+						<path
+							d="M78 52h68a6 6 0 0 1 6 6v58l-22 22H78a6 6 0 0 1-6-6V58a6 6 0 0 1 6-6z"
+							className="fill-card stroke-primary/50"
+							strokeWidth="2.5"
+							strokeLinejoin="round"
+						/>
+						<path
+							d="M152 116l-22 22v-16a6 6 0 0 1 6-6z"
+							className="fill-primary/20 stroke-primary/50"
+							strokeWidth="2"
+							strokeLinejoin="round"
+						/>
+						<g
+							className="stroke-primary/60"
+							strokeWidth="2.5"
+							strokeLinecap="round"
+						>
+							<DrawPath d="M86 70h52" />
+							<DrawPath d="M86 84h52" />
+							<DrawPath d="M86 98h34" />
+						</g>
+					</g>
+				</Floaty>
+			</motion.g>
+
+			<motion.g variants={popIn}>
+				<Breathe duration={2.6} min={0.55}>
+					<g transform="rotate(38 168 118)">
+						<rect
+							x="160"
+							y="70"
+							width="16"
+							height="70"
+							rx="4"
+							className="fill-primary/25 stroke-primary/50"
+							strokeWidth="2"
+						/>
+						<path d="M160 140l8 14 8-14z" className="fill-primary" />
+						<path
+							d="M160 82h16"
+							className="stroke-primary/50"
+							strokeWidth="2"
+						/>
+					</g>
+				</Breathe>
+			</motion.g>
+
+			<Spark x={60} y={64} r={4.5} duration={3} />
+			<Spark x={186} y={150} r={4} duration={2.8} delay={0.6} />
+		</ArtSvg>
+	);
+}
+
 export function AudienceArt({ className }: ArtProps) {
 	function Person({
 		cx,

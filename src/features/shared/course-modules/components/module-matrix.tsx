@@ -6,6 +6,7 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
+import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { ScrollArea, ScrollBar } from "#/components/ui/scroll-area";
 import {
 	Tooltip,
@@ -114,14 +115,26 @@ export function ModuleMatrix({
 									<tr key={student.studentId} className="group">
 										<th
 											scope="row"
-											className="sticky left-0 z-10 max-w-56 bg-card py-0.5 pr-3 pl-2 text-left font-normal group-hover:bg-muted/50"
+											className="sticky left-0 z-10 max-w-64 bg-card py-0.5 pr-3 pl-2 text-left font-normal group-hover:bg-muted/50"
 										>
-											<span className="block truncate text-sm font-medium">
-												{student.name}
-											</span>
-											<span className="block truncate text-xs text-muted-foreground">
-												{student.email}
-											</span>
+											<div className="flex items-center gap-2">
+												<Avatar className="size-7 shrink-0">
+													{student.image && (
+														<AvatarImage src={student.image} alt="" />
+													)}
+													<AvatarFallback className="text-[10px] font-semibold uppercase">
+														{student.name.charAt(0)}
+													</AvatarFallback>
+												</Avatar>
+												<div className="min-w-0">
+													<span className="block truncate text-sm font-medium">
+														{student.name}
+													</span>
+													<span className="block truncate text-xs text-muted-foreground">
+														{student.email}
+													</span>
+												</div>
+											</div>
 										</th>
 
 										{student.cells.map((cell, index) => (

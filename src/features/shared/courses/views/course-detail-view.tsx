@@ -8,16 +8,10 @@ import {
 import { Link } from "@tanstack/react-router";
 import { ChartNoAxesColumnIcon, MessagesSquareIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { ListCard } from "#/components/shared/list-card";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from "#/components/ui/dialog";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { Skeleton } from "#/components/ui/skeleton";
 import {
@@ -147,19 +141,14 @@ export function CourseDetailView<CourseKey extends QueryKey>({
 				</ScrollArea>
 			</div>
 
-			<Dialog open={insightsOpen} onOpenChange={setInsightsOpen}>
-				<DialogContent className="sm:max-w-3xl">
-					<DialogHeader>
-						<DialogTitle>Insights</DialogTitle>
-						<DialogDescription>
-							Module completion across enrolled students.
-						</DialogDescription>
-					</DialogHeader>
-					<div className="max-h-[70vh] overflow-auto">
-						<ModuleMatrix courseId={courseId} bare />
-					</div>
-				</DialogContent>
-			</Dialog>
+			<ViewDialog
+				title="Insights"
+				description="Module completion across enrolled students."
+				open={insightsOpen}
+				onOpenChange={setInsightsOpen}
+			>
+				<ModuleMatrix courseId={courseId} bare />
+			</ViewDialog>
 		</ListCard>
 	);
 }

@@ -10,7 +10,7 @@ import {
 } from "#/features/shared/courses/components/stepper/form-stepper";
 import {
 	AudienceArt,
-	MegaphoneArt,
+	NoteArt,
 	ResourceArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 import {
@@ -111,9 +111,8 @@ export function ModuleNoteForm({
 			eyebrow: "Note",
 			title: "What's the note about?",
 			description: "Give it a clear title and write the note.",
-			art: MegaphoneArt,
+			art: NoteArt,
 			multiline: true,
-			fullWidth: true,
 			canAdvance: (v) =>
 				v.title.trim().length > 0 && v.content.trim().length > 0,
 			render: () => (
@@ -132,7 +131,7 @@ export function ModuleNoteForm({
 							<field.TextareaField
 								label="Note"
 								placeholder="Write the note…"
-								rows={10}
+								rows={6}
 							/>
 						)}
 					</form.AppField>

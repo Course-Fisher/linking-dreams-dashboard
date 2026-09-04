@@ -32,6 +32,7 @@ export interface IChatUnread {
 export interface IChatMember {
 	id: string;
 	name: string;
+	email?: string | null;
 	image?: string | null;
 	role: "student" | "instructor";
 }

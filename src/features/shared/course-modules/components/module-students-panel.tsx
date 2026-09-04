@@ -20,6 +20,7 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
+import { ROLE_AVATAR, ROLE_ROW } from "#/components/shared/role-row";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import {
 	DropdownMenu,
@@ -30,6 +31,15 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
+import {
+	Item,
+	ItemActions,
+	ItemContent,
+	ItemDescription,
+	ItemGroup,
+	ItemMedia,
+	ItemTitle,
+} from "#/components/ui/item";
 import { EnrollmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { ModuleAnnouncementForm } from "#/features/shared/module-announcements/components/module-announcement-form";
 import { ModuleAnnouncementsTab } from "#/features/shared/module-announcements/components/module-announcements-tab";
@@ -130,67 +140,75 @@ function StudentRow({
 	onSelectAction: (action: Action) => void;
 }) {
 	return (
-		<div className="flex items-center gap-2 py-2">
-			<Avatar className="size-7 shrink-0">
-				<AvatarImage src={undefined} alt={student.name} />
-				<AvatarFallback className="text-xs font-semibold uppercase">
-					{student.name.charAt(0)}
-				</AvatarFallback>
-			</Avatar>
-			<div className="min-w-0 flex-1">
-				<DropdownMenu>
-					<DropdownMenuTrigger asChild>
-						<button
-							type="button"
-							className="block w-full truncate text-left text-sm font-medium hover:underline"
-						>
-							{student.name}
-						</button>
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="start">
-						<DropdownMenuItem
-							onClick={() => onSelectAction({ type: "details" })}
-						>
-							<UserIcon />
-							View details
-						</DropdownMenuItem>
-						<DropdownMenuSeparator />
-						{CONTENT_TYPES.map(({ key, label, icon: Icon }) => (
-							<DropdownMenuGroup key={key}>
-								<DropdownMenuLabel>{label}</DropdownMenuLabel>
-								<DropdownMenuItem
-									onClick={() => onSelectAction({ type: "add", content: key })}
-								>
-									<PlusIcon />
-									Add {label.toLowerCase()}
-								</DropdownMenuItem>
-								<DropdownMenuItem
-									onClick={() => onSelectAction({ type: "view", content: key })}
-								>
-									<Icon />
-									View {label.toLowerCase()}s
-								</DropdownMenuItem>
-								<DropdownMenuSeparator />
-							</DropdownMenuGroup>
-						))}
-					</DropdownMenuContent>
-				</DropdownMenu>
-				<p className="truncate text-xs text-muted-foreground">
-					{student.email}
-				</p>
-			</div>
-			{canMark ? (
-				<AttendanceToggle value={status} onChange={onChange} />
-			) : (
-				<span className="shrink-0 text-xs text-muted-foreground">
-					{student.status === "present"
-						? "Present"
-						: student.status === "late"
-							? "Late"
-							: "Absent"}
-				</span>
-			)}
-		</div>
+		<Item size="sm" variant="outline" className={ROLE_ROW.student}>
+			<ItemMedia>
+				<Avatar size="sm">
+					<AvatarImage src={undefined} alt={student.name} />
+					<AvatarFallback className={cn("uppercase", ROLE_AVATAR.student)}>
+						{student.name.charAt(0)}
+					</AvatarFallback>
+				</Avatar>
+			</ItemMedia>
+			<ItemContent>
+				<ItemTitle>
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<button
+								type="button"
+								className="min-w-0 truncate text-left font-medium hover:underline"
+							>
+								{student.name}
+							</button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="start">
+							<DropdownMenuItem
+								onClick={() => onSelectAction({ type: "details" })}
+							>
+								<UserIcon />
+								View details
+							</DropdownMenuItem>
+							<DropdownMenuSeparator />
+							{CONTENT_TYPES.map(({ key, label, icon: Icon }) => (
+								<DropdownMenuGroup key={key}>
+									<DropdownMenuLabel>{label}</DropdownMenuLabel>
+									<DropdownMenuItem
+										onClick={() =>
+											onSelectAction({ type: "add", content: key })
+										}
+									>
+										<PlusIcon />
+										Add {label.toLowerCase()}
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										onClick={() =>
+											onSelectAction({ type: "view", content: key })
+										}
+									>
+										<Icon />
+										View {label.toLowerCase()}s
+									</DropdownMenuItem>
+									<DropdownMenuSeparator />
+								</DropdownMenuGroup>
+							))}
+						</DropdownMenuContent>
+					</DropdownMenu>
+				</ItemTitle>
+				<ItemDescription>{student.email}</ItemDescription>
+			</ItemContent>
+			<ItemActions>
+				{canMark ? (
+					<AttendanceToggle value={status} onChange={onChange} />
+				) : (
+					<span className="shrink-0 text-xs text-muted-foreground">
+						{student.status === "present"
+							? "Present"
+							: student.status === "late"
+								? "Late"
+								: "Absent"}
+					</span>
+				)}
+			</ItemActions>
+		</Item>
 	);
 }
 
@@ -349,7 +367,7 @@ export function ModuleStudentsPanel({
 				/>
 			}
 		>
-			<div className="flex flex-col">
+			<ItemGroup className="gap-2">
 				{students.map((student) => (
 					<StudentRow
 						key={student.studentId}
@@ -367,7 +385,7 @@ export function ModuleStudentsPanel({
 						}
 					/>
 				))}
-			</div>
+			</ItemGroup>
 
 			{active?.action.type === "details" && (
 				<StudentProgressDialog

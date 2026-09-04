@@ -625,31 +625,48 @@ export function RadioGroupField({
         onValueChange={(val) => field.handleChange(val)}
         disabled={disabled}
         aria-invalid={isInvalid}
-        className={cn(isHorizontal && "flex flex-row flex-wrap gap-2")}
+        className={cn(
+          isHorizontal && "grid gap-2 sm:auto-cols-fr sm:grid-flow-col"
+        )}
       >
-        {options.map((option) => (
-          <FieldLabel
-            key={option.value}
-            htmlFor={`${field.name}-${option.value}`}
-            className={cn(isHorizontal && "w-auto flex-none")}
-          >
-            <Field
-              orientation="horizontal"
-              className={cn(isHorizontal && "w-auto")}
+        {options.map((option) =>
+          isHorizontal ? (
+            <FieldLabel
+              key={option.value}
+              htmlFor={`${field.name}-${option.value}`}
+              className="flex! w-full min-w-0 flex-row items-center gap-2 rounded-md border px-3 py-2"
             >
-              <FieldContent className={cn(isHorizontal && "flex-none")}>
-                <FieldTitle>{option.label}</FieldTitle>
-                {option.description && (
-                  <FieldDescription>{option.description}</FieldDescription>
-                )}
-              </FieldContent>
               <RadioGroupItem
                 value={option.value}
                 id={`${field.name}-${option.value}`}
               />
-            </Field>
-          </FieldLabel>
-        ))}
+              <FieldContent className="flex-row items-center gap-1.5">
+                <FieldTitle className="truncate">{option.label}</FieldTitle>
+                {option.description && (
+                  <FieldDescription>{option.description}</FieldDescription>
+                )}
+              </FieldContent>
+            </FieldLabel>
+          ) : (
+            <FieldLabel
+              key={option.value}
+              htmlFor={`${field.name}-${option.value}`}
+            >
+              <Field orientation="horizontal">
+                <FieldContent>
+                  <FieldTitle>{option.label}</FieldTitle>
+                  {option.description && (
+                    <FieldDescription>{option.description}</FieldDescription>
+                  )}
+                </FieldContent>
+                <RadioGroupItem
+                  value={option.value}
+                  id={`${field.name}-${option.value}`}
+                />
+              </Field>
+            </FieldLabel>
+          )
+        )}
       </RadioGroup>
       {description && <FieldDescription>{description}</FieldDescription>}
       {isInvalid && <FieldError errors={field.state.meta.errors} />}

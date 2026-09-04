@@ -62,20 +62,20 @@ export function WhatYouWillLearnTab({ course }: { course: ICourse }) {
 			>
 				<fieldset disabled={!canUpdate} className="contents">
 					<FieldGroup>
-						<form.AppField name="whatYouWillLearn">
-							{(field) => (
-								<field.RichTextField tooltip="The concrete skills a student will walk away with. Start each line with a verb, e.g. &quot;Build a REST API&quot;." />
-							)}
-						</form.AppField>
-
-						<FieldSeparator />
-
 						<form.AppField name="hasCertificate">
 							{(field) => (
 								<field.SwitchField
 									title="Certificate of completion"
 									description="Students receive a certificate upon finishing the course."
 								/>
+							)}
+						</form.AppField>
+
+						<FieldSeparator />
+
+						<form.AppField name="whatYouWillLearn">
+							{(field) => (
+								<field.RichTextField tooltip="The concrete skills a student will walk away with. Start each line with a verb, e.g. &quot;Build a REST API&quot;." />
 							)}
 						</form.AppField>
 					</FieldGroup>
