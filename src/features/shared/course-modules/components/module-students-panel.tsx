@@ -299,9 +299,11 @@ function AddContentDialog({
 export function ModuleStudentsPanel({
 	courseId,
 	moduleId,
+	cardClassName,
 }: {
 	courseId: string;
 	moduleId: string;
+	cardClassName?: string;
 }) {
 	const persona = usePersona();
 	const { data, isLoading, isError, refetch } = useQuery(
@@ -347,6 +349,7 @@ export function ModuleStudentsPanel({
 	return (
 		<ListCard
 			fill
+			cardClassName={cardClassName}
 			className="py-0"
 			title="Students"
 			description="Students enrolled in this live class."

@@ -25,6 +25,7 @@ interface ListCardProps {
 	footer?: ReactNode;
 	className?: string;
 	contentClassName?: string;
+	cardClassName?: string;
 	fill?: boolean;
 	scrollBody?: boolean;
 	bare?: boolean;
@@ -45,6 +46,7 @@ export function ListCard({
 	footer,
 	className,
 	contentClassName,
+	cardClassName,
 	fill = true,
 	scrollBody = true,
 	bare = false,
@@ -85,6 +87,7 @@ export function ListCard({
 				className={cn(
 					"flex flex-col overflow-hidden [--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(4)]",
 					fill && "min-h-0 flex-1",
+					cardClassName,
 				)}
 			>
 				<CardHeader className="shrink-0 has-data-[slot=card-action]:grid-cols-1">

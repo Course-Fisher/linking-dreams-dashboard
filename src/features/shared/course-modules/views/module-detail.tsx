@@ -150,22 +150,28 @@ export function ModuleDetailPage({
 				]
 			: BASE_TABS;
 
+	const paneCard = "rounded-none border-0 bg-transparent shadow-none";
+
 	return (
-		<Card className="flex h-full min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4">
+		<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
 			<ModuleHeader courseModule={courseModule} courseId={courseId} />
 
-			<div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
-				<div className="flex min-h-0 lg:w-80 lg:shrink-0">
-					<ModuleStudentsPanel courseId={courseId} moduleId={moduleId} />
+			<div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-lg border lg:grid-cols-[20rem_1fr]">
+				<div className="flex min-h-0 flex-col border-b lg:border-r lg:border-b-0">
+					<ModuleStudentsPanel
+						courseId={courseId}
+						moduleId={moduleId}
+						cardClassName={paneCard}
+					/>
 				</div>
 
-				<div className="flex min-h-0 flex-1 flex-col">
+				<div className="flex min-h-0 flex-col">
 					<Tabs
 						value={tab}
 						onValueChange={(value) => onTabChange(value as ModuleDetailTab)}
-						className="flex min-h-0 flex-1 flex-col gap-3"
+						className="flex min-h-0 flex-1 flex-col"
 					>
-						<div className="shrink-0 overflow-x-auto">
+						<div className="shrink-0 overflow-x-auto border-b p-2">
 							<TabsList>
 								{tabs.map(({ value, label, icon: Icon }) => (
 									<TabsTrigger key={value} value={value}>
@@ -176,41 +182,54 @@ export function ModuleDetailPage({
 							</TabsList>
 						</div>
 
-						<div className="flex min-h-0 flex-1 flex-col">
+						<div className="flex min-h-0 flex-1 flex-col overflow-hidden">
 							<TabsContent
 								value="notes"
-								className="mt-0 flex h-full min-h-96 flex-col"
+								className="mt-0 flex h-full min-h-0 flex-col"
 							>
-								<ModuleNotesTab moduleId={moduleId} courseId={courseId} />
+								<ModuleNotesTab
+									moduleId={moduleId}
+									courseId={courseId}
+									cardClassName={paneCard}
+								/>
 							</TabsContent>
 
 							<TabsContent
 								value="resources"
-								className="mt-0 flex h-full min-h-96 flex-col"
+								className="mt-0 flex h-full min-h-0 flex-col"
 							>
-								<ModuleResourcesTab moduleId={moduleId} courseId={courseId} />
+								<ModuleResourcesTab
+									moduleId={moduleId}
+									courseId={courseId}
+									cardClassName={paneCard}
+								/>
 							</TabsContent>
 
 							<TabsContent
 								value="assignments"
-								className="mt-0 flex h-full min-h-96 flex-col"
+								className="mt-0 flex h-full min-h-0 flex-col"
 							>
-								<ModuleAssignmentsTab moduleId={moduleId} courseId={courseId} />
+								<ModuleAssignmentsTab
+									moduleId={moduleId}
+									courseId={courseId}
+									cardClassName={paneCard}
+								/>
 							</TabsContent>
 
 							<TabsContent
 								value="announcements"
-								className="mt-0 flex h-full min-h-96 flex-col"
+								className="mt-0 flex h-full min-h-0 flex-col"
 							>
 								<ModuleAnnouncementsTab
 									moduleId={moduleId}
 									courseId={courseId}
+									cardClassName={paneCard}
 								/>
 							</TabsContent>
 
 							<TabsContent
 								value="progress"
-								className="mt-0 flex h-full min-h-96 flex-col"
+								className="mt-0 flex h-full min-h-0 flex-col overflow-y-auto p-4"
 							>
 								<ModuleProgressTab moduleId={moduleId} />
 							</TabsContent>
@@ -218,7 +237,7 @@ export function ModuleDetailPage({
 							{courseModule.type === "offer" && canViewResponses && (
 								<TabsContent
 									value="responses"
-									className="mt-0 flex h-full min-h-96 flex-col"
+									className="mt-0 flex h-full min-h-0 flex-col"
 								>
 									<OfferResponsesTab courseId={courseId} moduleId={moduleId} />
 								</TabsContent>
@@ -227,6 +246,6 @@ export function ModuleDetailPage({
 					</Tabs>
 				</div>
 			</div>
-		</Card>
+		</div>
 	);
 }

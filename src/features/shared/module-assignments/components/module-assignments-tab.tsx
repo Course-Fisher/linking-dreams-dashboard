@@ -27,9 +27,11 @@ import { ModuleAssignmentItem } from "./module-assignment-item";
 export function ModuleAssignmentsTab({
 	moduleId,
 	courseId,
+	cardClassName,
 }: {
 	moduleId: string;
 	courseId: string;
+	cardClassName?: string;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const canCreate = useHasPermission("courses", "create");
@@ -82,6 +84,7 @@ export function ModuleAssignmentsTab({
 
 	return (
 		<ListCard
+			cardClassName={cardClassName}
 			title="Assignments"
 			action={createDialog}
 			isLoading={isLoading}

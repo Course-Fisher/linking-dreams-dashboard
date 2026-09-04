@@ -29,9 +29,11 @@ import { ModuleResourceItem } from "./module-resource-item";
 export function ModuleResourcesTab({
 	moduleId,
 	courseId,
+	cardClassName,
 }: {
 	moduleId: string;
 	courseId: string;
+	cardClassName?: string;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const canCreate = useHasPermission("courses", "create");
@@ -82,6 +84,7 @@ export function ModuleResourcesTab({
 
 	return (
 		<ListCard
+			cardClassName={cardClassName}
 			title="Resources"
 			action={createDialog}
 			isLoading={isLoading}

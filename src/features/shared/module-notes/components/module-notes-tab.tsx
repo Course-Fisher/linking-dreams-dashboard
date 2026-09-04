@@ -26,9 +26,11 @@ import { ModuleNoteItem } from "./module-note-item";
 export function ModuleNotesTab({
 	moduleId,
 	courseId,
+	cardClassName,
 }: {
 	moduleId: string;
 	courseId: string;
+	cardClassName?: string;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const canCreate = useHasPermission("courses", "create");
@@ -62,6 +64,7 @@ export function ModuleNotesTab({
 
 	return (
 		<ListCard
+			cardClassName={cardClassName}
 			title="Notes"
 			action={createDialog}
 			isLoading={isLoading}

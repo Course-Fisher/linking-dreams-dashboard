@@ -26,9 +26,11 @@ import { ModuleAnnouncementItem } from "./module-announcement-item";
 export function ModuleAnnouncementsTab({
 	moduleId,
 	courseId,
+	cardClassName,
 }: {
 	moduleId: string;
 	courseId: string;
+	cardClassName?: string;
 }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const canCreate = useHasPermission("courses", "create");
@@ -64,6 +66,7 @@ export function ModuleAnnouncementsTab({
 
 	return (
 		<ListCard
+			cardClassName={cardClassName}
 			title="Announcements"
 			action={createDialog}
 			isLoading={isLoading}
