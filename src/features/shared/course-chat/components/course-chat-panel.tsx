@@ -161,6 +161,7 @@ export function CourseChatPanel({
 			<ChatThread
 				messages={chatMessages}
 				className="min-h-0 flex-1 rounded-none border-0"
+				pendingLabel={send.isPending ? "Sending…" : undefined}
 				emptyState={
 					<EmptyState
 						art={<QaEmptyArt />}

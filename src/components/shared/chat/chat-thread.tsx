@@ -37,12 +37,14 @@ export function ChatThread({
 	messages,
 	className,
 	emptyState,
+	pendingLabel,
 }: {
 	messages: IChatMessage[];
 	className?: string;
 	emptyState?: ReactNode;
+	pendingLabel?: string;
 }) {
-	if (messages.length === 0 && emptyState) {
+	if (messages.length === 0 && !pendingLabel && emptyState) {
 		return (
 			<div
 				className={cn(
@@ -56,7 +58,7 @@ export function ChatThread({
 	}
 
 	const items = groupMessages(messages);
-	const lastKey = items.at(-1)?.key;
+	const lastKey = pendingLabel ? undefined : items.at(-1)?.key;
 
 	return (
 		<MessageScrollerProvider>
@@ -143,6 +145,14 @@ export function ChatThread({
 								</MessageScrollerItem>
 							);
 						})}
+
+						{pendingLabel && (
+							<MessageScrollerItem key="pending" scrollAnchor>
+								<div className="mt-3 flex items-center gap-2 px-3 py-1 text-sm first:mt-0">
+									<span className="shimmer font-medium">{pendingLabel}</span>
+								</div>
+							</MessageScrollerItem>
+						)}
 					</MessageScrollerContent>
 				</MessageScrollerViewport>
 				<MessageScrollerButton />
