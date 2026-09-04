@@ -7,7 +7,7 @@ export function CourseOverviewPage({ courseId }: { courseId: string }) {
 		<CourseDetailView
 			courseId={courseId}
 			courseOptions={getCourseOptions(courseId)}
-			editTo="/instructor/courses/$courseId/edit"
+			chatTo="/instructor/chats"
 			modules={<ModulesPage courseId={courseId} readOnly />}
 		/>
 	);

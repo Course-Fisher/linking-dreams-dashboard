@@ -1,5 +1,5 @@
 import { SearchIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import {
 	InputGroup,
@@ -11,6 +11,7 @@ import { useTranslation } from "#/lib/i18n";
 
 interface SearchInputProps {
 	defaultValue?: string;
+	value?: string;
 	onSearch: (value: string) => void;
 	placeholder?: string;
 	delay?: number;
@@ -19,14 +20,19 @@ interface SearchInputProps {
 
 export function SearchInput({
 	defaultValue = "",
+	value: controlledValue,
 	onSearch,
 	placeholder,
 	delay = 300,
 	className,
 }: SearchInputProps) {
 	const { t } = useTranslation();
-	const [value, setValue] = useState(defaultValue);
+	const [value, setValue] = useState(controlledValue ?? defaultValue);
 	const debouncedSearch = useDebouncedCallback(onSearch, delay);
+
+	useEffect(() => {
+		if (controlledValue !== undefined) setValue(controlledValue);
+	}, [controlledValue]);
 
 	return (
 		<InputGroup className={className}>

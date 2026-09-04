@@ -6,27 +6,33 @@ import {
 	useQuery,
 } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { SquarePenIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { ChartNoAxesColumnIcon, MessagesSquareIcon } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { ListCard } from "#/components/shared/list-card";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from "#/components/ui/dialog";
 import { ScrollArea } from "#/components/ui/scroll-area";
 import { Skeleton } from "#/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import {
-	CourseChatPanel,
-	getChatUnreadForCourseOptions,
-} from "#/features/shared/course-chat";
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/components/ui/tooltip";
+import { getChatUnreadForCourseOptions } from "#/features/shared/course-chat";
 import { ModuleMatrix } from "#/features/shared/course-modules/components/module-matrix";
 import type { ICourse } from "#/features/shared/courses/types";
 
 interface CourseDetailViewProps<CourseKey extends QueryKey> {
 	courseId: string;
 	courseOptions: UseQueryOptions<ICourse, Error, ICourse, CourseKey>;
-	editTo:
-		| "/admin/courses/$courseId/edit"
-		| "/instructor/courses/$courseId/edit";
+	chatTo: "/admin/chats" | "/instructor/chats";
 	modules: ReactNode;
 }
 
@@ -43,11 +49,12 @@ const STATUS_VARIANT: Record<
 export function CourseDetailView<CourseKey extends QueryKey>({
 	courseId,
 	courseOptions,
-	editTo,
+	chatTo,
 	modules,
 }: CourseDetailViewProps<CourseKey>) {
 	const { data: course, isLoading } = useQuery(courseOptions);
 	const { data: unread } = useQuery(getChatUnreadForCourseOptions(courseId));
+	const [insightsOpen, setInsightsOpen] = useState(false);
 
 	const unreadCount = unread?.unreadCount ?? 0;
 
@@ -68,12 +75,42 @@ export function CourseDetailView<CourseKey extends QueryKey>({
 				)
 			}
 			action={
-				<Button asChild>
-					<Link to={editTo} params={{ courseId }}>
-						<SquarePenIcon />
-						Open builder
-					</Link>
-				</Button>
+				<div className="flex items-center gap-1.5">
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								variant="outline"
+								size="icon"
+								onClick={() => setInsightsOpen(true)}
+								aria-label="Insights"
+							>
+								<ChartNoAxesColumnIcon />
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent>Insights</TooltipContent>
+					</Tooltip>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								variant="outline"
+								size="icon"
+								asChild
+								className="relative"
+								aria-label="Open chat"
+							>
+								<Link to={chatTo} search={{ courseId }}>
+									<MessagesSquareIcon />
+									{unreadCount > 0 && (
+										<span className="badge-info absolute -top-1 -right-1 min-w-4 rounded-full px-1 py-px text-center font-medium text-[10px] tabular-nums">
+											{unreadCount}
+										</span>
+									)}
+								</Link>
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent>Open chat</TooltipContent>
+					</Tooltip>
+				</div>
 			}
 			meta={
 				<div className="flex flex-wrap items-center gap-2">
@@ -104,43 +141,25 @@ export function CourseDetailView<CourseKey extends QueryKey>({
 			}
 			scrollBody={false}
 		>
-			<Tabs
-				defaultValue="modules"
-				className="flex min-h-0 flex-1 flex-col gap-4 py-2"
-			>
-				<TabsList className="justify-start">
-					<TabsTrigger value="modules">Modules</TabsTrigger>
-					<TabsTrigger value="insights">Insights</TabsTrigger>
-					<TabsTrigger value="chat" className="gap-1.5">
-						Group chat
-						{unreadCount > 0 && (
-							<span className="badge-info rounded-sm px-1 py-px font-medium text-xs tabular-nums">
-								{unreadCount}
-							</span>
-						)}
-					</TabsTrigger>
-				</TabsList>
+			<div className="flex min-h-0 flex-1 flex-col py-2">
+				<ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]]:overscroll-contain">
+					<div className="flex min-h-full flex-1 flex-col">{modules}</div>
+				</ScrollArea>
+			</div>
 
-				<TabsContent value="modules" className="flex min-h-0 flex-1 flex-col">
-					<ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]]:overscroll-contain">
-						<div className="flex min-h-full flex-1 flex-col">{modules}</div>
-					</ScrollArea>
-				</TabsContent>
-
-				<TabsContent value="insights" className="flex min-h-0 flex-1 flex-col">
-					<ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]]:overscroll-contain">
-						<div className="flex min-h-full flex-1 flex-col">
-							<ModuleMatrix courseId={courseId} bare />
-						</div>
-					</ScrollArea>
-				</TabsContent>
-
-				<TabsContent value="chat" className="flex min-h-0 flex-1 flex-col">
-					<div className="flex min-h-80 flex-1 flex-col">
-						<CourseChatPanel courseId={courseId} canManage />
+			<Dialog open={insightsOpen} onOpenChange={setInsightsOpen}>
+				<DialogContent className="sm:max-w-3xl">
+					<DialogHeader>
+						<DialogTitle>Insights</DialogTitle>
+						<DialogDescription>
+							Module completion across enrolled students.
+						</DialogDescription>
+					</DialogHeader>
+					<div className="max-h-[70vh] overflow-auto">
+						<ModuleMatrix courseId={courseId} bare />
 					</div>
-				</TabsContent>
-			</Tabs>
+				</DialogContent>
+			</Dialog>
 		</ListCard>
 	);
 }

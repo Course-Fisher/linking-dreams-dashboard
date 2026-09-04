@@ -9,7 +9,7 @@ export function CourseDetailPage({ courseId }: { courseId: string }) {
 		<CourseDetailView
 			courseId={courseId}
 			courseOptions={getCourseOptions(courseId)}
-			editTo="/admin/courses/$courseId/edit"
+			chatTo="/admin/chats"
 			modules={<ModulesPage courseId={courseId} readOnly />}
 		/>
 	);
