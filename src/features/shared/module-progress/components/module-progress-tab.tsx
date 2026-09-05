@@ -9,7 +9,13 @@ import { ProgressLoadingArt } from "#/features/shared/courses/components/course-
 import { usePersona } from "#/features/shared/organization/current-access-context";
 import { getModuleProgressSummaryOptions } from "../queries";
 
-export function ModuleProgressTab({ moduleId }: { moduleId: string }) {
+export function ModuleProgressTab({
+	moduleId,
+	cardClassName,
+}: {
+	moduleId: string;
+	cardClassName?: string;
+}) {
 	const persona = usePersona();
 	const { data, isLoading, isError, refetch } = useQuery(
 		getModuleProgressSummaryOptions(persona, moduleId),
@@ -32,6 +38,7 @@ export function ModuleProgressTab({ moduleId }: { moduleId: string }) {
 
 	return (
 		<StatusBarChart
+			className={cardClassName}
 			title="Completion"
 			description={`${completed} of ${data?.totalStudents ?? 0} students completed`}
 			icon={ChartColumnIcon}

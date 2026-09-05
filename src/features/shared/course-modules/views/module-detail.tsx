@@ -49,8 +49,8 @@ function OfferResponsesTab({
 	);
 
 	return (
-		<Card className="min-h-0 flex-1">
-			<CardContent className="flex flex-col gap-3 overflow-x-auto">
+		<Card className="min-h-0 flex-1 rounded-none border-0 bg-transparent shadow-none">
+			<CardContent className="flex flex-col gap-3 overflow-x-auto p-4">
 				<Table>
 					<TableHeader>
 						<TableRow>
@@ -229,9 +229,12 @@ export function ModuleDetailPage({
 
 							<TabsContent
 								value="progress"
-								className="mt-0 flex h-full min-h-0 flex-col overflow-y-auto p-4"
+								className="mt-0 flex h-full min-h-0 flex-col overflow-y-auto"
 							>
-								<ModuleProgressTab moduleId={moduleId} />
+								<ModuleProgressTab
+									moduleId={moduleId}
+									cardClassName={paneCard}
+								/>
 							</TabsContent>
 
 							{courseModule.type === "offer" && canViewResponses && (

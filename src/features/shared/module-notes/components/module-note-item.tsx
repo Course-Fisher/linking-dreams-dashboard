@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
+import { CreatorBadge } from "#/components/shared/creator-badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
@@ -60,15 +61,15 @@ export function ModuleNoteItem({
 	);
 
 	const hasActions = canUpdate || canDelete;
+	const body = stripHtml(item.content).trim();
 
 	return (
 		<>
 			<ModuleItemCard
 				icon={<StickyNoteIcon className="size-4 shrink-0" />}
 				title={item.title}
-				description={stripHtml(item.content) || undefined}
+				badges={<CreatorBadge isAdminCreated={item.isAdminCreated} />}
 				isPublished={item.isPublished}
-				isAdminCreated={item.isAdminCreated}
 				onClick={() => setIsPreviewOpen(true)}
 				actions={
 					<>
@@ -124,7 +125,9 @@ export function ModuleNoteItem({
 						)}
 					</>
 				}
-			/>
+			>
+				{body && <p className="whitespace-pre-wrap">{body}</p>}
+			</ModuleItemCard>
 
 			<ModuleNotePreviewDialog
 				item={item}

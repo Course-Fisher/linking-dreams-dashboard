@@ -25,7 +25,6 @@ interface ModuleItemCardProps {
 	dragHandleProps?: Record<string, unknown>;
 	className?: string;
 	isPublished?: boolean | null;
-	isAdminCreated?: boolean | null;
 }
 
 export function ModuleItemCard({
@@ -39,11 +38,9 @@ export function ModuleItemCard({
 	dragHandleProps,
 	className,
 	isPublished,
-	isAdminCreated,
 }: ModuleItemCardProps) {
 	const toned = isPublished != null;
 	const tone = publishStyle(isPublished);
-	const hasCreator = isAdminCreated != null;
 
 	return (
 		<div
@@ -59,19 +56,12 @@ export function ModuleItemCard({
 			<Item className="border-none bg-transparent">
 				<ItemMedia
 					variant="icon"
-					title={
-						hasCreator
-							? isAdminCreated
-								? "Created by an admin"
-								: "Created by the instructor"
-							: undefined
-					}
 					className={cn(
-						"size-7 rounded-full border font-semibold text-[11px]",
+						"size-7 rounded-full border",
 						toned ? PUBLISH_MEDIA[tone] : "bg-muted text-muted-foreground",
 					)}
 				>
-					{hasCreator ? (isAdminCreated ? "A" : "I") : icon}
+					{icon}
 				</ItemMedia>
 				<ItemContent>
 					<ItemTitle className="min-w-0">

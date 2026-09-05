@@ -5,6 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { ClipboardListIcon, EditIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
+import { CreatorBadge } from "#/components/shared/creator-badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
@@ -57,13 +58,13 @@ export function ModuleAssignmentItem({
 		...(isDragging ? { opacity: 0.6 } : {}),
 	};
 
-	const baseDescription = item.dueAt
-		? `Due ${formatDateTime(item.dueAt)}`
-		: stripHtml(item.description) || "No description";
-	const description =
-		item.maxScore != null
-			? `${baseDescription} · ${item.maxScore} pts`
-			: baseDescription;
+	const meta = [
+		item.dueAt ? `Due ${formatDateTime(item.dueAt)}` : null,
+		item.maxScore != null ? `${item.maxScore} pts` : null,
+	]
+		.filter(Boolean)
+		.join(" · ");
+	const body = stripHtml(item.description).trim();
 	const hasActions = canUpdate || canDelete;
 
 	return (
@@ -73,8 +74,8 @@ export function ModuleAssignmentItem({
 					className="cursor-grab active:cursor-grabbing"
 					icon={<ClipboardListIcon className="size-4 shrink-0" />}
 					title={item.title}
-					isAdminCreated={item.isAdminCreated}
-					description={description}
+					badges={<CreatorBadge isAdminCreated={item.isAdminCreated} />}
+					description={meta || undefined}
 					onClick={() => setIsSubmissionsOpen(true)}
 					dragHandleProps={{ ...attributes, ...listeners }}
 					actions={
@@ -110,7 +111,9 @@ export function ModuleAssignmentItem({
 							)}
 						</>
 					}
-				/>
+				>
+					{body && <p className="whitespace-pre-wrap">{body}</p>}
+				</ModuleItemCard>
 			</div>
 
 			{canUpdate && (

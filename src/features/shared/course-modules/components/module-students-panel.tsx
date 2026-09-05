@@ -2,16 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
-	CheckIcon,
 	ClipboardListIcon,
 	FolderIcon,
 	MegaphoneIcon,
 	PlusIcon,
 	StickyNoteIcon,
 	UserIcon,
-	XIcon,
 } from "lucide-react";
-import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { useRef, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
@@ -40,6 +37,7 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
+import { Switch } from "#/components/ui/switch";
 import { EnrollmentsEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { ModuleAnnouncementForm } from "#/features/shared/module-announcements/components/module-announcement-form";
 import { ModuleAnnouncementsTab } from "#/features/shared/module-announcements/components/module-announcements-tab";
@@ -81,37 +79,23 @@ function AttendanceToggle({
 	onChange: (next: PresentAbsent) => void;
 	disabled?: boolean;
 }) {
-	const itemClass =
-		"flex size-6 items-center justify-center rounded-full border border-input text-muted-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50";
-
 	return (
-		<RadioGroupPrimitive.Root
-			value={value ?? undefined}
-			onValueChange={(next) => onChange(next as PresentAbsent)}
-			disabled={disabled}
-			className="flex shrink-0 items-center gap-1"
-		>
-			<RadioGroupPrimitive.Item
-				value="present"
+		<div className="flex shrink-0 items-center gap-2">
+			<span className="w-12 text-right text-xs text-muted-foreground">
+				{value === "present" ? "Present" : value === "absent" ? "Absent" : "-"}
+			</span>
+			<Switch
+				size="sm"
+				checked={value === "present"}
+				disabled={disabled}
 				aria-label="Mark present"
+				onCheckedChange={(checked) => onChange(checked ? "present" : "absent")}
 				className={cn(
-					itemClass,
-					"data-[state=checked]:border-transparent data-[state=checked]:bg-success data-[state=checked]:text-success-foreground",
+					"data-checked:bg-success",
+					value === "absent" && "data-unchecked:bg-destructive/70",
 				)}
-			>
-				<CheckIcon className="size-3.5" />
-			</RadioGroupPrimitive.Item>
-			<RadioGroupPrimitive.Item
-				value="absent"
-				aria-label="Mark absent"
-				className={cn(
-					itemClass,
-					"data-[state=checked]:border-transparent data-[state=checked]:bg-destructive data-[state=checked]:text-destructive-foreground",
-				)}
-			>
-				<XIcon className="size-3.5" />
-			</RadioGroupPrimitive.Item>
-		</RadioGroupPrimitive.Root>
+			/>
+		</div>
 	);
 }
 

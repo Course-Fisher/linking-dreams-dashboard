@@ -62,6 +62,7 @@ function ChartFrame({
 	valueFormat = defaultFormat,
 	children,
 	empty,
+	className,
 }: {
 	title: string;
 	description: string;
@@ -71,9 +72,10 @@ function ChartFrame({
 	valueFormat?: (n: number) => string;
 	children: React.ReactNode;
 	empty?: boolean;
+	className?: string;
 }) {
 	return (
-		<Card className="h-full gap-3 py-4">
+		<Card className={cn("h-full gap-3 py-4", className)}>
 			<CardHeader>
 				<CardTitle className="flex items-center gap-2 text-sm">
 					<Icon className="size-4 text-muted-foreground" />
@@ -198,12 +200,14 @@ export function StatusBarChart({
 	icon,
 	data,
 	valueFormat = defaultFormat,
+	className,
 }: {
 	title: string;
 	description: string;
 	icon: LucideIcon;
 	data: StatusBarPoint[];
 	valueFormat?: (n: number) => string;
+	className?: string;
 }) {
 	const reduced = usePrefersReducedMotion();
 	const total = data.reduce((acc, d) => acc + d.value, 0);
@@ -220,6 +224,7 @@ export function StatusBarChart({
 			total={total}
 			valueFormat={valueFormat}
 			empty={total === 0}
+			className={className}
 		>
 			{total === 0 ? (
 				<EmptyState

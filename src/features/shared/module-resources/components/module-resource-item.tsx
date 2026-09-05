@@ -5,6 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { DownloadIcon, EditIcon, FileIcon, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
+import { CreatorBadge } from "#/components/shared/creator-badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
@@ -45,7 +46,6 @@ function hostname(url: string) {
 }
 
 function subtitle(item: IModuleResource) {
-	if (item.description) return stripHtml(item.description);
 	if (item.type === "link" && item.url) return hostname(item.url);
 	const fileCount = item.files?.length ?? 0;
 	if (fileCount > 0) {
@@ -97,6 +97,7 @@ export function ModuleResourceItem({
 
 	const fileUrl = item.type === "link" ? undefined : item.files?.[0]?.url;
 	const hasActions = canUpdate || canDelete;
+	const body = item.description ? stripHtml(item.description).trim() : "";
 
 	return (
 		<>
@@ -105,7 +106,7 @@ export function ModuleResourceItem({
 					className="cursor-grab active:cursor-grabbing"
 					icon={<FileIcon className="size-4 shrink-0" />}
 					title={item.title}
-					isAdminCreated={item.isAdminCreated}
+					badges={<CreatorBadge isAdminCreated={item.isAdminCreated} />}
 					description={subtitle(item)}
 					onClick={() => setIsPreviewOpen(true)}
 					dragHandleProps={{ ...attributes, ...listeners }}
@@ -164,7 +165,9 @@ export function ModuleResourceItem({
 							)}
 						</>
 					}
-				/>
+				>
+					{body && <p className="whitespace-pre-wrap">{body}</p>}
+				</ModuleItemCard>
 			</div>
 
 			{canUpdate && (
