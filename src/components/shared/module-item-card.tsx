@@ -98,7 +98,7 @@ export function ModuleItemCard({
 				<ItemActions>{actions}</ItemActions>
 			</Item>
 			{children && (
-				<div className="max-h-48 overflow-y-auto px-3 pb-2.5 text-xs/relaxed text-muted-foreground">
+				<div className="max-h-48 overflow-y-auto border-t border-foreground/10 px-3 py-2.5 text-xs/relaxed text-muted-foreground">
 					{children}
 				</div>
 			)}
