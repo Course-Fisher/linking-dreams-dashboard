@@ -1,5 +1,7 @@
 "use client";
 
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
 	CheckIcon,
 	EditIcon,
@@ -9,7 +11,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
-import { CreatorBadge } from "#/components/shared/creator-badge";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { ModuleItemCard } from "#/components/shared/module-item-card";
@@ -63,71 +64,92 @@ export function ModuleNoteItem({
 	const hasActions = canUpdate || canDelete;
 	const body = stripHtml(item.content).trim();
 
+	const {
+		attributes,
+		listeners,
+		setNodeRef,
+		transform,
+		transition,
+		isDragging,
+	} = useSortable({ id: item.id });
+
+	const style = {
+		transform: CSS.Transform.toString(transform),
+		transition,
+		...(isDragging ? { opacity: 0.6 } : {}),
+	};
+
 	return (
 		<>
-			<ModuleItemCard
-				icon={<StickyNoteIcon className="size-4 shrink-0" />}
-				title={item.title}
-				badges={<CreatorBadge isAdminCreated={item.isAdminCreated} />}
-				isPublished={item.isPublished}
-				onClick={() => setIsPreviewOpen(true)}
-				actions={
-					<>
-						<AudienceAvatarGroup
-							studentIds={item.recipientIds}
-							courseId={courseId}
-						/>
-						{hasActions ? (
-							<>
-								{canUpdate && (
-									<IconAction
-										label={item.isPublished ? "Unpublish note" : "Publish note"}
-										tooltip={item.isPublished ? "Unpublish" : "Publish"}
-										onClick={() =>
-											updateMutation.mutate({
-												id: item.id,
-												data: { isPublished: !item.isPublished },
-											})
-										}
-										isPending={updateMutation.isPending}
-									>
-										{item.isPublished ? (
-											<XIcon />
-										) : (
-											<CheckIcon className="text-success" />
-										)}
-									</IconAction>
-								)}
-								{canUpdate && (
-									<IconAction
-										label="Edit note"
-										tooltip="Edit"
-										onClick={() => setIsEditOpen(true)}
-									>
-										<EditIcon />
-									</IconAction>
-								)}
-								{canDelete && (
-									<IconAction
-										label="Delete note"
-										tooltip="Delete"
-										onClick={() => setIsDeleteOpen(true)}
-										destructive
-									>
-										<TrashIcon />
-									</IconAction>
-								)}
-							</>
-						) : (
-							<span className="text-xs text-muted-foreground">
-								{item.isPublished ? "Published" : "Draft"}
-							</span>
-						)}
-					</>
-				}
-			>
-				{body && <p className="whitespace-pre-wrap">{body}</p>}
-			</ModuleItemCard>
+			<div ref={setNodeRef} style={style}>
+				<ModuleItemCard
+					className="cursor-grab active:cursor-grabbing"
+					icon={<StickyNoteIcon className="size-4 shrink-0" />}
+					title={item.title}
+					isAdminCreated={item.isAdminCreated}
+					isPublished={item.isPublished}
+					onClick={() => setIsPreviewOpen(true)}
+					dragHandleProps={{ ...attributes, ...listeners }}
+					actions={
+						<>
+							<AudienceAvatarGroup
+								studentIds={item.recipientIds}
+								courseId={courseId}
+							/>
+							{hasActions ? (
+								<>
+									{canUpdate && (
+										<IconAction
+											label={
+												item.isPublished ? "Unpublish note" : "Publish note"
+											}
+											tooltip={item.isPublished ? "Unpublish" : "Publish"}
+											onClick={() =>
+												updateMutation.mutate({
+													id: item.id,
+													data: { isPublished: !item.isPublished },
+												})
+											}
+											isPending={updateMutation.isPending}
+										>
+											{item.isPublished ? (
+												<XIcon />
+											) : (
+												<CheckIcon className="text-success" />
+											)}
+										</IconAction>
+									)}
+									{canUpdate && (
+										<IconAction
+											label="Edit note"
+											tooltip="Edit"
+											onClick={() => setIsEditOpen(true)}
+										>
+											<EditIcon />
+										</IconAction>
+									)}
+									{canDelete && (
+										<IconAction
+											label="Delete note"
+											tooltip="Delete"
+											onClick={() => setIsDeleteOpen(true)}
+											destructive
+										>
+											<TrashIcon />
+										</IconAction>
+									)}
+								</>
+							) : (
+								<span className="text-xs text-muted-foreground">
+									{item.isPublished ? "Published" : "Draft"}
+								</span>
+							)}
+						</>
+					}
+				>
+					{body && <p className="whitespace-pre-wrap">{body}</p>}
+				</ModuleItemCard>
+			</div>
 
 			<ModuleNotePreviewDialog
 				item={item}

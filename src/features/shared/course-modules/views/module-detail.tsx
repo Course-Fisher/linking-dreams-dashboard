@@ -156,7 +156,7 @@ export function ModuleDetailPage({
 		<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
 			<ModuleHeader courseModule={courseModule} courseId={courseId} />
 
-			<div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-lg border lg:grid-cols-[20rem_1fr]">
+			<div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-lg border lg:grid-cols-[24rem_1fr] xl:grid-cols-[28rem_1fr]">
 				<div className="flex min-h-0 flex-col border-b lg:border-r lg:border-b-0">
 					<ModuleStudentsPanel
 						courseId={courseId}

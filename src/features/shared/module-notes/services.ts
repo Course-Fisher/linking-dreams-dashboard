@@ -45,3 +45,15 @@ export async function updateModuleNote(
 export async function deleteModuleNote(persona: Persona, id: string) {
 	await axiosInstance.delete(personaPath(persona, `/module-notes/${id}`));
 }
+
+export async function reorderModuleNotes(
+	persona: Persona,
+	moduleId: string,
+	orders: { id: number; order: number }[],
+) {
+	const response = await axiosInstance.patch<{ success: boolean }>(
+		`${staffModuleNotesPath(persona, moduleId)}/reorder`,
+		{ orders },
+	);
+	return response.data;
+}

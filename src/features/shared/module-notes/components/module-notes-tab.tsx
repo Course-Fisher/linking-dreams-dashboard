@@ -1,9 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
+import { DraggableList } from "#/components/shared/draggable-list";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
 import { ListCard } from "#/components/shared/list-card";
@@ -14,9 +15,11 @@ import {
 	NotesLoadingArt,
 } from "#/features/shared/courses/components/course-illustrations";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
+import { moduleNotesKeys } from "../constants";
 import {
 	useCreateModuleNote,
 	useDeleteModuleNote,
+	useReorderModuleNotes,
 	useUpdateModuleNote,
 } from "../mutations";
 import { getModuleNotesOptions } from "../queries";
@@ -34,11 +37,26 @@ export function ModuleNotesTab({
 }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const canCreate = useHasPermission("courses", "create");
+	const queryClient = useQueryClient();
 	const { data, isLoading, isError, refetch } = useQuery(
 		getModuleNotesOptions(moduleId),
 	);
 	const createMutation = useCreateModuleNote(moduleId, () => setIsOpen(false));
+	const reorderMutation = useReorderModuleNotes(moduleId);
 	const notes = data ?? [];
+
+	function handleReorder(orders: { id: number; order: number }[]) {
+		const orderMap = new Map(orders.map((o) => [o.id, o.order]));
+		const reordered = [...notes].sort(
+			(a, b) =>
+				(orderMap.get(Number(a.id)) ?? 0) - (orderMap.get(Number(b.id)) ?? 0),
+		);
+		queryClient.setQueryData(
+			moduleNotesKeys.moduleLists(moduleId),
+			() => reordered,
+		);
+		reorderMutation.mutate(orders);
+	}
 
 	const createDialog = canCreate && (
 		<FormDialog
@@ -74,18 +92,23 @@ export function ModuleNotesTab({
 			error={<ErrorState text="Couldn't load notes." reset={() => refetch()} />}
 			empty={<EmptyState art={<NotesEmptyArt />} title="No notes yet" />}
 		>
-			<div className="flex flex-col gap-3">
-				{notes.map((item) => (
+			<DraggableList
+				items={notes}
+				getItemId={(item) => item.id}
+				getItemLabel={(item) => item.title}
+				itemNoun="note"
+				renderItem={(item) => (
 					<ModuleNoteItem
-						key={item.id}
 						item={item}
 						moduleId={moduleId}
 						courseId={courseId}
 						useUpdateModuleNote={useUpdateModuleNote}
 						useDeleteModuleNote={useDeleteModuleNote}
 					/>
-				))}
-			</div>
+				)}
+				onReorder={handleReorder}
+				isPending={reorderMutation.isPending}
+			/>
 		</ListCard>
 	);
 }

@@ -8,6 +8,7 @@ import type {
 import {
 	createModuleNote,
 	deleteModuleNote,
+	reorderModuleNotes,
 	updateModuleNote,
 } from "./services";
 
@@ -68,6 +69,43 @@ export function useDeleteModuleNote(
 				queryKey: moduleNotesKeys.moduleLists(moduleId),
 			});
 			onSuccessCallback?.();
+		},
+	});
+}
+
+export function useReorderModuleNotes(
+	moduleId: string,
+	onSuccessCallback?: () => void,
+) {
+	const queryClient = useQueryClient();
+	const persona = usePersona();
+	return useMutation({
+		mutationFn: (orders: { id: number; order: number }[]) =>
+			reorderModuleNotes(persona, moduleId, orders),
+		onMutate: async () => {
+			await queryClient.cancelQueries({
+				queryKey: moduleNotesKeys.moduleLists(moduleId),
+			});
+			const previousData = queryClient.getQueryData(
+				moduleNotesKeys.moduleLists(moduleId),
+			);
+			return { previousData };
+		},
+		onError: (_err, _orders, context) => {
+			if (context?.previousData) {
+				queryClient.setQueryData(
+					moduleNotesKeys.moduleLists(moduleId),
+					context.previousData,
+				);
+			}
+		},
+		onSuccess: () => {
+			onSuccessCallback?.();
+		},
+		onSettled: () => {
+			queryClient.invalidateQueries({
+				queryKey: moduleNotesKeys.moduleLists(moduleId),
+			});
 		},
 	});
 }

@@ -9,6 +9,7 @@ export interface IModuleNote {
 	title: string;
 	content: string;
 	files: IResourceFile[];
+	order: number;
 	isPublished: boolean;
 	createdAt: string;
 	updatedAt: string;

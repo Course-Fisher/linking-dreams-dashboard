@@ -17,7 +17,6 @@ import { cn } from "#/lib/utils";
 interface ModuleItemCardProps {
 	icon: ReactNode;
 	title: ReactNode;
-	badges?: ReactNode;
 	actions: ReactNode;
 	description?: ReactNode;
 	children?: ReactNode;
@@ -25,12 +24,12 @@ interface ModuleItemCardProps {
 	dragHandleProps?: Record<string, unknown>;
 	className?: string;
 	isPublished?: boolean | null;
+	isAdminCreated?: boolean | null;
 }
 
 export function ModuleItemCard({
 	icon,
 	title,
-	badges,
 	actions,
 	description,
 	children,
@@ -38,9 +37,11 @@ export function ModuleItemCard({
 	dragHandleProps,
 	className,
 	isPublished,
+	isAdminCreated,
 }: ModuleItemCardProps) {
 	const toned = isPublished != null;
 	const tone = publishStyle(isPublished);
+	const hasCreator = isAdminCreated != null;
 
 	return (
 		<div
@@ -56,12 +57,22 @@ export function ModuleItemCard({
 			<Item className="border-none bg-transparent">
 				<ItemMedia
 					variant="icon"
+					title={
+						hasCreator
+							? isAdminCreated
+								? "Created by an admin"
+								: "Created by the instructor"
+							: undefined
+					}
+					aria-label={
+						hasCreator ? (isAdminCreated ? "Admin" : "Instructor") : undefined
+					}
 					className={cn(
-						"size-7 rounded-full border",
+						"size-7 rounded-full border font-semibold text-[11px]",
 						toned ? PUBLISH_MEDIA[tone] : "bg-muted text-muted-foreground",
 					)}
 				>
-					{icon}
+					{hasCreator ? (isAdminCreated ? "A" : "I") : icon}
 				</ItemMedia>
 				<ItemContent>
 					<ItemTitle className="min-w-0">
@@ -76,7 +87,6 @@ export function ModuleItemCard({
 						) : (
 							<span className="truncate">{title}</span>
 						)}
-						{badges}
 					</ItemTitle>
 					{description && <ItemDescription>{description}</ItemDescription>}
 				</ItemContent>
