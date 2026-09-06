@@ -7,12 +7,19 @@ import {
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
-import {
-	PUBLISH_MEDIA,
-	PUBLISH_ROW,
-	publishStyle,
-} from "#/features/shared/courses/components/publish-styles";
 import { cn } from "#/lib/utils";
+
+const ROW_TONE = {
+	published: "bg-success-soft/50",
+	draft: "bg-muted/60",
+	none: "bg-muted/60",
+} as const;
+
+const MEDIA_TONE = {
+	published: "bg-success-soft text-success-soft-foreground",
+	draft: "bg-muted text-muted-foreground",
+	none: "bg-muted text-muted-foreground",
+} as const;
 
 interface ModuleItemCardProps {
 	icon: ReactNode;
@@ -39,17 +46,15 @@ export function ModuleItemCard({
 	isPublished,
 	isAdminCreated,
 }: ModuleItemCardProps) {
-	const toned = isPublished != null;
-	const tone = publishStyle(isPublished);
+	const tone =
+		isPublished == null ? "none" : isPublished ? "published" : "draft";
 	const hasCreator = isAdminCreated != null;
 
 	return (
 		<div
 			className={cn(
-				"rounded-lg border transition-colors duration-200",
-				toned
-					? PUBLISH_ROW[tone]
-					: "border-muted-foreground/25 bg-linear-to-r from-muted-foreground/15 to-transparent hover:border-muted-foreground/50 hover:from-muted-foreground/25",
+				"rounded-lg transition-colors duration-200",
+				ROW_TONE[tone],
 				className,
 			)}
 			{...dragHandleProps}
@@ -68,10 +73,8 @@ export function ModuleItemCard({
 						hasCreator ? (isAdminCreated ? "Admin" : "Instructor") : undefined
 					}
 					className={cn(
-						"size-7 rounded-full border font-semibold text-[11px]",
-						toned
-							? PUBLISH_MEDIA[tone]
-							: "border-muted-foreground/40 bg-muted text-muted-foreground",
+						"size-7 rounded-full font-semibold text-[11px]",
+						MEDIA_TONE[tone],
 					)}
 				>
 					{hasCreator ? (isAdminCreated ? "A" : "I") : icon}
