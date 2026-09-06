@@ -2,7 +2,13 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { DownloadIcon, EditIcon, FileIcon, TrashIcon } from "lucide-react";
+import {
+	DownloadIcon,
+	EditIcon,
+	ExternalLinkIcon,
+	FileIcon,
+	TrashIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { AudienceAvatarGroup } from "#/components/shared/audience-avatar-group";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
@@ -96,7 +102,16 @@ export function ModuleResourceItem({
 
 	const fileUrl = item.type === "link" ? undefined : item.files?.[0]?.url;
 	const hasActions = canUpdate || canDelete;
-	const body = item.description ? stripHtml(item.description).trim() : "";
+
+	const metaBody =
+		typeof item.metadata?.body === "string" ? item.metadata.body : "";
+	const body = [
+		item.description ? stripHtml(item.description).trim() : "",
+		item.type === "text" ? stripHtml(metaBody).trim() : "",
+	]
+		.filter(Boolean)
+		.join("\n\n");
+	const files = item.type === "link" ? [] : (item.files ?? []);
 
 	return (
 		<>
@@ -165,7 +180,31 @@ export function ModuleResourceItem({
 						</>
 					}
 				>
-					{body && <p className="whitespace-pre-wrap">{body}</p>}
+					{(body || item.url || files.length > 0) && (
+						<div className="flex flex-col gap-1.5">
+							{body && <p className="whitespace-pre-wrap">{body}</p>}
+							{item.type === "link" && item.url && (
+								<a
+									href={item.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="inline-flex max-w-full items-center gap-1.5 text-xs underline underline-offset-2 hover:no-underline"
+								>
+									<ExternalLinkIcon className="size-3 shrink-0" />
+									<span className="truncate">{item.url}</span>
+								</a>
+							)}
+							{files.map((file) => (
+								<span
+									key={file.url}
+									className="inline-flex max-w-full items-center gap-1.5 text-xs"
+								>
+									<FileIcon className="size-3 shrink-0" />
+									<span className="truncate">{file.name ?? file.url}</span>
+								</span>
+							))}
+						</div>
+					)}
 				</ModuleItemCard>
 			</div>
 

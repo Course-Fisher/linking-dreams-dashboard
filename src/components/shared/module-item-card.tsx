@@ -49,7 +49,7 @@ export function ModuleItemCard({
 				"rounded-lg border transition-colors duration-200",
 				toned
 					? PUBLISH_ROW[tone]
-					: "bg-linear-to-r from-muted/60 to-transparent hover:border-primary/30",
+					: "border-muted-foreground/25 bg-linear-to-r from-muted-foreground/15 to-transparent hover:border-muted-foreground/50 hover:from-muted-foreground/25",
 				className,
 			)}
 			{...dragHandleProps}
@@ -69,7 +69,9 @@ export function ModuleItemCard({
 					}
 					className={cn(
 						"size-7 rounded-full border font-semibold text-[11px]",
-						toned ? PUBLISH_MEDIA[tone] : "bg-muted text-muted-foreground",
+						toned
+							? PUBLISH_MEDIA[tone]
+							: "border-muted-foreground/40 bg-muted text-muted-foreground",
 					)}
 				>
 					{hasCreator ? (isAdminCreated ? "A" : "I") : icon}
