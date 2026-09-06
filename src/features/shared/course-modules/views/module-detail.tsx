@@ -10,8 +10,10 @@ import {
 	StickyNoteIcon,
 } from "lucide-react";
 import { EmptyState } from "#/components/shared/empty-state";
+import { ListCard } from "#/components/shared/list-card";
+import { LoadingState } from "#/components/shared/loading-state";
+import { RichTextContent } from "#/components/tiptap";
 import { Card, CardContent } from "#/components/ui/card";
-import { Skeleton } from "#/components/ui/skeleton";
 import {
 	Table,
 	TableBody,
@@ -21,7 +23,10 @@ import {
 	TableRow,
 } from "#/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
-import { ModuleHeader } from "#/features/shared/course-modules/components/module-header";
+import {
+	ModuleHeaderActions,
+	ModuleHeaderMeta,
+} from "#/features/shared/course-modules/components/module-header";
 import { ModuleStudentsPanel } from "#/features/shared/course-modules/components/module-students-panel";
 import {
 	getCourseModuleOptions,
@@ -88,21 +93,6 @@ function OfferResponsesTab({
 	);
 }
 
-function ModuleDetailSkeleton() {
-	return (
-		<Card className="flex h-full min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4">
-			<div className="flex shrink-0 flex-col gap-2">
-				<Skeleton className="h-6 w-64" />
-				<Skeleton className="h-4 w-96 max-w-full" />
-			</div>
-			<div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
-				<Skeleton className="h-48 lg:h-full lg:w-80 lg:shrink-0" />
-				<Skeleton className="min-h-0 flex-1" />
-			</div>
-		</Card>
-	);
-}
-
 const BASE_TABS = [
 	{ value: "notes", label: "Notes", icon: StickyNoteIcon },
 	{ value: "resources", label: "Resources", icon: FolderIcon },
@@ -128,13 +118,18 @@ export function ModuleDetailPage({
 	);
 	const canViewResponses = useHasPermission("module_offers", "read");
 
-	if (isLoading) return <ModuleDetailSkeleton />;
-
-	if (!courseModule) {
+	if (isLoading || !courseModule) {
 		return (
-			<Card className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
-				<EmptyState className="flex-1" title="Live class not found" />
-			</Card>
+			<ListCard
+				title="Live class"
+				isLoading={isLoading}
+				isEmpty={!courseModule}
+				loading={<LoadingState text="Loading live class…" />}
+				empty={<EmptyState title="Live class not found" />}
+				scrollBody={false}
+			>
+				<div />
+			</ListCard>
 		);
 	}
 
@@ -153,11 +148,24 @@ export function ModuleDetailPage({
 	const paneCard = "rounded-none border-0 bg-transparent shadow-none";
 
 	return (
-		<div className="flex h-full min-h-0 flex-1 flex-col gap-3">
-			<ModuleHeader courseModule={courseModule} courseId={courseId} />
-
-			<div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-lg border lg:grid-cols-[24rem_1fr] xl:grid-cols-[28rem_1fr]">
-				<div className="flex min-h-0 flex-col border-b lg:border-r lg:border-b-0">
+		<ListCard
+			title={courseModule.title}
+			description={
+				courseModule.description ? (
+					<RichTextContent
+						html={courseModule.description}
+						className="max-w-prose"
+					/>
+				) : undefined
+			}
+			meta={<ModuleHeaderMeta courseModule={courseModule} />}
+			action={
+				<ModuleHeaderActions courseModule={courseModule} courseId={courseId} />
+			}
+			scrollBody={false}
+		>
+			<div className="grid min-h-0 flex-1 grid-cols-1 gap-4 py-2 lg:grid-cols-[24rem_1fr] xl:grid-cols-[28rem_1fr]">
+				<div className="flex min-h-0 flex-col lg:border-r lg:pr-4">
 					<ModuleStudentsPanel
 						courseId={courseId}
 						moduleId={moduleId}
@@ -171,7 +179,7 @@ export function ModuleDetailPage({
 						onValueChange={(value) => onTabChange(value as ModuleDetailTab)}
 						className="flex min-h-0 flex-1 flex-col"
 					>
-						<div className="shrink-0 overflow-x-auto border-b p-2">
+						<div className="shrink-0 overflow-x-auto border-b pb-2">
 							<TabsList>
 								{tabs.map(({ value, label, icon: Icon }) => (
 									<TabsTrigger key={value} value={value}>
@@ -182,7 +190,7 @@ export function ModuleDetailPage({
 							</TabsList>
 						</div>
 
-						<div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+						<div className="flex min-h-0 flex-1 flex-col overflow-hidden pt-3">
 							<TabsContent
 								value="notes"
 								className="mt-0 flex h-full min-h-0 flex-col"
@@ -249,6 +257,6 @@ export function ModuleDetailPage({
 					</Tabs>
 				</div>
 			</div>
-		</div>
+		</ListCard>
 	);
 }

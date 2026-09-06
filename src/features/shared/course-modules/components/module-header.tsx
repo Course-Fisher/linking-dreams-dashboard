@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
-import { RichTextContent } from "#/components/tiptap";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
@@ -29,7 +28,49 @@ import {
 } from "#/features/shared/course-modules/utils";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 
-export function ModuleHeader({
+export function ModuleHeaderMeta({
+	courseModule,
+}: {
+	courseModule: ICourseModule;
+}) {
+	const liveWindow = formatModuleLiveWindow(courseModule);
+
+	return (
+		<div className="flex flex-col gap-1.5">
+			<div className="flex flex-wrap items-center gap-2">
+				<ModuleStatusBadge status={courseModule.status} />
+				{!courseModule.isPublished && <Badge variant="neutral">Draft</Badge>}
+				{courseModule.price != null && (
+					<Badge variant="outline" className="tabular-nums">
+						{courseModule.price}
+					</Badge>
+				)}
+				{isSlotType(courseModule.type) && (
+					<Badge
+						variant={
+							SLOT_BADGE[courseModule.type as Exclude<ModuleType, "regular">]
+								.variant
+						}
+					>
+						{
+							SLOT_BADGE[courseModule.type as Exclude<ModuleType, "regular">]
+								.label
+						}
+					</Badge>
+				)}
+			</div>
+
+			{liveWindow && (
+				<p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+					<CalendarIcon className="size-3.5 shrink-0" aria-hidden />
+					{liveWindow}
+				</p>
+			)}
+		</div>
+	);
+}
+
+export function ModuleHeaderActions({
 	courseModule,
 	courseId,
 }: {
@@ -40,7 +81,6 @@ export function ModuleHeader({
 	const canUpdate = useHasPermission("courses", "update");
 	const statusMutation = useUpdateCourseModule(courseId);
 
-	const liveWindow = formatModuleLiveWindow(courseModule);
 	const lifecycle = moduleLifecycleAction(courseModule);
 	const canJoin =
 		!!courseModule.joinClassUrl &&
@@ -49,115 +89,55 @@ export function ModuleHeader({
 			courseModule.status === "upcoming");
 
 	return (
-		<div className="flex shrink-0 flex-col gap-3">
-			<div className="flex flex-wrap items-start justify-between gap-3">
-				<div className="min-w-0 flex-1">
-					<div className="flex flex-wrap items-center gap-2">
-						<h1 className="min-w-0 break-words text-lg font-bold">
-							{courseModule.title}
-						</h1>
-						<ModuleStatusBadge status={courseModule.status} />
-						{!courseModule.isPublished && (
-							<Badge variant="neutral">Draft</Badge>
-						)}
-						{courseModule.price != null && (
-							<Badge variant="outline" className="tabular-nums">
-								{courseModule.price}
-							</Badge>
-						)}
-						{isSlotType(courseModule.type) && (
-							<Badge
-								variant={
-									SLOT_BADGE[
-										courseModule.type as Exclude<ModuleType, "regular">
-									].variant
-								}
-							>
-								{
-									SLOT_BADGE[
-										courseModule.type as Exclude<ModuleType, "regular">
-									].label
-								}
-							</Badge>
-						)}
-					</div>
-
-					{courseModule.description && (
-						<RichTextContent
-							html={courseModule.description}
-							className="mt-1 max-w-prose text-sm text-muted-foreground"
-						/>
+		<div className="flex shrink-0 flex-wrap items-center gap-2">
+			{canUpdate && lifecycle && (
+				<Button
+					size="sm"
+					variant="outline"
+					onClick={() =>
+						statusMutation.mutate({
+							id: courseModule.id,
+							data: { status: lifecycle.next },
+						})
+					}
+					disabled={statusMutation.isPending}
+				>
+					{statusMutation.isPending ? (
+						<Spinner />
+					) : lifecycle.next === "live" ? (
+						<PlayIcon className="text-success" />
+					) : (
+						<SquareIcon />
 					)}
-
-					<p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-						{liveWindow && (
-							<>
-								<CalendarIcon className="size-3.5 shrink-0" aria-hidden />
-								{liveWindow}
-							</>
-						)}
-					</p>
-				</div>
-
-				<div className="flex shrink-0 items-center gap-2">
-					{canUpdate && lifecycle && (
-						<Button
-							size="sm"
-							variant="outline"
-							onClick={() =>
-								statusMutation.mutate({
-									id: courseModule.id,
-									data: { status: lifecycle.next },
-								})
-							}
-							disabled={statusMutation.isPending}
-						>
-							{statusMutation.isPending ? (
-								<Spinner />
-							) : lifecycle.next === "live" ? (
-								<PlayIcon className="text-success" />
-							) : (
-								<SquareIcon />
-							)}
-							{lifecycle.label}
-						</Button>
-					)}
-					{canJoin && (
-						<Button size="sm" asChild>
-							<a
-								href={courseModule.joinClassUrl}
-								target="_blank"
-								rel="noreferrer"
-							>
-								<VideoIcon />
-								Join class
-							</a>
-						</Button>
-					)}
-					{courseModule.recordedClassUrl && (
-						<Button size="sm" variant="outline" asChild>
-							<a
-								href={courseModule.recordedClassUrl}
-								target="_blank"
-								rel="noreferrer"
-							>
-								<PlayCircleIcon />
-								Recording
-							</a>
-						</Button>
-					)}
-					{canUpdate && (
-						<Button
-							size="sm"
-							variant="outline"
-							onClick={() => setIsEditOpen(true)}
-						>
-							<PencilIcon />
-							Edit
-						</Button>
-					)}
-				</div>
-			</div>
+					{lifecycle.label}
+				</Button>
+			)}
+			{canJoin && (
+				<Button size="sm" asChild>
+					<a href={courseModule.joinClassUrl} target="_blank" rel="noreferrer">
+						<VideoIcon />
+						Join class
+					</a>
+				</Button>
+			)}
+			{courseModule.recordedClassUrl && (
+				<Button size="sm" variant="outline" asChild>
+					<a
+						href={courseModule.recordedClassUrl}
+						target="_blank"
+						rel="noreferrer"
+					>
+						<PlayCircleIcon />
+						Recording
+					</a>
+				</Button>
+			)}
+			{canUpdate && (
+				<Button size="sm" variant="outline" onClick={() => setIsEditOpen(true)}>
+					<PencilIcon />
+					Edit
+				</Button>
+			)}
 
 			<FormDialog
 				title="Edit live class"
