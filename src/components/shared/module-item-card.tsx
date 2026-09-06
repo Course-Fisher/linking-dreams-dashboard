@@ -10,15 +10,17 @@ import {
 import { cn } from "#/lib/utils";
 
 const ROW_TONE = {
-	published: "bg-success-soft/50",
-	draft: "bg-muted/60",
-	none: "bg-muted/60",
+	published: "bg-success-soft/70",
+	draft: "bg-warning-soft/70",
+	none: "bg-muted",
 } as const;
 
 const MEDIA_TONE = {
-	published: "bg-success-soft text-success-soft-foreground",
-	draft: "bg-muted text-muted-foreground",
-	none: "bg-muted text-muted-foreground",
+	published:
+		"border border-success-soft-foreground/30 bg-success-soft text-success-soft-foreground",
+	draft:
+		"border border-warning-soft-foreground/30 bg-warning-soft text-warning-soft-foreground",
+	none: "border border-border bg-background text-muted-foreground",
 } as const;
 
 interface ModuleItemCardProps {

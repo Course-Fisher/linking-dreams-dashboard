@@ -124,7 +124,7 @@ function StudentRow({
 	onSelectAction: (action: Action) => void;
 }) {
 	return (
-		<Item size="sm" className={cn("rounded-lg", ROLE_ROW.student)}>
+		<Item size="sm" variant="outline" className={ROLE_ROW.student}>
 			<ItemMedia>
 				<Avatar size="sm">
 					<AvatarImage src={undefined} alt={student.name} />
