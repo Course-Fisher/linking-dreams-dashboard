@@ -54,8 +54,8 @@ function OfferResponsesTab({
 	);
 
 	return (
-		<Card className="min-h-0 flex-1 rounded-none border-0 bg-transparent shadow-none">
-			<CardContent className="flex flex-col gap-3 overflow-x-auto p-4">
+		<Card className="min-h-0 flex-1">
+			<CardContent className="flex flex-col gap-3 overflow-x-auto">
 				<Table>
 					<TableHeader>
 						<TableRow>
@@ -165,7 +165,7 @@ export function ModuleDetailPage({
 			scrollBody={false}
 		>
 			<div className="grid min-h-0 flex-1 grid-cols-1 gap-4 py-2 lg:grid-cols-[24rem_1fr] xl:grid-cols-[28rem_1fr]">
-				<div className="flex min-h-0 flex-col lg:border-r lg:pr-4">
+				<div className="flex min-h-0 flex-col lg:pr-4">
 					<ModuleStudentsPanel
 						courseId={courseId}
 						moduleId={moduleId}
@@ -195,33 +195,21 @@ export function ModuleDetailPage({
 								value="notes"
 								className="mt-0 flex h-full min-h-0 flex-col"
 							>
-								<ModuleNotesTab
-									moduleId={moduleId}
-									courseId={courseId}
-									cardClassName={paneCard}
-								/>
+								<ModuleNotesTab moduleId={moduleId} courseId={courseId} />
 							</TabsContent>
 
 							<TabsContent
 								value="resources"
 								className="mt-0 flex h-full min-h-0 flex-col"
 							>
-								<ModuleResourcesTab
-									moduleId={moduleId}
-									courseId={courseId}
-									cardClassName={paneCard}
-								/>
+								<ModuleResourcesTab moduleId={moduleId} courseId={courseId} />
 							</TabsContent>
 
 							<TabsContent
 								value="assignments"
 								className="mt-0 flex h-full min-h-0 flex-col"
 							>
-								<ModuleAssignmentsTab
-									moduleId={moduleId}
-									courseId={courseId}
-									cardClassName={paneCard}
-								/>
+								<ModuleAssignmentsTab moduleId={moduleId} courseId={courseId} />
 							</TabsContent>
 
 							<TabsContent
@@ -231,7 +219,6 @@ export function ModuleDetailPage({
 								<ModuleAnnouncementsTab
 									moduleId={moduleId}
 									courseId={courseId}
-									cardClassName={paneCard}
 								/>
 							</TabsContent>
 
@@ -239,10 +226,7 @@ export function ModuleDetailPage({
 								value="progress"
 								className="mt-0 flex h-full min-h-0 flex-col overflow-y-auto"
 							>
-								<ModuleProgressTab
-									moduleId={moduleId}
-									cardClassName={paneCard}
-								/>
+								<ModuleProgressTab moduleId={moduleId} />
 							</TabsContent>
 
 							{courseModule.type === "offer" && canViewResponses && (
