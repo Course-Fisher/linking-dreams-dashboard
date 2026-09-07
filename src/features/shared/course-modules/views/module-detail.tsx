@@ -145,8 +145,6 @@ export function ModuleDetailPage({
 				]
 			: BASE_TABS;
 
-	const paneCard = "rounded-none border-0 bg-transparent shadow-none";
-
 	return (
 		<ListCard
 			title={courseModule.title}
@@ -165,12 +163,8 @@ export function ModuleDetailPage({
 			scrollBody={false}
 		>
 			<div className="grid min-h-0 flex-1 grid-cols-1 gap-4 py-2 lg:grid-cols-[24rem_1fr] xl:grid-cols-[28rem_1fr]">
-				<div className="flex min-h-0 flex-col lg:pr-4">
-					<ModuleStudentsPanel
-						courseId={courseId}
-						moduleId={moduleId}
-						cardClassName={paneCard}
-					/>
+				<div className="flex min-h-0 flex-col">
+					<ModuleStudentsPanel courseId={courseId} moduleId={moduleId} />
 				</div>
 
 				<div className="flex min-h-0 flex-col">
