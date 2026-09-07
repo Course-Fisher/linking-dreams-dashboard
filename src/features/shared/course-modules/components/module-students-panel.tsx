@@ -144,7 +144,10 @@ function StudentRow({
 								{student.name}
 							</button>
 						</DropdownMenuTrigger>
-						<DropdownMenuContent align="start">
+						<DropdownMenuContent
+							align="start"
+							className="w-52 [&_[data-slot=dropdown-menu-item]]:whitespace-nowrap"
+						>
 							<DropdownMenuItem
 								onClick={() => onSelectAction({ type: "details" })}
 							>
