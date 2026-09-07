@@ -179,7 +179,7 @@ export function ModuleDetailPage({
 						onValueChange={(value) => onTabChange(value as ModuleDetailTab)}
 						className="flex min-h-0 flex-1 flex-col"
 					>
-						<div className="shrink-0 overflow-x-auto border-b pb-2">
+						<div className="shrink-0 overflow-x-auto">
 							<TabsList>
 								{tabs.map(({ value, label, icon: Icon }) => (
 									<TabsTrigger key={value} value={value}>

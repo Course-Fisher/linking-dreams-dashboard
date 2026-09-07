@@ -74,7 +74,6 @@ export function ModuleAssignmentItem({
 					icon={<ClipboardListIcon className="size-4 shrink-0" />}
 					title={item.title}
 					isAdminCreated={item.isAdminCreated}
-					description={meta || undefined}
 					onClick={() => setIsSubmissionsOpen(true)}
 					dragHandleProps={{ ...attributes, ...listeners }}
 					actions={
@@ -111,7 +110,12 @@ export function ModuleAssignmentItem({
 						</>
 					}
 				>
-					{body && <p className="whitespace-pre-wrap">{body}</p>}
+					{(meta || body) && (
+						<div className="flex flex-col gap-1">
+							{meta && <p className="font-medium text-foreground/70">{meta}</p>}
+							{body && <p className="whitespace-pre-wrap">{body}</p>}
+						</div>
+					)}
 				</ModuleItemCard>
 			</div>
 

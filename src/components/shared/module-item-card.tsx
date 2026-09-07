@@ -3,31 +3,15 @@ import {
 	Item,
 	ItemActions,
 	ItemContent,
-	ItemDescription,
 	ItemMedia,
 	ItemTitle,
 } from "#/components/ui/item";
 import { cn } from "#/lib/utils";
 
-const ROW_TONE = {
-	published: "bg-success-soft/70",
-	draft: "bg-warning-soft/70",
-	none: "bg-muted",
-} as const;
-
-const MEDIA_TONE = {
-	published:
-		"border border-success-soft-foreground/30 bg-success-soft text-success-soft-foreground",
-	draft:
-		"border border-warning-soft-foreground/30 bg-warning-soft text-warning-soft-foreground",
-	none: "border border-border bg-background text-muted-foreground",
-} as const;
-
 interface ModuleItemCardProps {
 	icon: ReactNode;
 	title: ReactNode;
 	actions: ReactNode;
-	description?: ReactNode;
 	children?: ReactNode;
 	onClick?: () => void;
 	dragHandleProps?: Record<string, unknown>;
@@ -40,7 +24,6 @@ export function ModuleItemCard({
 	icon,
 	title,
 	actions,
-	description,
 	children,
 	onClick,
 	dragHandleProps,
@@ -48,15 +31,14 @@ export function ModuleItemCard({
 	isPublished,
 	isAdminCreated,
 }: ModuleItemCardProps) {
-	const tone =
-		isPublished == null ? "none" : isPublished ? "published" : "draft";
+	const isDraft = isPublished === false;
 	const hasCreator = isAdminCreated != null;
 
 	return (
 		<div
 			className={cn(
-				"rounded-lg transition-colors duration-200",
-				ROW_TONE[tone],
+				"rounded-lg bg-primary/8 transition-colors duration-200 hover:bg-primary/12",
+				isDraft && "opacity-70",
 				className,
 			)}
 			{...dragHandleProps}
@@ -74,10 +56,7 @@ export function ModuleItemCard({
 					aria-label={
 						hasCreator ? (isAdminCreated ? "Admin" : "Instructor") : undefined
 					}
-					className={cn(
-						"size-7 rounded-full font-semibold text-[11px]",
-						MEDIA_TONE[tone],
-					)}
+					className="size-7 rounded-full border border-primary/20 bg-primary/15 font-semibold text-[11px] text-primary"
 				>
 					{hasCreator ? (isAdminCreated ? "A" : "I") : icon}
 				</ItemMedia>
@@ -95,7 +74,6 @@ export function ModuleItemCard({
 							<span className="truncate">{title}</span>
 						)}
 					</ItemTitle>
-					{description && <ItemDescription>{description}</ItemDescription>}
 				</ItemContent>
 				<ItemActions>{actions}</ItemActions>
 			</Item>

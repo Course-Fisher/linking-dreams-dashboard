@@ -42,23 +42,6 @@ type UseDeleteModuleResource = (
 	onSuccess?: () => void,
 ) => { mutate: (id: string) => void; isPending: boolean };
 
-function hostname(url: string) {
-	try {
-		return new URL(url).hostname.replace(/^www\./, "");
-	} catch {
-		return url;
-	}
-}
-
-function subtitle(item: IModuleResource) {
-	if (item.type === "link" && item.url) return hostname(item.url);
-	const fileCount = item.files?.length ?? 0;
-	if (fileCount > 0) {
-		return `${fileCount} file${fileCount === 1 ? "" : "s"}`;
-	}
-	return null;
-}
-
 export function ModuleResourceItem({
 	item,
 	moduleId,
@@ -121,7 +104,6 @@ export function ModuleResourceItem({
 					icon={<FileIcon className="size-4 shrink-0" />}
 					title={item.title}
 					isAdminCreated={item.isAdminCreated}
-					description={subtitle(item)}
 					onClick={() => setIsPreviewOpen(true)}
 					dragHandleProps={{ ...attributes, ...listeners }}
 					actions={
