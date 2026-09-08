@@ -284,7 +284,8 @@ export function TransactionReviewDialog({
 								value={invoiceImage}
 								onChange={setInvoiceImage}
 								onRemove={() => setInvoiceImage("")}
-								folder="linking-dreams/transactions/invoices"
+								folder="transactions/invoices"
+								scope="private"
 								label="Upload invoice"
 							/>
 						</div>

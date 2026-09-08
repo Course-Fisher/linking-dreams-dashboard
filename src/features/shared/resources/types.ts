@@ -4,7 +4,6 @@ export interface IResourceFile {
 	id: string;
 	name?: string | null;
 	url: string;
-	cloudinaryPublicId: string | null;
 }
 
 export interface IResource {

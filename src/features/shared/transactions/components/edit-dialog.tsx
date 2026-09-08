@@ -296,7 +296,8 @@ export function TransactionEditDialog({
 							<field.AttachmentImageField
 								label="Invoice"
 								description="Optional, attach an invoice for this transaction"
-								folder="linking-dreams/transactions/invoices"
+								folder="transactions/invoices"
+								scope="private"
 							/>
 						)}
 					</form.AppField>
@@ -305,7 +306,8 @@ export function TransactionEditDialog({
 							<field.AttachmentImageField
 								label="Bill Image"
 								description="Visible to both students and admins"
-								folder="linking-dreams/transactions/bills"
+								folder="transactions/bills"
+								scope="private"
 							/>
 						)}
 					</form.AppField>
@@ -314,7 +316,8 @@ export function TransactionEditDialog({
 							<field.AttachmentImageField
 								label="System Image"
 								description="Visible to admins only, proof that the system received payment"
-								folder="linking-dreams/transactions/system"
+								folder="transactions/system"
+								scope="private"
 							/>
 						)}
 					</form.AppField>

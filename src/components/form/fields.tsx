@@ -813,6 +813,7 @@ export function CheckboxField({
 
 interface AttachmentImageFieldProps extends BaseFieldProps {
   folder?: string;
+  scope?: "public" | "private" | "admin";
   accept?: string;
   uploadLabel?: string;
 }
@@ -822,6 +823,7 @@ export function AttachmentImageField({
   description,
   className,
   folder,
+  scope,
   accept,
   uploadLabel,
 }: AttachmentImageFieldProps) {
@@ -836,6 +838,7 @@ export function AttachmentImageField({
         onChange={(url) => field.handleChange(url)}
         onRemove={() => field.handleChange("")}
         folder={folder}
+        scope={scope}
         accept={accept}
         label={uploadLabel}
       />

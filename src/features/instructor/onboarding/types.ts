@@ -12,7 +12,6 @@ export type DocumentType =
 export interface IDocumentFile {
 	id: string;
 	url: string;
-	cloudinaryPublicId: string | null;
 	downloadUrl: string;
 }
 

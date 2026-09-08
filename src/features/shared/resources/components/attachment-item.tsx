@@ -13,9 +13,7 @@ import {
 } from "#/components/ui/attachment";
 
 export function downloadHref(url: string): string {
-	if (!url.includes("res.cloudinary.com")) return url;
-	if (url.includes("/fl_attachment")) return url;
-	return url.replace("/upload/", "/upload/fl_attachment/");
+	return url;
 }
 
 interface AttachmentItemProps {

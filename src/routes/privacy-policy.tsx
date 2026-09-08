@@ -43,8 +43,8 @@ function PrivacyPolicyPage() {
 					</li>
 					<li>
 						<strong>Instructor documents</strong>, identity and qualification
-						documents uploaded during instructor onboarding, stored securely via
-						Cloudinary and visible only to platform staff.
+						documents uploaded during instructor onboarding, stored securely in
+						private object storage and visible only to platform staff.
 					</li>
 					<li>
 						<strong>Device and usage information</strong>, basic technical data
@@ -74,8 +74,8 @@ function PrivacyPolicyPage() {
 						<strong>eSewa</strong>, to process course payments.
 					</li>
 					<li>
-						<strong>Cloudinary</strong>, to host images, videos, and documents
-						you or your instructor upload.
+						<strong>Object storage (RustFS)</strong>, to host images, videos,
+						and documents you or your instructor upload.
 					</li>
 					<li>
 						<strong>Resend</strong>, to deliver transactional emails.

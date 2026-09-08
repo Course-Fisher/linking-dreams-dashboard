@@ -1,4 +1,5 @@
 import { AttachmentUpload } from "#/components/shared/attachment-upload";
+import type { StorageScope } from "#/lib/storage";
 import { DOCUMENT_ACCEPT, DOCUMENT_ACCEPT_HINT } from "#/lib/upload-file-types";
 
 interface MultiFileUploadProps {
@@ -6,13 +7,15 @@ interface MultiFileUploadProps {
 	onChange: (files: string[]) => void;
 	accept?: string;
 	folder?: string;
+	scope?: StorageScope;
 }
 
 export function MultiFileUpload({
 	files,
 	onChange,
 	accept = DOCUMENT_ACCEPT,
-	folder = "linking-dreams",
+	folder = "misc",
+	scope = "public",
 }: MultiFileUploadProps) {
 	return (
 		<div className="flex flex-col gap-3">
@@ -29,6 +32,7 @@ export function MultiFileUpload({
 					onRemove={() => onChange(files.filter((_, i) => i !== index))}
 					accept={accept}
 					folder={folder}
+					scope={scope}
 				/>
 			))}
 			<AttachmentUpload
@@ -38,6 +42,7 @@ export function MultiFileUpload({
 				onRemove={() => {}}
 				accept={accept}
 				folder={folder}
+				scope={scope}
 				label="Add file"
 			/>
 			{accept === DOCUMENT_ACCEPT && (

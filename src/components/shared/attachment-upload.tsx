@@ -1,4 +1,3 @@
-import axios from "axios";
 import {
 	FileIcon,
 	FileSpreadsheetIcon,
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { type StorageScope, uploadToStorage } from "#/lib/storage";
 import {
 	Attachment,
 	AttachmentAction,
@@ -32,6 +32,7 @@ interface AttachmentUploadProps {
 	onChange: (url: string) => void;
 	onRemove: () => void;
 	folder?: string;
+	scope?: StorageScope;
 	accept?: string;
 	label?: string;
 	maxSizeMb?: number;
@@ -51,7 +52,8 @@ export function AttachmentUpload({
 	value,
 	onChange,
 	onRemove,
-	folder = "linking-dreams",
+	folder = "misc",
+	scope = "public",
 	accept = IMAGE_ACCEPT,
 	label = "Upload image",
 	maxSizeMb = 10,
@@ -63,16 +65,7 @@ export function AttachmentUpload({
 	const [error, setError] = useState<string | null>(null);
 	const [progress, setProgress] = useState(0);
 
-	const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-	const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
-
 	async function onUpload(file: File) {
-		if (!cloudName || !uploadPreset || cloudName === "your_cloud_name") {
-			const msg = "Cloudinary is not configured. Please check your .env file.";
-			setError(msg);
-			toast.error(msg);
-			return;
-		}
 		if (file.size > maxSizeMb * 1024 * 1024) {
 			const msg = `File must be smaller than ${maxSizeMb}MB`;
 			setError(msg);
@@ -83,25 +76,17 @@ export function AttachmentUpload({
 			setError(null);
 			setIsUploading(true);
 			setProgress(0);
-			const formData = new FormData();
-			formData.append("file", file);
-			formData.append("upload_preset", uploadPreset);
-			formData.append("folder", folder);
-			const response = await axios.post(
-				`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
-				formData,
-				{
-					onUploadProgress: (e) => {
-						setProgress(Math.round((e.loaded * 100) / (e.total || 1)));
-					},
-				},
-			);
-			onChange(response.data.secure_url);
+			const url = await uploadToStorage(file, {
+				scope,
+				folder,
+				onProgress: setProgress,
+			});
+			onChange(url);
 			toast.success("Upload successful");
 		} catch (err: unknown) {
 			const msg =
-				(err as { response?: { data?: { error?: { message?: string } } } })
-					?.response?.data?.error?.message ?? "Failed to upload file";
+				(err as { response?: { data?: { message?: string } } })?.response?.data
+					?.message ?? "Failed to upload file";
 			setError(msg);
 			toast.error(msg);
 		} finally {

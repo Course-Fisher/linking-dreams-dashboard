@@ -212,7 +212,8 @@ export function KycStep({
 										<AttachmentUpload
 											value={document.frontUrl}
 											label="Upload the front of your document"
-											folder="linking-dreams/kyc"
+											folder="kyc"
+											scope="private"
 											accept={DOCUMENT_ACCEPT}
 											onChange={(url) => onDocumentChange({ frontUrl: url })}
 											onRemove={() => onDocumentChange({ frontUrl: "" })}
@@ -225,7 +226,8 @@ export function KycStep({
 											<AttachmentUpload
 												value={document.backUrl}
 												label="Upload the back of your document"
-												folder="linking-dreams/kyc"
+												folder="kyc"
+												scope="private"
 												accept={DOCUMENT_ACCEPT}
 												onChange={(url) => onDocumentChange({ backUrl: url })}
 												onRemove={() => onDocumentChange({ backUrl: "" })}
