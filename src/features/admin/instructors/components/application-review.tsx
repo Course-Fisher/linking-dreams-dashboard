@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { DownloadIcon } from "lucide-react";
 import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
 import {
 	labelFor,
@@ -60,10 +62,20 @@ function Entries({
 							<p className="text-xs text-muted-foreground">{detail}</p>
 						)}
 						{(entry.files?.length ?? 0) > 0 && (
-							<p className="mt-1 text-xs text-muted-foreground">
-								{entry.files?.length} file
-								{entry.files?.length === 1 ? "" : "s"} attached
-							</p>
+							<div className="mt-2 flex flex-wrap gap-2">
+								{entry.files?.map((file, index) => (
+									<Button key={file.id} size="sm" variant="outline" asChild>
+										<a
+											href={file.downloadUrl ?? file.url}
+											target="_blank"
+											rel="noopener noreferrer"
+										>
+											<DownloadIcon />
+											{file.name || `File ${index + 1}`}
+										</a>
+									</Button>
+								))}
+							</div>
 						)}
 					</li>
 				);

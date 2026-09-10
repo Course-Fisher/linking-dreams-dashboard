@@ -61,8 +61,8 @@ export function KycReview(props: KycReviewProps) {
 	>;
 	const idType = findKycIdType(meta.idType);
 	const files = props.identityDocument?.files ?? [];
-	const frontUrl = files[0]?.url ?? null;
-	const backUrl = files[1]?.url ?? null;
+	const frontUrl = files[0]?.downloadUrl ?? files[0]?.url ?? null;
+	const backUrl = files[1]?.downloadUrl ?? files[1]?.url ?? null;
 
 	const address = [
 		props.addressLine,
