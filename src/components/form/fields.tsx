@@ -10,6 +10,14 @@ import { type ReactNode, useState } from "react";
 
 import { AttachmentUpload } from "#/components/shared/attachment-upload";
 import { Combobox } from "#/components/shared/combobox";
+import {
+  Combobox as ComboboxRoot,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "#/components/ui/combobox";
 import { DatePicker } from "#/components/shared/date-picker";
 import { Dropzone } from "#/components/shared/dropzone";
 import { ImageFileUpload } from "#/components/shared/image-file-upload";
@@ -54,6 +62,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "#/components/ui/tooltip";
+import { useCreateCategory } from "#/features/shared/categories/mutations";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDateTime } from "#/lib/date";
 import { cn } from "#/lib/utils";
 import { useFieldContext } from "./contexts";
@@ -710,8 +720,10 @@ export function ComboboxField({
   );
 }
 
+type CategoryOption = { id: number; title: string };
+
 interface CategoryFieldProps extends BaseFieldProps {
-  categories?: { id: number; title: string }[];
+  categories?: CategoryOption[];
 }
 
 export function CategoryField({
@@ -723,18 +735,77 @@ export function CategoryField({
   const field = useFieldContext<number | undefined>();
   const isInvalid = useInvalid(field.state.meta);
 
+  const canCreate = useHasPermission("categories", "create");
+  const createCategory = useCreateCategory();
+  const [query, setQuery] = useState("");
+
+  const trimmed = query.trim();
+  const hasExactMatch = categories.some(
+    (c) => c.title.trim().toLowerCase() === trimmed.toLowerCase(),
+  );
+  const showCreate = canCreate && trimmed.length > 0 && !hasExactMatch;
+
+  const selected = categories.find((c) => c.id === field.state.value) ?? null;
+
+  function handleCreate() {
+    if (!showCreate || createCategory.isPending) return;
+    createCategory.mutate(
+      { title: trimmed },
+      {
+        onSuccess: (category) => {
+          field.handleChange(category.id);
+          setQuery("");
+        },
+      },
+    );
+  }
+
   return (
     <Field data-invalid={isInvalid} className={className}>
       {label && <FieldLabel>{label}</FieldLabel>}
-      <Combobox
-        items={categories.map((c) => ({ label: c.title, value: String(c.id) }))}
-        value={field.state.value !== undefined ? String(field.state.value) : ""}
-        onSelect={(value) =>
-          field.handleChange(value ? Number(value) : undefined)
+      <ComboboxRoot
+        items={categories}
+        value={selected}
+        onValueChange={(item: CategoryOption | null) =>
+          field.handleChange(item?.id)
         }
-        placeholder="Select a category…"
-        emptyText="No categories found"
-      />
+        itemToStringLabel={(item: CategoryOption) => item?.title ?? ""}
+        onInputValueChange={(value: string) => setQuery(value)}
+        autoHighlight
+      >
+        <ComboboxInput
+          placeholder="Select or create a category…"
+          showClear
+          className="w-full"
+        />
+        <ComboboxContent>
+          <ComboboxList>
+            {(item: CategoryOption) => (
+              <ComboboxItem key={item.id} value={item}>
+                {item.title}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+          {showCreate ? (
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={handleCreate}
+              disabled={createCategory.isPending}
+              className="flex w-full items-center gap-2 border-t px-3 py-2 text-left text-xs/relaxed outline-hidden hover:bg-accent disabled:opacity-50"
+            >
+              <PlusIcon className="size-3.5 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">
+                {createCategory.isPending
+                  ? `Creating “${trimmed}”…`
+                  : `Create “${trimmed}”`}
+              </span>
+            </button>
+          ) : (
+            <ComboboxEmpty>No categories found</ComboboxEmpty>
+          )}
+        </ComboboxContent>
+      </ComboboxRoot>
       {description && <FieldDescription>{description}</FieldDescription>}
       {isInvalid && <FieldError errors={field.state.meta.errors} />}
     </Field>
