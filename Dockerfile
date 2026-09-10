@@ -8,11 +8,13 @@ WORKDIR /app
 COPY . .
 ARG VITE_API_URL
 ARG VITE_BETTER_AUTH_URL
-RUN if [ -f .env.local ]; then \
-      cp .env.local .env.production ; \
-    elif [ -n "$VITE_API_URL" ]; then \
-      printf 'VITE_API_URL=%s\nVITE_BETTER_AUTH_URL=%s\n' \
-        "$VITE_API_URL" "${VITE_BETTER_AUTH_URL:-$VITE_API_URL}" > .env.production ; \
+RUN if [ -n "$VITE_API_URL" ] || [ -f .env.local ]; then \
+      if [ -n "$VITE_API_URL" ]; then \
+        printf 'VITE_API_URL=%s\nVITE_BETTER_AUTH_URL=%s\n' \
+          "$VITE_API_URL" "${VITE_BETTER_AUTH_URL:-$VITE_API_URL}" > .env.production ; \
+      else \
+        cp .env.local .env.production ; \
+      fi ; \
     fi
 RUN bun run build
 
