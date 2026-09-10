@@ -85,9 +85,58 @@ export function MemberFormDialog({
 		},
 	});
 
+	const roleField = (
+		<form.AppField name="role">
+			{(field) => (
+				<field.ComboboxField
+					label="Role"
+					items={roleOptions}
+					placeholder="Search a role"
+					emptyText="No roles found"
+				/>
+			)}
+		</form.AppField>
+	);
+
 	const steps: StepDef<MemberFormShape>[] = [];
 
-	if (!isEdit) {
+	if (isEdit) {
+		steps.push({
+			key: "member",
+			eyebrow: "Member",
+			title: "Edit member",
+			description:
+				"Change their sign-in name, set a new password, or move them to another role.",
+			art: MemberProfileArt,
+			canAdvance: (v) =>
+				v.role.trim().length > 0 &&
+				(v.username === "" || USERNAME_PATTERN.test(v.username)) &&
+				(v.password === "" || v.password.length >= 8),
+			render: () => (
+				<FieldGroup>
+					<form.AppField name="username">
+						{(field) => (
+							<field.TextField
+								label="Username"
+								placeholder="jane.sharma"
+								description="What they type to sign in. Changing it signs them in under the new name from now on."
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="password">
+						{(field) => (
+							<field.TextField
+								label="New password"
+								type="text"
+								placeholder="Leave blank to keep the current one"
+							/>
+						)}
+					</form.AppField>
+					{roleField}
+				</FieldGroup>
+			),
+		});
+	} else {
 		steps.push({
 			key: "credentials",
 			eyebrow: "Account",
@@ -132,53 +181,18 @@ export function MemberFormDialog({
 				</FieldGroup>
 			),
 		});
-	}
 
-	if (isEdit) {
 		steps.push({
-			key: "profile",
-			eyebrow: "Profile",
-			title: "Where they sit",
-			description: "The name they use to sign in.",
-			art: MemberProfileArt,
-			canAdvance: (v) => v.username === "" || USERNAME_PATTERN.test(v.username),
-			render: () => (
-				<FieldGroup>
-					<form.AppField name="username">
-						{(field) => (
-							<field.TextField
-								label="Username"
-								placeholder="jane.sharma"
-								description="What they type to sign in. Changing it signs them in under the new name from now on."
-							/>
-						)}
-					</form.AppField>
-				</FieldGroup>
-			),
+			key: "role",
+			eyebrow: "Access",
+			title: "Pick their role",
+			description:
+				"The role carries both the permissions and the course access, edit the role itself to change either.",
+			art: RolePermissionsArt,
+			canAdvance: (v) => v.role.trim().length > 0,
+			render: () => roleField,
 		});
 	}
-
-	steps.push({
-		key: "role",
-		eyebrow: "Access",
-		title: "Pick their role",
-		description:
-			"The role carries both the permissions and the course access, edit the role itself to change either.",
-		art: RolePermissionsArt,
-		canAdvance: (v) => v.role.trim().length > 0,
-		render: () => (
-			<form.AppField name="role">
-				{(field) => (
-					<field.ComboboxField
-						label="Role"
-						items={roleOptions}
-						placeholder="Search a role"
-						emptyText="No roles found"
-					/>
-				)}
-			</form.AppField>
-		),
-	});
 
 	return (
 		<FormDialog

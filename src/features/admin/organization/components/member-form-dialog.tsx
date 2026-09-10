@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { setAccountPassword } from "#/features/shared/accounts/services";
 import { MemberFormDialog as SharedMemberFormDialog } from "#/features/shared/organization/components/member-form-dialog";
 import { organizationKeys } from "../constants";
 import { useCreateMember, useUpdateMemberProfile } from "../mutations";
@@ -31,7 +32,7 @@ export function MemberFormDialog({
 			role: string;
 		}) => {
 			if (member) {
-				return updateConfig.mutationFn({
+				await updateConfig.mutationFn({
 					memberId: member.id,
 					payload: {
 						username:
@@ -41,6 +42,13 @@ export function MemberFormDialog({
 						role: value.role,
 					},
 				});
+				if (value.password) {
+					await setAccountPassword("member", {
+						userId: member.userId,
+						newPassword: value.password,
+					});
+				}
+				return;
 			}
 			return createConfig.mutationFn({
 				name: value.name,

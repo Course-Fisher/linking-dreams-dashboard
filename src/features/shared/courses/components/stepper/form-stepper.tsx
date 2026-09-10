@@ -121,6 +121,7 @@ export function FormStepper<TValues>({
 	const dir = reduce ? 0 : direction;
 	const Art = current.art;
 	const isFullWidth = !!steps[layoutIndex].fullWidth;
+	const isSingleStep = steps.length === 1;
 
 	return (
 		<div
@@ -130,7 +131,12 @@ export function FormStepper<TValues>({
 			)}
 		>
 			<div className="sticky top-0 z-10 flex flex-col">
-				<div className="flex flex-col gap-3 border-b bg-muted/30 px-5 py-4 pr-12 sm:px-8 sm:pr-14">
+				<div
+					className={cn(
+						"flex flex-col gap-3 border-b bg-muted/30 px-5 py-4 pr-12 sm:px-8 sm:pr-14",
+						isSingleStep && "hidden",
+					)}
+				>
 					<div className="flex items-center justify-between">
 						<span className="text-xs text-muted-foreground">{eyebrow}</span>
 						<span className="text-xs tabular-nums text-muted-foreground">
