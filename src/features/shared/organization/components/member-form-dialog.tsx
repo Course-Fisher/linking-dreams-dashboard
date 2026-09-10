@@ -134,17 +134,16 @@ export function MemberFormDialog({
 		});
 	}
 
-	steps.push({
-		key: "profile",
-		eyebrow: "Profile",
-		title: "Where they sit",
-		description: "The name they use to sign in.",
-		art: MemberProfileArt,
-		canAdvance: (v) =>
-			!isEdit || v.username === "" || USERNAME_PATTERN.test(v.username),
-		render: () => (
-			<FieldGroup>
-				{isEdit && (
+	if (isEdit) {
+		steps.push({
+			key: "profile",
+			eyebrow: "Profile",
+			title: "Where they sit",
+			description: "The name they use to sign in.",
+			art: MemberProfileArt,
+			canAdvance: (v) => v.username === "" || USERNAME_PATTERN.test(v.username),
+			render: () => (
+				<FieldGroup>
 					<form.AppField name="username">
 						{(field) => (
 							<field.TextField
@@ -154,10 +153,10 @@ export function MemberFormDialog({
 							/>
 						)}
 					</form.AppField>
-				)}
-			</FieldGroup>
-		),
-	});
+				</FieldGroup>
+			),
+		});
+	}
 
 	steps.push({
 		key: "role",
