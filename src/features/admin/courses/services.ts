@@ -77,7 +77,7 @@ export async function fetchSections(
 ) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ISection>>(
 		sectionsPath(courseId),
-		{ params },
+		{ params: { ...params, limit: params?.limit ?? 100 } },
 	);
 	return data;
 }
@@ -136,7 +136,7 @@ export async function fetchLessons(
 ) {
 	const { data } = await axiosInstance.get<IPaginatedResponse<ILesson>>(
 		lessonsPath(sectionId),
-		{ params },
+		{ params: { ...params, limit: params?.limit ?? 100 } },
 	);
 	return data;
 }
