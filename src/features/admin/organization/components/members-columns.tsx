@@ -192,12 +192,6 @@ export const memberColumns: ColumnDef<IMember>[] = [
 		enableSorting: false,
 	},
 	{
-		id: "email",
-		accessorFn: (member) => member.user.email,
-		header: "Email",
-		enableSorting: false,
-	},
-	{
 		id: "role",
 		accessorFn: (member) => member.role,
 		header: "Role",

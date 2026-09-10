@@ -27,7 +27,6 @@ const usernameField = z
 
 const editSchema = z.object({
 	name: z.string(),
-	email: z.string(),
 	username: z.union([usernameField, z.literal("")]),
 	password: z.string(),
 	role: z.string().min(1, "Select a role"),
@@ -35,7 +34,6 @@ const editSchema = z.object({
 
 const createSchema = editSchema.extend({
 	name: z.string().min(1, "Full name is required"),
-	email: z.string().email("Enter a valid email"),
 	password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
@@ -43,7 +41,6 @@ type MemberFormShape = z.infer<typeof editSchema>;
 
 export type MemberFormValues = {
 	name: string;
-	email: string;
 	username?: string;
 	password: string;
 	role: string;
@@ -73,7 +70,6 @@ export function MemberFormDialog({
 	const form = useAppForm({
 		defaultValues: {
 			name: member?.user.name ?? "",
-			email: member?.user.email ?? "",
 			username: member?.username ?? "",
 			password: "",
 			role: member?.role ?? "member",
@@ -82,7 +78,6 @@ export function MemberFormDialog({
 		onSubmit: async ({ value }) => {
 			onSubmit({
 				name: value.name,
-				email: value.email,
 				username: value.username || undefined,
 				password: value.password,
 				role: value.role,
@@ -102,7 +97,6 @@ export function MemberFormDialog({
 			art: MemberCredentialsArt,
 			canAdvance: (v) =>
 				v.name.trim().length > 0 &&
-				/^\S+@\S+\.\S+$/.test(v.email) &&
 				USERNAME_PATTERN.test(v.username) &&
 				v.username.length >= 3 &&
 				v.password.length >= 8,
@@ -123,15 +117,6 @@ export function MemberFormDialog({
 								label="Username"
 								placeholder="jane.sharma"
 								description="What they type to sign in. Not case-sensitive."
-							/>
-						)}
-					</form.AppField>
-					<form.AppField name="email">
-						{(field) => (
-							<field.TextField
-								label="Email address"
-								placeholder="teammate@example.com"
-								description="Not used to sign in, kept for password resets and notices."
 							/>
 						)}
 					</form.AppField>

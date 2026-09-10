@@ -26,7 +26,6 @@ export function MemberFormDialog({
 	const mutation = useMutation({
 		mutationFn: async (value: {
 			name: string;
-			email: string;
 			username?: string;
 			password: string;
 			role: string;
@@ -45,7 +44,6 @@ export function MemberFormDialog({
 			}
 			return createConfig.mutationFn({
 				name: value.name,
-				email: value.email,
 				username: value.username ?? "",
 				password: value.password,
 				role: value.role,

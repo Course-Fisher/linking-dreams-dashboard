@@ -74,7 +74,6 @@ export interface IInvitation {
 
 export type ICreateMemberPayload = {
 	name: string;
-	email: string;
 	username: string;
 	password: string;
 	role?: string;
