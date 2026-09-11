@@ -172,12 +172,15 @@ export function getOnboardingSteps({
 			art: AudienceArt,
 			fullWidth: true,
 			canAdvance: (v) =>
-				v.teachingCategoryIds.length > 0 &&
+				(v.teachingCategoryIds.length > 0 ||
+					v.customCategories.some((c) => c.trim().length > 0)) &&
 				v.teachingLevels.length > 0 &&
 				v.teachingLanguages.length > 0,
 			blockedReason: (v) => {
 				const missing = [
-					v.teachingCategoryIds.length === 0 && "a specialization",
+					v.teachingCategoryIds.length === 0 &&
+						!v.customCategories.some((c) => c.trim().length > 0) &&
+						"a specialization",
 					v.teachingLevels.length === 0 && "a teaching level",
 					v.teachingLanguages.length === 0 && "a language",
 				].filter((m): m is string => !!m);
@@ -198,6 +201,16 @@ export function getOnboardingSteps({
 											label="Specialization"
 											options={categoryOptions}
 											description="Pick every category your courses would sit in."
+										/>
+									)}
+								</form.AppField>
+								<form.AppField name="customCategories">
+									{(field) => (
+										<field.StringListField
+											label="Not listed?"
+											addLabel="Add specialization"
+											placeholder="e.g. Ethical Hacking"
+											description="Name any field that isn't in the list. A reviewer sets it up when your application is approved."
 										/>
 									)}
 								</form.AppField>

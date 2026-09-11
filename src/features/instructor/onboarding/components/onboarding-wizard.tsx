@@ -30,6 +30,7 @@ import type { InstructorOnboardingFormSchema } from "../schema";
 import { syncIdentityDocument } from "../services";
 import type { IInstructorProfile } from "../types";
 import {
+	parseCommaList,
 	shouldSyncIdentityDocument,
 	toIdentityDocumentPayload,
 	toOnboardingPayload,
@@ -142,6 +143,7 @@ export function OnboardingWizard({
 			yearsOfExperience: profile?.yearsOfExperience ?? 0,
 
 			teachingCategoryIds: (profile?.teachingCategoryIds ?? []).map(String),
+			customCategories: parseCommaList(profile?.customCategories),
 			teachingLevels: profile?.teachingLevels ?? [],
 			teachingLanguages: profile?.teachingLanguages ?? [],
 

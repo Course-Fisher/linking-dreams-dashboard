@@ -65,9 +65,12 @@ export function ReviewSummary({
 	documents: IDocument[];
 }) {
 	const { data: opts } = useQuery(getOnboardingOptionsOptions());
-	const categoryNames = values.teachingCategoryIds
-		.map((id) => categories.find((c) => String(c.id) === id)?.title)
-		.filter((title): title is string => !!title);
+	const categoryNames = [
+		...values.teachingCategoryIds
+			.map((id) => categories.find((c) => String(c.id) === id)?.title)
+			.filter((title): title is string => !!title),
+		...values.customCategories.map((c) => c.trim()).filter(Boolean),
+	];
 
 	return (
 		<div className="flex flex-col gap-4">

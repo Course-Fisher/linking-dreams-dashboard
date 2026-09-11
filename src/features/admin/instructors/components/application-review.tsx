@@ -98,6 +98,11 @@ export function ApplicationReview({
 		.map((id) => categories.find((c) => c.id === id)?.title)
 		.filter((title): title is string => !!title);
 
+	const customCategories = (profile.customCategories ?? "")
+		.split(",")
+		.map((c) => c.trim())
+		.filter(Boolean);
+
 	return (
 		<div className="flex flex-col gap-4">
 			<Card>
@@ -136,6 +141,12 @@ export function ApplicationReview({
 							categoryNames.length > 0 ? <Chips items={categoryNames} /> : "-"
 						}
 					/>
+					{customCategories.length > 0 && (
+						<Row
+							label="Requested categories (not yet on the platform)"
+							value={<Chips items={customCategories} />}
+						/>
+					)}
 					<Row
 						label="Teaching levels"
 						value={

@@ -23,6 +23,7 @@ export const instructorOnboardingFormSchema = z.object({
 	yearsOfExperience: z.number().min(0).max(70),
 
 	teachingCategoryIds: z.array(z.string()),
+	customCategories: z.array(z.string()),
 	teachingLevels: z
 		.array(z.string())
 		.min(1, "Choose at least one teaching level"),

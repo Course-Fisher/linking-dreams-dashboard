@@ -37,6 +37,7 @@ export const toOnboardingPayload = (
 	yearsOfExperience: values.yearsOfExperience,
 
 	teachingCategoryIds: values.teachingCategoryIds.map(Number),
+	customCategories: serializeCommaList(values.customCategories),
 	teachingLevels: values.teachingLevels,
 	teachingLanguages: values.teachingLanguages,
 
