@@ -37,6 +37,7 @@ export interface IMember {
 }
 
 export type IUpdateMemberProfilePayload = {
+	name?: string;
 	username?: string;
 	role?: string;
 };

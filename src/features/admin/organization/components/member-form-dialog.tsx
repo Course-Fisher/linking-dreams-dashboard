@@ -35,6 +35,10 @@ export function MemberFormDialog({
 				await updateConfig.mutationFn({
 					memberId: member.id,
 					payload: {
+						name:
+							value.name && value.name !== member.user.name
+								? value.name
+								: undefined,
 						username:
 							value.username && value.username !== member.username
 								? value.username

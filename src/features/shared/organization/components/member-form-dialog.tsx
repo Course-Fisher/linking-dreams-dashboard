@@ -10,7 +10,6 @@ import {
 import type { IMember } from "../types";
 import {
 	MemberCredentialsArt,
-	MemberProfileArt,
 	RolePermissionsArt,
 } from "./organization-illustrations";
 
@@ -85,70 +84,22 @@ export function MemberFormDialog({
 		},
 	});
 
-	const roleField = (
-		<form.AppField name="role">
-			{(field) => (
-				<field.ComboboxField
-					label="Role"
-					items={roleOptions}
-					placeholder="Search a role"
-					emptyText="No roles found"
-				/>
-			)}
-		</form.AppField>
-	);
-
-	const steps: StepDef<MemberFormShape>[] = [];
-
-	if (isEdit) {
-		steps.push({
-			key: "member",
-			eyebrow: "Member",
-			title: "Edit member",
-			description:
-				"Change their sign-in name, set a new password, or move them to another role.",
-			art: MemberProfileArt,
-			canAdvance: (v) =>
-				v.role.trim().length > 0 &&
-				(v.username === "" || USERNAME_PATTERN.test(v.username)) &&
-				(v.password === "" || v.password.length >= 8),
-			render: () => (
-				<FieldGroup>
-					<form.AppField name="username">
-						{(field) => (
-							<field.TextField
-								label="Username"
-								placeholder="jane.sharma"
-								description="What they type to sign in. Changing it signs them in under the new name from now on."
-							/>
-						)}
-					</form.AppField>
-					<form.AppField name="password">
-						{(field) => (
-							<field.TextField
-								label="New password"
-								type="text"
-								placeholder="Leave blank to keep the current one"
-							/>
-						)}
-					</form.AppField>
-					{roleField}
-				</FieldGroup>
-			),
-		});
-	} else {
-		steps.push({
+	const steps: StepDef<MemberFormShape>[] = [
+		{
 			key: "credentials",
 			eyebrow: "Account",
-			title: "Create the sign-in",
-			description:
-				"No email is sent. Give the username and password to the member yourself, they sign in with those at the admin console.",
+			title: isEdit ? "Sign-in details" : "Create the sign-in",
+			description: isEdit
+				? "Update their name, username, or password. Leave the password blank to keep the current one."
+				: "No email is sent. Give the username and password to the member yourself, they sign in with those at the admin console.",
 			art: MemberCredentialsArt,
 			canAdvance: (v) =>
 				v.name.trim().length > 0 &&
 				USERNAME_PATTERN.test(v.username) &&
 				v.username.length >= 3 &&
-				v.password.length >= 8,
+				(isEdit
+					? v.password === "" || v.password.length >= 8
+					: v.password.length >= 8),
 			render: () => (
 				<FieldGroup>
 					<form.AppField name="name">
@@ -165,24 +116,31 @@ export function MemberFormDialog({
 							<field.TextField
 								label="Username"
 								placeholder="jane.sharma"
-								description="What they type to sign in. Not case-sensitive."
+								description={
+									isEdit
+										? "What they type to sign in. Changing it signs them in under the new name from now on."
+										: "What they type to sign in. Not case-sensitive."
+								}
 							/>
 						)}
 					</form.AppField>
 					<form.AppField name="password">
 						{(field) => (
 							<field.TextField
-								label="Password"
+								label={isEdit ? "New password" : "Password"}
 								type="text"
-								placeholder="At least 8 characters"
+								placeholder={
+									isEdit
+										? "Leave blank to keep the current one"
+										: "At least 8 characters"
+								}
 							/>
 						)}
 					</form.AppField>
 				</FieldGroup>
 			),
-		});
-
-		steps.push({
+		},
+		{
 			key: "role",
 			eyebrow: "Access",
 			title: "Pick their role",
@@ -190,9 +148,20 @@ export function MemberFormDialog({
 				"The role carries both the permissions and the course access, edit the role itself to change either.",
 			art: RolePermissionsArt,
 			canAdvance: (v) => v.role.trim().length > 0,
-			render: () => roleField,
-		});
-	}
+			render: () => (
+				<form.AppField name="role">
+					{(field) => (
+						<field.ComboboxField
+							label="Role"
+							items={roleOptions}
+							placeholder="Search a role"
+							emptyText="No roles found"
+						/>
+					)}
+				</form.AppField>
+			),
+		},
+	];
 
 	return (
 		<FormDialog
