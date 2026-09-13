@@ -6,7 +6,7 @@ import {
   PlusIcon,
   XIcon,
 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 
 import { AttachmentUpload } from "#/components/shared/attachment-upload";
 import { Combobox } from "#/components/shared/combobox";
@@ -720,7 +720,7 @@ export function ComboboxField({
   );
 }
 
-type CategoryOption = { id: number; title: string };
+type CategoryOption = { id: number; title: string; parentId?: number | null };
 
 interface CategoryFieldProps extends BaseFieldProps {
   categories?: CategoryOption[];
@@ -738,6 +738,21 @@ export function CategoryField({
   const canCreate = useHasPermission("categories", "create");
   const createCategory = useCreateCategory();
   const [query, setQuery] = useState("");
+
+  const sortedCategories = useMemo(() => {
+    const topLevel = categories.filter((c) => !c.parentId);
+    const childrenByParent = new Map<number, CategoryOption[]>();
+    for (const c of categories) {
+      if (!c.parentId) continue;
+      const siblings = childrenByParent.get(c.parentId) ?? [];
+      siblings.push(c);
+      childrenByParent.set(c.parentId, siblings);
+    }
+    return topLevel.flatMap((parent) => [
+      parent,
+      ...(childrenByParent.get(parent.id) ?? []),
+    ]);
+  }, [categories]);
 
   const trimmed = query.trim();
   const hasExactMatch = categories.some(
@@ -764,7 +779,7 @@ export function CategoryField({
     <Field data-invalid={isInvalid} className={className}>
       {label && <FieldLabel>{label}</FieldLabel>}
       <ComboboxRoot
-        items={categories}
+        items={sortedCategories}
         value={selected}
         onValueChange={(item: CategoryOption | null) =>
           field.handleChange(item?.id)
@@ -781,7 +796,11 @@ export function CategoryField({
         <ComboboxContent>
           <ComboboxList>
             {(item: CategoryOption) => (
-              <ComboboxItem key={item.id} value={item}>
+              <ComboboxItem
+                key={item.id}
+                value={item}
+                className={item.parentId ? "pl-6" : undefined}
+              >
                 {item.title}
               </ComboboxItem>
             )}

@@ -19,13 +19,23 @@ import {
 	ItemTitle,
 } from "#/components/ui/item";
 import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
+import {
 	Tooltip,
 	TooltipContent,
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
 import { CategoriesEmptyArt } from "#/features/shared/categories/components/category-illustrations";
 import { useDeleteCategory } from "#/features/shared/categories/mutations";
-import { getAdminCategoriesPageOptions } from "#/features/shared/categories/queries";
+import {
+	getAdminCategoriesPageOptions,
+	getCategoriesOptions,
+} from "#/features/shared/categories/queries";
 import type { CategorySortField } from "#/features/shared/categories/services";
 import type { ICategory } from "#/features/shared/categories/types";
 import { usePersona } from "#/features/shared/organization/current-access-context";
@@ -68,6 +78,9 @@ function CategoryCard({
 					</button>
 				</ItemTitle>
 				<ItemDescription>
+					{category.parentTitle
+						? `Subcategory of ${category.parentTitle} · `
+						: ""}
 					Created {formatDate(category.createdAt)}
 				</ItemDescription>
 				<CategoryPreviewDialog
@@ -120,8 +133,11 @@ interface CategoriesTableProps {
 	editTo: (categoryId: string) => string;
 }
 
+const ALL_CATEGORIES = "all";
+
 export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 	const [search, setSearch] = useState("");
+	const [parentFilter, setParentFilter] = useState(ALL_CATEGORIES);
 	const [page, setPage] = useState(1);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const deleteMutation = useDeleteCategory(() => setDeletingId(null));
@@ -130,12 +146,19 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 	const canUpdate = useHasPermission("categories", "update");
 	const canDelete = useHasPermission("categories", "delete");
 
+	const { data: allCategories } = useQuery(getCategoriesOptions());
+	const topLevelCategories = (allCategories ?? []).filter(
+		(c) => c.parentId === null,
+	);
+
 	const { data, isLoading, isFetching } = useQuery(
 		getAdminCategoriesPageOptions(persona, {
 			search: search || undefined,
 			sortBy: "title" as CategorySortField,
 			sortOrder: "asc",
 			page,
+			parentId:
+				parentFilter === ALL_CATEGORIES ? undefined : Number(parentFilter),
 		}),
 	);
 
@@ -156,7 +179,12 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 					)
 				}
 				isLoading={isLoading}
-				isEmpty={!search && categories.length === 0 && page === 1}
+				isEmpty={
+					!search &&
+					parentFilter === ALL_CATEGORIES &&
+					categories.length === 0 &&
+					page === 1
+				}
 				loading={
 					<LoadingState
 						art={<CategoriesEmptyArt />}
@@ -170,14 +198,35 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 					/>
 				}
 			>
-				<SearchInput
-					placeholder="Search categories..."
-					onSearch={(value) => {
-						setSearch(value);
-						setPage(1);
-					}}
-					className="mb-4 w-full sm:w-64"
-				/>
+				<div className="mb-4 flex flex-col gap-2 sm:flex-row">
+					<SearchInput
+						placeholder="Search categories..."
+						onSearch={(value) => {
+							setSearch(value);
+							setPage(1);
+						}}
+						className="w-full sm:w-64"
+					/>
+					<Select
+						value={parentFilter}
+						onValueChange={(value) => {
+							setParentFilter(value);
+							setPage(1);
+						}}
+					>
+						<SelectTrigger className="w-full sm:w-56">
+							<SelectValue placeholder="Subcategories of…" />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value={ALL_CATEGORIES}>All categories</SelectItem>
+							{topLevelCategories.map((category) => (
+								<SelectItem key={category.id} value={String(category.id)}>
+									Subcategories of {category.title}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+				</div>
 				<ItemGroup>
 					{categories.map((category) => (
 						<CategoryCard
@@ -219,7 +268,11 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 					}}
 					isPending={deleteMutation.isPending}
 					title="Delete this category?"
-					description="Courses using this category will keep their existing assignment but the category will no longer be selectable."
+					description={
+						allCategories?.some((c) => c.parentId === Number(deletingId))
+							? "This will also delete its subcategories. Courses using any of them will keep their existing assignment but the categories will no longer be selectable."
+							: "Courses using this category will keep their existing assignment but the category will no longer be selectable."
+					}
 					onConfirm={() => {
 						if (deletingId) deleteMutation.mutate(deletingId);
 					}}

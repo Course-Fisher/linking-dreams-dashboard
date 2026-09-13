@@ -19,6 +19,7 @@ export interface CategoryListParams {
 	sortOrder?: "asc" | "desc";
 	page?: number;
 	limit?: number;
+	parentId?: number;
 }
 
 export interface ICategoriesPage {

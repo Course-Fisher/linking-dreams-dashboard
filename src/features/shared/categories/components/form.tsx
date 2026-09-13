@@ -1,21 +1,25 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
-import { FieldGroup } from "#/components/ui/field";
+import { FieldDescription, FieldGroup } from "#/components/ui/field";
 import { categoriesKeys } from "#/features/shared/categories/constants";
 import {
 	useCreateCategory,
 	useUpdateCategory,
 } from "#/features/shared/categories/mutations";
+import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import type {
 	ICategory,
 	ICreateCategoryPayload,
 } from "#/features/shared/categories/types";
 
+const NO_PARENT = "none";
+
 const categorySchema = z.object({
 	title: z.string().min(1, "Title is required"),
 	description: z.string(),
 	thumbnail: z.string(),
+	parentCategoryId: z.string(),
 });
 
 const FORM_ID = "category-form";
@@ -28,6 +32,14 @@ interface CategoryFormProps {
 export function CategoryForm({ initialValues, onSuccess }: CategoryFormProps) {
 	const queryClient = useQueryClient();
 	const isEdit = !!initialValues;
+
+	const { data: categories = [] } = useQuery(getCategoriesOptions());
+	const parentOptions = categories.filter(
+		(c) => c.parentId === null && c.id !== initialValues?.id,
+	);
+	const hasSubcategories = categories.some(
+		(c) => c.parentId === initialValues?.id,
+	);
 
 	const createConfig = useCreateCategory();
 	const updateConfig = useUpdateCategory();
@@ -48,10 +60,22 @@ export function CategoryForm({ initialValues, onSuccess }: CategoryFormProps) {
 			title: initialValues?.title ?? "",
 			description: initialValues?.description ?? "",
 			thumbnail: initialValues?.thumbnail ?? "",
+			parentCategoryId: initialValues?.parentId
+				? String(initialValues.parentId)
+				: NO_PARENT,
 		},
 		validators: { onSubmit: categorySchema },
 		onSubmit: async ({ value }) => {
-			mutation.mutate(value);
+			const { parentCategoryId, ...rest } = value;
+			mutation.mutate({
+				...rest,
+				parentId:
+					parentCategoryId === NO_PARENT
+						? isEdit
+							? null
+							: undefined
+						: Number(parentCategoryId),
+			});
 		},
 	});
 
@@ -86,6 +110,30 @@ export function CategoryForm({ initialValues, onSuccess }: CategoryFormProps) {
 								folder="categories"
 								uploadLabel="Upload thumbnail"
 							/>
+						)}
+					</form.AppField>
+
+					<form.AppField name="parentCategoryId">
+						{(field) => (
+							<>
+								<field.SelectField
+									label="Parent category"
+									disabled={hasSubcategories}
+									options={[
+										{ label: "None (top-level category)", value: NO_PARENT },
+										...parentOptions.map((c) => ({
+											label: c.title,
+											value: String(c.id),
+										})),
+									]}
+								/>
+								{hasSubcategories && (
+									<FieldDescription>
+										This category already has subcategories, so it can't become
+										one itself.
+									</FieldDescription>
+								)}
+							</>
 						)}
 					</form.AppField>
 				</FieldGroup>
