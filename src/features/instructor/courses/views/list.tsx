@@ -2,7 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import type { SortingState } from "@tanstack/react-table";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
@@ -10,8 +9,14 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SearchInput } from "#/components/shared/search-input";
-import { DataTable } from "#/components/shared/table/data-table";
 import { Button } from "#/components/ui/button";
+import {
+	Pagination,
+	PaginationContent,
+	PaginationItem,
+	PaginationNext,
+	PaginationPrevious,
+} from "#/components/ui/pagination";
 import {
 	Select,
 	SelectContent,
@@ -19,7 +24,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
-import { getInstructorCourseColumns } from "#/features/instructor/courses/components/course-columns";
 import { useDeleteCourse } from "#/features/instructor/courses/mutations";
 import { getInstructorCoursesPageOptions } from "#/features/instructor/courses/queries";
 import {
@@ -29,6 +33,7 @@ import {
 import type { CourseSortField } from "#/features/instructor/courses/services";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { CoursesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
+import { CourseItemList } from "#/features/shared/courses/components/course-item-list";
 
 export function CoursesView() {
 	const navigate = useNavigate({ from: "/instructor/courses/" });
@@ -56,9 +61,6 @@ export function CoursesView() {
 	const courses = data?.data ?? [];
 	const hasFilters =
 		!!search || status !== ALL || review !== ALL || category !== ALL;
-	const columns = getInstructorCourseColumns(setDeletingId);
-
-	const sorting: SortingState = [{ id: sortBy, desc: sortOrder === "desc" }];
 
 	const patch = (next: Partial<ICoursesListSearch>) =>
 		navigate({
@@ -146,64 +148,80 @@ export function CoursesView() {
 					</>
 				}
 			>
-				<DataTable
-					columns={columns}
-					emptyMessage={
-						hasFilters ? (
-							<EmptyState
-								art={<CoursesEmptyArt />}
-								title="No courses match these filters."
-								action={
-									<Button variant="outline" onClick={clearFilters}>
-										Clear filters
-									</Button>
-								}
-							/>
-						) : (
-							<EmptyState
-								art={<CoursesEmptyArt />}
-								title="No courses yet, create your first one to get started."
-							/>
-						)
-					}
-					data={courses}
-					actions={
-						<Button
-							onClick={() => navigate({ to: "/instructor/courses/create" })}
-						>
-							<PlusIcon />
-							Create
-						</Button>
-					}
-					serverPagination={{
-						page,
-						canPrev: page > 1,
-						canNext: !!data?.hasMore,
-						onPrev: () =>
-							navigate({
-								search: (prev) => ({ ...prev, page: page - 1 }),
-								replace: true,
-							}),
-						onNext: () =>
-							navigate({
-								search: (prev) => ({ ...prev, page: page + 1 }),
-								replace: true,
-							}),
-					}}
-					serverSorting={{
-						sorting,
-						onSortingChange: (updater) => {
-							const next =
-								typeof updater === "function" ? updater(sorting) : updater;
-							const first = next[0];
-							if (!first) return;
-							patch({
-								sortBy: first.id as ICoursesListSearch["sortBy"],
-								sortOrder: first.desc ? "desc" : "asc",
-							});
-						},
-					}}
-				/>
+				{courses.length === 0 ? (
+					<EmptyState
+						art={<CoursesEmptyArt />}
+						title={
+							hasFilters
+								? "No courses match these filters."
+								: "No courses yet, create your first one to get started."
+						}
+						action={
+							hasFilters ? (
+								<Button variant="outline" onClick={clearFilters}>
+									Clear filters
+								</Button>
+							) : undefined
+						}
+					/>
+				) : (
+					<>
+						<CourseItemList
+							courses={courses}
+							detailsRoute="/instructor/courses/$courseId"
+							editRoute="/instructor/courses/$courseId/edit"
+							onDelete={setDeletingId}
+							showReadiness
+						/>
+						<div className="mt-6 flex items-center justify-between">
+							<Button
+								onClick={() => navigate({ to: "/instructor/courses/create" })}
+							>
+								<PlusIcon />
+								Create
+							</Button>
+							<Pagination className="w-auto">
+								<PaginationContent>
+									<PaginationItem>
+										<PaginationPrevious
+											onClick={() =>
+												navigate({
+													search: (prev) => ({ ...prev, page: page - 1 }),
+													replace: true,
+												})
+											}
+											aria-disabled={page <= 1}
+											className={
+												page <= 1 ? "pointer-events-none opacity-50" : undefined
+											}
+										/>
+									</PaginationItem>
+									<PaginationItem>
+										<span className="text-sm text-muted-foreground">
+											Page {page}
+										</span>
+									</PaginationItem>
+									<PaginationItem>
+										<PaginationNext
+											onClick={() =>
+												navigate({
+													search: (prev) => ({ ...prev, page: page + 1 }),
+													replace: true,
+												})
+											}
+											aria-disabled={!data?.hasMore}
+											className={
+												!data?.hasMore
+													? "pointer-events-none opacity-50"
+													: undefined
+											}
+										/>
+									</PaginationItem>
+								</PaginationContent>
+							</Pagination>
+						</div>
+					</>
+				)}
 			</ListCard>
 
 			<DeleteDialog

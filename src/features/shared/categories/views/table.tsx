@@ -216,7 +216,7 @@ export function CategoriesTable({ createTo, editTo }: CategoriesTableProps) {
 									childCount={children.length}
 								/>
 								{visibleChildren.length > 0 && (
-									<ItemGroup className="ml-6 border-l pl-4">
+									<ItemGroup className="ml-6 w-auto border-l pl-4">
 										{visibleChildren.map((child) => (
 											<CategoryCard
 												key={child.id}
