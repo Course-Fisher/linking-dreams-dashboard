@@ -41,6 +41,8 @@ export function ResourcePreviewDialog({
 					<p className="text-sm text-muted-foreground">No description.</p>
 				)}
 
+				<AttachmentList files={item.files} />
+
 				{item.url && (
 					<Button variant="outline" size="sm" className="self-start" asChild>
 						<a href={item.url} target="_blank" rel="noopener noreferrer">
@@ -49,8 +51,6 @@ export function ResourcePreviewDialog({
 						</a>
 					</Button>
 				)}
-
-				<AttachmentList files={item.files} />
 			</div>
 		</ViewDialog>
 	);

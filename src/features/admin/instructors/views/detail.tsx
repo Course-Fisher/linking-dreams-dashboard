@@ -248,14 +248,7 @@ export function InstructorDetailView({
 													No file attached, the details are in the About tab.
 												</p>
 											) : (
-												<AttachmentList
-													files={doc.files.map((file) => ({
-														id: file.id,
-														url: file.downloadUrl ?? file.url,
-														name: file.name,
-													}))}
-													size="default"
-												/>
+												<AttachmentList files={doc.files} size="default" />
 											)}
 										</div>
 									))}

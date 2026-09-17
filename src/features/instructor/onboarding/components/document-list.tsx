@@ -1,4 +1,3 @@
-import { AttachmentGroup } from "#/components/ui/attachment";
 import { DOCUMENT_TYPE_CATEGORIES } from "../constants";
 import type { IDocument } from "../types";
 import { DocumentItem } from "./document-item";
@@ -27,7 +26,7 @@ export function DocumentList({
 							{category.label}
 						</h4>
 					</div>
-					<AttachmentGroup className="flex-col">
+					<div className="flex flex-col gap-3">
 						{docs.map((document) => (
 							<DocumentItem
 								key={document.id}
@@ -35,7 +34,7 @@ export function DocumentList({
 								editable={editable}
 							/>
 						))}
-					</AttachmentGroup>
+					</div>
 				</div>
 			))}
 		</div>

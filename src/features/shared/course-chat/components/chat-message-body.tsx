@@ -6,7 +6,9 @@ export function ChatMessageBody({ message }: { message: IChatMessageRow }) {
 		<div className="flex flex-col gap-1">
 			<p className="whitespace-pre-wrap break-words">{message.body}</p>
 
-			<AttachmentList files={message.files} size="xs" />
+			{message.files.length > 0 && (
+				<AttachmentList files={message.files} size="xs" />
+			)}
 		</div>
 	);
 }
