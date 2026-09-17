@@ -101,10 +101,7 @@ export function AnnouncementForm({
 	const steps: StepDef<AnnouncementValues>[] = [
 		{
 			key: "message",
-			eyebrow: "Message",
-			title: "What do you want to say?",
-			description:
-				"Give it a clear title, the message, and a link if there is one.",
+			title: "Message",
 			art: MegaphoneArt,
 			multiline: true,
 			canAdvance: (v) =>
@@ -145,10 +142,7 @@ export function AnnouncementForm({
 		},
 		{
 			key: "audience-choice",
-			eyebrow: "Audience",
-			title: "Who is this for?",
-			description:
-				"Send it to everyone in this lesson, or target specific (enrolled) students.",
+			title: "Audience",
 			art: AudienceArt,
 			canAdvance: () => true,
 			render: () => (
@@ -167,9 +161,7 @@ export function AnnouncementForm({
 	if (showAudience) {
 		steps.push({
 			key: "audience",
-			eyebrow: "Audience",
-			title: "Which students?",
-			description: "Pick the students who should see and be notified of this.",
+			title: "Students",
 			art: AudienceArt,
 			canAdvance: () => studentIds.length > 0,
 			render: () => (

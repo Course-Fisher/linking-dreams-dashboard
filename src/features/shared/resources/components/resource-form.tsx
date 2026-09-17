@@ -135,9 +135,7 @@ export function ResourceForm({
 	const steps: StepDef<ResourceValues>[] = [
 		{
 			key: "details",
-			eyebrow: "Details",
-			title: "What are you adding?",
-			description: "Give the resource a title and pick its type.",
+			title: "Details",
 			art: ResourceArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
@@ -166,10 +164,7 @@ export function ResourceForm({
 		},
 		{
 			key: "content",
-			eyebrow: "Content",
-			title: "Add the content",
-			description:
-				"Attach files, paste a link, or write the material, depending on the type you chose.",
+			title: "Content",
 			art: LessonContentArt,
 			multiline: true,
 			fullWidth: true,
@@ -229,10 +224,7 @@ export function ResourceForm({
 		},
 		{
 			key: "access",
-			eyebrow: "Access",
-			title: "Who can see this?",
-			description:
-				"Free resources are visible to everyone; otherwise students must be enrolled.",
+			title: "Access",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
@@ -262,9 +254,7 @@ export function ResourceForm({
 	if (showStudentPicker) {
 		steps.push({
 			key: "audience",
-			eyebrow: "Audience",
-			title: "Which students?",
-			description: "Pick the students who should get this resource.",
+			title: "Students",
 			art: AudienceArt,
 			canAdvance: (_v) => studentIds.length > 0,
 			render: () => (

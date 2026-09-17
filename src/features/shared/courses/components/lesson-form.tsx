@@ -45,9 +45,7 @@ export function LessonForm({
 	const steps: StepDef<LessonValues>[] = [
 		{
 			key: "basics",
-			eyebrow: "Basics",
-			title: "What's this lesson?",
-			description: "Give the lesson a title.",
+			title: "Basics",
 			art: LessonBasicsArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
@@ -76,9 +74,7 @@ export function LessonForm({
 		},
 		{
 			key: "video",
-			eyebrow: "Video",
-			title: "Add a video link",
-			description: "Optional, paste a hosted video URL for this lesson.",
+			title: "Video",
 			art: LessonContentArt,
 			canAdvance: () => true,
 			render: () => (

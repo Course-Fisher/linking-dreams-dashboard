@@ -174,9 +174,7 @@ export function SendNotificationDialog({
 	const steps: StepDef<SendNotificationValues>[] = [
 		{
 			key: "type-audience",
-			eyebrow: "Type",
-			title: "What is this, and who's it for?",
-			description: "Sets the badge shown in their notification bell.",
+			title: "Type and audience",
 			art: AudienceArt,
 			canAdvance: (v) => v.type.length > 0,
 			render: () => (
@@ -207,9 +205,7 @@ export function SendNotificationDialog({
 		},
 		{
 			key: "recipients",
-			eyebrow: "Recipients",
-			title: "Who exactly?",
-			description: "Narrow the audience you just picked down to the people.",
+			title: "Recipients",
 			art: AudienceArt,
 			canAdvance: (v) => {
 				if (v.audience === "students") return studentIds.length > 0;
@@ -279,10 +275,7 @@ export function SendNotificationDialog({
 		},
 		{
 			key: "message",
-			eyebrow: "Message",
-			title: "Write the message",
-			description:
-				"An image is optional, a plain text notification works too.",
+			title: "Message",
 			art: LessonContentArt,
 			canAdvance: (v) => v.message.trim().length > 0,
 			multiline: true,

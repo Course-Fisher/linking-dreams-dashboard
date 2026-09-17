@@ -89,6 +89,56 @@ export function CoursesView() {
 				loading={
 					<LoadingState art={<CoursesEmptyArt />} text="Loading courses…" />
 				}
+				toolbar={
+					<>
+						<SearchInput
+							placeholder="Search courses..."
+							onSearch={applyFilter(setSearch)}
+							className="w-full sm:max-w-sm"
+						/>
+						<Select value={status} onValueChange={applyFilter(setStatus)}>
+							<SelectTrigger className="w-full sm:w-36">
+								<SelectValue placeholder="Visibility" />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="all">Any visibility</SelectItem>
+								<SelectItem value="published">Published</SelectItem>
+								<SelectItem value="draft">Unpublished</SelectItem>
+							</SelectContent>
+						</Select>
+						<Select
+							value={reviewStatus}
+							onValueChange={applyFilter(setReviewStatus)}
+						>
+							<SelectTrigger className="w-full sm:w-40">
+								<SelectValue placeholder="Review status" />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="all">Any review status</SelectItem>
+								<SelectItem value="draft">Draft</SelectItem>
+								<SelectItem value="pending">Pending review</SelectItem>
+								<SelectItem value="reviewed">Reviewed</SelectItem>
+								<SelectItem value="rejected">Rejected</SelectItem>
+							</SelectContent>
+						</Select>
+						<Select
+							value={categoryId}
+							onValueChange={applyFilter(setCategoryId)}
+						>
+							<SelectTrigger className="w-full sm:w-44">
+								<SelectValue placeholder="Category" />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="all">All categories</SelectItem>
+								{categories?.map((category) => (
+									<SelectItem key={category.id} value={String(category.id)}>
+										{category.title}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+					</>
+				}
 			>
 				<DataTable
 					columns={columns}
@@ -101,56 +151,6 @@ export function CoursesView() {
 						)
 					}
 					data={courses}
-					toolbar={
-						<>
-							<SearchInput
-								placeholder="Search courses..."
-								onSearch={applyFilter(setSearch)}
-								className="w-full sm:max-w-sm"
-							/>
-							<Select value={status} onValueChange={applyFilter(setStatus)}>
-								<SelectTrigger className="w-full sm:w-36">
-									<SelectValue placeholder="Visibility" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="all">Any visibility</SelectItem>
-									<SelectItem value="published">Published</SelectItem>
-									<SelectItem value="draft">Unpublished</SelectItem>
-								</SelectContent>
-							</Select>
-							<Select
-								value={reviewStatus}
-								onValueChange={applyFilter(setReviewStatus)}
-							>
-								<SelectTrigger className="w-full sm:w-40">
-									<SelectValue placeholder="Review status" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="all">Any review status</SelectItem>
-									<SelectItem value="draft">Draft</SelectItem>
-									<SelectItem value="pending">Pending review</SelectItem>
-									<SelectItem value="reviewed">Reviewed</SelectItem>
-									<SelectItem value="rejected">Rejected</SelectItem>
-								</SelectContent>
-							</Select>
-							<Select
-								value={categoryId}
-								onValueChange={applyFilter(setCategoryId)}
-							>
-								<SelectTrigger className="w-full sm:w-44">
-									<SelectValue placeholder="Category" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="all">All categories</SelectItem>
-									{categories?.map((category) => (
-										<SelectItem key={category.id} value={String(category.id)}>
-											{category.title}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-						</>
-					}
 					serverPagination={{
 						page,
 						canPrev: page > 1,

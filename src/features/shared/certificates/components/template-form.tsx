@@ -69,9 +69,7 @@ export function CertificateTemplateForm({
 	const steps: StepDef<CertificateValues>[] = [
 		{
 			key: "brand",
-			eyebrow: "Brand",
 			title: "Add your logo and color",
-			description: "Shown at the top of every certificate for this course.",
 			art: CertificateBrandArt,
 			canAdvance: () => true,
 			render: () => (
@@ -99,9 +97,7 @@ export function CertificateTemplateForm({
 		},
 		{
 			key: "text",
-			eyebrow: "Wording",
 			title: "Write the certificate text",
-			description: "Placeholders: {studentName}, {courseName}, {date}, {uid}",
 			art: CertificateTextArt,
 			canAdvance: (v) => v.title.trim().length > 0 && v.body.trim().length > 0,
 			multiline: true,
@@ -120,6 +116,7 @@ export function CertificateTemplateForm({
 							<field.TextareaField
 								label="Body"
 								placeholder="This is to certify that {studentName}…"
+								description="Placeholders: {studentName}, {courseName}, {date}, {uid}"
 								rows={4}
 							/>
 						)}
@@ -129,9 +126,7 @@ export function CertificateTemplateForm({
 		},
 		{
 			key: "signature",
-			eyebrow: "Signature",
 			title: "Sign it",
-			description: "Optional, shown at the bottom of the certificate.",
 			art: CertificateSignatureArt,
 			canAdvance: () => true,
 			render: () => (
@@ -168,10 +163,7 @@ export function CertificateTemplateForm({
 		},
 		{
 			key: "active",
-			eyebrow: "Publish",
 			title: "Turn it on",
-			description:
-				"Issues certificates for this course automatically on completion, and lets you issue them manually.",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (

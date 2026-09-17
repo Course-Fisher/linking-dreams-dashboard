@@ -259,9 +259,7 @@ export function TransactionEditDialog({
 	const steps: StepDef<FormValues>[] = [
 		{
 			key: "status",
-			eyebrow: "Details",
-			title: "Transaction Status",
-			description: "Update the status of this transaction.",
+			title: "Details",
 			art: StatusArt,
 			render: () => (
 				<div className="flex flex-col gap-4">
@@ -285,9 +283,7 @@ export function TransactionEditDialog({
 		},
 		{
 			key: "images",
-			eyebrow: "Images",
-			title: "Images & Documents",
-			description: "Upload invoice, bill image, and system payment proof.",
+			title: "Images",
 			art: BillImageArt,
 			render: () => (
 				<div className="flex flex-col gap-4">

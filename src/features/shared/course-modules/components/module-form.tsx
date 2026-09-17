@@ -342,10 +342,7 @@ function ModuleFormFields({
 		if (!isEdit && canManageOffers) {
 			steps.push({
 				key: "type",
-				eyebrow: isEdit ? "Edit" : "New",
 				title: "What goes in this slot?",
-				description:
-					"Only a live class is a real teaching session. The other four are notices in the day-wise strip, they differ by what the student is being asked to do.",
 				art: LessonBasicsArt,
 				canAdvance: () => true,
 				render: () => (
@@ -358,11 +355,9 @@ function ModuleFormFields({
 
 		steps.push({
 			key: "details",
-			eyebrow: isEdit ? "Edit" : "New",
 			title: isEdit
 				? `Edit this ${SLOT_NOUN[values.type ?? "regular"] ?? "class"}`
 				: `Name this ${SLOT_NOUN[values.type ?? "regular"] ?? "live class"}`,
-			description: "Give it a title and say what it covers.",
 			art: LessonBasicsArt,
 			canAdvance: (v) =>
 				v.title.trim().length > 0 && stripHtml(v.description).trim().length > 0,
@@ -396,10 +391,7 @@ function ModuleFormFields({
 		if (isOffer) {
 			steps.push({
 				key: "offerLayout",
-				eyebrow: "Offer",
 				title: "How should this offer appear?",
-				description:
-					"Choose the layout, the next step asks for what it needs.",
 				art: OfferLayoutArt,
 				canAdvance: (v) => !!v.offerData?.layout,
 				render: () => (
@@ -412,9 +404,7 @@ function ModuleFormFields({
 			if (layout === "choices") {
 				steps.push({
 					key: "offerChoices",
-					eyebrow: "Offer",
-					title: "Add the choices",
-					description: `What a student can pick from, at least ${MIN_FILLED_CHOICES} of the ${CHOICE_SLOTS} slots.`,
+					title: `Add the choices (at least ${MIN_FILLED_CHOICES} of ${CHOICE_SLOTS})`,
 					art: OfferChoicesArt,
 					canAdvance: (v) =>
 						filledChoices(v.offerData?.choices).length >= MIN_FILLED_CHOICES,
@@ -433,9 +423,7 @@ function ModuleFormFields({
 
 			steps.push({
 				key: "offerImage",
-				eyebrow: "Offer",
-				title: "Add an image",
-				description: "Optional, a banner shown with the offer.",
+				title: "Add an image (optional)",
 				art: OfferImageArt,
 				canAdvance: () => true,
 				render: () => (
@@ -453,10 +441,7 @@ function ModuleFormFields({
 		} else {
 			steps.push({
 				key: "links",
-				eyebrow: "Schedule",
 				title: "When and where does it happen?",
-				description:
-					"Pick the day, then add the meeting link and, once available, the recording link.",
 				art: LinkArt,
 				canAdvance: (v) => !!v.date?.trim(),
 				render: () => (
@@ -497,10 +482,7 @@ function ModuleFormFields({
 
 		steps.push({
 			key: "publish",
-			eyebrow: "Publish",
 			title: "Publish and set the status",
-			description:
-				"Only published classes are visible to students, and only they can carry a status.",
 			art: ScheduleArt,
 			canAdvance: (v) =>
 				!v.isPublished ||

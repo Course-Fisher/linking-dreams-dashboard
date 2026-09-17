@@ -7,10 +7,9 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SearchInput } from "#/components/shared/search-input";
+import { SelectFilter } from "#/components/shared/select-filter";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { FieldLabel } from "#/components/ui/field";
-import { RadioGroup, RadioGroupItem } from "#/components/ui/radio-group";
 import { Spinner } from "#/components/ui/spinner";
 import { BannerEmptyArt } from "#/features/admin/banners/components/banner-illustrations";
 import { getBannersOptions } from "#/features/admin/banners/queries";
@@ -23,8 +22,8 @@ const GRID = "grid gap-4 sm:grid-cols-2 xl:grid-cols-3";
 
 type StatusFilter = "all" | "published" | "draft";
 
-const STATUS_ITEMS: { value: StatusFilter; label: string }[] = [
-	{ value: "all", label: "All statuses" },
+const STATUS_ITEMS = [
+	{ value: "all", label: "All Status" },
 	{ value: "published", label: "Published" },
 	{ value: "draft", label: "Draft" },
 ];
@@ -83,44 +82,29 @@ export function BannersView() {
 						</Button>
 					) : undefined
 				}
-				meta={
-					<div className="flex flex-col gap-2 pt-1 @md/card-header:flex-row @md/card-header:items-center">
+				toolbar={
+					<>
 						<SearchInput
 							value={q}
 							onSearch={setSearch}
 							placeholder="Search banners…"
-							className="w-full @md/card-header:w-64"
+							className="w-full sm:w-64"
 						/>
-						<RadioGroup
+						<SelectFilter
 							value={status}
 							onValueChange={setStatus}
-							className="flex flex-row flex-wrap items-center gap-2"
-						>
-							{STATUS_ITEMS.map((item) => (
-								<FieldLabel
-									key={item.value}
-									htmlFor={`banner-status-${item.value}`}
-									className="w-fit flex-row items-center gap-2 rounded-md border bg-background px-3 py-1.5 text-sm font-normal transition-colors has-data-checked:border-primary has-data-checked:text-primary"
-								>
-									<RadioGroupItem
-										value={item.value}
-										id={`banner-status-${item.value}`}
-									/>
-									{item.label}
-								</FieldLabel>
-							))}
-						</RadioGroup>
+							placeholder="Filter by status"
+							className="w-full sm:w-40"
+							items={STATUS_ITEMS}
+						/>
 						{!isLoading && (
-							<Badge
-								variant="secondary"
-								className="self-start @md/card-header:ml-auto @md/card-header:self-auto"
-							>
+							<Badge variant="secondary" className="ml-auto">
 								{banners.length}
 								{hasNextPage ? "+" : ""}{" "}
 								{banners.length === 1 ? "banner" : "banners"}
 							</Badge>
 						)}
-					</div>
+					</>
 				}
 				isLoading={isLoading}
 				loading={

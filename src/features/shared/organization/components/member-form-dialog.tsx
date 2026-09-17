@@ -87,11 +87,7 @@ export function MemberFormDialog({
 	const steps: StepDef<MemberFormShape>[] = [
 		{
 			key: "credentials",
-			eyebrow: "Account",
 			title: isEdit ? "Sign-in details" : "Create the sign-in",
-			description: isEdit
-				? "Update their name, username, or password. Leave the password blank to keep the current one."
-				: "No email is sent. Give the username and password to the member yourself, they sign in with those at the admin console.",
 			art: MemberCredentialsArt,
 			canAdvance: (v) =>
 				v.name.trim().length > 0 &&
@@ -142,10 +138,7 @@ export function MemberFormDialog({
 		},
 		{
 			key: "role",
-			eyebrow: "Access",
 			title: "Pick their role",
-			description:
-				"The role carries both the permissions and the course access, edit the role itself to change either.",
 			art: RolePermissionsArt,
 			canAdvance: (v) => v.role.trim().length > 0,
 			render: () => (

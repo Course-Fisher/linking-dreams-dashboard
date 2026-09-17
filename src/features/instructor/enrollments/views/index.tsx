@@ -96,6 +96,27 @@ export function EnrollmentsView() {
 						text="Loading enrollments…"
 					/>
 				}
+				toolbar={
+					<>
+						<Combobox
+							items={courseOptions}
+							value={courseId}
+							onSelect={(value) => patch({ courseId: value })}
+							placeholder="Filter by course"
+							emptyText="No courses found"
+							isLoading={courseOptionsLoading}
+							className="w-full sm:w-64"
+						/>
+						<SelectFilter
+							value={status}
+							onValueChange={(value) =>
+								patch({ status: value as IEnrollmentsListSearch["status"] })
+							}
+							placeholder="Filter by status"
+							items={STATUS_ITEMS}
+						/>
+					</>
+				}
 			>
 				{isError ? (
 					<ErrorState
@@ -133,27 +154,6 @@ export function EnrollmentsView() {
 								art={<EnrollmentsEmptyArt />}
 								title="No enrollments found, they'll show up here once students join."
 							/>
-						}
-						toolbar={
-							<>
-								<Combobox
-									items={courseOptions}
-									value={courseId}
-									onSelect={(value) => patch({ courseId: value })}
-									placeholder="Filter by course"
-									emptyText="No courses found"
-									isLoading={courseOptionsLoading}
-									className="w-full sm:w-64"
-								/>
-								<SelectFilter
-									value={status}
-									onValueChange={(value) =>
-										patch({ status: value as IEnrollmentsListSearch["status"] })
-									}
-									placeholder="Filter by status"
-									items={STATUS_ITEMS}
-								/>
-							</>
 						}
 					/>
 				)}

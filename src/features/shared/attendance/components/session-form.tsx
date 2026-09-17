@@ -81,10 +81,7 @@ export function SessionForm({
 	const steps: StepDef<SessionValues>[] = [
 		{
 			key: "details",
-			eyebrow: "Details",
 			title: "Name this session",
-			description:
-				"Give your live class a clear title so students know what to expect when it lands on their schedule.",
 			art: LessonBasicsArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
@@ -101,10 +98,7 @@ export function SessionForm({
 		},
 		{
 			key: "schedule",
-			eyebrow: "Schedule",
 			title: "When does it happen?",
-			description:
-				"Pick the date and time for the session, and optionally how long it runs so students can plan around it.",
 			art: ScheduleArt,
 			canAdvance: (v) => v.scheduledAt !== "",
 			render: () => (
@@ -126,10 +120,7 @@ export function SessionForm({
 		},
 		{
 			key: "link",
-			eyebrow: "Link",
 			title: "Add a meeting link",
-			description:
-				"Drop in the Google Meet, Zoom, or other link students will use to join. You can always add it later.",
 			art: LinkArt,
 			canAdvance: () => true,
 			render: () => (
@@ -146,10 +137,7 @@ export function SessionForm({
 		},
 		{
 			key: "section",
-			eyebrow: "Scope",
 			title: "Where does this belong?",
-			description:
-				"Keep it course-wide, or attach it to a specific section so only that part of the curriculum shows it.",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (

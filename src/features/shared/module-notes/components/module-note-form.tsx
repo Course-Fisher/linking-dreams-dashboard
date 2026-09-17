@@ -108,9 +108,7 @@ export function ModuleNoteForm({
 	const steps: StepDef<ModuleNoteValues>[] = [
 		{
 			key: "note",
-			eyebrow: "Note",
-			title: "What's the note about?",
-			description: "Give it a clear title and write the note.",
+			title: "Note",
 			art: NoteArt,
 			multiline: true,
 			canAdvance: (v) =>
@@ -140,9 +138,7 @@ export function ModuleNoteForm({
 		},
 		{
 			key: "files",
-			eyebrow: "Files",
-			title: "Attach files (optional)",
-			description: "Add any files students should have alongside this note.",
+			title: "Files",
 			art: ResourceArt,
 			canAdvance: () => true,
 			render: () => (
@@ -158,10 +154,7 @@ export function ModuleNoteForm({
 	if (!presetStudentId) {
 		steps.push({
 			key: "audience-choice",
-			eyebrow: "Audience",
-			title: "Who is this for?",
-			description:
-				"Share it with everyone in this live class, or target specific (enrolled) students.",
+			title: "Audience",
 			art: AudienceArt,
 			canAdvance: () => true,
 			render: () => (
@@ -180,9 +173,7 @@ export function ModuleNoteForm({
 	if (showAudience) {
 		steps.push({
 			key: "audience",
-			eyebrow: "Audience",
-			title: "Which students?",
-			description: "Pick the students who should see this note.",
+			title: "Students",
 			art: AudienceArt,
 			canAdvance: () => studentIds.length > 0,
 			render: () => (

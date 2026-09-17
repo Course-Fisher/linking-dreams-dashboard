@@ -136,9 +136,7 @@ export function ModuleResourceForm({
 	const steps: StepDef<ModuleResourceValues>[] = [
 		{
 			key: "details",
-			eyebrow: "Details",
-			title: "What are you adding?",
-			description: "Give the resource a title and pick its type.",
+			title: "Details",
 			art: ResourceArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
@@ -167,10 +165,7 @@ export function ModuleResourceForm({
 		},
 		{
 			key: "content",
-			eyebrow: "Content",
-			title: "Add the content",
-			description:
-				"Attach files, paste a link, or write the material, depending on the type you chose.",
+			title: "Content",
 			art: LessonContentArt,
 			multiline: true,
 			fullWidth: true,
@@ -233,9 +228,7 @@ export function ModuleResourceForm({
 	if (!presetStudentId) {
 		steps.push({
 			key: "access",
-			eyebrow: "Audience",
-			title: "Who can see this?",
-			description: "Share with everyone in the module, or pick students.",
+			title: "Audience",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
@@ -254,9 +247,7 @@ export function ModuleResourceForm({
 	if (showStudentPicker) {
 		steps.push({
 			key: "audience",
-			eyebrow: "Audience",
-			title: "Which students?",
-			description: "Pick the students who should get this resource.",
+			title: "Students",
 			art: AudienceArt,
 			canAdvance: (_v) => studentIds.length > 0,
 			render: () => (

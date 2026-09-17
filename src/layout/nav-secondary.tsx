@@ -77,6 +77,64 @@ export function NavSecondary({
 	const iconMode = state === "collapsed" && !isMobile;
 	const groupHasActive = visible.some((item) => item.url && isActive(item.url));
 	const effectiveOpen = iconMode || open || groupHasActive;
+	const isCollapsible = visible.length > 1;
+
+	const menu = (
+		<SidebarMenu>
+			{visible.map((item) => {
+				const title = t(item.titleKey);
+				return (
+					<SidebarMenuItem key={item.titleKey} data-tour={item.tourId}>
+						{disabled ? (
+							<SidebarMenuButton
+								disabled
+								tooltip={title}
+								className={menuButtonClass}
+							>
+								<span className={iconClass}>{item.icon}</span>
+								<span>{title}</span>
+							</SidebarMenuButton>
+						) : item.onClick ? (
+							<SidebarMenuButton
+								tooltip={title}
+								className={menuButtonClass}
+								onClick={() => {
+									closeOnMobile();
+									item.onClick();
+								}}
+							>
+								<span className={iconClass}>{item.icon}</span>
+								<span>{title}</span>
+							</SidebarMenuButton>
+						) : (
+							<SidebarMenuButton
+								asChild
+								isActive={isActive(item.url)}
+								tooltip={title}
+								className={menuButtonClass}
+							>
+								<Link to={item.url} onClick={closeOnMobile}>
+									<span className={iconClass}>{item.icon}</span>
+									<span>{title}</span>
+								</Link>
+							</SidebarMenuButton>
+						)}
+					</SidebarMenuItem>
+				);
+			})}
+		</SidebarMenu>
+	);
+
+	if (!isCollapsible) {
+		return (
+			<SidebarGroup>
+				<SidebarGroupLabel className="text-[11px] font-medium uppercase tracking-wider text-sidebar-foreground/50">
+					{t(titleKey)}
+				</SidebarGroupLabel>
+				<SidebarGroupContent>{menu}</SidebarGroupContent>
+			</SidebarGroup>
+		);
+	}
 
 	return (
 		<Collapsible open={effectiveOpen} onOpenChange={handleOpenChange} asChild>
@@ -88,51 +146,7 @@ export function NavSecondary({
 					</SidebarGroupLabel>
 				</CollapsibleTrigger>
 				<CollapsibleContent>
-					<SidebarGroupContent>
-						<SidebarMenu>
-							{visible.map((item) => {
-								const title = t(item.titleKey);
-								return (
-									<SidebarMenuItem key={item.titleKey} data-tour={item.tourId}>
-										{disabled ? (
-											<SidebarMenuButton
-												disabled
-												tooltip={title}
-												className={menuButtonClass}
-											>
-												<span className={iconClass}>{item.icon}</span>
-												<span>{title}</span>
-											</SidebarMenuButton>
-										) : item.onClick ? (
-											<SidebarMenuButton
-												tooltip={title}
-												className={menuButtonClass}
-												onClick={() => {
-													closeOnMobile();
-													item.onClick();
-												}}
-											>
-												<span className={iconClass}>{item.icon}</span>
-												<span>{title}</span>
-											</SidebarMenuButton>
-										) : (
-											<SidebarMenuButton
-												asChild
-												isActive={isActive(item.url)}
-												tooltip={title}
-												className={menuButtonClass}
-											>
-												<Link to={item.url} onClick={closeOnMobile}>
-													<span className={iconClass}>{item.icon}</span>
-													<span>{title}</span>
-												</Link>
-											</SidebarMenuButton>
-										)}
-									</SidebarMenuItem>
-								);
-							})}
-						</SidebarMenu>
-					</SidebarGroupContent>
+					<SidebarGroupContent>{menu}</SidebarGroupContent>
 				</CollapsibleContent>
 			</SidebarGroup>
 		</Collapsible>

@@ -52,6 +52,7 @@ export function InstructorNotificationsView() {
 						text="Loading notifications…"
 					/>
 				}
+				toolbar={<NotificationFilters />}
 			>
 				<ServerDataTable
 					columns={getNotificationColumns({
@@ -95,7 +96,6 @@ export function InstructorNotificationsView() {
 							replace: true,
 						});
 					}}
-					toolbar={<NotificationFilters />}
 				/>
 			</ListCard>
 

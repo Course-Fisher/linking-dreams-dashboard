@@ -41,9 +41,7 @@ export function SectionForm({
 	const steps: StepDef<SectionValues>[] = [
 		{
 			key: "title",
-			eyebrow: "Details",
 			title: "Name this section",
-			description: "Group related lessons under a clear heading.",
 			art: SectionDetailsArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (

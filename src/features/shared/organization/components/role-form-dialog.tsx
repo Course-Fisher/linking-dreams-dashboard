@@ -94,11 +94,7 @@ export function RoleFormDialog({
 	const steps: StepDef<RoleFormValues>[] = [
 		{
 			key: "name",
-			eyebrow: isEdit ? "Edit" : "New",
 			title: "Name this role",
-			description: isEdit
-				? "The role's identifier, locked once created."
-				: "A short, lowercase identifier. It can't be changed later.",
 			art: RoleIdentityArt,
 			fullWidth: true,
 			canAdvance: (v) => isEdit || v.name.trim().length > 0,
@@ -119,10 +115,7 @@ export function RoleFormDialog({
 		},
 		{
 			key: "reach",
-			eyebrow: "Access",
 			title: "How much of the platform does this role cover?",
-			description:
-				"Everything this role sees follows from here, courses, enrolments, transactions, learners, revenue and the activity log.",
 			art: RoleScopeArt,
 			fullWidth: true,
 			canAdvance: () => true,
@@ -138,10 +131,7 @@ export function RoleFormDialog({
 			? ([
 					{
 						key: "categories",
-						eyebrow: "Access",
 						title: "Which categories?",
-						description:
-							"Pick the categories this role works in. Instructors and their courses are narrowed from these in the next two steps.",
 						art: RoleScopeArt,
 						fullWidth: true,
 						canAdvance: () => !isEmptyScope,
@@ -151,10 +141,7 @@ export function RoleFormDialog({
 					},
 					{
 						key: "instructors",
-						eyebrow: "Access",
 						title: "Which instructors?",
-						description:
-							"The people teaching in the categories you picked. Leave it empty to cover all of them.",
 						art: RoleScopeArt,
 						fullWidth: true,
 						canAdvance: () => true,
@@ -164,10 +151,7 @@ export function RoleFormDialog({
 					},
 					{
 						key: "courses",
-						eyebrow: "Access",
 						title: "Which courses?",
-						description:
-							"What the levels above resolve to. Name individual courses, or leave it empty to take the lot.",
 						art: RoleScopeArt,
 						fullWidth: true,
 						canAdvance: () => true,
@@ -178,10 +162,7 @@ export function RoleFormDialog({
 		...populatedGroups.map(
 			(group): StepDef<RoleFormValues> => ({
 				key: `permissions-${group.key}`,
-				eyebrow: "Permissions",
 				title: group.label,
-				description:
-					"Tick what this role can do here. The switch takes everything a module offers.",
 				art: RolePermissionsArt,
 				fullWidth: true,
 				canAdvance: () => true,
@@ -203,9 +184,7 @@ export function RoleFormDialog({
 		),
 		{
 			key: "review",
-			eyebrow: "Review",
 			title: isEdit ? "Review your changes" : "Review this role",
-			description: "Check it over, this is what the role will be able to do.",
 			art: RoleReviewArt,
 			fullWidth: true,
 			canAdvance: () => true,

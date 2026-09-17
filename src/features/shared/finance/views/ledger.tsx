@@ -44,6 +44,12 @@ export function LedgerView({ filters, onFiltersChange }: LedgerViewProps) {
 			loading={
 				<LoadingState art={<FinanceEmptyArt />} text="Loading ledger…" />
 			}
+			toolbar={
+				<FinanceFilters
+					value={filters}
+					onChange={(next) => onFiltersChange({ ...filters, ...next, page: 1 })}
+				/>
+			}
 		>
 			<ServerDataTable
 				columns={ledgerColumns}
@@ -64,14 +70,6 @@ export function LedgerView({ filters, onFiltersChange }: LedgerViewProps) {
 				hasMore={data?.hasMore ?? false}
 				onPageChange={(next) => onFiltersChange({ ...filters, page: next })}
 				isFetching={isFetching}
-				toolbar={
-					<FinanceFilters
-						value={filters}
-						onChange={(next) =>
-							onFiltersChange({ ...filters, ...next, page: 1 })
-						}
-					/>
-				}
 			/>
 		</ListCard>
 	);

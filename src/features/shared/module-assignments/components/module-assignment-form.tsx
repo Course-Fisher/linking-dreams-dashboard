@@ -116,9 +116,7 @@ export function ModuleAssignmentForm({
 	const steps: StepDef<ModuleAssignmentValues>[] = [
 		{
 			key: "details",
-			eyebrow: "Assignment",
-			title: "What are students doing?",
-			description: "Give the assignment a title and describe the task.",
+			title: "Assignment",
 			art: LessonBasicsArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
@@ -146,9 +144,7 @@ export function ModuleAssignmentForm({
 		},
 		{
 			key: "schedule",
-			eyebrow: "Schedule",
 			title: "Due date & scoring",
-			description: "Optional, set a deadline and a max score.",
 			art: ScheduleArt,
 			canAdvance: () => true,
 			render: () => (
@@ -166,9 +162,7 @@ export function ModuleAssignmentForm({
 		},
 		{
 			key: "files",
-			eyebrow: "Files",
-			title: "Attach files (optional)",
-			description: "Add any reference material students need for this task.",
+			title: "Files",
 			art: ResourceArt,
 			canAdvance: () => true,
 			render: () => (
@@ -184,10 +178,7 @@ export function ModuleAssignmentForm({
 	if (!presetStudentId) {
 		steps.push({
 			key: "audience-choice",
-			eyebrow: "Audience",
-			title: "Who is this for?",
-			description:
-				"Assign it to everyone in this live class, or target specific (enrolled) students.",
+			title: "Audience",
 			art: AudienceArt,
 			canAdvance: () => true,
 			render: () => (
@@ -206,9 +197,7 @@ export function ModuleAssignmentForm({
 	if (showStudentPicker) {
 		steps.push({
 			key: "audience",
-			eyebrow: "Audience",
-			title: "Which students?",
-			description: "Pick the students who should get this assignment.",
+			title: "Students",
 			art: AudienceArt,
 			canAdvance: () => studentIds.length > 0,
 			render: () => (

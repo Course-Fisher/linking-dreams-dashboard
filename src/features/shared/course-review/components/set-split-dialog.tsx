@@ -34,10 +34,7 @@ export function SetSplitDialog({
 	const steps: StepDef<SplitValues>[] = [
 		{
 			key: "percentage",
-			eyebrow: "Revenue split",
 			title: isEdit ? "Edit the agreed split" : "Set the agreed split",
-			description:
-				"The percentage of every enrollment on this course the instructor keeps, as agreed outside the app.",
 			art: RevenueSplitArt,
 			canAdvance: () => true,
 			render: () => (

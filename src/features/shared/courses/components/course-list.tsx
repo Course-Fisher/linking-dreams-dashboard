@@ -72,28 +72,27 @@ function CourseItem({
 				{description && <ItemDescription>{description}</ItemDescription>}
 			</ItemContent>
 			<ItemActions>
+				<Badge variant={item.isPublished ? "success" : "neutral"}>
+					{item.isPublished ? "Published" : "Draft"}
+				</Badge>
 				<Badge
 					variant={
-						item.isPublished
-							? "success"
-							: item.status === "rejected"
-								? "danger"
-								: item.status === "pending"
-									? "warning"
-									: item.status === "reviewed"
-										? "info"
-										: "neutral"
+						item.status === "rejected"
+							? "danger"
+							: item.status === "pending"
+								? "warning"
+								: item.status === "reviewed"
+									? "info"
+									: "neutral"
 					}
 				>
-					{item.isPublished
-						? "Published"
-						: item.status === "rejected"
-							? "Failed"
-							: item.status === "pending"
-								? "Pending review"
-								: item.status === "reviewed"
-									? "Scheduled"
-									: "Draft"}
+					{item.status === "rejected"
+						? "Rejected"
+						: item.status === "pending"
+							? "Pending review"
+							: item.status === "reviewed"
+								? "Reviewed"
+								: "Not submitted"}
 				</Badge>
 				<Button
 					variant="ghost"

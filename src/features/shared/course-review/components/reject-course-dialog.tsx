@@ -32,10 +32,7 @@ export function RejectCourseDialog({
 	const steps: StepDef<RejectValues>[] = [
 		{
 			key: "message",
-			eyebrow: "Reject",
 			title: "Reject this course?",
-			description:
-				"Unlike requesting changes, this is a final verdict, the course is marked rejected instead of going back to draft. The instructor can still resubmit later. Explain why.",
 			art: RejectCourseArt,
 			canAdvance: (v) => v.message.trim().length > 0,
 			multiline: true,
@@ -45,6 +42,7 @@ export function RejectCourseDialog({
 						<field.TextareaField
 							label="Reason for rejection"
 							placeholder="e.g. Course content doesn't meet our quality guidelines…"
+							description="This is a final verdict, the course is marked rejected instead of going back to draft. The instructor can still resubmit later."
 						/>
 					)}
 				</form.AppField>

@@ -32,10 +32,7 @@ export function RequestChangesDialog({
 	const steps: StepDef<RequestChangesValues>[] = [
 		{
 			key: "message",
-			eyebrow: "Request changes",
 			title: "What needs to change?",
-			description:
-				"This sends the course back to draft so the instructor can revise and resubmit.",
 			art: RequestChangesArt,
 			canAdvance: (v) => v.message.trim().length > 0,
 			multiline: true,

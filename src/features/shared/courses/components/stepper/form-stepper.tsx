@@ -8,9 +8,7 @@ import { cn } from "#/lib/utils";
 
 export interface StepDef<TValues> {
 	key: string;
-	eyebrow: string;
 	title: string;
-	description: string;
 	art: (props: { className?: string }) => ReactNode;
 	canAdvance: (values: TValues) => boolean;
 	blockedReason?: (values: TValues) => string | null;
@@ -228,19 +226,9 @@ export function FormStepper<TValues>({
 								transition={transition}
 								className={cn("flex flex-col", contentClassName)}
 							>
-								{current.eyebrow && (
-									<span className="text-xs text-muted-foreground">
-										{current.eyebrow}
-									</span>
-								)}
-								<h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+								<h2 className="text-2xl font-bold tracking-tight text-foreground">
 									{current.title}
 								</h2>
-								{current.description && (
-									<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-										{current.description}
-									</p>
-								)}
 
 								<div className="mt-6 flex flex-col gap-4">
 									{current.render({ goToStep })}

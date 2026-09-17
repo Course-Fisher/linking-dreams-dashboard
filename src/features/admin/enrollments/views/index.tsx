@@ -96,6 +96,7 @@ export function EnrollmentsView() {
 						title="No courses yet, enrollments show up here once a course exists."
 					/>
 				}
+				toolbar={<EnrollmentFilters />}
 			>
 				{isError ? (
 					<ErrorState
@@ -123,7 +124,6 @@ export function EnrollmentsView() {
 							});
 						}}
 						onRowClick={setSelected}
-						toolbar={<EnrollmentFilters />}
 					/>
 				)}
 			</ListCard>

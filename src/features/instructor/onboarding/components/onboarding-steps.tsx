@@ -59,10 +59,7 @@ export function getOnboardingSteps({
 	const steps: StepDef<InstructorOnboardingFormSchema>[] = [
 		{
 			key: "about",
-			eyebrow: "",
 			title: "About you",
-			description:
-				"How you appear to students, and the story reviewers read first.",
 			art: ProfileHeroArt,
 			fullWidth: true,
 			canAdvance: (v) =>
@@ -165,10 +162,7 @@ export function getOnboardingSteps({
 		},
 		{
 			key: "teaching",
-			eyebrow: "",
 			title: "What you'll teach",
-			description:
-				"These decide where your courses appear and which reviewer picks up your application.",
 			art: AudienceArt,
 			fullWidth: true,
 			canAdvance: (v) =>
@@ -253,10 +247,7 @@ export function getOnboardingSteps({
 		},
 		{
 			key: "credentials",
-			eyebrow: "",
 			title: "Your background",
-			description:
-				"One qualification is required. Everything else here is optional.",
 			art: DocumentUploadArt,
 			fullWidth: true,
 			canAdvance: () => degreeCount > 0,
@@ -337,10 +328,7 @@ export function getOnboardingSteps({
 		},
 		{
 			key: "kyc",
-			eyebrow: "",
 			title: "Verify your identity",
-			description:
-				"Required before you can be approved or receive payouts. Which details we need depends on the document you choose.",
 			art: DocumentUploadArt,
 			canAdvance: () => kycMissing.length === 0,
 			blockedReason: () =>
@@ -358,10 +346,7 @@ export function getOnboardingSteps({
 		},
 		{
 			key: "availability",
-			eyebrow: "",
 			title: "Time and expectations",
-			description:
-				"This sets expectations on both sides. It doesn't lock you into anything, and it isn't shown to students.",
 			art: AudienceArt,
 			fullWidth: true,
 			canAdvance: (v) =>
@@ -405,10 +390,7 @@ export function getOnboardingSteps({
 
 	const reviewStep: StepDef<InstructorOnboardingFormSchema> = {
 		key: "review",
-		eyebrow: "",
 		title: "Check it over",
-		description:
-			"This is what our reviewers will see. You'll get an email once your application has been looked at.",
 		art: ReviewPendingArt,
 		fullWidth: true,
 		canAdvance: (values) => steps.every((step) => step.canAdvance(values)),

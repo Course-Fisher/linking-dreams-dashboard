@@ -98,10 +98,7 @@ export function DataTable<TData, TValue>({
       {(searchKey || toolbar || actions) && (
         <div className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
           {(searchKey || toolbar) && (
-            <fieldset
-              disabled={data.length === 0}
-              className="flex flex-1 flex-col gap-2 disabled:opacity-50 sm:flex-row sm:items-center [&>*]:w-full sm:[&>*]:w-auto"
-            >
+            <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center [&>*]:w-full sm:[&>*]:w-auto">
               {searchKey && (
                 <SearchInput
                   placeholder={searchPlaceholder}
@@ -112,7 +109,7 @@ export function DataTable<TData, TValue>({
                 />
               )}
               {toolbar}
-            </fieldset>
+            </div>
           )}
           {actions && (
             <div className="flex flex-wrap items-center gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div>

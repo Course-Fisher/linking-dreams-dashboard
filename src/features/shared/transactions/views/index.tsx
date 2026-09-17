@@ -126,6 +126,62 @@ export function TransactionsView() {
 						text="Loading transactions…"
 					/>
 				}
+				toolbar={
+					<>
+						<Combobox
+							items={courseOptions}
+							value={courseId}
+							onSelect={(value) => {
+								setCourseId(value);
+								resetPage();
+							}}
+							placeholder="Filter by course"
+							emptyText="No courses found"
+							isLoading={courseOptionsLoading}
+							className="w-full sm:w-48"
+						/>
+						<Combobox
+							items={categoryOptions}
+							value={categoryId}
+							onSelect={(value) => {
+								setCategoryId(value);
+								resetPage();
+							}}
+							placeholder="Filter by category"
+							emptyText="No categories found"
+							className="w-full sm:w-48"
+						/>
+						<Combobox
+							items={instructorOptions}
+							value={instructorId}
+							onSelect={(value) => {
+								setInstructorId(value);
+								resetPage();
+							}}
+							placeholder="Filter by instructor"
+							emptyText="No instructors found"
+							isLoading={instructorOptionsLoading}
+							className="w-full sm:w-48"
+						/>
+						<SelectFilter
+							value={purchaseType}
+							onValueChange={(value) => {
+								setPurchaseType(value);
+								resetPage();
+							}}
+							placeholder="Filter by type"
+							className="w-full sm:w-36"
+							items={PURCHASE_TYPE_ITEMS}
+						/>
+						<SelectFilter
+							value={statusFilter}
+							onValueChange={setStatusFilter}
+							placeholder="Filter by status"
+							className="w-full sm:w-40"
+							items={STATUS_ITEMS}
+						/>
+					</>
+				}
 			>
 				<ServerDataTable
 					columns={getTransactionColumns({ onEdit: setEditTransaction })}
@@ -147,62 +203,6 @@ export function TransactionsView() {
 							art={<TransactionsEmptyArt />}
 							title="No transactions yet, they'll show up here once students check out."
 						/>
-					}
-					toolbar={
-						<>
-							<Combobox
-								items={courseOptions}
-								value={courseId}
-								onSelect={(value) => {
-									setCourseId(value);
-									resetPage();
-								}}
-								placeholder="Filter by course"
-								emptyText="No courses found"
-								isLoading={courseOptionsLoading}
-								className="w-full sm:w-48"
-							/>
-							<Combobox
-								items={categoryOptions}
-								value={categoryId}
-								onSelect={(value) => {
-									setCategoryId(value);
-									resetPage();
-								}}
-								placeholder="Filter by category"
-								emptyText="No categories found"
-								className="w-full sm:w-48"
-							/>
-							<Combobox
-								items={instructorOptions}
-								value={instructorId}
-								onSelect={(value) => {
-									setInstructorId(value);
-									resetPage();
-								}}
-								placeholder="Filter by instructor"
-								emptyText="No instructors found"
-								isLoading={instructorOptionsLoading}
-								className="w-full sm:w-48"
-							/>
-							<SelectFilter
-								value={purchaseType}
-								onValueChange={(value) => {
-									setPurchaseType(value);
-									resetPage();
-								}}
-								placeholder="Filter by type"
-								className="w-full sm:w-36"
-								items={PURCHASE_TYPE_ITEMS}
-							/>
-							<SelectFilter
-								value={statusFilter}
-								onValueChange={setStatusFilter}
-								placeholder="Filter by status"
-								className="w-full sm:w-40"
-								items={STATUS_ITEMS}
-							/>
-						</>
 					}
 				/>
 			</ListCard>

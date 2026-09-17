@@ -42,6 +42,19 @@ const InstructorStudentsView = () => {
 			loading={
 				<LoadingState art={<StudentsEmptyArt />} text="Loading students…" />
 			}
+			toolbar={
+				<SearchInput
+					placeholder="Search students..."
+					defaultValue={search}
+					onSearch={(value) =>
+						navigate({
+							search: (prev) => ({ ...prev, search: value, page: 1 }),
+							replace: true,
+						})
+					}
+					className="w-full sm:w-64"
+				/>
+			}
 		>
 			{isError ? (
 				<ErrorState
@@ -81,19 +94,6 @@ const InstructorStudentsView = () => {
 						<EmptyState
 							art={<StudentsEmptyArt />}
 							title="No students found, they'll appear here once they enroll."
-						/>
-					}
-					toolbar={
-						<SearchInput
-							placeholder="Search students..."
-							defaultValue={search}
-							onSearch={(value) =>
-								navigate({
-									search: (prev) => ({ ...prev, search: value, page: 1 }),
-									replace: true,
-								})
-							}
-							className="w-full sm:w-64"
 						/>
 					}
 				/>

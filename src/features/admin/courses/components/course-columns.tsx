@@ -89,21 +89,27 @@ export function getCourseColumns(
 			header: "Status",
 			enableSorting: false,
 			cell: ({ row }) => (
-				<div className="flex flex-wrap gap-1">
-					<Badge variant={row.original.isPublished ? "default" : "secondary"}>
-						{row.original.isPublished ? "Published" : "Unpublished"}
-					</Badge>
-					{row.original.status === "pending" && (
-						<Badge variant="outline">Pending review</Badge>
-					)}
-					{row.original.status === "reviewed" && (
-						<Badge variant="outline">Reviewed</Badge>
-					)}
-					{row.original.status === "rejected" && (
-						<Badge variant="destructive">Rejected</Badge>
-					)}
-				</div>
+				<Badge variant={row.original.isPublished ? "default" : "secondary"}>
+					{row.original.isPublished ? "Published" : "Unpublished"}
+				</Badge>
 			),
+		},
+		{
+			id: "reviewStatus",
+			header: "Review",
+			enableSorting: false,
+			cell: ({ row }) => {
+				if (row.original.status === "pending") {
+					return <Badge variant="outline">Pending review</Badge>;
+				}
+				if (row.original.status === "reviewed") {
+					return <Badge variant="outline">Reviewed</Badge>;
+				}
+				if (row.original.status === "rejected") {
+					return <Badge variant="destructive">Rejected</Badge>;
+				}
+				return <Badge variant="secondary">Draft</Badge>;
+			},
 		},
 		{
 			id: "createdAt",

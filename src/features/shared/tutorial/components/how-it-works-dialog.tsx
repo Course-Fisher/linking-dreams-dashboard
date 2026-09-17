@@ -16,29 +16,31 @@ import { useTutorialPreferenceStore } from "../preference-store";
 
 type TutorialValues = Record<string, never>;
 
-function Points({ items }: { items: string[] }) {
+function Points({ lead, items }: { lead: string; items: string[] }) {
 	return (
-		<ul className="flex flex-col gap-2">
-			{items.map((item) => (
-				<li key={item} className="flex items-start gap-2 text-sm">
-					<CheckIcon className="mt-0.5 size-4 shrink-0 text-primary" />
-					<span className="text-muted-foreground">{item}</span>
-				</li>
-			))}
-		</ul>
+		<div className="flex flex-col gap-3">
+			<p className="text-sm text-muted-foreground">{lead}</p>
+			<ul className="flex flex-col gap-2">
+				{items.map((item) => (
+					<li key={item} className="flex items-start gap-2 text-sm">
+						<CheckIcon className="mt-0.5 size-4 shrink-0 text-primary" />
+						<span className="text-muted-foreground">{item}</span>
+					</li>
+				))}
+			</ul>
+		</div>
 	);
 }
 
 const steps: StepDef<TutorialValues>[] = [
 	{
 		key: "course",
-		eyebrow: "1. Course",
 		title: "Everything starts with a course",
-		description: "The top-level container students browse and enroll in.",
 		art: WorkingTitleArt,
 		canAdvance: () => true,
 		render: () => (
 			<Points
+				lead="The top-level container students browse and enroll in."
 				items={[
 					"Holds the title, description, price, and category",
 					"Must be published before students can enroll",
@@ -49,13 +51,12 @@ const steps: StepDef<TutorialValues>[] = [
 	},
 	{
 		key: "sections",
-		eyebrow: "2. Sections",
 		title: "Sections organize the course",
-		description: "Chapters that group related lessons together.",
 		art: SectionDetailsArt,
 		canAdvance: () => true,
 		render: () => (
 			<Points
+				lead="Chapters that group related lessons together."
 				items={[
 					'Ordered chapters inside a course, e.g. "Getting Started"',
 					"Can be reordered by dragging in the course editor",
@@ -66,13 +67,12 @@ const steps: StepDef<TutorialValues>[] = [
 	},
 	{
 		key: "lessons",
-		eyebrow: "3. Lessons",
 		title: "Lessons deliver the content",
-		description: "Individual video, text, or mixed-media units.",
 		art: LessonBasicsArt,
 		canAdvance: () => true,
 		render: () => (
 			<Points
+				lead="Individual video, text, or mixed-media units."
 				items={[
 					"Lives inside a section, played in order by students",
 					"Supports video, rich text, or both",
@@ -83,13 +83,12 @@ const steps: StepDef<TutorialValues>[] = [
 	},
 	{
 		key: "resources",
-		eyebrow: "4. Resources & assignments",
 		title: "Attach material to a lesson",
-		description: "Supporting files, links, and gradable assignments.",
 		art: ResourceArt,
 		canAdvance: () => true,
 		render: () => (
 			<Points
+				lead="Supporting files, links, and gradable assignments."
 				items={[
 					"Links, text, images, video, or PDFs attached to a lesson",
 					'The "Assignment" type adds a due date and max score',
@@ -100,13 +99,12 @@ const steps: StepDef<TutorialValues>[] = [
 	},
 	{
 		key: "quizzes",
-		eyebrow: "5. Quizzes",
 		title: "Test understanding with quizzes",
-		description: "Question sets attached to a course to check progress.",
 		art: QuizArt,
 		canAdvance: () => true,
 		render: () => (
 			<Points
+				lead="Question sets attached to a course to check progress."
 				items={[
 					"Built from multiple-choice or short-answer questions",
 					"Attempts and scores are tracked per student",
@@ -117,14 +115,12 @@ const steps: StepDef<TutorialValues>[] = [
 	},
 	{
 		key: "attendance",
-		eyebrow: "6. Live classes",
 		title: "Run live classes with attendance",
-		description:
-			"Scheduled sessions on top of the course, tracked per student.",
 		art: ScheduleArt,
 		canAdvance: () => true,
 		render: () => (
 			<Points
+				lead="Scheduled sessions on top of the course, tracked per student."
 				items={[
 					"A session has a title, date/time, duration, and meeting link",
 					"Students see upcoming sessions on the course page and join via the link",

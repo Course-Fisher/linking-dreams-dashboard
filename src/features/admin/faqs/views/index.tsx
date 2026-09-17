@@ -155,6 +155,33 @@ export function FaqsView() {
 				description="Questions and answers shown on the public help page"
 				isLoading={isLoading}
 				loading={<LoadingState art={<FaqEmptyArt />} text="Loading FAQs…" />}
+				toolbar={
+					<>
+						<SearchInput
+							placeholder="Search FAQs..."
+							onSearch={resetTo(setSearch)}
+							className="w-full sm:w-56"
+						/>
+						<SelectFilter
+							value={category}
+							onValueChange={resetTo(setCategory)}
+							className="w-full sm:w-44"
+							items={[
+								{ value: ALL, label: "All categories" },
+								...(categories ?? []).map((item) => ({
+									value: item,
+									label: item,
+								})),
+							]}
+						/>
+						<SelectFilter
+							value={status}
+							onValueChange={resetTo(setStatus)}
+							className="w-full sm:w-40"
+							items={STATUS_ITEMS}
+						/>
+					</>
+				}
 			>
 				<ServerDataTable
 					columns={columns}
@@ -168,33 +195,6 @@ export function FaqsView() {
 							art={<FaqEmptyArt />}
 							title="No FAQs yet, add your first question to start building the help page."
 						/>
-					}
-					toolbar={
-						<>
-							<SearchInput
-								placeholder="Search FAQs..."
-								onSearch={resetTo(setSearch)}
-								className="w-full sm:w-56"
-							/>
-							<SelectFilter
-								value={category}
-								onValueChange={resetTo(setCategory)}
-								className="w-full sm:w-44"
-								items={[
-									{ value: ALL, label: "All categories" },
-									...(categories ?? []).map((item) => ({
-										value: item,
-										label: item,
-									})),
-								]}
-							/>
-							<SelectFilter
-								value={status}
-								onValueChange={resetTo(setStatus)}
-								className="w-full sm:w-40"
-								items={STATUS_ITEMS}
-							/>
-						</>
 					}
 					actions={
 						canCreate && (

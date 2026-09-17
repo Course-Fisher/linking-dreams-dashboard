@@ -1,12 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-	CheckCircleIcon,
-	DownloadIcon,
-	FileTextIcon,
-	MailIcon,
-	XCircleIcon,
-} from "lucide-react";
+import { CheckCircleIcon, MailIcon, XCircleIcon } from "lucide-react";
 import { useState } from "react";
+import { AttachmentList } from "#/components/shared/attachment-list";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { ErrorState } from "#/components/shared/error-state";
 import { LoadingState } from "#/components/shared/loading-state";
@@ -234,47 +229,33 @@ export function InstructorDetailView({
 									No documents uploaded.
 								</p>
 							) : (
-								<div className="flex flex-col gap-2">
+								<div className="flex flex-col gap-4">
 									{docs.map((doc) => (
 										<div
 											key={doc.id}
-											className="flex flex-col gap-2 rounded-lg border p-3"
+											className="flex flex-col gap-3 rounded-lg border p-4"
 										>
-											<div className="flex min-w-0 items-center gap-2">
-												<FileTextIcon className="size-4 shrink-0 text-muted-foreground" />
-												<div className="min-w-0">
-													<p className="truncate text-sm font-medium">
-														{doc.name}
-													</p>
-													<p className="text-xs capitalize text-muted-foreground">
-														{doc.documentType}
-													</p>
-												</div>
+											<div className="flex items-center gap-2">
+												<span className="text-sm font-medium capitalize">
+													{doc.documentType}
+												</span>
+												<span className="text-sm text-muted-foreground">
+													- {doc.name}
+												</span>
 											</div>
 											{doc.files.length === 0 ? (
 												<p className="text-xs text-muted-foreground">
 													No file attached, the details are in the About tab.
 												</p>
 											) : (
-												<div className="flex flex-wrap gap-2">
-													{doc.files.map((file, index) => (
-														<Button
-															key={file.id}
-															size="sm"
-															variant="outline"
-															asChild
-														>
-															<a
-																href={file.downloadUrl ?? file.url}
-																target="_blank"
-																rel="noopener noreferrer"
-															>
-																<DownloadIcon />
-																{file.name || `File ${index + 1}`}
-															</a>
-														</Button>
-													))}
-												</div>
+												<AttachmentList
+													files={doc.files.map((file) => ({
+														id: file.id,
+														url: file.downloadUrl ?? file.url,
+														name: file.name,
+													}))}
+													size="default"
+												/>
 											)}
 										</div>
 									))}

@@ -69,9 +69,7 @@ export function FaqForm({ initialValues, onSuccess, onCancel }: FaqFormProps) {
 	const steps: StepDef<FaqValues>[] = [
 		{
 			key: "question",
-			eyebrow: "Question",
-			title: "What are students asking?",
-			description: "Give it a clear, short question.",
+			title: "Question",
 			art: LessonBasicsArt,
 			canAdvance: (v) => v.question.trim().length > 0,
 			render: () => (
@@ -88,9 +86,7 @@ export function FaqForm({ initialValues, onSuccess, onCancel }: FaqFormProps) {
 		},
 		{
 			key: "answer",
-			eyebrow: "",
-			title: "Write the answer",
-			description: "",
+			title: "Answer",
 			art: LessonContentArt,
 			multiline: true,
 			fullWidth: true,
@@ -103,10 +99,7 @@ export function FaqForm({ initialValues, onSuccess, onCancel }: FaqFormProps) {
 		},
 		{
 			key: "details",
-			eyebrow: "Details",
 			title: "Group and publish it",
-			description:
-				"Optionally group related questions and set the display order.",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (

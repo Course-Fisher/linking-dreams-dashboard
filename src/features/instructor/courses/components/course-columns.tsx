@@ -51,12 +51,26 @@ export function getInstructorCourseColumns(
 					<Badge variant={row.original.isPublished ? "default" : "secondary"}>
 						{row.original.isPublished ? "Published" : "Draft"}
 					</Badge>
-					{!row.original.isPublished && row.original.status === "pending" && (
-						<Badge variant="outline">Pending review</Badge>
-					)}
 					<CourseReadinessBadge course={row.original} />
 				</div>
 			),
+		},
+		{
+			id: "reviewStatus",
+			header: "Review",
+			enableSorting: false,
+			cell: ({ row }) => {
+				if (row.original.status === "pending") {
+					return <Badge variant="outline">Pending review</Badge>;
+				}
+				if (row.original.status === "reviewed") {
+					return <Badge variant="outline">Reviewed</Badge>;
+				}
+				if (row.original.status === "rejected") {
+					return <Badge variant="destructive">Rejected</Badge>;
+				}
+				return <Badge variant="secondary">Draft</Badge>;
+			},
 		},
 		{
 			id: "createdAt",

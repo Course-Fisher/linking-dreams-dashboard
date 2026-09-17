@@ -92,6 +92,7 @@ export function AdvertisementsView() {
 						text="Loading advertisements…"
 					/>
 				}
+				toolbar={<AdvertisementFilters />}
 			>
 				<ServerDataTable
 					columns={columns}
@@ -111,7 +112,6 @@ export function AdvertisementsView() {
 							title="No advertisements yet, create one to feature it on a screen."
 						/>
 					}
-					toolbar={<AdvertisementFilters />}
 					actions={
 						canCreate && (
 							<Button onClick={() => setIsCreateOpen(true)}>

@@ -67,6 +67,7 @@ export function AdminNotificationsView() {
 						text="Loading notifications…"
 					/>
 				}
+				toolbar={<NotificationFilters />}
 			>
 				<ServerDataTable
 					columns={getNotificationColumns({
@@ -110,7 +111,6 @@ export function AdminNotificationsView() {
 							replace: true,
 						});
 					}}
-					toolbar={<NotificationFilters />}
 					actions={
 						canCreate && (
 							<Button onClick={() => setIsSendOpen(true)}>

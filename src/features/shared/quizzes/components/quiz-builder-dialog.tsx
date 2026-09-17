@@ -294,10 +294,7 @@ export function QuizBuilderDialog({
 	const steps: StepDef<QuizDraft>[] = [
 		{
 			key: "title",
-			eyebrow: "Details",
-			title: "Name this quiz",
-			description:
-				"Give the quiz a clear title and set the score learners need to pass.",
+			title: "Details",
 			art: QuizArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
@@ -337,10 +334,7 @@ export function QuizBuilderDialog({
 		},
 		{
 			key: "description",
-			eyebrow: "Description",
-			title: "Describe the quiz",
-			description:
-				"Optional instructions for learners covering what to expect.",
+			title: "Description",
 			art: LessonContentArt,
 			canAdvance: () => true,
 			multiline: true,
@@ -353,10 +347,7 @@ export function QuizBuilderDialog({
 		},
 		{
 			key: "questions",
-			eyebrow: "Questions",
-			title: "Write the questions",
-			description:
-				"Add each question, mark the correct option(s), and set how many points it's worth.",
+			title: "Questions",
 			art: QuestionArt,
 			canAdvance: (v) => v.questions.some((q) => q.prompt.trim().length > 0),
 			multiline: true,
@@ -368,10 +359,7 @@ export function QuizBuilderDialog({
 		},
 		{
 			key: "review",
-			eyebrow: "Review",
-			title: "Ready to save?",
-			description:
-				"Review the quiz at a glance. You can publish it from the quiz list once you're happy with it.",
+			title: "Review",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (

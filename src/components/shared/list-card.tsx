@@ -29,6 +29,7 @@ interface ListCardProps {
 	fill?: boolean;
 	scrollBody?: boolean;
 	bare?: boolean;
+	toolbar?: ReactNode;
 	children: ReactNode;
 }
 
@@ -50,6 +51,7 @@ export function ListCard({
 	fill = true,
 	scrollBody = true,
 	bare = false,
+	toolbar,
 	children,
 }: ListCardProps) {
 	const body =
@@ -107,6 +109,13 @@ export function ListCard({
 						)}
 					</div>
 					{meta}
+					{toolbar && (
+						<div className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
+							<div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center [&>*]:w-full sm:[&>*]:w-auto">
+								{toolbar}
+							</div>
+						</div>
+					)}
 				</CardHeader>
 				<CardContent
 					className={cn(

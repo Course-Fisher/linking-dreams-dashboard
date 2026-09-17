@@ -110,9 +110,7 @@ export function AssignmentForm({
 	const steps: StepDef<AssignmentValues>[] = [
 		{
 			key: "details",
-			eyebrow: "Details",
-			title: "What's the assignment?",
-			description: "Give it a title students will recognize.",
+			title: "Details",
 			art: ResourceArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
@@ -129,9 +127,7 @@ export function AssignmentForm({
 		},
 		{
 			key: "grading",
-			eyebrow: "Grading",
-			title: "Due date & scoring",
-			description: "Optional, leave blank for no due date or max score.",
+			title: "Grading",
 			art: LessonContentArt,
 			canAdvance: () => true,
 			render: () => (
@@ -155,9 +151,7 @@ export function AssignmentForm({
 		},
 		{
 			key: "access",
-			eyebrow: "Access",
-			title: "Who should get this?",
-			description: "Assignments are only visible to enrolled students.",
+			title: "Access",
 			art: VisibilityArt,
 			canAdvance: () => true,
 			render: () => (
@@ -176,9 +170,7 @@ export function AssignmentForm({
 	if (showStudentPicker) {
 		steps.push({
 			key: "audience",
-			eyebrow: "Audience",
-			title: "Which students?",
-			description: "Pick the students who should get this assignment.",
+			title: "Students",
 			art: AudienceArt,
 			canAdvance: (_v) => studentIds.length > 0,
 			render: () => (

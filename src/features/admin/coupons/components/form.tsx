@@ -107,10 +107,7 @@ export function CouponForm({
 	const steps: StepDef<CouponValues>[] = [
 		{
 			key: "code",
-			eyebrow: "The code",
-			title: "What do students type?",
-			description:
-				"The code is matched case-insensitively, SUMMER25 and summer25 are the same coupon.",
+			title: "The code",
 			art: CouponCodeArt,
 			canAdvance: (v) =>
 				v.code.trim().length >= 3 &&
@@ -123,7 +120,7 @@ export function CouponForm({
 							<field.TextField
 								label="Code"
 								placeholder="SUMMER25"
-								description="At least 3 characters."
+								description="At least 3 characters. Matched case-insensitively."
 								autoFocus
 							/>
 						)}
@@ -165,10 +162,7 @@ export function CouponForm({
 		},
 		{
 			key: "limits",
-			eyebrow: "Limits",
-			title: "How often can it be used?",
-			description:
-				"A redemption is claimed the moment a student starts checkout, and released again if they abandon it.",
+			title: "Limits",
 			art: CouponLimitsArt,
 			canAdvance: (v) => v.perUserLimit >= 1,
 			render: () => (
@@ -210,10 +204,7 @@ export function CouponForm({
 		},
 		{
 			key: "validity",
-			eyebrow: "Validity",
-			title: "When is it live?",
-			description:
-				"Leave either date blank to leave that end open, no start means it works immediately, no end means it never expires.",
+			title: "Validity",
 			art: ScheduleArt,
 			canAdvance: (v) =>
 				!v.validFrom || !v.validUntil || v.validUntil >= v.validFrom,
@@ -255,10 +246,7 @@ export function CouponForm({
 		},
 		{
 			key: "reach",
-			eyebrow: "Reach",
-			title: "Where does it apply?",
-			description:
-				"Restrict it to one course, or leave it blank to let it work across the whole platform.",
+			title: "Reach",
 			art: CouponScopeArt,
 			canAdvance: () => true,
 			render: () => (

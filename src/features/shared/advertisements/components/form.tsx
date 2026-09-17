@@ -108,9 +108,7 @@ export function AdvertisementForm({
 	const steps: StepDef<AdvertisementValues>[] = [
 		{
 			key: "basics",
-			eyebrow: "Basics",
-			title: "Name this ad",
-			description: "Give the advertisement a title.",
+			title: "Basics",
 			art: LessonBasicsArt,
 			canAdvance: (v) => v.title.trim().length > 0,
 			render: () => (
@@ -139,9 +137,7 @@ export function AdvertisementForm({
 		},
 		{
 			key: "targeting",
-			eyebrow: "Placement",
-			title: "Where should it appear?",
-			description: "Choose the ad type, placement, and screen.",
+			title: "Placement",
 			art: AudienceArt,
 			canAdvance: () => true,
 			render: () => (

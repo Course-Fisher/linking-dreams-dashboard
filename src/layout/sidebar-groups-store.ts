@@ -21,7 +21,17 @@ export const useSidebarGroupsStore = create<SidebarGroupsState>()(
 		(set) => ({
 			collapsed: {},
 			toggle: (key, open) =>
-				set((s) => ({ collapsed: { ...s.collapsed, [key]: !open } })),
+				set((s) => {
+					if (open) {
+						const newCollapsed = { ...s.collapsed };
+						Object.keys(newCollapsed).forEach((k) => {
+							if (k !== key) newCollapsed[k] = true;
+						});
+						newCollapsed[key] = false;
+						return { collapsed: newCollapsed };
+					}
+					return { collapsed: { ...s.collapsed, [key]: true } };
+				}),
 		}),
 		{ name: "ld-sidebar-groups", storage },
 	),

@@ -61,6 +61,39 @@ const AdminInstructorsView = () => {
 			loading={
 				<LoadingState art={<InstructorsEmptyArt />} text="Loading teachers…" />
 			}
+			toolbar={
+				<>
+					<SearchInput
+						placeholder="Search teachers..."
+						onSearch={(value) => {
+							setSearch(value);
+							setPage(1);
+						}}
+						className="w-full sm:w-64"
+					/>
+					<Select
+						value={status}
+						onValueChange={(value) => {
+							navigate({
+								to: "/admin/instructors",
+								search: { status: value as TeacherStatus },
+								replace: true,
+							});
+							setPage(1);
+						}}
+					>
+						<SelectTrigger className="w-full sm:w-36">
+							<SelectValue placeholder="Status" />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value="all">All</SelectItem>
+							<SelectItem value="pending">Pending</SelectItem>
+							<SelectItem value="approved">Approved</SelectItem>
+							<SelectItem value="rejected">Rejected</SelectItem>
+						</SelectContent>
+					</Select>
+				</>
+			}
 		>
 			<ServerDataTable
 				columns={columns}
@@ -84,39 +117,6 @@ const AdminInstructorsView = () => {
 					);
 					setPage(1);
 				}}
-				toolbar={
-					<>
-						<SearchInput
-							placeholder="Search teachers..."
-							onSearch={(value) => {
-								setSearch(value);
-								setPage(1);
-							}}
-							className="w-full sm:w-64"
-						/>
-						<Select
-							value={status}
-							onValueChange={(value) => {
-								navigate({
-									to: "/admin/instructors",
-									search: { status: value as TeacherStatus },
-									replace: true,
-								});
-								setPage(1);
-							}}
-						>
-							<SelectTrigger className="w-full sm:w-36">
-								<SelectValue placeholder="Status" />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectItem value="all">All</SelectItem>
-								<SelectItem value="pending">Pending</SelectItem>
-								<SelectItem value="approved">Approved</SelectItem>
-								<SelectItem value="rejected">Rejected</SelectItem>
-							</SelectContent>
-						</Select>
-					</>
-				}
 			/>
 		</ListCard>
 	);

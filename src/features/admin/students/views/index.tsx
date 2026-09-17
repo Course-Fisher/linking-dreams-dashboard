@@ -41,6 +41,16 @@ const AdminStudentsView = () => {
 			loading={
 				<LoadingState art={<StudentsEmptyArt />} text="Loading students…" />
 			}
+			toolbar={
+				<SearchInput
+					placeholder="Search students..."
+					onSearch={(value) => {
+						setSearch(value);
+						setPage(1);
+					}}
+					className="w-full sm:w-64"
+				/>
+			}
 		>
 			{isError ? (
 				<ErrorState
@@ -66,16 +76,6 @@ const AdminStudentsView = () => {
 						<EmptyState
 							art={<StudentsEmptyArt />}
 							title="No students found, they'll appear here once they register."
-						/>
-					}
-					toolbar={
-						<SearchInput
-							placeholder="Search students..."
-							onSearch={(value) => {
-								setSearch(value);
-								setPage(1);
-							}}
-							className="w-full sm:w-64"
 						/>
 					}
 				/>

@@ -74,6 +74,14 @@ export function RefundsView({
 				loading={
 					<LoadingState art={<RefundEmptyArt />} text="Loading refunds…" />
 				}
+				toolbar={
+					<SelectFilter
+						value={statusFilter}
+						onValueChange={setStatusFilter}
+						placeholder="Filter by status"
+						items={STATUS_ITEMS}
+					/>
+				}
 			>
 				<ServerDataTable
 					columns={refundColumns}
@@ -87,14 +95,6 @@ export function RefundsView({
 						<EmptyState
 							art={<RefundEmptyArt />}
 							title="No refund requests, they'll show up here once students submit one."
-						/>
-					}
-					toolbar={
-						<SelectFilter
-							value={statusFilter}
-							onValueChange={setStatusFilter}
-							placeholder="Filter by status"
-							items={STATUS_ITEMS}
 						/>
 					}
 				/>

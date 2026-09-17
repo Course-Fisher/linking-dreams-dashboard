@@ -113,10 +113,7 @@ export function ModuleAnnouncementForm({
 	const steps: StepDef<ModuleAnnouncementValues>[] = [
 		{
 			key: "message",
-			eyebrow: "Message",
-			title: "What do you want to say?",
-			description:
-				"Give it a clear title, the message, and a link if there is one.",
+			title: "Message",
 			art: MegaphoneArt,
 			multiline: true,
 			canAdvance: (v) =>
@@ -157,10 +154,7 @@ export function ModuleAnnouncementForm({
 		},
 		{
 			key: "files",
-			eyebrow: "Files",
-			title: "Attach files (optional)",
-			description:
-				"The handout, slide deck or sheet this announcement is about.",
+			title: "Files",
 			art: ResourceArt,
 			canAdvance: () => true,
 			render: () => (
@@ -176,10 +170,7 @@ export function ModuleAnnouncementForm({
 	if (!presetStudentId) {
 		steps.push({
 			key: "audience-choice",
-			eyebrow: "Audience",
-			title: "Who is this for?",
-			description:
-				"Send it to everyone in this live class, or target specific (enrolled) students.",
+			title: "Audience",
 			art: AudienceArt,
 			canAdvance: () => true,
 			render: () => (
@@ -198,9 +189,7 @@ export function ModuleAnnouncementForm({
 	if (showAudience) {
 		steps.push({
 			key: "audience",
-			eyebrow: "Audience",
-			title: "Which students?",
-			description: "Pick the students who should see and be notified of this.",
+			title: "Students",
 			art: AudienceArt,
 			canAdvance: () => studentIds.length > 0,
 			render: () => (
