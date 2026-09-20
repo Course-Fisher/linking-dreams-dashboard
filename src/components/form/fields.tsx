@@ -10,14 +10,6 @@ import { type ReactNode, useMemo, useState } from "react";
 
 import { AttachmentUpload } from "#/components/shared/attachment-upload";
 import { Combobox } from "#/components/shared/combobox";
-import {
-  Combobox as ComboboxRoot,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from "#/components/ui/combobox";
 import { DatePicker } from "#/components/shared/date-picker";
 import { Dropzone } from "#/components/shared/dropzone";
 import { ImageFileUpload } from "#/components/shared/image-file-upload";
@@ -726,6 +718,8 @@ interface CategoryFieldProps extends BaseFieldProps {
   categories?: CategoryOption[];
 }
 
+const CREATE_CATEGORY_VALUE = "__create__";
+
 export function CategoryField({
   label,
   description,
@@ -737,39 +731,60 @@ export function CategoryField({
 
   const canCreate = useHasPermission("categories", "create");
   const createCategory = useCreateCategory();
-  const [query, setQuery] = useState("");
 
-  const sortedCategories = useMemo(() => {
-    const topLevel = categories.filter((c) => !c.parentId);
-    const childrenByParent = new Map<number, CategoryOption[]>();
-    for (const c of categories) {
-      if (!c.parentId) continue;
-      const siblings = childrenByParent.get(c.parentId) ?? [];
-      siblings.push(c);
-      childrenByParent.set(c.parentId, siblings);
-    }
-    return topLevel.flatMap((parent) => [
-      parent,
-      ...(childrenByParent.get(parent.id) ?? []),
-    ]);
+  const byId = useMemo(() => {
+    const map = new Map<number, CategoryOption>();
+    for (const c of categories) map.set(c.id, c);
+    return map;
   }, [categories]);
 
-  const trimmed = query.trim();
-  const hasExactMatch = categories.some(
-    (c) => c.title.trim().toLowerCase() === trimmed.toLowerCase(),
+  const topLevel = useMemo(
+    () => categories.filter((c) => !c.parentId),
+    [categories],
   );
-  const showCreate = canCreate && trimmed.length > 0 && !hasExactMatch;
 
-  const selected = categories.find((c) => c.id === field.state.value) ?? null;
+  const childrenByParent = useMemo(() => {
+    const map = new Map<number, CategoryOption[]>();
+    for (const c of categories) {
+      if (!c.parentId) continue;
+      const siblings = map.get(c.parentId) ?? [];
+      siblings.push(c);
+      map.set(c.parentId, siblings);
+    }
+    return map;
+  }, [categories]);
 
-  function handleCreate() {
-    if (!showCreate || createCategory.isPending) return;
+  const selected = byId.get(field.state.value ?? -1) ?? null;
+  const selectedParentId = selected
+    ? (selected.parentId ?? selected.id)
+    : undefined;
+
+  const [pendingParentId, setPendingParentId] = useState<number | undefined>(
+    undefined,
+  );
+  const parentId = pendingParentId ?? selectedParentId;
+  const subcategories = parentId ? (childrenByParent.get(parentId) ?? []) : [];
+
+  const [creating, setCreating] = useState<"category" | "subcategory" | null>(
+    null,
+  );
+  const [newTitle, setNewTitle] = useState("");
+
+  function handleCreate(parent: number | null) {
+    const title = newTitle.trim();
+    if (!title || createCategory.isPending) return;
     createCategory.mutate(
-      { title: trimmed },
+      { title, parentId: parent },
       {
         onSuccess: (category) => {
+          if (parent) {
+            setPendingParentId(parent);
+          } else {
+            setPendingParentId(category.id);
+          }
           field.handleChange(category.id);
-          setQuery("");
+          setCreating(null);
+          setNewTitle("");
         },
       },
     );
@@ -778,53 +793,119 @@ export function CategoryField({
   return (
     <Field data-invalid={isInvalid} className={className}>
       {label && <FieldLabel>{label}</FieldLabel>}
-      <ComboboxRoot
-        items={sortedCategories}
-        value={selected}
-        onValueChange={(item: CategoryOption | null) =>
-          field.handleChange(item?.id)
-        }
-        itemToStringLabel={(item: CategoryOption) => item?.title ?? ""}
-        onInputValueChange={(value: string) => setQuery(value)}
-        autoHighlight
-      >
-        <ComboboxInput
-          placeholder="Select or create a category…"
-          showClear
-          className="w-full"
-        />
-        <ComboboxContent>
-          <ComboboxList>
-            {(item: CategoryOption) => (
-              <ComboboxItem
-                key={item.id}
-                value={item}
-                className={item.parentId ? "pl-6" : undefined}
-              >
-                {item.title}
-              </ComboboxItem>
-            )}
-          </ComboboxList>
-          {showCreate ? (
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={handleCreate}
-              disabled={createCategory.isPending}
-              className="flex w-full items-center gap-2 border-t px-3 py-2 text-left text-xs/relaxed outline-hidden hover:bg-accent disabled:opacity-50"
-            >
-              <PlusIcon className="size-3.5 shrink-0" />
-              <span className="min-w-0 flex-1 truncate">
-                {createCategory.isPending
-                  ? `Creating “${trimmed}”…`
-                  : `Create “${trimmed}”`}
-              </span>
-            </button>
-          ) : (
-            <ComboboxEmpty>No categories found</ComboboxEmpty>
-          )}
-        </ComboboxContent>
-      </ComboboxRoot>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Select
+          value={parentId ? String(parentId) : ""}
+          onValueChange={(val) => {
+            if (val === CREATE_CATEGORY_VALUE) {
+              setCreating("category");
+              return;
+            }
+            const id = Number(val);
+            setPendingParentId(id);
+            field.handleChange(id);
+          }}
+        >
+          <SelectTrigger aria-invalid={isInvalid} className="w-full">
+            <SelectValue placeholder="Select a category" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {topLevel.map((category) => (
+                <SelectItem key={category.id} value={String(category.id)}>
+                  {category.title}
+                </SelectItem>
+              ))}
+              {canCreate && (
+                <SelectItem value={CREATE_CATEGORY_VALUE}>
+                  <PlusIcon className="size-3.5" />
+                  Create new category…
+                </SelectItem>
+              )}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={
+            selected && selected.parentId === parentId
+              ? String(selected.id)
+              : ""
+          }
+          onValueChange={(val) => {
+            if (val === CREATE_CATEGORY_VALUE) {
+              setCreating("subcategory");
+              return;
+            }
+            field.handleChange(Number(val));
+          }}
+          disabled={!parentId}
+        >
+          <SelectTrigger aria-invalid={isInvalid} className="w-full">
+            <SelectValue placeholder="Select a subcategory" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {subcategories.map((category) => (
+                <SelectItem key={category.id} value={String(category.id)}>
+                  {category.title}
+                </SelectItem>
+              ))}
+              {canCreate && parentId && (
+                <SelectItem value={CREATE_CATEGORY_VALUE}>
+                  <PlusIcon className="size-3.5" />
+                  Create new subcategory…
+                </SelectItem>
+              )}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {creating && (
+        <div className="flex items-center gap-2">
+          <Input
+            autoFocus
+            placeholder={
+              creating === "category" ? "New category name" : "New subcategory name"
+            }
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleCreate(creating === "subcategory" ? (parentId ?? null) : null);
+              }
+              if (e.key === "Escape") {
+                setCreating(null);
+                setNewTitle("");
+              }
+            }}
+          />
+          <Button
+            type="button"
+            size="sm"
+            disabled={!newTitle.trim() || createCategory.isPending}
+            onClick={() =>
+              handleCreate(creating === "subcategory" ? (parentId ?? null) : null)
+            }
+          >
+            Add
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setCreating(null);
+              setNewTitle("");
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
+      )}
+
       {description && <FieldDescription>{description}</FieldDescription>}
       {isInvalid && <FieldError errors={field.state.meta.errors} />}
     </Field>
