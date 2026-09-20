@@ -1,4 +1,15 @@
 import { PencilIcon, Trash2Icon } from "lucide-react";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "#/components/ui/alert-dialog";
 import { Button } from "#/components/ui/button";
 import { cn } from "#/lib/utils";
 import type { IChatMessageRow } from "../types";
@@ -37,15 +48,36 @@ export function ChatMessageActions({
 				</Button>
 			)}
 			{(isOwn || canManage) && (
-				<Button
-					size="icon-sm"
-					variant="ghost"
-					aria-label="Delete message"
-					className="hover:bg-destructive/10 hover:text-destructive"
-					onClick={() => onDelete(message.id)}
-				>
-					<Trash2Icon />
-				</Button>
+				<AlertDialog>
+					<AlertDialogTrigger asChild>
+						<Button
+							size="icon-sm"
+							variant="ghost"
+							aria-label="Delete message"
+							className="hover:bg-destructive/10 hover:text-destructive"
+						>
+							<Trash2Icon />
+						</Button>
+					</AlertDialogTrigger>
+					<AlertDialogContent>
+						<AlertDialogHeader>
+							<AlertDialogTitle>Delete this message?</AlertDialogTitle>
+							<AlertDialogDescription>
+								This can't be undone. The message will be removed for everyone
+								in the chat.
+							</AlertDialogDescription>
+						</AlertDialogHeader>
+						<AlertDialogFooter>
+							<AlertDialogCancel>Cancel</AlertDialogCancel>
+							<AlertDialogAction
+								variant="destructive"
+								onClick={() => onDelete(message.id)}
+							>
+								Delete
+							</AlertDialogAction>
+						</AlertDialogFooter>
+					</AlertDialogContent>
+				</AlertDialog>
 			)}
 		</div>
 	);

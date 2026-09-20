@@ -6,7 +6,6 @@ import {
 	Message,
 	MessageAvatar,
 	MessageContent,
-	MessageFooter,
 	MessageHeader,
 } from "#/components/ui/message";
 import {
@@ -87,7 +86,7 @@ export function ChatThread({
 										align={item.isOwn ? "end" : "start"}
 										className="mt-3 first:mt-0"
 									>
-										<MessageAvatar>
+										<MessageAvatar className="self-end group-has-data-[slot=message-footer]/message:translate-y-0">
 											<Avatar className="size-8">
 												{item.authorImage && (
 													<AvatarImage
@@ -101,17 +100,18 @@ export function ChatThread({
 											</Avatar>
 										</MessageAvatar>
 
-										<MessageContent>
+										<MessageContent className="gap-1">
 											<MessageHeader className="gap-1.5">
-												<span className="truncate">{item.authorName}</span>
-											</MessageHeader>
+<span className="truncate text-foreground">{item.authorName}</span>
+<span className="shrink-0 font-normal opacity-70">{formatTime(lastMessage.createdAt)}</span>
+</MessageHeader>
 
 											<BubbleGroup>
 												{item.messages.map((message) => (
 													<div
-														key={message.id}
-														className="group/row flex flex-col gap-1"
-													>
+ key={message.id}
+ className={cn("group/row flex items-center gap-2", item.isOwn && "flex-row-reverse")}
+ >
 														<Bubble
 															variant={
 																message.variant ??
@@ -119,7 +119,7 @@ export function ChatThread({
 															}
 															align={item.isOwn ? "end" : "start"}
 														>
-															<BubbleContent>
+															<BubbleContent className="rounded-3xl px-4 py-2.5 text-sm">
 																{message.headerExtra && (
 																	<div className="mb-1 flex">
 																		{message.headerExtra}
@@ -128,18 +128,10 @@ export function ChatThread({
 																{message.body}
 															</BubbleContent>
 														</Bubble>
-														{message.footer && (
-															<MessageFooter className="gap-2">
-																{message.footer}
-															</MessageFooter>
-														)}
+														{message.footer}
 													</div>
 												))}
 											</BubbleGroup>
-
-											<MessageFooter className="gap-2">
-												<span>{formatTime(lastMessage.createdAt)}</span>
-											</MessageFooter>
 										</MessageContent>
 									</Message>
 								</MessageScrollerItem>
