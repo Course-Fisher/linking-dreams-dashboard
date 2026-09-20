@@ -54,8 +54,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "#/components/ui/tooltip";
-import { useCreateCategory } from "#/features/shared/categories/mutations";
-import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDateTime } from "#/lib/date";
 import { cn } from "#/lib/utils";
 import { useFieldContext } from "./contexts";
@@ -718,8 +716,6 @@ interface CategoryFieldProps extends BaseFieldProps {
   categories?: CategoryOption[];
 }
 
-const CREATE_CATEGORY_VALUE = "__create__";
-
 export function CategoryField({
   label,
   description,
@@ -728,9 +724,6 @@ export function CategoryField({
 }: CategoryFieldProps) {
   const field = useFieldContext<number | undefined>();
   const isInvalid = useInvalid(field.state.meta);
-
-  const canCreate = useHasPermission("categories", "create");
-  const createCategory = useCreateCategory();
 
   const byId = useMemo(() => {
     const map = new Map<number, CategoryOption>();
@@ -765,31 +758,6 @@ export function CategoryField({
   const parentId = pendingParentId ?? selectedParentId;
   const subcategories = parentId ? (childrenByParent.get(parentId) ?? []) : [];
 
-  const [creating, setCreating] = useState<"category" | "subcategory" | null>(
-    null,
-  );
-  const [newTitle, setNewTitle] = useState("");
-
-  function handleCreate(parent: number | null) {
-    const title = newTitle.trim();
-    if (!title || createCategory.isPending) return;
-    createCategory.mutate(
-      { title, parentId: parent },
-      {
-        onSuccess: (category) => {
-          if (parent) {
-            setPendingParentId(parent);
-          } else {
-            setPendingParentId(category.id);
-          }
-          field.handleChange(category.id);
-          setCreating(null);
-          setNewTitle("");
-        },
-      },
-    );
-  }
-
   return (
     <Field data-invalid={isInvalid} className={className}>
       {label && <FieldLabel>{label}</FieldLabel>}
@@ -797,10 +765,6 @@ export function CategoryField({
         <Select
           value={parentId ? String(parentId) : ""}
           onValueChange={(val) => {
-            if (val === CREATE_CATEGORY_VALUE) {
-              setCreating("category");
-              return;
-            }
             const id = Number(val);
             setPendingParentId(id);
             field.handleChange(id);
@@ -816,12 +780,6 @@ export function CategoryField({
                   {category.title}
                 </SelectItem>
               ))}
-              {canCreate && (
-                <SelectItem value={CREATE_CATEGORY_VALUE}>
-                  <PlusIcon className="size-3.5" />
-                  Create new category…
-                </SelectItem>
-              )}
             </SelectGroup>
           </SelectContent>
         </Select>
@@ -832,14 +790,8 @@ export function CategoryField({
               ? String(selected.id)
               : ""
           }
-          onValueChange={(val) => {
-            if (val === CREATE_CATEGORY_VALUE) {
-              setCreating("subcategory");
-              return;
-            }
-            field.handleChange(Number(val));
-          }}
-          disabled={!parentId}
+          onValueChange={(val) => field.handleChange(Number(val))}
+          disabled={!parentId || subcategories.length === 0}
         >
           <SelectTrigger aria-invalid={isInvalid} className="w-full">
             <SelectValue placeholder="Select a subcategory" />
@@ -851,60 +803,10 @@ export function CategoryField({
                   {category.title}
                 </SelectItem>
               ))}
-              {canCreate && parentId && (
-                <SelectItem value={CREATE_CATEGORY_VALUE}>
-                  <PlusIcon className="size-3.5" />
-                  Create new subcategory…
-                </SelectItem>
-              )}
             </SelectGroup>
           </SelectContent>
         </Select>
       </div>
-
-      {creating && (
-        <div className="flex items-center gap-2">
-          <Input
-            autoFocus
-            placeholder={
-              creating === "category" ? "New category name" : "New subcategory name"
-            }
-            value={newTitle}
-            onChange={(e) => setNewTitle(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                handleCreate(creating === "subcategory" ? (parentId ?? null) : null);
-              }
-              if (e.key === "Escape") {
-                setCreating(null);
-                setNewTitle("");
-              }
-            }}
-          />
-          <Button
-            type="button"
-            size="sm"
-            disabled={!newTitle.trim() || createCategory.isPending}
-            onClick={() =>
-              handleCreate(creating === "subcategory" ? (parentId ?? null) : null)
-            }
-          >
-            Add
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              setCreating(null);
-              setNewTitle("");
-            }}
-          >
-            Cancel
-          </Button>
-        </div>
-      )}
 
       {description && <FieldDescription>{description}</FieldDescription>}
       {isInvalid && <FieldError errors={field.state.meta.errors} />}
