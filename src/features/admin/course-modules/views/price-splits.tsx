@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { EyeIcon } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ErrorState } from "#/components/shared/error-state";
@@ -10,7 +10,11 @@ import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { UnsavedHint } from "#/components/shared/unsaved-hint";
 import { Button } from "#/components/ui/button";
-import { ModuleBundleBoard } from "#/features/admin/course-modules/components/module-bundle-board";
+import { Spinner } from "#/components/ui/spinner";
+import {
+	ModuleBundleBoard,
+	type ModuleBundleBoardHandle,
+} from "#/features/admin/course-modules/components/module-bundle-board";
 import { toMinor } from "#/features/admin/course-modules/components/price-split/money";
 import { PriceSplitDonut } from "#/features/admin/course-modules/components/price-split/price-split-donut";
 import { buildPriceSegments } from "#/features/admin/course-modules/components/price-split/segments";
@@ -25,6 +29,9 @@ import { usePersona } from "#/features/shared/organization/current-access-contex
 export function PriceSplitsPage({ courseId }: { courseId: string }) {
 	const persona = usePersona();
 	const [isSettlementOpen, setIsSettlementOpen] = useState(false);
+	const boardRef = useRef<ModuleBundleBoardHandle>(null);
+	const [isDirty, setIsDirty] = useState(false);
+	const [isSaving, setIsSaving] = useState(false);
 	const courseQuery = useQuery(getCourseOptions(courseId));
 	const modulesQuery = useQuery(getCourseModulesOptions(persona, courseId));
 	const modules = modulesQuery.data?.data ?? [];
@@ -66,14 +73,24 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 				action={
 					!isLoading &&
 					!isError && (
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => setIsSettlementOpen(true)}
-						>
-							<EyeIcon />
-							View
-						</Button>
+						<div className="flex items-center gap-2">
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={() => setIsSettlementOpen(true)}
+							>
+								<EyeIcon />
+								View
+							</Button>
+							<Button
+								size="sm"
+								onClick={() => boardRef.current?.save()}
+								disabled={!isDirty || isSaving}
+							>
+								{isSaving && <Spinner data-icon="inline-start" />}
+								Save changes
+							</Button>
+						</div>
 					)
 				}
 				isLoading={isLoading}
@@ -98,10 +115,13 @@ export function PriceSplitsPage({ courseId }: { courseId: string }) {
 			>
 				{course && (
 					<ModuleBundleBoard
+						ref={boardRef}
 						courseId={courseId}
 						modules={modules}
 						bundles={bundlesQuery.data ?? []}
 						coursePrice={effectiveCoursePrice}
+						onDirtyChange={setIsDirty}
+						onPendingChange={setIsSaving}
 					/>
 				)}
 			</ListCard>

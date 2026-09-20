@@ -22,7 +22,7 @@ type ResolvedBreadcrumbItem = {
 const HeaderBreadCrumb = () => {
 	const matches = useMatches();
 
-	const breadcrumbs: ResolvedBreadcrumbItem[] = matches.flatMap((match) => {
+	const resolved: ResolvedBreadcrumbItem[] = matches.flatMap((match) => {
 		const staticData = match.staticData;
 		if (!staticData?.breadcrumb) return [];
 
@@ -35,11 +35,18 @@ const HeaderBreadCrumb = () => {
 			? breadcrumbValue
 			: [breadcrumbValue];
 
-		return items.map((item) => ({
+		return items.filter(Boolean).map((item) => ({
 			label: item,
 			path: match.pathname,
 		}));
 	});
+
+	const breadcrumbs = resolved.filter(
+		(crumb, index) =>
+			index === 0 ||
+			crumb.label !== resolved[index - 1].label ||
+			crumb.path !== resolved[index - 1].path,
+	);
 
 	if (breadcrumbs.length === 0) {
 		return null;
@@ -52,7 +59,7 @@ const HeaderBreadCrumb = () => {
 					const isLast = index === breadcrumbs.length - 1;
 
 					return (
-						<Fragment key={crumb.path}>
+						<Fragment key={`${crumb.path}:${crumb.label}`}>
 							<BreadcrumbItem className={isLast ? "min-w-0" : "hidden md:flex"}>
 								{isLast ? (
 									<BreadcrumbPage className="block min-w-0 truncate">

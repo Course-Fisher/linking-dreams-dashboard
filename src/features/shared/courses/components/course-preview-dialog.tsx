@@ -12,8 +12,8 @@ import type {
 	ISection,
 } from "#/features/shared/courses/types";
 import type { IPaginatedResponse } from "#/types";
-import { CourseDetailsView } from "../views/details";
 import type { LessonsOptionsGetter } from "./course-curriculum";
+import { CoursePreview } from "./course-preview";
 
 type ListRoute = "/instructor/courses" | "/admin/courses";
 
@@ -52,7 +52,6 @@ export function CoursePreviewDialog<
 	sectionsOptions,
 	reviewsOptions,
 	lessonsOptions,
-	listRoute,
 }: CoursePreviewDialogProps<CourseKey, SectionsKey, ReviewsKey>) {
 	return (
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -61,12 +60,11 @@ export function CoursePreviewDialog<
 					<DialogTitle>Course preview</DialogTitle>
 				</DialogHeader>
 				<ScrollArea className="h-[80vh] -mx-6 px-6">
-					<CourseDetailsView
+					<CoursePreview
 						courseOptions={courseOptions}
 						sectionsOptions={sectionsOptions}
 						reviewsOptions={reviewsOptions}
 						lessonsOptions={lessonsOptions}
-						listRoute={listRoute}
 					/>
 				</ScrollArea>
 			</DialogContent>

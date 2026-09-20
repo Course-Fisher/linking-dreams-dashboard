@@ -18,7 +18,14 @@ import {
 import { useStore } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import {
+	forwardRef,
+	useCallback,
+	useEffect,
+	useImperativeHandle,
+	useMemo,
+	useState,
+} from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
@@ -26,7 +33,6 @@ import { EmptyState } from "#/components/shared/empty-state";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Item } from "#/components/ui/item";
-import { Spinner } from "#/components/ui/spinner";
 import { courseModulesKeys } from "#/features/shared/course-modules/constants";
 import {
 	useReorderCourseModules,
@@ -92,19 +98,26 @@ function bucketByGroup(
 	return map;
 }
 
+export interface ModuleBundleBoardHandle {
+	save: () => void;
+}
+
 interface ModuleBundleBoardProps {
 	courseId: string;
 	modules: ICourseModule[];
 	bundles: IModuleBundle[];
 	coursePrice: number;
+	onDirtyChange?: (isDirty: boolean) => void;
+	onPendingChange?: (isPending: boolean) => void;
 }
 
-export function ModuleBundleBoard({
-	courseId,
-	modules,
-	bundles,
-	coursePrice,
-}: ModuleBundleBoardProps) {
+export const ModuleBundleBoard = forwardRef<
+	ModuleBundleBoardHandle,
+	ModuleBundleBoardProps
+>(function ModuleBundleBoard(
+	{ courseId, modules, bundles, coursePrice, onDirtyChange, onPendingChange },
+	ref,
+) {
 	const persona = usePersona();
 	const sortedModules = useMemo(
 		() => [...modules].sort((a, b) => a.order - b.order),
@@ -191,6 +204,14 @@ export function ModuleBundleBoard({
 	const groups = useStore(form.store, (s) => s.values.groups);
 	const assignment = useStore(form.store, (s) => s.values.assignment);
 	const isDirty = useStore(form.store, (s) => s.isDirty);
+
+	useEffect(() => {
+		onDirtyChange?.(isDirty);
+	}, [isDirty, onDirtyChange]);
+
+	useEffect(() => {
+		onPendingChange?.(mutation.isPending);
+	}, [mutation.isPending, onPendingChange]);
 
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -374,6 +395,8 @@ export function ModuleBundleBoard({
 		form.handleSubmit();
 	}
 
+	useImperativeHandle(ref, () => ({ save: handleSave }));
+
 	if (sortedModules.length < 2) {
 		return (
 			<EmptyState
@@ -498,24 +521,7 @@ export function ModuleBundleBoard({
 						)}
 					</span>
 				</Item>
-
-				<div className="flex items-center justify-end gap-2">
-					{isDirty && !mutation.isPending && (
-						<span className="text-xs text-muted-foreground">
-							Unsaved changes
-						</span>
-					)}
-					<Button
-						type="button"
-						size="sm"
-						onClick={handleSave}
-						disabled={mutation.isPending}
-					>
-						{mutation.isPending && <Spinner data-icon="inline-start" />}
-						Save changes
-					</Button>
-				</div>
 			</div>
 		</form.AppForm>
 	);
-}
+});

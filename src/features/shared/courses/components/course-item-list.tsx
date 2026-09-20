@@ -29,11 +29,13 @@ type DetailsRoute =
 	| "/admin/courses/$courseId";
 
 function courseGradient(course: ICourse) {
-	if (course.status === "rejected") return "from-red-50 to-red-200";
-	if (course.status === "pending") return "from-amber-50 to-amber-200";
+	if (course.status === "rejected")
+		return "from-red-50 to-red-200 dark:from-red-950 dark:to-red-900";
+	if (course.status === "pending")
+		return "from-amber-50 to-amber-200 dark:from-amber-950 dark:to-amber-900";
 	if (course.isPublished || course.status === "reviewed")
-		return "from-emerald-50 to-emerald-200";
-	return "from-zinc-50 to-zinc-200";
+		return "from-emerald-50 to-emerald-200 dark:from-emerald-950 dark:to-emerald-900";
+	return "from-zinc-50 to-zinc-200 dark:from-zinc-800 dark:to-zinc-700";
 }
 
 function CourseCard({
