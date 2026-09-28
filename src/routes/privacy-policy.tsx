@@ -130,7 +130,12 @@ function PrivacyPolicyPage() {
 				<h2>Contact us</h2>
 				<p>
 					Questions about this policy or your data? Email us at{" "}
-					<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+					<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. For help with
+					your account or a purchase, visit our{" "}
+					<Link to="/support" className="underline">
+						Support
+					</Link>{" "}
+					page.
 				</p>
 			</article>
 		</PublicPageLayout>

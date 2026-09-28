@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as AuthRouteImport } from './routes/_auth'
@@ -93,6 +94,11 @@ import { Route as ProtectedAdminCoursesCourseIdSectionsSectionIdRouteRouteImport
 import { Route as ProtectedInstructorCoursesCourseIdSectionsSectionIdIndexRouteImport } from './routes/_protected/instructor/courses/$courseId/sections/$sectionId/index'
 import { Route as ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRouteImport } from './routes/_protected/admin/courses/$courseId/sections/$sectionId/index'
 
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
@@ -578,6 +584,7 @@ const ProtectedAdminCoursesCourseIdSectionsSectionIdIndexRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/support': typeof SupportRoute
   '/accept-invite': typeof AuthAcceptInviteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
@@ -661,6 +668,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/support': typeof SupportRoute
   '/accept-invite': typeof AuthAcceptInviteRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
@@ -731,6 +739,7 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/_protected': typeof ProtectedRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/support': typeof SupportRoute
   '/_auth/accept-invite': typeof AuthAcceptInviteRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
@@ -816,6 +825,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/privacy-policy'
+    | '/support'
     | '/accept-invite'
     | '/forgot-password'
     | '/login'
@@ -899,6 +909,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/privacy-policy'
+    | '/support'
     | '/accept-invite'
     | '/forgot-password'
     | '/login'
@@ -968,6 +979,7 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_protected'
     | '/privacy-policy'
+    | '/support'
     | '/_auth/accept-invite'
     | '/_auth/forgot-password'
     | '/_auth/login'
@@ -1054,6 +1066,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   ProtectedRoute: typeof ProtectedRouteWithChildren
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  SupportRoute: typeof SupportRoute
   AdminLoginRoute: typeof AdminLoginRoute
   DeleteAccountConfirmRoute: typeof DeleteAccountConfirmRoute
   DeleteAccountIndexRoute: typeof DeleteAccountIndexRoute
@@ -1061,6 +1074,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy-policy': {
       id: '/privacy-policy'
       path: '/privacy-policy'
@@ -2040,6 +2060,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   ProtectedRoute: ProtectedRouteWithChildren,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
+  SupportRoute: SupportRoute,
   AdminLoginRoute: AdminLoginRoute,
   DeleteAccountConfirmRoute: DeleteAccountConfirmRoute,
   DeleteAccountIndexRoute: DeleteAccountIndexRoute,
