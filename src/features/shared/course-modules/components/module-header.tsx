@@ -27,6 +27,7 @@ import {
 	moduleLifecycleAction,
 } from "#/features/shared/course-modules/utils";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
+import { externalUrl } from "#/lib/utils";
 
 export function ModuleHeaderMeta({
 	courseModule,
@@ -114,7 +115,11 @@ export function ModuleHeaderActions({
 			)}
 			{canJoin && (
 				<Button size="sm" asChild>
-					<a href={courseModule.joinClassUrl} target="_blank" rel="noreferrer">
+					<a
+						href={externalUrl(courseModule.joinClassUrl)}
+						target="_blank"
+						rel="noreferrer"
+					>
 						<VideoIcon />
 						Join class
 					</a>
@@ -123,7 +128,7 @@ export function ModuleHeaderActions({
 			{courseModule.recordedClassUrl && (
 				<Button size="sm" variant="outline" asChild>
 					<a
-						href={courseModule.recordedClassUrl}
+						href={externalUrl(courseModule.recordedClassUrl)}
 						target="_blank"
 						rel="noreferrer"
 					>

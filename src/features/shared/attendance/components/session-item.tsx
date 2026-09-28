@@ -24,6 +24,7 @@ import {
 import type { IClassSession } from "#/features/shared/attendance/types";
 import { SectionBadge } from "#/features/shared/sections/components/section-badge";
 import { formatDateTime } from "#/lib/date";
+import { externalUrl } from "#/lib/utils";
 import { MarkAttendanceDialog } from "./mark-attendance-dialog";
 import { SessionForm } from "./session-form";
 
@@ -74,7 +75,11 @@ export function SessionItem({
 								asChild
 								aria-label="Join link"
 							>
-								<a href={item.meetingUrl} target="_blank" rel="noreferrer">
+								<a
+									href={externalUrl(item.meetingUrl)}
+									target="_blank"
+									rel="noreferrer"
+								>
 									<LinkIcon />
 								</a>
 							</Button>

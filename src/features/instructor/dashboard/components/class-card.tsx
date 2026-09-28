@@ -10,7 +10,7 @@ import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { ModuleStatusBadge } from "#/features/shared/course-modules/components/module-status-badge";
 import { formatDate, formatTime } from "#/lib/date";
-import { cn } from "#/lib/utils";
+import { cn, externalUrl } from "#/lib/utils";
 import type { IInstructorClass } from "../types";
 import { useClassLifecycle } from "../use-class-lifecycle";
 
@@ -85,7 +85,7 @@ export function ClassCard({ item, emphasis = false }: ClassCardProps) {
 				{hasJoinUrl && (
 					<Button asChild size="sm" variant={emphasis ? "default" : "outline"}>
 						<a
-							href={item.joinClassUrl ?? "#"}
+							href={externalUrl(item.joinClassUrl)}
 							target="_blank"
 							rel="noreferrer noopener"
 						>
