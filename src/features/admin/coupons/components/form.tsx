@@ -56,20 +56,21 @@ export function CouponForm({
 		queryFn: () => fetchCourses({ limit: 100 }),
 	});
 	const courseOptions =
-		coursesPage?.data.map((c) => ({ label: c.title, value: c.id })) ?? [];
+		coursesPage?.data.map((c) => ({ label: c.title, value: String(c.id) })) ??
+		[];
 
 	const createConfig = useCreateCoupon();
 	const updateConfig = useUpdateCoupon();
 
 	const mutation = useMutation({
-		mutationFn: (values: CouponValues) => {
+		mutationFn: ({ courseId, ...values }: CouponValues) => {
 			const payload: ICreateCouponPayload = {
 				...values,
 				maxRedemptions: values.maxRedemptions ?? undefined,
 				minAmount: values.minAmount ?? undefined,
 				validFrom: values.validFrom || undefined,
 				validUntil: values.validUntil || undefined,
-				courseIds: values.courseId ? [Number(values.courseId)] : [],
+				courseIds: courseId ? [Number(courseId)] : [],
 			};
 			return isEdit
 				? updateConfig.mutationFn({ id: initialValues.id, payload })
