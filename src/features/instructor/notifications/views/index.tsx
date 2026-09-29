@@ -58,6 +58,7 @@ export function InstructorNotificationsView() {
 					columns={getNotificationColumns({
 						onOpenBroadcast: () => {},
 						onDelete: canDelete ? setDeletingId : undefined,
+						showRecipients: false,
 					})}
 					emptyMessage={
 						hasFilters ? undefined : (

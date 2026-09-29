@@ -7,6 +7,10 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
+import {
+	NOTIFICATION_TYPE_FALLBACK,
+	NOTIFICATION_TYPE_META,
+} from "#/features/shared/notifications/constants";
 import type { INotification } from "#/features/shared/notifications/types";
 import { formatDateTime } from "#/lib/date";
 
@@ -29,11 +33,20 @@ export const TYPE_VARIANT: Record<
 interface NotificationColumnActions {
 	onOpenBroadcast: (notification: INotification) => void;
 	onDelete?: (id: string) => void;
+	showRecipients?: boolean;
+}
+
+function typeLabel(type: string) {
+	return (
+		NOTIFICATION_TYPE_META[type as keyof typeof NOTIFICATION_TYPE_META] ??
+		NOTIFICATION_TYPE_FALLBACK
+	).label;
 }
 
 export function getNotificationColumns({
 	onOpenBroadcast,
 	onDelete,
+	showRecipients = true,
 }: NotificationColumnActions): ColumnDef<INotification>[] {
 	const columns: ColumnDef<INotification>[] = [
 		{
@@ -41,38 +54,25 @@ export function getNotificationColumns({
 			header: "Message",
 			enableSorting: false,
 			cell: ({ row }) => (
-				<span className="block max-w-full truncate font-medium sm:max-w-md">
+				<span
+					title={row.original.message}
+					className="line-clamp-2 max-w-full whitespace-normal font-medium sm:max-w-md"
+				>
 					{row.original.message}
 				</span>
 			),
 		},
-		{
-			accessorKey: "recipientCount",
-			header: "Recipients",
-			enableSorting: false,
-			cell: ({ row }) => {
-				const count = row.original.recipientCount ?? 1;
-				if (count <= 1) return row.original.user?.name ?? "-";
-				return (
-					<button
-						type="button"
-						onClick={() => onOpenBroadcast(row.original)}
-						className="inline-flex"
-					>
-						<Badge variant="info" className="cursor-pointer hover:opacity-80">
-							{count} sent
-						</Badge>
-					</button>
-				);
-			},
-		},
+		...(showRecipients ? [recipientsColumn(onOpenBroadcast)] : []),
 		{
 			accessorKey: "type",
 			header: "Type",
 			enableSorting: false,
 			cell: ({ row }) => (
-				<Badge variant={TYPE_VARIANT[row.original.type] ?? "neutral"}>
-					{row.original.type.replace(/_/g, " ")}
+				<Badge
+					variant={TYPE_VARIANT[row.original.type] ?? "neutral"}
+					className="whitespace-nowrap"
+				>
+					{typeLabel(row.original.type)}
 				</Badge>
 			),
 		},
@@ -100,7 +100,11 @@ export function getNotificationColumns({
 			accessorKey: "createdAt",
 			header: "When",
 			enableSorting: false,
-			cell: ({ row }) => formatDateTime(row.original.createdAt),
+			cell: ({ row }) => (
+				<span className="whitespace-nowrap tabular-nums text-muted-foreground">
+					{formatDateTime(row.original.createdAt)}
+				</span>
+			),
 		},
 	];
 
@@ -136,4 +140,29 @@ export function getNotificationColumns({
 	}
 
 	return columns;
+}
+
+function recipientsColumn(
+	onOpenBroadcast: NotificationColumnActions["onOpenBroadcast"],
+): ColumnDef<INotification> {
+	return {
+		accessorKey: "recipientCount",
+		header: "Recipients",
+		enableSorting: false,
+		cell: ({ row }) => {
+			const count = row.original.recipientCount ?? 1;
+			if (count <= 1) return row.original.user?.name ?? "-";
+			return (
+				<button
+					type="button"
+					onClick={() => onOpenBroadcast(row.original)}
+					className="inline-flex"
+				>
+					<Badge variant="info" className="cursor-pointer hover:opacity-80">
+						{count} sent
+					</Badge>
+				</button>
+			);
+		},
+	};
 }

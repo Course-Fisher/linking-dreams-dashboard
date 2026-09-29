@@ -139,7 +139,7 @@ export function NotificationItem({
 			asChild
 			size="sm"
 			className={cn(
-				"items-start rounded-none border-b px-3 py-3 text-left transition-colors last:border-b-0 hover:bg-muted/50",
+				"flex-nowrap items-start gap-3 rounded-none border-b px-3 py-3 text-left transition-colors last:border-b-0 hover:bg-muted/50",
 				unread && "bg-primary/5",
 				link && "cursor-pointer",
 			)}
@@ -148,7 +148,7 @@ export function NotificationItem({
 				<ItemMedia
 					variant="icon"
 					className={cn(
-						"size-8 rounded-full",
+						"size-8 translate-y-0! self-start rounded-full",
 						unread
 							? "bg-primary/10 text-primary"
 							: "bg-muted text-muted-foreground",
@@ -156,21 +156,21 @@ export function NotificationItem({
 				>
 					<Icon className="size-4" />
 				</ItemMedia>
-				<ItemContent className="gap-1">
-					<ItemTitle className="w-full items-baseline justify-between gap-2">
+				<ItemContent className="gap-0.5">
+					<ItemTitle className="w-full flex-nowrap items-center justify-between gap-2">
 						<span
 							className={cn(
-								"truncate text-sm text-foreground",
+								"min-w-0 truncate text-sm leading-5 text-foreground",
 								unread ? "font-semibold" : "font-medium",
 							)}
 						>
 							{info.label}
 						</span>
-						<span className="shrink-0 text-xs font-normal text-muted-foreground">
+						<span className="shrink-0 text-xs font-normal leading-5 text-muted-foreground tabular-nums">
 							{formatRelativeTime(notification.createdAt)}
 						</span>
 					</ItemTitle>
-					<ItemDescription className="line-clamp-none text-sm text-muted-foreground">
+					<ItemDescription className="line-clamp-3 text-[13px] leading-5 text-muted-foreground">
 						{notification.message}
 					</ItemDescription>
 				</ItemContent>
