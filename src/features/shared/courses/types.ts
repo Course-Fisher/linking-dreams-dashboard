@@ -33,6 +33,7 @@ export interface ICourse {
 	discountStartsAt?: string | null;
 	discountEndsAt?: string | null;
 	hasCertificate?: boolean;
+	enrollmentOpen?: boolean;
 	startTime?: string;
 	endTime?: string;
 	startHour?: string;

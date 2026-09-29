@@ -43,6 +43,7 @@ export const courseSchema = z.object({
 	discountStartsAt: z.string().nullable().optional(),
 	discountEndsAt: z.string().nullable().optional(),
 	hasCertificate: z.boolean().optional(),
+	enrollmentOpen: z.boolean().optional(),
 	startTime: z.string().nullable().optional(),
 	endTime: z.string().nullable().optional(),
 	startHour: z.string().nullable().optional(),

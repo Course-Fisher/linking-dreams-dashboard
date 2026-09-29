@@ -19,6 +19,7 @@ const schema = z.object({
 	endHour: z.string().nullable(),
 	durationValue: z.number().int().min(1).nullable(),
 	durationUnit: z.enum(COURSE_DURATION_UNITS).nullable(),
+	enrollmentOpen: z.boolean(),
 });
 
 const FORM_ID = "course-timings-form";
@@ -38,6 +39,7 @@ export function TimingsTab({ course }: { course: ICourse }) {
 			endHour: course.endHour ?? null,
 			durationValue: course.durationValue ?? null,
 			durationUnit: course.durationUnit ?? null,
+			enrollmentOpen: course.enrollmentOpen ?? true,
 		},
 		validators: { onSubmit: schema },
 		onSubmit: async ({ value }) => {
@@ -77,6 +79,20 @@ export function TimingsTab({ course }: { course: ICourse }) {
 				className="flex flex-col gap-6"
 			>
 				<fieldset disabled={!canUpdate} className="contents">
+					<FieldSet>
+						<FieldLegend>Enrollment</FieldLegend>
+						<FieldGroup>
+							<form.AppField name="enrollmentOpen">
+								{(field) => (
+									<field.SwitchField
+										title="Enrollment open"
+										description="New students can enroll. Turn off to stop new enrollments; enrolled students keep their access."
+									/>
+								)}
+							</form.AppField>
+						</FieldGroup>
+					</FieldSet>
+
 					<FieldSet>
 						<FieldLegend>Class schedule</FieldLegend>
 						<FieldGroup>
