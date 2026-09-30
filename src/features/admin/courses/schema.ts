@@ -15,6 +15,14 @@ export const courseSchema = z.object({
 	level: z.enum(["beginner", "intermediate", "advanced"]),
 	type: z.enum(COURSE_TYPES),
 	isFeatured: z.boolean(),
+	isValueForMoney: z.boolean().optional(),
+	labelOverride: z
+		.enum(["best_seller", "hot_new", "value_for_money", "none"])
+		.nullable()
+		.optional(),
+	totalSeats: z.number().int().min(1).nullable().optional(),
+	isHiddenFromApp: z.boolean().optional(),
+	includes: z.array(z.string()).optional(),
 	promotionalVideo: z.string().optional(),
 	thumbnail: z.string().optional(),
 	language: z.string().optional(),

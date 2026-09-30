@@ -8,6 +8,7 @@ import {
 	GroupIcon,
 	KeyRoundIcon,
 	LayoutDashboardIcon,
+	LayoutListIcon,
 	LibraryIcon,
 	MegaphoneIcon,
 	MessagesSquareIcon,
@@ -89,6 +90,14 @@ export const MENUS: readonly MenuModule[] = [
 		icon: <MegaphoneIcon />,
 		group: "marketing",
 		actions: CRUD,
+	},
+	{
+		resource: "courses",
+		titleKey: "nav.showcase",
+		url: "/admin/showcase",
+		icon: <LayoutListIcon />,
+		group: "marketing",
+		actions: ["read", "update"],
 	},
 	{
 		resource: "banners",

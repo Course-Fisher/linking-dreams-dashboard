@@ -12,6 +12,7 @@ export interface IAppSettings {
 	siteDescription: string | null;
 	supportEmail: string | null;
 	contactPhone: string | null;
+	supportWhatsapp: string | null;
 	contactAddress: string | null;
 	contactHours: string | null;
 	mapUrl: string | null;

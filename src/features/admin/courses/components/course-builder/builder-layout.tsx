@@ -4,6 +4,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import {
 	BookOpenIcon,
 	ClockIcon,
+	EyeIcon,
 	FileTextIcon,
 	ImageIcon,
 	LightbulbIcon,
@@ -33,6 +34,7 @@ import {
 	PricingTab,
 	RequirementsTab,
 	RevenueSplitTab,
+	VisibilityTab,
 	WhatYouWillLearnTab,
 } from "#/features/admin/courses/components/course-form/tab-forms";
 import { TimingsTab } from "#/features/admin/courses/components/course-form/tabs/timings";
@@ -71,6 +73,7 @@ const NAV_GROUPS = [
 			{ key: "requirements", label: "Requirements", icon: ListTodoIcon },
 			{ key: "media", label: "Media", icon: ImageIcon },
 			{ key: "pricing", label: "Pricing", icon: TagIcon },
+			{ key: "visibility", label: "Visibility", icon: EyeIcon },
 			{ key: "revenueSplit", label: "Revenue Split", icon: PercentIcon },
 			{ key: "review", label: "Review", icon: MessagesSquareIcon },
 		],
@@ -150,6 +153,8 @@ export function CourseBuilderLayout({
 				return <MediaTab course={course} />;
 			case "pricing":
 				return <PricingTab course={course} />;
+			case "visibility":
+				return <VisibilityTab course={course} />;
 			case "revenueSplit":
 				return <RevenueSplitTab course={course} />;
 			case "review":

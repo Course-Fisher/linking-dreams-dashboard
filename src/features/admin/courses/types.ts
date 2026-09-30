@@ -3,6 +3,12 @@ import type {
 	CourseType,
 } from "#/features/shared/courses/constants";
 
+export type CourseLabelOverride =
+	| "best_seller"
+	| "hot_new"
+	| "value_for_money"
+	| "none";
+
 export interface ICourse {
 	id: string;
 	title: string;
@@ -22,6 +28,11 @@ export interface ICourse {
 	splitPercentage: string | null;
 	isFree: boolean;
 	isFeatured?: boolean;
+	isValueForMoney?: boolean;
+	labelOverride?: CourseLabelOverride | null;
+	totalSeats?: number | null;
+	isHiddenFromApp?: boolean;
+	includes?: string[];
 	teacherId: string;
 	teacher?: { id: string; name: string; email: string };
 	categoryId?: number;

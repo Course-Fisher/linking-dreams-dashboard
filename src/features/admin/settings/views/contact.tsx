@@ -27,6 +27,10 @@ const contactSchema = z.object({
 		.string()
 		.trim()
 		.max(50, "Phone must be 50 characters or fewer"),
+	supportWhatsapp: z
+		.string()
+		.trim()
+		.max(50, "WhatsApp must be 50 characters or fewer"),
 	contactAddress: z.string().trim(),
 	contactHours: z
 		.string()
@@ -45,6 +49,7 @@ function ContactForm({ settings }: { settings: IAppSettings }) {
 		defaultValues: {
 			supportEmail: settings.supportEmail ?? "",
 			contactPhone: settings.contactPhone ?? "",
+			supportWhatsapp: settings.supportWhatsapp ?? "",
 			contactAddress: settings.contactAddress ?? "",
 			contactHours: settings.contactHours ?? "",
 			mapUrl: settings.mapUrl ?? "",
@@ -87,6 +92,16 @@ function ContactForm({ settings }: { settings: IAppSettings }) {
 								)}
 							</form.AppField>
 						</div>
+
+						<form.AppField name="supportWhatsapp">
+							{(field) => (
+								<field.TextField
+									label="WhatsApp"
+									placeholder="+977 98XXXXXXXX"
+									description="Shown on the app's Help & support screen."
+								/>
+							)}
+						</form.AppField>
 
 						<form.AppField name="contactAddress">
 							{(field) => (

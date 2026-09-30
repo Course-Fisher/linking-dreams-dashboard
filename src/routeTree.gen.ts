@@ -52,6 +52,7 @@ import { Route as ProtectedInstructorCategoriesIndexRouteImport } from './routes
 import { Route as ProtectedAdminUsersIndexRouteImport } from './routes/_protected/admin/users/index'
 import { Route as ProtectedAdminTransactionsIndexRouteImport } from './routes/_protected/admin/transactions/index'
 import { Route as ProtectedAdminStudentsIndexRouteImport } from './routes/_protected/admin/students/index'
+import { Route as ProtectedAdminShowcaseIndexRouteImport } from './routes/_protected/admin/showcase/index'
 import { Route as ProtectedAdminSettingsIndexRouteImport } from './routes/_protected/admin/settings/index'
 import { Route as ProtectedAdminRolesIndexRouteImport } from './routes/_protected/admin/roles/index'
 import { Route as ProtectedAdminRefundsIndexRouteImport } from './routes/_protected/admin/refunds/index'
@@ -331,6 +332,12 @@ const ProtectedAdminStudentsIndexRoute =
     id: '/',
     path: '/',
     getParentRoute: () => ProtectedAdminStudentsRouteRoute,
+  } as any)
+const ProtectedAdminShowcaseIndexRoute =
+  ProtectedAdminShowcaseIndexRouteImport.update({
+    id: '/showcase/',
+    path: '/showcase/',
+    getParentRoute: () => ProtectedAdminRoute,
   } as any)
 const ProtectedAdminSettingsIndexRoute =
   ProtectedAdminSettingsIndexRouteImport.update({
@@ -636,6 +643,7 @@ export interface FileRoutesByFullPath {
   '/admin/refunds/': typeof ProtectedAdminRefundsIndexRoute
   '/admin/roles/': typeof ProtectedAdminRolesIndexRoute
   '/admin/settings/': typeof ProtectedAdminSettingsIndexRoute
+  '/admin/showcase/': typeof ProtectedAdminShowcaseIndexRoute
   '/admin/students/': typeof ProtectedAdminStudentsIndexRoute
   '/admin/transactions/': typeof ProtectedAdminTransactionsIndexRoute
   '/admin/users/': typeof ProtectedAdminUsersIndexRoute
@@ -706,6 +714,7 @@ export interface FileRoutesByTo {
   '/admin/refunds': typeof ProtectedAdminRefundsIndexRoute
   '/admin/roles': typeof ProtectedAdminRolesIndexRoute
   '/admin/settings': typeof ProtectedAdminSettingsIndexRoute
+  '/admin/showcase': typeof ProtectedAdminShowcaseIndexRoute
   '/admin/students': typeof ProtectedAdminStudentsIndexRoute
   '/admin/transactions': typeof ProtectedAdminTransactionsIndexRoute
   '/admin/users': typeof ProtectedAdminUsersIndexRoute
@@ -791,6 +800,7 @@ export interface FileRoutesById {
   '/_protected/admin/refunds/': typeof ProtectedAdminRefundsIndexRoute
   '/_protected/admin/roles/': typeof ProtectedAdminRolesIndexRoute
   '/_protected/admin/settings/': typeof ProtectedAdminSettingsIndexRoute
+  '/_protected/admin/showcase/': typeof ProtectedAdminShowcaseIndexRoute
   '/_protected/admin/students/': typeof ProtectedAdminStudentsIndexRoute
   '/_protected/admin/transactions/': typeof ProtectedAdminTransactionsIndexRoute
   '/_protected/admin/users/': typeof ProtectedAdminUsersIndexRoute
@@ -877,6 +887,7 @@ export interface FileRouteTypes {
     | '/admin/refunds/'
     | '/admin/roles/'
     | '/admin/settings/'
+    | '/admin/showcase/'
     | '/admin/students/'
     | '/admin/transactions/'
     | '/admin/users/'
@@ -947,6 +958,7 @@ export interface FileRouteTypes {
     | '/admin/refunds'
     | '/admin/roles'
     | '/admin/settings'
+    | '/admin/showcase'
     | '/admin/students'
     | '/admin/transactions'
     | '/admin/users'
@@ -1031,6 +1043,7 @@ export interface FileRouteTypes {
     | '/_protected/admin/refunds/'
     | '/_protected/admin/roles/'
     | '/_protected/admin/settings/'
+    | '/_protected/admin/showcase/'
     | '/_protected/admin/students/'
     | '/_protected/admin/transactions/'
     | '/_protected/admin/users/'
@@ -1374,6 +1387,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/students/'
       preLoaderRoute: typeof ProtectedAdminStudentsIndexRouteImport
       parentRoute: typeof ProtectedAdminStudentsRouteRoute
+    }
+    '/_protected/admin/showcase/': {
+      id: '/_protected/admin/showcase/'
+      path: '/showcase'
+      fullPath: '/admin/showcase/'
+      preLoaderRoute: typeof ProtectedAdminShowcaseIndexRouteImport
+      parentRoute: typeof ProtectedAdminRoute
     }
     '/_protected/admin/settings/': {
       id: '/_protected/admin/settings/'
@@ -1859,6 +1879,7 @@ interface ProtectedAdminRouteChildren {
   ProtectedAdminRefundsIndexRoute: typeof ProtectedAdminRefundsIndexRoute
   ProtectedAdminRolesIndexRoute: typeof ProtectedAdminRolesIndexRoute
   ProtectedAdminSettingsIndexRoute: typeof ProtectedAdminSettingsIndexRoute
+  ProtectedAdminShowcaseIndexRoute: typeof ProtectedAdminShowcaseIndexRoute
   ProtectedAdminTransactionsIndexRoute: typeof ProtectedAdminTransactionsIndexRoute
   ProtectedAdminUsersIndexRoute: typeof ProtectedAdminUsersIndexRoute
   ProtectedAdminCategoriesCategoryIdEditRoute: typeof ProtectedAdminCategoriesCategoryIdEditRoute
@@ -1890,6 +1911,7 @@ const ProtectedAdminRouteChildren: ProtectedAdminRouteChildren = {
   ProtectedAdminRefundsIndexRoute: ProtectedAdminRefundsIndexRoute,
   ProtectedAdminRolesIndexRoute: ProtectedAdminRolesIndexRoute,
   ProtectedAdminSettingsIndexRoute: ProtectedAdminSettingsIndexRoute,
+  ProtectedAdminShowcaseIndexRoute: ProtectedAdminShowcaseIndexRoute,
   ProtectedAdminTransactionsIndexRoute: ProtectedAdminTransactionsIndexRoute,
   ProtectedAdminUsersIndexRoute: ProtectedAdminUsersIndexRoute,
   ProtectedAdminCategoriesCategoryIdEditRoute:
