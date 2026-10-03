@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { DateRangePicker } from "#/components/shared/date-range-picker";
 import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
@@ -17,7 +18,8 @@ import type { IInstructorBalance } from "#/features/shared/finance/types";
 import { formatMoney } from "#/lib/format";
 
 export function AdminFinanceView() {
-	const { data, isLoading } = useQuery(getInstructorBalancesOptions());
+	const [range, setRange] = useState<{ from?: string; to?: string }>({});
+	const { data, isLoading } = useQuery(getInstructorBalancesOptions(range));
 	const [selected, setSelected] = useState<IInstructorBalance | null>(null);
 
 	const balances = data?.data ?? [];
@@ -43,6 +45,13 @@ export function AdminFinanceView() {
 							{dueCount === 1 ? "account" : "accounts"}
 						</span>
 					)
+				}
+				toolbar={
+					<DateRangePicker
+						from={range.from}
+						to={range.to}
+						onChange={(next) => setRange(next)}
+					/>
 				}
 				isLoading={isLoading}
 				isEmpty={balances.length === 0}

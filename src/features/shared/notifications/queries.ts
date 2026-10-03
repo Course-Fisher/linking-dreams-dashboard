@@ -6,6 +6,7 @@ import {
 	getNotificationFilters,
 	getNotifications,
 	getSendableNotificationTypes,
+	getUnreadByType,
 	getUnreadNotificationsCount,
 } from "./services";
 
@@ -51,6 +52,14 @@ export const getUnreadNotificationsCountOptions = () => {
 	return queryOptions({
 		queryKey: notificationsKeys.unreadCount(),
 		queryFn: () => getUnreadNotificationsCount(),
+	});
+};
+
+export const getUnreadByTypeOptions = () => {
+	return queryOptions({
+		queryKey: [...notificationsKeys.unreadCount(), "by-type"],
+		queryFn: getUnreadByType,
+		refetchInterval: 60_000,
 	});
 };
 

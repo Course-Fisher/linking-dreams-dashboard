@@ -9,7 +9,8 @@ import type { IDaybookEntryType } from "./types";
 
 export const financeKeys = {
 	all: ["finance"] as const,
-	instructors: () => [...financeKeys.all, "instructors"] as const,
+	instructors: (params?: { from?: string; to?: string }) =>
+		[...financeKeys.all, "instructors", params ?? {}] as const,
 	instructor: (instructorId: string) =>
 		[...financeKeys.all, "instructor", instructorId] as const,
 	overview: () => [...financeKeys.all, "overview"] as const,

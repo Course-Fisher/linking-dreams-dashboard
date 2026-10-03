@@ -41,7 +41,7 @@ interface AccountActionsItemsProps {
 	hideBlock?: boolean;
 }
 
-export function AccountActionsItems({
+export function useAccountActions({
 	audience,
 	userId,
 	name,
@@ -72,11 +72,11 @@ export function AccountActionsItems({
 	});
 	const deleteMutation = useDeleteAccount(audience, { onSuccess: settled });
 
-	if (!canManage) return null;
+	if (!canManage) return { items: null, dialogs: null };
 
 	const isBlocked = !!account?.banned;
 
-	return (
+	const items = (
 		<>
 			<DropdownMenuLabel>Account</DropdownMenuLabel>
 			<DropdownMenuItem onSelect={() => setOpenDialog("password")}>
@@ -109,7 +109,11 @@ export function AccountActionsItems({
 				<Trash2Icon />
 				Delete account
 			</DropdownMenuItem>
+		</>
+	);
 
+	const dialogs = (
+		<>
 			{openDialog === "password" && (
 				<PasswordResetDialog
 					isOpen
@@ -163,23 +167,32 @@ export function AccountActionsItems({
 			)}
 		</>
 	);
+
+	return { items, dialogs };
 }
 
 export function AccountActions(props: AccountActionsItemsProps) {
+	const { items, dialogs } = useAccountActions(props);
+
+	if (!items) return null;
+
 	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger asChild>
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					aria-label={`Account actions for ${props.name}`}
-				>
-					<MoreHorizontalIcon />
-				</Button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="w-52">
-				<AccountActionsItems {...props} />
-			</DropdownMenuContent>
-		</DropdownMenu>
+		<>
+			<DropdownMenu>
+				<DropdownMenuTrigger asChild>
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						aria-label={`Account actions for ${props.name}`}
+					>
+						<MoreHorizontalIcon />
+					</Button>
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align="end" className="w-52">
+					{items}
+				</DropdownMenuContent>
+			</DropdownMenu>
+			{dialogs}
+		</>
 	);
 }

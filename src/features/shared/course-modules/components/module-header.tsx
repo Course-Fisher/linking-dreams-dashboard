@@ -83,11 +83,7 @@ export function ModuleHeaderActions({
 	const statusMutation = useUpdateCourseModule(courseId);
 
 	const lifecycle = moduleLifecycleAction(courseModule);
-	const canJoin =
-		!!courseModule.joinClassUrl &&
-		(courseModule.status === "live" ||
-			courseModule.status === "scheduled" ||
-			courseModule.status === "upcoming");
+	const canJoin = !!courseModule.joinClassUrl && courseModule.status === "live";
 
 	return (
 		<div className="flex shrink-0 flex-wrap items-center gap-2">

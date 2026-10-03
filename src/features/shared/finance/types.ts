@@ -9,6 +9,8 @@ export interface IInstructorBalance {
 	totalSettled: string;
 	balanceDue: string;
 	grossSales?: string;
+	salesCount?: number;
+	platformShare?: string;
 }
 
 export interface IPayoutPreview {

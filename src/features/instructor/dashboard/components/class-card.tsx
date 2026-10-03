@@ -82,17 +82,31 @@ export function ClassCard({ item, emphasis = false }: ClassCardProps) {
 			)}
 
 			<div className="flex flex-wrap items-center gap-2">
-				{hasJoinUrl && (
-					<Button asChild size="sm" variant={emphasis ? "default" : "outline"}>
-						<a
-							href={externalUrl(item.joinClassUrl)}
-							target="_blank"
-							rel="noreferrer noopener"
+				{hasJoinUrl &&
+					(item.status === "live" ? (
+						<Button
+							asChild
+							size="sm"
+							variant={emphasis ? "default" : "outline"}
+						>
+							<a
+								href={externalUrl(item.joinClassUrl)}
+								target="_blank"
+								rel="noreferrer noopener"
+							>
+								<VideoIcon /> Join class
+							</a>
+						</Button>
+					) : (
+						<Button
+							size="sm"
+							variant="outline"
+							disabled
+							title="Start the class to enable joining"
 						>
 							<VideoIcon /> Join class
-						</a>
-					</Button>
-				)}
+						</Button>
+					))}
 				{action && (
 					<Button
 						size="sm"

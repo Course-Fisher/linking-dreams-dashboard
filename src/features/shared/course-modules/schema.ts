@@ -45,6 +45,8 @@ export const moduleSchema = z
 			.refine((html) => stripHtml(html).length > 0, "Description is required"),
 		joinClassUrl: z.string(),
 		recordedClassUrl: z.string(),
+		locationName: z.string(),
+		reportingTime: z.string(),
 		date: z.string(),
 		liveStartedAt: z.string(),
 		liveEndedAt: z.string(),

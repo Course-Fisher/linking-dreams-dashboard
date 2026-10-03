@@ -49,6 +49,8 @@ export interface ICourse {
 	endTime?: string;
 	startHour?: string;
 	endHour?: string;
+	defaultLocation?: string | null;
+	defaultReportingTime?: string | null;
 	durationValue?: number | null;
 	durationUnit?: CourseDurationUnit | null;
 	createdAt: string;

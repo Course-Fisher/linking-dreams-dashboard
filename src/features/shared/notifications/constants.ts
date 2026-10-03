@@ -73,6 +73,7 @@ export const NOTIFICATION_TYPE_META: Record<
 	course_completed: { label: "Course Completed", icon: TrophyIcon },
 	transaction_initiated: { label: "Payment Pending", icon: ReceiptIcon },
 	transaction_completed: { label: "Payment Update", icon: BadgeCheckIcon },
+	transaction_rejected: { label: "Payment Rejected", icon: BanIcon },
 	refund_requested: { label: "Refund Requested", icon: Undo2Icon },
 	refund_approved: { label: "Refund Approved", icon: BadgeCheckIcon },
 	refund_rejected: { label: "Refund Rejected", icon: BanIcon },

@@ -8,6 +8,7 @@ import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
+import { Input } from "#/components/ui/input";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { getTransactionColumns } from "#/features/shared/transactions/components/columns";
 import { TransactionEditDialog } from "#/features/shared/transactions/components/edit-dialog";
@@ -54,6 +55,8 @@ export function TransactionsView() {
 	const [categoryId, setCategoryId] = useState("");
 	const [instructorId, setInstructorId] = useState("");
 	const [purchaseType, setPurchaseType] = useState(ALL);
+	const [from, setFrom] = useState("");
+	const [to, setTo] = useState("");
 	const [page, setPage] = useState(1);
 	const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
 	const [selected, setSelected] = useState<ITransaction | null>(null);
@@ -100,6 +103,8 @@ export function TransactionsView() {
 			courseId: courseId || undefined,
 			categoryId: categoryId || undefined,
 			instructorId: instructorId || undefined,
+			from: from || undefined,
+			to: to || undefined,
 			purchaseType:
 				purchaseType === ALL
 					? undefined
@@ -162,6 +167,28 @@ export function TransactionsView() {
 							emptyText="No instructors found"
 							isLoading={instructorOptionsLoading}
 							className="w-full sm:w-48"
+						/>
+						<Input
+							type="date"
+							aria-label="From date"
+							value={from}
+							max={to || undefined}
+							onChange={(e) => {
+								setFrom(e.target.value);
+								resetPage();
+							}}
+							className="w-full sm:w-40"
+						/>
+						<Input
+							type="date"
+							aria-label="To date"
+							value={to}
+							min={from || undefined}
+							onChange={(e) => {
+								setTo(e.target.value);
+								resetPage();
+							}}
+							className="w-full sm:w-40"
 						/>
 						<SelectFilter
 							value={purchaseType}

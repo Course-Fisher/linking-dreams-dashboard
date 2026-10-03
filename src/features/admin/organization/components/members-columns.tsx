@@ -19,7 +19,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
-import { AccountActionsItems } from "#/features/shared/accounts/components/account-actions";
+import { useAccountActions } from "#/features/shared/accounts/components/account-actions";
 import { IconAction } from "#/features/shared/courses/components/row-actions";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { organizationKeys } from "../constants";
@@ -82,9 +82,17 @@ function MemberActionsCell({ member }: { member: IMember }) {
 		},
 	});
 
-	if (!canManage || !isManageable(member.role)) return null;
-
 	const label = member.user.name || member.user.email;
+
+	const accountActions = useAccountActions({
+		audience: "member",
+		userId: member.userId,
+		name: label,
+		onChanged: invalidate,
+		hideBlock: true,
+	});
+
+	if (!canManage || !isManageable(member.role)) return null;
 
 	return (
 		<div className="flex shrink-0 items-center justify-end gap-0.5">
@@ -133,15 +141,11 @@ function MemberActionsCell({ member }: { member: IMember }) {
 
 					<DropdownMenuSeparator />
 
-					<AccountActionsItems
-						audience="member"
-						userId={member.userId}
-						name={label}
-						onChanged={invalidate}
-						hideBlock
-					/>
+					{accountActions.items}
 				</DropdownMenuContent>
 			</DropdownMenu>
+
+			{accountActions.dialogs}
 
 			{isEditOpen && (
 				<MemberFormDialog

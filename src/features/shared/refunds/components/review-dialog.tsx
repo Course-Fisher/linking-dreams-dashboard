@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
+import { AttachmentUpload } from "#/components/shared/attachment-upload";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
@@ -44,6 +45,7 @@ export function RefundReviewDialog({
 }: RefundReviewDialogProps) {
 	const queryClient = useQueryClient();
 	const [adminRemarks, setAdminRemarks] = useState(refund.adminRemarks ?? "");
+	const [proofImage, setProofImage] = useState(refund.proofImage ?? "");
 
 	const mutation = useMutation({
 		...useReviewRefund(() => {
@@ -108,6 +110,40 @@ export function RefundReviewDialog({
 							placeholder="Add a note for the student..."
 						/>
 					</div>
+
+					{isPending ? (
+						<div className="flex flex-col gap-1.5">
+							<span className="text-sm text-muted-foreground">
+								Refund proof (optional)
+							</span>
+							<AttachmentUpload
+								value={proofImage}
+								onChange={setProofImage}
+								onRemove={() => setProofImage("")}
+								folder="refunds/proofs"
+								scope="private"
+								label="Upload refund proof"
+							/>
+						</div>
+					) : (
+						refund.proofImage && (
+							<a
+								href={refund.proofImage}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="flex flex-col gap-1.5"
+							>
+								<span className="text-sm text-muted-foreground">
+									Refund proof
+								</span>
+								<img
+									src={refund.proofImage}
+									alt="Refund proof"
+									className="h-40 w-full rounded-lg border object-cover"
+								/>
+							</a>
+						)
+					)}
 				</div>
 
 				{isPending && (
@@ -121,6 +157,7 @@ export function RefundReviewDialog({
 									id: refund.id,
 									status: "rejected",
 									adminRemarks,
+									proofImage: proofImage || undefined,
 								})
 							}
 						>
@@ -134,6 +171,7 @@ export function RefundReviewDialog({
 									id: refund.id,
 									status: "approved",
 									adminRemarks,
+									proofImage: proofImage || undefined,
 								})
 							}
 						>

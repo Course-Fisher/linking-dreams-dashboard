@@ -80,7 +80,9 @@ function OfferResponsesTab({
 								<TableCell>
 									{response.student?.name ?? response.studentId}
 								</TableCell>
-								<TableCell>{response.choiceId ?? "CTA click"}</TableCell>
+								<TableCell>
+									{response.choiceLabel ?? response.choiceId ?? "CTA click"}
+								</TableCell>
 								<TableCell>
 									{new Date(response.createdAt).toLocaleString()}
 								</TableCell>

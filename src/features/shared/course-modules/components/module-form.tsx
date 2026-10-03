@@ -277,6 +277,8 @@ function ModuleFormFields({
 			description: stripHtml(initialValues?.description ?? ""),
 			joinClassUrl: initialValues?.joinClassUrl ?? inheritedJoinUrl ?? "",
 			recordedClassUrl: initialValues?.recordedClassUrl ?? "",
+			locationName: initialValues?.locationName ?? "",
+			reportingTime: initialValues?.reportingTime ?? "",
 			date: initialValues?.liveStartedAt
 				? formatISO(new Date(initialValues.liveStartedAt), {
 						representation: "date",
@@ -464,6 +466,22 @@ function ModuleFormFields({
 											? "Carried over from your last class, change it if this one meets somewhere else."
 											: undefined
 									}
+								/>
+							)}
+						</form.AppField>
+						<form.AppField name="locationName">
+							{(field) => (
+								<field.TextField
+									label="Class location (physical classes)"
+									placeholder="Leave empty to use the course's default location"
+								/>
+							)}
+						</form.AppField>
+						<form.AppField name="reportingTime">
+							{(field) => (
+								<field.TextField
+									label="Reporting time (physical classes)"
+									placeholder="e.g. 8:45 AM, leave empty for the course default"
 								/>
 							)}
 						</form.AppField>

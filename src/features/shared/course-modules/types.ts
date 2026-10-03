@@ -46,6 +46,8 @@ export interface ICourseModule {
 	description?: string;
 	joinClassUrl?: string;
 	recordedClassUrl?: string;
+	locationName?: string | null;
+	reportingTime?: string | null;
 	liveStartedAt?: string | null;
 	liveEndedAt?: string | null;
 	isPublished: boolean;
@@ -69,6 +71,7 @@ export interface IOfferResponse {
 	courseId: string;
 	studentId: string;
 	choiceId?: string | null;
+	choiceLabel?: string | null;
 	createdAt: string;
 	student?: {
 		id: string;

@@ -18,6 +18,7 @@ export type SidebarLink = {
 	url: string;
 	icon: React.ReactNode;
 	tourId?: string;
+	badgeResource?: string;
 	keywords?: string;
 };
 
@@ -42,6 +43,7 @@ export const INSTRUCTOR_NAV: SidebarGroupDef[] = [
 				url: "/instructor/classes",
 				icon: <RadioIcon />,
 				tourId: "nav-classes",
+				badgeResource: "courses",
 				keywords: "live join attendance session meeting",
 			},
 		],
@@ -54,6 +56,7 @@ export const INSTRUCTOR_NAV: SidebarGroupDef[] = [
 				url: "/instructor/courses",
 				icon: <LibraryIcon />,
 				tourId: "nav-courses",
+				badgeResource: "courses",
 				keywords: "lessons sections curriculum",
 			},
 			{
@@ -72,6 +75,7 @@ export const INSTRUCTOR_NAV: SidebarGroupDef[] = [
 				url: "/instructor/students",
 				icon: <UsersIcon />,
 				tourId: "nav-students",
+				badgeResource: "students",
 				keywords: "learners roster",
 			},
 			{
@@ -79,6 +83,7 @@ export const INSTRUCTOR_NAV: SidebarGroupDef[] = [
 				url: "/instructor/enrollments",
 				icon: <GraduationCapIcon />,
 				tourId: "nav-enrollments",
+				badgeResource: "enrollments",
 			},
 		],
 	},
@@ -90,6 +95,7 @@ export const INSTRUCTOR_NAV: SidebarGroupDef[] = [
 				url: "/instructor/finance",
 				icon: <WalletIcon />,
 				tourId: "nav-finance",
+				badgeResource: "finance",
 				keywords: "earnings payouts revenue balance",
 			},
 			{

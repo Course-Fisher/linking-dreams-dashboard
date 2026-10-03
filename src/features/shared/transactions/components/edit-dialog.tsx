@@ -160,7 +160,9 @@ function StatusArt({ className }: ArtProps) {
 const REQUIRE_REVIEW_CHANGE = (
 	old: ITransactionStatus,
 	value: ITransactionStatus,
-) => old === "pending" && (value === "completed" || value === "failed");
+) =>
+	(old === "pending" && (value === "completed" || value === "failed")) ||
+	(old === "failed" && value === "completed");
 
 const transactionEditSchema = z.object({
 	status: z.enum(["pending", "completed", "failed", "refunded"]),
@@ -227,6 +229,8 @@ export function TransactionEditDialog({
 			} else {
 				const payload: Record<string, string | undefined> = {};
 				if (value.status !== transaction.status) payload.status = value.status;
+				if (value.adminRemarks !== (transaction.adminRemarks ?? ""))
+					payload.adminRemarks = value.adminRemarks;
 				if (value.billImage !== (transaction.billImage ?? ""))
 					payload.billImage = value.billImage || undefined;
 				if (value.billImagePublicId !== (transaction.billImagePublicId ?? ""))

@@ -12,10 +12,13 @@ import {
 } from "./services";
 import type { IDaybookParams, IFinanceRangeParams } from "./types";
 
-export const getInstructorBalancesOptions = () =>
+export const getInstructorBalancesOptions = (params?: {
+	from?: string;
+	to?: string;
+}) =>
 	queryOptions({
-		queryKey: financeKeys.instructors(),
-		queryFn: fetchInstructorBalances,
+		queryKey: financeKeys.instructors(params),
+		queryFn: () => fetchInstructorBalances(params),
 	});
 
 export const getInstructorOverviewOptions = () =>

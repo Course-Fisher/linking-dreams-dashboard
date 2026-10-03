@@ -35,6 +35,8 @@ export const courseSchema = z.object({
 	endTime: z.string().nullable().optional(),
 	startHour: z.string().nullable().optional(),
 	endHour: z.string().nullable().optional(),
+	defaultLocation: z.string().nullable().optional(),
+	defaultReportingTime: z.string().nullable().optional(),
 });
 
 export type ICreateCoursePayload = z.infer<typeof courseSchema>;

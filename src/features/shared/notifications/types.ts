@@ -11,6 +11,7 @@ export type NotificationType =
 	| "course_completed"
 	| "transaction_initiated"
 	| "transaction_completed"
+	| "transaction_rejected"
 	| "refund_requested"
 	| "refund_approved"
 	| "refund_rejected"

@@ -16,10 +16,13 @@ type ViewerRole = "admin" | "instructor";
 
 const PAGE_SIZE = 20;
 
-export const fetchInstructorBalances = async () => {
+export const fetchInstructorBalances = async (params?: {
+	from?: string;
+	to?: string;
+}) => {
 	const { data } = await axiosInstance.get<IPagedResponse<IInstructorBalance>>(
 		"admin/finance/instructors",
-		{ params: { limit: 100 } },
+		{ params: { ...params, limit: 100 } },
 	);
 	return data;
 };

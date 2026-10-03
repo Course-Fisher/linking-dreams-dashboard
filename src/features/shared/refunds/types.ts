@@ -7,6 +7,7 @@ export interface IRefundRequest {
 	reason: string;
 	status: IRefundStatus;
 	adminRemarks: string | null;
+	proofImage?: string | null;
 	reviewedAt: string | null;
 	createdAt: string;
 	student: { id?: string; name: string; email: string };

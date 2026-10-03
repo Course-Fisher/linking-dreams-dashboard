@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { formatISO } from "date-fns";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import { ListCard } from "#/components/shared/list-card";
@@ -16,6 +17,8 @@ const schema = z.object({
 	endTime: z.string().nullable(),
 	startHour: z.string().nullable(),
 	endHour: z.string().nullable(),
+	defaultLocation: z.string().nullable(),
+	defaultReportingTime: z.string().nullable(),
 	durationValue: z.number().int().min(1).nullable(),
 	durationUnit: z.enum(COURSE_DURATION_UNITS).nullable(),
 	enrollmentOpen: z.boolean(),
@@ -31,8 +34,14 @@ export function TimingsTab({ course }: { course: ICourse }) {
 
 	const form = useAppForm({
 		defaultValues: {
-			startTime: course.startTime ?? null,
-			endTime: course.endTime ?? null,
+			startTime: course.startTime
+				? formatISO(new Date(course.startTime), { representation: "date" })
+				: null,
+			endTime: course.endTime
+				? formatISO(new Date(course.endTime), { representation: "date" })
+				: null,
+			defaultLocation: course.defaultLocation ?? null,
+			defaultReportingTime: course.defaultReportingTime ?? null,
 			startHour: course.startHour ?? null,
 			endHour: course.endHour ?? null,
 			durationValue: course.durationValue ?? null,
@@ -94,7 +103,7 @@ export function TimingsTab({ course }: { course: ICourse }) {
 						<div className="grid gap-4 sm:grid-cols-2">
 							<form.AppField name="startTime">
 								{(field) => (
-									<field.DateTimeField
+									<field.DateField
 										label="Class starts"
 										placeholder="No start date"
 									/>
@@ -103,7 +112,7 @@ export function TimingsTab({ course }: { course: ICourse }) {
 
 							<form.AppField name="endTime">
 								{(field) => (
-									<field.DateTimeField
+									<field.DateField
 										label="Class ends"
 										placeholder="No end date"
 									/>
@@ -128,6 +137,32 @@ export function TimingsTab({ course }: { course: ICourse }) {
 										label="Daily end"
 										type="time"
 										placeholder="10:00"
+									/>
+								)}
+							</form.AppField>
+						</div>
+					</FieldGroup>
+				</FieldSet>
+
+				<FieldSet>
+					<FieldLegend>Physical classes</FieldLegend>
+					<FieldGroup>
+						<div className="grid gap-4 sm:grid-cols-2">
+							<form.AppField name="defaultLocation">
+								{(field) => (
+									<field.TextField
+										label="Default class location"
+										placeholder="Venue and address"
+										description="Shown to students instead of the Join button. Each class can override it."
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="defaultReportingTime">
+								{(field) => (
+									<field.TextField
+										label="Default reporting time"
+										type="time"
+										description="When students should arrive."
 									/>
 								)}
 							</form.AppField>

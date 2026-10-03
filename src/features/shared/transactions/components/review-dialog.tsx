@@ -100,7 +100,10 @@ export function TransactionReviewDialog({
 	});
 
 	const isManual = !!transaction.paymentProofUrl;
-	const canReview = canUpdate && isManual && transaction.status === "pending";
+	const isReapproval =
+		transaction.status === "failed" && !!transaction.reviewedAt;
+	const canReview =
+		canUpdate && isManual && (transaction.status === "pending" || isReapproval);
 
 	const proofImages = [
 		isManual &&
@@ -133,20 +136,22 @@ export function TransactionReviewDialog({
 			footer={
 				canReview && (
 					<>
-						<Button
-							variant="outline"
-							disabled={mutation.isPending || !adminRemarks.trim()}
-							onClick={() =>
-								mutation.mutate({
-									id: transaction.id,
-									action: "reject",
-									reason: adminRemarks,
-									invoiceImage: invoiceImage || undefined,
-								})
-							}
-						>
-							Reject
-						</Button>
+						{!isReapproval && (
+							<Button
+								variant="outline"
+								disabled={mutation.isPending || !adminRemarks.trim()}
+								onClick={() =>
+									mutation.mutate({
+										id: transaction.id,
+										action: "reject",
+										reason: adminRemarks,
+										invoiceImage: invoiceImage || undefined,
+									})
+								}
+							>
+								Reject
+							</Button>
+						)}
 						<Button
 							disabled={mutation.isPending}
 							onClick={() =>
@@ -158,7 +163,7 @@ export function TransactionReviewDialog({
 								})
 							}
 						>
-							Approve
+							{isReapproval ? "Approve anyway" : "Approve"}
 						</Button>
 					</>
 				)

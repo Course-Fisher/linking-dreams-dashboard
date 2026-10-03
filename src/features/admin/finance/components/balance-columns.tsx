@@ -93,8 +93,23 @@ export const balanceColumns: ColumnDef<IInstructorBalance>[] = [
 		),
 	},
 	{
+		id: "grossSales",
+		header: () => <div className="text-right">Total sales</div>,
+		cell: ({ row }) => (
+			<div className="flex flex-col items-end">
+				<span className="tabular-nums">
+					{formatMoney(row.original.grossSales ?? "0")}
+				</span>
+				<span className="text-muted-foreground text-xs">
+					{row.original.salesCount ?? 0} transactions · platform{" "}
+					{formatMoney(row.original.platformShare ?? "0")}
+				</span>
+			</div>
+		),
+	},
+	{
 		id: "netEarned",
-		header: () => <div className="text-right">Earned</div>,
+		header: () => <div className="text-right">Teacher share</div>,
 		cell: ({ row }) => {
 			const refunded = Number(row.original.totalRefunded);
 			return (

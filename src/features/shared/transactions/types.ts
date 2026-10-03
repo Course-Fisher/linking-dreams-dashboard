@@ -52,6 +52,8 @@ export interface TransactionsListParams {
 	categoryId?: string;
 	instructorId?: string;
 	purchaseType?: ITransactionPurchaseType;
+	from?: string;
+	to?: string;
 	sortBy?: TransactionSortBy;
 	sortOrder?: "asc" | "desc";
 	page?: number;

@@ -47,6 +47,7 @@ export const updateTransaction = async ({
 }: {
 	id: number;
 	status?: string;
+	adminRemarks?: string;
 	billImage?: string;
 	billImagePublicId?: string;
 	systemImage?: string;

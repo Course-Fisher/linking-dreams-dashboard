@@ -11,10 +11,12 @@ import {
 	SidebarGroupContent,
 	SidebarGroupLabel,
 	SidebarMenu,
+	SidebarMenuBadge,
 	SidebarMenuButton,
 	SidebarMenuItem,
 	useSidebar,
 } from "#/components/ui/sidebar.tsx";
+import { useNavUnreadCounts } from "#/features/shared/notifications/nav-badges";
 import { usePermissions } from "#/features/shared/organization/use-permission";
 import { useSidebarGroupsStore } from "#/layout/sidebar-groups-store";
 import { type MessageKey, useTranslation } from "#/lib/i18n";
@@ -30,6 +32,7 @@ type NavItem = {
 	icon: React.ReactNode;
 	tourId?: string;
 	resource?: string;
+	badgeResource?: string;
 	navAction?: string;
 } & ({ url: string; onClick?: never } | { url?: never; onClick: () => void });
 
@@ -45,6 +48,7 @@ export function NavSecondary({
 	const location = useLocation();
 	const { t } = useTranslation();
 	const { can, isReady } = usePermissions();
+	const unreadFor = useNavUnreadCounts();
 	const { isMobile, setOpenMobile, state } = useSidebar();
 
 	const open = useSidebarGroupsStore((s) => !s.collapsed[titleKey]);
@@ -83,6 +87,7 @@ export function NavSecondary({
 		<SidebarMenu>
 			{visible.map((item) => {
 				const title = t(item.titleKey);
+				const unread = unreadFor(item.badgeResource ?? item.resource);
 				return (
 					<SidebarMenuItem key={item.titleKey} data-tour={item.tourId}>
 						{disabled ? (
@@ -118,6 +123,11 @@ export function NavSecondary({
 									<span>{title}</span>
 								</Link>
 							</SidebarMenuButton>
+						)}
+						{unread > 0 && (
+							<SidebarMenuBadge className="bg-primary text-primary-foreground">
+								{unread > 99 ? "99+" : unread}
+							</SidebarMenuBadge>
 						)}
 					</SidebarMenuItem>
 				);

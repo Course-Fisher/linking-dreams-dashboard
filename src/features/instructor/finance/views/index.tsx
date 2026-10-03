@@ -1,5 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { CoinsIcon, HandCoinsIcon, WalletIcon } from "lucide-react";
+import {
+	CoinsIcon,
+	HandCoinsIcon,
+	ReceiptTextIcon,
+	WalletIcon,
+} from "lucide-react";
 import { ListCard } from "#/components/shared/list-card";
 import { StatCard, StatCardSkeleton } from "#/components/shared/stat-card";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
@@ -28,15 +33,23 @@ export function InstructorFinanceView() {
 			description="Your earnings, what's owed to you, and every payment released."
 		>
 			<div className="flex flex-col gap-6 py-4">
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 					{isLoading ? (
 						<>
+							<StatCardSkeleton />
 							<StatCardSkeleton />
 							<StatCardSkeleton />
 							<StatCardSkeleton />
 						</>
 					) : (
 						<>
+							<StatCard
+								label="Total sales"
+								value={Number(overview?.grossSales ?? 0)}
+								icon={ReceiptTextIcon}
+								format={formatMoney}
+								hint={`${overview?.salesCount ?? 0} transactions · platform share ${formatMoney(overview?.platformShare ?? 0)}`}
+							/>
 							<StatCard
 								label="Net earned"
 								value={Number(overview?.netEarned ?? 0)}

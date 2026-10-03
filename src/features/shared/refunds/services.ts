@@ -27,15 +27,17 @@ export const reviewRefund = async ({
 	id,
 	status,
 	adminRemarks,
+	proofImage,
 }: {
 	viewerRole: Persona;
 	id: number;
 	status: "approved" | "rejected";
 	adminRemarks?: string;
+	proofImage?: string;
 }) => {
 	const { data } = await axiosInstance.patch(
 		personaPath(viewerRole, `/refunds/${id}/review`),
-		{ status, adminRemarks },
+		{ status, adminRemarks, proofImage },
 	);
 	return data;
 };

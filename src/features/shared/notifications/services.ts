@@ -81,6 +81,15 @@ export async function getUnreadNotificationsCount(): Promise<{
 	return data;
 }
 
+export async function getUnreadByType(): Promise<{
+	counts: Record<string, number>;
+}> {
+	const { data } = await axiosInstance.get<{ counts: Record<string, number> }>(
+		"/notifications/unread/by-type",
+	);
+	return data;
+}
+
 export async function createNotification(
 	persona: Persona,
 	payload: ICreateNotificationPayload,
