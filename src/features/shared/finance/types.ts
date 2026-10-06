@@ -20,8 +20,67 @@ export interface IPayoutPreview {
 	sales: string;
 	clawback: string;
 	adjustments: string;
+	partlyReleased?: string;
 	payable: string;
 	canRelease: boolean;
+}
+
+export interface IFinanceInstructorRef {
+	id: string;
+	name: string | null;
+	email: string | null;
+}
+
+export interface IEarningRow {
+	transactionId: number | null;
+	type: "sale" | "refund";
+	studentId: string | null;
+	studentName: string | null;
+	date: string;
+	paidAmount: string;
+	splitPercentage: string;
+	amount: string;
+}
+
+export interface IEarningCourse {
+	courseId: number | null;
+	title: string;
+	startsAt: string | null;
+	endsAt: string | null;
+	fullFee: string;
+	rows: IEarningRow[];
+	total: string;
+}
+
+export interface IInstructorEarnings {
+	instructor: IFinanceInstructorRef;
+	from: string | null;
+	to: string | null;
+	courses: IEarningCourse[];
+	grandTotal: string;
+}
+
+export interface IBalanceHistoryLine {
+	kind: "course" | "adjustment" | "release";
+	courseId: number | null;
+	settlementId: number | null;
+	particular: string;
+	startsAt: string | null;
+	endsAt: string | null;
+	date: string | null;
+	invoiceImage: string | null;
+	amount: string;
+}
+
+export interface IBalanceHistory {
+	instructor: IFinanceInstructorRef;
+	from: string | null;
+	to: string | null;
+	lines: IBalanceHistoryLine[];
+	totalEarned: string;
+	totalReleased: string;
+	periodBalance: string;
+	balanceDue: string;
 }
 
 export interface ISettlement {

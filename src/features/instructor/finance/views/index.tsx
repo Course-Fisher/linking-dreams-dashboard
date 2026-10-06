@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import {
 	CoinsIcon,
 	HandCoinsIcon,
@@ -8,6 +9,7 @@ import {
 import { ListCard } from "#/components/shared/list-card";
 import { StatCard, StatCardSkeleton } from "#/components/shared/stat-card";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
+import { Button } from "#/components/ui/button";
 import { PayoutBreakdown } from "#/features/shared/finance/components/payout-breakdown";
 import { SettlementHistoryTable } from "#/features/shared/finance/components/settlement-history-table";
 import {
@@ -31,6 +33,18 @@ export function InstructorFinanceView() {
 		<ListCard
 			title="Finance"
 			description="Your earnings, what's owed to you, and every payment released."
+			action={
+				<div className="flex gap-2">
+					<Button size="sm" variant="outline" asChild>
+						<Link to="/instructor/finance/earnings">Student transactions</Link>
+					</Button>
+					<Button size="sm" variant="outline" asChild>
+						<Link to="/instructor/finance/balance-history">
+							Balance history
+						</Link>
+					</Button>
+				</div>
+			}
 		>
 			<div className="flex flex-col gap-6 py-4">
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

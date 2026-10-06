@@ -30,6 +30,10 @@ export const financeKeys = {
 		[...financeKeys.all, "statement", "summary", params] as const,
 	ledger: (params?: Record<string, unknown>) =>
 		[...financeKeys.all, "ledger", params] as const,
+	earnings: (params?: Record<string, unknown>) =>
+		[...financeKeys.all, "earnings", params] as const,
+	balanceHistory: (params?: Record<string, unknown>) =>
+		[...financeKeys.all, "balance-history", params] as const,
 };
 
 export interface DaybookTypeMeta {

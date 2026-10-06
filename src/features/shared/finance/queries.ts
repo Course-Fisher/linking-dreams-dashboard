@@ -1,9 +1,11 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { financeKeys } from "./constants";
 import {
+	fetchBalanceHistory,
 	fetchDaybook,
 	fetchDaybookSummary,
 	fetchInstructorBalances,
+	fetchInstructorEarnings,
 	fetchInstructorOverview,
 	fetchLedger,
 	fetchPayoutPreview,
@@ -90,4 +92,32 @@ export const getSettlementEntriesOptions = (
 		queryKey: financeKeys.settlementEntries(settlementId, page),
 		queryFn: () =>
 			fetchSettlementEntries(viewerRole, settlementId, instructorId, page),
+	});
+
+interface InstructorRangeParams {
+	instructorId?: string;
+	from?: string;
+	to?: string;
+}
+
+export const getInstructorEarningsOptions = (
+	viewerRole: "admin" | "instructor",
+	params: InstructorRangeParams,
+) =>
+	queryOptions({
+		queryKey: financeKeys.earnings({ viewerRole, ...params }),
+		queryFn: () => fetchInstructorEarnings(viewerRole, params),
+		enabled: viewerRole === "instructor" || Boolean(params.instructorId),
+		placeholderData: keepPreviousData,
+	});
+
+export const getBalanceHistoryOptions = (
+	viewerRole: "admin" | "instructor",
+	params: InstructorRangeParams,
+) =>
+	queryOptions({
+		queryKey: financeKeys.balanceHistory({ viewerRole, ...params }),
+		queryFn: () => fetchBalanceHistory(viewerRole, params),
+		enabled: viewerRole === "instructor" || Boolean(params.instructorId),
+		placeholderData: keepPreviousData,
 	});

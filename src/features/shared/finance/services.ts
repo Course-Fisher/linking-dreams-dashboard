@@ -1,11 +1,13 @@
 import { axiosInstance } from "#/lib/api-client";
 import type {
+	IBalanceHistory,
 	ICreateAdjustmentPayload,
 	IDaybookEntry,
 	IDaybookParams,
 	IDaybookSummary,
 	IFinanceRangeParams,
 	IInstructorBalance,
+	IInstructorEarnings,
 	ILedgerAccount,
 	IPagedResponse,
 	IPayoutPreview,
@@ -136,16 +138,44 @@ export const downloadDaybookCsv = async (
 export const releasePayment = async ({
 	instructorId,
 	invoiceImage,
-	invoiceImagePublicId,
+	amount,
 }: {
 	instructorId: string;
 	invoiceImage?: string;
-	invoiceImagePublicId?: string;
+	amount?: number;
 }) => {
 	const { data } = await axiosInstance.post(
 		`admin/finance/instructors/${instructorId}/release`,
-		{ invoiceImage, invoiceImagePublicId },
+		{ invoiceImage: invoiceImage || undefined, amount },
 	);
+	return data;
+};
+
+export const fetchInstructorEarnings = async (
+	viewerRole: ViewerRole,
+	params: { instructorId?: string; from?: string; to?: string },
+) => {
+	const url =
+		viewerRole === "admin"
+			? `admin/finance/instructors/${params.instructorId}/earnings`
+			: "instructor/finance/earnings";
+	const { data } = await axiosInstance.get<IInstructorEarnings>(url, {
+		params: { from: params.from, to: params.to },
+	});
+	return data;
+};
+
+export const fetchBalanceHistory = async (
+	viewerRole: ViewerRole,
+	params: { instructorId?: string; from?: string; to?: string },
+) => {
+	const url =
+		viewerRole === "admin"
+			? `admin/finance/instructors/${params.instructorId}/balance-history`
+			: "instructor/finance/balance-history";
+	const { data } = await axiosInstance.get<IBalanceHistory>(url, {
+		params: { from: params.from, to: params.to },
+	});
 	return data;
 };
 

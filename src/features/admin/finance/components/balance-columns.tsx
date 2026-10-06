@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontalIcon } from "lucide-react";
 import { useState } from "react";
@@ -28,6 +29,22 @@ function BalanceActionsCell({
 
 	return (
 		<div className="flex justify-end gap-2">
+			<Button size="sm" variant="ghost" asChild>
+				<Link
+					to="/admin/finance/earnings"
+					search={{ instructorId: balance.instructorId }}
+				>
+					Transactions
+				</Link>
+			</Button>
+			<Button size="sm" variant="ghost" asChild>
+				<Link
+					to="/admin/finance/balance-history"
+					search={{ instructorId: balance.instructorId }}
+				>
+					Balance
+				</Link>
+			</Button>
 			<Button size="sm" variant="ghost" onClick={() => onViewHistory(balance)}>
 				History
 			</Button>

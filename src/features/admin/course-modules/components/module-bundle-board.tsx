@@ -39,9 +39,10 @@ import {
 	useSetModuleBundles,
 } from "#/features/shared/course-modules/mutations";
 import type { IBundleGroupPayload } from "#/features/shared/course-modules/services";
-import type {
-	ICourseModule,
-	IModuleBundle,
+import {
+	type ICourseModule,
+	type IModuleBundle,
+	isSlotType,
 } from "#/features/shared/course-modules/types";
 import { BundleEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { usePersona } from "#/features/shared/organization/current-access-context";
@@ -182,7 +183,9 @@ export const ModuleBundleBoard = forwardRef<
 			);
 			const allocated = value.groups.reduce((sum, g) => sum + g.price, 0);
 			const remainder = Math.round((coursePrice - allocated) * 100) / 100;
-			const pool = buckets.get(UNASSIGNED) ?? [];
+			const pool = (buckets.get(UNASSIGNED) ?? []).filter(
+				(module) => !isSlotType(module.type),
+			);
 
 			const payload: IBundleGroupPayload[] = value.groups.map((group) => ({
 				title: group.title,

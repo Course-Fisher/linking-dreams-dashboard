@@ -25,6 +25,7 @@ export function PayoutBreakdown({
 
 	const clawback = Number(preview.clawback);
 	const adjustments = Number(preview.adjustments);
+	const partlyReleased = Number(preview.partlyReleased ?? 0);
 	const payable = Number(preview.payable);
 
 	return (
@@ -56,6 +57,15 @@ export function PayoutBreakdown({
 							Math.abs(adjustments),
 						)}`}
 						tone={adjustments > 0 ? "credit" : "debit"}
+					/>
+				)}
+
+				{partlyReleased > 0 && (
+					<Row
+						label="Already released in part"
+						hint="Earlier partial payments against these sales"
+						value={`−${formatMoney(partlyReleased)}`}
+						tone="debit"
 					/>
 				)}
 

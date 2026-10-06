@@ -219,10 +219,13 @@ export function TransactionEditDialog({
 			const reviewAction = value.status === "completed" ? "approve" : "reject";
 
 			if (REQUIRE_REVIEW_CHANGE(transaction.status, value.status)) {
+				const keepsOldRemark =
+					reviewAction === "approve" &&
+					value.adminRemarks === (transaction.adminRemarks ?? "");
 				reviewMutation.mutate({
 					id: transaction.id,
 					action: reviewAction,
-					reason: value.adminRemarks || undefined,
+					reason: keepsOldRemark ? undefined : value.adminRemarks || undefined,
 					invoiceImage: value.invoiceImage || undefined,
 					invoiceImagePublicId: value.invoiceImagePublicId || undefined,
 				});
@@ -283,7 +286,9 @@ export function TransactionEditDialog({
 				</div>
 			),
 			canAdvance: (values) =>
-				!requiresReview(values) || values.adminRemarks.trim().length > 0,
+				!requiresReview(values) ||
+				values.status === "completed" ||
+				values.adminRemarks.trim().length > 0,
 		},
 		{
 			key: "images",
