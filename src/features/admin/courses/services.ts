@@ -22,6 +22,7 @@ export interface CourseListParams extends SearchPaginationParams {
 	status?: "draft" | "pending" | "reviewed" | "rejected";
 	page?: number;
 	categoryId?: number;
+	teacherId?: string;
 	sortField?: CourseSortField;
 	sortOrder?: "asc" | "desc";
 }

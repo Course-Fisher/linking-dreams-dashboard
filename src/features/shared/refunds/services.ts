@@ -4,7 +4,7 @@ import type { IPagedResponse, IRefundRequest, IRefundStatus } from "./types";
 
 export const fetchRefunds = async (
 	viewerRole: Persona,
-	filters: { status?: IRefundStatus } | undefined,
+	filters: { status?: IRefundStatus; from?: string; to?: string } | undefined,
 	pageParam: number,
 ) => {
 	const { data } = await axiosInstance.get<IPagedResponse<IRefundRequest>>(
@@ -38,6 +38,22 @@ export const reviewRefund = async ({
 	const { data } = await axiosInstance.patch(
 		personaPath(viewerRole, `/refunds/${id}/review`),
 		{ status, adminRemarks, proofImage },
+	);
+	return data;
+};
+
+export const attachRefundProof = async ({
+	viewerRole,
+	id,
+	proofImage,
+}: {
+	viewerRole: Persona;
+	id: number;
+	proofImage: string;
+}) => {
+	const { data } = await axiosInstance.patch(
+		personaPath(viewerRole, `/refunds/${id}/proof`),
+		{ proofImage },
 	);
 	return data;
 };

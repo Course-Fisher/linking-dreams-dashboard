@@ -15,7 +15,10 @@ import { Separator } from "#/components/ui/separator";
 import { Textarea } from "#/components/ui/textarea";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { refundsKeys } from "#/features/shared/refunds/constants";
-import { useReviewRefund } from "#/features/shared/refunds/mutations";
+import {
+	useAttachRefundProof,
+	useReviewRefund,
+} from "#/features/shared/refunds/mutations";
 import type { IRefundRequest } from "#/features/shared/refunds/types";
 import { refundStatusVariant } from "#/features/shared/refunds/utils";
 import { formatDateTime } from "#/lib/date";
@@ -54,10 +57,19 @@ export function RefundReviewDialog({
 		}),
 	});
 
+	const proofMutation = useMutation({
+		...useAttachRefundProof(() => {
+			queryClient.invalidateQueries({ queryKey: refundsKeys.all });
+			onOpenChange(false);
+		}),
+	});
+
 	const canUpdate = useHasPermission("refunds", "update");
 	const courseTitle =
 		refund.transaction.course?.title ?? refund.transaction.courseTitle ?? "-";
 	const isPending = refund.status === "pending" && canUpdate;
+	const canAttachProof = refund.status === "approved" && canUpdate;
+	const hasNewProof = proofImage !== "" && proofImage !== refund.proofImage;
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -111,10 +123,10 @@ export function RefundReviewDialog({
 						/>
 					</div>
 
-					{isPending ? (
+					{isPending || canAttachProof ? (
 						<div className="flex flex-col gap-1.5">
 							<span className="text-sm text-muted-foreground">
-								Refund proof (optional)
+								{isPending ? "Refund proof (optional)" : "Refund proof"}
 							</span>
 							<AttachmentUpload
 								value={proofImage}
@@ -145,6 +157,23 @@ export function RefundReviewDialog({
 						)
 					)}
 				</div>
+
+				{canAttachProof && (
+					<DialogFooter>
+						<Button
+							disabled={proofMutation.isPending || !hasNewProof}
+							onClick={() =>
+								proofMutation.mutate({
+									viewerRole,
+									id: refund.id,
+									proofImage,
+								})
+							}
+						>
+							Save proof
+						</Button>
+					</DialogFooter>
+				)}
 
 				{isPending && (
 					<DialogFooter>

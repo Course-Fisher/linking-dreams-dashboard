@@ -7,7 +7,9 @@ import type {
 } from "./types";
 
 export const fetchCoupons = async (
-	filters: { isActive?: boolean; search?: string } | undefined,
+	filters:
+		| { isActive?: boolean; search?: string; from?: string; to?: string }
+		| undefined,
 	pageParam: number,
 ) => {
 	const { data } = await axiosInstance.get<IPagedResponse<ICoupon>>(

@@ -6,12 +6,16 @@ import type { IRefundStatus } from "./types";
 
 export const getRefundsPageOptions = (
 	viewerRole: Persona,
-	params: { status?: IRefundStatus; page?: number },
+	params: { status?: IRefundStatus; page?: number; from?: string; to?: string },
 ) =>
 	queryOptions({
 		queryKey: refundsKeys.lists({ viewerRole, ...params }),
 		queryFn: () =>
-			fetchRefunds(viewerRole, { status: params.status }, params.page ?? 1),
+			fetchRefunds(
+				viewerRole,
+				{ status: params.status, from: params.from, to: params.to },
+				params.page ?? 1,
+			),
 		placeholderData: keepPreviousData,
 	});
 

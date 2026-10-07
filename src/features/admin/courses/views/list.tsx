@@ -22,6 +22,7 @@ import {
 } from "#/components/ui/select";
 import { useDeleteCourse } from "#/features/admin/courses/mutations";
 import { getCoursesPageOptions } from "#/features/admin/courses/queries";
+import { getAdminOnboardingProfilesPageOptions } from "#/features/admin/instructors/queries";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { CoursesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { CourseItemList } from "#/features/shared/courses/components/course-item-list";
@@ -48,6 +49,7 @@ export function CoursesView() {
 		});
 	};
 	const [categoryId, setCategoryId] = useState("all");
+	const [teacherId, setTeacherId] = useState("all");
 	const [page, setPage] = useState(1);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -61,11 +63,18 @@ export function CoursesView() {
 					? undefined
 					: (reviewStatus as "draft" | "pending" | "reviewed" | "rejected"),
 			categoryId: categoryId === "all" ? undefined : Number(categoryId),
+			teacherId: teacherId === "all" ? undefined : teacherId,
 			sortField: "createdAt",
 			sortOrder: "desc",
 		}),
 	);
 	const { data: categories } = useQuery(getCategoriesOptions());
+	const canListInstructors = useHasPermission("instructors", "read");
+	const { data: instructorsPage } = useQuery({
+		...getAdminOnboardingProfilesPageOptions({ limit: 100 }, 1),
+		enabled: canListInstructors,
+	});
+	const instructors = instructorsPage?.data ?? [];
 	const deleteMutation = useDeleteCourse(() => setDeletingId(null));
 	const canUpdate = useHasPermission("courses", "update");
 	const canDelete = useHasPermission("courses", "delete");
@@ -75,7 +84,8 @@ export function CoursesView() {
 		!!search ||
 		status !== "all" ||
 		reviewStatus !== "all" ||
-		categoryId !== "all";
+		categoryId !== "all" ||
+		teacherId !== "all";
 
 	const applyFilter = (set: (value: string) => void) => (value: string) => {
 		set(value);
@@ -139,6 +149,27 @@ export function CoursesView() {
 								))}
 							</SelectContent>
 						</Select>
+						{canListInstructors && (
+							<Select
+								value={teacherId}
+								onValueChange={applyFilter(setTeacherId)}
+							>
+								<SelectTrigger className="w-full sm:w-48">
+									<SelectValue placeholder="Instructor" />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem value="all">All instructors</SelectItem>
+									{instructors.map((instructor) => (
+										<SelectItem
+											key={instructor.userId}
+											value={instructor.userId}
+										>
+											{instructor.user.name}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						)}
 					</>
 				}
 			>

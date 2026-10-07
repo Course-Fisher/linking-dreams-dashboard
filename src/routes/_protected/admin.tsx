@@ -11,7 +11,7 @@ import { SectionBoundary } from "#/components/shared/section-boundary";
 import AdminSidebar from "#/features/admin/layout/admin-sidebar";
 import { getCurrentOrganizationOptions } from "#/features/admin/organization/queries";
 import { CurrentAccessProvider } from "#/features/shared/organization/current-access-context";
-import { menuForPath } from "#/features/shared/organization/menus";
+import { MENUS, menuForPath } from "#/features/shared/organization/menus";
 import { useTourAutostart } from "#/features/shared/tutorial";
 import { useNotificationsStream } from "#/hooks/use-notifications-stream";
 import { RoleShell } from "#/layout/role-shell";
@@ -47,6 +47,24 @@ function RouteComponent() {
 		!organization?.permissions?.[menu.resource]?.includes(
 			menu.navAction ?? "read",
 		);
+	const isLanding =
+		location.pathname === "/admin" || location.pathname === "/admin/";
+	const firstPermittedUrl = MENUS.find(
+		(candidate) =>
+			!!candidate.url &&
+			candidate.url !== "/admin" &&
+			!!candidate.titleKey &&
+			!!candidate.resource &&
+			organization?.permissions?.[candidate.resource]?.includes(
+				candidate.navAction ?? "read",
+			),
+	)?.url;
+
+	useEffect(() => {
+		if (isForbidden && isLanding && firstPermittedUrl) {
+			navigate({ to: firstPermittedUrl, replace: true });
+		}
+	}, [isForbidden, isLanding, firstPermittedUrl, navigate]);
 
 	useTourAutostart(
 		"admin",

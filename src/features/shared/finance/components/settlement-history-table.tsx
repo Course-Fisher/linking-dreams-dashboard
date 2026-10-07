@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ImageIcon } from "lucide-react";
 import { useState } from "react";
+import { DateRangePicker } from "#/components/shared/date-range-picker";
 import { EmptyState } from "#/components/shared/empty-state";
 import { LoadingState } from "#/components/shared/loading-state";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
@@ -89,11 +90,24 @@ export function SettlementHistoryTable({
 	instructorId?: string;
 }) {
 	const [page, setPage] = useState(1);
+	const [range, setRange] = useState<{ from?: string; to?: string }>({});
 	const [selected, setSelected] = useState<ISettlement | null>(null);
 	const { data, isLoading, isFetching } = useQuery(
-		getSettlementsOptions(viewerRole, instructorId, page),
+		getSettlementsOptions(viewerRole, instructorId, page, range),
 	);
 	const settlements = data?.data ?? [];
+	const hasRange = Boolean(range.from || range.to);
+
+	const rangePicker = (
+		<DateRangePicker
+			from={range.from}
+			to={range.to}
+			onChange={(next) => {
+				setRange(next);
+				setPage(1);
+			}}
+		/>
+	);
 
 	if (isLoading) {
 		return (
@@ -103,15 +117,23 @@ export function SettlementHistoryTable({
 
 	if (settlements.length === 0) {
 		return (
-			<EmptyState
-				art={<FinanceEmptyArt />}
-				title="No settlements yet, released ones will show up here."
-			/>
+			<div className="flex flex-col gap-3">
+				{hasRange && rangePicker}
+				<EmptyState
+					art={<FinanceEmptyArt />}
+					title={
+						hasRange
+							? "No settlements in this date range."
+							: "No settlements yet, released ones will show up here."
+					}
+				/>
+			</div>
 		);
 	}
 
 	return (
 		<>
+			<div className="mb-3">{rangePicker}</div>
 			<ServerDataTable
 				columns={columns}
 				data={settlements}

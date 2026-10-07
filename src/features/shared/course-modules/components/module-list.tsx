@@ -4,7 +4,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { DraggableList } from "#/components/shared/draggable-list";
 import { courseModulesKeys } from "#/features/shared/course-modules/constants";
 import { useReorderCourseModules } from "#/features/shared/course-modules/mutations";
-import type { ICourseModule } from "#/features/shared/course-modules/types";
+import {
+	type ICourseModule,
+	isSlotType,
+} from "#/features/shared/course-modules/types";
 import { usePersona } from "#/features/shared/organization/current-access-context";
 import { ModuleItem } from "./module-item";
 
@@ -41,6 +44,13 @@ export function ModuleList({
 		reorderMutation.mutate(orders);
 	}
 
+	const classNumbers = new Map<string | number, number>();
+	for (const module of modules) {
+		if (!isSlotType(module.type)) {
+			classNumbers.set(module.id, classNumbers.size + 1);
+		}
+	}
+
 	return (
 		<DraggableList
 			items={modules}
@@ -48,7 +58,12 @@ export function ModuleList({
 			getItemLabel={(item) => item.title}
 			itemNoun="live class"
 			renderItem={(item) => (
-				<ModuleItem item={item} courseId={courseId} onSelect={onSelectModule} />
+				<ModuleItem
+					item={item}
+					courseId={courseId}
+					classNumber={classNumbers.get(item.id)}
+					onSelect={onSelectModule}
+				/>
 			)}
 			onReorder={handleReorder}
 			isPending={reorderMutation.isPending}

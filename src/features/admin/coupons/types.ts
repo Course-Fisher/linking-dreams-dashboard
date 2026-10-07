@@ -34,4 +34,14 @@ export interface ICreateCouponPayload {
 	courseIds?: number[];
 }
 
-export type IUpdateCouponPayload = Partial<ICreateCouponPayload>;
+export type IUpdateCouponPayload = Partial<
+	Omit<
+		ICreateCouponPayload,
+		"maxRedemptions" | "minAmount" | "validFrom" | "validUntil"
+	>
+> & {
+	maxRedemptions?: number | null;
+	minAmount?: number | null;
+	validFrom?: string | null;
+	validUntil?: string | null;
+};

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { DateRangePicker } from "#/components/shared/date-range-picker";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
@@ -36,6 +37,7 @@ export function RefundsView({
 		refundId?: string;
 	};
 	const [page, setPage] = useState(1);
+	const [range, setRange] = useState<{ from?: string; to?: string }>({});
 	const [selected, setSelected] = useState<IRefundRequest | null>(null);
 
 	const { data: linkedRefund } = useQuery({
@@ -60,7 +62,7 @@ export function RefundsView({
 	};
 
 	const { data, isLoading, isFetching } = useQuery(
-		getRefundsPageOptions(viewerRole, { status, page }),
+		getRefundsPageOptions(viewerRole, { status, page, ...range }),
 	);
 
 	const refunds = data?.data ?? [];
@@ -75,12 +77,22 @@ export function RefundsView({
 					<LoadingState art={<RefundEmptyArt />} text="Loading refunds…" />
 				}
 				toolbar={
-					<SelectFilter
-						value={statusFilter}
-						onValueChange={setStatusFilter}
-						placeholder="Filter by status"
-						items={STATUS_ITEMS}
-					/>
+					<>
+						<SelectFilter
+							value={statusFilter}
+							onValueChange={setStatusFilter}
+							placeholder="Filter by status"
+							items={STATUS_ITEMS}
+						/>
+						<DateRangePicker
+							from={range.from}
+							to={range.to}
+							onChange={(next) => {
+								setRange(next);
+								setPage(1);
+							}}
+						/>
+					</>
 				}
 			>
 				<ServerDataTable

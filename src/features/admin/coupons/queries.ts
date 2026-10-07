@@ -6,6 +6,8 @@ export const getCouponsPageOptions = (params?: {
 	isActive?: boolean;
 	search?: string;
 	page?: number;
+	from?: string;
+	to?: string;
 }) =>
 	queryOptions({
 		queryKey: couponsKeys.lists(params as Record<string, unknown>),

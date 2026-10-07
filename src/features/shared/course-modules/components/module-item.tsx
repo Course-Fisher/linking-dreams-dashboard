@@ -44,10 +44,12 @@ export const SLOT_BADGE: Record<
 export function ModuleItem({
 	item,
 	courseId,
+	classNumber,
 	onSelect,
 }: {
 	item: ICourseModule;
 	courseId: string;
+	classNumber?: number;
 	onSelect: (item: ICourseModule) => void;
 }) {
 	const [isEditOpen, setIsEditOpen] = useState(false);
@@ -115,9 +117,7 @@ export function ModuleItem({
 					<div className="flex min-w-0 flex-1">
 						<ItemContent>
 							<ItemTitle>
-								<span className="truncate">
-									{item.order}. {item.title}
-								</span>
+								<span className="truncate">{item.title}</span>
 								<Badge
 									variant={
 										SLOT_BADGE[item.type as Exclude<ModuleType, "regular">]
@@ -144,7 +144,7 @@ export function ModuleItem({
 						<ItemContent>
 							<ItemTitle>
 								<span className="truncate">
-									{item.order}. {item.title}
+									{classNumber ?? item.order}. {item.title}
 								</span>
 								{!item.liveStartedAt && (
 									<Badge variant="warning">No date</Badge>

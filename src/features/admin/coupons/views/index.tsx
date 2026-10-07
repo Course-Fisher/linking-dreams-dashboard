@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
+import { DateRangePicker } from "#/components/shared/date-range-picker";
 import { FormDialog } from "#/components/shared/dialog/form-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
@@ -23,10 +24,12 @@ import { useHasPermission } from "#/features/shared/organization/use-permission"
 export function CouponsView() {
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 	const [page, setPage] = useState(1);
+	const [range, setRange] = useState<{ from?: string; to?: string }>({});
+	const hasRange = Boolean(range.from || range.to);
 	const canCreate = useHasPermission("coupons", "create");
 
 	const { data, isLoading, isFetching } = useQuery(
-		getCouponsPageOptions({ page }),
+		getCouponsPageOptions({ page, ...range }),
 	);
 
 	const coupons = data?.data ?? [];
@@ -44,6 +47,16 @@ export function CouponsView() {
 					)
 				}
 				isLoading={isLoading}
+				toolbar={
+					<DateRangePicker
+						from={range.from}
+						to={range.to}
+						onChange={(next) => {
+							setRange(next);
+							setPage(1);
+						}}
+					/>
+				}
 				isEmpty={coupons.length === 0 && page === 1}
 				loading={
 					<LoadingState art={<CouponEmptyArt />} text="Loading coupons…" />
@@ -51,7 +64,11 @@ export function CouponsView() {
 				empty={
 					<EmptyState
 						art={<CouponEmptyArt />}
-						title="No coupons yet, create one to run a promotion."
+						title={
+							hasRange
+								? "No coupons were created in this date range."
+								: "No coupons yet, create one to run a promotion."
+						}
 					/>
 				}
 			>

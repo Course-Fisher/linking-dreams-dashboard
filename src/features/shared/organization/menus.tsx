@@ -186,6 +186,27 @@ export const MENUS: readonly MenuModule[] = [
 		group: "instructors",
 		actions: READ_WRITE,
 	},
+	{
+		resource: "finance",
+		titleKey: "nav.studentTransactions",
+		url: "/admin/finance/earnings",
+		icon: <ReceiptTextIcon />,
+		group: "instructors",
+	},
+	{
+		resource: "finance",
+		titleKey: "nav.balanceHistory",
+		url: "/admin/finance/balance-history",
+		icon: <ScrollTextIcon />,
+		group: "instructors",
+	},
+	{
+		resource: "module_offers",
+		titleKey: "nav.offerResponses",
+		url: "/admin/offer-responses",
+		icon: <MegaphoneIcon />,
+		group: "marketing",
+	},
 
 	{
 		titleKey: "nav.chats",

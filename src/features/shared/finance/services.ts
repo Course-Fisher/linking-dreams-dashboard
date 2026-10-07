@@ -52,13 +52,14 @@ export const fetchSettlements = async (
 	viewerRole: ViewerRole,
 	instructorId?: string,
 	page = 1,
+	range?: { from?: string; to?: string },
 ) => {
 	const url =
 		viewerRole === "admin"
 			? `admin/finance/instructors/${instructorId}/settlements`
 			: "instructor/finance/settlements";
 	const { data } = await axiosInstance.get<IPagedResponse<ISettlement>>(url, {
-		params: { page, limit: 20 },
+		params: { page, limit: 20, ...range },
 	});
 	return data;
 };

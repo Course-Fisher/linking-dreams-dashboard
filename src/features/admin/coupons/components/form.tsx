@@ -73,7 +73,16 @@ export function CouponForm({
 				courseIds: courseId ? [Number(courseId)] : [],
 			};
 			return isEdit
-				? updateConfig.mutationFn({ id: initialValues.id, payload })
+				? updateConfig.mutationFn({
+						id: initialValues.id,
+						payload: {
+							...payload,
+							maxRedemptions: values.maxRedemptions ?? null,
+							minAmount: values.minAmount ?? null,
+							validFrom: values.validFrom || null,
+							validUntil: values.validUntil || null,
+						},
+					})
 				: createConfig.mutationFn(payload);
 		},
 		onSuccess: () => {

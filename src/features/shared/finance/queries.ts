@@ -76,10 +76,11 @@ export const getSettlementsOptions = (
 	viewerRole: "admin" | "instructor",
 	instructorId?: string,
 	page = 1,
+	range?: { from?: string; to?: string },
 ) =>
 	queryOptions({
-		queryKey: financeKeys.settlements(instructorId, page),
-		queryFn: () => fetchSettlements(viewerRole, instructorId, page),
+		queryKey: [...financeKeys.settlements(instructorId, page), range ?? {}],
+		queryFn: () => fetchSettlements(viewerRole, instructorId, page, range),
 	});
 
 export const getSettlementEntriesOptions = (
