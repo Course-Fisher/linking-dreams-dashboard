@@ -67,6 +67,11 @@ function SignupPage() {
 				return;
 			}
 
+			await authClient.emailOtp.sendVerificationOtp({
+				email: value.email,
+				type: "email-verification",
+			});
+
 			await navigate({
 				to: "/verify-email",
 				search: { email: value.email },
