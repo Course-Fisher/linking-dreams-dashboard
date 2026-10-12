@@ -21,8 +21,16 @@ const GLOBAL = "global";
 
 const RAIL_ITEMS = [
 	{ value: "recommended", label: "Recommended for you" },
+	{ value: "popular", label: "Popular in category" },
+	{ value: "top_rated", label: "Top courses in category" },
+	{ value: "trending", label: "Trending courses" },
 	{ value: "featured", label: "Featured courses" },
+	{ value: "related", label: "Top courses in related category" },
 ];
+
+const SAME_AS_ROW = "row";
+const ANY_CATEGORY = "any";
+const PICKER_PAGE_SIZE = 20;
 
 interface PinnedCourse {
 	id: number;
@@ -35,6 +43,17 @@ export function ShowcaseView() {
 	const [category, setCategory] = useState<string>(GLOBAL);
 	const [pinned, setPinned] = useState<PinnedCourse[]>([]);
 	const [search, setSearch] = useState("");
+	const [pickerCategory, setPickerCategory] = useState<string>(SAME_AS_ROW);
+	const [pickerPage, setPickerPage] = useState(1);
+
+	const pickerCategoryId =
+		pickerCategory === ANY_CATEGORY
+			? undefined
+			: pickerCategory === SAME_AS_ROW
+				? category === GLOBAL
+					? undefined
+					: Number(category)
+				: Number(pickerCategory);
 
 	const { data: rails } = useQuery(getShowcaseRailsOptions());
 	const { data: categories } = useQuery(getCategoriesOptions());
@@ -42,7 +61,9 @@ export function ShowcaseView() {
 		...getCoursesPageOptions({
 			search: search.trim() || undefined,
 			isPublished: true,
-			limit: 8,
+			categoryId: pickerCategoryId,
+			page: pickerPage,
+			limit: PICKER_PAGE_SIZE,
 		}),
 	});
 
@@ -75,6 +96,15 @@ export function ShowcaseView() {
 		})),
 	];
 
+	const pickerCategoryItems = [
+		{ value: SAME_AS_ROW, label: "Same category as the row" },
+		{ value: ANY_CATEGORY, label: "All categories" },
+		...(categories ?? []).map((c) => ({
+			value: String(c.id),
+			label: c.title,
+		})),
+	];
+
 	const pinnedIds = new Set(pinned.map((p) => p.id));
 	const candidates = (results?.data ?? []).filter(
 		(c) => !pinnedIds.has(Number(c.id)),
@@ -99,7 +129,7 @@ export function ShowcaseView() {
 		<div className="grid gap-4 lg:grid-cols-2">
 			<ListCard
 				title="Pinned courses"
-				description="These appear first, in this order. When fewer than 10 are pinned the app fills the rest automatically from the student's chosen category."
+				description="Choose a home row and a category. Pinned courses appear first, in this order; the app fills the rest of the row automatically from the student's chosen category."
 				action={
 					<div className="flex flex-wrap items-center gap-2">
 						<SelectFilter
@@ -109,7 +139,10 @@ export function ShowcaseView() {
 						/>
 						<SelectFilter
 							value={category}
-							onValueChange={setCategory}
+							onValueChange={(next) => {
+								setCategory(next);
+								setPickerPage(1);
+							}}
 							items={categoryItems}
 						/>
 					</div>
@@ -182,9 +215,51 @@ export function ShowcaseView() {
 
 			<ListCard
 				title="Add courses"
-				description="Search published courses to pin."
+				description="Search published courses to pin, or filter them by category."
 				toolbar={
-					<SearchInput onSearch={setSearch} placeholder="Search courses…" />
+					<div className="flex flex-wrap items-center gap-2">
+						<SearchInput
+							onSearch={(value) => {
+								setSearch(value);
+								setPickerPage(1);
+							}}
+							placeholder="Search courses…"
+						/>
+						<SelectFilter
+							value={pickerCategory}
+							onValueChange={(next) => {
+								setPickerCategory(next);
+								setPickerPage(1);
+							}}
+							items={pickerCategoryItems}
+							className="w-full sm:w-56"
+						/>
+					</div>
+				}
+				footer={
+					<div className="flex w-full items-center justify-between gap-2">
+						<span className="text-muted-foreground text-xs">
+							Page {pickerPage}
+						</span>
+						<div className="flex gap-2">
+							<Button
+								size="sm"
+								variant="outline"
+								disabled={pickerPage === 1 || isFetching}
+								onClick={() => setPickerPage(pickerPage - 1)}
+							>
+								Previous
+							</Button>
+							<Button
+								size="sm"
+								variant="outline"
+								disabled={!results?.hasMore || isFetching}
+								onClick={() => setPickerPage(pickerPage + 1)}
+							>
+								Next
+							</Button>
+						</div>
+					</div>
 				}
 				isLoading={isFetching && !results}
 				isEmpty={candidates.length === 0}

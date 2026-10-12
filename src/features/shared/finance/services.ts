@@ -5,10 +5,8 @@ import type {
 	IDaybookEntry,
 	IDaybookParams,
 	IDaybookSummary,
-	IFinanceRangeParams,
 	IInstructorBalance,
 	IInstructorEarnings,
-	ILedgerAccount,
 	IPagedResponse,
 	IPayoutPreview,
 	ISettlement,
@@ -102,14 +100,6 @@ export const fetchDaybookSummary = async (
 			? "admin/finance/daybook/summary"
 			: "instructor/finance/statement/summary",
 		{ params },
-	);
-	return data;
-};
-
-export const fetchLedger = async (params: IFinanceRangeParams) => {
-	const { data } = await axiosInstance.get<IPagedResponse<ILedgerAccount>>(
-		"admin/finance/ledger",
-		{ params: { ...params, limit: PAGE_SIZE } },
 	);
 	return data;
 };

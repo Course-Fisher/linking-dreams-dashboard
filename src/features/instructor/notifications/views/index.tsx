@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
@@ -9,6 +9,7 @@ import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { getNotificationColumns } from "#/features/admin/notifications/components/columns";
 import { NotificationsEmptyArt } from "#/features/shared/notifications/components/notification-illustrations";
 import { useDeleteNotification } from "#/features/shared/notifications/mutations";
+import { resolveNotificationLink } from "#/features/shared/notifications/notification-link";
 import { getNotificationsOptions } from "#/features/shared/notifications/queries";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { NotificationFilters } from "../components/notification-filters";
@@ -17,6 +18,7 @@ import { ALL } from "../constants";
 export function InstructorNotificationsView() {
 	const search = useSearch({ from: "/_protected/instructor/notifications/" });
 	const navigate = useNavigate({ from: "/instructor/notifications/" });
+	const router = useRouter();
 
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 	const canDelete = useHasPermission("notifications", "delete");
@@ -69,6 +71,10 @@ export function InstructorNotificationsView() {
 						)
 					}
 					data={notifications}
+					onRowClick={(notification) => {
+						const link = resolveNotificationLink(notification, "instructor");
+						if (link) router.navigate(link as never);
+					}}
 					page={search.page}
 					hasMore={data?.hasMore ?? false}
 					onPageChange={(page) => {

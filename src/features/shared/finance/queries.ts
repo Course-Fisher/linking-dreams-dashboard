@@ -7,12 +7,11 @@ import {
 	fetchInstructorBalances,
 	fetchInstructorEarnings,
 	fetchInstructorOverview,
-	fetchLedger,
 	fetchPayoutPreview,
 	fetchSettlementEntries,
 	fetchSettlements,
 } from "./services";
-import type { IDaybookParams, IFinanceRangeParams } from "./types";
+import type { IDaybookParams } from "./types";
 
 export const getInstructorBalancesOptions = (params?: {
 	from?: string;
@@ -62,13 +61,6 @@ export const getDaybookSummaryOptions = (
 				? financeKeys.daybookSummary(params)
 				: financeKeys.statementSummary(params),
 		queryFn: () => fetchDaybookSummary(params, viewerRole),
-		placeholderData: keepPreviousData,
-	});
-
-export const getLedgerOptions = (params: IFinanceRangeParams) =>
-	queryOptions({
-		queryKey: financeKeys.ledger(params),
-		queryFn: () => fetchLedger(params),
 		placeholderData: keepPreviousData,
 	});
 

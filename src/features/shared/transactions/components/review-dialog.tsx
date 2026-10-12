@@ -213,6 +213,24 @@ export function TransactionReviewDialog({
 						emphasis
 					/>
 					<Fact
+						label="Coupon"
+						value={
+							transaction.couponCode ?? (
+								<span className="text-muted-foreground">-</span>
+							)
+						}
+					/>
+					<Fact
+						label="Discount"
+						value={
+							Number(transaction.discountPercent ?? 0) > 0 ? (
+								`${Number(transaction.discountPercent)}% (${formatMoney(transaction.discountAmount)})`
+							) : (
+								<span className="text-muted-foreground">-</span>
+							)
+						}
+					/>
+					<Fact
 						label="Type"
 						value={
 							transaction.purchaseType ? (

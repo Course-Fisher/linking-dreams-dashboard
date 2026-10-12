@@ -135,6 +135,12 @@ export async function markAllNotificationsRead(): Promise<void> {
 	await axiosInstance.patch("/notifications/read-all");
 }
 
+export async function markNotificationTypesRead(
+	types: readonly string[],
+): Promise<void> {
+	await axiosInstance.patch("/notifications/read-by-type", { types });
+}
+
 export async function markNotificationRead(id: number): Promise<void> {
 	await axiosInstance.patch(`/notifications/${id}/read`);
 }

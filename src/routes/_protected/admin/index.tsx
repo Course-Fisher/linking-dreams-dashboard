@@ -115,7 +115,7 @@ const STAT_CARDS: StatDef<IAdminDashboardOverview>[] = [
 		format: formatMoney,
 		hint: () => "All time",
 		revenueTrend: true,
-		link: { to: "/admin/finance" },
+		link: { to: "/admin/finance/balance-history" },
 	},
 ];
 

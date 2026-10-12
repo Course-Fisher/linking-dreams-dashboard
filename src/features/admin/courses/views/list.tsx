@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
+import { InstructorCombobox } from "#/components/shared/instructor-combobox";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SearchInput } from "#/components/shared/search-input";
@@ -22,7 +23,6 @@ import {
 } from "#/components/ui/select";
 import { useDeleteCourse } from "#/features/admin/courses/mutations";
 import { getCoursesPageOptions } from "#/features/admin/courses/queries";
-import { getAdminOnboardingProfilesPageOptions } from "#/features/admin/instructors/queries";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { CoursesEmptyArt } from "#/features/shared/courses/components/course-illustrations";
 import { CourseItemList } from "#/features/shared/courses/components/course-item-list";
@@ -70,11 +70,6 @@ export function CoursesView() {
 	);
 	const { data: categories } = useQuery(getCategoriesOptions());
 	const canListInstructors = useHasPermission("instructors", "read");
-	const { data: instructorsPage } = useQuery({
-		...getAdminOnboardingProfilesPageOptions({ limit: 100 }, 1),
-		enabled: canListInstructors,
-	});
-	const instructors = instructorsPage?.data ?? [];
 	const deleteMutation = useDeleteCourse(() => setDeletingId(null));
 	const canUpdate = useHasPermission("courses", "update");
 	const canDelete = useHasPermission("courses", "delete");
@@ -150,25 +145,12 @@ export function CoursesView() {
 							</SelectContent>
 						</Select>
 						{canListInstructors && (
-							<Select
-								value={teacherId}
-								onValueChange={applyFilter(setTeacherId)}
-							>
-								<SelectTrigger className="w-full sm:w-48">
-									<SelectValue placeholder="Instructor" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="all">All instructors</SelectItem>
-									{instructors.map((instructor) => (
-										<SelectItem
-											key={instructor.userId}
-											value={instructor.userId}
-										>
-											{instructor.user.name}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
+							<InstructorCombobox
+								value={teacherId === "all" ? "" : teacherId}
+								onChange={(next) => applyFilter(setTeacherId)(next || "all")}
+								placeholder="All instructors"
+								className="w-full sm:w-56"
+							/>
 						)}
 					</>
 				}

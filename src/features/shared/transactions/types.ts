@@ -11,6 +11,10 @@ export interface ITransaction {
 	studentId: string;
 	courseId: number;
 	amount: string;
+	originalAmount?: string | null;
+	discountAmount?: string | null;
+	discountPercent?: string | null;
+	couponCode?: string | null;
 	status: ITransactionStatus;
 	purchaseType?: ITransactionPurchaseType;
 	remarks: string | null;

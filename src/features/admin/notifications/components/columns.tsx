@@ -126,7 +126,10 @@ export function getNotificationColumns({
 									size="icon-sm"
 									className="text-destructive hover:text-destructive"
 									aria-label="Delete notification"
-									onClick={() => onDelete(String(notification.id))}
+									onClick={(event) => {
+										event.stopPropagation();
+										onDelete(String(notification.id));
+									}}
 								>
 									<TrashIcon className="size-4" />
 								</Button>
@@ -155,7 +158,10 @@ function recipientsColumn(
 			return (
 				<button
 					type="button"
-					onClick={() => onOpenBroadcast(row.original)}
+					onClick={(event) => {
+						event.stopPropagation();
+						onOpenBroadcast(row.original);
+					}}
 					className="inline-flex"
 				>
 					<Badge variant="info" className="cursor-pointer hover:opacity-80">

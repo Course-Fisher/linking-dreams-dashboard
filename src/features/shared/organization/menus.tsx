@@ -1,6 +1,5 @@
 import {
 	BellIcon,
-	BookOpenIcon,
 	CalendarDaysIcon,
 	FingerprintIcon,
 	GalleryHorizontalIcon,
@@ -22,7 +21,6 @@ import {
 	TicketPercentIcon,
 	UserCircleIcon,
 	UsersRoundIcon,
-	WalletIcon,
 } from "lucide-react";
 import type * as React from "react";
 import type { MessageKey } from "#/lib/i18n";
@@ -162,27 +160,10 @@ export const MENUS: readonly MenuModule[] = [
 		tourId: "nav-instructors",
 	},
 	{
-		resource: "finance",
-		titleKey: "nav.balances",
-		url: "/admin/finance",
-		icon: <WalletIcon />,
-		group: "instructors",
-		actions: READ_WRITE,
-		tourId: "nav-finance",
-	},
-	{
 		resource: "finance_daybook",
 		titleKey: "nav.daybook",
 		url: "/admin/finance/daybook",
 		icon: <CalendarDaysIcon />,
-		group: "instructors",
-		actions: READ_WRITE,
-	},
-	{
-		resource: "finance_ledger",
-		titleKey: "nav.ledger",
-		url: "/admin/finance/ledger",
-		icon: <BookOpenIcon />,
 		group: "instructors",
 		actions: READ_WRITE,
 	},
@@ -192,6 +173,8 @@ export const MENUS: readonly MenuModule[] = [
 		url: "/admin/finance/earnings",
 		icon: <ReceiptTextIcon />,
 		group: "instructors",
+		actions: READ_WRITE,
+		tourId: "nav-finance",
 	},
 	{
 		resource: "finance",

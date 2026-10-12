@@ -4,12 +4,14 @@ import type { SortingState } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 import { Combobox } from "#/components/shared/combobox";
 import { EmptyState } from "#/components/shared/empty-state";
+import { InstructorCombobox } from "#/components/shared/instructor-combobox";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { SelectFilter } from "#/components/shared/select-filter";
 import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { Input } from "#/components/ui/input";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
+import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { getTransactionColumns } from "#/features/shared/transactions/components/columns";
 import { TransactionEditDialog } from "#/features/shared/transactions/components/edit-dialog";
 import { TransactionReviewDialog } from "#/features/shared/transactions/components/review-dialog";
@@ -87,8 +89,12 @@ export function TransactionsView() {
 
 	const { data: courseOptions = [], isLoading: courseOptionsLoading } =
 		useQuery(getTransactionCourseOptions());
+	const canSearchInstructors = useHasPermission("instructors", "read");
 	const { data: instructorOptions = [], isLoading: instructorOptionsLoading } =
-		useQuery(getTransactionInstructorOptions());
+		useQuery({
+			...getTransactionInstructorOptions(),
+			enabled: !canSearchInstructors,
+		});
 	const { data: categories = [] } = useQuery(getCategoriesOptions());
 	const categoryOptions = categories.map((category) => ({
 		label: category.title,
@@ -156,18 +162,30 @@ export function TransactionsView() {
 							emptyText="No categories found"
 							className="w-full sm:w-48"
 						/>
-						<Combobox
-							items={instructorOptions}
-							value={instructorId}
-							onSelect={(value) => {
-								setInstructorId(value);
-								resetPage();
-							}}
-							placeholder="Filter by instructor"
-							emptyText="No instructors found"
-							isLoading={instructorOptionsLoading}
-							className="w-full sm:w-48"
-						/>
+						{canSearchInstructors ? (
+							<InstructorCombobox
+								value={instructorId}
+								onChange={(value) => {
+									setInstructorId(value);
+									resetPage();
+								}}
+								placeholder="Filter by instructor"
+								className="w-full sm:w-48"
+							/>
+						) : (
+							<Combobox
+								items={instructorOptions}
+								value={instructorId}
+								onSelect={(value) => {
+									setInstructorId(value);
+									resetPage();
+								}}
+								placeholder="Filter by instructor"
+								emptyText="No instructors found"
+								isLoading={instructorOptionsLoading}
+								className="w-full sm:w-48"
+							/>
+						)}
 						<Input
 							type="date"
 							aria-label="From date"

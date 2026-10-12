@@ -1,5 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { notificationsKeys } from "./constants";
 import { getUnreadByTypeOptions } from "./queries";
+import { markNotificationTypesRead } from "./services";
 
 const TYPES_BY_RESOURCE: Record<string, readonly string[]> = {
 	transactions: [
@@ -38,4 +41,26 @@ export function useNavUnreadCounts(): (resource?: string) => number {
 			0,
 		);
 	};
+}
+
+export function useClearNavUnread(resource?: string, active?: boolean) {
+	const queryClient = useQueryClient();
+	const { data } = useQuery(getUnreadByTypeOptions());
+	const types = resource ? (TYPES_BY_RESOURCE[resource] ?? []) : [];
+	const unread = types.reduce(
+		(sum, type) => sum + (data?.counts?.[type] ?? 0),
+		0,
+	);
+	const shouldClear = !!active && unread > 0;
+
+	useEffect(() => {
+		if (!shouldClear || !resource) return;
+		const pending = TYPES_BY_RESOURCE[resource] ?? [];
+		markNotificationTypesRead(pending).then(() => {
+			queryClient.invalidateQueries({
+				queryKey: notificationsKeys.unreadCount(),
+			});
+			queryClient.invalidateQueries({ queryKey: notificationsKeys.lists() });
+		});
+	}, [shouldClear, resource, queryClient]);
 }

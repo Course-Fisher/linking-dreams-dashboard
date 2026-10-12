@@ -53,6 +53,29 @@ export function getTransactionColumns(
 				),
 		},
 		{
+			id: "coupon",
+			header: "Coupon",
+			enableSorting: false,
+			cell: ({ row }) => {
+				const percent = Number(row.original.discountPercent ?? 0);
+				if (!row.original.couponCode && percent <= 0) {
+					return <span className="text-muted-foreground">-</span>;
+				}
+				return (
+					<div className="flex flex-col">
+						<span className="font-medium">
+							{row.original.couponCode ?? "Discount"}
+						</span>
+						{percent > 0 && (
+							<span className="text-muted-foreground text-xs">
+								{percent}% off ({formatMoney(row.original.discountAmount)})
+							</span>
+						)}
+					</div>
+				);
+			},
+		},
+		{
 			id: "amount",
 			accessorKey: "amount",
 			header: () => <div className="justify-end">Amount</div>,

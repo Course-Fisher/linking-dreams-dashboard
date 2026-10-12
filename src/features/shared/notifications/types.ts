@@ -50,6 +50,8 @@ export interface INotification {
 	isRead: boolean;
 	createdAt: string;
 	broadcastId?: string | null;
+	target?: { type: string; id: number; courseId: number | null } | null;
+	deepLink?: string | null;
 	recipientCount?: number;
 	unreadCount?: number;
 	user?: {

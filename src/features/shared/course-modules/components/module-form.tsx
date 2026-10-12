@@ -425,19 +425,29 @@ function ModuleFormFields({
 
 			steps.push({
 				key: "offerImage",
-				title: "Add an image (optional)",
+				title: "Add an image and a link (optional)",
 				art: OfferImageArt,
 				canAdvance: () => true,
 				render: () => (
-					<form.AppField name="offerData.image">
-						{(field) => (
-							<field.AttachmentImageField
-								label="Image"
-								folder="course-modules"
-								uploadLabel="Upload image"
-							/>
-						)}
-					</form.AppField>
+					<>
+						<form.AppField name="offerData.image">
+							{(field) => (
+								<field.AttachmentImageField
+									label="Image"
+									folder="course-modules"
+									uploadLabel="Upload image"
+								/>
+							)}
+						</form.AppField>
+						<form.AppField name="offerData.ctaUrl">
+							{(field) => (
+								<field.TextField
+									label="Link (optional)"
+									placeholder="https://..."
+								/>
+							)}
+						</form.AppField>
+					</>
 				),
 			});
 		} else {

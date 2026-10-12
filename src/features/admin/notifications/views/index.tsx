@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { SendIcon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
@@ -10,6 +10,7 @@ import { ServerDataTable } from "#/components/shared/table/server-data-table";
 import { Button } from "#/components/ui/button";
 import { NotificationsEmptyArt } from "#/features/shared/notifications/components/notification-illustrations";
 import { useDeleteNotification } from "#/features/shared/notifications/mutations";
+import { resolveNotificationLink } from "#/features/shared/notifications/notification-link";
 import { getAdminNotificationsOptions } from "#/features/shared/notifications/queries";
 import type { INotification } from "#/features/shared/notifications/types";
 import { useHasPermission } from "#/features/shared/organization/use-permission";
@@ -22,6 +23,7 @@ import { ALL } from "../constants";
 export function AdminNotificationsView() {
 	const search = useSearch({ from: "/_protected/admin/notifications/" });
 	const navigate = useNavigate({ from: "/admin/notifications/" });
+	const router = useRouter();
 
 	const [isSendOpen, setIsSendOpen] = useState(false);
 	const [selectedBroadcast, setSelectedBroadcast] =
@@ -83,6 +85,10 @@ export function AdminNotificationsView() {
 						)
 					}
 					data={notifications}
+					onRowClick={(notification) => {
+						const link = resolveNotificationLink(notification, "admin");
+						if (link) router.navigate(link as never);
+					}}
 					page={search.page}
 					hasMore={data?.hasMore ?? false}
 					onPageChange={(page) => {

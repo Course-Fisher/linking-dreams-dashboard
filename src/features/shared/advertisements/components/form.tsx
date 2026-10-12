@@ -95,7 +95,7 @@ export function AdvertisementForm({
 						value.placement === "course" && value.courseId
 							? Number(value.courseId)
 							: undefined,
-					linkUrl: value.linkUrl || undefined,
+					linkUrl: initialValues ? value.linkUrl : value.linkUrl || undefined,
 					order: initialValues?.order ?? 0,
 				},
 				image: value.imageFile,

@@ -16,7 +16,10 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from "#/components/ui/sidebar.tsx";
-import { useNavUnreadCounts } from "#/features/shared/notifications/nav-badges";
+import {
+	useClearNavUnread,
+	useNavUnreadCounts,
+} from "#/features/shared/notifications/nav-badges";
 import { usePermissions } from "#/features/shared/organization/use-permission";
 import { useSidebarGroupsStore } from "#/layout/sidebar-groups-store";
 import { type MessageKey, useTranslation } from "#/lib/i18n";
@@ -63,8 +66,6 @@ export function NavSecondary({
 		(item) => !item.resource || can(item.resource, item.navAction ?? "read"),
 	);
 
-	if (!isReady || visible.length === 0) return null;
-
 	const isActive = (url: string) => {
 		const pathname = location.pathname;
 		if (pathname === url) return true;
@@ -77,6 +78,14 @@ export function NavSecondary({
 				(pathname === item.url || pathname.startsWith(`${item.url}/`)),
 		);
 	};
+
+	const activeItem = visible.find((item) => item.url && isActive(item.url));
+	useClearNavUnread(
+		activeItem?.badgeResource ?? activeItem?.resource,
+		isReady && !!activeItem,
+	);
+
+	if (!isReady || visible.length === 0) return null;
 
 	const iconMode = state === "collapsed" && !isMobile;
 	const groupHasActive = visible.some((item) => item.url && isActive(item.url));

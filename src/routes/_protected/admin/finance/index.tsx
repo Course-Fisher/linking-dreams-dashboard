@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import AdminFinanceView from "#/features/admin/finance/views";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_protected/admin/finance/")({
-	component: AdminFinanceView,
+	beforeLoad: () => {
+		throw redirect({ to: "/admin/finance/balance-history", replace: true });
+	},
 });

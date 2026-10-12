@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { ViewDialog } from "#/components/shared/dialog/view-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
@@ -17,12 +18,15 @@ import { FinanceEmptyArt } from "#/features/admin/finance/components/finance-ill
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { formatDate } from "#/lib/date";
 import { formatMoney } from "#/lib/format";
+import { AdjustmentDialog } from "../components/adjustment-dialog";
 import {
 	FinanceFilters,
 	type FinanceFilterValue,
 } from "../components/finance-filters";
+import { PayoutBreakdown } from "../components/payout-breakdown";
 import { ReleasePaymentDialog } from "../components/release-payment-dialog";
-import { getBalanceHistoryOptions } from "../queries";
+import { SettlementHistoryTable } from "../components/settlement-history-table";
+import { getBalanceHistoryOptions, getPayoutPreviewOptions } from "../queries";
 import type { IBalanceHistoryLine } from "../types";
 
 interface BalanceHistoryViewProps {
@@ -50,6 +54,12 @@ export function BalanceHistoryView({
 	const canRelease = useHasPermission("finance", "update");
 	const needsInstructor = isAdmin && !filters.instructorId;
 	const [releaseOpen, setReleaseOpen] = useState(false);
+	const [adjustOpen, setAdjustOpen] = useState(false);
+	const [historyOpen, setHistoryOpen] = useState(false);
+	const { data: preview, isLoading: isPreviewLoading } = useQuery({
+		...getPayoutPreviewOptions("admin", filters.instructorId ?? ""),
+		enabled: isAdmin && historyOpen && !!filters.instructorId,
+	});
 
 	const { data, isLoading } = useQuery(
 		getBalanceHistoryOptions(viewerRole, {
@@ -84,15 +94,34 @@ export function BalanceHistoryView({
 			}
 			action={
 				isAdmin &&
-				canRelease &&
 				filters.instructorId && (
-					<Button
-						size="sm"
-						onClick={() => setReleaseOpen(true)}
-						disabled={balanceDue <= 0}
-					>
-						Release
-					</Button>
+					<div className="flex flex-wrap justify-end gap-2">
+						<Button
+							size="sm"
+							variant="ghost"
+							onClick={() => setHistoryOpen(true)}
+						>
+							Payout history
+						</Button>
+						{canRelease && (
+							<>
+								<Button
+									size="sm"
+									variant="outline"
+									onClick={() => setAdjustOpen(true)}
+								>
+									Book adjustment
+								</Button>
+								<Button
+									size="sm"
+									onClick={() => setReleaseOpen(true)}
+									disabled={balanceDue <= 0}
+								>
+									Release
+								</Button>
+							</>
+						)}
+					</div>
 				)
 			}
 		>
@@ -101,6 +130,7 @@ export function BalanceHistoryView({
 					value={filters}
 					onChange={onFiltersChange}
 					showInstructorPicker={isAdmin}
+					instructorName={data?.instructor.name}
 				/>
 
 				{needsInstructor ? (
@@ -181,6 +211,38 @@ export function BalanceHistoryView({
 					</div>
 				)}
 			</div>
+
+			{adjustOpen && filters.instructorId && (
+				<AdjustmentDialog
+					instructorId={filters.instructorId}
+					instructorName={data?.instructor.name ?? "this instructor"}
+					isOpen={adjustOpen}
+					onOpenChange={setAdjustOpen}
+				/>
+			)}
+
+			{historyOpen && filters.instructorId && (
+				<ViewDialog
+					title={data?.instructor.name ?? "Instructor"}
+					description="Outstanding balance and payout history"
+					open={historyOpen}
+					onOpenChange={setHistoryOpen}
+				>
+					<div className="flex flex-col gap-6">
+						<section className="flex flex-col gap-2">
+							<h3 className="font-medium text-sm">Next payout</h3>
+							<PayoutBreakdown preview={preview} isLoading={isPreviewLoading} />
+						</section>
+						<section className="flex flex-col gap-2">
+							<h3 className="font-medium text-sm">Payout history</h3>
+							<SettlementHistoryTable
+								viewerRole="admin"
+								instructorId={filters.instructorId}
+							/>
+						</section>
+					</div>
+				</ViewDialog>
+			)}
 
 			{releaseOpen && filters.instructorId && (
 				<ReleasePaymentDialog

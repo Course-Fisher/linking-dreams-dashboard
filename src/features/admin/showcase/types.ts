@@ -1,4 +1,10 @@
-export type ShowcaseRailKey = "recommended" | "featured";
+export type ShowcaseRailKey =
+	| "recommended"
+	| "popular"
+	| "top_rated"
+	| "trending"
+	| "featured"
+	| "related";
 
 export interface IShowcaseRailCourse {
 	id: number;

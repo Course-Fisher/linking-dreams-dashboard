@@ -36,6 +36,7 @@ interface ComboboxProps {
 	emptyText?: string;
 	isLoading?: boolean;
 	className?: string;
+	onSearchChange?: (query: string) => void;
 }
 
 function ComboboxOptionRow({
@@ -73,6 +74,7 @@ export function Combobox({
 	emptyText = "No results found.",
 	isLoading,
 	className,
+	onSearchChange,
 }: ComboboxProps) {
 	const flatItems = groups ? groups.flatMap((group) => group.items) : (items ?? []);
 	const selected = flatItems.find((item) => item.value === value) ?? null;
@@ -85,6 +87,12 @@ export function Combobox({
 			onValueChange={(item: ComboboxOption | null) => onSelect(item?.value ?? "")}
 			itemToStringLabel={(item: ComboboxOption) => item?.label ?? ""}
 			autoHighlight
+			{...(onSearchChange
+				? {
+						filter: null,
+						onInputValueChange: (query: string) => onSearchChange(query),
+					}
+				: {})}
 		>
 			<ComboboxInput
 				placeholder={placeholder}

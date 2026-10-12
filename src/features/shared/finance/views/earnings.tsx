@@ -52,6 +52,8 @@ function CourseEarnings({ course }: { course: IEarningCourse }) {
 					<TableRow>
 						<TableHead>Student</TableHead>
 						<TableHead>Date</TableHead>
+						<TableHead>Coupon</TableHead>
+						<TableHead className="text-right">Discount</TableHead>
 						<TableHead className="text-right">Paid</TableHead>
 						<TableHead className="text-right">Share</TableHead>
 						<TableHead className="text-right">Earning</TableHead>
@@ -69,6 +71,12 @@ function CourseEarnings({ course }: { course: IEarningCourse }) {
 								)}
 							</TableCell>
 							<TableCell>{formatDate(row.date)}</TableCell>
+							<TableCell>{row.couponCode ?? "-"}</TableCell>
+							<TableCell className="text-right tabular-nums">
+								{Number(row.discountPercent ?? 0) > 0
+									? `${Number(row.discountPercent)}% (${formatMoney(row.discountAmount)})`
+									: "-"}
+							</TableCell>
 							<TableCell className="text-right tabular-nums">
 								{formatMoney(row.paidAmount)}
 							</TableCell>
@@ -83,7 +91,7 @@ function CourseEarnings({ course }: { course: IEarningCourse }) {
 				</TableBody>
 				<TableFooter>
 					<TableRow>
-						<TableCell colSpan={4}>Total</TableCell>
+						<TableCell colSpan={6}>Total</TableCell>
 						<TableCell className="text-right font-semibold tabular-nums">
 							{formatMoney(course.total)}
 						</TableCell>
@@ -137,6 +145,7 @@ export function EarningsView({
 					value={filters}
 					onChange={onFiltersChange}
 					showInstructorPicker={isAdmin}
+					instructorName={data?.instructor.name}
 				/>
 
 				{needsInstructor ? (

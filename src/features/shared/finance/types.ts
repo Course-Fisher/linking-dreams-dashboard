@@ -40,6 +40,10 @@ export interface IEarningRow {
 	paidAmount: string;
 	splitPercentage: string;
 	amount: string;
+	originalAmount?: string;
+	discountAmount?: string;
+	discountPercent?: string;
+	couponCode?: string | null;
 }
 
 export interface IEarningCourse {
