@@ -72,8 +72,7 @@ function VerifyEmailPage() {
 				getCurrentOrganizationOptions(true),
 			);
 			if (organization?.kind === "platform") home = "/admin";
-		} catch {
-		}
+		} catch {}
 
 		if (!home) {
 			try {
@@ -81,8 +80,7 @@ function VerifyEmailPage() {
 					getInstructorAccessOptions(true),
 				);
 				if (instructorAccess?.hasFullAccess) home = "/instructor";
-			} catch {
-			}
+			} catch {}
 		}
 
 		const destination = redirect ?? home ?? "/onboarding";

@@ -31,10 +31,10 @@ function PrivacyPolicyPage() {
 						in plain text) when you register or sign in, including via Google.
 					</li>
 					<li>
-						<strong>Payment information</strong>, course purchases are
-						processed by our payment partner, eSewa. We store the resulting
-						transaction record (amount, status, reference id) but never your
-						card, wallet, or banking credentials, which eSewa handles directly.
+						<strong>Payment information</strong>, course purchases are processed
+						by our payment partner, eSewa. We store the resulting transaction
+						record (amount, status, reference id) but never your card, wallet,
+						or banking credentials, which eSewa handles directly.
 					</li>
 					<li>
 						<strong>Learning data</strong>, the courses you enrol in, your
@@ -91,8 +91,7 @@ function PrivacyPolicyPage() {
 					We keep your account data for as long as your account is active.
 					Financial records (transactions and enrolments) are retained even
 					after a deletion request where required for accounting purposes, but
-					with your personal details removed, see "Deleting your account"
-					below.
+					with your personal details removed, see "Deleting your account" below.
 				</p>
 
 				<h2>Deleting your account</h2>

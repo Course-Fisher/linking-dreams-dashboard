@@ -1,4 +1,4 @@
-// GENERATED FILE — do not edit.
+// GENERATED FILE, do not edit.
 //
 // Mirrors the English catalog at backend/scripts/seed/locales/en.ts.
 // Regenerate with:  bun run i18n:sync
@@ -78,8 +78,7 @@ export const fallbackMessages = {
 	"common.language": "Language",
 	"common.loading": "Loading…",
 	"common.logOut": "Log out",
-	"common.notFound":
-		"Page not found — it doesn't exist or may have been moved.",
+	"common.notFound": "Page not found, it doesn't exist or may have been moved.",
 	"common.retry": "Retry",
 	"common.save": "Save",
 	"common.search": "Search…",
@@ -111,7 +110,7 @@ export const fallbackMessages = {
 	"errors.forumReportNotFound": "We couldn't find that report.",
 	"errors.forumSectionNotInCourse":
 		"That section belongs to a different course.",
-	"errors.forumThreadLocked": "This thread is locked — no new replies.",
+	"errors.forumThreadLocked": "This thread is locked, no new replies.",
 	"errors.forumThreadNotFound": "We couldn't find that thread.",
 	"errors.generic": "Something went wrong",
 	"errors.invalid_phone": "Enter a valid phone number.",
@@ -175,7 +174,7 @@ export const fallbackMessages = {
 	"notifications.description":
 		"Everything the platform has sent, and a way to send one directly.",
 	"notifications.empty":
-		"Nothing sent yet — notifications raised by the platform will appear here.",
+		"Nothing sent yet, notifications raised by the platform will appear here.",
 	"notifications.emptyAll": "You're all caught up",
 	"notifications.emptyAllHint": "No notifications yet",
 	"notifications.emptyUnread": "No unread notifications",
@@ -203,7 +202,7 @@ export const fallbackMessages = {
 	"site.nav.profile": "Profile",
 	"site.nav.signUp": "Sign up",
 	"success.applicationResubmitted":
-		"Application resubmitted — we'll review it shortly.",
+		"Application resubmitted, we'll review it shortly.",
 	"success.chatMessageRemoved": "Message removed.",
 	"success.created": "Created.",
 	"success.deleted": "Deleted.",

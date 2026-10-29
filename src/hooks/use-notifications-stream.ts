@@ -25,8 +25,7 @@ export function useNotificationsStream() {
 					toast.info("New Notification", {
 						description: notification.message,
 					});
-				} catch {
-				}
+				} catch {}
 			},
 			onerror(err) {
 				throw err;

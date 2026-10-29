@@ -163,10 +163,7 @@ export function CourseChatPanel({
 				className="min-h-0 flex-1 rounded-none border-0"
 				pendingLabel={send.isPending ? "Sending…" : undefined}
 				emptyState={
-					<EmptyState
-						art={<QaEmptyArt />}
-						title="No messages yet, say hello"
-					/>
+					<EmptyState art={<QaEmptyArt />} title="No messages yet, say hello" />
 				}
 			/>
 

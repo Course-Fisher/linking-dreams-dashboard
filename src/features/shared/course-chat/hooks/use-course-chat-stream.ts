@@ -60,8 +60,7 @@ export function useCourseChatStream(courseId: string) {
 					queryClient.invalidateQueries({
 						queryKey: courseChatKeys.unreadForCourse(courseId),
 					});
-				} catch {
-				}
+				} catch {}
 			},
 			onerror(error) {
 				throw error;

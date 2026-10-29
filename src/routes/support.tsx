@@ -61,8 +61,8 @@ function SupportPage() {
 				<h1>Support</h1>
 				<p>
 					Need help with your Coursefisher account, a course purchase, or the
-					mobile app? Check the answers below, or get in touch, we usually
-					reply within one to two business days.
+					mobile app? Check the answers below, or get in touch, we usually reply
+					within one to two business days.
 				</p>
 
 				<h2>Contact us</h2>
