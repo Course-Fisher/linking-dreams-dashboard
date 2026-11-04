@@ -25,7 +25,15 @@ function formatter(options?: Intl.NumberFormatOptions): Intl.NumberFormat {
 
 export function formatMoney(value: NumericInput, fallback = NO_VALUE): string {
 	const n = toNumber(value);
-	return n == null ? fallback : formatter().format(n);
+	return n == null
+		? fallback
+		: formatter({
+				style: "currency",
+				currency: "NPR",
+				currencyDisplay: "code",
+				minimumFractionDigits: 0,
+				maximumFractionDigits: 2,
+			}).format(n);
 }
 
 export function formatNumber(value: NumericInput, fallback = NO_VALUE): string {

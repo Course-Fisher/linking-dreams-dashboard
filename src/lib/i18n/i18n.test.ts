@@ -90,7 +90,7 @@ describe("locale-aware formatting", () => {
 	it("groups numbers per locale", () => {
 		expect(formatNumber(1234567)).toBe("1,234,567");
 		useLocaleStore.setState({ locale: "ne" });
-		expect(formatMoney(1234567)).toBe("12,34,567");
+		expect(formatMoney(1234567)).toBe("NPR\u00a012,34,567");
 	});
 
 	it("keeps Latin digits in Nepali", () => {

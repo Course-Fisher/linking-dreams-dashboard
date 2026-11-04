@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
+	Banknote,
 	BookOpen,
 	ClipboardCheck,
-	DollarSign,
 	GraduationCap,
 	ReceiptText,
 	Undo2,
@@ -111,7 +111,7 @@ const STAT_CARDS: StatDef<IAdminDashboardOverview>[] = [
 	{
 		title: "Total revenue",
 		key: "totalRevenue",
-		icon: DollarSign,
+		icon: Banknote,
 		format: formatMoney,
 		hint: () => "All time",
 		revenueTrend: true,

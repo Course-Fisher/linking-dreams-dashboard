@@ -18,6 +18,7 @@ import {
 } from "#/components/ui/tooltip";
 import { CourseReadinessBadge } from "#/features/shared/courses/components/readiness-badge";
 import type { ICourse } from "#/features/shared/courses/types";
+import { formatMoney } from "#/lib/format";
 import { cn } from "#/lib/utils";
 
 type EditRoute =
@@ -85,7 +86,7 @@ function CourseCard({
 					{course.teacher ? course.teacher.name : "Instructor"}
 					{course.category && ` · ${course.category.title}`}
 					{" · "}
-					{course.isFree ? "Free" : `Rs. ${course.price}`}
+					{course.isFree ? "Free" : formatMoney(course.price)}
 				</ItemDescription>
 			</ItemContent>
 			<ItemActions>
