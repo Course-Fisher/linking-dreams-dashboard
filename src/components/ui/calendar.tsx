@@ -12,6 +12,8 @@ import { cn } from "#/lib/utils.ts"
 import { Button, buttonVariants } from "#/components/ui/button.tsx"
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from "lucide-react"
 
+const MAX_YEARS_AHEAD = 10
+
 function Calendar({
   className,
   classNames,
@@ -21,6 +23,7 @@ function Calendar({
   locale,
   formatters,
   components,
+  endMonth = new Date(new Date().getFullYear() + MAX_YEARS_AHEAD, 11),
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
@@ -30,6 +33,7 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
+      endMonth={endMonth}
       className={cn(
         "group/calendar bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(6)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,

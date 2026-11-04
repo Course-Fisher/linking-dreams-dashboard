@@ -161,7 +161,14 @@ export function CoursesView() {
 								<Button variant="outline" onClick={clearFilters}>
 									Clear filters
 								</Button>
-							) : undefined
+							) : (
+								<Button
+									onClick={() => navigate({ to: "/instructor/courses/create" })}
+								>
+									<PlusIcon />
+									Create course
+								</Button>
+							)
 						}
 					/>
 				) : (
