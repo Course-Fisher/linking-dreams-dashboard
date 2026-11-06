@@ -140,18 +140,28 @@ export function CoursePricingForm({
 	});
 
 	return (
-		<form
-			id={formId}
-			className="flex flex-col gap-4"
-			onSubmit={(e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				form.handleSubmit();
-			}}
+		<ListCard
+			title="Pricing"
+			description="Set whether this course is free or paid, and run an optional discount."
+			footer={
+				!locked && (
+					<div className="flex w-full justify-end">
+						<form.AppForm>
+							<form.SubmitButton formId={formId} isPending={isPending}>
+								Save
+							</form.SubmitButton>
+						</form.AppForm>
+					</div>
+				)
+			}
 		>
-			<ListCard
-				title="Pricing"
-				description="Set whether this course is free or paid, and run an optional discount."
+			<form
+				id={formId}
+				onSubmit={(e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					form.handleSubmit();
+				}}
 			>
 				<FieldGroup>
 					{locked && (
@@ -279,17 +289,7 @@ export function CoursePricingForm({
 						}
 					</form.Subscribe>
 				</FieldGroup>
-			</ListCard>
-
-			{!locked && (
-				<div className="flex justify-end">
-					<form.AppForm>
-						<form.SubmitButton formId={formId} isPending={isPending}>
-							Save
-						</form.SubmitButton>
-					</form.AppForm>
-				</div>
-			)}
-		</form>
+			</form>
+		</ListCard>
 	);
 }

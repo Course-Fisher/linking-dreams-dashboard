@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
+import { CustomerCareView } from "#/features/admin/customer-care/views";
 import { FaqsView } from "#/features/admin/faqs/views";
 import { SettingsForm } from "#/features/admin/settings/components/form";
 import { SettingsLoadingArt } from "#/features/admin/settings/components/settings-illustrations";
@@ -16,7 +17,7 @@ export function SettingsView() {
 	return (
 		<ListCard
 			title="App settings"
-			description="Site identity, branding, social links, SEO, FAQs, contact info, legal documents, and platform-wide controls."
+			description="Site identity, branding, social links, SEO, FAQs, contact info, customer care, legal documents, and platform-wide controls."
 			isLoading={isLoading || !settings}
 			loading={
 				<LoadingState art={<SettingsLoadingArt />} text="Loading settings…" />
@@ -53,6 +54,9 @@ export function SettingsView() {
 					<TabsTrigger value="contact" className="justify-start">
 						Contact
 					</TabsTrigger>
+					<TabsTrigger value="customer-care" className="justify-start">
+						Customer care
+					</TabsTrigger>
 
 					<p className="px-2 pt-3 pb-1 text-xs font-bold text-muted-foreground">
 						Legal
@@ -84,6 +88,10 @@ export function SettingsView() {
 
 					<TabsContent value="contact">
 						<ContactView />
+					</TabsContent>
+
+					<TabsContent value="customer-care">
+						<CustomerCareView />
 					</TabsContent>
 
 					<TabsContent value="terms">
