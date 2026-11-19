@@ -21,7 +21,7 @@ const NOT_MARKED = {
 };
 const NO_ACCESS = {
 	className: "border border-dashed border-border bg-transparent",
-	label: "No access",
+	label: "Not purchased",
 };
 
 function cellStyle(cell: IMatrixCellBase) {
