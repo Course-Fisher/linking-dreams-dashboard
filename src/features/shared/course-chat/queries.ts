@@ -32,6 +32,7 @@ export const getChatUnreadOptions = () =>
 		queryKey: courseChatKeys.unread(),
 		queryFn: getChatUnread,
 		staleTime: 0,
+		refetchInterval: 30_000,
 	});
 
 export const getChatMembersOptions = (courseId: string) =>

@@ -128,6 +128,7 @@ export const INSTRUCTOR_NAV: SidebarGroupDef[] = [
 				url: "/instructor/chats",
 				icon: <MessagesSquareIcon />,
 				keywords: "messages room class",
+				badgeResource: "chat",
 			},
 			{
 				titleKey: "nav.notifications",

@@ -58,7 +58,7 @@ export function useCourseChatStream(courseId: string) {
 
 					queryClient.setQueryData(messagesKey, prependMessage(cache, message));
 					queryClient.invalidateQueries({
-						queryKey: courseChatKeys.unreadForCourse(courseId),
+						queryKey: courseChatKeys.unread(),
 					});
 				} catch {}
 			},
