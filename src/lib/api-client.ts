@@ -41,6 +41,7 @@ const forwardedCookie = createIsomorphicFn()
 
 api.interceptors.request.use((config) => {
 	config.headers.set("Accept-Language", getLocale());
+	config.headers.set("X-Client-Type", "dashboard");
 	const cookie = forwardedCookie();
 	if (cookie) config.headers.set("Cookie", cookie);
 	return config;
