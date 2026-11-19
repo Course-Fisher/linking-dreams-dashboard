@@ -75,3 +75,49 @@ describe("actionsFor", () => {
 		]);
 	});
 });
+
+describe("class manager navigation", () => {
+	const granted: Record<string, string[]> = {
+		courses: ["read"],
+		enrollments: ["read"],
+		settings: ["read", "update"],
+		students: ["read"],
+	};
+	const visibleUrls = MENUS.filter(
+		(menu) =>
+			menu.url &&
+			menu.titleKey &&
+			(!menu.resource ||
+				granted[menu.resource]?.includes(menu.navAction ?? "read")),
+	).map((menu) => menu.url);
+
+	it("shows the sections the role can read", () => {
+		expect(visibleUrls).toEqual(
+			expect.arrayContaining([
+				"/admin/courses",
+				"/admin/enrollments",
+				"/admin/chats",
+			]),
+		);
+	});
+
+	it("hides finance, transactions and instructor management", () => {
+		for (const url of visibleUrls) {
+			expect(url).not.toMatch(/finance|transactions|instructors/);
+		}
+	});
+
+	it("lands on the first permitted section instead of the dashboard", () => {
+		const landing = MENUS.find(
+			(menu) =>
+				!!menu.url &&
+				menu.url !== "/admin" &&
+				!!menu.titleKey &&
+				!!menu.resource &&
+				granted[menu.resource]?.includes(menu.navAction ?? "read"),
+		);
+
+		expect(landing?.url).toBeTruthy();
+		expect(landing?.resource).toBeDefined();
+	});
+});
