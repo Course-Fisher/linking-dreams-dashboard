@@ -1,19 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { Combobox } from "#/components/shared/combobox";
+import { CourseCombobox } from "#/components/shared/course-combobox";
 import { SelectFilter } from "#/components/shared/select-filter";
-import { ENROLLMENT_STATUS_ITEMS } from "../constants";
-import { getEnrollmentCourseOptions } from "../queries";
+import { ENROLLMENT_STATUS_ITEMS, ENROLLMENT_TRIAL_ITEMS } from "../constants";
 
 const ALL = "all";
 
 export function EnrollmentFilters() {
 	const search = useSearch({ from: "/_protected/admin/enrollments/" });
 	const navigate = useNavigate();
-
-	const { data: courseOptions = [], isLoading } = useQuery(
-		getEnrollmentCourseOptions(),
-	);
 
 	const update = (patch: Partial<typeof search>) => {
 		navigate({
@@ -25,13 +19,10 @@ export function EnrollmentFilters() {
 
 	return (
 		<>
-			<Combobox
-				items={courseOptions}
+			<CourseCombobox
 				value={search.courseId ?? ""}
-				onSelect={(value) => update({ courseId: value })}
-				placeholder="Select a course"
-				emptyText="No courses found"
-				isLoading={isLoading}
+				onChange={(value) => update({ courseId: value || undefined })}
+				placeholder="All courses"
 				className="w-full sm:w-64"
 			/>
 			<SelectFilter
@@ -44,6 +35,17 @@ export function EnrollmentFilters() {
 				placeholder="Filter by status"
 				className="w-full sm:w-40"
 				items={ENROLLMENT_STATUS_ITEMS}
+			/>
+			<SelectFilter
+				value={search.trial ?? ALL}
+				onValueChange={(value) =>
+					update({
+						trial: value === ALL ? undefined : (value as typeof search.trial),
+					})
+				}
+				placeholder="Free trial"
+				className="w-full sm:w-44"
+				items={ENROLLMENT_TRIAL_ITEMS}
 			/>
 		</>
 	);

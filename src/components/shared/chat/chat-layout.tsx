@@ -21,7 +21,7 @@ export function ChatLayout({
 	return (
 		<div
 			className={cn(
-				"grid min-h-0 grid-cols-1 overflow-hidden rounded-md border md:grid-cols-[20rem_1fr]",
+				"grid min-h-0 grid-cols-1 overflow-hidden rounded-md border md:grid-cols-[20rem_minmax(0,1fr)]",
 				className,
 			)}
 		>

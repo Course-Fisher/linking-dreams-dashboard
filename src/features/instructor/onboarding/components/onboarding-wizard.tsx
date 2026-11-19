@@ -1,11 +1,19 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleAlertIcon, LogOutIcon } from "lucide-react";
+import { CircleAlertIcon, LogOutIcon, MessagesSquareIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AuthBrandPanel } from "#/components/auth/auth-split-layout";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { Button } from "#/components/ui/button";
+import {
+	Drawer,
+	DrawerContent,
+	DrawerDescription,
+	DrawerHeader,
+	DrawerTitle,
+	DrawerTrigger,
+} from "#/components/ui/drawer";
 import {
 	useCreateProfile,
 	useSubmitProfile,
@@ -17,6 +25,7 @@ import {
 } from "#/features/instructor/onboarding/queries";
 import { getCategoriesOptions } from "#/features/shared/categories/queries";
 import { FormStepper } from "#/features/shared/courses/components/stepper/form-stepper";
+import { VerificationThread } from "#/features/shared/instructor-review/components/verification-thread";
 import { useSignOut } from "#/hooks/use-sign-out";
 import { instructorDocumentsKeys } from "../constants";
 import {
@@ -222,6 +231,27 @@ export function OnboardingWizard({
 						{profile?.rejectionReason && (
 							<AlertDescription>{profile.rejectionReason}</AlertDescription>
 						)}
+						<AlertDescription>
+							<Drawer>
+								<DrawerTrigger asChild>
+									<Button variant="outline" size="sm" className="mt-2">
+										<MessagesSquareIcon data-icon="inline-start" />
+										View reviewer comments
+									</Button>
+								</DrawerTrigger>
+								<DrawerContent>
+									<DrawerHeader>
+										<DrawerTitle>Conversation with your reviewer</DrawerTitle>
+										<DrawerDescription>
+											Read the requested changes and reply before you resubmit.
+										</DrawerDescription>
+									</DrawerHeader>
+									<div className="overflow-y-auto px-4 pb-6">
+										<VerificationThread viewerRole="instructor" />
+									</div>
+								</DrawerContent>
+							</Drawer>
+						</AlertDescription>
 					</Alert>
 				)}
 

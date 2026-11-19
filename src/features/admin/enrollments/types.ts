@@ -22,6 +22,17 @@ export type IEnrollmentTransaction = {
 
 export type EnrollmentAccessType = "free" | "partial" | "full";
 
+export interface IEnrollmentStudent {
+	id: string;
+	name: string;
+	email: string;
+	phoneNumber?: string | null;
+	whatsappNumber?: string | null;
+	dateOfBirth?: string | null;
+	address?: string | null;
+	academic?: string | null;
+}
+
 export interface IEnrollment {
 	id: string;
 	status: string;
@@ -33,7 +44,8 @@ export interface IEnrollment {
 	modules: IMatrixCellModule[];
 	cells: IMatrixCellBase[];
 	crn?: number;
-	student: { id: string; name: string; email: string };
+	isFreeTrial?: boolean;
+	student: IEnrollmentStudent;
 	course?: { title: string };
 	studentId?: string;
 	courseId?: number;
@@ -76,6 +88,7 @@ export interface EnrollmentsListParams {
 	courseId?: string;
 	categoryId?: string;
 	instructorId?: string;
+	trial?: "only" | "exclude";
 	sortBy?: EnrollmentSortBy;
 	sortOrder?: "asc" | "desc";
 	page?: number;

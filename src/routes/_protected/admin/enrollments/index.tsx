@@ -10,6 +10,7 @@ const searchSchema = z.object({
 		.enum(["active", "completed", "cancelled", "refunded"])
 		.optional()
 		.catch(undefined),
+	trial: z.enum(["only", "exclude"]).optional().catch(undefined),
 	page: z.number().int().min(1).default(1).catch(1),
 	sortBy: z
 		.enum(["enrolledAt", "completedAt", "pricePaid", "status", "crn"])

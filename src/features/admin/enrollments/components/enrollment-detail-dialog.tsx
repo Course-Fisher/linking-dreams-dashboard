@@ -4,6 +4,7 @@ import {
 	CalendarCheckIcon,
 	HashIcon,
 	ReceiptIcon,
+	UserIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useAppForm } from "#/components/form";
@@ -51,6 +52,14 @@ function Fact({
 				{value}
 			</dd>
 		</div>
+	);
+}
+
+function profileValue(value?: string | null) {
+	return value?.trim() ? (
+		value
+	) : (
+		<span className="font-normal text-muted-foreground">Not provided</span>
 	);
 }
 
@@ -204,7 +213,7 @@ export function EnrollmentDetailDialog({
 						label="Type"
 						value={
 							<Badge variant="outline" className="capitalize">
-								{enrollment.accessType}
+								{enrollment.isFreeTrial ? "Free trial" : enrollment.accessType}
 							</Badge>
 						}
 					/>
@@ -245,6 +254,35 @@ export function EnrollmentDetailDialog({
 						}
 					/>
 				</dl>
+
+				<section className="flex flex-col gap-3">
+					<h3 className="flex items-center gap-2 font-heading text-sm font-bold tracking-tight">
+						<UserIcon className="size-3.5" />
+						Student profile
+					</h3>
+					<dl className="grid grid-cols-1 gap-x-6 gap-y-4 rounded-lg border p-4 min-[420px]:grid-cols-2 sm:grid-cols-3">
+						<Fact
+							label="Phone"
+							value={profileValue(enrollment.student.phoneNumber)}
+						/>
+						<Fact
+							label="WhatsApp"
+							value={profileValue(enrollment.student.whatsappNumber)}
+						/>
+						<Fact
+							label="Date of birth"
+							value={profileValue(enrollment.student.dateOfBirth)}
+						/>
+						<Fact
+							label="Academic background"
+							value={profileValue(enrollment.student.academic)}
+						/>
+						<Fact
+							label="Address"
+							value={profileValue(enrollment.student.address)}
+						/>
+					</dl>
+				</section>
 
 				{enrollment.accessType !== "free" && (
 					<section className="flex flex-col gap-3">

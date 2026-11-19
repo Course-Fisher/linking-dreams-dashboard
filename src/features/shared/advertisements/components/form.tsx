@@ -147,6 +147,7 @@ export function AdvertisementForm({
 							{(field) => (
 								<field.SelectField
 									label="Type"
+									description="How the app displays it. Banner is a wide image strip, popup is shown over the screen, inline sits within a list, announcement is a text notice. The app decides the exact look."
 									options={AD_TYPES.map((t) => ({ label: t, value: t }))}
 								/>
 							)}
@@ -155,6 +156,7 @@ export function AdvertisementForm({
 							{(field) => (
 								<field.SelectField
 									label="Placement"
+									description="Where on the screen it appears. Top and bottom are the screen edges, center is the middle of the screen, course shows it on a specific course page."
 									options={AD_PLACEMENTS.map((p) => ({ label: p, value: p }))}
 								/>
 							)}

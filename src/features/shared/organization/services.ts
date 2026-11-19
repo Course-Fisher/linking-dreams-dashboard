@@ -7,6 +7,7 @@ import type {
 	IMember,
 	IOrganization,
 	IOrganizationRole,
+	IRoleScopeDiagnostic,
 	IScopeCategoryOption,
 	IScopeCourseOption,
 	IScopeInstructorOption,
@@ -78,6 +79,13 @@ export const removeMember = async (memberId: string) => {
 export const fetchRoles = async () => {
 	const { data } = await axiosInstance.get<IOrganizationRole[]>(
 		"/admin/organization/roles",
+	);
+	return data;
+};
+
+export const fetchRoleScopeDiagnostic = async (roleId: string) => {
+	const { data } = await axiosInstance.get<IRoleScopeDiagnostic>(
+		`/admin/organization/roles/${roleId}/scope-diagnostic`,
 	);
 	return data;
 };

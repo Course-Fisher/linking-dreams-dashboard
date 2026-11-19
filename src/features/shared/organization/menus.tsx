@@ -41,6 +41,7 @@ export type MenuGroup =
 
 export type MenuModule = {
 	resource?: string;
+	badgeResource?: string;
 	titleKey?: MessageKey;
 	url?: string;
 	icon?: React.ReactNode;
@@ -196,6 +197,7 @@ export const MENUS: readonly MenuModule[] = [
 		url: "/admin/chats",
 		icon: <MessagesSquareIcon />,
 		group: "communication",
+		badgeResource: "chat",
 	},
 	{
 		resource: "notifications",

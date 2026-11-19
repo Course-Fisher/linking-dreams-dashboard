@@ -27,15 +27,6 @@ const enrollmentCourseListOptions = () =>
 		queryFn: () => fetchCourses({ limit: 100 }),
 	});
 
-export const getEnrollmentCourseOptions = () => ({
-	...enrollmentCourseListOptions(),
-	select: (page: Awaited<ReturnType<typeof fetchCourses>>) =>
-		page.data.map((course) => ({
-			label: course.title,
-			value: String(course.id),
-		})),
-});
-
 export const getEnrollmentInstructorOptions = () => ({
 	...enrollmentCourseListOptions(),
 	select: (page: Awaited<ReturnType<typeof fetchCourses>>) => {

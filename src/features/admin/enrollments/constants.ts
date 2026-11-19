@@ -6,6 +6,12 @@ export const ENROLLMENT_STATUS_ITEMS = [
 	{ value: "refunded", label: "Refunded" },
 ];
 
+export const ENROLLMENT_TRIAL_ITEMS = [
+	{ value: "all", label: "All students" },
+	{ value: "exclude", label: "Hide free trial" },
+	{ value: "only", label: "Free trial only" },
+];
+
 export const enrollmentsKeys = {
 	all: ["admin", "enrollments"] as const,
 	lists: (params?: Record<string, unknown>) =>

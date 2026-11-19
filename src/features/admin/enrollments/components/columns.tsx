@@ -80,10 +80,14 @@ const enrollmentColumns: ColumnDef<IEnrollment>[] = [
 		enableSorting: false,
 		cell: ({ row }) => (
 			<Badge
-				variant={ACCESS_TYPE_VARIANT[row.original.accessType]}
+				variant={
+					row.original.isFreeTrial
+						? "outline"
+						: ACCESS_TYPE_VARIANT[row.original.accessType]
+				}
 				className="capitalize"
 			>
-				{row.original.accessType}
+				{row.original.isFreeTrial ? "Free trial" : row.original.accessType}
 			</Badge>
 		),
 	},

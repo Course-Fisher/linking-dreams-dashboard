@@ -65,3 +65,18 @@ export const fetchAdminTransactions = async ({
 	);
 	return data;
 };
+
+export async function downloadEnrollmentsCsv(
+	params?: Omit<EnrollmentsPageParams, "page" | "limit">,
+) {
+	const { data } = await axiosInstance.get<Blob>("/admin/enrollments/export", {
+		params,
+		responseType: "blob",
+	});
+	const url = URL.createObjectURL(data);
+	const link = document.createElement("a");
+	link.href = url;
+	link.download = "enrollments.csv";
+	link.click();
+	URL.revokeObjectURL(url);
+}

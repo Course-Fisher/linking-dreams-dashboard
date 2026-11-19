@@ -58,7 +58,7 @@ export function useAuthDestination(redirect?: string): AuthDestination {
 		return { status: "ready", to: redirect ?? "/instructor" };
 	}
 
-	if (session.user.accountType === "instructor") {
+	if (instructorAccess || session.user.accountType === "instructor") {
 		return { status: "ready", to: redirect ?? "/onboarding" };
 	}
 

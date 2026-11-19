@@ -97,3 +97,25 @@ export interface IScopeCourseOption {
 	categoryId: number | null;
 	teacherId: string;
 }
+
+export interface IRoleScopeDiagnostic {
+	role: string;
+	permissions: Record<string, string[]>;
+	isScoped: boolean;
+	scopeRows: {
+		scopeType: string;
+		targetId: string | number | null;
+		targetLabel: string | null;
+		isOrphaned: boolean;
+	}[];
+	totals: {
+		courses: number;
+		inCategories: number | null;
+		byInstructors: number | null;
+		inCourseList: number | null;
+		visibleToRole: number;
+	};
+	sampleVisibleCourses: { id: number; title: string }[];
+	members: { userId: string; name: string; otherRoles: string[] }[];
+	findings: string[];
+}

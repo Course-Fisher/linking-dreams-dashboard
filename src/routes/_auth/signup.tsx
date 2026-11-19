@@ -59,7 +59,6 @@ function SignupPage() {
 				name: value.name,
 				email: value.email,
 				password: value.password,
-				accountType: "instructor",
 			});
 
 			if (error) {

@@ -28,6 +28,7 @@ const TYPES_BY_RESOURCE: Record<string, readonly string[]> = {
 	reviews: ["review"],
 	forums: ["forum_reported", "forum_thread", "forum_reply"],
 	students: ["student_checked_in", "qa_question"],
+	chat: ["chat_message"],
 };
 
 export function useNavUnreadCounts(): (resource?: string) => number {
