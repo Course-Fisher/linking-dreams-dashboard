@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, StethoscopeIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { IconAction } from "#/features/shared/courses/components/row-actions";
@@ -10,6 +10,7 @@ import { organizationKeys } from "../constants";
 import { useDeleteRole } from "../mutations";
 import type { IOrganizationRole } from "../types";
 import { RoleFormDialog } from "./role-form-dialog";
+import { RoleScopeDiagnosticDialog } from "./role-scope-diagnostic-dialog";
 
 export const SEED_ROLES = ["owner", "member", "instructor-owner"];
 
@@ -17,6 +18,7 @@ function RoleActionsCell({ role }: { role: IOrganizationRole }) {
 	const queryClient = useQueryClient();
 	const [isEditOpen, setIsEditOpen] = useState(false);
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+	const [isCheckOpen, setIsCheckOpen] = useState(false);
 	const canManage = useHasPermission("organization", "manage");
 
 	const deleteRoleConfig = useDeleteRole();
@@ -33,6 +35,13 @@ function RoleActionsCell({ role }: { role: IOrganizationRole }) {
 	return (
 		<div className="flex shrink-0 items-center justify-end gap-0.5">
 			<IconAction
+				label={`Check ${role.role} access`}
+				tooltip="Check access"
+				onClick={() => setIsCheckOpen(true)}
+			>
+				<StethoscopeIcon />
+			</IconAction>
+			<IconAction
 				label={`Edit ${role.role}`}
 				tooltip="Edit"
 				onClick={() => setIsEditOpen(true)}
@@ -47,6 +56,14 @@ function RoleActionsCell({ role }: { role: IOrganizationRole }) {
 			>
 				<Trash2Icon />
 			</IconAction>
+			{isCheckOpen && (
+				<RoleScopeDiagnosticDialog
+					roleId={role.id}
+					roleName={role.role}
+					isOpen={isCheckOpen}
+					onOpenChange={setIsCheckOpen}
+				/>
+			)}
 			{isEditOpen && (
 				<RoleFormDialog
 					isOpen={isEditOpen}

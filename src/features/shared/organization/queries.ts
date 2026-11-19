@@ -4,6 +4,7 @@ import { organizationKeys } from "./constants";
 import {
 	fetchCurrentOrganization,
 	fetchMembers,
+	fetchRoleScopeDiagnostic,
 	fetchRoles,
 	fetchScopeCategoryOptions,
 	fetchScopeCourseOptions,
@@ -29,6 +30,13 @@ export const getRolesOptions = () =>
 	queryOptions({
 		queryKey: organizationKeys.roles(),
 		queryFn: fetchRoles,
+	});
+
+export const getRoleScopeDiagnosticOptions = (roleId: string) =>
+	queryOptions({
+		queryKey: organizationKeys.roleDiagnostic(roleId),
+		queryFn: () => fetchRoleScopeDiagnostic(roleId),
+		staleTime: 0,
 	});
 
 export const getUsersOptions = () =>
