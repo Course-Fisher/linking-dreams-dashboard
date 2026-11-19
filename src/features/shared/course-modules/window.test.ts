@@ -10,6 +10,8 @@ const base = {
 	description: "x",
 	joinClassUrl: "",
 	recordedClassUrl: "",
+	locationName: "",
+	reportingTime: "",
 	liveStartedAt: "2026-11-10T10:00:00+05:45",
 	liveEndedAt: "2026-11-10T12:00:00+05:45",
 	cancellationReason: "",
