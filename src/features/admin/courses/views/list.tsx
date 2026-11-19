@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { DeleteDialog } from "#/components/shared/dialog/delete-dialog";
 import { EmptyState } from "#/components/shared/empty-state";
+import { ErrorState } from "#/components/shared/error-state";
 import { InstructorCombobox } from "#/components/shared/instructor-combobox";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
@@ -53,7 +54,7 @@ export function CoursesView() {
 	const [page, setPage] = useState(1);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 
-	const { data, isLoading } = useQuery(
+	const { data, isLoading, isError, refetch } = useQuery(
 		getCoursesPageOptions({
 			page,
 			search: search || undefined,
@@ -155,7 +156,8 @@ export function CoursesView() {
 					</>
 				}
 			>
-				{courses.length === 0 ? (
+				{isError && <ErrorState reset={() => refetch()} />}
+				{!isError && courses.length === 0 && (
 					<EmptyState
 						art={<CoursesEmptyArt />}
 						title={
@@ -164,7 +166,8 @@ export function CoursesView() {
 								: "No courses yet, they'll appear here once instructors create them."
 						}
 					/>
-				) : (
+				)}
+				{!isError && courses.length > 0 && (
 					<>
 						<CourseItemList
 							courses={courses}
