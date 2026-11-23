@@ -6,6 +6,7 @@ import { useAppForm } from "#/components/form";
 import { stripHtml } from "#/components/tiptap";
 import { FieldDescription, FieldLegend, FieldSet } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import { toEditorHtml } from "#/features/shared/course-modules/description";
 import {
 	useCreateCourseModule,
 	useCreateOfferModule,
@@ -274,7 +275,7 @@ function ModuleFormFields({
 	const form = useAppForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
-			description: stripHtml(initialValues?.description ?? ""),
+			description: toEditorHtml(initialValues?.description),
 			joinClassUrl: initialValues?.joinClassUrl ?? inheritedJoinUrl ?? "",
 			recordedClassUrl: initialValues?.recordedClassUrl ?? "",
 			locationName: initialValues?.locationName ?? "",
@@ -361,6 +362,8 @@ function ModuleFormFields({
 				? `Edit this ${SLOT_NOUN[values.type ?? "regular"] ?? "class"}`
 				: `Name this ${SLOT_NOUN[values.type ?? "regular"] ?? "live class"}`,
 			art: LessonBasicsArt,
+			multiline: true,
+			fullWidth: true,
 			canAdvance: (v) =>
 				v.title.trim().length > 0 && stripHtml(v.description).trim().length > 0,
 			render: () => (
@@ -379,10 +382,9 @@ function ModuleFormFields({
 					</form.AppField>
 					<form.AppField name="description">
 						{(field) => (
-							<field.TextareaField
+							<field.RichTextField
 								label="Description"
-								placeholder="What will this session cover?"
-								rows={6}
+								minHeightClassName="min-h-[160px]"
 							/>
 						)}
 					</form.AppField>
