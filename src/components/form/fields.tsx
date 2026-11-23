@@ -10,6 +10,7 @@ import { type ReactNode, useMemo, useState } from "react";
 
 import { AttachmentUpload } from "#/components/shared/attachment-upload";
 import { Combobox } from "#/components/shared/combobox";
+import { CourseMultiCombobox } from "#/components/shared/course-multi-combobox";
 import { DatePicker } from "#/components/shared/date-picker";
 import { Dropzone } from "#/components/shared/dropzone";
 import { ImageFileUpload } from "#/components/shared/image-file-upload";
@@ -703,6 +704,29 @@ export function ComboboxField({
         placeholder={placeholder}
         emptyText={emptyText}
         isLoading={isLoading}
+      />
+      {description && <FieldDescription>{description}</FieldDescription>}
+      {isInvalid && <FieldError errors={field.state.meta.errors} />}
+    </Field>
+  );
+}
+
+export function CourseMultiField({
+  label,
+  description,
+  className,
+  placeholder,
+}: BaseFieldProps & { placeholder?: string }) {
+  const field = useFieldContext<string[]>();
+  const isInvalid = useInvalid(field.state.meta);
+
+  return (
+    <Field data-invalid={isInvalid} className={className}>
+      {label && <FieldLabel>{label}</FieldLabel>}
+      <CourseMultiCombobox
+        value={field.state.value ?? []}
+        onChange={(ids) => field.handleChange(ids)}
+        placeholder={placeholder}
       />
       {description && <FieldDescription>{description}</FieldDescription>}
       {isInvalid && <FieldError errors={field.state.meta.errors} />}

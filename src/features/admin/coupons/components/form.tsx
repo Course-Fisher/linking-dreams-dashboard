@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useAppForm } from "#/components/form";
 import {
@@ -15,7 +15,6 @@ import type {
 	ICoupon,
 	ICreateCouponPayload,
 } from "#/features/admin/coupons/types";
-import { fetchCourses } from "#/features/admin/courses/services";
 import {
 	FormStepper,
 	type StepDef,
@@ -32,7 +31,7 @@ const couponSchema = z.object({
 	validFrom: z.string(),
 	validUntil: z.string(),
 	isActive: z.boolean(),
-	courseId: z.string(),
+	courseIds: z.array(z.string()),
 });
 
 type CouponValues = z.infer<typeof couponSchema>;
@@ -51,26 +50,18 @@ export function CouponForm({
 	const queryClient = useQueryClient();
 	const isEdit = !!initialValues;
 
-	const { data: coursesPage } = useQuery({
-		queryKey: ["coupons-course-options"],
-		queryFn: () => fetchCourses({ limit: 100 }),
-	});
-	const courseOptions =
-		coursesPage?.data.map((c) => ({ label: c.title, value: String(c.id) })) ??
-		[];
-
 	const createConfig = useCreateCoupon();
 	const updateConfig = useUpdateCoupon();
 
 	const mutation = useMutation({
-		mutationFn: ({ courseId, ...values }: CouponValues) => {
+		mutationFn: ({ courseIds, ...values }: CouponValues) => {
 			const payload: ICreateCouponPayload = {
 				...values,
 				maxRedemptions: values.maxRedemptions ?? undefined,
 				minAmount: values.minAmount ?? undefined,
 				validFrom: values.validFrom || undefined,
 				validUntil: values.validUntil || undefined,
-				courseIds: courseId ? [Number(courseId)] : [],
+				courseIds: courseIds.map(Number),
 			};
 			return isEdit
 				? updateConfig.mutationFn({
@@ -104,9 +95,7 @@ export function CouponForm({
 			validFrom: initialValues?.validFrom ?? "",
 			validUntil: initialValues?.validUntil ?? "",
 			isActive: initialValues?.isActive ?? true,
-			courseId: initialValues?.courses[0]
-				? String(initialValues.courses[0].courseId)
-				: "",
+			courseIds: initialValues?.courses.map((c) => String(c.courseId)) ?? [],
 		},
 		validators: { onSubmit: couponSchema },
 		onSubmit: async ({ value }) => {
@@ -261,12 +250,12 @@ export function CouponForm({
 			canAdvance: () => true,
 			render: () => (
 				<>
-					<form.AppField name="courseId">
+					<form.AppField name="courseIds">
 						{(field) => (
-							<field.ComboboxField
-								label="Restrict to course"
-								items={courseOptions}
-								placeholder="Applies platform-wide if left blank"
+							<field.CourseMultiField
+								label="Restrict to courses"
+								description="Pick one or more courses. Leave empty to apply to every course."
+								placeholder="Search courses"
 							/>
 						)}
 					</form.AppField>

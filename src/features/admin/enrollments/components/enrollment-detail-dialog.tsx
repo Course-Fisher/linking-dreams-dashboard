@@ -18,6 +18,7 @@ import { formatMoney } from "#/lib/format";
 import { cn } from "#/lib/utils";
 import { enrollmentsKeys } from "../constants";
 import { useUpdateEnrollment } from "../mutations";
+import { academicLabel, occupationLabel } from "../profile-labels";
 import { getEnrollmentTimelineOptions } from "../queries";
 import type { IEnrollment } from "../types";
 import { enrollmentStatusVariant, transactionStatusVariant } from "../utils";
@@ -275,11 +276,23 @@ export function EnrollmentDetailDialog({
 						/>
 						<Fact
 							label="Academic background"
-							value={profileValue(enrollment.student.academic)}
+							value={profileValue(academicLabel(enrollment.student.academic))}
 						/>
 						<Fact
-							label="Address"
-							value={profileValue(enrollment.student.address)}
+							label="Occupation"
+							value={profileValue(
+								occupationLabel(enrollment.student.occupation),
+							)}
+						/>
+						<Fact
+							label="Current address"
+							value={profileValue(
+								enrollment.student.currentAddress ?? enrollment.student.address,
+							)}
+						/>
+						<Fact
+							label="Home address"
+							value={profileValue(enrollment.student.homeAddress)}
 						/>
 					</dl>
 				</section>

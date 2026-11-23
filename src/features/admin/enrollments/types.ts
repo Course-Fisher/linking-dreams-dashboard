@@ -30,6 +30,9 @@ export interface IEnrollmentStudent {
 	whatsappNumber?: string | null;
 	dateOfBirth?: string | null;
 	address?: string | null;
+	currentAddress?: string | null;
+	homeAddress?: string | null;
+	occupation?: string | null;
 	academic?: string | null;
 }
 

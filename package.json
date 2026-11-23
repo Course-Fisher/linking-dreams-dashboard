@@ -16,7 +16,7 @@
     "check": "biome check --write .",
     "fix": "biome check --write --unsafe .",
     "knip": "knip",
-    "i18n:sync": "bun scripts/sync-i18n-fallback.ts",
+    "i18n:sync": "bun scripts/sync-i18n-fallback.ts && biome format --write src/lib/i18n/messages.generated.ts",
     "i18n:check": "bun scripts/sync-i18n-fallback.ts --check"
   },
   "dependencies": {

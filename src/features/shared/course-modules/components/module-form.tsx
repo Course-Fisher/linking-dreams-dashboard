@@ -1,11 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { formatISO } from "date-fns";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useAppForm } from "#/components/form";
 import { stripHtml } from "#/components/tiptap";
 import { FieldDescription, FieldLegend, FieldSet } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
+import {
+	classDay,
+	classInstant,
+} from "#/features/shared/course-modules/class-time";
+import { toEditorHtml } from "#/features/shared/course-modules/description";
 import {
 	useCreateCourseModule,
 	useCreateOfferModule,
@@ -183,12 +187,6 @@ type ModuleValues = ICreateModulePayload & { date: string };
 const DEFAULT_START_HOUR = "09:00:00";
 const DEFAULT_END_HOUR = "10:00:00";
 
-function mergeDayAndHour(day: string, hour: string): string {
-	const [y = 0, mo = 1, d = 1] = day.split("-").map(Number);
-	const [h = 0, mi = 0, sec = 0] = hour.split(":").map(Number);
-	return formatISO(new Date(y, mo - 1, d, h, mi, sec, 0));
-}
-
 function firstError(all: {
 	form: { errors: unknown[] };
 	fields: Record<string, { errors: unknown[] }>;
@@ -215,8 +213,8 @@ function withClassWindow(
 	if (isSlotType(values.type) || !values.date.trim()) return values;
 	return {
 		...values,
-		liveStartedAt: mergeDayAndHour(values.date, startHour),
-		liveEndedAt: mergeDayAndHour(values.date, endHour),
+		liveStartedAt: classInstant(values.date, startHour),
+		liveEndedAt: classInstant(values.date, endHour),
 	};
 }
 
@@ -274,15 +272,13 @@ function ModuleFormFields({
 	const form = useAppForm({
 		defaultValues: {
 			title: initialValues?.title ?? "",
-			description: stripHtml(initialValues?.description ?? ""),
+			description: toEditorHtml(initialValues?.description),
 			joinClassUrl: initialValues?.joinClassUrl ?? inheritedJoinUrl ?? "",
 			recordedClassUrl: initialValues?.recordedClassUrl ?? "",
 			locationName: initialValues?.locationName ?? "",
 			reportingTime: initialValues?.reportingTime ?? "",
 			date: initialValues?.liveStartedAt
-				? formatISO(new Date(initialValues.liveStartedAt), {
-						representation: "date",
-					})
+				? classDay(initialValues.liveStartedAt)
 				: "",
 			liveStartedAt: initialValues?.liveStartedAt ?? "",
 			liveEndedAt: initialValues?.liveEndedAt ?? "",
@@ -296,9 +292,7 @@ function ModuleFormFields({
 			onSubmit: buildModuleSchema(
 				courseSchedule,
 				initialValues?.liveStartedAt
-					? formatISO(new Date(initialValues.liveStartedAt), {
-							representation: "date",
-						})
+					? classDay(initialValues.liveStartedAt)
 					: undefined,
 			),
 		},
@@ -361,6 +355,8 @@ function ModuleFormFields({
 				? `Edit this ${SLOT_NOUN[values.type ?? "regular"] ?? "class"}`
 				: `Name this ${SLOT_NOUN[values.type ?? "regular"] ?? "live class"}`,
 			art: LessonBasicsArt,
+			multiline: true,
+			fullWidth: true,
 			canAdvance: (v) =>
 				v.title.trim().length > 0 && stripHtml(v.description).trim().length > 0,
 			render: () => (
@@ -379,10 +375,9 @@ function ModuleFormFields({
 					</form.AppField>
 					<form.AppField name="description">
 						{(field) => (
-							<field.TextareaField
+							<field.RichTextField
 								label="Description"
-								placeholder="What will this session cover?"
-								rows={6}
+								minHeightClassName="min-h-[160px]"
 							/>
 						)}
 					</form.AppField>
