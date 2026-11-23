@@ -12,7 +12,7 @@ import {
 import { EmptyState } from "#/components/shared/empty-state";
 import { ListCard } from "#/components/shared/list-card";
 import { LoadingState } from "#/components/shared/loading-state";
-import { RichTextContent } from "#/components/tiptap";
+import { ExpandableRichText } from "#/components/tiptap";
 import { Card, CardContent } from "#/components/ui/card";
 import {
 	Table,
@@ -152,7 +152,7 @@ export function ModuleDetailPage({
 			title={courseModule.title}
 			description={
 				courseModule.description ? (
-					<RichTextContent
+					<ExpandableRichText
 						html={courseModule.description}
 						className="max-w-prose"
 					/>

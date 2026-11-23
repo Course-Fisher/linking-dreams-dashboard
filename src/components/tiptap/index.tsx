@@ -15,6 +15,7 @@ interface RichTextEditorProps {
 }
 
 export { RichTextContent, stripHtml } from "./content";
+export { ExpandableRichText } from "./expandable-content";
 
 export function RichTextEditor({
 	value,
