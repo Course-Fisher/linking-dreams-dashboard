@@ -68,6 +68,7 @@ export function ChatsView({
 		<ListCard
 			title="Chats"
 			description="Message everyone enrolled in a course, in one place"
+			scrollBody={false}
 			isLoading={isLoading}
 			isEmpty={conversations.length === 0}
 			loading={<LoadingState text="Loading your chats…" />}
@@ -76,7 +77,7 @@ export function ChatsView({
 			}
 		>
 			<ChatLayout
-				className="my-4 min-h-0 flex-1"
+				className="my-4 min-h-[28rem] flex-1"
 				list={
 					<ChatConversationList
 						conversations={conversations}
