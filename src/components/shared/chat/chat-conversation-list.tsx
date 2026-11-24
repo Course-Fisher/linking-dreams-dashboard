@@ -44,7 +44,7 @@ export function ChatConversationList({
 	className?: string;
 }) {
 	return (
-		<ScrollArea className={cn("min-h-0", className)}>
+		<ScrollArea className={cn("min-h-0 flex-1", className)}>
 			<ItemGroup className="gap-1 p-2" role="listbox">
 				{conversations.map((conversation) => {
 					const isActive = conversation.id === selectedId;

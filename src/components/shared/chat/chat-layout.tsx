@@ -21,14 +21,14 @@ export function ChatLayout({
 	return (
 		<div
 			className={cn(
-				"grid min-h-0 grid-cols-1 overflow-hidden rounded-md border md:grid-cols-[20rem_minmax(0,1fr)]",
+				"grid min-h-0 grid-cols-1 grid-rows-[minmax(0,12rem)_minmax(0,1fr)] overflow-hidden rounded-md border md:grid-cols-[20rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]",
 				className,
 			)}
 		>
-			<div className="flex min-h-0 flex-col border-b md:border-r md:border-b-0">
+			<div className="flex min-h-0 flex-col overflow-hidden border-b md:border-r md:border-b-0">
 				{list}
 			</div>
-			<div className="flex min-h-0 flex-col">{children}</div>
+			<div className="flex min-h-0 min-w-0 flex-col overflow-hidden">{children}</div>
 		</div>
 	);
 }
