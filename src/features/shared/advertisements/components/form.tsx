@@ -8,6 +8,7 @@ import {
 	useUpdateAdvertisement,
 } from "#/features/shared/advertisements/mutations";
 import {
+	AD_FREQUENCY_OPTIONS,
 	AD_PLACEMENTS,
 	AD_SCREENS,
 	AD_TYPES,
@@ -19,12 +20,17 @@ import type {
 	ICreateAdvertisementPayload,
 } from "#/features/shared/advertisements/types";
 import {
+	classDay,
+	classInstant,
+} from "#/features/shared/course-modules/class-time";
+import {
 	FormStepper,
 	type StepDef,
 } from "#/features/shared/courses/components/stepper/form-stepper";
 import {
 	AudienceArt,
 	LessonBasicsArt,
+	ScheduleArt,
 } from "#/features/shared/courses/components/stepper/illustrations";
 
 interface AdvertisementFormProps {
@@ -82,15 +88,31 @@ export function AdvertisementForm({
 			courseId: initialValues?.courseId ? String(initialValues.courseId) : "",
 			imageFile: null as File | null,
 			linkUrl: initialValues?.linkUrl ?? "",
+			startDate: initialValues?.startsAt
+				? classDay(initialValues.startsAt)
+				: "",
+			endDate: initialValues?.endsAt ? classDay(initialValues.endsAt) : "",
+			frequency: initialValues?.frequency ?? "every_open",
+			closeDelaySeconds: String(initialValues?.closeDelaySeconds ?? 0),
 		},
 		validators: { onSubmit: advertisementSchema },
 		onSubmit: async ({ value }) => {
+			const cleared = isEdit ? null : undefined;
 			mutation.mutate({
 				payload: {
 					title: value.title,
 					type: value.type,
 					placement: value.placement,
-					screen: value.screen === ANY_SCREEN ? undefined : value.screen,
+					screen: value.screen === ANY_SCREEN ? cleared : value.screen,
+					startsAt: value.startDate
+						? classInstant(value.startDate, "00:00:00")
+						: cleared,
+					endsAt: value.endDate
+						? classInstant(value.endDate, "23:59:59")
+						: cleared,
+					frequency: value.type === "popup" ? value.frequency : "every_open",
+					closeDelaySeconds:
+						value.type === "popup" ? Number(value.closeDelaySeconds) || 0 : 0,
 					courseId:
 						value.placement === "course" && value.courseId
 							? Number(value.courseId)
@@ -104,6 +126,7 @@ export function AdvertisementForm({
 	});
 
 	const placement = useStore(form.store, (s) => s.values.placement);
+	const type = useStore(form.store, (s) => s.values.type);
 
 	const steps: StepDef<AdvertisementValues>[] = [
 		{
@@ -196,6 +219,56 @@ export function AdvertisementForm({
 							/>
 						)}
 					</form.AppField>
+				</>
+			),
+		},
+		{
+			key: "schedule",
+			title: type === "popup" ? "Schedule and popup settings" : "Schedule",
+			art: ScheduleArt,
+			canAdvance: () => true,
+			render: () => (
+				<>
+					<div className="grid gap-4 sm:grid-cols-2">
+						<form.AppField name="startDate">
+							{(field) => (
+								<field.DateField
+									label="Start date (optional)"
+									description="Hidden from the app before this day."
+								/>
+							)}
+						</form.AppField>
+						<form.AppField name="endDate">
+							{(field) => (
+								<field.DateField
+									label="End date (optional)"
+									description="Hidden from the app after this day."
+								/>
+							)}
+						</form.AppField>
+					</div>
+					{type === "popup" && (
+						<div className="grid gap-4 sm:grid-cols-2">
+							<form.AppField name="frequency">
+								{(field) => (
+									<field.SelectField
+										label="How often to show it"
+										description="Counted per phone."
+										options={[...AD_FREQUENCY_OPTIONS]}
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="closeDelaySeconds">
+								{(field) => (
+									<field.TextField
+										label="Close button after (seconds)"
+										type="number"
+										description="0 shows the close button straight away. Up to 60."
+									/>
+								)}
+							</form.AppField>
+						</div>
+					)}
 				</>
 			),
 		},
