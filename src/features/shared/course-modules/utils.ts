@@ -52,3 +52,10 @@ export function lastUsedJoinUrl(
 		.filter((item) => !isSlotType(item.type) && !!item.joinClassUrl?.trim())
 		.sort((a, b) => b.order - a.order)[0]?.joinClassUrl;
 }
+
+export function isAttendanceLocked(persona: string, moduleStatus?: string) {
+	return (
+		persona === "instructor" &&
+		(moduleStatus === "completed" || moduleStatus === "cancelled")
+	);
+}

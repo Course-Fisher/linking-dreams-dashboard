@@ -166,7 +166,11 @@ export function ModuleDetailPage({
 		>
 			<div className="grid min-h-0 flex-1 grid-cols-1 gap-4 py-2 lg:grid-cols-[24rem_minmax(0,1fr)] xl:grid-cols-[28rem_minmax(0,1fr)]">
 				<div className="flex min-h-0 min-w-0 flex-col">
-					<ModuleStudentsPanel courseId={courseId} moduleId={moduleId} />
+					<ModuleStudentsPanel
+						courseId={courseId}
+						moduleId={moduleId}
+						moduleStatus={courseModule.status}
+					/>
 				</div>
 
 				<div className="flex min-h-0 min-w-0 flex-col">
