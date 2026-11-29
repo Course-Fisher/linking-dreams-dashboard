@@ -109,6 +109,10 @@ export const NOTIFICATION_TYPE_META: Record<
 	forum_moderated: { label: "Content Moderated", icon: ShieldAlertIcon },
 	class_reminder: { label: "Class Reminder", icon: CalendarClockIcon },
 	class_cancelled: { label: "Class Cancelled", icon: CalendarXIcon },
+	class_started: { label: "Class Started", icon: VideoIcon },
+	class_rescheduled: { label: "Classes Rescheduled", icon: CalendarClockIcon },
+	assignment_graded: { label: "Assignment Graded", icon: ClipboardCheckIcon },
+	chat_message: { label: "New Message", icon: MessagesSquareIcon },
 	promotion: { label: "Promotion", icon: TagIcon },
 };
 

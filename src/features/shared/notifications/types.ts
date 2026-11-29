@@ -38,6 +38,10 @@ export type NotificationType =
 	| "forum_moderated"
 	| "class_reminder"
 	| "class_cancelled"
+	| "class_started"
+	| "class_rescheduled"
+	| "assignment_graded"
+	| "chat_message"
 	| "promotion";
 
 export interface INotification {
@@ -50,7 +54,13 @@ export interface INotification {
 	isRead: boolean;
 	createdAt: string;
 	broadcastId?: string | null;
-	target?: { type: string; id: number; courseId: number | null } | null;
+	target?: {
+		type: string;
+		id: number;
+		courseId: number | null;
+		tab?: string | null;
+		itemId?: number | null;
+	} | null;
 	deepLink?: string | null;
 	recipientCount?: number;
 	unreadCount?: number;
