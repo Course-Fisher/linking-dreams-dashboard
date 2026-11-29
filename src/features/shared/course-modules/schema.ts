@@ -53,6 +53,7 @@ export const moduleSchema = z
 		isPublished: z.boolean(),
 		status: z.enum(MODULE_STATUSES),
 		cancellationReason: z.string(),
+		shiftFollowingClasses: z.boolean(),
 		type: z.enum(MODULE_TYPES),
 		offerData: z
 			.object({
