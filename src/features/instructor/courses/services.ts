@@ -37,6 +37,7 @@ export type CourseSortField = "title" | "price" | "createdAt" | "status";
 export interface InstructorCourseListParams extends SearchPaginationParams {
 	isPublished?: boolean;
 	status?: "draft" | "pending" | "reviewed";
+	runStatus?: "upcoming" | "live" | "completed";
 	page?: number;
 	categoryId?: number;
 	sortField?: CourseSortField;

@@ -24,6 +24,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { useDeleteCourse } from "#/features/instructor/courses/mutations";
 import { getInstructorCoursesPageOptions } from "#/features/instructor/courses/queries";
 import {
@@ -37,7 +38,7 @@ import { CourseItemList } from "#/features/shared/courses/components/course-item
 
 export function CoursesView() {
 	const navigate = useNavigate({ from: "/instructor/courses/" });
-	const { search, status, review, category, page, sortBy, sortOrder } =
+	const { search, status, review, run, category, page, sortBy, sortOrder } =
 		useSearch({ from: "/_protected/instructor/courses/" });
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -50,6 +51,7 @@ export function CoursesView() {
 				review === ALL
 					? undefined
 					: (review as "draft" | "pending" | "reviewed"),
+			runStatus: run === ALL ? undefined : run,
 			categoryId: category === ALL ? undefined : Number(category),
 			sortField: sortBy as CourseSortField,
 			sortOrder,
@@ -60,7 +62,11 @@ export function CoursesView() {
 
 	const courses = data?.data ?? [];
 	const hasFilters =
-		!!search || status !== ALL || review !== ALL || category !== ALL;
+		!!search ||
+		status !== ALL ||
+		review !== ALL ||
+		run !== ALL ||
+		category !== ALL;
 
 	const patch = (next: Partial<ICoursesListSearch>) =>
 		navigate({
@@ -75,6 +81,7 @@ export function CoursesView() {
 				search: "",
 				status: ALL,
 				review: ALL,
+				run: ALL,
 				category: ALL,
 				page: 1,
 			}),
@@ -98,6 +105,19 @@ export function CoursesView() {
 							onSearch={(value) => patch({ search: value })}
 							className="w-full sm:max-w-sm"
 						/>
+						<Tabs
+							value={run}
+							onValueChange={(value) =>
+								patch({ run: value as ICoursesListSearch["run"] })
+							}
+						>
+							<TabsList>
+								<TabsTrigger value="all">All</TabsTrigger>
+								<TabsTrigger value="upcoming">Upcoming</TabsTrigger>
+								<TabsTrigger value="live">Live</TabsTrigger>
+								<TabsTrigger value="completed">Completed</TabsTrigger>
+							</TabsList>
+						</Tabs>
 						<Select
 							value={status}
 							onValueChange={(value) =>
@@ -179,6 +199,7 @@ export function CoursesView() {
 							editRoute="/instructor/courses/$courseId/edit"
 							onDelete={setDeletingId}
 							showReadiness
+							colorByRun
 						/>
 						<div className="mt-6 flex items-center justify-between">
 							<Button
