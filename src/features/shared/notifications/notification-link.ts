@@ -1,27 +1,32 @@
+import { MODULE_DETAIL_TABS } from "#/features/shared/course-modules/schema";
 import type { INotification } from "./types";
 
 type Role = "admin" | "instructor" | "student";
 
 const MODULE_TYPES = new Set([
-	"module_published",
-	"module_query",
-	"module_assignment_submitted",
-	"module_live_started",
-	"module_live_reminder",
+	"class_started",
 	"class_cancelled",
-	"student_checked_in",
+	"class_reminder",
+	"class_rescheduled",
+	"assignment_graded",
 ]);
+
+function moduleTab(tab: string | null | undefined) {
+	return MODULE_DETAIL_TABS.find((value) => value === tab);
+}
 
 function moduleLink(notification: INotification, base: "admin" | "instructor") {
 	const target = notification.target;
 	if (!target?.courseId) return null;
 	if (target.type === "module") {
+		const tab = moduleTab(target.tab);
 		return {
 			to: `/${base}/courses/$courseId/modules/$moduleId`,
 			params: {
 				courseId: String(target.courseId),
 				moduleId: String(target.id),
 			},
+			...(tab ? { search: { tab } } : {}),
 		} as const;
 	}
 	return {
@@ -48,6 +53,23 @@ export function resolveNotificationLink(
 	}
 
 	const courseId = String(notification.target?.courseId ?? id);
+
+	if (notification.type === "chat_message") {
+		return {
+			to: `/${role}/chats`,
+			search: { courseId },
+		} as const;
+	}
+
+	if (
+		notification.type === "qa_question" ||
+		notification.type === "qa_answer"
+	) {
+		return {
+			to: `/${role}/courses/$courseId/edit`,
+			params: { courseId },
+		} as const;
+	}
 
 	if (role === "admin") {
 		switch (notification.type) {

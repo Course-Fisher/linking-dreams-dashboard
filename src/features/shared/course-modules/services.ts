@@ -52,6 +52,7 @@ export interface ICreateModulePayload {
 	type?: ModuleType;
 	offerData?: IOfferData;
 	cancellationReason?: string;
+	shiftFollowingClasses?: boolean;
 }
 
 export type IUpdateModulePayload = Partial<ICreateModulePayload>;

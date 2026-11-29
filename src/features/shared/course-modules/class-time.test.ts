@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classDay, classInstant } from "./class-time";
+import { classClock, classDay, classInstant } from "./class-time";
 
 describe("classInstant", () => {
 	it("pins the class hour to Nepal time", () => {
@@ -27,5 +27,13 @@ describe("classDay", () => {
 	it("returns the Nepal calendar day of an instant", () => {
 		expect(classDay("2026-11-26T18:30:00.000Z")).toBe("2026-11-27");
 		expect(classDay("2026-11-26T14:00:00.000Z")).toBe("2026-11-26");
+	});
+});
+
+describe("classClock", () => {
+	it("formats a class hour for display", () => {
+		expect(classClock("19:00:00")).toBe("7:00 PM");
+		expect(classClock("09:30")).toBe("9:30 AM");
+		expect(classClock(null)).toBeNull();
 	});
 });

@@ -3,6 +3,7 @@ import {
 	isSlotType,
 } from "#/features/shared/course-modules/types";
 import { formatDateTime, formatTime } from "#/lib/date";
+import { classDay } from "./class-time";
 
 export function formatModuleLiveWindow(
 	module: Pick<ICourseModule, "liveStartedAt" | "liveEndedAt">,
@@ -51,4 +52,27 @@ export function lastUsedJoinUrl(
 	return modules
 		.filter((item) => !isSlotType(item.type) && !!item.joinClassUrl?.trim())
 		.sort((a, b) => b.order - a.order)[0]?.joinClassUrl;
+}
+
+export function isAttendanceLocked(persona: string, moduleStatus?: string) {
+	return (
+		persona === "instructor" &&
+		(moduleStatus === "completed" || moduleStatus === "cancelled")
+	);
+}
+
+export function classesToShift(
+	modules:
+		| Pick<ICourseModule, "type" | "status" | "liveStartedAt">[]
+		| undefined,
+	day: string,
+): number {
+	if (!modules?.length || !day) return 0;
+	return modules.filter(
+		(item) =>
+			item.type === "regular" &&
+			!!item.liveStartedAt &&
+			!["live", "completed", "cancelled"].includes(item.status) &&
+			classDay(item.liveStartedAt) >= day,
+	).length;
 }

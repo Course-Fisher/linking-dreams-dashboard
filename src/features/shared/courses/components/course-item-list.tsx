@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { EditIcon, TrashIcon } from "lucide-react";
+import { ClockIcon, EditIcon, TrashIcon } from "lucide-react";
 import { ImagePlaceholderArt } from "#/components/shared/empty-state-art";
+import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
 	Item,
@@ -16,7 +17,13 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "#/components/ui/tooltip";
+import { classClock } from "#/features/shared/course-modules/class-time";
 import { CourseReadinessBadge } from "#/features/shared/courses/components/readiness-badge";
+import {
+	type CourseRunStatus,
+	courseRunStatus,
+	RUN_STATUS_LABEL,
+} from "#/features/shared/courses/run-status";
 import type { ICourse } from "#/features/shared/courses/types";
 import { formatMoney } from "#/lib/format";
 import { cn } from "#/lib/utils";
@@ -39,6 +46,29 @@ function courseGradient(course: ICourse) {
 	return "from-zinc-50 to-zinc-200 dark:from-zinc-800 dark:to-zinc-700";
 }
 
+const RUN_GRADIENT: Record<CourseRunStatus, string> = {
+	upcoming:
+		"from-orange-50 to-orange-200 dark:from-orange-950 dark:to-orange-900",
+	live: "from-pink-50 to-pink-200 dark:from-pink-950 dark:to-pink-900",
+	completed:
+		"from-emerald-50 to-emerald-200 dark:from-emerald-950 dark:to-emerald-900",
+};
+
+const REVIEW_LABEL: Partial<Record<ICourse["status"], string>> = {
+	draft: "Draft",
+	pending: "Pending review",
+	rejected: "Rejected",
+};
+
+export function classHoursLabel(
+	course: Pick<ICourse, "startHour" | "endHour">,
+) {
+	const start = classClock(course.startHour);
+	const end = classClock(course.endHour);
+	if (!start) return null;
+	return end ? `${start} - ${end}` : start;
+}
+
 function CourseCard({
 	course,
 	detailsRoute,
@@ -47,6 +77,7 @@ function CourseCard({
 	canUpdate,
 	canDelete,
 	showReadiness,
+	colorByRun,
 }: {
 	course: ICourse;
 	detailsRoute: DetailsRoute;
@@ -55,11 +86,19 @@ function CourseCard({
 	canUpdate: boolean;
 	canDelete: boolean;
 	showReadiness: boolean;
+	colorByRun: boolean;
 }) {
+	const run = courseRunStatus(course);
+	const hours = classHoursLabel(course);
+	const reviewLabel = REVIEW_LABEL[course.status];
+
 	return (
 		<Item
 			variant="outline"
-			className={cn("bg-gradient-to-br", courseGradient(course))}
+			className={cn(
+				"bg-gradient-to-br",
+				colorByRun ? RUN_GRADIENT[run] : courseGradient(course),
+			)}
 		>
 			<ItemMedia variant="image">
 				{course.thumbnail ? (
@@ -88,6 +127,18 @@ function CourseCard({
 					{" · "}
 					{course.isFree ? "Free" : formatMoney(course.price)}
 				</ItemDescription>
+				{colorByRun && (
+					<div className="flex flex-wrap items-center gap-1.5">
+						<Badge variant="secondary">{RUN_STATUS_LABEL[run]}</Badge>
+						{hours && (
+							<Badge variant="outline" className="bg-background/70">
+								<ClockIcon />
+								{hours}
+							</Badge>
+						)}
+						{reviewLabel && <Badge variant="outline">{reviewLabel}</Badge>}
+					</div>
+				)}
 			</ItemContent>
 			<ItemActions>
 				{showReadiness && <CourseReadinessBadge course={course} />}
@@ -136,6 +187,7 @@ interface CourseItemListProps {
 	canUpdate?: boolean;
 	canDelete?: boolean;
 	showReadiness?: boolean;
+	colorByRun?: boolean;
 }
 
 export function CourseItemList({
@@ -146,6 +198,7 @@ export function CourseItemList({
 	canUpdate = true,
 	canDelete = true,
 	showReadiness = false,
+	colorByRun = false,
 }: CourseItemListProps) {
 	return (
 		<ItemGroup>
@@ -159,6 +212,7 @@ export function CourseItemList({
 					canUpdate={canUpdate}
 					canDelete={canDelete}
 					showReadiness={showReadiness}
+					colorByRun={colorByRun}
 				/>
 			))}
 		</ItemGroup>

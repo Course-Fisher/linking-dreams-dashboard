@@ -69,6 +69,7 @@ import {
 	isAcceptedDocumentFile,
 	MAX_DOCUMENT_SIZE_MB,
 } from "../constants";
+import { entryUploads } from "../entry-uploads";
 import {
 	useDeleteDocument,
 	useUpdateDocument,
@@ -194,13 +195,13 @@ function EntryDialog({
 			await update.mutateAsync({ id: entry.id, metadata });
 		}
 
-		for (const file of files) {
-			await create.mutateAsync({
-				file,
-				name,
-				documentType: spec.value as DocumentType,
-				metadata,
-			});
+		const uploads = entryUploads(
+			{ name, documentType: spec.value as DocumentType, metadata },
+			files,
+			isEditing,
+		);
+		for (const upload of uploads) {
+			await create.mutateAsync(upload);
 		}
 
 		close();

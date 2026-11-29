@@ -170,7 +170,7 @@ function MemberActionsCell({ member }: { member: IMember }) {
 			{isRemoveOpen && (
 				<DeleteDialog
 					title={`Remove ${label}?`}
-					description="They lose access to this organization immediately, along with their staff profile. Their user account is not deleted, suspend instead if you only want to block sign-in."
+					description="They are signed out and lose access immediately. You can add the same username again later, and it will get a new name, password and role."
 					confirmLabel="Remove"
 					isOpen={isRemoveOpen}
 					onOpenChange={setIsRemoveOpen}

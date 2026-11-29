@@ -45,11 +45,17 @@ export const COURSE_TYPE_OPTIONS = [
 	{ label: "Physical", value: "physical" },
 ] as const;
 
-export const COURSE_DURATION_UNITS = ["days", "weeks", "months"] as const;
+export const COURSE_DURATION_UNITS = [
+	"hours",
+	"days",
+	"weeks",
+	"months",
+] as const;
 
 export type CourseDurationUnit = (typeof COURSE_DURATION_UNITS)[number];
 
 export const COURSE_DURATION_UNIT_OPTIONS = [
+	{ label: "Working hours", value: "hours" },
 	{ label: "Days", value: "days" },
 	{ label: "Weeks", value: "weeks" },
 	{ label: "Months", value: "months" },
@@ -60,6 +66,7 @@ export function formatCourseDuration(
 	unit: CourseDurationUnit | null | undefined,
 ): string | null {
 	if (!value || !unit) return null;
-	const singular = unit.slice(0, -1);
-	return `${value} ${value === 1 ? singular : unit}`;
+	const plural = unit === "hours" ? "working hours" : unit;
+	const singular = plural.slice(0, -1);
+	return `${value} ${value === 1 ? singular : plural}`;
 }

@@ -58,6 +58,7 @@ import { usePersona } from "#/features/shared/organization/current-access-contex
 import { useHasPermission } from "#/features/shared/organization/use-permission";
 import { StudentProgressDialog } from "#/features/shared/students/components/student-progress-dialog";
 import { cn } from "#/lib/utils";
+import { isAttendanceLocked } from "../utils";
 
 const CONTENT_TYPES = [
 	{ key: "note", label: "Note", icon: StickyNoteIcon },
@@ -114,12 +115,14 @@ function StudentRow({
 	student,
 	status,
 	canMark,
+	locked,
 	onChange,
 	onSelectAction,
 }: {
 	student: IModuleAttendanceRosterEntry;
 	status: PresentAbsent | null;
 	canMark: boolean;
+	locked: boolean;
 	onChange: (status: PresentAbsent) => void;
 	onSelectAction: (action: Action) => void;
 }) {
@@ -184,7 +187,11 @@ function StudentRow({
 			</ItemContent>
 			<ItemActions>
 				{canMark ? (
-					<AttendanceToggle value={status} onChange={onChange} />
+					<AttendanceToggle
+						value={status}
+						onChange={onChange}
+						disabled={locked}
+					/>
 				) : (
 					<span className="shrink-0 text-xs text-muted-foreground">
 						{student.status === "present"
@@ -286,10 +293,12 @@ function AddContentDialog({
 export function ModuleStudentsPanel({
 	courseId,
 	moduleId,
+	moduleStatus,
 	cardClassName,
 }: {
 	courseId: string;
 	moduleId: string;
+	moduleStatus?: string;
 	cardClassName?: string;
 }) {
 	const persona = usePersona();
@@ -297,6 +306,7 @@ export function ModuleStudentsPanel({
 		getModuleRosterOptions(persona, moduleId),
 	);
 	const canMark = useHasPermission("courses", "update");
+	const locked = isAttendanceLocked(persona, moduleStatus);
 	const markMutation = useMarkModuleAttendance(moduleId);
 	const [active, setActive] = useState<{
 		action: Action;
@@ -339,7 +349,11 @@ export function ModuleStudentsPanel({
 			cardClassName={cardClassName}
 			className="py-0"
 			title="Students"
-			description="Students enrolled in this live class."
+			description={
+				locked
+					? "This class has ended, so attendance is locked. An admin can still change it."
+					: "Students enrolled in this live class."
+			}
 			isLoading={isLoading}
 			isError={isError}
 			isEmpty={!isError && students.length === 0}
@@ -366,6 +380,7 @@ export function ModuleStudentsPanel({
 							overrides[student.studentId] ?? toPresentAbsent(student.status)
 						}
 						canMark={canMark}
+						locked={locked}
 						onChange={(status) => handleChange(student.studentId, status)}
 						onSelectAction={(action) =>
 							setActive({

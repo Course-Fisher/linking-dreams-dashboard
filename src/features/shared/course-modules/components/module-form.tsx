@@ -29,7 +29,10 @@ import {
 	type IOfferChoice,
 	isSlotType,
 } from "#/features/shared/course-modules/types";
-import { lastUsedJoinUrl } from "#/features/shared/course-modules/utils";
+import {
+	classesToShift,
+	lastUsedJoinUrl,
+} from "#/features/shared/course-modules/utils";
 import {
 	FormStepper,
 	type StepDef,
@@ -210,7 +213,15 @@ function withClassWindow(
 	startHour: string,
 	endHour: string,
 ): ModuleValues {
-	if (isSlotType(values.type) || !values.date.trim()) return values;
+	if (!values.date.trim()) return values;
+	if (values.type === "notification") {
+		return {
+			...values,
+			liveStartedAt: classInstant(values.date, "00:00:00"),
+			liveEndedAt: "",
+		};
+	}
+	if (isSlotType(values.type)) return values;
 	return {
 		...values,
 		liveStartedAt: classInstant(values.date, startHour),
@@ -222,6 +233,9 @@ function stripEmptySchedule(values: ModuleValues): ICreateModulePayload {
 	const { date: _date, ...next } = values;
 	if (!next.liveStartedAt?.trim()) delete next.liveStartedAt;
 	if (!next.liveEndedAt?.trim()) delete next.liveEndedAt;
+	if (next.type !== "notification" || !next.liveStartedAt) {
+		delete next.shiftFollowingClasses;
+	}
 	return next;
 }
 
@@ -287,6 +301,7 @@ function ModuleFormFields({
 			type: initialValues?.type ?? "regular",
 			offerData: initialValues?.offerData ?? undefined,
 			cancellationReason: initialValues?.cancellationReason ?? "",
+			shiftFollowingClasses: false,
 		},
 		validators: {
 			onSubmit: buildModuleSchema(
@@ -414,6 +429,43 @@ function ModuleFormFields({
 								/>
 							)}
 						</form.AppField>
+					),
+				});
+			}
+
+			if (values.type === "notification") {
+				const toShift = classesToShift(existingModules?.data, values.date);
+				steps.push({
+					key: "noticeDate",
+					title: "Which day is this notice for?",
+					art: ScheduleArt,
+					canAdvance: () => true,
+					render: () => (
+						<>
+							<form.AppField name="date">
+								{(field) => (
+									<field.DateField
+										label="Day (optional)"
+										description="Students see the notice on this day in the class timeline."
+									/>
+								)}
+							</form.AppField>
+							{!isEdit && values.date ? (
+								<form.AppField name="shiftFollowingClasses">
+									{(field) => (
+										<field.CheckboxField
+											title="No class this day, push later classes forward"
+											description={
+												toShift > 0
+													? `${toShift} class${toShift === 1 ? "" : "es"} from this day on move to the next class day. The last one gets a new day.`
+													: "No upcoming classes on or after this day."
+											}
+											disabled={toShift === 0}
+										/>
+									)}
+								</form.AppField>
+							) : null}
+						</>
 					),
 				});
 			}

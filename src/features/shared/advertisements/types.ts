@@ -1,3 +1,5 @@
+export type AdFrequency = "every_open" | "once_per_day" | "once";
+
 export interface IAdvertisement {
 	id: number;
 	title: string;
@@ -10,6 +12,10 @@ export interface IAdvertisement {
 	metadata?: Record<string, unknown> | null;
 	order: number;
 	isPublished: boolean;
+	startsAt?: string | null;
+	endsAt?: string | null;
+	frequency?: AdFrequency;
+	closeDelaySeconds?: number;
 	createdAt: string;
 	updatedAt: string;
 }

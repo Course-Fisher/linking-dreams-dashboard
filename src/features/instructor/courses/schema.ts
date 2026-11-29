@@ -6,6 +6,7 @@ export const coursesListSearchSchema = z.object({
 	search: z.string().catch("").default(""),
 	status: z.enum([ALL, "published", "draft"]).catch(ALL).default(ALL),
 	review: z.enum([ALL, "draft", "pending", "reviewed"]).catch(ALL).default(ALL),
+	run: z.enum([ALL, "upcoming", "live", "completed"]).catch(ALL).default(ALL),
 	category: z.string().catch(ALL).default(ALL),
 	page: z.number().int().min(1).catch(1).default(1),
 	sortBy: z

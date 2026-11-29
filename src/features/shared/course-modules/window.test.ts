@@ -15,6 +15,7 @@ const base = {
 	liveStartedAt: "2026-11-10T10:00:00+05:45",
 	liveEndedAt: "2026-11-10T12:00:00+05:45",
 	cancellationReason: "",
+	shiftFollowingClasses: false,
 	isPublished: false,
 	offerData: undefined,
 };
